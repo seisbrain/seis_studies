@@ -1,0 +1,49 @@
+project:
+  type: website
+  output-dir: _site
+  # Only the landing page and the studies are pages; README.md, CONTRIBUTING.md,
+  # the template and each study's data/SOURCE.md stay files in the repository.
+  render:
+    - index.qmd
+    - studies/*/index.qmd
+  post-render:
+    - tools/quarto/studies-json.lua
+
+# Studies are run and rendered once, on the machine that ran them; the site
+# build only reuses the committed results in _freeze/ and never executes code.
+execute:
+  freeze: true
+
+shortcodes:
+  - tools/quarto/shortcodes.lua
+
+website:
+  title: "seis case studies"
+  site-url: https://seisbrain.github.io/seis_studies/
+  repo-url: https://github.com/seisbrain/seis_studies
+  navbar:
+    left:
+      - text: Case studies
+        href: index.qmd
+      - text: seis documentation
+        href: https://seisbrain.github.io/seis/
+    right:
+      - icon: github
+        href: https://github.com/seisbrain/seis_studies
+        aria-label: GitHub
+  page-footer:
+    center: >-
+      Text and figures [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+      code [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html).
+
+format:
+  html:
+    theme:
+      light: [flatly, theme/light.scss, theme/common.scss]
+      dark: [darkly, theme/dark.scss, theme/common.scss]
+    respect-user-color-scheme: true
+    include-in-header: theme/embed.html
+    toc: true
+    toc-depth: 2
+    fig-align: left
+    lang: en

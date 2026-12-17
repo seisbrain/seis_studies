@@ -1,0 +1,19 @@
+# Reproduce: TITLE
+
+These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/NN-slug/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
+
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit FULL; installing seis from git needs a Rust toolchain):
+
+   ```bash
+   python3.14 -m venv .venv
+   . .venv/bin/activate
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@FULL" matplotlib
+   ```
+
+2. Run everything, from fetching the data to the figures, from this folder:
+
+   ```bash
+   bash scripts/run_all.sh
+   ```
+
+   It writes `results/`, `fig/` and a new `environment.json`.

@@ -1,0 +1,24 @@
+# seis case studies
+
+Case studies of [seis](https://github.com/seisbrain/seis), the Seismic Environment of Integrated Software, on real earthquake data: what it found, how well each program did, and the bugs and friction met along the way. The site is at https://seisbrain.github.io/seis_studies/ and is also shown in the [seis documentation](https://seisbrain.github.io/seis/) under "Case studies".
+
+Each study lives in `studies/<nn>-<slug>/`:
+
+| Path | What it holds |
+|---|---|
+| `index.qmd` | The report, with its front matter (title, one-line description, region, programs) |
+| `scripts/` | The numbered scripts, and `run_all.sh` to run them in order |
+| `scripts/repro/` | Small reproductions of the bugs the study found |
+| `data/SOURCE.md` | Where each dataset comes from and its terms; the data itself is never committed |
+| `fig/` | The figures, drawn by the scripts |
+| `results/` | Small results (CSV and JSON) the report quotes |
+| `environment.json` | The environment the study ran in, written by `tools/environment.py` |
+| `REPRODUCE.md` | The exact commands, shipped as the README of the study's `reproduce.zip` |
+
+Studies are run once, on one machine, and rendered there; the site build never reruns them (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## Licences
+
+- **Code** (the scripts in `studies/*/scripts/`, `tools/`, `theme/` and the site configuration) is under the GNU General Public License v3.0, as seis is: [`LICENSE`](LICENSE).
+- **Text and figures** (each study's `index.qmd`, `fig/`, `results/`, `data/SOURCE.md`, `REPRODUCE.md` and the rendered site) are under the Creative Commons Attribution 4.0 International licence: [`LICENSE-CONTENT`](LICENSE-CONTENT). Credit "seis case studies" with a link to the study.
+- **Data** is not in this repository. Each study's `data/SOURCE.md` gives the source, citation and terms of every dataset it used; those terms apply to the data, not the licences above.

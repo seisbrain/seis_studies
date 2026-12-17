@@ -1,0 +1,69 @@
+// Shared by the light and dark themes (after light.scss or dark.scss).
+
+/*-- scss:defaults --*/
+$font-family-sans-serif: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+$font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+$web-font-path: false;
+$h2-font-size: 1.5rem;
+$h3-font-size: 1.3rem;
+$headings-font-weight: 600;
+$link-decoration: none;
+
+/*-- scss:rules --*/
+// One link style, as in the seis docs: ink text, accent underline.
+#quarto-document-content :is(p, li, td, summary) a {
+  color: $study-ink;
+  text-decoration: underline;
+  text-decoration-color: $study-accent;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: .22em;
+  &:hover { color: $study-accent; }
+}
+#quarto-header .navbar { border-bottom: 1px solid $border-color; }
+.navbar-title { font-weight: 650; letter-spacing: -0.02em; }
+:not(pre) > code { color: $code-color; }
+
+// Figures: the PNGs have white backgrounds, so give them a frame in both themes.
+.quarto-figure img { border: 1px solid $border-color; border-radius: 6px; background: #ffffff; }
+.figure-caption, figcaption { color: $study-muted; }
+
+// Landing page cards
+.study-list { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.study-card {
+  border: 1px solid $border-color;
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  background: $study-card-bg;
+  h3 { margin: 0 0 .35rem; font-size: 1.2rem; }
+  h3 a { color: $study-ink; text-decoration: none; }
+  &:hover { border-color: $study-accent; }
+  p { margin-bottom: .4rem; }
+  .study-meta { font-size: .85rem; color: $study-muted; }
+}
+
+// The collapsed sections at the bottom of every study
+.study-footer { margin-top: 2.5rem; border-top: 1px solid $border-color; padding-top: 1rem; }
+details.study-details {
+  border: 1px solid $border-color;
+  border-left: 4px solid $study-accent;
+  border-radius: 6px;
+  padding: .55rem .9rem;
+  margin-bottom: .8rem;
+  summary { font-weight: 600; cursor: pointer; }
+  &[open] summary { margin-bottom: .6rem; }
+  table.study-env { font-size: .9rem; margin-bottom: .3rem; width: auto; }
+  table.study-env td { padding: .2rem .5rem; }
+  table.study-env td:first-child { color: $study-muted; padding-right: 1.5rem; white-space: nowrap; }
+}
+
+// Embedded in the seis docs (an iframe): no navbar, title, footer or margins;
+// the seis page gives the title and the navigation.
+html.study-embedded {
+  body { padding-top: 0 !important; min-height: 0 !important; background: transparent; }
+  #quarto-header, #title-block-header, footer.footer, .nav-footer, #quarto-margin-sidebar,
+  #quarto-sidebar, .quarto-title-banner { display: none !important; }
+  #quarto-content { margin-top: 0 !important; padding-top: 0 !important; }
+  main.content { margin-top: 0 !important; padding-top: 0 !important; }
+  .page-columns { min-height: 0 !important; }
+  #quarto-content > main { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+}

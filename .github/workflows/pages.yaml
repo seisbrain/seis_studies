@@ -1,0 +1,72 @@
+# Render the site from the committed studies and publish it to GitHub Pages.
+# Studies are run and frozen where they ran: this workflow installs no Python
+# and fails if anything would be executed.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QUARTO_VERSION: "1.11.9"
+
+jobs:
+  build:
+    name: Render site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Check that every page with code cells is frozen
+        run: tools/check_frozen.sh
+
+      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2
+        with:
+          version: ${{ env.QUARTO_VERSION }}
+
+      - name: Render (nothing is executed)
+        env:
+          # No Python for Quarto and no Jupyter on the runner: a page that
+          # tried to execute would fail here.
+          QUARTO_PYTHON: /nonexistent/python
+        run: |
+          quarto render
+          # The frozen results are reused, never rewritten.
+          git diff --exit-code -- _freeze
+          test -z "$(git status --porcelain --untracked-files=all -- _freeze)"
+          test -s _site/studies.json
+
+      - name: Build each study's reproduce.zip
+        run: tools/build_reproduce.sh _site
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: _site
+
+  publish:
+    name: Publish to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

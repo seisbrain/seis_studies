@@ -1,0 +1,21 @@
+# Rendered site and Quarto's caches (_freeze/ is committed: it is how studies stay frozen)
+/_site/
+/.quarto/
+**/*.quarto_ipynb
+
+# Raw data is never committed: data/SOURCE.md and the numbered fetch scripts get it again.
+studies/*/data/*
+!studies/*/data/SOURCE.md
+
+# Intermediate results stay local; only small CSV and JSON results are committed.
+studies/*/results/*
+!studies/*/results/*.csv
+!studies/*/results/*.json
+
+# Built by tools/build_reproduce.sh
+reproduce.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
