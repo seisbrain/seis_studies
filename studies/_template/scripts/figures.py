@@ -28,6 +28,7 @@ Rules for every figure (CONTRIBUTING.md, "Figures"):
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 
@@ -106,6 +107,7 @@ def _check(name: str, fig: matplotlib.figure.Figure) -> None:
     width = fig.get_size_inches()[0]
     if width > MAX_WIDTH_IN + 1e-9:
         raise ValueError(f"{name}: {width:g} in wide; at most {MAX_WIDTH_IN:g} (stack or split the panels)")
+    fig.draw_without_rendering()  # makes the automatic tick labels
     small = sorted(
         {t.get_text() for t in fig.findobj(matplotlib.text.Text)
          if t.get_visible() and t.get_text().strip() and t.get_fontsize() < MIN_FONT_PT}
@@ -114,11 +116,21 @@ def _check(name: str, fig: matplotlib.figure.Figure) -> None:
         raise ValueError(f"{name}: text under {MIN_FONT_PT:g} pt: {small[:5]}")
 
 
+def _plain(word: str, what: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", word):
+        raise ValueError(f"{what} {word!r}: letters, digits, _ and - only, e.g. catalog_summary")
+    return word
+
+
 def _data_files(name: str) -> list[Path]:
-    if not name or "." in name or "/" in name:
-        raise ValueError(f"figure name {name!r}: a file stem without dots, e.g. catalog_summary")
-    single = FIG / f"{name}.csv"
+    single = FIG / f"{_plain(name, 'figure name')}.csv"
     return [single] if single.exists() else sorted(FIG.glob(f"{name}.*.csv"))
+
+
+def _read(name: str, files: list[Path]) -> Data:
+    if files[0].name == f"{name}.csv":
+        return pd.read_csv(files[0])
+    return {f.name[len(name) + 1 : -len(".csv")]: pd.read_csv(f) for f in files}
 
 
 def draw_figure(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure]) -> None:
@@ -126,13 +138,9 @@ def draw_figure(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure]
     files = _data_files(name)
     if not files:
         raise FileNotFoundError(f"no data for {name} in {FIG}")
-    if files[0].name == f"{name}.csv":
-        data: Data = pd.read_csv(files[0])
-    else:
-        data = {f.name[len(name) + 1 : -len(".csv")]: pd.read_csv(f) for f in files}
     for theme, suffix in (("light", ""), ("dark", ".dark")):
         with plt.rc_context(style(theme)):
-            fig = draw(data, theme)
+            fig = draw(_read(name, files), theme)  # a fresh copy for each theme
             try:
                 _check(name, fig)
                 fig.savefig(FIG / f"{name}{suffix}.png", dpi=DPI)
@@ -143,9 +151,11 @@ def draw_figure(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure]
 def save_figure(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure], data: Data) -> None:
     """Write the data of figure `name` to fig/, then draw it for both themes."""
     FIG.mkdir(exist_ok=True)
-    for old in _data_files(name):
-        old.unlink()
+    old = _data_files(name)
     tables = {"": data} if isinstance(data, pd.DataFrame) else data
+    stems = {key: f"{name}.{_plain(key, 'table name')}" if key else name for key in tables}
+    for path in old:
+        path.unlink()
     for key, table in tables.items():
-        table.to_csv(FIG / (f"{name}.{key}.csv" if key else f"{name}.csv"), index=False)
+        table.to_csv(FIG / f"{stems[key]}.csv", index=False)
     draw_figure(name, draw)

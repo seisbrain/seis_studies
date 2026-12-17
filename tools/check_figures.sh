@@ -12,7 +12,7 @@
 #   variant now.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-shopt -s nullglob
+shopt -s nullglob  # for studies/*/fig
 list=tools/light-only-figures.txt
 status=0
 fail() { echo "$*" >&2; status=1; }
@@ -27,24 +27,27 @@ listed() { exceptions | grep -qxF -- "$1"; }
 
 for dir in studies/*/fig; do
   case $dir in studies/_* | studies/.*) continue ;; esac
-  for figure in "$dir"/*.{png,svg,jpg,jpeg,webp,gif}; do
+  # Every image under fig/, in subfolders too, whatever the case of its extension
+  while IFS= read -r -d '' figure; do
     name=${figure##*/}
+    folder=${figure%/*}
     stem=${name%.*}
     ext=${name##*.}
     case $stem in
       *.dark)
-        light="$dir/${stem%.dark}.$ext"
+        light="$folder/${stem%.dark}.$ext"
         [ -f "$light" ] || fail "$figure: a dark variant without its figure $light"
         ;;
       *)
-        if [ -f "$dir/$stem.dark.$ext" ]; then
+        if [ -f "$folder/$stem.dark.$ext" ]; then
           if listed "$figure"; then fail "$figure has its dark variant now: remove it from $list"; fi
         elif ! listed "$figure"; then
           fail "$figure has no dark variant ($stem.dark.$ext): draw one (CONTRIBUTING.md, \"Figures\"), or list the figure in $list with the reason"
         fi
         ;;
     esac
-  done
+  done < <(find "$dir" -type f \( -iname '*.png' -o -iname '*.svg' -o -iname '*.jpg' -o -iname '*.jpeg' \
+             -o -iname '*.webp' -o -iname '*.gif' \) -print0)
 done
 while IFS= read -r figure; do
   [ -f "$figure" ] || fail "$list names $figure, which does not exist"

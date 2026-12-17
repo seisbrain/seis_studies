@@ -30,4 +30,8 @@ site a.dark.png;                          expect_fail "dark variant alone"
 site a.png a.dark.png; list studies/01-x/fig/a.png; expect_fail "listed with a dark variant"
 site; list studies/01-x/fig/gone.png;     expect_fail "listed but missing"
 site a.png; : > "$work/site/studies/_template/fig/t.png"; list studies/01-x/fig/a.png; check  # the template is not published
+site A.PNG;                               expect_fail "upper-case extension"
+site A.PNG A.dark.PNG;                    check
+site; mkdir -p "$work/site/studies/01-x/fig/maps"; : > "$work/site/studies/01-x/fig/maps/m.svg"; expect_fail "figure in a subfolder"
+: > "$work/site/studies/01-x/fig/maps/m.dark.svg"; check
 echo "check_figures.sh: all cases behave"

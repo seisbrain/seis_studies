@@ -65,14 +65,15 @@ $link-decoration: none;
   h3 { margin: 0 0 .35rem; font-size: 1.2rem; font-weight: $headings-font-weight; }
   h3 a { color: $study-ink; text-decoration: none; font-weight: inherit; }
   // Click cue, as on the seis docs' cards: an accent arrow after the title
-  h3 a::after {
+  // (not after the heading's permalink icon, which AnchorJS adds on hover)
+  h3 a:not(.anchorjs-link)::after {
     content: "\2192" / "";
     margin-left: .35em;
     color: $study-accent;
     display: inline-block;
     transition: transform .15s ease;
   }
-  h3 a:is(:hover, :focus-visible)::after { transform: translateX(3px); }
+  h3 a:not(.anchorjs-link):is(:hover, :focus-visible)::after { transform: translateX(3px); }
   &:hover { border-color: $study-accent; }
   p { margin-bottom: .4rem; }
   .study-meta { font-size: .85rem; color: $study-muted; }

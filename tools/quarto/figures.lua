@@ -19,7 +19,10 @@ local function resolve(src)
   if src:match("^%a[%w+.-]*:") or src:sub(1, 1) == "/" then
     return nil -- a URL or an absolute path: not a file of the study
   end
-  return pandoc.path.join({ input_dir(), src })
+  local path = src:gsub("%%(%x%x)", function(hex) -- fig/a%20b.png is fig/a b.png
+    return string.char(tonumber(hex, 16))
+  end)
+  return pandoc.path.join({ input_dir(), path })
 end
 
 local function exists(path)
@@ -65,30 +68,41 @@ local function linked(img, src, classes)
   return pandoc.Link({ copy }, src, "", pandoc.Attr("", classes))
 end
 
-local MARK = "study-figure-linked"
+local LINKED = "study-figure-linked"
+local UNLABELLED = "study-figure-unlabelled"
+
+local function mark(key)
+  return function(element)
+    element.content = element.content:walk({
+      Image = function(img)
+        img.attributes[key] = "1"
+        return img
+      end,
+    })
+    return element
+  end
+end
 
 return {
-  -- First pass: mark the images that are already links.
-  {
-    Link = function(link)
-      link.content = link.content:walk({
-        Image = function(img)
-          img.attributes[MARK] = "1"
-          return img
-        end,
-      })
-      return link
-    end,
-  },
+  -- First pass: mark the images that are already links, and those in a
+  -- figure without a label (#fig-...).
+  { Link = mark(LINKED), Figure = mark(UNLABELLED) },
   -- Second pass: link the others, with their dark variants.
   {
     Image = function(img)
-      if img.attributes[MARK] then
-        img.attributes[MARK] = nil
+      local unlabelled = img.attributes[UNLABELLED]
+      img.attributes[UNLABELLED] = nil
+      if img.attributes[LINKED] then
+        img.attributes[LINKED] = nil
         return img
       end
       local dark = dark_name(img.src)
       if dark and exists(resolve(dark)) then
+        -- Quarto draws an unlabelled figure from one image only: it would
+        -- drop the dark variant, and the figure in the dark theme with it
+        if unlabelled then
+          error(img.src .. " has a dark variant, so its figure needs a label: ![...](" .. img.src .. "){#fig-...}")
+        end
         return pandoc.Inlines({
           linked(img, img.src, { "study-figure", "light-content" }),
           linked(img, dark, { "study-figure", "dark-content" }),
