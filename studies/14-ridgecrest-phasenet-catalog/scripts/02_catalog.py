@@ -1,0 +1,269 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+"""Evaluate the frozen picks, associate, locate and match by UTC time."""
+
+import json
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+from time import perf_counter
+
+from obspy.geodetics import gps2dist_azimuth
+import seis
+import seis.io as sio
+import seis.associate.octo as octo
+import seis.locate.hypoinverse as hypo
+from seis.core import velocity
+
+STUDY = Path(__file__).resolve().parents[1]
+out = STUDY / "results"
+fig = STUDY / "fig"
+checks = []
+
+
+def save(name, value):
+    (out / name).write_text(
+        json.dumps(value, indent=2, default=float, allow_nan=False) + "\n"
+    )
+
+
+def check(criterion, limit, observed, passed, reason):
+    checks.append(
+        dict(
+            criterion=criterion,
+            limit=limit,
+            observed=observed,
+            verdict="met" if passed else "missed",
+            reason=reason,
+        )
+    )
+
+
+data = STUDY / "data/ridgecrest-ml"
+base = pd.Timestamp("2019-07-08")
+meta = json.loads((out / "waveforms.json").read_text())
+bands = meta["bands"]
+picks = pd.read_csv(out / "picks.csv", keep_default_na=False, parse_dates=["time"])
+inv = seis.read_inventory(data / "stations.xml")
+scsn = []
+analyst = []
+for event in seis.core.to_catalog(sio.read_events(data / "scsn_catalog.xml")):
+    o = event.preferred_origin()
+    if gps2dist_azimuth(o.latitude, o.longitude, 35.705, -117.504)[0] > 50000:
+        continue
+    scsn.append(
+        dict(
+            time=pd.Timestamp(o.time.ns),
+            latitude=o.latitude,
+            longitude=o.longitude,
+            depth=o.depth,
+            magnitude=event.preferred_magnitude().mag,
+        )
+    )
+    for p in event.picks:
+        w = p.waveform_id
+        if w.network_code == "CI" and w.station_code in bands:
+            analyst.append(
+                dict(
+                    time=pd.Timestamp(p.time.ns),
+                    station=w.station_code,
+                    phase_hint=p.phase_hint,
+                )
+            )
+osf = pd.read_csv(data / "osf/picks_gamma_window.csv", sep="\t")
+osf = osf[
+    osf.id.isin([f"CI.{s}..{b}" for s, b in bands.items()])
+    & (osf.prob >= meta["threshold"])
+]
+osf = osf.assign(
+    station=osf.id.str.split(".").str[1],
+    phase_hint=osf.type.str.upper(),
+    time=pd.to_datetime(osf.timestamp, format="ISO8601"),
+)
+
+
+def match(ref, test, window, keys):
+    """Greedily take the smallest available absolute time difference."""
+    a = ref.reset_index(drop=True)
+    b = test.reset_index(drop=True)
+    candidates = (
+        a[keys + ["time"]]
+        .reset_index()
+        .merge(
+            b[keys + ["time"]].reset_index(),
+            on=keys or None,
+            how="inner" if keys else "cross",
+            suffixes=("_a", "_b"),
+        )
+    )
+    dt = (candidates.time_b - candidates.time_a).dt.total_seconds()
+    choices = (
+        candidates.assign(diff=dt.abs())
+        .query("diff<=@window")
+        .sort_values("diff", kind="stable")
+    )
+    pairs = {}
+    taken = set()
+    for r in choices.itertuples():
+        if r.index_a not in pairs and r.index_b not in taken:
+            pairs[r.index_a] = r.index_b
+            taken.add(r.index_b)
+    joint = a.join(pd.Series(pairs, name="other")).join(
+        b.add_prefix("new_"), on="other"
+    )
+    joint["dt"] = (joint.new_time - joint.time).dt.total_seconds()
+    return joint
+
+
+stats = []
+for name, ref in [("SCSN", pd.DataFrame(analyst)), ("OSF", osf)]:
+    result = match(ref, picks, 0.5, ["station", "phase_hint"])
+    for phase in ["P", "S", "both"]:
+        errors = result.dt if phase == "both" else result.dt[result.phase_hint == phase]
+        med = errors.abs().median()
+        frac = errors.notna().mean()
+        stats.append(
+            dict(
+                reference=name,
+                phase=phase,
+                total=len(errors),
+                matched=errors.count(),
+                fraction=frac,
+                median_s=med,
+            )
+        )
+        if (name, phase) in [("SCSN", "P"), ("OSF", "both")]:
+            limit = 0.1 if name == "SCSN" else 0.02
+            check(
+                name + " pick recall",
+                "≥80%",
+                frac,
+                frac >= 0.8,
+                f"{errors.count()}/{len(errors)} ({phase}) within 0.5 s",
+            )
+            check(
+                name + " median |Δt|",
+                f"≤{limit} s",
+                med,
+                med <= limit,
+                "Matched picks only",
+            )
+pd.DataFrame(stats).to_csv(out / "pick_scores.csv", index=False)
+
+start = perf_counter()
+events = octo.associate(
+    picks,
+    inv,
+    (6000.0, 6000.0 / 1.73),
+    zlim=(0, 30000),
+    n_picks=8,
+    n_p_picks=4,
+    n_s_picks=2,
+    n_p_and_s_picks=2,
+)
+assoc = perf_counter()
+depth, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
+model = velocity.layered_model(depth, vp, vp / 1.73)
+located = hypo.locate(events, inv, model, use_catalog_trial=True)
+stop = perf_counter()
+
+
+def hour(table):
+    return table[(table.time >= base) & (table.time < base + pd.Timedelta(hours=1))]
+
+
+origins = located.origins.query("preferred")
+catalog = hour(origins)[
+    ["time", "longitude", "latitude", "depth", "method_id"]
+].sort_values("time")
+catalog.to_csv(out / "catalog.csv", index=False)
+gamma = pd.read_csv(
+    data / "osf/catalog_gamma.csv", sep="\t", parse_dates=["time"]
+).rename(columns={"depth(m)": "depth"})
+refs = {"SCSN": pd.DataFrame(scsn), "GaMMA": hour(gamma)}
+summary = dict(
+    association_s=assoc - start,
+    location_s=stop - assoc,
+    associations=len(events.events),
+    preferred=origins.method_id.value_counts().to_dict(),
+    hour_methods=catalog.method_id.value_counts().to_dict(),
+    osf_stations=pd.read_csv(data / "osf/stations.csv", sep="\t")
+    .station.str.split(".")
+    .str[1]
+    .nunique(),
+    stations=len(bands),
+    missing_station="Q0072",
+    paper_stations=23,
+    settings=dict(
+        start=str(base),
+        seconds=3600,
+        buffer_s=300,
+        early_s=360,
+        radius_km=50,
+        center=[35.705, -117.504],
+        zlim=[0, 30000],
+        vp=6000,
+        vp_vs=1.73,
+        layer_steps_m=int(depth[1] - depth[0]),
+        minima=[8, 4, 2, 2],
+    ),
+    paper_six_minutes=24,
+    local=len(catalog),
+)
+six = base + pd.Timedelta(minutes=6)
+times = []
+for name, ref in {**refs, "seis": catalog}.items():
+    times.extend(
+        dict(catalog=name, minute=t) for t in (ref.time - base).dt.total_seconds() / 60
+    )
+    if name == "seis":
+        summary["six_minutes"] = int((catalog.time < six).sum())
+        continue
+    pairs = match(
+        ref[["time", "latitude", "longitude", "depth", "magnitude"]], catalog, 5, []
+    )
+    pairs["horizontal_km"] = [
+        gps2dist_azimuth(r.latitude, r.longitude, r.new_latitude, r.new_longitude)[0]
+        / 1000
+        if pd.notna(r.dt)
+        else np.nan
+        for r in pairs.itertuples()
+    ]
+    pairs["depth_km"] = (pairs.new_depth - pairs.depth) / 1000
+    pairs.to_csv(out / f"{name}_matches.csv", index=False)
+    n = pairs.dt.count()
+    summary[name] = dict(
+        matched=n,
+        total=len(ref),
+        extra=len(catalog) - n,
+        six=int((ref.time < six).sum()),
+        median=pairs[["horizontal_km", "depth_km", "dt"]].abs().median().to_dict(),
+    )
+    limit = 0.85 if name == "SCSN" else 0.61
+    check(
+        name + " event recall",
+        f"≥{limit}",
+        n / len(ref),
+        n / len(ref) >= limit,
+        f"{n}/{len(ref)} within 5 s",
+    )
+    if name == "SCSN":
+        early = pairs[pairs.time < six].dt.count()
+for key, limit, unit in [
+    ("horizontal_km", 2.6, "km"),
+    ("depth_km", 6.35, "km"),
+    ("dt", 0.68, "s"),
+]:
+    value = summary["SCSN"]["median"][key]
+    check(
+        "Median absolute " + key,
+        f"≤{limit} {unit}",
+        value,
+        value <= limit,
+        "SCSN matches",
+    )
+check("Early SCSN detections", "2", early, early == 2, "Reference origin before 00:06")
+pd.DataFrame(times).to_csv(fig / "activity.csv", index=False)
+save("summary.json", summary)
+save("acceptance.json", checks)

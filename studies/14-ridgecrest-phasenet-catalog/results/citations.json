@@ -1,0 +1,340 @@
+{
+  "files": [
+    "scripts/01_pick.py",
+    "scripts/02_catalog.py",
+    "scripts/03_figures.py",
+    "scripts/plotstyle.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismic Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismic Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.1.0"
+      },
+      "uses": {
+        "seis": [
+          "scripts/01_pick.py:9",
+          "scripts/02_catalog.py:13"
+        ],
+        "seis.pick.seisbench": [
+          "scripts/01_pick.py:11"
+        ],
+        "seis.read": [
+          "scripts/01_pick.py:17"
+        ],
+        "seis.pick.seisbench.pick": [
+          "scripts/01_pick.py:23"
+        ],
+        "seis.io": [
+          "scripts/02_catalog.py:14"
+        ],
+        "seis.associate.octo": [
+          "scripts/02_catalog.py:15"
+        ],
+        "seis.locate.hypoinverse": [
+          "scripts/02_catalog.py:16"
+        ],
+        "seis.core.velocity": [
+          "scripts/02_catalog.py:17"
+        ],
+        "seis.read_inventory": [
+          "scripts/02_catalog.py:48"
+        ],
+        "seis.core.to_catalog": [
+          "scripts/02_catalog.py:51"
+        ],
+        "seis.io.read_events": [
+          "scripts/02_catalog.py:51"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/02_catalog.py:155"
+        ],
+        "seis.core.velocity.layered_model": [
+          "scripts/02_catalog.py:167"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/02_catalog.py:168"
+        ]
+      }
+    },
+    {
+      "key": "woollam2022seisbench",
+      "type": "article",
+      "text": "Woollam, J., Münchmeyer, J., Tilmann, F., Rietbrock, A., Lange, D., Bornstein, T., Diehl, T., Giunchi, C., Haslinger, F., Jozinović, D., Michelini, A., Saul, J., & Soto, H. (2022). SeisBench—A Toolbox for Machine Learning in Seismology. Seismological Research Letters, 93(3), 1695–1709. https://doi.org/10.1785/0220210324 (Also cite the paper of each SeisBench model used, given by its `citation` attribute.)",
+      "remark": "Also cite the paper of each SeisBench model used, given by its `citation` attribute.",
+      "fields": {
+        "author": "Woollam, Jack and M{\\\"u}nchmeyer, Jannes and Tilmann, Frederik and Rietbrock, Andreas and Lange, Dietrich and Bornstein, Thomas and Diehl, Tobias and Giunchi, Carlo and Haslinger, Florian and Jozinovi{\\'c}, Dario and Michelini, Alberto and Saul, Joachim and Soto, Hugo",
+        "title": "{SeisBench}---A Toolbox for Machine Learning in Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2022",
+        "volume": "93",
+        "number": "3",
+        "pages": "1695--1709",
+        "doi": "10.1785/0220210324"
+      },
+      "uses": {
+        "seis.pick.seisbench": [
+          "scripts/01_pick.py:11"
+        ],
+        "seis.pick.seisbench.pick": [
+          "scripts/01_pick.py:23"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "seis.read": [
+          "scripts/01_pick.py:17"
+        ],
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/02_catalog.py:12",
+          "scripts/02_catalog.py:53",
+          "scripts/02_catalog.py:227"
+        ],
+        "seis.read_inventory": [
+          "scripts/02_catalog.py:48"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "seis.read": [
+          "scripts/01_pick.py:17"
+        ],
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/02_catalog.py:12",
+          "scripts/02_catalog.py:53",
+          "scripts/02_catalog.py:227"
+        ],
+        "seis.read_inventory": [
+          "scripts/02_catalog.py:48"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "seis.read": [
+          "scripts/01_pick.py:17"
+        ],
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/02_catalog.py:12",
+          "scripts/02_catalog.py:53",
+          "scripts/02_catalog.py:227"
+        ],
+        "seis.read_inventory": [
+          "scripts/02_catalog.py:48"
+        ]
+      }
+    },
+    {
+      "key": "virtanen2020",
+      "type": "article",
+      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
+      "fields": {
+        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
+        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
+        "journal": "Nature Methods",
+        "volume": "17",
+        "pages": "261--272",
+        "year": "2020",
+        "doi": "10.1038/s41592-019-0686-2"
+      },
+      "uses": {
+        "seis.read": [
+          "scripts/01_pick.py:17"
+        ]
+      }
+    },
+    {
+      "key": "munchmeyer2024pyocto",
+      "type": "article",
+      "text": "Münchmeyer, J. (2024). PyOcto: A high-throughput seismic phase associator. Seismica, 3(1). https://doi.org/10.26443/seismica.v3i1.1130",
+      "fields": {
+        "author": "M{\\\"u}nchmeyer, Jannes",
+        "title": "{PyOcto}: A high-throughput seismic phase associator",
+        "journal": "Seismica",
+        "year": "2024",
+        "volume": "3",
+        "number": "1",
+        "doi": "10.26443/seismica.v3i1.1130"
+      },
+      "uses": {
+        "seis.associate.octo": [
+          "scripts/02_catalog.py:15"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/02_catalog.py:155"
+        ]
+      }
+    },
+    {
+      "key": "klein2002",
+      "type": "techreport",
+      "text": "Klein, F. W. (2002). User's Guide to HYPOINVERSE-2000, a Fortran Program to Solve for Earthquake Locations and Magnitudes (Open-File Report 2002-171). U.S. Geological Survey. https://doi.org/10.3133/ofr02171",
+      "fields": {
+        "author": "Klein, Fred W.",
+        "title": "User's Guide to {HYPOINVERSE-2000}, a {Fortran} Program to Solve for Earthquake Locations and Magnitudes",
+        "institution": "U.S. Geological Survey",
+        "type": "Open-File Report",
+        "number": "2002-171",
+        "year": "2002",
+        "doi": "10.3133/ofr02171"
+      },
+      "uses": {
+        "seis.locate.hypoinverse": [
+          "scripts/02_catalog.py:16"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/02_catalog.py:168"
+        ]
+      }
+    },
+    {
+      "key": "lomax2000",
+      "type": "incollection",
+      "text": "Lomax, A., Virieux, J., Volant, P., & Berge-Thierry, C. (2000). Probabilistic Earthquake Location in 3D and Layered Models. In Thurber, C. H., & Rabinowitz, N. (Eds.), Advances in Seismic Event Location (pp. 101–134). Springer. https://doi.org/10.1007/978-94-015-9536-0_5",
+      "fields": {
+        "author": "Lomax, Anthony and Virieux, Jean and Volant, Philippe and Berge-Thierry, Catherine",
+        "title": "Probabilistic Earthquake Location in {3D} and Layered Models",
+        "booktitle": "Advances in Seismic Event Location",
+        "editor": "Thurber, Clifford H. and Rabinowitz, Nitzan",
+        "series": "Modern Approaches in Geophysics",
+        "publisher": "Springer",
+        "address": "Dordrecht",
+        "year": "2000",
+        "pages": "101--134",
+        "doi": "10.1007/978-94-015-9536-0_5"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/02_catalog.py:155"
+        ]
+      }
+    },
+    {
+      "key": "podvin1991",
+      "type": "article",
+      "text": "Podvin, P., & Lecomte, I. (1991). Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools. Geophysical Journal International, 105(1), 271–284. https://doi.org/10.1111/j.1365-246X.1991.tb03461.x",
+      "fields": {
+        "author": "Podvin, Pascal and Lecomte, Isabelle",
+        "title": "Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools",
+        "journal": "Geophysical Journal International",
+        "year": "1991",
+        "volume": "105",
+        "number": "1",
+        "pages": "271--284",
+        "doi": "10.1111/j.1365-246X.1991.tb03461.x"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/02_catalog.py:155"
+        ]
+      }
+    },
+    {
+      "key": "sethian1996",
+      "type": "article",
+      "text": "Sethian, J. A. (1996). A Fast Marching Level Set Method for Monotonically Advancing Fronts. Proceedings of the National Academy of Sciences, 93(4), 1591–1595. https://doi.org/10.1073/pnas.93.4.1591",
+      "fields": {
+        "author": "Sethian, James A.",
+        "title": "A Fast Marching Level Set Method for Monotonically Advancing Fronts",
+        "journal": "Proceedings of the National Academy of Sciences",
+        "year": "1996",
+        "volume": "93",
+        "number": "4",
+        "pages": "1591--1595",
+        "doi": "10.1073/pnas.93.4.1591"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/02_catalog.py:155"
+        ]
+      }
+    },
+    {
+      "key": "fomel2009",
+      "type": "article",
+      "text": "Fomel, S., Luo, S., & Zhao, H. (2009). Fast Sweeping Method for the Factored Eikonal Equation. Journal of Computational Physics, 228(17), 6440–6455. https://doi.org/10.1016/j.jcp.2009.05.029",
+      "fields": {
+        "author": "Fomel, Sergey and Luo, Songting and Zhao, Hongkai",
+        "title": "Fast Sweeping Method for the Factored Eikonal Equation",
+        "journal": "Journal of Computational Physics",
+        "year": "2009",
+        "volume": "228",
+        "number": "17",
+        "pages": "6440--6455",
+        "doi": "10.1016/j.jcp.2009.05.029"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/02_catalog.py:155"
+        ]
+      }
+    },
+    {
+      "key": "treister2016",
+      "type": "article",
+      "text": "Treister, E., & Haber, E. (2016). A Fast Marching Algorithm for the Factored Eikonal Equation. Journal of Computational Physics, 324, 210–225. https://doi.org/10.1016/j.jcp.2016.08.012",
+      "fields": {
+        "author": "Treister, Eran and Haber, Eldad",
+        "title": "A Fast Marching Algorithm for the Factored Eikonal Equation",
+        "journal": "Journal of Computational Physics",
+        "year": "2016",
+        "volume": "324",
+        "pages": "210--225",
+        "doi": "10.1016/j.jcp.2016.08.012"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/02_catalog.py:155"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}
