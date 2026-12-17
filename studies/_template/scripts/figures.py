@@ -1,0 +1,151 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+"""Draw each figure for the site's light and dark themes, from the data it plots.
+
+    save_figure("catalog_summary", draw, data)
+
+writes the plotted data, then draws it twice from that file:
+
+    fig/catalog_summary.csv        the data (a dict of tables gives
+                                   fig/catalog_summary.<key>.csv, one per table)
+    fig/catalog_summary.png        light theme
+    fig/catalog_summary.dark.png   dark theme
+
+`draw(data, theme)` returns a matplotlib figure and reads nothing but `data`,
+the tables as read back from the CSV files (parse dates and the like inside
+`draw`). A presentation fix then redraws from the committed files, without the
+raw data: `draw_figure("catalog_summary", draw)`.
+
+Rules for every figure (CONTRIBUTING.md, "Figures"):
+- at most 8 inches wide, drawn at 150 dpi, and no text under 10 pt: the site
+  shows figures on phones at half their pixel width, where 10 pt is about
+  10 px. `save_figure` refuses a wider figure or smaller text;
+- programs in the seis documentation's colours, `colour("hypoinverse", theme)`,
+  with markers or line styles that differ too, so colour is never the only cue;
+- an opaque background in the page's colour, so that the full-size PNG a reader
+  opens from the page reads well on its own.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.figure  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.text  # noqa: E402
+import pandas as pd  # noqa: E402
+
+FIG = Path(__file__).resolve().parents[1] / "fig"
+DPI = 150
+MAX_WIDTH_IN = 8.0
+MIN_FONT_PT = 10.0
+
+#: Per theme: text, secondary text, grid lines and the page background
+#: (as the seis documentation's figures, docs/benchmarks/_plots.py).
+THEMES = {
+    "light": {"text": "#1d2b36", "muted": "#5b6670", "grid": "#e3e6e9", "surface": "#fcfeff"},
+    "dark": {"text": "#e6e9ec", "muted": "#9aa4ad", "grid": "#2c333b", "surface": "#1a1a1a"},
+}
+
+#: One colour per program and theme: a copy of docs/assets/programs.css in
+#: seisbrain/seis, the single source of these colours; update both together.
+COLOURS = {
+    "light": {
+        "seis": "#b4441f", "obspy": "#b08e15", "scipy": "#1f68bc", "hypoinverse": "#0f84a6",
+        "nonlinloc": "#3f9b65", "growclust": "#ce54a7", "hypodd": "#5847b7", "hash": "#1c7abb",
+        "pyocto": "#049182", "filterpicker": "#168f70", "seisbench": "#4158bd",
+        "sourcespec": "#825eb9", "seisdvv": "#9558b2",
+    },
+    "dark": {
+        "seis": "#c55d41", "obspy": "#bc990c", "scipy": "#5894e0", "hypoinverse": "#32a0c5",
+        "nonlinloc": "#59b47d", "growclust": "#cf71bd", "hypodd": "#7f76dc", "hash": "#58a5e4",
+        "pyocto": "#2baea1", "filterpicker": "#4ab494", "seisbench": "#6985e7",
+        "sourcespec": "#a789db", "seisdvv": "#ba7bd2",
+    },
+}
+
+Data = pd.DataFrame | dict[str, pd.DataFrame]
+
+
+def colour(program: str, theme: str) -> str:
+    """The colour of `program` (seis, hypoinverse, growclust, ...) in `theme`."""
+    return COLOURS[theme][program.lower()]
+
+
+def style(theme: str) -> dict:
+    """matplotlib settings for `theme`."""
+    t = THEMES[theme]
+    return {
+        "figure.facecolor": t["surface"],
+        "axes.facecolor": t["surface"],
+        "savefig.facecolor": t["surface"],
+        "text.color": t["text"],
+        "axes.labelcolor": t["text"],
+        "axes.edgecolor": t["muted"],
+        "xtick.color": t["muted"],
+        "ytick.color": t["muted"],
+        "xtick.labelcolor": t["text"],
+        "ytick.labelcolor": t["text"],
+        "grid.color": t["grid"],
+        "legend.labelcolor": t["text"],
+        "legend.facecolor": t["surface"],
+        "legend.edgecolor": t["grid"],
+        "font.size": MIN_FONT_PT,
+        "axes.titlesize": 11,
+        "legend.fontsize": MIN_FONT_PT,
+        "xtick.labelsize": MIN_FONT_PT,
+        "ytick.labelsize": MIN_FONT_PT,
+    }
+
+
+def _check(name: str, fig: matplotlib.figure.Figure) -> None:
+    width = fig.get_size_inches()[0]
+    if width > MAX_WIDTH_IN + 1e-9:
+        raise ValueError(f"{name}: {width:g} in wide; at most {MAX_WIDTH_IN:g} (stack or split the panels)")
+    small = sorted(
+        {t.get_text() for t in fig.findobj(matplotlib.text.Text)
+         if t.get_visible() and t.get_text().strip() and t.get_fontsize() < MIN_FONT_PT}
+    )
+    if small:
+        raise ValueError(f"{name}: text under {MIN_FONT_PT:g} pt: {small[:5]}")
+
+
+def _data_files(name: str) -> list[Path]:
+    if not name or "." in name or "/" in name:
+        raise ValueError(f"figure name {name!r}: a file stem without dots, e.g. catalog_summary")
+    single = FIG / f"{name}.csv"
+    return [single] if single.exists() else sorted(FIG.glob(f"{name}.*.csv"))
+
+
+def draw_figure(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure]) -> None:
+    """Draw fig/<name>.png and fig/<name>.dark.png from fig/<name>*.csv."""
+    files = _data_files(name)
+    if not files:
+        raise FileNotFoundError(f"no data for {name} in {FIG}")
+    if files[0].name == f"{name}.csv":
+        data: Data = pd.read_csv(files[0])
+    else:
+        data = {f.name[len(name) + 1 : -len(".csv")]: pd.read_csv(f) for f in files}
+    for theme, suffix in (("light", ""), ("dark", ".dark")):
+        with plt.rc_context(style(theme)):
+            fig = draw(data, theme)
+            try:
+                _check(name, fig)
+                fig.savefig(FIG / f"{name}{suffix}.png", dpi=DPI)
+            finally:
+                plt.close(fig)
+
+
+def save_figure(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure], data: Data) -> None:
+    """Write the data of figure `name` to fig/, then draw it for both themes."""
+    FIG.mkdir(exist_ok=True)
+    for old in _data_files(name):
+        old.unlink()
+    tables = {"": data} if isinstance(data, pd.DataFrame) else data
+    for key, table in tables.items():
+        table.to_csv(FIG / (f"{name}.{key}.csv" if key else f"{name}.csv"), index=False)
+    draw_figure(name, draw)

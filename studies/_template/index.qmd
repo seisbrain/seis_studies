@@ -23,10 +23,10 @@ What was fetched, from where, and what was left out. Details and terms are in `d
 
 ## 2. Results
 
-Short sections, each naming the scripts that produced it. Figures go in `fig/` and are drawn by the scripts:
+Short sections, each naming the scripts that produced it. Figures go in `fig/` and are drawn by the scripts with `scripts/figures.py`, for the light and the dark theme, from the data beside them (CONTRIBUTING.md, "Figures"). Name the light one; the site swaps in `fig/catalog_summary.dark.png` in the dark theme and links the figure to its full-size file:
 
 ```markdown
-![What the figure shows.](fig/overview_map.png){#fig-overview-map fig-alt="Overview map"}
+![What to read from the figure.](fig/catalog_summary.png){#fig-catalog-summary fig-alt="What the figure shows, for a reader who cannot see it: the kind of plot, its panels and the pattern that matters."}
 ```
 
 Numbers can be quoted from the files in `results/`, or computed in a Python cell from them. A page with code cells is rendered on the machine that ran the study, and `_freeze/` is committed with it (see CONTRIBUTING.md).

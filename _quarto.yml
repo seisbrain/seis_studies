@@ -16,6 +16,9 @@ execute:
 
 shortcodes:
   - tools/quarto/shortcodes.lua
+# Each figure links to its full-size file and swaps in its dark variant
+filters:
+  - tools/quarto/figures.lua
 
 website:
   title: "seis case studies"
@@ -38,6 +41,8 @@ website:
 
 format:
   html:
+    # Bare URLs (the DOIs in the reference lists) become links
+    from: markdown+autolink_bare_uris
     theme:
       light: [flatly, theme/light.scss, theme/common.scss]
       dark: [darkly, theme/dark.scss, theme/common.scss]

@@ -32,6 +32,9 @@ jobs:
       - name: Check that every page with code cells is frozen
         run: tools/check_frozen.sh
 
+      - name: Check that every figure has its dark variant, or is listed
+        run: tools/check_figures.sh
+
       - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2
         with:
           version: ${{ env.QUARTO_VERSION }}

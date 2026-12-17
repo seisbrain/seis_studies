@@ -11,7 +11,7 @@ $link-decoration: none;
 
 /*-- scss:rules --*/
 // One link style, as in the seis docs: ink text, accent underline.
-#quarto-document-content :is(p, li, td, summary) a {
+#quarto-document-content :is(p, li, td, summary, figcaption) a {
   color: $study-ink;
   text-decoration: underline;
   text-decoration-color: $study-accent;
@@ -23,9 +23,37 @@ $link-decoration: none;
 .navbar-title { font-weight: 650; letter-spacing: -0.02em; }
 :not(pre) > code { color: $code-color; }
 
-// Figures: the PNGs have white backgrounds, so give them a frame in both themes.
-.quarto-figure img { border: 1px solid $border-color; border-radius: 6px; background: #ffffff; }
+// Output and plain text blocks (fences without a language) get the code
+// block's box; long lines scroll inside it.
+#quarto-document-content pre:not(.sourceCode) {
+  background: $code-bg;
+  border-radius: 6px;
+  padding: .6rem .8rem;
+  overflow-x: auto;
+}
+
+// Figures. tools/quarto/figures.lua links each image to its full-size file
+// (a.study-figure) and adds the dark variant when there is one.
+.quarto-figure .study-figure { display: block; }
+.quarto-figure .study-figure img { border: 1px solid $border-color; border-radius: 6px; }
+// A figure drawn for the light theme only keeps its white sheet, dimmed in
+// the dark theme (dark.scss)
+.quarto-figure .study-figure:not(.light-content, .dark-content) img {
+  background: #ffffff;
+  padding: $study-figure-sheet-padding;
+  filter: $study-figure-sheet-filter;
+}
 .figure-caption, figcaption { color: $study-muted; }
+// Phones: a figure keeps at least half its pixel width (labels drawn at 10 pt
+// and 150 dpi stay 10 px high) and scrolls sideways; a tap opens it full size.
+@media (max-width: 576px) {
+  #quarto-document-content .quarto-figure .study-figure { overflow-x: auto; }
+  #quarto-document-content .quarto-figure .study-figure img {
+    width: calc(var(--study-fig-width, 200%) / 2);
+    max-width: none;
+    height: auto;
+  }
+}
 
 // Landing page cards
 .study-list { display: grid; gap: 1rem; margin-top: 1.25rem; }
@@ -34,8 +62,17 @@ $link-decoration: none;
   border-radius: 10px;
   padding: 1rem 1.2rem;
   background: $study-card-bg;
-  h3 { margin: 0 0 .35rem; font-size: 1.2rem; }
+  h3 { margin: 0 0 .35rem; font-size: 1.2rem; font-weight: $headings-font-weight; }
   h3 a { color: $study-ink; text-decoration: none; }
+  // Click cue, as on the seis docs' cards: an accent arrow after the title
+  h3 a::after {
+    content: "\2192" / "";
+    margin-left: .35em;
+    color: $study-accent;
+    display: inline-block;
+    transition: transform .15s ease;
+  }
+  h3 a:is(:hover, :focus-visible)::after { transform: translateX(3px); }
   &:hover { border-color: $study-accent; }
   p { margin-bottom: .4rem; }
   .study-meta { font-size: .85rem; color: $study-muted; }
@@ -49,28 +86,40 @@ details.study-details {
   border-radius: 6px;
   padding: .55rem .9rem;
   margin-bottom: .8rem;
-  summary { font-weight: 600; cursor: pointer; }
+  summary { font-weight: 600; cursor: pointer; color: $study-ink; }
   &[open] summary { margin-bottom: .6rem; }
   table { font-size: .9rem; margin-bottom: .3rem; width: auto; }
   table td { padding: .2rem .5rem; }
   table td:first-child { color: $study-muted; padding-right: 1.5rem; white-space: nowrap; }
 }
 
-// Embedded in the seis docs (an iframe): no navbar, title, footer or margins;
-// the seis page gives the title and the navigation.
-html.study-embedded {
-  body { padding-top: 0 !important; min-height: 0 !important; background: transparent; }
-  #quarto-header, #title-block-header, footer.footer, .nav-footer, #quarto-margin-sidebar,
-  #quarto-sidebar, .quarto-title-banner { display: none !important; }
-  #quarto-content { margin-top: 0 !important; padding-top: 0 !important; }
-  main.content { margin-top: 0 !important; padding-top: 0 !important; }
-  .page-columns { min-height: 0 !important; }
-  #quarto-content > main { padding-bottom: 0 !important; margin-bottom: 0 !important; }
-  // The frame takes the page's height but not its width: wide content scrolls in
-  // its own block, and long inline code wraps, so the page never scrolls sideways.
-  & { overflow-x: hidden; }
+// Nothing wider than the text column: wide blocks scroll on their own and
+// long inline code wraps, so the page never scrolls sideways.
+@mixin fit-column {
   pre, .cell-output, .table-responsive, figure { overflow-x: auto; max-width: 100%; }
   table { display: block; overflow-x: auto; max-width: 100%; }
   :not(pre) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  :is(a, h1, h2, h3, h4, h5, h6) { overflow-wrap: anywhere; }  // long URLs and names
   img { max-width: 100%; height: auto; }
+}
+@media (max-width: 767.98px) {
+  #quarto-document-content { @include fit-column; }
+}
+
+// Embedded in the seis docs (an iframe): no navbar, title, footer or margins;
+// the seis page gives the title and the navigation. The page keeps its own
+// background, which is the docs' page colour.
+html.study-embedded {
+  body { padding-top: 0 !important; min-height: 0 !important; }
+  #quarto-header, #title-block-header, footer.footer, .nav-footer, #quarto-margin-sidebar,
+  #quarto-sidebar, .quarto-title-banner { display: none !important; }
+  #quarto-content { margin-top: 0 !important; padding-top: 0 !important; }
+  // The study spans the whole frame, without Quarto's gutter columns, so its
+  // text lines up with the docs page's title
+  main.content { margin-top: 0 !important; padding-top: 0 !important; grid-column: screen-start / screen-end; }
+  .page-columns { min-height: 0 !important; }
+  #quarto-content > main { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+  // The frame takes the page's height but not its width
+  & { overflow-x: hidden; }
+  @include fit-column;
 }
