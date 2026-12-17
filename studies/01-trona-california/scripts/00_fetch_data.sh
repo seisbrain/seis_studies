@@ -10,10 +10,15 @@ set -euo pipefail
 D="$(cd "$(dirname "$0")/.." && pwd)/data"
 UA='generic-research-client/1.0'
 mkdir -p "$D/scedc_events" "$D/comcat_detail"
-get() {  # get OUT URL: into OUT.part, renamed only on HTTP 200
+get() {  # get OUT URL: into a temporary file, renamed only on HTTP 200 with a body
   [ -s "$1" ] && return 0
-  curl -sS -f -A "$UA" --max-time 600 -o "$1.part" "$2" || { rm -f "$1.part"; echo "$1: download failed" >&2; return 1; }
-  mv "$1.part" "$1"; sleep 0.5
+  local part="$1.part.$$" code
+  code=$(curl -sS -A "$UA" --max-time 600 -o "$part" -w '%{http_code}' "$2") || code=failed
+  if [ "$code" != 200 ] || [ ! -s "$part" ]; then
+    rm -f "$part"; echo "$1: download failed (HTTP $code)" >&2; return 1
+  fi
+  mv "$part" "$1" || return 1
+  sleep 0.5
 }
 CC=https://earthquake.usgs.gov/fdsnws/event/1/query
 BOX='minlatitude=35.49&maxlatitude=36.03&minlongitude=-117.72&maxlongitude=-117.04'

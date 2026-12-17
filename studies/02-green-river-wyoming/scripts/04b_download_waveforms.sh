@@ -6,6 +6,7 @@ set -euo pipefail
 GR="$(cd "$(dirname "$0")/.." && pwd)"
 UA='generic-research-client/1.0'
 . "$GR/scripts/_fetch.sh"
+NODATA_OK=1  # an event with no waveforms is an answer, not an error
 D=$GR/data/waveforms; mkdir -p $D
 LOG=$GR/data/waveforms_download.log
 for f in $GR/data/waveform_requests/*.txt; do

@@ -26,7 +26,7 @@ import sys
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))  # scripts dir (python -I)
 import numpy as np
 import pandas as pd
-from common import DETAIL_START, OUT, km_xy, uuss_model
+from common import DATA, DETAIL_START, OUT, km_xy, uuss_model
 
 src = pickle.load(open(OUT / "source.pkl", "rb"))
 ml = pd.read_csv(OUT / "ml_seis.csv", index_col="event_id")
@@ -61,10 +61,33 @@ res["deep_events_depth_scan"] = dict(sorted(rows.items(), key=lambda kv: kv[1]["
 
 nll = pickle.load(open(OUT / "nll.pkl", "rb"))["runs"]
 res["nonlinloc"] = {}
+located = {}
 for name, run in nll.items():
-    origin = run.origins[run.origins.preferred]
-    res["nonlinloc"][name] = {"events": int(len(origin)), "depth_m_bsl_median": round(float(origin.depth.median()), 0),
+    # as 09_location_figures.py: events NonLinLoc did not locate keep their
+    # input origin as preferred, so take only NonLinLoc's own origins
+    pref = run.origins[run.origins.preferred]
+    origin = pref[pref.method_id.astype(str).str.contains("nonlinloc")].set_index("event_id")
+    located[name] = origin
+    res["nonlinloc"][name] = {"events": int(len(origin)), "not_located": int(len(pref) - len(origin)),
+                              "depth_m_bsl_median": round(float(origin.depth.median()), 0),
                               "rms_s_median": round(float(origin.standard_error.median()), 3)}
+both = sorted(set.intersection(*(set(o.index) for o in located.values())))
+res["nonlinloc_located_in_every_run"] = {"events": len(both), **{
+    name: {"depth_m_bsl_median": round(float(o.loc[both].depth.median()), 0), "rms_s_median": round(float(o.loc[both].standard_error.median()), 3)}
+    for name, o in located.items()}}
+
+# The catalog and its products (01_download_catalog.sh)
+wide = pd.read_csv(DATA / "comcat_look" / "wide.csv")
+details = sorted((DATA / "comcat" / "detail").glob("*.geojson"))
+sources = {"uu": 0, "us": 0}
+tensors = []
+for f in details:
+    products = json.load(open(f))["properties"]["products"]
+    for src in sources:
+        sources[src] += any(p.get("source") == src for p in products.get("phase-data", []))
+    tensors += [f.stem + " " + p.get("source", "") for p in products.get("moment-tensor", [])]
+res["catalog_products"] = {"wide_box_events": int(len(wide)), "box_details": len(details),
+                           "events_with_phase_data": sources, "moment_tensors": tensors}
 
 top = float(uuss_model(datum=1990.0).depth.values[0])  # model top, m below sea level
 start = hyp["catalogs"]["fixed_terms"].origins

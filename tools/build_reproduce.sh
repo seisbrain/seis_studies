@@ -6,7 +6,10 @@
 # environment record, REPRODUCE.md (as README.md), tools/environment.py and the
 # licences (LICENSE for the code, LICENSE-CONTENT for text and figures).
 # Raw data is never in git: this refuses a tracked data/ file other than
-# SOURCE.md, any other kind of file in scripts/, and symbolic links.
+# SOURCE.md, any other kind of file in scripts/, and symbolic links. Every
+# member is copied from git's index (what `git ls-files` lists), not from the
+# working tree, so a local edit or a link put in a file's place cannot enter
+# the archive.
 #
 #   tools/build_reproduce.sh [SITE_DIR]     (default _site)
 set -euo pipefail
@@ -15,6 +18,20 @@ site=${1:-_site}
 [ -d "$site" ] || { echo "no rendered site at $site" >&2; exit 1; }
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
+
+copy() {  # copy PATH DEST: the indexed blob of a regular file
+  local mode
+  mode=$(git ls-files -s -- "$1" | awk '{ print $1 }')
+  case $mode in
+    100644) ;;
+    100755) ;;
+    *) echo "refusing $1: not a regular file in git (mode ${mode:-none})" >&2; exit 1 ;;
+  esac
+  mkdir -p "$(dirname "$2")"
+  git cat-file blob ":$1" > "$2"
+  [ "$mode" = 100755 ] && chmod +x "$2"
+  return 0
+}
 
 for dir in studies/*/; do
   dir=${dir%/}
@@ -25,7 +42,6 @@ for dir in studies/*/; do
   [ "${data[*]}" = "$dir/data/SOURCE.md" ] || { echo "$dir/data must track only SOURCE.md: ${data[*]}" >&2; exit 1; }
   mapfile -t files < <(git ls-files -- "$dir/scripts" "$dir/data/SOURCE.md" "$dir/environment.json" "$dir/REPRODUCE.md")
   for f in "${files[@]}"; do
-    [ -L "$f" ] && { echo "refusing the symbolic link $f" >&2; exit 1; }
     case $f in
       "$dir/data/SOURCE.md" | "$dir/environment.json" | "$dir/REPRODUCE.md") ;;
       "$dir/scripts/"*.py | "$dir/scripts/"*.sh | "$dir/scripts/requests/"*.txt) ;;  # code and request bodies
@@ -40,11 +56,11 @@ for dir in studies/*/; do
   for f in "${files[@]}"; do
     rel=${f#"$dir/"}
     [ "$rel" = REPRODUCE.md ] && rel=README.md
-    mkdir -p "$stage/$slug/$(dirname "$rel")"
-    cp "$f" "$stage/$slug/$rel"
+    copy "$f" "$stage/$slug/$rel"
   done
-  cp tools/environment.py "$stage/$slug/tools/"
-  cp LICENSE LICENSE-CONTENT "$stage/$slug/"
+  copy tools/environment.py "$stage/$slug/tools/environment.py"
+  copy LICENSE "$stage/$slug/LICENSE"
+  copy LICENSE-CONTENT "$stage/$slug/LICENSE-CONTENT"
   mkdir -p "$site/studies/$slug"
   out=$(cd "$site/studies/$slug" && pwd)/reproduce.zip
   rm -f "$out"

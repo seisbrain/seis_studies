@@ -1,7 +1,16 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """Polarity statistics per event (UUSS analyst polarities, completed by seis.pick.polarity where UUSS has none), HASH
-on them, the 1995 and 2000 collapses with relaxed gap limits, and a figure."""
+on them, the 1995 and 2000 collapses with relaxed gap limits, and a figure.
+
+Corrected and rerun after the first run, on the same machine and environment:
+the first run took each pick's phase from common.p_picks_with_phase, which
+joins the arrivals of every origin. After Hypoinverse each pick has an arrival
+in the UUSS origin and in the seis origin, so the per-event statistics, the
+ray statistics and the left panel of the figure counted most picks twice.
+Each pick now takes its phase from the preferred origin's arrival, once.
+HASH was not affected (EventTables keeps one of each repeated pick); its
+results are unchanged by the rerun."""
 
 import json
 import pickle
@@ -16,7 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seis.source.hash as ahash
-from common import FIG, OUT, load_inventory, load_tables, p_picks_with_phase, uuss_model
+from common import FIG, OUT, load_inventory, load_tables, uuss_model
 from seis import core
 
 tables, cid = load_tables()
@@ -29,7 +38,12 @@ DEC = ["positive", "negative"]
 
 # merged polarity: UUSS where decided, else seis (waveform) where decided
 pw = pol.set_index("resource_id")
-picks = p_picks_with_phase(cat)
+pref = cat.origins[cat.origins.preferred]
+parr = cat.arrivals[cat.arrivals.origin_id.isin(pref.resource_id)][["pick_id", "phase"]]
+assert parr.pick_id.is_unique, "one preferred-origin arrival per pick"
+picks = cat.picks.merge(parr.rename(columns={"pick_id": "resource_id"}), on="resource_id", how="left", validate="one_to_one")
+picks["phase_hint"] = picks["phase_hint"].where(picks["phase_hint"] != "", picks["phase"].fillna(""))
+picks = picks.drop(columns="phase")
 seis_pol = picks.resource_id.map(pw.polarity)
 merged = picks.polarity.where(picks.polarity.isin(DEC), seis_pol.where(seis_pol.isin(DEC), picks.polarity))
 picks = picks.assign(polarity=merged)
@@ -42,6 +56,7 @@ pp = picks[picks.phase_hint == "P"]
 g = pp.groupby("event_id").polarity.value_counts().unstack(fill_value=0).reindex(columns=DEC, fill_value=0)
 g["n"] = g.positive + g.negative
 g["fneg"] = g.negative / g.n
+g = g[g.n > 0]
 g = g.join(o[["time", "latitude", "longitude"]])
 g["comcat_id"] = g.index.map(cid)
 uu = tables.origins[tables.origins.preferred].set_index("event_id")
@@ -49,9 +64,23 @@ g["uu_depth"] = uu.depth.reindex(g.index)
 la = g.latitude.between(41.53, 41.60) & g.longitude.between(-109.93, -109.83)
 g["group"] = np.where(g.comcat_id.isin(["uu50109970", "uu50194715"]), "1995/2000 collapses", np.where(g.uu_depth > 10000, "deep in ComCat (>10 km)", np.where(la, "Little America cluster", "other district events")))
 g.to_csv(OUT / "polarity_per_event.csv")
-summ = {"events_n_ge_6": int((g.n >= 6).sum())}
+# Decided polarities that are not counted: picks with no phase (no hint and no
+# preferred-origin arrival) and decided S picks
+decided = picks.polarity.isin(DEC)
+summ = {"decided_p_polarities": int(g.n.sum()), "events_n_ge_6": int((g.n >= 6).sum()),
+        "decided_not_counted": {"no_phase": int((decided & (picks.phase_hint == "")).sum()),
+                                "not_p": int((decided & ~picks.phase_hint.isin(["P", ""])).sum())},
+        # the groups: the two collapses by ComCat id; ComCat depth > 10 km; the
+        # Little America box (41.53-41.60 N, 109.93-109.83 W, seis locations,
+        # any year: wider than the 2024-26 sequence of 05_catalog_summary.py);
+        # the other events
+        "groups": {}}
 for grp, x in g[g.n >= 6].groupby("group"):
-    summ[grp] = {"events": int(len(x)), "fneg_median": round(float(x.fneg.median()), 2), "all_negative": int((x.fneg == 1).sum()), "fneg_ge_0.8": int((x.fneg >= 0.8).sum()), "polarities_median": float(x.n.median())}
+    summ["groups"][grp] = {"events": int(len(x)), "fneg_median": round(float(x.fneg.median()), 2), "all_negative": int((x.fneg == 1).sum()),
+                           "fneg_ge_0.8": int((x.fneg >= 0.8).sum()), "with_a_compression": int((x.positive > 0).sum()),
+                           "compressions_ge_30pct": int((x.fneg <= 0.7).sum()), "polarities_median": float(x.n.median()),
+                           "before_2024_11": int((x.time < "2024-11-01").sum())}
+summ["collapses"] = {r.comcat_id: {"up": int(r.positive), "down": int(r.negative)} for r in g[g.group == "1995/2000 collapses"].itertuples()}
 
 # HASH: merged polarities, relaxed limits for the sparse network
 KW = dict(max_azimuthal_gap=180.0, max_takeoff_gap=90.0, max_distance=300000.0, min_observations=6)

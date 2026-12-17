@@ -30,6 +30,16 @@
   "Q3": 12,
   "Q4": 23
  },
+ "north_cluster_2026_11_04_m2.5": [
+  {
+   "id": "ci41358343",
+   "mag": 3.12
+  },
+  {
+   "id": "ci41358359",
+   "mag": 2.69
+  }
+ ],
  "burst_2026_11_14_15": {
   "events_within_5km_of_35.93N_117.71W": 18,
   "depth_km_min_max": [
@@ -39,11 +49,12 @@
   "mag_max": 2.2
  },
  "north_cluster_growclust_depth_km": {
-  "events": 110,
+  "events": 107,
+  "not_relocated_within_6km": 3,
   "p5_50_95": [
-   1.0,
+   1.1,
    2.3,
-   2.9
+   2.8
   ]
  },
  "hypodd_minus_growclust_depth_km": {
@@ -51,6 +62,10 @@
   "median": 0.091,
   "abs_median": 0.526,
   "deeper_in_hypodd_by_0.5_to_1.5": 634
+ },
+ "hash_growclust_vs_scsn": {
+  "a_or_b_matches": 18,
+  "a_or_b_kagan_median": 33.3
  },
  "hash_hypoinverse_vs_scsn": {
   "matches": 172,
@@ -60,12 +75,13 @@
  },
  "hash_growclust_vs_hypoinverse_locations": {
   "events": 707,
-  "kagan_median": 18.5
+  "kagan_median": 18.5,
+  "grade_b_on_one_d_on_other": 15
  },
  "spectral_fits": {
   "fits": 17012,
   "fitted": 13331,
-  "t_star_at_lower_bound_of_fitted": 0.289,
+  "t_star_within_10pct_of_lower_bound_of_fitted": 0.289,
   "fc_at_upper_bound_of_all": 0.214
  }
 }

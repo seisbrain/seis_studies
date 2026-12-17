@@ -48,6 +48,8 @@ res["garlock"] = {"depth_km_median": round(float(g_eq.depth.median()), 1), "dept
                   "mag_max": float(g_eq.mag.max())}
 q = eq[north & (eq.time.dt.year == 2026)].time.dt.quarter.value_counts().sort_index()
 res["north_cluster_2026_by_quarter"] = {f"Q{k}": int(v) for k, v in q.items()}
+n4 = eq[north & (eq.time.dt.strftime("%Y-%m-%d") == "2026-11-04") & (eq.mag >= 2.5)]
+res["north_cluster_2026_11_04_m2.5"] = [{"id": i, "mag": float(m)} for i, m in zip(n4.id, n4.mag)]
 b = eq[(eq.time >= "2026-11-14") & (eq.time < "2026-11-16")]
 bx, by = xy(35.93, -117.71)
 b = b[np.hypot(b.x - bx, b.y - by) <= 5.0]
@@ -56,15 +58,21 @@ res["burst_2026_11_14_15"] = {"events_within_5km_of_35.93N_117.71W": int(len(b))
 
 g = pd.read_pickle(OUT / "growclust_table.pkl").set_index("event_id")
 h = pd.read_pickle(OUT / "hypodd_table.pkl").set_index("event_id")
-gx, gy = xy(g.latitude, g.longitude)
-gn = g[np.hypot(gx - nx, gy - ny) <= 6.0]
-res["north_cluster_growclust_depth_km"] = {"events": int(len(gn)), "p5_50_95": (np.percentile(gn.depth, [5, 50, 95]) / 1000).round(1).tolist()}
+gr = g[g.relocated]  # rows GrowClust did not relocate keep their input location
+gx, gy = xy(gr.latitude, gr.longitude)
+gn = gr[np.hypot(gx - nx, gy - ny) <= 6.0]
+gx_all, gy_all = xy(g.latitude, g.longitude)
+res["north_cluster_growclust_depth_km"] = {"events": int(len(gn)), "not_relocated_within_6km": int((~g.relocated & (np.hypot(gx_all - nx, gy_all - ny) <= 6.0)).sum()),
+                                          "p5_50_95": (np.percentile(gn.depth, [5, 50, 95]) / 1000).round(1).tolist()}
 both = g[g.relocated].index.intersection(h[h.relocated].index)  # as 18_relocation_figures.py
 dz = (h.loc[both].depth - g.loc[both].depth) / 1000
 res["hypodd_minus_growclust_depth_km"] = {"events": int(len(both)), "median": round(float(dz.median()), 3),
                                           "abs_median": round(float(dz.abs().median()), 3),
                                           "deeper_in_hypodd_by_0.5_to_1.5": int(dz.between(0.5, 1.5).sum())}
 
+hg = pd.read_pickle(OUT / "hash_scsn_vs_scsn.pkl")
+res["hash_growclust_vs_scsn"] = {"a_or_b_matches": int(hg.quality.isin(["A", "B"]).sum()),
+                                 "a_or_b_kagan_median": round(float(hg.loc[hg.quality.isin(["A", "B"]), "kagan"].median()), 1)}
 hj = pd.read_pickle(OUT / "hash_scsn_hypo_vs_scsn.pkl")
 bq = hj[hj.quality == "B"]
 res["hash_hypoinverse_vs_scsn"] = {"matches": int(len(hj)), "b_matches": int(len(bq)), "b_within_21deg": int((bq.kagan <= 21).sum()),
@@ -72,12 +80,15 @@ res["hash_hypoinverse_vs_scsn"] = {"matches": int(len(hj)), "b_matches": int(len
 a = pd.read_pickle(OUT / "hash_scsn.pkl"); c = pd.read_pickle(OUT / "hash_scsn_hypo.pkl")
 ac = a.merge(c, on="event_id", suffixes=("_g", "_h"))
 k = [kagan_angle((r.strike_1_g, r.dip_1_g, r.rake_1_g), (r.strike_1_h, r.dip_1_h, r.rake_1_h)) for r in ac.itertuples()]
-res["hash_growclust_vs_hypoinverse_locations"] = {"events": int(len(ac)), "kagan_median": round(float(np.median(k)), 1)}
+grades = ac.quality_g + ac.quality_h
+res["hash_growclust_vs_hypoinverse_locations"] = {"events": int(len(ac)), "kagan_median": round(float(np.median(k)), 1),
+                                                  "grade_b_on_one_d_on_other": int(grades.isin(["BD", "DB"]).sum())}
 
 f = pd.read_pickle(OUT / "source_fits.pkl")
 good = f[f.status == 0]
 res["spectral_fits"] = {"fits": int(len(f)), "fitted": int(len(good)),
-                        "t_star_at_lower_bound_of_fitted": round(float((good.t_star <= asrc.DEFAULTS["t_star_min"] * 1.1).mean()), 3),
+                        # within 10 % of the lower bound (a fitted value never sits exactly on it)
+                        "t_star_within_10pct_of_lower_bound_of_fitted": round(float((good.t_star <= asrc.DEFAULTS["t_star_min"] * 1.1).mean()), 3),
                         "fc_at_upper_bound_of_all": round(float((f.status == 4).mean()), 3)}
 json.dump(res, open(OUT / "report_checks.json", "w"), indent=1)
 print(json.dumps(res, indent=1))

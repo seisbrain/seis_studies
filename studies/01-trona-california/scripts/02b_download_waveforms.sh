@@ -21,8 +21,8 @@ fetch() {
     --data-binary @"waveform_requests/events/$1" -o "$out.part" -w "%{http_code}" \
     "https://service.scedc.caltech.edu/fdsnws/dataselect/1/query") || { rm -f "$out.part"; echo "$1: transfer failed" >&2; return 1; }
   case $code in
-    200) mv "$out.part" "$out" ;;
-    204) rm -f "$out.part"; : > "$out.nodata" ;;
+    200) [ -s "$out.part" ] && mv "$out.part" "$out" || { rm -f "$out.part"; echo "$1: empty or not saved" >&2; return 1; } ;;
+    204) rm -f "$out.part"; : > "$out.nodata" || return 1 ;;
     *) rm -f "$out.part"; echo "$1: HTTP $code" >&2; return 1 ;;
   esac
   echo "$1 $code"

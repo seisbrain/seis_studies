@@ -105,8 +105,11 @@ def load_wf_inventory():
 def p_picks_with_phase(tables):
     """UUSS picks carry no phase hint; take it from their arrivals.
 
-    As run, this joins the arrivals of every origin, so a pick with arrivals in
-    two origins appears twice; 19_polarity_unique.py counts each pick once.
+    It joins the arrivals of every origin, so in a catalog with two origins per
+    event (after Hypoinverse) a pick appears twice. EventTables keeps the first of
+    each repeated pick, so tables built from the result are not affected;
+    15_polarity_mechanisms.py, which counted the joined rows, now joins only the
+    preferred origin's arrivals.
     """
     p = tables.picks.merge(tables.arrivals[["pick_id", "phase"]].rename(columns={"pick_id": "resource_id"}), how="left")
     p["phase_hint"] = p["phase_hint"].where(p["phase_hint"] != "", p["phase"].fillna(""))

@@ -16,7 +16,7 @@ st = seis.Stream()
 for f in files:
     try:
         st += seis.read(f)
-    except Exception as e:  # empty (204) responses
+    except Exception as e:  # reported; none in the study's run
         print("skip", f, type(e).__name__)
 print(f"read {len(files)} files, {len(st)} traces in {time.time()-t0:.1f} s")
 t0 = time.time()

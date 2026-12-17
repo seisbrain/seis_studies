@@ -18,8 +18,8 @@ st = seis.Stream()
 for f in sorted(glob.glob(str(ROOT / "data/waveforms/events/*.mseed"))):
     try:
         st += seis.read(f).select(channel="HHZ")
-    except Exception:
-        pass
+    except Exception as e:  # reported, as in 13 and 14 (none in the study's run)
+        print("skip", f, type(e).__name__)
 st = st.split()
 # remove long-period noise with a causal high-pass (keeps the onset's sign and timing)
 z = st.detrend("linear").taper(0.05, max_length=1.0).filter("highpass", freq=1.0, zerophase=False)
@@ -42,7 +42,9 @@ for label, picks_unc, offset in (("own_uncertainty", None, None), ("fixed_0.02s_
     both = scsn.polarity.isin(["positive", "negative"]) & ours.isin(["positive", "negative"])
     on_hh = scsn.channel.str.startswith("HH")
     agree = (ours[both] == scsn.polarity[both]).mean()
-    res[label] = {"P_picks_on_HH": int(on_hh.sum()), "measured_decided": int(ours.isin(["positive", "negative"]).sum()),
+    counts = ours.replace("", "not measured (no trace or window)").value_counts()
+    res[label] = {"P_picks": int(len(scsn)), "measured": {k: int(v) for k, v in counts.items()},
+                  "P_picks_on_HH": int(on_hh.sum()), "measured_decided": int(ours.isin(["positive", "negative"]).sum()),
                   "scsn_decided_on_HH": int((scsn.polarity.isin(["positive", "negative"]) & on_hh).sum()),
                   "both_decided": int(both.sum()), "agreement": float(agree),
                   "agreement_manual": float((ours[both & (scsn.evaluation_mode == "manual")] == scsn.polarity[both & (scsn.evaluation_mode == "manual")]).mean())}

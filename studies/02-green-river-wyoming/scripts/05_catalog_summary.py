@@ -35,23 +35,27 @@ summary["detail_window"] = {"n": len(rec), "depth_km_percentiles": np.percentile
                             "frac_depth_negative": float((rec.depth < 0).mean()), "mag_min": float(rec.mag.min()), "mag_max": float(rec.mag.max())}
 
 
-def mc_maxc(m, dm=0.1):
-    bins = np.arange(np.floor(m.min() * 10) / 10, m.max() + dm, dm)
-    h, e = np.histogram(m, bins)
-    return float(e[np.argmax(h)] + dm / 2)
+# Magnitudes as integer tenths, so that bin edges are exact. (Corrected and
+# rerun after the first run, whose floating-point bins gave Mc 3.15 and left
+# out the magnitudes of exactly 3.1; see the note on the study page.)
+def mc_maxc(tenths):
+    """Maximum curvature: the most frequent magnitude, in tenths."""
+    values, counts = np.unique(tenths, return_counts=True)
+    return int(values[np.argmax(counts)])
 
 
-def b_aki(m, mc, dm=0.1):
-    mm = m[m >= mc - dm / 2]
-    b = np.log10(np.e) / (mm.mean() - (mc - dm / 2))
-    return float(b), float(b / np.sqrt(len(mm))), int(len(mm))
+def b_aki(tenths, mc):
+    """Aki-Utsu b with the half-bin correction, for magnitudes >= mc (tenths)."""
+    above = tenths[tenths >= mc]
+    b = np.log10(np.e) / (above.mean() / 10 - (mc - 0.5) / 10)
+    return float(b), float(b / np.sqrt(len(above))), int(len(above))
 
 
 for name, sub in (("all", eq), ("since_2018_08", rec)):
-    m = sub.mag.round(1).to_numpy()
-    mc = mc_maxc(m) + 0.2
-    b, db, n = b_aki(m, mc)
-    summary[f"mc_{name}"] = {"mc_maxc_plus_0.2": mc, "b": round(b, 2), "b_err": round(db, 2), "n_above": n}
+    tenths = np.rint(sub.mag.to_numpy() * 10).astype(int)
+    mc = mc_maxc(tenths) + 2
+    b, db, n = b_aki(tenths, mc)
+    summary[f"mc_{name}"] = {"mc_maxc_plus_0.2": mc / 10, "b": round(b, 2), "b_err": round(db, 2), "n_above": n}
 
 # Little America cluster
 la = eq[(eq.latitude.between(41.54, 41.59)) & (eq.longitude.between(-109.91, -109.84)) & (eq.time >= "2024-01-01")].sort_values("time")

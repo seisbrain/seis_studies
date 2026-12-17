@@ -37,7 +37,10 @@ class TestRecord(unittest.TestCase):
         free_text = ("file:///srv/study/data", "see ~/study/out", "ran by someone@example.org", "on alice@workstation",
                      "from /var/home/alice/study", "C:\\Users\\alice\\study", "PATH=/opt/x:/home/alice/bin",
                      "at 10.1.2.3", "at 2001:db8::abc", "at fe80::1", "in /scratch/alice/run", "in `/home/alice/run`",
-                     "data in (/srv/data/x)", "\\\\server\\share")
+                     "data in (/srv/data/x)", "\\\\server\\share", "run at 10.1.2.3.", "ip:2001:db8::1",
+                     "file /project-alice", "see /Lab Files/team/private", 'contact "a b"@example.org',
+                     "on Linux 6.8.0-52-generic #53-Ubuntu SMP", "5.15.153.1-microsoft-standard-WSL2",
+                     "Darwin Kernel Version 24.1.0: xnu-11215.41.3~2/RELEASE_ARM64_T6000")
         for leak in leaks + free_text:
             if len(leak) < 3:
                 continue
@@ -45,11 +48,13 @@ class TestRecord(unittest.TestCase):
                 with self.subTest(leak=leak, where=where), self.assertRaises(ValueError):
                     environment.check_anonymous(where)
 
-    def test_short_user_names_are_refused(self):
-        with mock.patch.object(environment.getpass, "getuser", return_value="ab"):
-            with self.assertRaises(ValueError):
-                environment.check_anonymous({"note": "run by ab"})
-            environment.check_anonymous({"note": "run by abc on a lab machine"})
+    def test_short_user_and_host_names_are_refused(self):
+        with mock.patch.object(environment.getpass, "getuser", return_value="q"), \
+                mock.patch.object(environment.socket, "gethostname", return_value="pc"):
+            for note in ("run by q", "host pc", "Q: done"):
+                with self.subTest(note=note), self.assertRaises(ValueError):
+                    environment.check_anonymous({"note": note})
+            environment.check_anonymous({"note": "run by a quiet process on a lab computer"})
 
     def test_programs_and_commit_must_be_plain(self):
         for rec in ({"programs": {"hypoDD": "2.1b run on node7 at noon"}}, {"programs": {"x y": "1"}},
@@ -60,7 +65,8 @@ class TestRecord(unittest.TestCase):
                                      "seis": {"commit": "1363348bbbee9f959844b707f34db78aa644b4a0"}})
 
     def test_plain_notes_pass(self):
-        for note in ("Package versions come from the study's Python environment, read after the run.", "seis 0.1.0 (1363348), Python 3.14", "GPU: none; 64 GB RAM"):
+        for note in ("Package versions come from the study's Python environment, read after the run.", "seis 0.1.0 (1363348), Python 3.14", "GPU: none; 64 GB RAM",
+                     "velocities in km/s, and/or 1/2 of the run; see https://seisbrain.github.io/seis/", "NonLinLoc 7.00.16, numpy 2.3.1"):
             with self.subTest(note=note):
                 environment.check_anonymous({"note": note})
 

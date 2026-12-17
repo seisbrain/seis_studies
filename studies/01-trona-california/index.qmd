@@ -128,7 +128,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - 47 northern-cluster events have M ≥ 1 waveforms and a P pick in the SLA trace.
   - Method: `wf.trim_to(pre=2, post=6)`, 2–12 Hz bandpass, `wf.cluster(max_lag=0.3, min_cc=0.7, linkage="average")`.
   - The events form 11 families (largest 22); 87 % are in families of 3 or more. The median alignment shift against the SCSN picks is 16 ms.
-  - The coda is highly similar, so the source is compact. These 47 are the events within 3 km of the cluster centre on Hypoinverse locations (`19_swarm_cluster.py`). On GrowClust locations, the 110 events within 6 km lie at 1.0–2.9 km depth (5–95 %; median 2.3 km).
+  - The coda is highly similar, so the source is compact. These 47 are the events within 3 km of the cluster centre on Hypoinverse locations (`19_swarm_cluster.py`). On GrowClust locations, the 107 relocated events within 6 km lie at 1.1–2.8 km depth (5–95 %; median 2.3 km; `results/report_checks.json`).
 
 ![Northern-cluster P waveforms at SLA.HHZ. Left: at the SCSN picks. Right: aligned by `wf.cluster`. Colours mark the six largest families.](fig/swarm_cluster_SLA.png){#fig-swarm-cluster-sla fig-alt="Swarm"}
 
@@ -138,7 +138,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - Gaps relaxed to 120° azimuthal and 90° takeoff. With the defaults (90°/60°), 140 of the 204 SCSN-mechanism events would get no mechanism: 108 of the 172 that get one with the relaxed gaps exceed the default gaps, whose takeoff gaps are 45–65° in the layered model, and 32 get none even with the relaxed gaps (`results/faulting_style.json`). Looser gaps lower the grade.
   - 1,102 events have 8 or more P polarities.
   - On GrowClust locations: 730 mechanisms (A 1, B 31, C 48, D 650). Median Kagan angle (Kagan 1991) against the 172 SCSN mechanisms is 28°, and 53 % are under 30°.
-  - Grade does not predict agreement: A–B 32°, C 31°, D 27°.
+  - Grade does not predict agreement: A–B 33° (18 matches; `results/report_checks.json`), C 31°, D 27°.
   - On Hypoinverse locations: 728 mechanisms (A 4, B 53, C 83, D 588), median 29°. Of the 27 B-grade matches, 11 agree within 21°, including the Mw 3.59 at 10°.
   - The same polarities on the two location sets give mechanisms that differ by a median 18.5° (707 events; `results/report_checks.json`).
   - The SCSN mechanisms are automatic, so about 30° is the practical agreement level; single small-event mechanisms should not be over-read.
@@ -185,7 +185,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 - **Corner frequency and stress drop.**
   - Median event fc is 5.1 Hz and nearly flat with M0.
   - Stress drop median 0.016 MPa (IQR 0.010–0.032); 0.14 MPa for M ≥ 2.
-  - 29 % of good fits have t* at its lower bound, and 21 % of all fits end with fc at its upper bound (status 4; `results/report_checks.json`).
+  - 29 % of good fits have t* within 10 % of its lower bound, and 21 % of all fits end with fc at its upper bound (status 4; `results/report_checks.json`).
   - This is the fc–t* trade-off at small magnitude, not physics. Abercrombie & Baltay (2025) find negligible fc correlation between Ridgecrest studies below M ≈ 2.5. I do not interpret the small-event stress drops.
 - **The Mw 3.59 (TMTS).** Mw 3.36, fc 3.6 Hz, stress drop 1.7 MPa.
 - **Sensitivity.** A fixed-t* test was not possible (equal bounds are rejected).
@@ -205,7 +205,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
    - My data cannot say whether these events are on the Garlock itself or on cross faults north of it.
 3. **The northern cluster** (35.96° N, 117.39° W, 22 km N of Trona).
    - It is not on a mapped 2019 rupture. It produced the largest event of the period (Mw 3.59), several M 2.6–3.2 events, and growing activity in 2026.
-   - It is shallow (GrowClust median 2.3 km; 5–95 %: 1.0–2.9 km) and waveform-similar (87 % of the 47 SLA windows in families of 3 or more).
+   - It is shallow (GrowClust median 2.3 km; 5–95 %: 1.1–2.8 km) and waveform-similar (87 % of the 47 SLA windows in families of 3 or more).
    - The largest event is strike-slip with a N–S P axis.
    - I found no published study of this cluster. A fluid-driven or creep-related swarm would fit the shallow depth and repeating waveforms, but that is speculation and would need migration and pre-2019 comparison.
 4. **Stress.** The N–S P axes and E–W T axes, with strike-slip and normal-oblique faulting, are consistent with right-lateral motion on NW-striking faults in transtension, matching the SCSN mechanisms and the 2019 sequence.
@@ -262,7 +262,7 @@ out = apick.polarity(st, picks.assign(uncertainty=0.15))   # {'undecidable': 20}
 out = apick.polarity(st, picks.assign(uncertainty=np.nan)) # {'negative': 10, 'positive': 10}
 ```
 
-Real data (`scripts/17_polarity.py`, 1004 events, 24 broadband stations, 22,580 P picks on HHZ, of which 14,341 had a trace): with the picks' own uncertainties 844 got a polarity (15,136 undecidable); after blanking the uncertainties (`pick_uncertainty=0.02, pick_offset=0`) 8,723 got one, agreeing with SCSN on 99.88 % of the 6,678 picks where both decide (`results/polarity_compare.json`). The method is fine; only the input convention bites.
+Real data (`scripts/17_polarity.py`, 1004 events, 24 broadband stations): of the 24,219 P picks, 15,980 had a vertical trace and window to measure; with the picks' own uncertainties 844 got a polarity and 15,136 were undecidable (`results/polarity_compare.json`, which records the counts since a rerun after the run); after blanking the uncertainties (`pick_uncertainty=0.02, pick_offset=0`) 8,723 got one, agreeing with SCSN on 99.88 % of the 6,678 picks where both decide (`results/polarity_compare.json`). The method is fine; only the input convention bites.
 
 Expected: either a keyword to ignore pick uncertainties (`pick_uncertainty=` that overrides, or `use_pick_uncertainty=False`), or a warning when most picks come out undecidable because of their uncertainty, and a line in the "Find first-motion polarities" guide. Actual: silent undecidable results.
 
@@ -290,8 +290,8 @@ Every seis unit is SI (the seis conventions, "Units"), but `TravelTimeWarning` s
 - GrowClust and HypoDD: the catalog result (`relocate`) is what HASH and `seis.source` need, but cluster ids, cluster sizes, counts and bootstrap results as columns come only from `relocate_tables`, so the relocation runs twice (14 min for the pair with GrowClust, 30 bootstrap resamples and 7.9 M differential times). Suggest adding these columns to the relocated origins (or returning both from one call).
 - `catalog_differential_times` over 2658 events at the default 10 km separation would give tens of millions of rows; the docs do not say how the size scales or suggest `min_links`/`max_separation` for large catalogs. GrowClust on 7.9 M rows takes ~40 s per resample.
 - `wf.correlation_differential_times` uses the same separation as the catalog times; with 1004 events and 24 stations, 524,213 of the 1.45 M candidate pick pairs (36 %) are reported "without a trace of the channels at both events", mostly because the picks of the 51 stations I did not download count too. It ran in 206 s for 905 k measurements. A `stations=`/`channels` filter on the pick side, or counting those separately in the warning, would make the warning informative.
-- HASH results move with the hypocentres: the same polarities on Hypoinverse and on GrowClust locations give a median Kagan angle of 18.5° between the two runs and different grades (B on one, D on the other for 13 events). Expected for a takeoff-angle method in a layered model, but the guide could say so.
+- HASH results move with the hypocentres: the same polarities on Hypoinverse and on GrowClust locations give a median Kagan angle of 18.5° between the two runs and different grades (B on one, D on the other for 15 events; `results/report_checks.json`). Expected for a takeoff-angle method in a layered model, but the guide could say so.
 - `t_star_min == t_star_max` raises `ValueError: t_star_max must be above t_star_min`, so t* cannot be fixed to test the fc–t* trade-off; I left the sensitivity test out.
-- The source spectra of small events: 29 % of the 13,331 good station fits put t* at `t_star_min` and 21 % of all 17,012 fits ended with fc at `fc_max` (status 4), and event fc for M 1–2 lands near 5–10 Hz (stress drops ~0.01–0.1 MPa): the fc–t* trade-off. The guide's "Check the fits" section covers t* at a bound but not what to do (fix t*, or use a regional Q); a `t_star=` fixed value keyword would help.
+- The source spectra of small events: 29 % of the 13,331 good station fits put t* within 10 % of `t_star_min` and 21 % of all 17,012 fits ended with fc at `fc_max` (status 4), and event fc for M 1–2 lands near 5–10 Hz (stress drops ~0.01–0.1 MPa): the fc–t* trade-off. The guide's "Check the fits" section covers t* at a bound but not what to do (fix t*, or use a regional Q); a `t_star=` fixed value keyword would help.
 
 {{< study-footer >}}

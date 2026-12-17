@@ -32,10 +32,10 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
   - HypoDD (72 events) and GrowClust (59) both shrink the Little America cluster to about 0.45 × 0.85 km.
   - HypoDD draws it as a N–S band along 109.886° W, the W boundary of the Westvaco permit; GrowClust puts it a median 0.8 km further east.
   - One SVWY waveform family holds 31 of 71 events.
-- **Polarities.** Every regional ray leaves at 27–35° from the vertical, so polarities sample only a narrow ring around the downward axis.
+- **Polarities.** Regional rays leave at 27–35° from the vertical (5th–95th percentile), so polarities sample only a narrow ring around the downward axis.
   - The 1995 and 2000 collapses are 96–100 % dilatational (1 up and 23 down; 0 up and 15 down).
   - The Little America events are a median 73 % dilatational, 14 of 41 at least 80 %. The other district events are a median 47 %.
-  - HASH fits both collapses with normal-faulting double couples (misfit 0.00–0.04) without warning. Polarities alone cannot separate collapse from normal slip in this network.
+  - HASH fits both collapses with normal-faulting double couples (misfit 0.00–0.03) without warning. Polarities alone cannot separate collapse from normal slip in this network.
 - **Magnitudes.**
   - seis ML (Hutton & Boore) is 0.46 below UUSS ML (σ 0.25, n = 67), a calibration offset.
   - S-spectral Mw is UUSS ML − 0.17, with fc 2.4–4.3 Hz.
@@ -47,7 +47,7 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 
 Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/data/SOURCE.md).
 
-- **Catalog.** ComCat FDSN event service, for the box and for a wider box (41.0–42.2° N, 110.6–109.0° W; 278 events).
+- **Catalog.** ComCat FDSN event service, for the box and for a wider box (41.0–42.2° N, 110.6–109.0° W; 278 events; counts in `results/report_checks.json`).
   - A detail GeoJSON was fetched for each of the 127 box events.
   - UU phase-data exists for 121 events and US phase-data for 73.
   - Only one moment tensor exists: the UU TDMT of 2000-01-30.
@@ -81,7 +81,8 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - Two US events on 2025-05-16, six minutes apart, are typed "mining explosion".
   - ComCat's impact text calls one 2015 event a "probable rockburst".
   - Magnitude types: ml 103, md 24. Networks: uu 121, rusms 3, us 3.
-- **Completeness and b.** Mc (maximum curvature + 0.2) is 3.2. b is 1.44 ± 0.26 (n = 31), and 2.32 ± 0.53 (n = 19) since 2018-08 (`20_completeness.py`, `results/completeness.json`). The few events make b poorly constrained.
+- **Completeness and b.** Mc (maximum curvature + 0.2) is 3.2. b is 1.44 ± 0.26 (n = 31), and 2.32 ± 0.53 (n = 19) since 2018-08 (`results/catalog_summary.json`). The few events make b poorly constrained.
+  - Corrected and rerun after the run: `05_catalog_summary.py` first built its bins with floating-point steps, which gave Mc 3.15 and left out the magnitudes of exactly 3.1 (b 1.24 and 1.83). It now bins whole tenths; the figure shows the corrected fit.
   - Magnitudes pile up at M 3.0–3.4. This characteristic size is typical of collapse and caving sequences and makes b meaningless here.
 - **Rate.** 0–5 events per year until 2018. The rate rose once the local stations came in 2018, and again with the Little America cluster.
   - Little America inter-event times: median 8.3 days, IQR 6.3–12.0, CV 1.73.
@@ -125,7 +126,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - With the structural station terms (terms minus elevation delays, given as grid-label delays; see [B1](#bug-b1)): RMS 0.126 s.
   - Maximum-likelihood depth: a median 1.14 km below the surface. 68 % depth width: median 4.0 km.
   - Median probability within ±500 m of the trona level: 0.18.
-  - Without terms, the maximum likelihood goes to the grid top (median −2,547 m, 0.55 km above the ground) at a median RMS of 0.34 s (`results/report_checks.json`). This is the same kind of artefact as ComCat's above-ground depths. ComCat's UUSS depths are "from location" and look like sources pinned to a high model top.
+  - Without terms, the maximum likelihood goes to the grid top (median −2,547 m, 0.55 km above the ground) at a median RMS of 0.35 s (77 located events; `results/report_checks.json`). This is the same kind of artefact as ComCat's above-ground depths. ComCat's UUSS depths are "from location" and look like sources pinned to a high model top.
   - Five deep ComCat events fall outside the grid and are rejected.
 - **Little America centroid.**
   - Hypoinverse: 41.5576° N, 109.8799° W.
@@ -170,18 +171,18 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
 - **Ray geometry.** Source–station distances are 12, 135 and 180 km (5th percentile, median, 95th), and takeoff angles 27°, 27° and 35°.
   - A source in the 3.4 km/s layer sends every head wave out at about 26–27°.
   - Only GAWY and SVWY see other angles.
-- **Polarity statistics** (events with ≥ 6 decided P, each pick counted once; `19_polarity_unique.py`, `results/polarity_unique.json`):
+- **Polarity statistics** (events with ≥ 6 decided P, each pick counted once; `results/polarity_mechanisms.json`). Little America here is a box (41.53–41.60° N, 109.93–109.83° W) on the seis locations, in any year: 2 of its 41 events predate the 2024–2026 sequence of section 2. 842 decided P polarities are counted; 5 decided picks with no phase and 1 decided S pick are not.
 
-  | group | events | median fraction negative | all negative | ≥ 80 % neg | ≥ 30 % compressions |
-  |---|---|---|---|---|---|
-  | 1995/2000 collapses | 2 | 0.98 | 1 | 2 | 0 |
-  | Little America | 41 | 0.73 | 1 | 14 | 15 |
-  | other district | 24 | 0.47 | 0 | 2 | 21 |
-  | deep in ComCat | 4 | 0.56 | 0 | 0 | 4 |
+  | group | events | median fraction negative | all negative | ≥ 80 % neg | any compression | ≥ 30 % compressions |
+  |---|---|---|---|---|---|---|
+  | 1995/2000 collapses | 2 | 0.98 | 1 | 2 | 1 | 0 |
+  | Little America | 41 | 0.73 | 1 | 14 | 40 | 15 |
+  | other district | 24 | 0.47 | 0 | 2 | 24 | 21 |
+  | deep in ComCat | 4 | 0.56 | 0 | 0 | 4 | 4 |
 
   ::: {.callout-note}
-  ## Corrected after the run
-  `15_polarity_mechanisms.py` counted most picks twice: it took each pick's phase from the arrivals of every origin, and after Hypoinverse each pick has two. That table (`results/polarity_per_event.csv`, and the left panel of @fig-polarities-mechanisms) holds about twice the polarities, so its 6-polarity threshold let in events with only 3 to 5. The table above counts each pick once. The fractions barely change; the event counts do. HASH was not affected: it reads the preferred origin's arrivals.
+  ## Corrected and rerun after the run
+  The first run of `15_polarity_mechanisms.py` counted most picks twice: it took each pick's phase from the arrivals of every origin, and after Hypoinverse each pick has two. Its per-event table held about twice the polarities, so the 6-polarity threshold let in events with only 3 to 5. The script now takes each pick's phase from the preferred origin's arrival, once, and was rerun on the same machine and environment; the table, the ray statistics and the left panel of @fig-polarities-mechanisms come from that rerun. The 60 HASH mechanisms are unchanged (the table of picks HASH reads keeps one of each repeated pick); the two relaxed-gap collapse mechanisms changed within their grade D (below).
   :::
 
 - **HASH.**
@@ -189,16 +190,17 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - With gaps 180°/90°, at least 6 polarities and 300 km: 60 mechanisms (58 D, 2 C), median misfit 0.19.
   - Median P-axis plunge: Little America 53°, other district events 31°, deep events 33°.
 - **The two collapses** (azimuthal gap relaxed to 300°):
-  - 1995: 5/66/−88, P plunge 69°, misfit 0.04, n = 24.
-  - 2000: 341/70/−83, P plunge 64°, misfit 0.00, n = 15.
+  - 1995: 33/68/−114, P plunge 60°, misfit 0.03, n = 24.
+  - 2000: 341/80/−87, P plunge 55°, misfit 0.00, n = 15.
+  - Both grade D. The first run, on the double-counted pick table, gave 5/66/−88 (P plunge 69°) and 341/70/−83 (64°): with only one ring of takeoff angles the plane is poorly fixed.
   - UUSS TDMT 2000: vertical-P CLVD (plunge 88°), M0 3.24 × 10¹⁵ N m, Mw 4.27.
   - In a synthetic test, all-dilatational data gave HASH mechanisms graded B–D without a warning.
 - **Answer.**
   - All-dilatational P is necessary for a pure closure, but not sufficient: a steep normal fault looks the same on a 27° ring.
-  - Compressions rule out a pure closure. That applies to 21 of 24 other district events, all 4 deep events and 15 of 41 Little America events, which therefore have shear or tectonic components.
+  - Compressions rule out a pure closure. Nearly every event has at least one (40 of 41 Little America, all 24 other district, all 4 deep), but a single compression can be a misread onset. Those with 30 % or more (21 of 24 other district, all 4 deep, 15 of 41 Little America) have shear or tectonic components.
   - Separating the two needs isotropic/CLVD moment tensors (as UUSS found for 2000 and Pechmann et al. 1995 for 1995), SV/P ratios or near-source stations. seis 0.1.0 has none of these.
 
-![Fraction of dilatational polarities per event by group (counting most picks twice; see the note above); the 2000 polarities on the lower hemisphere, all 27–35° from the centre, with the TDMT P axis; HASH P-axis plunges.](fig/polarities_mechanisms.png){#fig-polarities-mechanisms fig-alt="Polarities"}
+![Fraction of dilatational polarities per event by group (events with 3 or more decided P); the 2000 polarities on the lower hemisphere, all 27–35° from the centre, with the TDMT P axis; HASH P-axis plunges.](fig/polarities_mechanisms.png){#fig-polarities-mechanisms fig-alt="Polarities"}
 
 ## 6. Magnitudes and source parameters (`13`, `16`)
 
@@ -234,7 +236,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - Sizes are characteristic (M 3.0–3.4), and the active cluster recurs about every 8 days.
   - Waveforms within a family are near-identical.
   - Depths are consistent with the 450–490 m bed (Board et al. 2007) but not resolved within 0–1.5 km.
-  - The large collapses and part of the Little America cluster are dilatational on every ray.
+  - The large collapses are almost entirely dilatational (1 compression in 24 for 1995, none in 15 for 2000), and 14 of the 41 Little America events are at least 80 % dilatational.
   - The 2000 TDMT is a vertical-P CLVD.
 - **Inferences.**
   - The district's seismicity is mining induced.
@@ -247,7 +249,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - Crandall Canyon, Utah, gives an analogous implosive source (Pechmann et al. 2008; Ford et al. 2008; Dreger et al. 2008).
   - The 2024–2026 Little America sequence looks like ongoing caving, not a single large collapse.
 - **Limitations.**
-  - Two stations within 25 km; all other rays leave at the same takeoff angle.
+  - Two stations within 25 km; the other rays leave at nearly the same takeoff angle.
   - No basin sediments in the model.
   - No maps of the workings.
   - HASH grades D; no moment-tensor inversion in seis.
@@ -281,7 +283,7 @@ Each DOI below resolved at doi.org (HTTP 302 to the publisher) and was checked a
 - Woollam et al. 2022, SRL 93(3):1695–1709, https://doi.org/10.1785/0220210324
 - Zhu & Beroza 2019, GJI 216(1):261–273, https://doi.org/10.1093/gji/ggy423 (Crossref lists 2018, the advance-article date)
 - Data: USGS ComCat; EarthScope FDSN web services; MSHA Mines; WSGS/WDEQ permits; UUSS velocity model (quake.utah.edu); OpenStreetMap, © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright.
-- Networks: UU https://doi.org/10.7914/SN/UU; US https://doi.org/10.7914/SN/US; IW https://doi.org/10.7914/SN/IW; IM https://doi.org/10.7914/vefq-vh75; TA https://doi.org/10.7914/SN/TA; C0 https://doi.org/10.7914/SN/C0; IU https://doi.org/10.7914/SN/IU; II https://doi.org/10.7914/SN/II; RE (US Bureau of Reclamation, no DOI); and, for the regional records of the 1995 and 2000 collapses, the further networks listed in `data/stations/collapses/stations_collapses.xml`, each under its own citation.
+- Networks: UU https://doi.org/10.7914/SN/UU; US https://doi.org/10.7914/SN/US; IW https://doi.org/10.7914/SN/IW; IM https://doi.org/10.7914/vefq-vh75; TA https://doi.org/10.7914/SN/TA; C0 https://doi.org/10.7914/SN/C0; IU https://doi.org/10.7914/SN/IU; II https://doi.org/10.7914/SN/II; RE (US Bureau of Reclamation, no DOI); and, for the regional records of the 1995 and 2000 collapses, the further networks listed with their DOIs in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/data/SOURCE.md) (Networks in the downloaded waveforms).
 
 ## Bugs and friction found in seis {#bugs}
 
@@ -297,7 +299,7 @@ no delays              : RMS 0.0114 s, S000 P residual -0.016 s, time_correction
 ('S000', 'P', 0.5)     : RMS 0.0114 s, S000 P residual -0.016 s, time_correction nan, warnings 0
 ('XX_S000_--', 'P', 0.5): RMS 0.0193 s, S000 P residual -0.517 s, time_correction 0.5, warnings 0
 ```
-Real data: NonLinLoc runs with and without the 81-event station terms were identical (RMS 0.349 s, hypocentres at the top of the grid) until I converted the codes to grid labels. After that, the RMS fell to 0.126 s and the depths came off the grid top.
+Real data: NonLinLoc runs with the 81-event station terms were identical to the run without terms (median RMS 0.35 s, hypocentres at the top of the grid; `results/report_checks.json`) until I converted the codes to grid labels. After that, the RMS fell to 0.126 s and the depths came off the grid top.
 
 Expected: station codes accepted, as in Hypoinverse (applied to every label of the station), or a warning or `ValueError` for delays that match no grid label, and docs that say labels are required. Actual: silently ignored.
 
@@ -324,13 +326,13 @@ Reproduction (`scripts/repro/b_clipped_spectra.py`, `examples.make_source`, ever
 original (Mw, ML, warnings): (3.0, 3.41, [...])
 clipped  (Mw, ML, warnings): (2.94, 2.83, [])
 ```
-Real data: the 12-bit UUSS EH telemetry of 1995 and 2000 sits at |counts| of about 950–1,300 and 2,050–2,100 for hundreds of samples. That is 21 of 30 and 23 of 26 channels with more than 20 samples at their peak. The ML 5.18 collapse came out as P-spectral Mw 2.90 (ML 2.53 from one station) with no warning.
+Real data: the 12-bit UUSS EH telemetry of 1995 and 2000 sits at |counts| of about 950–1,300 and 2,050–2,100 for hundreds of samples. That is 21 of 30 and 23 of 26 channels with more than 20 samples within 2 % of their peak. The ML 5.18 collapse came out as P-spectral Mw 2.90 (ML 2.53 from one station) with no warning.
 
 Expected: a clipping check (flat-topped peaks, or counts near a channel's digitizer limit) that warns and drops the channel, or at least a note in the guide. Actual: silent.
 
 ### Friction
 
-- Hypoinverse's default `distance_weighting` (full weight to 50 km, zero beyond 150 km) used 4–7 of about 19 phases per event in a regional network and moved epicentres 15–29 km. The guide could say to widen it when the stations are far.
+- Hypoinverse's default `distance_weighting` (full weight to 50 km, zero beyond 150 km) leaves most phases of a regional network with little or no weight (here the median station is 135 km away). The guide could say to widen it when the stations are far.
 - Hypoinverse delays are keyed by station code. One code used by two networks (O20A, TA and N4) makes the whole list raise, so I had to drop such stations. `NET.STA` keys would avoid this.
 - There is no helper to iterate station terms (median residual → delays → relocate). I wrote one in `07_hypoinverse.py`.
 - `proj.Projection.from_string` does not parse NonLinLoc `TRANS` text, although grid functions take TRANS strings; `from_trans` is needed.

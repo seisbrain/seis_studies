@@ -5,7 +5,8 @@
 # scripts read; see data/SOURCE.md. Each download is skipped when its file exists.
 # The three POST bodies in scripts/requests/ are the station lists the study sent:
 # every station with a UUSS pick, the stations of the waveform requests, and every
-# BH/HH/EH/SH station of the 1995 and 2000 collapse requests (to 8 degrees).
+# station with a channel in the downloaded 1995 and 2000 collapse records (a worldwide
+# BH request plus the regional stations of 04_waveform_requests.py).
 set -euo pipefail
 GR="$(cd "$(dirname "$0")/.." && pwd)"
 UA='generic-research-client/1.0'

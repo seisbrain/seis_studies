@@ -248,22 +248,28 @@ def _addresses(host: str) -> set[str]:
 
 # What the record's free text may never hold, wherever it comes from.
 _ALWAYS = (
-    # an absolute path: a slash that starts a word and is followed by a folder
-    ("path", re.compile(r"(?<![\w.~-])/[\w.-]+/")),
+    # an absolute path: a slash that starts a word (not km/s, not a URL's //)
+    ("path", re.compile(r"(?<![\w.~:/-])/[\w.-]")),
     ("path", re.compile(r"(?<![\w.-])/(?:home|Users|root|tmp|private|scratch|mnt|media)\b")),
     ("path", re.compile(r"(?<![A-Za-z])[A-Za-z]:\\|\\\\")),
     ("file URL", re.compile(r"\bfile:/", re.I)),
     ("home path", re.compile(r"(?<![\w.-])~[\w.-]*/")),
     ("e-mail or user@host", re.compile(r"[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*")),
-    ("network address", re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")),
+    ("e-mail", re.compile(r"@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")),
+    # an IPv4 address, also at the end of a sentence ("at 10.1.2.3.")
+    ("network address", re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?!\w|\.\d)")),
     (
         "network address",
         re.compile(
-            r"(?<![\w:])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}"
+            r"(?<!\w)(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}"
             r"|(?:[0-9A-Fa-f]{1,4}:)*[0-9A-Fa-f]{0,4}::(?:[0-9A-Fa-f]{1,4}:)*[0-9A-Fa-f]{0,4})(?![\w:])"
         ),
     ),
     ("MAC address", re.compile(r"(?<![0-9A-Fa-f:])(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}(?![0-9A-Fa-f:])")),
+    # a kernel release or build of any machine (6.8.0-52-generic,
+    # 5.15.153.1-microsoft-standard-WSL2, #53-Ubuntu SMP PREEMPT_DYNAMIC, xnu-11215)
+    ("kernel release", re.compile(r"\b\d+\.\d+\.\d+(?:\.\d+)?-(?:\d+-)?[A-Za-z][\w.+-]*")),
+    ("kernel build", re.compile(r"#\d+\S*\s+SMP|\bSMP\s+PREEMPT|\bPREEMPT_\w+|\bDarwin Kernel\b|\bxnu-\d", re.I)),
 )
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,39}")  # program names and versions
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
@@ -273,12 +279,14 @@ def _identifiers() -> list[tuple[str, re.Pattern[str]]]:
     """Patterns for what would identify this machine or its user."""
     found: list[tuple[str, re.Pattern[str]]] = list(_ALWAYS)
 
-    def word(label: str, value: str | None, shortest: int = 3) -> None:
-        if value and len(value) >= shortest:
+    def word(label: str, value: str | None) -> None:
+        # Whole words at any length: a one-letter user name is refused only
+        # where it stands alone ("run by q"), not inside other words
+        if value:
             found.append((label, re.compile(rf"(?<![A-Za-z0-9]){re.escape(value)}(?![A-Za-z0-9])", re.I)))
 
     try:
-        word("user name", getpass.getuser(), shortest=2)
+        word("user name", getpass.getuser())
     except (OSError, KeyError):
         pass
     host = socket.gethostname()
