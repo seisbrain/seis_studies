@@ -1,0 +1,115 @@
+{
+ "decided_p_polarities": 842,
+ "events_n_ge_6": 71,
+ "decided_not_counted": {
+  "no_phase": 5,
+  "not_p": 1
+ },
+ "groups": {
+  "1995/2000 collapses": {
+   "events": 2,
+   "fneg_median": 0.98,
+   "all_negative": 1,
+   "fneg_ge_0.8": 2,
+   "with_a_compression": 1,
+   "compressions_ge_30pct": 0,
+   "polarities_median": 19.5,
+   "before_2024_11": 2
+  },
+  "Little America cluster": {
+   "events": 41,
+   "fneg_median": 0.73,
+   "all_negative": 1,
+   "fneg_ge_0.8": 14,
+   "with_a_compression": 40,
+   "compressions_ge_30pct": 15,
+   "polarities_median": 11.0,
+   "before_2024_11": 2
+  },
+  "deep in ComCat (>10 km)": {
+   "events": 4,
+   "fneg_median": 0.56,
+   "all_negative": 0,
+   "fneg_ge_0.8": 0,
+   "with_a_compression": 4,
+   "compressions_ge_30pct": 4,
+   "polarities_median": 10.5,
+   "before_2024_11": 3
+  },
+  "other district events": {
+   "events": 24,
+   "fneg_median": 0.47,
+   "all_negative": 0,
+   "fneg_ge_0.8": 2,
+   "with_a_compression": 24,
+   "compressions_ge_30pct": 21,
+   "polarities_median": 8.0,
+   "before_2024_11": 20
+  }
+ },
+ "collapses": {
+  "uu50109970": {
+   "up": 1,
+   "down": 23
+  },
+  "uu50194715": {
+   "up": 0,
+   "down": 15
+  }
+ },
+ "hash": {
+  "mechanisms": 60,
+  "quality": {
+   "D": 58,
+   "C": 2
+  },
+  "p_plunge_median": 42.8,
+  "p_plunge_ge_45": 29,
+  "misfit_median": 0.19,
+  "by_group_p_plunge_median": {
+   "Little America cluster": 53.2,
+   "deep in ComCat (>10 km)": 33.2,
+   "other district events": 31.3
+  }
+ },
+ "rays": {
+  "distance_km_p5_50_95": [
+   12.0,
+   135.0,
+   180.0
+  ],
+  "takeoff_deg_p5_50_95": [
+   27.0,
+   27.0,
+   35.0
+  ]
+ },
+ "collapses_relaxed": [
+  {
+   "comcat_id": "uu50109970",
+   "strike": 33,
+   "dip": 68,
+   "rake": -114,
+   "p_plunge": 60,
+   "quality": "D",
+   "misfit": 0.03,
+   "n": 24.0
+  },
+  {
+   "comcat_id": "uu50194715",
+   "strike": 341,
+   "dip": 80,
+   "rake": -87,
+   "p_plunge": 55,
+   "quality": "D",
+   "misfit": 0.0,
+   "n": 15.0
+  }
+ ],
+ "warnings": [
+  [
+   "MechanismFailedWarning",
+   "61 event(s) without a mechanism: quakeml:uu.anss.org/Event/UU/50020540 (F: too few observations), quakeml:uu.anss.org/Event/UU/50029335 (F: too few observations), quakeml:uu.anss.org/Event/UU/50074565 (F: too few observations), quakeml:uu.anss.org/Event/UU/50099915 (F: too few observations), quakeml"
+  ]
+ ]
+}

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 # Run the whole study from data to figures, then record the environment.
 # Fetch steps skip files they already have. Python runs isolated (-I)
 # because data/ is untrusted.

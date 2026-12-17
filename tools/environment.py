@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """
 Record the environment a case study ran in, as environment.json.
 
@@ -10,8 +12,9 @@ The record holds the seis version and commit, Python, the key packages,
 any reference programs the study ran, the CPU, core count, RAM, GPU and
 operating system, the run date and the run time. It holds nothing that
 identifies the machine or its user: no user or host name, paths, network
-addresses or kernel build strings. The record is checked for these
-before it is written.
+addresses or kernel build strings. Every string of the record, the note
+included, is checked for these before it is written; reference programs
+must be plain NAME=VERSION and the seis commit a hash.
 
 `--venv` records the packages of another environment from their metadata,
 without importing them; with `--after-run` this records a study whose run
@@ -102,12 +105,16 @@ def _seis_commit(dists: dict[str, metadata.Distribution]) -> str | None:
     if info.get("dir_info", {}).get("editable") and url.startswith("file://"):
         git = shutil.which("git")
         if git:
-            res = subprocess.run(
-                [git, "-C", url.removeprefix("file://"), "rev-parse", "HEAD"],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+            try:
+                res = subprocess.run(
+                    [git, "-C", url.removeprefix("file://"), "rev-parse", "HEAD"],
+                    capture_output=True,
+                    text=True,
+                    timeout=20,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                return None
             if res.returncode == 0:
                 return res.stdout.strip()
     return None
@@ -226,29 +233,43 @@ def record(
     return out
 
 
-def _addresses(host: str) -> set[str]:
-    """This machine's IP addresses (a UDP connect sends nothing)."""
-    out = set()
-    try:
-        out.update(socket.gethostbyname_ex(host)[2])
-    except OSError:
-        pass
-    for family, probe in ((socket.AF_INET, "192.0.2.1"), (socket.AF_INET6, "2001:db8::1")):
-        try:
-            with socket.socket(family, socket.SOCK_DGRAM) as sock:
-                sock.connect((probe, 9))
-                out.add(sock.getsockname()[0])
-        except OSError:
-            pass
-    return {a for a in out if not a.startswith("127.") and a not in ("::1", "0.0.0.0", "::")}
+# What the record's free text may never hold, wherever it comes from.
+_ALWAYS = (
+    # an absolute path: a slash that starts a word (not km/s, not a URL's //)
+    ("path", re.compile(r"(?<![\w.~:/-])/[\w.-]")),
+    ("path", re.compile(r"(?<![\w.-])/(?:home|Users|root|tmp|private|scratch|mnt|media)\b")),
+    ("path", re.compile(r"(?<![A-Za-z])[A-Za-z]:\\|\\\\")),
+    ("file URL", re.compile(r"\bfile:/", re.I)),
+    ("home path", re.compile(r"(?<![\w.-])~[\w.-]*/")),
+    ("e-mail or user@host", re.compile(r"[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*")),
+    ("e-mail", re.compile(r"@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")),
+    # an IPv4 address, also at the end of a sentence ("at 10.1.2.3.")
+    ("network address", re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?!\w|\.\d)")),
+    (
+        "network address",
+        re.compile(
+            r"(?<!\w)(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}"
+            r"|(?:[0-9A-Fa-f]{1,4}:)*[0-9A-Fa-f]{0,4}::(?:[0-9A-Fa-f]{1,4}:)*[0-9A-Fa-f]{0,4})(?![\w:])"
+        ),
+    ),
+    ("MAC address", re.compile(r"(?<![0-9A-Fa-f:])(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}(?![0-9A-Fa-f:])")),
+    # a kernel release or build of any machine (6.8.0-52-generic,
+    # 5.15.153.1-microsoft-standard-WSL2, #53-Ubuntu SMP PREEMPT_DYNAMIC, xnu-11215)
+    ("kernel release", re.compile(r"\b\d+\.\d+\.\d+(?:\.\d+)?-(?:\d+-)?[A-Za-z][\w.+-]*")),
+    ("kernel build", re.compile(r"#\d+\S*\s+SMP|\bSMP\s+PREEMPT|\bPREEMPT_\w+|\bDarwin Kernel\b|\bxnu-\d", re.I)),
+)
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,39}")  # program names and versions
+COMMIT = re.compile(r"[0-9a-f]{7,40}")
 
 
 def _identifiers() -> list[tuple[str, re.Pattern[str]]]:
     """Patterns for what would identify this machine or its user."""
-    found: list[tuple[str, re.Pattern[str]]] = []
+    found: list[tuple[str, re.Pattern[str]]] = list(_ALWAYS)
 
     def word(label: str, value: str | None) -> None:
-        if value and len(value) >= 3:
+        # Whole words at any length: a one-letter user name is refused only
+        # where it stands alone ("run by q"), not inside other words
+        if value:
             found.append((label, re.compile(rf"(?<![A-Za-z0-9]){re.escape(value)}(?![A-Za-z0-9])", re.I)))
 
     try:
@@ -261,20 +282,42 @@ def _identifiers() -> list[tuple[str, re.Pattern[str]]]:
     word("home directory", str(Path.home()))
     word("kernel build", platform.version())
     word("kernel release", platform.release())
-    for addr in _addresses(host):
-        word("network address", addr)
     mac = uuid.getnode()
     word("MAC address", ":".join(f"{(mac >> s) & 0xFF:02x}" for s in range(40, -1, -8)))
-    found.append(("path", re.compile(r"(?:^|[\s\"'=(])(?:/home/|/Users/|/root/|/tmp/|[A-Za-z]:\\\\)")))
-    found.append(("MAC address", re.compile(r"(?<![0-9A-Fa-f:])(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}(?![0-9A-Fa-f:])")))
     return found
 
 
-def check_anonymous(text: str) -> None:
-    """Raise ValueError naming what in `text` could identify the machine or its user."""
-    hits = sorted({label for label, pattern in _identifiers() if pattern.search(text)})
+def _strings(value: object):
+    """Every string in a record: keys and values, as they will be read."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield str(key)
+            yield from _strings(item)
+    elif isinstance(value, list | tuple):
+        for item in value:
+            yield from _strings(item)
+
+
+def check_anonymous(record: object) -> None:
+    """Raise ValueError naming what in `record` could identify the machine or its user.
+
+    Every key and string of the record is checked on its own (a string is
+    checked as it is, not as JSON would escape it). The reference programs
+    must have plain names and versions, and the seis commit must be a hash.
+    """
+    patterns = _identifiers()
+    hits = {label for text in _strings(record) for label, pattern in patterns if pattern.search(text)}
+    if isinstance(record, dict):
+        for name, version in dict(record.get("programs") or {}).items():
+            if not (NAME.fullmatch(name) and isinstance(version, str) and NAME.fullmatch(version)):
+                hits.add(f"a program that is not NAME=VERSION ({NAME.pattern})")
+        commit = (record.get("seis") or {}).get("commit") if isinstance(record.get("seis"), dict) else None
+        if commit is not None and not COMMIT.fullmatch(str(commit)):
+            hits.add("a seis commit that is not a hash")
     if hits:
-        raise ValueError("the environment record would contain: " + ", ".join(hits))
+        raise ValueError("the environment record would contain: " + ", ".join(sorted(hits)))
 
 
 def _program(text: str) -> tuple[str, str]:
@@ -310,7 +353,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     text = json.dumps(rec, indent=2, ensure_ascii=False) + "\n"
     try:
-        check_anonymous(text)
+        check_anonymous(rec)
     except ValueError as err:
         print(f"environment.py: {err}; nothing written", file=sys.stderr)
         return 1

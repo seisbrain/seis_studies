@@ -71,6 +71,7 @@ function M.study(root, name)
     slug = name,
     path = "studies/" .. name .. "/",
     title = plain(meta.title),
+    subtitle = plain(meta.subtitle),
     description = plain(meta.description),
     region = plain(meta.region),
     programs = list(meta.programs),

@@ -1,0 +1,297 @@
+---
+title: "Two years of seismicity near Trona, California"
+subtitle: "16 December 2024 to 16 December 2026"
+description: "The 2019 Ridgecrest rupture zone, a shallow swarm north of Trona and the Garlock fault, from SCSN catalogs, picks and waveforms: location, relocation, mechanisms and magnitudes."
+region: "Trona, California, USA"
+programs: [Hypoinverse, NonLinLoc, GrowClust, HypoDD, HASH, polarities, cross-correlation, magnitudes and spectra]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`db759e8`](https://github.com/seisbrain/seis/commit/db759e8a87c8ca63e596c5dc0a56d94a13b28b99) on 16 December 2026, and is shown as it came out. Function names in its scripts and bug list are those of that commit. The [bugs it found](#bugs) were fixed in [seis#13](https://github.com/seisbrain/seis/pull/13).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/scripts) (run in order by `scripts/run_all.sh`) and the JSON files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/data/SOURCE.md); the scripts, sources and environment are also in the download at the bottom of this page.
+
+## Summary
+
+- **Catalog.** ComCat lists 2,653 earthquakes and 3 quarry blasts in the box 35.49–36.03° N, 117.72–117.04° W, from M −0.6 to Mw 3.59. Mc is 0.9 and b = 1.09 ± 0.03. The rate is steady at 3.6 per day, with one burst day (2026-11-14).
+- **Where the events are.** About 82 % lie along the 2019 Ridgecrest rupture zone, 20–35 km west of Trona. There is also a shallow cluster 22 km north of Trona, which produced the largest event (Mw 3.59, 2026-06-22), and about 50 deeper events near the Garlock fault.
+- **Absolute location.** seis Hypoinverse in the SCSN Hadley–Kanamori model matches SCSN within a median 0.40 km horizontally (95 % within 1.02 km), with a median depth difference of −0.02 km. NonLinLoc agrees with Hypoinverse within a median 0.26 km.
+- **Relative relocation.** GrowClust relocated 2,596 events from 7.8 M catalog and 103 k cross-correlation differential times, and HypoDD 2,611 from 404 k ph2dt-style catalog times and the same 103 k cross-correlation times (`results/dt_counts.json`). They agree within a median 284 m horizontally. The GrowClust bootstrap uncertainty is a median 102 m horizontally and 230 m in depth. The 2019 zone is a near-vertical band 1–3.5 km wide at 3–11 km depth.
+- **Focal mechanisms.** HASH on SCSN polarities gives 730 mechanisms, of which 80 are A–C. The median Kagan angle against the 172 matching SCSN mechanisms is 28°. seis waveform polarities agree with SCSN on 99.9 % of picks. P axes trend N–S (about 4°) and T axes E–W (about 97°), with strike-slip to normal-oblique faulting.
+- **Magnitudes.** seis ML is +0.09 relative to SCSN ML (median; MAD 0.05; 1,003 events). Spectral Mw ≈ 0.70 ML + 0.84. Corner frequencies below about M 2 sit at the fit bounds, so small-event stress drops are not reliable.
+
+## 1. Data
+
+Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/data/SOURCE.md).
+
+- **Catalogs.** ComCat (USGS FDSN event service) for the box and a wider area. SCEDC QuakeML with picks, arrivals, polarities and amplitudes: 25 monthly requests, 269 MB, 109,414 picks (about 79 k automatic or preliminary, about 30 k reviewed).
+- **Cleaning (`04_prepare.py`).** Earthquakes only, picks at inventory stations, duplicate station-phase picks dropped. This left 2,658 events and 102,295 picks.
+- **Mechanisms.** 204 SCSN focal mechanisms, all "automatic", plus 1 USGS Mwr moment tensor.
+- **Station metadata.** SCEDC StationXML with responses for every station within 1° of Trona: 75 stations, 718 channels. About 95 % of picks fall within 1°, and HASH needs the takeoff-angle coverage of the more distant stations.
+- **Waveform radius.** For waveforms I used 0.65° (about 72 km, the top of the 50–80 km band I had planned). That radius surrounds the whole box with 24 broadband HH stations: CI.CCC CLC DAW DTP FSR GSC JRC2 LRL MPM RPK RRC SEV SLA SRT TOW2 WBM WBP WCS2 WMF WNM WRC2 WRV2 WVP2 and NN.QSM. A further ring would roughly double the volume and adds mostly long-path records that help neither cross-correlation nor small-event spectra.
+- **Waveforms.** SCEDC dataselect returned 539 MB: 1,004 events with M ≥ 1.0, origin −10 s to +35 s, HHZ/HHN/HHE, 63,667 traces. Requests went one POST per event with at most 3 in parallel and a generic user agent; all returned HTTP 200.
+  - Left out: events below M 1.0 (1,654), stations beyond 0.65°, short-period and strong-motion channels, and PB EH channels and CI.APL (not archived).
+- **Faults.** CGS Fault Activity Map (Quaternary faults). The 2019 M6.4 and M7.1 rupture outlines come from USGS ShakeMap.
+
+![ComCat seismicity coloured by depth, the study box, stations, CGS faults and the 2019 ruptures (red).](fig/overview_map.png){#fig-overview-map fig-alt="Overview"}
+
+## 2. Catalog summary (`03_catalog_summary.py`)
+
+- **Content.** 2,656 events (2,653 earthquakes, 3 quarry blasts); 2,651 have ml and 2 have mw.
+- **Completeness and b.** Mc by maximum curvature is 0.7, or 0.9 after the +0.2 correction (Wiemer & Wyss, 2000). The Aki maximum-likelihood b is 1.09 ± 0.03 from 1,254 events. Mc by half year varies from 0.7 to 1.1.
+- **Rate.** The mean is 3.6 per day, and the cumulative count is close to linear. July–October 2025 is slightly steeper.
+- **Burst.** One burst day, 2026-11-14 (10 events at M ≥ 0.9, threshold 9). Over 14–15 Nov, 18 events lay within 5 km of 35.93° N, 117.71° W, 3.2–5.2 km deep, up to M 2.2, at the NW end of the 2019 M7.1 zone (`results/report_checks.json`).
+- **Largest events:**
+  - Mw 3.59, 2026-06-22 (ci41492064), at 35.957, −117.392, 2.7 km deep, in the northern cluster.
+  - Mw 3.47, 2025-04-10 (ci40920551), at 35.960, −117.713, at the NW end of the 2019 zone.
+  - ML 3.28, 2026-01-07, in the central 2019 zone.
+  - ML 3.16, 2025-01-18, in the northern cluster.
+- **Sub-areas** (`23_report_checks.py`, in this order): the northern cluster (within 6 km of 35.957, −117.392) holds 108 events, the Garlock area (more than 22 km south of Trona) 50, and the 2019 zone (within 5 km of a 2019 rupture surface trace) 2,167 (82 %). 328 are scattered elsewhere. Northern-cluster activity rose in 2026: 13, 35, 12 and 23 events in Q1–Q4, including M 3.12 and M 2.69 on 2026-11-04.
+- **Depth histogram.** The ComCat depth histogram has peaks near 2.5, 4.6 and 7.3 km. The 4.6 km peak matches the 5.5 km Hadley–Kanamori interface measured from the station datum. I read these peaks as layered-model artefacts, not structure.
+
+![Magnitude–frequency distribution with Mc and b, time series, daily rate and ComCat depths.](fig/catalog_summary.png){#fig-catalog-summary fig-alt="Catalog summary"}
+
+## 3. Absolute location (`05`, `06`, `12`)
+
+- **Model.** SCSN Hadley & Kanamori (1977), as given in Hutton, Woessner & Hauksson (2010):
+  - layer tops 0, 5.5, 16, 32 km;
+  - Vp 5.5, 6.3, 6.7, 7.8 km/s;
+  - Vp/Vs 1.73;
+  - top hung at 865 m above sea level (median station elevation, the Hypoinverse datum).
+  - Depths are in metres below sea level.
+- **Hypoinverse** (`hypo.locate`, Klein 2002; 2,658 events in 1.8 s).
+  - 2,657 events were located; event 40188706 has no picks in SCEDC.
+  - Quality A 740, B 1,729, C 185, D 3. Median ERH 233 m and ERZ 588 m. Median RMS 0.132 s (SCSN 0.14 s).
+
+| seis Hypoinverse − SCSN (2,657 events) | 5 % | 50 % | 95 % |
+|---|---|---|---|
+| Epicentre shift (km) | 0.10 | 0.40 | 1.02 |
+| Depth difference (km, + deeper) | −1.77 | −0.02 | +2.86 |
+| Origin-time difference (s) | −0.04 | +0.09 | +0.20 |
+
+- **Agreement with SCSN.** 94.7 % of epicentres are within 1 km and 68 % of depths within 1 km. Depths (5/50/95 %) are 2.09/6.15/11.72 km for seis and 2.23/6.48/10.12 km for SCSN.
+- **Systematic shifts.** The origin-time shift (+0.09 s) and the deep tail fit a different station set and pick weights, with no station delays in my run.
+- **Depth artefact.** seis depths pile up at 3.6–4.6 km, just above the 5.5 km interface. This is a layered-model artefact.
+- **NonLinLoc** (`nll.locate`, Lomax et al. 2000; 278 events with M ≥ 1.5 in 16 s, same model).
+  - Against Hypoinverse: epicentre median 0.26 km (90 %: 0.51 km), depth median +0.36 km (MAD 0.43 km).
+  - Against SCSN: epicentre median 0.40 km (90 %: 0.85 km), depth +0.32 km.
+  - Median 68 % ellipse semi-major axis 566 m and depth uncertainty 1,320 m.
+
+![Hypoinverse − SCSN: epicentre shift, depth difference and depth distributions.](fig/hypo_vs_scsn.png){#fig-hypo-vs-scsn fig-alt="Hypoinverse vs SCSN"}
+
+## 4. Relative relocation (`07`, `09`, `13`, `15`, `18`, `19`)
+
+- **Catalog differential times.**
+  - `locate.catalog_differential_times(max_separation=5000, min_links=8)` gave 7.94 M differential times for 306,705 pairs in 11 s.
+  - The ph2dt-style `hdd.catalog_differential_times` gave 403,934 for 17,242 pairs.
+- **Cross-correlation.**
+  - Preprocessing: detrend, taper, 1.5–15 Hz zero-phase bandpass.
+  - `wf.correlation_differential_times(max_separation=5000)` measured 904,811 P and S pairs in 206 s. Median cc 0.46 (10–90 %: 0.29–0.75).
+  - Noise null: the same measurement with picks moved to origin − 3 s. Its 99th percentiles give the thresholds: P cc ≥ 0.75, S cc ≥ 0.68.
+  - 102,881 measurements kept (65,280 P, 37,601 S).
+- **GrowClust** (Trugman & Shearer 2017; `grow.relocate` + `relocate_tables`, 30 bootstrap resamples, `min_cc=0.68`).
+  - Input: catalog differential times plus the cross-correlation times that pass the threshold.
+  - 2,596 of 2,658 events relocated, in 32 clusters of 2 or more (largest 580). Run time 14 min including the bootstrap.
+  - Median RMS: P 0.115 s, S 0.166 s.
+  - Bootstrap MAD: horizontal median 102 m (90 %: 182 m), depth median 230 m (90 %: 501 m), origin time 0.014 s.
+- **HypoDD** (Waldhauser & Ellsworth 2000; clean-room `hdd.relocate`, ct+cc iterations, 3.6 s).
+  - 2,611 events relocated in 2 clusters. Median RMS: ct 0.071 s, cc 0.005 s.
+  - 47 events not relocated (status 8: 20, 5: 18, 7: 9), either cut-off or placed above the surface.
+- **Comparison (2,566 events relocated by both).**
+  - Epicentres: median difference 284 m (90 %: 597 m).
+  - Depth: the difference is bimodal, median +91 m, absolute median 526 m. 634 events are 0.5–1.5 km deeper in HypoDD, spread over all depths.
+  - The epicentres agree to about twice the bootstrap error. The absolute-depth disagreement exceeds the bootstrap uncertainty, so read it as the real depth uncertainty.
+
+| Depth (km b.s.l.) | 5 % | 50 % | 95 % |
+|---|---|---|---|
+| Hypoinverse | 2.09 | 6.15 | 11.71 |
+| GrowClust | 2.38 | 6.45 | 10.52 |
+| HypoDD | 2.74 | 6.75 | 10.29 |
+
+![Hypoinverse, GrowClust and HypoDD epicentres coloured by depth, with CGS faults, 2019 ruptures (red), Trona (star) and profile A–A′.](fig/relocation_maps.png){#fig-relocation-maps fig-alt="Relocation maps"}
+
+![Section along A–A′ (azimuth 145°), ±3 km.](fig/section_along.png){#fig-section-along fig-alt="Along-strike"}
+
+![Across-strike sections at −16, −8, 0, +8 and +16 km (±4 km), positive to the SW. Top: GrowClust; bottom: HypoDD.](fig/sections_across.png){#fig-sections-across fig-alt="Across-strike"}
+
+![HypoDD − GrowClust differences and GrowClust bootstrap uncertainties.](fig/relocator_comparison.png){#fig-relocator-comparison fig-alt="Relocator comparison"}
+
+- **Structure** (`relocator_comparison.json`).
+  - The zone is near vertical: apparent dips are 71–89°, all dipping to the SW (corrected after the run: the first version of `18_relocation_figures.py` labelled the across-strike axis NE-positive, but it points SW, to azimuth 235°; the section figure and `relocator_comparison.json` were regenerated from the same relocations).
+  - Its across-strike interquartile width is about 0.9–1.0 km at −8 km, 1.7–1.9 km at −16 and 0 km, and 3–3.5 km at +8 and +16 km.
+  - At +8 km, two or more parallel strands lie 3–4 km apart, consistent with the crossing-fault network of 2019 (Ross et al. 2019).
+  - At −16 km, a group at 5.5–7.5 km depth sits on a strand about 2.5–3 km NE of the main band.
+  - The 5–95 % depth range shrinks after relocation, mainly because the deepest absolute locations move up.
+  - The 3.5–4.5 km streak at the NW end partly survives relocation. It is a layered-model artefact; differential times constrain shape, not absolute depth.
+- **Waveform families at SLA** (`19_swarm_cluster.py`).
+  - 47 northern-cluster events have M ≥ 1 waveforms and a P pick in the SLA trace.
+  - Method: `wf.trim_to(pre=2, post=6)`, 2–12 Hz bandpass, `wf.cluster(max_lag=0.3, min_cc=0.7, linkage="average")`.
+  - The events form 11 families (largest 22); 87 % are in families of 3 or more. The median alignment shift against the SCSN picks is 16 ms.
+  - The coda is highly similar, so the source is compact. These 47 are the events within 3 km of the cluster centre on Hypoinverse locations (`19_swarm_cluster.py`). On GrowClust locations, the 107 relocated events within 6 km lie at 1.1–2.8 km depth (5–95 %; median 2.3 km; `results/report_checks.json`).
+
+![Northern-cluster P waveforms at SLA.HHZ. Left: at the SCSN picks. Right: aligned by `wf.cluster`. Colours mark the six largest families.](fig/swarm_cluster_SLA.png){#fig-swarm-cluster-sla fig-alt="Swarm"}
+
+## 5. Focal mechanisms (`10`, `11`, `17`, `20`)
+
+- **HASH on SCSN polarities** (`ahash.focal_mechanisms`, Hardebeck & Shearer 2002).
+  - Gaps relaxed to 120° azimuthal and 90° takeoff. With the defaults (90°/60°), 140 of the 204 SCSN-mechanism events would get no mechanism: 108 of the 172 that get one with the relaxed gaps exceed the default gaps, whose takeoff gaps are 45–65° in the layered model, and 32 get none even with the relaxed gaps (`results/faulting_style.json`). Looser gaps lower the grade.
+  - 1,102 events have 8 or more P polarities.
+  - On GrowClust locations: 730 mechanisms (A 1, B 31, C 48, D 650). Median Kagan angle (Kagan 1991) against the 172 SCSN mechanisms is 28°, and 53 % are under 30°.
+  - Grade does not predict agreement: A–B 33° (18 matches; `results/report_checks.json`), C 31°, D 27°.
+  - On Hypoinverse locations: 728 mechanisms (A 4, B 53, C 83, D 588), median 29°. Of the 27 B-grade matches, 11 agree within 21°, including the Mw 3.59 at 10°.
+  - The same polarities on the two location sets give mechanisms that differ by a median 18.5° (707 events; `results/report_checks.json`).
+  - The SCSN mechanisms are automatic, so about 30° is the practical agreement level; single small-event mechanisms should not be over-read.
+- **HASH on waveform polarities** (`apick.polarity`, Pugh et al. 2016).
+  - Preprocessing: HHZ, detrend, taper, causal 1 Hz highpass.
+  - Onset uncertainty fixed at 0.02 s with offset 0. SCSN weight-class uncertainties make almost every pick undecidable ([B1](#bug-b1)).
+  - 8,723 polarities were decided. They agree with SCSN on 99.88 % of the 6,678 picks where both decide (99.15 % for reviewed picks).
+  - With only 24 stations, 609 events reach 8 polarities, giving 377 mechanisms (B 6, C 21, D 350).
+  - Median Kagan angle: 32° against SCSN, and 29° against HASH on SCSN polarities (12° where both are A–B).
+- **Stress and faulting style.**
+  - Method (`21_faulting_style.py`, `results/faulting_style.json`): P and T axes from nodal plane 1, axial mean azimuths, and faulting style by the Frohlich (1992) plunge classes (strike-slip if the null axis plunges at least 60°, normal if P plunges at least 60°, reverse if T plunges at least 50°, oblique otherwise). The map in @fig-mechanism-map colours by the rake of plane 1 instead, which gives 51 normal, 21 strike-slip and 8 reverse for the same 80 (`results/mechanism_figs.json`).
+  - A–C mechanisms on GrowClust locations (n = 80): P axes average N4°E (median plunge 54°), T axes N97°E (median plunge 7°).
+  - The 140 A–C on Hypoinverse locations give P 7° and T 97°.
+  - The 204 SCSN focal mechanisms give P 7° and T 99°; 154 of them are strike-slip. (The one USGS moment tensor is left out.)
+  - The HASH A–C sets mix strike-slip and normal-oblique events:
+    - GrowClust locations: 34 normal, 15 strike-slip, 27 oblique, 4 reverse.
+    - Hypoinverse locations: 47 normal, 44 strike-slip, 45 oblique, 4 reverse.
+    - In the D grade on GrowClust locations (n = 650), strike-slip is the largest class (249), then oblique (240) and normal (136).
+  - I read this as N–S shortening with E–W extension, a transtensional regime. The normal share depends on the location set and grade, so I do not quantify it.
+- **The Mw 3.59.**
+  - SCSN: 141/89/176.
+  - HASH: 319/82/−173 (Kagan 10° from SCSN).
+  - USGS Mwr: 138.6/84.6/143.3.
+  - All are strike-slip with a N–S P axis.
+
+![Kagan angles: HASH(SCSN polarities) vs SCSN; HASH(seis polarities) vs SCSN; seis vs SCSN polarities.](fig/mechanism_kagan.png){#fig-mechanism-kagan fig-alt="Kagan"}
+
+![HASH A–C mechanisms on GrowClust locations.](fig/mechanism_map.png){#fig-mechanism-map fig-alt="Mechanism map"}
+
+![P and T axis azimuths of the A–C mechanisms (computed from the planes; [B4](#bug-b4)).](fig/mechanism_axes.png){#fig-mechanism-axes fig-alt="Axes"}
+
+## 6. Magnitudes and source parameters (`14_source.py`)
+
+- **Response removal.** To velocity with pre_filt (0.2, 0.4, 40, 45) Hz and water level 60; 71 s for 63,667 traces.
+- **ML** (`asrc.wood_anderson` + `asrc.local_magnitudes`, Hutton & Boore 1987).
+  - 1,003 events, median 18 stations.
+  - seis − SCSN: median +0.093, MAD 0.053, std 0.093. The offset is small and constant. A likely cause is 24 broadband stations used without SCSN station corrections; this is untested.
+- **Spectral parameters** (`asrc.spectra` → `fit_spectra` → `source_parameters`).
+  - S waves, Brune (1970) model with k = 0.3724 (Brune 1970; Madariaga's 0.21 would give stress drops 5.6× higher), β = 3,640 m/s, Mw from Hanks & Kanamori (1979).
+  - 17,012 station fits, 13,331 good; 997 events with Mw.
+- **Mw against catalog magnitude.**
+  - Mw = 0.70 ML + 0.84. Median Mw − catalog M is +0.45 overall and +0.14 for M ≥ 2 (83 events).
+  - A slope below 1 is expected: below about M 3, ML scales as about log M0 while Mw scales as 2/3 log M0 (Baltay & Abercrombie 2025).
+- **Corner frequency and stress drop.**
+  - Median event fc is 5.1 Hz and nearly flat with M0.
+  - Stress drop median 0.016 MPa (IQR 0.010–0.032); 0.14 MPa for M ≥ 2.
+  - 29 % of good fits have t* within 10 % of its lower bound, and 21 % of all fits end with fc at its upper bound (status 4; `results/report_checks.json`).
+  - This is the fc–t* trade-off at small magnitude, not physics. Abercrombie & Baltay (2025) find negligible fc correlation between Ridgecrest studies below M ≈ 2.5. I do not interpret the small-event stress drops.
+- **The Mw 3.59 (TMTS).** Mw 3.36, fc 3.6 Hz, stress drop 1.7 MPa.
+- **Sensitivity.** A fixed-t* test was not possible (equal bounds are rejected).
+
+![seis ML vs SCSN ML; spectral Mw vs catalog M; fc against M0 with constant stress-drop lines.](fig/magnitudes_source.png){#fig-magnitudes-source fig-alt="Magnitudes"}
+
+## 7. Interpretation
+
+1. **The 2019 rupture zone.**
+   - About 82 % of the activity follows the 2019 Ridgecrest ruptures as a near-vertical NW band 1–3.5 km wide at 3–11 km depth. It widens to the SE with parallel strands, and there is seismicity along the NE-trending M6.4 cross fault.
+   - This is consistent with the crossing-fault network of 2019 (Ross et al. 2019; Shelly 2020; Barnhart, Hayes & Gold 2019) and the distributed surface rupture of DuRoss et al. (2020).
+   - At 5.5–7.5 years after the mainshock the rate is nearly flat (about 1.7 per day above Mc), so I did not fit an Omori decay.
+2. **The SE end and the Garlock fault.**
+   - The SE end of the M7.1 rupture outline lies about 5–6 km north of the CGS Garlock trace.
+   - South of it, 50 ComCat events at 2.7–10 km depth (5–95 %; median 8.3 km, M ≤ 2.7) occurred near the Garlock.
+   - Ross et al. (2019) report that the M7.1 stopped a few km from the Garlock and triggered shallow creep and a swarm on it. Continued sparse seismicity there is consistent with that.
+   - My data cannot say whether these events are on the Garlock itself or on cross faults north of it.
+3. **The northern cluster** (35.96° N, 117.39° W, 22 km N of Trona).
+   - It is not on a mapped 2019 rupture. It produced the largest event of the period (Mw 3.59), several M 2.6–3.2 events, and growing activity in 2026.
+   - It is shallow (GrowClust median 2.3 km; 5–95 %: 1.1–2.8 km) and waveform-similar (87 % of the 47 SLA windows in families of 3 or more).
+   - The largest event is strike-slip with a N–S P axis.
+   - I found no published study of this cluster. A fluid-driven or creep-related swarm would fit the shallow depth and repeating waveforms, but that is speculation and would need migration and pre-2019 comparison.
+4. **Stress.** The N–S P axes and E–W T axes, with strike-slip and normal-oblique faulting, are consistent with right-lateral motion on NW-striking faults in transtension, matching the SCSN mechanisms and the 2019 sequence.
+
+**Limitations**
+
+- A 1D model without station terms gives depth artefacts at 3.5–4.6 km and about 0.5 km disagreement between the relocators.
+- Cross-correlation covers only M ≥ 1 and 24 HH stations.
+- HASH relies on a 1° inventory and automatic polarities; most mechanisms are grade D, and agreement with SCSN is about 30°.
+- The 0.02 s polarity uncertainty was a chosen value, not a calibrated one.
+- Small-event fc is unresolved.
+
+## References
+
+Each DOI resolved at doi.org or was checked against Crossref and the publisher.
+
+- Abercrombie & Baltay 2025, BSSA 115(6):2741–2768, https://doi.org/10.1785/0120250056
+- Baltay & Abercrombie 2025, BSSA 115(3):1279–1293, https://doi.org/10.1785/0120240162
+- Barnhart, Hayes & Gold 2019, GRL 46(21):11859–11867, https://doi.org/10.1029/2019GL084741
+- Brune 1970, JGR 75(26):4997–5009, https://doi.org/10.1029/JB075i026p04997
+- DuRoss et al. 2020, BSSA 110(4):1400–1418, https://doi.org/10.1785/0120200058
+- Frohlich 1992, PEPI 75(1–3):193–198, https://doi.org/10.1016/0031-9201(92)90130-N
+- Hadley & Kanamori 1977, GSA Bull. 88(10):1469–1478, https://doi.org/10.1130/0016-7606(1977)88<1469:SSOTTR>2.0.CO;2
+- Hanks & Kanamori 1979, JGR 84(B5):2348–2350, https://doi.org/10.1029/JB084iB05p02348
+- Hardebeck & Shearer 2002, BSSA 92(6):2264–2276, https://doi.org/10.1785/0120010200
+- Hutton & Boore 1987, BSSA 77(6):2074–2094, https://doi.org/10.1785/BSSA0770062074
+- Hutton, Woessner & Hauksson 2010, BSSA 100(2):423–446, https://doi.org/10.1785/0120090130
+- Kagan 1991, GJI 106(3):709–716, https://doi.org/10.1111/j.1365-246X.1991.tb06343.x
+- Klein 2002, USGS OFR 02-171, https://doi.org/10.3133/ofr02171
+- Lomax et al. 2000, Advances in Seismic Event Location 101–134, https://doi.org/10.1007/978-94-015-9536-0_5
+- Madariaga 1976, BSSA 66(3):639–666, https://doi.org/10.1785/BSSA0660030639
+- Pugh, White & Christie 2016, GJI 206(1):275–291, https://doi.org/10.1093/gji/ggw146
+- Ross et al. 2019, Science 366(6463):346–351, https://doi.org/10.1126/science.aaz0109
+- Shelly 2020, SRL 91(4):1971–1978, https://doi.org/10.1785/0220190309
+- Trugman & Shearer 2017, SRL 88(2A):379–391, https://doi.org/10.1785/0220160188
+- Waldhauser & Ellsworth 2000, BSSA 90(6):1353–1368, https://doi.org/10.1785/0120000006
+- Wiemer & Wyss 2000, BSSA 90(4):859–869, https://doi.org/10.1785/0119990114
+- Data: SCSN (network CI) https://doi.org/10.7914/SN/CI; Nevada Seismic Network (NN, station QSM) https://doi.org/10.7914/SN/NN; SCEDC https://doi.org/10.7909/C3WD3XH1; USGS ComCat and ShakeMap (public domain); CGS Fault Activity Map (Jennings & Bryant 2010).
+
+## Bugs and friction found in seis {#bugs}
+
+seis 0.1.0 built from `origin/main` at `db759e8a87c8ca63e596c5dc0a56d94a13b28b99` (2026-12-16, "Merge pull request #5 from seisbrain/wip/acronym"), installed as a release wheel (`uvx maturin@1.16.0 build --release`) into a fresh Python 3.14 venv with `seis[io]`, obsplus 0.3.5, ObsPy 1.5.2, matplotlib and cartopy. `seis.test.test()`: 18 ok, 1 skipped (SeisBench not installed). The reproductions are in [`scripts/repro/`](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/scripts/repro); run one with `python -I scripts/repro/<name>.py` from the study folder. All four bugs, and several of the friction points, were fixed in [seis#13](https://github.com/seisbrain/seis/pull/13).
+
+No crash, wrong number or exception from seis was found on 2658 real events: every program ran to completion on the full data set and the results are physically sensible (see above). What follows is mostly behaviour that a user has to discover.
+
+### B1 — Pugh polarities are almost all undecidable with network-catalog pick uncertainties — medium {#bug-b1}
+
+`apick.polarity(method="pugh")` uses each pick's own time uncertainty as the onset-time standard deviation and places the expected onset `pick_offset` (1) standard deviations after the pick. SCSN picks carry the uncertainty of their weight class (0.03–0.5 s, median 0.15 s), not an onset error, so the onset-time window spans hundreds of ms and nearly every polarity falls below `min_probability`. Nothing in the result or a warning says why; `pick_uncertainty=` only applies to picks without an uncertainty, so the documented knob does not help.
+
+Reproduction (`scripts/repro/f_polarity_uncertainty.py`, 20 synthetic traces with a clear 5 Hz onset at the pick):
+
+```python
+out = apick.polarity(st, picks.assign(uncertainty=0.15))   # {'undecidable': 20}
+out = apick.polarity(st, picks.assign(uncertainty=np.nan)) # {'negative': 10, 'positive': 10}
+```
+
+Real data (`scripts/17_polarity.py`, 1004 events, 24 broadband stations): of the 24,219 P picks, 15,980 had a vertical trace and window to measure; with the picks' own uncertainties 844 got a polarity and 15,136 were undecidable (`results/polarity_compare.json`, which records the counts since a rerun after the run); after blanking the uncertainties (`pick_uncertainty=0.02, pick_offset=0`) 8,723 got one, agreeing with SCSN on 99.88 % of the 6,678 picks where both decide (`results/polarity_compare.json`). The method is fine; only the input convention bites.
+
+Expected: either a keyword to ignore pick uncertainties (`pick_uncertainty=` that overrides, or `use_pick_uncertainty=False`), or a warning when most picks come out undecidable because of their uncertainty, and a line in the "Find first-motion polarities" guide. Actual: silent undecidable results.
+
+### B2 — GrowClust warnings report depths in km — low {#bug-b2}
+
+Every seis unit is SI (the seis conventions, "Units"), but `TravelTimeWarning` says "minimum event depth -0.4 km is above the table's minimum depth 0 km; minimum event depth -0.4 km is above the velocity model's top 0 km" — km, and the same clause twice. Reproduction: `scripts/repro/f_growclust_km_message.py` (example catalog with one origin moved to −400 m). Expected: "−400 m ... 0 m", one clause per fact.
+
+### B3 — HypoDD prints a migration notice about a keyword users never had — low {#bug-b3}
+
+`hdd.catalog_differential_times` emits `PickWeightChangeWarning: 102295 of 102295 picks weigh differently than before the shared catalog rule: ... (the removed reference_uncertainty keyword) ... Shown once per session.` on the first call with any catalog whose picks have uncertainties (all SCSN picks). seis 0.1.0 is not released, so no user has the old behaviour to migrate from, and the warning reads as if something is wrong with the data. Reproduction: `scripts/repro/b_pickweight_warning.py` (example catalog with `time_errors.uncertainty = 0.15`). Expected: no warning before the first release (keep the rule in the docstring).
+
+### B4 — HASH mechanisms have no P, T and N axes — low {#bug-b4}
+
+`ahash.focal_mechanisms` fills the nodal planes but leaves `FocalMechanism.principal_axes` as `None`, so `EventTables.focal_mechanisms` has `t_azimuth`, `t_plunge`, `p_azimuth`, `p_plunge`, `n_*` columns that are all NaN. P/T axes are what a stress or style analysis uses first (the original HASH also returns only planes, but the columns invite use). Reproduction: `scripts/repro/b_hash_principal_axes.py` (example data: `principal_axes: None`, all four columns NaN). Expected: the axes computed from the preferred plane (a few lines; my version is `pt_axes` in `scripts/common.py`). Actual: empty columns, and a script that histograms them fails on all-NaN input (`scripts/20_mechanism_figures.py` did, in the first full run).
+
+### Friction
+
+- `import seis; seis.test.test()` raises `AttributeError` (as for every subpackage); the docs say `import seis.test`, but the self-test footer and the habit from NumPy/SciPy invite the attribute form. Suggest lazy subpackage attributes in `seis.__getattr__`, or print the exact command in the error.
+- No way to concatenate `EventTables` (25 monthly QuakeML files): I concatenated the seven tables by hand and rebuilt. Suggest `core.concat_tables(list)` or `EventTables.concat`.
+- No way to select events from `EventTables`: subsetting by event id needs a comprehension over seven tables (`scripts/13_cc_dt.py`). Suggest `tables.select(event_ids)` (or `tables[mask]`).
+- `aio.read_events` takes 128 s for 269 MB of SCEDC QuakeML and 248 s for the 316 MB that `aio.write_events` writes (ObsPy's parser); StationXML is read by Rust in 0.04 s. A Rust QuakeML reader would pay off for network-scale catalogs.
+- HASH's quality grade (A–F), probability and acceptable-solution count are only in the focal mechanism's comment text; a table user must call `focal_mechanism_inputs` + `focal_mechanisms_arrays` again to get them as columns. Suggest `quality`, `probability`, `n_acceptable` columns in `EventTables.focal_mechanisms`.
+- No Kagan-angle (or rotation-angle) function to compare mechanisms, although the HASH guide compares with a known mechanism; I wrote one (`scripts/common.py`). Suggest `seis.source.hash.kagan_angle`.
+- HASH defaults (azimuthal gap 90°, takeoff gap 60°) leave 140 of the 204 events that SCSN gives mechanisms for without a mechanism (takeoff gaps 45–65° in the layered model); the guide could say that network mechanisms are usually made with looser gaps and graded, and how to match them.
+- GrowClust and HypoDD: the catalog result (`relocate`) is what HASH and `seis.source` need, but cluster ids, cluster sizes, counts and bootstrap results as columns come only from `relocate_tables`, so the relocation runs twice (14 min for the pair with GrowClust, 30 bootstrap resamples and 7.9 M differential times). Suggest adding these columns to the relocated origins (or returning both from one call).
+- `catalog_differential_times` over 2658 events at the default 10 km separation would give tens of millions of rows; the docs do not say how the size scales or suggest `min_links`/`max_separation` for large catalogs. GrowClust on 7.9 M rows takes ~40 s per resample.
+- `wf.correlation_differential_times` uses the same separation as the catalog times; with 1004 events and 24 stations, 524,213 of the 1.45 M candidate pick pairs (36 %) are reported "without a trace of the channels at both events", mostly because the picks of the 51 stations I did not download count too. It ran in 206 s for 905 k measurements. A `stations=`/`channels` filter on the pick side, or counting those separately in the warning, would make the warning informative.
+- HASH results move with the hypocentres: the same polarities on Hypoinverse and on GrowClust locations give a median Kagan angle of 18.5° between the two runs and different grades (B on one, D on the other for 15 events; `results/report_checks.json`). Expected for a takeoff-angle method in a layered model, but the guide could say so.
+- `t_star_min == t_star_max` raises `ValueError: t_star_max must be above t_star_min`, so t* cannot be fixed to test the fc–t* trade-off; I left the sensitivity test out.
+- The source spectra of small events: 29 % of the 13,331 good station fits put t* within 10 % of `t_star_min` and 21 % of all 17,012 fits ended with fc at `fc_max` (status 4), and event fc for M 1–2 lands near 5–10 Hz (stress drops ~0.01–0.1 MPa): the fc–t* trade-off. The guide's "Check the fits" section covers t* at a bound but not what to do (fix t*, or use a regional Q); a `t_star=` fixed value keyword would help.
+
+{{< study-footer >}}
