@@ -23,7 +23,7 @@ done
 bash scripts/04b_download_waveforms.sh
 for s in 05_catalog_summary 06_overview_map 07_hypoinverse 08_nonlinloc 09_location_figures \
          10_hash_uu 11_polarity 12_phasenet 13_source 14_relocation 15_polarity_mechanisms 16_source_collapses \
-         17_figures_source_relocation 18_report_checks; do
+         17_figures_source_relocation 18_report_checks 19_polarity_unique 20_completeness; do
   echo "== $s"
   $PY scripts/$s.py > results/log_$s.txt 2>&1
 done

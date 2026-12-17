@@ -41,13 +41,13 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 - **Content.** 2,656 events (2,653 earthquakes, 3 quarry blasts); 2,651 have ml and 2 have mw.
 - **Completeness and b.** Mc by maximum curvature is 0.7, or 0.9 after the +0.2 correction (Wiemer & Wyss, 2000). The Aki maximum-likelihood b is 1.09 ± 0.03 from 1,254 events. Mc by half year varies from 0.7 to 1.1.
 - **Rate.** The mean is 3.6 per day, and the cumulative count is close to linear. July–October 2025 is slightly steeper.
-- **Burst.** One burst day, 2026-11-14 (10 events at M ≥ 0.9, threshold 9). It had about 17 events over 14–15 Nov at 35.93° N, 117.71° W, 3–5 km deep, up to M 2.2, at the NW end of the 2019 M7.1 zone.
+- **Burst.** One burst day, 2026-11-14 (10 events at M ≥ 0.9, threshold 9). Over 14–15 Nov, 18 events lay within 5 km of 35.93° N, 117.71° W, 3.2–5.2 km deep, up to M 2.2, at the NW end of the 2019 M7.1 zone (`results/report_checks.json`).
 - **Largest events:**
   - Mw 3.59, 2026-06-22 (ci41492064), at 35.957, −117.392, 2.7 km deep, in the northern cluster.
   - Mw 3.47, 2025-04-10 (ci40920551), at 35.960, −117.713, at the NW end of the 2019 zone.
   - ML 3.28, 2026-01-07, in the central 2019 zone.
   - ML 3.16, 2025-01-18, in the northern cluster.
-- **Sub-areas.** The 2019 zone holds 2,174 events, the northern cluster (within 6 km of 35.957, −117.392) about 110, and the Garlock area (more than 22 km south of Trona) 50. About 360 are scattered elsewhere. Northern-cluster activity rose in 2026: 35 events in Q2 and 24 in Q4, including M 3.12 and M 2.69 on 2026-11-04.
+- **Sub-areas** (`23_report_checks.py`, in this order): the northern cluster (within 6 km of 35.957, −117.392) holds 108 events, the Garlock area (more than 22 km south of Trona) 50, and the 2019 zone (within 5 km of a 2019 rupture surface trace) 2,167 (82 %). 328 are scattered elsewhere. Northern-cluster activity rose in 2026: 13, 35, 12 and 23 events in Q1–Q4, including M 3.12 and M 2.69 on 2026-11-04.
 - **Depth histogram.** The ComCat depth histogram has peaks near 2.5, 4.6 and 7.3 km. The 4.6 km peak matches the 5.5 km Hadley–Kanamori interface measured from the station datum. I read these peaks as layered-model artefacts, not structure.
 
 ![Magnitude–frequency distribution with Mc and b, time series, daily rate and ComCat depths.](fig/catalog_summary.png){#fig-catalog-summary fig-alt="Catalog summary"}
@@ -100,7 +100,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - 47 events not relocated (status 8: 20, 5: 18, 7: 9), either cut-off or placed above the surface.
 - **Comparison (2,566 events relocated by both).**
   - Epicentres: median difference 284 m (90 %: 597 m).
-  - Depth: the difference is bimodal, median +91 m, absolute median 526 m. About 640 events are 0.5–1.5 km deeper in HypoDD, spread over all depths.
+  - Depth: the difference is bimodal, median +91 m, absolute median 526 m. 634 events are 0.5–1.5 km deeper in HypoDD, spread over all depths.
   - The epicentres agree to about twice the bootstrap error. The absolute-depth disagreement exceeds the bootstrap uncertainty, so read it as the real depth uncertainty.
 
 | Depth (km b.s.l.) | 5 % | 50 % | 95 % |
@@ -113,22 +113,22 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 
 ![Section along A–A′ (azimuth 145°), ±3 km.](fig/section_along.png){#fig-section-along fig-alt="Along-strike"}
 
-![Across-strike sections at −16, −8, 0, +8 and +16 km (±4 km). Top: GrowClust; bottom: HypoDD.](fig/sections_across.png){#fig-sections-across fig-alt="Across-strike"}
+![Across-strike sections at −16, −8, 0, +8 and +16 km (±4 km), positive to the SW. Top: GrowClust; bottom: HypoDD.](fig/sections_across.png){#fig-sections-across fig-alt="Across-strike"}
 
 ![HypoDD − GrowClust differences and GrowClust bootstrap uncertainties.](fig/relocator_comparison.png){#fig-relocator-comparison fig-alt="Relocator comparison"}
 
 - **Structure** (`relocator_comparison.json`).
-  - The zone is near vertical: apparent dips are 71–89°, all steepening to the NE.
+  - The zone is near vertical: apparent dips are 71–89°, all dipping to the SW (corrected after the run: the first version of `18_relocation_figures.py` labelled the across-strike axis NE-positive, but it points SW, to azimuth 235°; the section figure and `relocator_comparison.json` were regenerated from the same relocations).
   - Its across-strike interquartile width is about 0.9–1.0 km at −8 km, 1.7–1.9 km at −16 and 0 km, and 3–3.5 km at +8 and +16 km.
   - At +8 km, two or more parallel strands lie 3–4 km apart, consistent with the crossing-fault network of 2019 (Ross et al. 2019).
-  - At −16 km, a shallow (3–5 km) group sits on a strand 2–3 km SW of the main band.
+  - At −16 km, a group at 5.5–7.5 km depth sits on a strand about 2.5–3 km NE of the main band.
   - The 5–95 % depth range shrinks after relocation, mainly because the deepest absolute locations move up.
   - The 3.5–4.5 km streak at the NW end partly survives relocation. It is a layered-model artefact; differential times constrain shape, not absolute depth.
 - **Waveform families at SLA** (`19_swarm_cluster.py`).
   - 47 northern-cluster events have M ≥ 1 waveforms and a P pick in the SLA trace.
   - Method: `wf.trim_to(pre=2, post=6)`, 2–12 Hz bandpass, `wf.cluster(max_lag=0.3, min_cc=0.7, linkage="average")`.
   - The events form 11 families (largest 22); 87 % are in families of 3 or more. The median alignment shift against the SCSN picks is 16 ms.
-  - The coda is highly similar, so the source is compact. GrowClust depth is 1.0–2.9 km (5–95 %; median 2.3 km).
+  - The coda is highly similar, so the source is compact. These 47 are the events within 3 km of the cluster centre on Hypoinverse locations (`19_swarm_cluster.py`). On GrowClust locations, the 110 events within 6 km lie at 1.0–2.9 km depth (5–95 %; median 2.3 km).
 
 ![Northern-cluster P waveforms at SLA.HHZ. Left: at the SCSN picks. Right: aligned by `wf.cluster`. Colours mark the six largest families.](fig/swarm_cluster_SLA.png){#fig-swarm-cluster-sla fig-alt="Swarm"}
 
@@ -140,7 +140,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - On GrowClust locations: 730 mechanisms (A 1, B 31, C 48, D 650). Median Kagan angle (Kagan 1991) against the 172 SCSN mechanisms is 28°, and 53 % are under 30°.
   - Grade does not predict agreement: A–B 32°, C 31°, D 27°.
   - On Hypoinverse locations: 728 mechanisms (A 4, B 53, C 83, D 588), median 29°. Of the 27 B-grade matches, 11 agree within 21°, including the Mw 3.59 at 10°.
-  - The same polarities on the two location sets give mechanisms that differ by a median 18.5°.
+  - The same polarities on the two location sets give mechanisms that differ by a median 18.5° (707 events; `results/report_checks.json`).
   - The SCSN mechanisms are automatic, so about 30° is the practical agreement level; single small-event mechanisms should not be over-read.
 - **HASH on waveform polarities** (`apick.polarity`, Pugh et al. 2016).
   - Preprocessing: HHZ, detrend, taper, causal 1 Hz highpass.
@@ -152,7 +152,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - Method (`21_faulting_style.py`, `results/faulting_style.json`): P and T axes from nodal plane 1, axial mean azimuths, and faulting style by the Frohlich (1992) plunge classes (strike-slip if the null axis plunges at least 60°, normal if P plunges at least 60°, reverse if T plunges at least 50°, oblique otherwise). The map in @fig-mechanism-map colours by the rake of plane 1 instead, which gives 51 normal, 21 strike-slip and 8 reverse for the same 80 (`results/mechanism_figs.json`).
   - A–C mechanisms on GrowClust locations (n = 80): P axes average N4°E (median plunge 54°), T axes N97°E (median plunge 7°).
   - The 140 A–C on Hypoinverse locations give P 7° and T 97°.
-  - The 205 SCSN mechanisms give P 7° and T 98°; 154 of them are strike-slip.
+  - The 204 SCSN focal mechanisms give P 7° and T 99°; 154 of them are strike-slip. (The one USGS moment tensor is left out.)
   - The HASH A–C sets mix strike-slip and normal-oblique events:
     - GrowClust locations: 34 normal, 15 strike-slip, 27 oblique, 4 reverse.
     - Hypoinverse locations: 47 normal, 44 strike-slip, 45 oblique, 4 reverse.
@@ -185,7 +185,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 - **Corner frequency and stress drop.**
   - Median event fc is 5.1 Hz and nearly flat with M0.
   - Stress drop median 0.016 MPa (IQR 0.010–0.032); 0.14 MPa for M ≥ 2.
-  - 29 % of good fits have t* at its lower bound, and 21 % of all fits end at fc_max.
+  - 29 % of good fits have t* at its lower bound, and 21 % of all fits end with fc at its upper bound (status 4; `results/report_checks.json`).
   - This is the fc–t* trade-off at small magnitude, not physics. Abercrombie & Baltay (2025) find negligible fc correlation between Ridgecrest studies below M ≈ 2.5. I do not interpret the small-event stress drops.
 - **The Mw 3.59 (TMTS).** Mw 3.36, fc 3.6 Hz, stress drop 1.7 MPa.
 - **Sensitivity.** A fixed-t* test was not possible (equal bounds are rejected).
@@ -200,12 +200,12 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
    - At 5.5–7.5 years after the mainshock the rate is nearly flat (about 1.7 per day above Mc), so I did not fit an Omori decay.
 2. **The SE end and the Garlock fault.**
    - The SE end of the M7.1 rupture outline lies about 5–6 km north of the CGS Garlock trace.
-   - South of it, 50 events at 3–10 km depth (median 8.7 km, M ≤ 2.7) occurred near the Garlock.
+   - South of it, 50 ComCat events at 2.7–10 km depth (5–95 %; median 8.3 km, M ≤ 2.7) occurred near the Garlock.
    - Ross et al. (2019) report that the M7.1 stopped a few km from the Garlock and triggered shallow creep and a swarm on it. Continued sparse seismicity there is consistent with that.
    - My data cannot say whether these events are on the Garlock itself or on cross faults north of it.
 3. **The northern cluster** (35.96° N, 117.39° W, 22 km N of Trona).
    - It is not on a mapped 2019 rupture. It produced the largest event of the period (Mw 3.59), several M 2.6–3.2 events, and growing activity in 2026.
-   - It is shallow (GrowClust median 2.3 km; 5–95 %: 1.0–2.9 km) and waveform-similar (87 % of events in families of 3 or more).
+   - It is shallow (GrowClust median 2.3 km; 5–95 %: 1.0–2.9 km) and waveform-similar (87 % of the 47 SLA windows in families of 3 or more).
    - The largest event is strike-slip with a N–S P axis.
    - I found no published study of this cluster. A fluid-driven or creep-related swarm would fit the shallow depth and repeating waveforms, but that is speculation and would need migration and pre-2019 comparison.
 4. **Stress.** The N–S P axes and E–W T axes, with strike-slip and normal-oblique faulting, are consistent with right-lateral motion on NW-striking faults in transtension, matching the SCSN mechanisms and the 2019 sequence.

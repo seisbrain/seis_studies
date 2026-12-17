@@ -5,6 +5,7 @@
 set -euo pipefail
 GR="$(cd "$(dirname "$0")/.." && pwd)"
 UA='generic-research-client/1.0'
+. "$GR/scripts/_fetch.sh"
 D=$GR/data/comcat; mkdir -p $D/phase_uu
 python3 -I -c "
 import json,glob,sys
@@ -15,6 +16,6 @@ for f in sorted(glob.glob(sys.argv[1]+'/detail/*.geojson')):
             print(d['id'], pr['contents']['quakeml.xml']['url'])
 " $D > $D/phase_uu_urls.txt
 while read id url; do
-  [ -s $D/phase_uu/$id.xml ] || { curl -sS -A "$UA" -o $D/phase_uu/$id.xml "$url"; sleep 0.3; }
+  fetch $D/phase_uu/$id.xml "$url"
 done < $D/phase_uu_urls.txt
 echo "files: $(ls $D/phase_uu | wc -l)"; du -sh $D/phase_uu

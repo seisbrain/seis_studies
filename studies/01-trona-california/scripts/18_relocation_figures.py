@@ -57,7 +57,7 @@ for row, name in enumerate(["GrowClust", "HypoDD"]):
         axs[row, k].set_title(f"{name}: {p0:+d} km along (±4)", fontsize=9)
 axs[0, 0].invert_yaxis(); axs[0, 0].set(ylim=(14, -1), xlim=(-8, 8))
 for ax in axs[:, 0]: ax.set_ylabel("depth (km)")
-for ax in axs[-1]: ax.set_xlabel("km across (NE +)")
+for ax in axs[-1]: ax.set_xlabel("km across (SW +)")  # rotate(): across points to azimuth 235 deg
 for ax in axs.flat: ax.set_aspect("equal")
 fig.savefig(FIG / "sections_across.png", dpi=150)
 
@@ -83,7 +83,7 @@ for name in ("Hypoinverse (absolute)", "GrowClust", "HypoDD"):
     x, y, z = xyz(sets[name]); al, ac = rotate(x - C[0], y - C[1], AZ)
     for p0 in pos:
         m = (np.abs(al - p0) < 4) & (np.abs(ac) < 4)
-        sl = np.polyfit(z[m], ac[m], 1)[0]  # km across per km depth (+: deepens to NE)
+        sl = np.polyfit(z[m], ac[m], 1)[0]  # km across per km depth (+: deepens to SW)
         res[f"section_{name}_{p0:+d}"] = {"n": int(m.sum()), "across_iqr_km": round(float(np.subtract(*np.quantile(ac[m], [0.75, 0.25]))), 2),
-                                         "apparent_dip_deg": round(float(np.degrees(np.arctan2(1, abs(sl)))), 0), "dips_to": "NE" if sl > 0 else "SW"}
+                                         "apparent_dip_deg": round(float(np.degrees(np.arctan2(1, abs(sl)))), 0), "dips_to": "SW" if sl > 0 else "NE"}
 json.dump(res, open(OUT / "relocator_comparison.json", "w"), indent=1); print(json.dumps(res, indent=1))

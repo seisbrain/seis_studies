@@ -9,6 +9,7 @@ import socket
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -26,7 +27,7 @@ class TestRecord(unittest.TestCase):
         self.assertGreater(rec["run_time_s"], 0)
         self.assertEqual(set(rec["machine"]), {"cpu", "cpu_count", "ram_gb", "gpus", "os", "architecture"})
         text = json.dumps(rec)
-        environment.check_anonymous(text)
+        environment.check_anonymous(rec)
         for value in (getpass.getuser(), socket.gethostname(), str(Path.home()), platform.version()):
             if len(value) >= 3:
                 self.assertNotIn(value, text)
@@ -34,17 +35,34 @@ class TestRecord(unittest.TestCase):
     def test_identifying_text_is_refused(self):
         leaks = (str(Path.home()) + "/data", socket.gethostname(), platform.version(), "/tmp/x", "02:42:ac:11:00:02")
         free_text = ("file:///srv/study/data", "see ~/study/out", "ran by someone@example.org", "on alice@workstation",
-                     "from /var/home/alice/study", "C:\\Users\\alice\\study", "PATH=/opt/x:/home/alice/bin")
+                     "from /var/home/alice/study", "C:\\Users\\alice\\study", "PATH=/opt/x:/home/alice/bin",
+                     "at 10.1.2.3", "at 2001:db8::abc", "at fe80::1", "in /scratch/alice/run", "in `/home/alice/run`",
+                     "data in (/srv/data/x)", "\\\\server\\share")
         for leak in leaks + free_text:
             if len(leak) < 3:
                 continue
-            with self.subTest(leak=leak), self.assertRaises(ValueError):
-                environment.check_anonymous(json.dumps({"note": leak}))
+            for where in ({"note": leak}, {"programs": {leak: "1"}}, {leak: 1}):
+                with self.subTest(leak=leak, where=where), self.assertRaises(ValueError):
+                    environment.check_anonymous(where)
+
+    def test_short_user_names_are_refused(self):
+        with mock.patch.object(environment.getpass, "getuser", return_value="ab"):
+            with self.assertRaises(ValueError):
+                environment.check_anonymous({"note": "run by ab"})
+            environment.check_anonymous({"note": "run by abc on a lab machine"})
+
+    def test_programs_and_commit_must_be_plain(self):
+        for rec in ({"programs": {"hypoDD": "2.1b run on node7 at noon"}}, {"programs": {"x y": "1"}},
+                    {"seis": {"commit": "main of my fork"}}):
+            with self.subTest(rec=rec), self.assertRaises(ValueError):
+                environment.check_anonymous(rec)
+        environment.check_anonymous({"programs": {"hypoDD": "2.1b", "NonLinLoc": "7.00.16"},
+                                     "seis": {"commit": "1363348bbbee9f959844b707f34db78aa644b4a0"}})
 
     def test_plain_notes_pass(self):
         for note in ("Package versions come from the study's Python environment, read after the run.", "seis 0.1.0 (1363348), Python 3.14", "GPU: none; 64 GB RAM"):
             with self.subTest(note=note):
-                environment.check_anonymous(json.dumps({"note": note}))
+                environment.check_anonymous({"note": note})
 
     def test_main_writes_nothing_when_the_record_identifies(self):
         with tempfile.TemporaryDirectory() as tmp:

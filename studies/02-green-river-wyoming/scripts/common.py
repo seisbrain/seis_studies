@@ -103,7 +103,11 @@ def load_wf_inventory():
 
 
 def p_picks_with_phase(tables):
-    """UUSS picks carry no phase hint; take it from their arrivals."""
+    """UUSS picks carry no phase hint; take it from their arrivals.
+
+    As run, this joins the arrivals of every origin, so a pick with arrivals in
+    two origins appears twice; 19_polarity_unique.py counts each pick once.
+    """
     p = tables.picks.merge(tables.arrivals[["pick_id", "phase"]].rename(columns={"pick_id": "resource_id"}), how="left")
     p["phase_hint"] = p["phase_hint"].where(p["phase_hint"] != "", p["phase"].fillna(""))
     return p.drop(columns="phase")

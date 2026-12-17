@@ -52,7 +52,8 @@ h = pd.read_pickle(OUT / "hash_scsn.pkl")
 h = h[h.quality == "D"]
 res["hash_growclust_D"] = summary(zip(h.strike_1, h.dip_1, h.rake_1))
 scsn = pd.read_csv(OUT / "scsn_mechanisms.csv")
-res["scsn_all"] = summary(zip(scsn.strike, scsn.dip, scsn.rake))
+fm = scsn[(scsn.kind == "focal-mechanism") & (scsn.source == "ci")]  # the SCSN HASH products, not the moment tensor
+res["scsn_focal_mechanisms"] = summary(zip(fm.strike, fm.dip, fm.rake))
 
 # HASH's default gaps (90 deg azimuthal, 60 deg takeoff) against the events SCSN
 # gives a focal mechanism for: 11_hash.py ran with 120/90 deg.

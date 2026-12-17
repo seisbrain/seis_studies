@@ -11,8 +11,9 @@ GR="$(cd "$(dirname "$0")/.." && pwd)"
 UA='generic-research-client/1.0'
 ST=https://service.earthscope.org/fdsnws/station/1/query
 D=$GR/data/stations; mkdir -p "$D/picks" "$D/waveforms" "$D/collapses" "$GR/data/wsgs"
-get() { [ -s "$1" ] || { curl -sS -f -A "$UA" -o "$1" "$2"; sleep 0.5; }; }
-post() { [ -s "$1" ] || { curl -sS -f -A "$UA" --max-time 900 --data-binary @"$2" -o "$1" "$ST"; sleep 0.5; }; }
+. "$GR/scripts/_fetch.sh"
+get() { fetch "$1" "$2"; }
+post() { fetch "$1" "$ST" --data-binary @"$2"; }
 get "$D/stations_look.txt" "$ST?latitude=41.6&longitude=-109.8&maxradius=3.0&level=station&format=text&starttime=1990-01-01&channel=HH?,BH?,EH?,HN?,EN?,SH?"
 post "$D/picks/stations_picks.xml" "$GR/scripts/requests/post_picks.txt"
 post "$D/waveforms/stations_waveforms.xml" "$GR/scripts/requests/post_waveforms.txt"

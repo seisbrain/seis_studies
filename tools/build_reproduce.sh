@@ -5,7 +5,8 @@
 # from the files committed to git: the scripts, data/SOURCE.md, the
 # environment record, REPRODUCE.md (as README.md), tools/environment.py and the
 # licences (LICENSE for the code, LICENSE-CONTENT for text and figures).
-# Raw data is never in git, and this refuses any data/ file but SOURCE.md.
+# Raw data is never in git: this refuses a tracked data/ file other than
+# SOURCE.md, any other kind of file in scripts/, and symbolic links.
 #
 #   tools/build_reproduce.sh [SITE_DIR]     (default _site)
 set -euo pipefail
@@ -19,15 +20,21 @@ for dir in studies/*/; do
   dir=${dir%/}
   slug=$(basename "$dir")
   case $slug in _* | .*) continue ;; esac
+  # Raw data never: data/ may hold only SOURCE.md in git.
+  mapfile -t data < <(git ls-files -- "$dir/data")
+  [ "${data[*]}" = "$dir/data/SOURCE.md" ] || { echo "$dir/data must track only SOURCE.md: ${data[*]}" >&2; exit 1; }
   mapfile -t files < <(git ls-files -- "$dir/scripts" "$dir/data/SOURCE.md" "$dir/environment.json" "$dir/REPRODUCE.md")
   for f in "${files[@]}"; do
+    [ -L "$f" ] && { echo "refusing the symbolic link $f" >&2; exit 1; }
     case $f in
-      "$dir/data/SOURCE.md" | "$dir/scripts/"* | "$dir/environment.json" | "$dir/REPRODUCE.md") ;;
-      *) echo "refusing $f" >&2; exit 1 ;;
+      "$dir/data/SOURCE.md" | "$dir/environment.json" | "$dir/REPRODUCE.md") ;;
+      "$dir/scripts/"*.py | "$dir/scripts/"*.sh | "$dir/scripts/requests/"*.txt) ;;  # code and request bodies
+      *) echo "refusing $f: not a script, a request body or a study record" >&2; exit 1 ;;
     esac
   done
-  [ -f "$dir/REPRODUCE.md" ] || { echo "$dir has no REPRODUCE.md" >&2; exit 1; }
-  [ "${#files[@]}" -gt 0 ] || { echo "$dir has no committed files" >&2; exit 1; }
+  for need in "$dir/REPRODUCE.md" "$dir/environment.json" "$dir/data/SOURCE.md" "$dir/scripts/run_all.sh"; do
+    printf '%s\n' "${files[@]}" | grep -qxF "$need" || { echo "$need is not committed" >&2; exit 1; }
+  done
   rm -rf "${stage:?}/$slug"
   mkdir -p "$stage/$slug/tools"
   for f in "${files[@]}"; do

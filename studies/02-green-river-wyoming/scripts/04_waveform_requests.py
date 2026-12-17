@@ -37,7 +37,7 @@ for ev in cat.itertuples():
     for s in active.itertuples():
         for band in ("HH?", "BH?", "EH?", "SH?"):
             body.append(f"{s.network} {s.station} * {band} {t0:%Y-%m-%dT%H:%M:%S} {t1:%Y-%m-%dT%H:%M:%S}")
-    if ev.id in ("uu50109970", "uu50194715"):  # the 1995 and 2000 collapses: regional broadband to 8 deg
+    if ev.id in ("uu50109970", "uu50194715"):  # the 1995 and 2000 collapses: every BH channel (16_ keeps <= 450 km)
         b0, b1 = ev.time - pd.Timedelta("60s"), ev.time + pd.Timedelta("300s")
         body.append(f"* * * BH? {b0:%Y-%m-%dT%H:%M:%S} {b1:%Y-%m-%dT%H:%M:%S}")
     (out / f"{ev.id}.txt").write_text("\n".join(body) + "\n")

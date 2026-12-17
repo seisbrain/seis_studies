@@ -35,6 +35,7 @@ $R scripts/11_hash.py tables_wfpol wf   # HASH from waveform polarities
 $R scripts/20_mechanism_figures.py
 $R scripts/21_faulting_style.py         # Frohlich faulting styles, mean P and T axes
 $R scripts/22_dt_counts.py               # differential times per relocation program
+$R scripts/23_report_checks.py            # sub-areas and other report numbers
 $R scripts/14_source.py tables_grow     # ML, spectra, Mw, fc, stress drop
 $R scripts/19_swarm_cluster.py SLA      # wf.trim_to / wf.cluster on the northern cluster
 $R scripts/16_overview_map.py

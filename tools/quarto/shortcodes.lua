@@ -78,7 +78,7 @@ local function table_of(rows)
     body
   )
   local tbl = pandoc.utils.from_simple_table(simple)
-  tbl.attr = pandoc.Attr("", { "study-env" })
+  -- Quarto drops table classes; the style targets tables in details.study-details
   return tbl
 end
 
