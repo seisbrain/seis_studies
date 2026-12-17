@@ -1,0 +1,39 @@
+{
+  "correlation": {
+    "max_separation": 100000,
+    "min_links": 1,
+    "pre": 0.25,
+    "post": 1.0,
+    "max_lag": 0.3,
+    "combine": "mean",
+    "channels": {
+      "P": "Z",
+      "S": "NE"
+    }
+  },
+  "threshold": 0.6,
+  "band": [
+    2,
+    12
+  ],
+  "zero_phase": true,
+  "noise_offset": -3,
+  "catalog": 298,
+  "measured": 219,
+  "noise": 213,
+  "passing": 134,
+  "noise_passing": 12,
+  "strong_pairs": 21,
+  "event_pairs": 28,
+  "max_station_distance": 200000,
+  "max_rms": 0.3,
+  "rmedmax": 0.2,
+  "distmax": 15000,
+  "distmax2": 12000,
+  "min_obs_ct": 4,
+  "min_obs_cc": 0,
+  "iterations": 8,
+  "damping": 70,
+  "primary_solver": "svd",
+  "sensitivity_solver": "lsqr"
+}
