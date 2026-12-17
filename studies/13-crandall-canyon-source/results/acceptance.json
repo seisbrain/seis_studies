@@ -1,0 +1,142 @@
+[
+  {
+    "criterion": "Events with usable ml",
+    "limit": "8",
+    "observed": 8,
+    "verdict": "met",
+    "reason": "Finite magnitude"
+  },
+  {
+    "criterion": "Events with usable mw",
+    "limit": "8",
+    "observed": 8,
+    "verdict": "met",
+    "reason": "Finite magnitude"
+  },
+  {
+    "criterion": "Events with usable fc",
+    "limit": "8",
+    "observed": 8,
+    "verdict": "met",
+    "reason": "Finite and positive"
+  },
+  {
+    "criterion": "Events with usable stress_drop",
+    "limit": "8",
+    "observed": 8,
+    "verdict": "met",
+    "reason": "Finite and positive"
+  },
+  {
+    "criterion": "Events with usable energy",
+    "limit": "8",
+    "observed": 8,
+    "verdict": "met",
+    "reason": "Finite and positive"
+  },
+  {
+    "criterion": "Minimum contributing stations",
+    "limit": "≥2",
+    "observed": 1,
+    "verdict": "missed",
+    "reason": "Smallest retained count across the event estimates"
+  },
+  {
+    "criterion": "Median absolute ML error",
+    "limit": "≤0.30",
+    "observed": 0.11923378238742643,
+    "verdict": "met",
+    "reason": "Origin-linked UUSS ml"
+  },
+  {
+    "criterion": "Literature Mw difference",
+    "limit": "≤0.30",
+    "observed": 0.10137243422629094,
+    "verdict": "met",
+    "reason": "Collapse moment-tensor Mw from Ford et al. (2008), quoted by Pechmann et al."
+  },
+  {
+    "criterion": "Common SourceSpec stations",
+    "limit": "≥3",
+    "observed": 4,
+    "verdict": "met",
+    "reason": "Matched network and station"
+  },
+  {
+    "criterion": "Median Mw difference",
+    "limit": "≤0.1",
+    "observed": 0.01009562165577127,
+    "verdict": "met",
+    "reason": "Absolute differences or larger divided by smaller"
+  },
+  {
+    "criterion": "Median t* difference (s)",
+    "limit": "≤0.01",
+    "observed": 0.009895573692368188,
+    "verdict": "met",
+    "reason": "Absolute differences or larger divided by smaller"
+  },
+  {
+    "criterion": "Median fc ratio",
+    "limit": "≤1.25",
+    "observed": 1.1114639036513712,
+    "verdict": "met",
+    "reason": "Absolute differences or larger divided by smaller"
+  },
+  {
+    "criterion": "Relative stress drop error",
+    "limit": "≤1e-6",
+    "observed": 2.220446049250313e-16,
+    "verdict": "met",
+    "reason": "All finite station fits"
+  },
+  {
+    "criterion": "Corners in scaling range",
+    "limit": "≥6",
+    "observed": 1,
+    "verdict": "missed",
+    "reason": "0.1–10 MPa at fitted Mw"
+  },
+  {
+    "criterion": "Collapse corner (Hz)",
+    "limit": "<2.35586",
+    "observed": 1.2392939031165908,
+    "verdict": "met",
+    "reason": "Median of seven other event corners"
+  },
+  {
+    "criterion": "PPV relative error",
+    "limit": "≤1e-06",
+    "observed": 1.1277211150572186e-13,
+    "verdict": "met",
+    "reason": "ObsPy filtering and direct absolute maxima"
+  },
+  {
+    "criterion": "Peak time error (samples)",
+    "limit": "≤1",
+    "observed": 9.094947017729282e-13,
+    "verdict": "met",
+    "reason": "ObsPy filtering and direct absolute maxima"
+  },
+  {
+    "criterion": "Passing trace coverage",
+    "limit": "≥12",
+    "observed": 399,
+    "verdict": "met",
+    "reason": "All checked records"
+  },
+  {
+    "criterion": "Network coverage",
+    "limit": "2",
+    "observed": 2,
+    "verdict": "met",
+    "reason": "UU and TA"
+  },
+  {
+    "criterion": "Component coverage",
+    "limit": "3",
+    "observed": 3,
+    "verdict": "met",
+    "reason": "Z, N and E"
+  }
+]
