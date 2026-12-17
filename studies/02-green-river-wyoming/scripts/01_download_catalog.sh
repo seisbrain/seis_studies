@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 # ComCat catalog for the Green River trona district, full history, plus per-event detail GeoJSON.
 set -euo pipefail
 GR="$(cd "$(dirname "$0")/.." && pwd)"

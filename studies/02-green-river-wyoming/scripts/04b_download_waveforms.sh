@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 # Send each event's POST body to the EarthScope dataselect service, one at a time.
 set -uo pipefail
 GR="$(cd "$(dirname "$0")/.." && pwd)"

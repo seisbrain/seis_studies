@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """ph2dt warns about a rule change on every pick of a catalog whose picks carry uncertainties."""
 import warnings
 import seis.locate.hypoinverse as hypo

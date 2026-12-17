@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Catalog summary from the ComCat CSV of the Trona box: counts, magnitudes,
 completeness (maximum curvature + 0.2), b-value (Aki-Utsu MLE), time series, bursts."""
 import json

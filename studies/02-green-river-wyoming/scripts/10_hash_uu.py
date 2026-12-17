@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """HASH (seis) on the UUSS polarities, events at the trona level (Hypoinverse with station terms, depth fixed)."""
 
 import json

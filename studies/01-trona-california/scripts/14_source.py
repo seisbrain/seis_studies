@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Magnitudes and source parameters (seis.source): ML from Wood-Anderson amplitudes, and
 S-wave spectral Mw, corner frequency and Brune stress drop, against the SCSN ML/Mw."""
 import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))  # scripts dir (python -I)

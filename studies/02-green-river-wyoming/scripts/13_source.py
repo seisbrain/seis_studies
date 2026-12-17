@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Local magnitudes (Wood-Anderson, seis.source) and spectral source parameters (S and P) since 2018-08 and for the
 2000 collapse; checks against the UUSS ML/Md and the UUSS moment tensor of 2000-01-30."""
 

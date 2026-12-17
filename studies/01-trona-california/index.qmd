@@ -17,7 +17,7 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 - **Catalog.** ComCat lists 2,653 earthquakes and 3 quarry blasts in the box 35.49–36.03° N, 117.72–117.04° W, from M −0.6 to Mw 3.59. Mc is 0.9 and b = 1.09 ± 0.03. The rate is steady at 3.6 per day, with one burst day (2026-11-14).
 - **Where the events are.** About 82 % lie along the 2019 Ridgecrest rupture zone, 20–35 km west of Trona. There is also a shallow cluster 22 km north of Trona, which produced the largest event (Mw 3.59, 2026-06-22), and about 50 deeper events near the Garlock fault.
 - **Absolute location.** seis Hypoinverse in the SCSN Hadley–Kanamori model matches SCSN within a median 0.40 km horizontally (95 % within 1.02 km), with a median depth difference of −0.02 km. NonLinLoc agrees with Hypoinverse within a median 0.26 km.
-- **Relative relocation.** GrowClust relocated 2,596 events and HypoDD 2,611, from 7.9 M catalog and 103 k cross-correlation differential times. They agree within a median 284 m horizontally. The GrowClust bootstrap uncertainty is a median 102 m horizontally and 230 m in depth. The 2019 zone is a near-vertical band 1–3.5 km wide at 3–11 km depth.
+- **Relative relocation.** GrowClust relocated 2,596 events from 7.8 M catalog and 103 k cross-correlation differential times, and HypoDD 2,611 from 404 k ph2dt-style catalog times and the same 103 k cross-correlation times (`results/dt_counts.json`). They agree within a median 284 m horizontally. The GrowClust bootstrap uncertainty is a median 102 m horizontally and 230 m in depth. The 2019 zone is a near-vertical band 1–3.5 km wide at 3–11 km depth.
 - **Focal mechanisms.** HASH on SCSN polarities gives 730 mechanisms, of which 80 are A–C. The median Kagan angle against the 172 matching SCSN mechanisms is 28°. seis waveform polarities agree with SCSN on 99.9 % of picks. P axes trend N–S (about 4°) and T axes E–W (about 97°), with strike-slip to normal-oblique faulting.
 - **Magnitudes.** seis ML is +0.09 relative to SCSN ML (median; MAD 0.05; 1,003 events). Spectral Mw ≈ 0.70 ML + 0.84. Corner frequencies below about M 2 sit at the fit bounds, so small-event stress drops are not reliable.
 
@@ -83,7 +83,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 ## 4. Relative relocation (`07`, `09`, `13`, `15`, `18`, `19`)
 
 - **Catalog differential times.**
-  - `locate.catalog_differential_times(max_separation=5000, min_links=8)` gave 7.94 M differential times for 306,705 pairs in 16 s.
+  - `locate.catalog_differential_times(max_separation=5000, min_links=8)` gave 7.94 M differential times for 306,705 pairs in 11 s.
   - The ph2dt-style `hdd.catalog_differential_times` gave 403,934 for 17,242 pairs.
 - **Cross-correlation.**
   - Preprocessing: detrend, taper, 1.5–15 Hz zero-phase bandpass.
@@ -135,7 +135,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 ## 5. Focal mechanisms (`10`, `11`, `17`, `20`)
 
 - **HASH on SCSN polarities** (`ahash.focal_mechanisms`, Hardebeck & Shearer 2002).
-  - Gaps relaxed to 120° azimuthal and 90° takeoff. The defaults (90°/60°) reject 138 of the 204 SCSN-mechanism events, whose takeoff gaps are 45–65° in the layered model. Looser gaps lower the grade.
+  - Gaps relaxed to 120° azimuthal and 90° takeoff. With the defaults (90°/60°), 140 of the 204 SCSN-mechanism events would get no mechanism: 108 of the 172 that get one with the relaxed gaps exceed the default gaps, whose takeoff gaps are 45–65° in the layered model, and 32 get none even with the relaxed gaps (`results/faulting_style.json`). Looser gaps lower the grade.
   - 1,102 events have 8 or more P polarities.
   - On GrowClust locations: 730 mechanisms (A 1, B 31, C 48, D 650). Median Kagan angle (Kagan 1991) against the 172 SCSN mechanisms is 28°, and 53 % are under 30°.
   - Grade does not predict agreement: A–B 32°, C 31°, D 27°.
@@ -149,13 +149,14 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - With only 24 stations, 609 events reach 8 polarities, giving 377 mechanisms (B 6, C 21, D 350).
   - Median Kagan angle: 32° against SCSN, and 29° against HASH on SCSN polarities (12° where both are A–B).
 - **Stress and faulting style.**
+  - Method (`21_faulting_style.py`, `results/faulting_style.json`): P and T axes from nodal plane 1, axial mean azimuths, and faulting style by the Frohlich (1992) plunge classes (strike-slip if the null axis plunges at least 60°, normal if P plunges at least 60°, reverse if T plunges at least 50°, oblique otherwise). The map in @fig-mechanism-map colours by the rake of plane 1 instead, which gives 51 normal, 21 strike-slip and 8 reverse for the same 80 (`results/mechanism_figs.json`).
   - A–C mechanisms on GrowClust locations (n = 80): P axes average N4°E (median plunge 54°), T axes N97°E (median plunge 7°).
   - The 140 A–C on Hypoinverse locations give P 7° and T 97°.
-  - The 205 SCSN mechanisms give P 7° and T 98°; 154 of them are strike-slip by Frohlich-type plunge classes.
+  - The 205 SCSN mechanisms give P 7° and T 98°; 154 of them are strike-slip.
   - The HASH A–C sets mix strike-slip and normal-oblique events:
     - GrowClust locations: 34 normal, 15 strike-slip, 27 oblique, 4 reverse.
     - Hypoinverse locations: 47 normal, 44 strike-slip, 45 oblique, 4 reverse.
-    - The D grade is mostly strike-slip.
+    - In the D grade on GrowClust locations (n = 650), strike-slip is the largest class (249), then oblique (240) and normal (136).
   - I read this as N–S shortening with E–W extension, a transtensional regime. The normal share depends on the location set and grade, so I do not quantify it.
 - **The Mw 3.59.**
   - SCSN: 141/89/176.
@@ -226,6 +227,7 @@ Each DOI resolved at doi.org or was checked against Crossref and the publisher.
 - Barnhart, Hayes & Gold 2019, GRL 46(21):11859–11867, https://doi.org/10.1029/2019GL084741
 - Brune 1970, JGR 75(26):4997–5009, https://doi.org/10.1029/JB075i026p04997
 - DuRoss et al. 2020, BSSA 110(4):1400–1418, https://doi.org/10.1785/0120200058
+- Frohlich 1992, PEPI 75(1–3):193–198, https://doi.org/10.1016/0031-9201(92)90130-N
 - Hadley & Kanamori 1977, GSA Bull. 88(10):1469–1478, https://doi.org/10.1130/0016-7606(1977)88<1469:SSOTTR>2.0.CO;2
 - Hanks & Kanamori 1979, JGR 84(B5):2348–2350, https://doi.org/10.1029/JB084iB05p02348
 - Hardebeck & Shearer 2002, BSSA 92(6):2264–2276, https://doi.org/10.1785/0120010200
@@ -241,7 +243,7 @@ Each DOI resolved at doi.org or was checked against Crossref and the publisher.
 - Trugman & Shearer 2017, SRL 88(2A):379–391, https://doi.org/10.1785/0220160188
 - Waldhauser & Ellsworth 2000, BSSA 90(6):1353–1368, https://doi.org/10.1785/0120000006
 - Wiemer & Wyss 2000, BSSA 90(4):859–869, https://doi.org/10.1785/0119990114
-- Data: SCSN https://doi.org/10.7914/SN/CI; SCEDC https://doi.org/10.7909/C3WD3XH1; USGS ComCat (public domain); CGS Fault Activity Map.
+- Data: SCSN (network CI) https://doi.org/10.7914/SN/CI; Nevada Seismic Network (NN, station QSM) https://doi.org/10.7914/SN/NN; SCEDC https://doi.org/10.7909/C3WD3XH1; USGS ComCat and ShakeMap (public domain); CGS Fault Activity Map (Jennings & Bryant 2010).
 
 ## Bugs and friction found in seis {#bugs}
 
@@ -284,7 +286,7 @@ Every seis unit is SI (the seis conventions, "Units"), but `TravelTimeWarning` s
 - `aio.read_events` takes 128 s for 269 MB of SCEDC QuakeML and 248 s for the 316 MB that `aio.write_events` writes (ObsPy's parser); StationXML is read by Rust in 0.04 s. A Rust QuakeML reader would pay off for network-scale catalogs.
 - HASH's quality grade (A–F), probability and acceptable-solution count are only in the focal mechanism's comment text; a table user must call `focal_mechanism_inputs` + `focal_mechanisms_arrays` again to get them as columns. Suggest `quality`, `probability`, `n_acceptable` columns in `EventTables.focal_mechanisms`.
 - No Kagan-angle (or rotation-angle) function to compare mechanisms, although the HASH guide compares with a known mechanism; I wrote one (`scripts/common.py`). Suggest `seis.source.hash.kagan_angle`.
-- HASH defaults (azimuthal gap 90°, takeoff gap 60°) reject 140 of the 204 events that SCSN gives mechanisms for (takeoff gaps 45–65° in the layered model); the guide could say that network mechanisms are usually made with looser gaps and graded, and how to match them.
+- HASH defaults (azimuthal gap 90°, takeoff gap 60°) leave 140 of the 204 events that SCSN gives mechanisms for without a mechanism (takeoff gaps 45–65° in the layered model); the guide could say that network mechanisms are usually made with looser gaps and graded, and how to match them.
 - GrowClust and HypoDD: the catalog result (`relocate`) is what HASH and `seis.source` need, but cluster ids, cluster sizes, counts and bootstrap results as columns come only from `relocate_tables`, so the relocation runs twice (14 min for the pair with GrowClust, 30 bootstrap resamples and 7.9 M differential times). Suggest adding these columns to the relocated origins (or returning both from one call).
 - `catalog_differential_times` over 2658 events at the default 10 km separation would give tens of millions of rows; the docs do not say how the size scales or suggest `min_links`/`max_separation` for large catalogs. GrowClust on 7.9 M rows takes ~40 s per resample.
 - `wf.correlation_differential_times` uses the same separation as the catalog times; with 1004 events and 24 stations, 524,213 of the 1.45 M candidate pick pairs (36 %) are reported "without a trace of the channels at both events", mostly because the picks of the 51 stations I did not download count too. It ran in 206 s for 905 k measurements. A `stations=`/`channels` filter on the pick side, or counting those separately in the warning, would make the warning informative.

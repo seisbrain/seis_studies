@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """HASH mechanisms come without P, T and N axes (table columns all NaN, ObsPy principal_axes None)."""
 import seis.locate.hypoinverse as hypo
 import seis.source.hash as ahash

@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """B2: a pick whose location code has no channel at the pick time is dropped as ambiguous, though only one epoch of
 its station is open then.
 

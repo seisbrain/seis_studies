@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Spectral Mw of the 1995 and 2000 collapses from regional P and S (to 450 km, Boatwright spreading), against the
 UUSS moment tensor of 2000 (Mw 4.27) and the ML of 1995 (5.2)."""
 

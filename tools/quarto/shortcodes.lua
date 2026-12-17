@@ -184,8 +184,8 @@ local function reproduce_section(slug)
   intro:insert(pandoc.Link(text("Download reproduce.zip"), "reproduce.zip"))
   intro:extend(text(
     ": the scripts, data/SOURCE.md (where each dataset comes from, and its terms), "
-      .. "the environment record and a README with the exact commands. It holds no raw data: "
-      .. "the fetch scripts and SOURCE.md download it again."
+      .. "the environment record, the licences and a README with the exact commands. It holds "
+      .. "no raw data: the fetch scripts download it again with the queries in SOURCE.md."
   ))
   local repo = pandoc.Inlines({})
   repo:extend(text("The same files are in the study's folder of the "))

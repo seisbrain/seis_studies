@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """GrowClust's TravelTimeWarning reports depths in km although every seis unit is m."""
 import warnings
 import seis.locate.growclust as grow

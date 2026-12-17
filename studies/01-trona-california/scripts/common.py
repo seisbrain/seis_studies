@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Shared loading helpers for the Trona scripts."""
 from pathlib import Path
 import numpy as np, pandas as pd

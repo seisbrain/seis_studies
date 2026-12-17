@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Waveform cross-correlation differential times and relative relocation (GrowClust, HypoDD) of the events since
 2018-08, located by seis Hypoinverse with station terms; waveform families at SVWY (wf.cluster)."""
 

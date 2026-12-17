@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """PhaseNet (SeisBench, through seis.pick.seisbench) picks on the event windows since 2018-08: checked
 against the UUSS P and S picks, used to add S picks, and to count uncatalogued events in the windows."""
 

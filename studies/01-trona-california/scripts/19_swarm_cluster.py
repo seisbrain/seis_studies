@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Waveform families of the northern (Slate Range / northern Searles Valley) cluster at CI.SLA:
 wf.trim_to at the P picks, wf.cluster, and lined-up windows."""
 import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))  # scripts dir (python -I)

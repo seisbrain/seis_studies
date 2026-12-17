@@ -11,15 +11,17 @@ The study ran on seis 0.1.0 at commit 1363348bbbee9f959844b707f34db78aa644b4a0. 
    . .venv/bin/activate
    pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
    pip install "seis[io] @ git+https://github.com/seisbrain/seis@1363348bbbee9f959844b707f34db78aa644b4a0" \
-       seisbench==0.13.0 obsplus==0.3.5 obspy==1.5.2 matplotlib==3.11.2 cartopy==0.26.0
+       seisbench==0.13.0 obsplus==0.3.5 obspy==1.5.2 matplotlib==3.11.2
    ```
 
-2. Fetch the station metadata, mine and permit data with the commands in `data/SOURCE.md` (sections "Stations and waveforms" and "Mines"), keeping the file names given there. The catalog, phase data and waveforms are fetched by step 3.
-
-3. Run everything from this folder:
+2. Run everything from this folder. It first fetches the station metadata and permit areas (`scripts/00_fetch_stations_and_permits.sh`), the catalog and phase data (`01`, `02`) and the waveforms (`04b`), each skipping files it already has; `data/SOURCE.md` gives every query and the terms of each source:
 
    ```bash
    bash scripts/run_all.sh
    ```
 
    It writes `results/`, `fig/` and a new `environment.json`, and runs the bug reproductions in `scripts/repro/` last.
+
+## Licences
+
+The scripts are under the GNU General Public License v3.0 only (`LICENSE`); the text, figures and results are under Creative Commons Attribution 4.0 (`LICENSE-CONTENT`). The data keep the terms of their sources, listed in `data/SOURCE.md`.

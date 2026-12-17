@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Clean the SCEDC tables for location: earthquakes only, picks at stations in the
 inventory, one pick per event, station and phase (first), no 'rejected' picks."""
 import warnings

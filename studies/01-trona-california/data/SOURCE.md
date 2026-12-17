@@ -2,6 +2,8 @@
 
 All downloads were made on 2026-12-16 with a generic user agent (`Mozilla/5.0 (generic research client)`), sequentially or at most three connections at a time. Downloaded files are data only: nothing here is executed, and Python reads them with `python -I` from scripts kept in `../scripts/`.
 
+`scripts/00_fetch_data.sh` repeats every query below that the scripts depend on, and writes `scedc_events/months.txt` and `fm_ids.txt` (the ids of the focal-mechanism query) itself; the first looks (`test_scedc.xml`, `stations_text.txt`, the 2019 detail files) are not repeated.
+
 Study period: 2024-12-16T00:00 to 2026-12-16T00:00 UTC. Study box: 35.49–36.03° N, 117.72–117.04° W (about 60 × 60 km centred on Trona, 35.76° N 117.37° W).
 
 ## Event catalogs
@@ -40,6 +42,6 @@ The USGS Quaternary fault ArcGIS service (`earthquake.usgs.gov/arcgis/rest/servi
 
 ## Terms and acknowledgements
 
-- **SCSN / SCEDC.** Waveforms, picks, station metadata and the catalog come from the Southern California Seismic Network (network CI, doi:10.7914/SN/CI), operated by Caltech and the USGS, distributed by the Southern California Earthquake Data Center (SCEDC, 2013, doi:10.7909/C3WD3XH1). SCEDC asks users to acknowledge it and cite these DOIs; the data are openly available. NN (Nevada Seismic Network), NP, PB, CE and GS station metadata were served by SCEDC; cite their operators when reusing them.
+- **SCSN / SCEDC.** Waveforms, picks, station metadata and the catalog come from the Southern California Seismic Network (network CI, doi:10.7914/SN/CI), operated by Caltech and the USGS, distributed by the Southern California Earthquake Data Center (SCEDC, 2013, doi:10.7909/C3WD3XH1). SCEDC asks users to acknowledge it and cite these DOIs; the data are openly available. NN (Nevada Seismic Network, doi:10.7914/SN/NN; station QSM gave waveforms), NP, PB, CE and GS station metadata were served by SCEDC; cite their operators when reusing them.
 - **USGS ComCat and ShakeMap.** USGS products are U.S. Government public-domain works; the ANSS Comprehensive Catalog is credited to the ANSS/USGS.
 - **CGS Fault Activity Map.** California Geological Survey data, distributed openly by the California Department of Conservation; credit CGS (Jennings & Bryant, 2010, Fault Activity Map of California, Geologic Data Map No. 6).

@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Location comparison figures and numbers: ComCat/UUSS, seis Hypoinverse, seis NonLinLoc, depth resolution."""
 
 import json

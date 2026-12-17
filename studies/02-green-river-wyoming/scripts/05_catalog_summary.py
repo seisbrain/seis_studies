@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """ComCat catalog summary: types, magnitudes, depths, rate, magnitude-frequency, the large events."""
 
 import json

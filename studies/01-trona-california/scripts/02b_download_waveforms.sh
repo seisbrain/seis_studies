@@ -1,4 +1,6 @@
 #!/bin/sh
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 # Download event waveforms from SCEDC dataselect: one POST per event (72 lines),
 # 3 requests at a time. Bodies come from 02_waveform_requests.py (batches of 50 events
 # x 24 stations x 3 channels); here they are split per event.

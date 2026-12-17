@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Pugh polarities become undecidable when the picks carry catalog-style uncertainties."""
 import numpy as np, obspy, pandas as pd
 import seis, seis.pick as apick

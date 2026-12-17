@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Absolute location with Hypoinverse (seis.locate.hypoinverse) in the SCSN
 Hadley-Kanamori model, starting from the SCSN origins."""
 import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))  # scripts dir (python -I)

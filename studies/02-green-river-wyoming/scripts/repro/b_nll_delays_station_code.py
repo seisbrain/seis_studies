@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """B1: nll.locate(delays=[(station code, phase, s)]) is silently ignored.
 
 The Hypoinverse docstring says its delays have "the same form as nll.locate's delays" and both

@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """NonLinLoc (seis.locate.nonlinloc) for the M >= 1.5 events, same model and picks."""
 import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))  # scripts dir (python -I)
 import json, time, warnings

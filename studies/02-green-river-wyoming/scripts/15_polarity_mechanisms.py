@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Polarity statistics per event (UUSS analyst polarities, completed by seis.pick.polarity where UUSS has none), HASH
 on them, the 1995 and 2000 collapses with relaxed gap limits, and a figure."""
 

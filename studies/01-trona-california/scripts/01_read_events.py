@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Read the SCEDC QuakeML (with arrivals) into one seis EventTables; save as parquet."""
 import glob, time
 from pathlib import Path

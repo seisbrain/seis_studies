@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """HASH focal mechanisms from the SCSN P polarities, compared with the SCSN mechanisms.
 Usage: 11_hash.py <tables name> <label>   (e.g. tables_grow scsn)"""
 import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))  # scripts dir (python -I)

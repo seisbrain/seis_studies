@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """B3: seis.source fits clipped records without a warning.
 
 The example source data, then the same stream with every trace clipped at 10 % of its peak (as the 12-bit UUSS

@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Tests of tools/environment.py: run with `python -m unittest discover -s tools`."""
 
 import getpass
@@ -30,11 +32,19 @@ class TestRecord(unittest.TestCase):
                 self.assertNotIn(value, text)
 
     def test_identifying_text_is_refused(self):
-        for leak in (str(Path.home()) + "/data", socket.gethostname(), platform.version(), "/tmp/x", "02:42:ac:11:00:02"):
+        leaks = (str(Path.home()) + "/data", socket.gethostname(), platform.version(), "/tmp/x", "02:42:ac:11:00:02")
+        free_text = ("file:///srv/study/data", "see ~/study/out", "ran by someone@example.org", "on alice@workstation",
+                     "from /var/home/alice/study", "C:\\Users\\alice\\study", "PATH=/opt/x:/home/alice/bin")
+        for leak in leaks + free_text:
             if len(leak) < 3:
                 continue
             with self.subTest(leak=leak), self.assertRaises(ValueError):
                 environment.check_anonymous(json.dumps({"note": leak}))
+
+    def test_plain_notes_pass(self):
+        for note in ("Package versions come from the study's Python environment, read after the run.", "seis 0.1.0 (1363348), Python 3.14", "GPU: none; 64 GB RAM"):
+            with self.subTest(note=note):
+                environment.check_anonymous(json.dumps({"note": note}))
 
     def test_main_writes_nothing_when_the_record_identifies(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 # Build studies/<study>/reproduce.zip in the rendered site, for every study,
 # from the files committed to git: the scripts, data/SOURCE.md, the
-# environment record, REPRODUCE.md (as README.md) and tools/environment.py.
+# environment record, REPRODUCE.md (as README.md), tools/environment.py and the
+# licences (LICENSE for the code, LICENSE-CONTENT for text and figures).
 # Raw data is never in git, and this refuses any data/ file but SOURCE.md.
 #
 #   tools/build_reproduce.sh [SITE_DIR]     (default _site)
@@ -34,6 +37,7 @@ for dir in studies/*/; do
     cp "$f" "$stage/$slug/$rel"
   done
   cp tools/environment.py "$stage/$slug/tools/"
+  cp LICENSE LICENSE-CONTENT "$stage/$slug/"
   mkdir -p "$site/studies/$slug"
   out=$(cd "$site/studies/$slug" && pwd)/reproduce.zip
   rm -f "$out"

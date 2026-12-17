@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Figures: magnitudes and source parameters; relative relocation and the SVWY waveform family."""
 
 import pickle

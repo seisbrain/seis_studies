@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Hypoinverse (seis) on the UUSS picks: elevation delays, iterated station terms, free and fixed depth,
 and a misfit-vs-fixed-depth scan."""
 
@@ -118,5 +120,16 @@ for name in ("elev", "terms"):
         "median_rms_above_min_by_depth": rel.median().round(4).to_dict(),
     }
 summ["warnings"] = sorted(set(caught))
-(OUT / "hypo_summary.json").write_text(json.dumps(summ, indent=1, default=str))
+def strict(x):
+    """NaN and infinity as null, so the file is strict JSON."""
+    if isinstance(x, float) and not np.isfinite(x):
+        return None
+    if isinstance(x, dict):
+        return {k: strict(v) for k, v in x.items()}
+    if isinstance(x, list | tuple):
+        return [strict(v) for v in x]
+    return x
+
+
+(OUT / "hypo_summary.json").write_text(json.dumps(strict(summ), indent=1, default=str, allow_nan=False))
 print(json.dumps({k: v for k, v in summ.items() if k != "warnings"}, indent=1, default=str))

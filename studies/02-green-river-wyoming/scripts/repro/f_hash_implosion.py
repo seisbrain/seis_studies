@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """How HASH behaves for an implosive (all-dilatational) source with full focal-sphere coverage."""
 import warnings
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 # Fail when a page with code cells has no frozen results in _freeze/: the site
 # build must reuse what the study's machine computed and never execute code.
 set -euo pipefail

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 # UUSS phase-data QuakeML (picks, arrivals, amplitudes) for every ComCat event in the box.
 set -euo pipefail
 GR="$(cd "$(dirname "$0")/.." && pwd)"

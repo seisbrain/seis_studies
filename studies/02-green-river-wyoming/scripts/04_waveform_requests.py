@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Build one FDSN dataselect POST body per event (stations within 1.65 deg; 8 deg broadband for 1995/2000)."""
 
 import math

@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """P first-motion polarities from waveforms (seis.pick.polarity, Pugh et al. 2016) at the UUSS P picks,
 compared with the UUSS analyst polarities."""
 

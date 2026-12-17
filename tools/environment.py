@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """
 Record the environment a case study ran in, as environment.json.
 
@@ -265,7 +267,13 @@ def _identifiers() -> list[tuple[str, re.Pattern[str]]]:
         word("network address", addr)
     mac = uuid.getnode()
     word("MAC address", ":".join(f"{(mac >> s) & 0xFF:02x}" for s in range(40, -1, -8)))
-    found.append(("path", re.compile(r"(?:^|[\s\"'=(])(?:/home/|/Users/|/root/|/tmp/|[A-Za-z]:\\\\)")))
+    # Free text (the note, program names) is checked with the rest: any home or
+    # temporary path, file URL, ~ path, e-mail address or user@host.
+    homes = r"/home/|/Users/|/root/|/tmp/|/var/home/|/export/home/|/private/|/mnt/|/media/"
+    found.append(("path", re.compile(rf"(?:^|[\s\"'=(:,;])(?:{homes}|[A-Za-z]:\\\\|\\\\\\\\)")))
+    found.append(("file URL", re.compile(r"\bfile:/", re.I)))
+    found.append(("home path", re.compile(r"(?:^|[\s\"'=(:,;])~[A-Za-z0-9._-]*/")))
+    found.append(("e-mail or user@host", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*")))
     found.append(("MAC address", re.compile(r"(?<![0-9A-Fa-f:])(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}(?![0-9A-Fa-f:])")))
     return found
 

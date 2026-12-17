@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 # Fetch the catalog (see data/SOURCE.md). Skips the download when the file exists.
 set -euo pipefail
 cd "$(dirname "$0")/../data"

@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Overview maps: regional stations and the district with mines, permit areas and ComCat events."""
 
 import sys

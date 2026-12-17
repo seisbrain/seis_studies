@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """NonLinLoc (seis) on the UUSS picks since 2018-08: the UUSS model hung at the surface, stations at their
 elevations, structural station terms from the Hypoinverse run, and the depth PDFs."""
 

@@ -15,7 +15,7 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 ## Summary
 
 - **Where the two largest events were.**
-  - **The 2000 event.** The 30 January 2000 ML 4.25 event lies in the Solvay (American Soda) permit area at 41.506° N, 109.765° W, 9 km from the 1995 collapse; nothing in ComCat or the literature places it in the "Bridger/OCI area". Board et al. (2007) list it as an M4.4 Solvay collapse, and ComCat's impact text calls it a "probable mine collapse".
+  - **The 2000 event.** The 30 January 2000 ML 4.25 event lies in the Solvay (American Soda) permit area at 41.506° N, 109.765° W, 1.7 km from the 1995 collapse. Board et al. (2007) list it as an M4.4 Solvay collapse, and ComCat's impact text calls it a "probable mine collapse".
   - **The 1995 event.** The 3 February 1995 event is ML 5.18 in ComCat, typed "mine collapse" (Pechmann et al. 1995 give ML 5.1). It was the sudden collapse of about 1 × 2 km of room-and-pillar panels in the Solvay mine, which killed one miner and caused up to 1 m of surface subsidence.
 - **Catalog.** The box 41.35–41.85° N, 110.10–109.50° W holds 127 ComCat events from 1970 to 2026-12-17:
   - 121 "earthquake", 1 "mine collapse", 3 explosions and 2 "mining explosion"; Mc is about 3.15.
@@ -59,7 +59,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 - **Mines.**
   - MSHA Mines data set: ids and coordinates of the Westvaco, Big Island, Tata, American Soda/Solvay and the abandoned FMC Granger mines.
   - WSGS/WDEQ trona permit polygons.
-  - OpenStreetMap plant outlines.
+  - OpenStreetMap: the point for the Granger mine site (way 223617044), which has no usable MSHA coordinate. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
   - There is no public map of the underground workings, so locations are compared with permit areas, which are larger than the workings.
 - **Stations.** From EarthScope FDSN.
   - Only four stations lie within 25 km: UU.GAWY (since 2018-08), UU.SVWY (since 2018-05), UU.FMC (2014–2023) and UU.BRWY (2017–2023). The TA stations operated only in 2007–2009.
@@ -72,7 +72,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 - **Velocity model.** The UUSS Wasatch Front model (quake.utah.edu): Vp 3.4/5.9/6.4/7.5/7.9 km/s with tops at 0, 1.4, 15.5, 25.4 and 42 km, Vp/Vs 1.74. It hangs from a datum of 1,990 m, the mean elevation of GAWY and SVWY.
 - **PhaseNet.** The "original" weights, through SeisBench.
 
-![Regional stations with 1° and 1.65° rings; the district with WDEQ permit areas, ComCat events by year, the 1995 and 2000 collapses (stars), MSHA mine sites and local stations.](fig/overview_map.png){#fig-overview-map fig-alt="Overview"}
+![Regional stations with 1° and 1.65° rings; the district with WDEQ permit areas, ComCat events by year, the 1995 and 2000 collapses (stars), MSHA mine sites and local stations. The Granger mine-site point is from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.](fig/overview_map.png){#fig-overview-map fig-alt="Overview"}
 
 ## 2. Catalog summary (`05_catalog_summary.py`)
 
@@ -93,7 +93,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - 2025-11-17, ML 3.67, Little America.
   - 1994-06-25, Md 3.57, Tata permit.
   - Granger, M 3.5, in 2009, 2015 and 2016.
-- **Deep events.** 11 ComCat events lie deeper than 10 km, five of them since 2018 at 29–60 km, mostly SW of Granger.
+- **Deep events.** 10 ComCat events lie deeper than 10 km, five of them since 2018 at 29–60 km, mostly SW of Granger.
   - In seis Hypoinverse, their RMS is 0.16–0.63 s lower at 12 km than at the trona level, so they are deep or distant.
   - Their polarities are mixed (median 56 % negative).
   - I treat them as a separate, possibly tectonic population.
@@ -120,7 +120,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
 - **Depth scans.** Depth was fixed from 0 to 12 km below the datum, with station terms.
   - Median RMS above each event's best depth: 0.004–0.007 s at 0–1 km, 0.012 at 1.5 km, 0.017 at 2 km, 0.035 at 3 km, 0.09 at 6 km and 0.21 at 12 km.
   - Best depths spread over 0–12 km.
-  - 17 % of free-depth solutions stop at the model top (remark "#").
+  - 17 % of free-depth solutions end within 50 m of the model top, and 25 of 81 (31 %) carry remark "#" (convergence problem).
 - **NonLinLoc.** Stations at their true elevations, 250 m grids (330 grids in 6.1 s), search grid from 2.6 km a.s.l. down to 14.4 km.
   - With the structural station terms (terms minus elevation delays, given as grid-label delays; see [B1](#bug-b1)): RMS 0.126 s.
   - Maximum-likelihood depth: a median 1.14 km below the surface. 68 % depth width: median 4.0 km.
@@ -134,7 +134,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
 
 ![(a) Hypoinverse RMS above each event's best fixed depth (median and IQR), with elevation delays only and with station terms. (b) Depths below the surface from the NonLinLoc PDF samples, NonLinLoc maximum likelihood, Hypoinverse free depth and ComCat. (c) Median and 16–84 % NonLinLoc depth per event; the deep events pile up at the bottom of the grid.](fig/depth_resolution.png){#fig-depth-resolution fig-alt="Depth"}
 
-![ComCat, seis Hypoinverse with terms, and NonLinLoc epicentres, with permit areas and mine sites; right panel: the Little America cluster with the NonLinLoc PDF samples.](fig/locations_map.png){#fig-locations-map fig-alt="Locations"}
+![ComCat, seis Hypoinverse with terms, and NonLinLoc epicentres, with permit areas and mine sites; right panel: the Little America cluster with the NonLinLoc PDF samples. The Granger mine-site point is from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.](fig/locations_map.png){#fig-locations-map fig-alt="Locations"}
 
 ## 4. Picks, polarities and relative relocation (`11`, `12`, `14`, `17`)
 
@@ -180,7 +180,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   | deep in ComCat | 6 | 0.56 | 0 | 0 | 6 |
 
 - **HASH.**
-  - With the default gaps (90°/60°), only 1 event gets a mechanism.
+  - HASH's default gaps (90°/60°) would accept at most 5 of these events: only 5 of the 60 mechanisms below have an azimuthal gap of 90° or less (median 156°; `results/report_checks.json`).
   - With gaps 180°/90°, at least 6 polarities and 300 km: 60 mechanisms (58 D, 2 C), median misfit 0.19.
   - Median P-axis plunge: Little America 53°, other district events 31°, deep events 33°.
 - **The two collapses** (azimuthal gap relaxed to 300°):
@@ -275,7 +275,8 @@ Each DOI below resolved at doi.org (HTTP 302 to the publisher) and was checked a
 - Wiemer & Wyss 2000, BSSA 90(4):859–869, https://doi.org/10.1785/0119990114
 - Woollam et al. 2022, SRL 93(3):1695–1709, https://doi.org/10.1785/0220210324
 - Zhu & Beroza 2019, GJI 216(1):261–273, https://doi.org/10.1093/gji/ggy423 (Crossref lists 2018, the advance-article date)
-- Data: UU network https://doi.org/10.7914/SN/UU; USGS ComCat; EarthScope FDSN; MSHA Mines; WSGS/WDEQ permits; OpenStreetMap (ODbL); UUSS velocity model (quake.utah.edu).
+- Data: USGS ComCat; EarthScope FDSN web services; MSHA Mines; WSGS/WDEQ permits; UUSS velocity model (quake.utah.edu); OpenStreetMap, © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright.
+- Networks: UU https://doi.org/10.7914/SN/UU; US https://doi.org/10.7914/SN/US; IW https://doi.org/10.7914/SN/IW; IM https://doi.org/10.7914/vefq-vh75; TA https://doi.org/10.7914/SN/TA; C0 https://doi.org/10.7914/SN/C0; IU https://doi.org/10.7914/SN/IU; II https://doi.org/10.7914/SN/II; RE (US Bureau of Reclamation, no DOI); and, for the regional records of the 1995 and 2000 collapses, the further networks listed in `data/stations/collapses/stations_collapses.xml`, each under its own citation.
 
 ## Bugs and friction found in seis {#bugs}
 

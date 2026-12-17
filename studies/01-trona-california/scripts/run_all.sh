@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Reproduce every result and figure from data/. Get the data first: the queries
-# in data/SOURCE.md (catalogs, stations, faults); the waveforms are fetched below
-# by 02b_download_waveforms.sh, which skips files it already has. Order matters:
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+# Reproduce every result and figure from data/. 00_fetch_data.sh runs the queries
+# in data/SOURCE.md (catalogs, stations, faults, ruptures) and
+# 02b_download_waveforms.sh fetches the waveforms; both skip files they have. Order matters:
 # each step reads the previous steps' tables in results/. Python runs isolated
 # (-I) because data/ is untrusted.
 #
@@ -11,9 +13,10 @@ cd "$(dirname "$0")/.."
 START=$(date +%s)
 R="${PYTHON:-python} -I"
 mkdir -p results fig
+bash scripts/00_fetch_data.sh            # catalogs, stations, faults -> data/
 $R scripts/01_read_events.py          # SCEDC QuakeML -> results/tables_scedc
 $R scripts/02_waveform_requests.py    # dataselect bodies in data/waveform_requests
-sh scripts/02b_download_waveforms.sh  # SCEDC dataselect -> data/waveforms/events
+bash scripts/02b_download_waveforms.sh  # SCEDC dataselect -> data/waveforms/events
 $R scripts/03_catalog_summary.py      # counts, Mc, b, bursts; fig/catalog_summary.png
 $R scripts/04_prepare.py              # cleaned picks -> results/tables_clean
 $R scripts/05_locate.py               # Hypoinverse -> results/tables_hypo
@@ -30,6 +33,8 @@ $R scripts/11_hash.py tables_grow scsn  # HASH from SCSN polarities on GrowClust
 $R scripts/17_polarity.py tables_grow   # waveform polarities -> tables_wfpol
 $R scripts/11_hash.py tables_wfpol wf   # HASH from waveform polarities
 $R scripts/20_mechanism_figures.py
+$R scripts/21_faulting_style.py         # Frohlich faulting styles, mean P and T axes
+$R scripts/22_dt_counts.py               # differential times per relocation program
 $R scripts/14_source.py tables_grow     # ML, spectra, Mw, fc, stress drop
 $R scripts/19_swarm_cluster.py SLA      # wf.trim_to / wf.cluster on the northern cluster
 $R scripts/16_overview_map.py

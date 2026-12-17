@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Read the UUSS phase-data QuakeML of every event into one set of event tables."""
 
 import pickle

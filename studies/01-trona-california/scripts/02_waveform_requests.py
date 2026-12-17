@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Write SCEDC dataselect POST bodies: M>=1.0 events, HH stations within 0.65 deg of Trona,
 window origin-10 s to origin+35 s. One file per batch of 50 events."""
 import numpy as np, pandas as pd
