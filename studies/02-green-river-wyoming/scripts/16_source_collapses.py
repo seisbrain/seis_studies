@@ -8,19 +8,33 @@ import pickle
 import sys
 import warnings
 
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))  # scripts dir (python -I)
+sys.path.insert(
+    0, str(__import__("pathlib").Path(__file__).resolve().parent)
+)  # scripts dir (python -I)
 import numpy as np
-import pandas as pd
 import seis
-import seis.source as asrc
+from seis import source
 import seis.waveform as wf
-from common import DATA, OUT, load_tables, p_picks_with_phase, read_event_stream, uuss_model
+from common import (
+    DATA,
+    OUT,
+    load_tables,
+    p_picks_with_phase,
+    read_event_stream,
+    uuss_model,
+)
 from seis import core
 from seis.core import geo
 
 tables, cid = load_tables()
-inv = seis.read_inventory(str(DATA / "stations" / "collapses" / "stations_collapses.xml"))
-sta = core.station_table(inv).drop_duplicates(["network", "station"]).set_index(["network", "station"])
+inv = seis.read_inventory(
+    str(DATA / "stations" / "collapses" / "stations_collapses.xml")
+)
+sta = (
+    core.station_table(inv)
+    .drop_duplicates(["network", "station"])
+    .set_index(["network", "station"])
+)
 MAXD = 450000.0
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
 cat = hyp["catalogs"]["fixed_terms"]
@@ -35,30 +49,75 @@ for c in ("uu50109970", "uu50194715"):
     one = cat.select([ev])
     st = read_event_stream(c)
     o = one.origins[one.origins.preferred].iloc[0]
-    near = {k for k in sta.index if geo.gps2dist_azimuth(o.latitude, o.longitude, sta.loc[k].latitude, sta.loc[k].longitude)[0] <= MAXD}
+    near = {
+        k
+        for k in sta.index
+        if geo.gps2dist_azimuth(
+            o.latitude, o.longitude, sta.loc[k].latitude, sta.loc[k].longitude
+        )[0]
+        <= MAXD
+    }
     st = wf.Stream([tr for tr in st if (tr.stats.network, tr.stats.station) in near])
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        st = st.select(channel="[HBES]H?").merge(fill_value=0).detrend("demean").taper(0.05)
-        vel = st.remove_response(inv, output="VEL", pre_filt=(0.05, 0.1, 8.0, 9.5), water_level=60)
-        row = {"stations_in_stream": len({tr.stats.station for tr in vel}), "channels": sorted({tr.stats.channel for tr in vel})}
+        raw = st.select(channel="[HBES]H?").merge(fill_value=0)
+        flags = source.clipped_traces(raw)
+        st = raw.detrend("demean").taper(0.05)
+        clean = wf.Stream([tr for tr, bad in zip(st, flags.clipped) if not bad])
+        vel = clean.remove_response(
+            inv, output="VEL", pre_filt=(0.05, 0.1, 8.0, 9.5), water_level=60
+        )
+        row = {
+            "stations_in_stream": len({tr.stats.station for tr in vel}),
+            "channels": sorted({tr.stats.channel for tr in vel}),
+        }
         # the UU EH channels of 1995 and 2000 are 12-bit telemetry and clip (|counts| at ~950-1300 and ~2050-2100 for
         # hundreds of samples); the BH channels (broadband, 24-bit) do not
         clipped = {}
         for tr in st.select(channel="EH?"):
             a = np.abs(tr.data.astype(float))
             clipped[tr.id] = int((a >= 0.98 * a.max()).sum())
-        row["eh_channels_with_over_20_samples_at_max"] = f"{sum(v > 20 for v in clipped.values())} of {len(clipped)}"
-        for sel, ph, wl in (("all", "P", 10.0), ("BH only", "P", 10.0), ("all", "S", 15.0)):
+        row["eh_channels_with_over_20_samples_at_max"] = (
+            f"{sum(v > 20 for v in clipped.values())} of {len(clipped)}"
+        )
+        row["eh_flags"] = {
+            tr.id: bool(bad)
+            for tr, bad in zip(raw, flags.clipped)
+            if tr.stats.channel.startswith("EH")
+        }
+        row["flagged_eh"] = sum(row["eh_flags"].values())
+        row["flagged_near_peak"] = sum(
+            row["eh_flags"][key] for key, n in clipped.items() if n > 20
+        )
+        for sel, ph, wl in (
+            ("all", "P", 10.0),
+            ("BH only", "P", 10.0),
+            ("all", "S", 15.0),
+        ):
             v = vel if sel == "all" else vel.select(channel="BH?")
-            sp = asrc.spectra(one, v, phase=ph, window_length=wl, freq_min=0.1, freq_max=8.0)
+            sp = source.spectra(
+                one, v, phase=ph, window_length=wl, freq_min=0.1, freq_max=8.0
+            )
             for spread in ("r_power_n", "boatwright"):
-                fits = asrc.fit_spectra(one, inv, model, sp, geometric_spreading=spread)
-                p = asrc.source_parameters(fits)
-                row[f"{ph}_{spread}_{sel}"] = {"stations": sorted(set(fits.station)) if sel != "all" else None, "spectra": int(sp.combined.sum()), "fits_ok": int((fits.status == 0).sum()),
-                                         **({k: float(p[k].iloc[0]) for k in ("mw", "fc", "stress_drop", "n_stations")} if len(p) else {})}
-        wa = asrc.wood_anderson(vel)
-        ml = asrc.local_magnitudes(one, inv, wa)
+                fits = source.fit_spectra(
+                    one, inv, model, sp, geometric_spreading=spread
+                )
+                p = source.source_parameters(fits)
+                row[f"{ph}_{spread}_{sel}"] = {
+                    "stations": sorted(set(fits.station)) if sel != "all" else None,
+                    "spectra": int(sp.combined.sum()),
+                    "fits_ok": int((fits.status == 0).sum()),
+                    **(
+                        {
+                            k: float(p[k].iloc[0])
+                            for k in ("mw", "fc", "stress_drop", "n_stations")
+                        }
+                        if len(p)
+                        else {}
+                    ),
+                }
+        wa = source.wood_anderson(vel)
+        ml = source.local_magnitudes(one, inv, wa)
         m = ml.magnitudes[ml.magnitudes.method_id.astype(str).str.contains("seis")]
         row["ml_seis"] = float(m.mag.iloc[0]) if len(m) else None
         row["ml_seis_stations"] = int(m.station_count.iloc[0]) if len(m) else None
