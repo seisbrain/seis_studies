@@ -1,0 +1,71 @@
+---
+title: "Double-difference relocation of HypoDD's two examples, matched to metres"
+subtitle: "HypoDD examples: a Hayward fault group and the Calaveras sequence, California"
+description: "The ph2dt catalog differential times and the HypoDD relocations of HypoDD's two bundled examples, recomputed with seis's clean-room HypoDD and compared with the original's files."
+region: "Hayward and Calaveras faults, California, USA"
+programs: [HypoDD]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs). seis's HypoDD is a clean-room implementation from the published method; the original's example files serve only as reference output.
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/06-hayward-calaveras-hypodd/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/06-hayward-calaveras-hypodd/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/data/SOURCE.md).
+
+## The question
+
+A fault-zone researcher checks a double-difference pipeline at two sizes: can it recover both the small group of example 1 and the larger Calaveras sequence of example 2, without changing the differential-time signs or weights? Two steps are tested separately: the catalog differential times (ph2dt's job), and the relocation from the supplied differential times (HypoDD's).
+
+## Summary
+
+- **Catalog differential times.** seis regenerated every event pair of both examples' `dt.ct` from the phase files and ph2dt controls: 101 of 101 pairs, and 2,954 of 2,956 (the other two pairs came back with their events in reverse order). All 2,012 and 66,420 matched differential times agree exactly with the files.
+- **Relocation.** From the supplied `dt.ct`, `dt.cc` and selections, with the original five-stage weighting and solvers (SVD for example 1, LSQR for example 2), seis relocated all 16 events of example 1 and all 308 of example 2. The centroids differ from the original's by 0.65 m and 5.9 m; the median relative 3D difference after removing them is 2.8 m and 50 m.
+- **Acceptance.** 10 of 10 limits met.
+
+## 1. Data
+
+The two examples of HypoDD 2.1b, data and control files only: phase files, station lists, `ph2dt.inp`, `hypoDD.inp`, `dt.ct`, `dt.cc`, `event.sel`, `station.sel`, and the original's `hypoDD.reloc`. The study never runs the original program; its output files are the reference.
+
+## 2. Results
+
+[`scripts/01_compare.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/scripts/01_compare.py) reads each example's ph2dt control, station list and phase file with `hdd.io`, regenerates the catalog pairs with `hdd.ph2dt_differential_times_arrays`, and matches them to `dt.ct` by ordered event pair, station and phase. It then reads `hypoDD.inp` and the supplied differential times with `hdd.io.read_inputs`, runs `hdd.relocate_tables` with the control's five weighting stages and velocity model (10 layers, SVD; 21 layers, LSQR), and joins the result to `hypoDD.reloc` by event ID ([`results/Hayward.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/results/Hayward.csv), [`results/Calaveras.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/results/Calaveras.csv)).
+
+| Criterion | Limit | Observed | Verdict |
+|---|---|---|---|
+| Example 1 pair recall | ≥ 99 % | 101 / 101 | met |
+| Example 2 pair recall | ≥ 99 % | 2,954 / 2,956 | met |
+| Example 1 times within 2 ms | ≥ 99 % | 2,012 / 2,012 | met |
+| Example 2 times within 2 ms | ≥ 99 % | 66,420 / 66,420 | met |
+| Example 1 events relocated | all 16 | 16 | met |
+| Example 2 events relocated | ≥ 95 % of 308 | 308 | met |
+| Example 1 centroid separation | ≤ 300 m | 0.65 m | met |
+| Example 2 centroid separation | ≤ 300 m | 5.94 m | met |
+| Example 1 median relative 3D difference | ≤ 50 m | 2.79 m | met |
+| Example 2 median relative 3D difference | ≤ 150 m | 50.4 m | met |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/results/acceptance.json)).
+
+The two unmatched example 2 pairs both involve event 16766: the file has (16766, 105800) and (24674, 16766), seis has the same pairs as (105800, 16766) and (16766, 24674). They are counted as misses. On the matched rows the largest difference in differential time is 0 s and in weight 2.8 × 10⁻¹⁷ ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/results/summary.json)). Reading the phase files, `hdd.io` warned about stations without coordinates and dropped 3 and 30 picks.
+
+![Distances between corresponding seis and original HypoDD events after removing each solution's centroid, for both examples (logarithmic axis). Dashed lines: the median limits.](fig/residuals.png){#fig-residuals fig-alt="Relative differences are smaller for example 1 than for example 2. Both medians lie well left of their respective limits."}
+
+## 3. Interpretation
+
+Both steps reproduce the original to within its printing precision for the differential times and to metres (example 1) or tens of metres (example 2) for the relocation. The larger example 2 differs more, as the story's limits anticipate for an iterative LSQR solution with links rejected at each stage; its centroids still agree to 6 m, so the centring hides no bulk shift.
+
+## References
+
+- Waldhauser, F., & Ellsworth, W. L. (2000). A double-difference earthquake location algorithm: Method and application to the northern Hayward fault, California. *Bulletin of the Seismological Society of America*, 90(6), 1353–1368. <https://doi.org/10.1785/0120000006>
+- Waldhauser, F. (2001). *hypoDD: A program to compute double-difference hypocenter locations*. U.S. Geological Survey Open-File Report 01-113. <https://doi.org/10.3133/ofr01113>
+- Paige, C. C., & Saunders, M. A. (1982). LSQR: An algorithm for sparse linear equations and sparse least squares. *ACM Transactions on Mathematical Software*, 8(1), 43–71. <https://doi.org/10.1145/355984.355989>
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- The story named `catalog_differential_times_arrays`, which is now `hdd.ph2dt_differential_times_arrays`. The catalog differential-time guide could point to the ph2dt array interface for users coming from ph2dt.
+- `hdd.relocate_tables` rejects the examples' `CID 1` (relocate one cluster). The error message says how to proceed: I set `CID 0` in a temporary copy of the control and selected cluster 1 after solving. An option on `read_inputs` to override the cluster selection would keep the original file unchanged.
+
+{{< study-footer >}}
