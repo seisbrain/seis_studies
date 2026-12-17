@@ -1,0 +1,64 @@
+---
+title: "NonLinLoc's Alaska sample reproduced, and five peaks pinned at the top of the grid"
+subtitle: "NonLinLoc sample: seven aftershocks of the 2018 Mw 7.1 Anchorage earthquake, 30 November 2018"
+description: "NonLinLoc's own southern Alaska sample relocated with seis: maximum-likelihood hypocentres against the original's output, and a check for solutions stuck at the search ceiling."
+region: "Southern Alaska, USA"
+programs: [NonLinLoc]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/07-southern-alaska-nonlinloc/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/07-southern-alaska-nonlinloc/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/data/SOURCE.md).
+
+## The question
+
+An Alaska analyst reviewing uncertain aftershock depths wants to reproduce NonLinLoc's probability peaks, and to flag solutions pinned near the top of the search grid before interpreting their depths. The test reruns NonLinLoc's bundled sample (control file, observations, Silwal & Tape layered model) with seis, regenerating the travel-time grids, and compares the maximum-likelihood hypocentres with the seven timestamped solutions the original produced.
+
+## Summary
+
+- **Agreement.** All seven events located, and all seven agree with the original within 2 km horizontally, 3 km vertically and 0.5 s. The largest differences are in block 7: 0.21 km in depth and 0.006 s in origin time.
+- **Boundary.** Five of the seven reference peaks lie within 1.1 km of the grid top at −5 km (depths −4.9 to −4.0 km, above sea level), and seis puts the same five there. Only blocks 1 and 4 are deep (44.9 and 36.7 km).
+- **Acceptance.** 4 of 4 limits met. The five shallow solutions agree with the original but are not resolved depths: both programs find the peak at the edge of the search.
+
+## 1. Data
+
+NonLinLoc's `nlloc_sample`: the control file `run/nlloc_sample.in`, the observation file it names with its phase aliases and errors, the station coordinates, the Silwal & Tape (2016) layered P and S model (`model/layer.P.mod`, `layer.S.mod`), and the original's seven timestamped `alaska.2018*.hyp` solutions.
+
+## 2. Results
+
+[`scripts/01_peaks.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/scripts/01_peaks.py) reads the control and observations with `nll.control_inputs` and `nll.obs_inputs`, checks the layered model against the supplied grids (which store slowness times cell length; both profiles agree with the control within 0.0005 m/s, [`results/layers.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/layers.csv)), regenerates the travel-time grids with `nll.travel_time_grids` in the control's Lambert projection (1 km spacing, −5 to 100 km depth, 400 km range), and locates with the control's OCT search, EDT_OT_WT misfit and seed ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/settings.json)). Each observation block is matched to a reference file by its first observed station and time, and the comparison uses the maximum-likelihood `GEOGRAPHIC` line and the `QUALITY` RMS ([`results/peaks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/peaks.csv)).
+
+| Criterion | Limit | Observed | Verdict |
+|---|---|---|---|
+| Events located | 7 | 7 | met |
+| Joint agreement (2 km horizontal, 3 km vertical, 0.5 s) | ≥ 6 | 7 | met |
+| Reference depths within 1.1 km of the −5 km top, flagged | 5 | 5 | met |
+| Flagged seis depths within 3 km of the top | 5 | 5 | met |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/acceptance.json)).
+
+seis skipped 73 of 274 picks with a `PickSkippedWarning`: 64 because the path exceeds the grid, 9 because the station has no grid ([`results/dropped.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/dropped.csv)). The station with no grid is the first observed in several blocks: the observations spell it `NP040_D0`, the station list `NP_8040_D0`. I kept the supplied spellings.
+
+![Maximum-likelihood depths of seis and the original for each observation block; the shading covers the first 3 km below the grid top.](fig/peaks.png){#fig-peaks fig-alt="The NonLinLoc peaks overlap the archive positions at this scale. Five of seven are close to the grid top and only two are deep."}
+
+## 3. Interpretation
+
+The port reproduces the original to within a fraction of a grid cell. The more useful answer for the analyst is that five of the seven aftershocks have their probability peak at the top of the search grid, above sea level, in both programs. These are boundary solutions, not shallow events: agreement between two implementations does not make a depth resolved, and these five should be flagged rather than interpreted.
+
+## References
+
+- Lomax, A., Virieux, J., Volant, P., & Berge-Thierry, C. (2000). Probabilistic earthquake location in 3D and layered models. In C. H. Thurber & N. Rabinowitz (Eds.), *Advances in Seismic Event Location* (pp. 101–134). Springer. <https://doi.org/10.1007/978-94-015-9536-0_5>
+- Silwal, V., & Tape, C. (2016). Seismic moment tensors and estimated uncertainties in southern Alaska. *Journal of Geophysical Research: Solid Earth*, 121(4). <https://doi.org/10.1002/2015JB012588>
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- The first observed arrival of a block can be one that the locator drops; the dropped-pick table would be easier to use with the input block number in it.
+- A solution can agree with a reference and still sit at the search ceiling; a distance-to-boundary column beside the status would flag these without re-deriving the grid limits.
+
+{{< study-footer >}}
