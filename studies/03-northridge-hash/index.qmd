@@ -7,7 +7,7 @@ programs: [HASH]
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. The [bug it found](#bugs) is in the documentation: ISSUE_LINK(northridge-b1).
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. The [bug it found](#bugs) is in the documentation: [seis#36](https://github.com/seisbrain/seis/issues/36).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/03-northridge-hash/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/03-northridge-hash/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/data/SOURCE.md).
@@ -77,7 +77,7 @@ The reproduction is in [`scripts/repro/`](https://github.com/seisbrain/seis_stud
 
 ### B1 — The station guide omits the same-start duplicate exception — low {#bug-b1}
 
-The station section of the Key concepts guide and the `StationLookup` overview say that candidates at different positions match nothing. But a station table with conflicting coordinates for the same channel and the same start date gives a `StationPositionWarning` and a receiver: the first row's. Reversing the rows changes the receiver. The reproduction gives two longitudes for `XY.STA..BHZ`, then reverses the rows: the general rule predicts no receiver either way, and the two calls return −118° and −117°, each with a warning that the first entry was kept. The `core.channel_table` docstring documents this (duplicate channel and start-date rows are dropped before lookup); the guide does not. Expected: the guide states the exception before the conflict rule. ISSUE_LINK(northridge-b1)
+The station section of the Key concepts guide and the `StationLookup` overview say that candidates at different positions match nothing. But a station table with conflicting coordinates for the same channel and the same start date gives a `StationPositionWarning` and a receiver: the first row's. Reversing the rows changes the receiver. The reproduction gives two longitudes for `XY.STA..BHZ`, then reverses the rows: the general rule predicts no receiver either way, and the two calls return −118° and −117°, each with a warning that the first entry was kept. The `core.channel_table` docstring documents this (duplicate channel and start-date rows are dropped before lookup); the guide does not. Expected: the guide states the exception before the conflict rule. [seis#36](https://github.com/seisbrain/seis/issues/36)
 
 ### Friction
 

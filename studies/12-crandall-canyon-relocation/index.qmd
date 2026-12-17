@@ -7,7 +7,7 @@ programs: [cross-correlation, GrowClust, HypoDD]
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. The [bug it found](#bugs) is in HypoDD's cluster status: ISSUE_LINK(crandall-b1).
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. The [bug it found](#bugs) is in HypoDD's cluster status: [seis#35](https://github.com/seisbrain/seis/issues/35).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/12-crandall-canyon-relocation/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/12-crandall-canyon-relocation/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/data/SOURCE.md).
@@ -114,7 +114,7 @@ The reproduction is in [`scripts/repro/`](https://github.com/seisbrain/seis_stud
 
 ### B1 — HypoDD labels a cluster relocated after losing every event — medium {#bug-b1}
 
-In both primary SVD runs, `hdd.relocate_arrays` returns cluster 1 with eight events and status 0 (`hdd.CLUSTER_STATUS[0]`, "relocated") and an empty message, although none of the eight events has a successful status or a finite depth ([`results/cluster_status.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/cluster_status.csv)). The high-level warnings name the failures correctly. The reproduction uses two synthetic events, five P times and one SVD iteration; it prints zero successful iterations, two NaN depths, one event removed above the surface and one with all its data removed, and still "Cluster ['relocated']". Expected: a cluster with no relocated event carries a failure status and a message, and the count of events it kept is distinguishable from the count it started with. Counting events with status 0 per cluster works around it. ISSUE_LINK(crandall-b1)
+In both primary SVD runs, `hdd.relocate_arrays` returns cluster 1 with eight events and status 0 (`hdd.CLUSTER_STATUS[0]`, "relocated") and an empty message, although none of the eight events has a successful status or a finite depth ([`results/cluster_status.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/cluster_status.csv)). The high-level warnings name the failures correctly. The reproduction uses two synthetic events, five P times and one SVD iteration; it prints zero successful iterations, two NaN depths, one event removed above the surface and one with all its data removed, and still "Cluster ['relocated']". Expected: a cluster with no relocated event carries a failure status and a message, and the count of events it kept is distinguishable from the count it started with. Counting events with status 0 per cluster works around it. [seis#35](https://github.com/seisbrain/seis/issues/35)
 
 ### Friction
 
