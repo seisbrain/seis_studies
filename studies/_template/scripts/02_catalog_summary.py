@@ -1,3 +1,5 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
 """Catalog summary: counts and magnitudes, and a magnitude-time figure."""
 
 import json

@@ -17,3 +17,7 @@ These are the scripts, data sources and environment record of the case study at 
    ```
 
    It writes `results/`, `fig/` and a new `environment.json`.
+
+## Licences
+
+The scripts are under the GNU General Public License v3.0 only (`LICENSE`); the text, figures and results are under Creative Commons Attribution 4.0 (`LICENSE-CONTENT`). The data keep the terms of their sources, listed in `data/SOURCE.md`.
