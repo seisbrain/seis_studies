@@ -1,0 +1,116 @@
+"""Shared paths and helpers for the Green River trona case study."""
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+GR = Path(__file__).resolve().parents[1]  # the study folder
+DATA = GR / "data"
+OUT = GR / "results"  # small CSV/JSON results are committed; tables (*.pkl) stay local
+FIG = GR / "fig"
+FIG.mkdir(parents=True, exist_ok=True)
+
+# Study box (see report section 1)
+BOX = dict(lat=(41.35, 41.85), lon=(-110.10, -109.50))
+CENTER = (41.60, -109.80)
+# Detailed window: from the installation of UU.GAWY (closest station) onwards
+DETAIL_START = pd.Timestamp("2018-08-16")
+
+# Mine sites: MSHA Mines.txt (mine id, name, operator, lat, lon) -- see data/SOURCE.md
+MINES = pd.DataFrame(
+    [
+        ("4800152", "WE Soda Westvaco", 41.620833, -109.811389),
+        ("4800154", "Sisecam Big Island", 41.720556, -109.682778),
+        ("4800155", "Tata Chemicals", 41.591389, -109.755),
+        ("4801295", "American Soda (Solvay)", 41.501389, -109.7575),
+    ],
+    columns=["mine_id", "name", "latitude", "longitude"],
+)
+# Granger (WE Soda, formerly TG/FMC/Genesis Granger) has no usable MSHA coordinate; OSM way 223617044
+MINES = pd.concat(
+    [MINES, pd.DataFrame([("osm223617044", "WE Soda Granger", 41.6743, -109.8989)], columns=MINES.columns)],
+    ignore_index=True,
+)
+
+
+def km_xy(lat, lon, lat0=CENTER[0], lon0=CENTER[1]):
+    """Local flat-earth east/north in km from the centre."""
+    lat = np.asarray(lat, float)
+    lon = np.asarray(lon, float)
+    return (lon - lon0) * 111.195 * np.cos(np.radians(lat0)), (lat - lat0) * 111.195
+
+
+def permit_polygons():
+    """WDEQ trona permit-area polygons (lon, lat rings) with their mine names."""
+    import json
+
+    d = json.loads((DATA / "wsgs" / "q5.geojson").read_text())
+    out = []
+    for f in d["features"]:
+        p = f["properties"]
+        if p.get("MINERAL") != "Trona":
+            continue
+        g = f["geometry"]
+        polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+        name = (p.get("MINE") or "").strip() or p["COMPANY"].strip()
+        out.append((p["PERMIT"], name.strip(), p["COMPANY"], [np.asarray(poly[0]) for poly in polys]))
+    return out
+
+
+def in_polygon(lon, lat, ring):
+    """Ray-casting point in polygon."""
+    from matplotlib.path import Path as MPath
+
+    return MPath(ring).contains_points(np.column_stack([lon, lat]))
+
+
+def uuss_model(datum=None):
+    """UUSS 'Wasatch Front' 1D model (quake.utah.edu, Location computation 1981-2012), Vp/Vs 1.74.
+
+    Layer tops in m below the model top; with ``datum`` (m above sea level) the top is hung there,
+    giving depths in m below sea level (NonLinLoc); without, the top is at 0 (Hypoinverse hangs it
+    at its own depth datum).
+    """
+    from seis.core import velocity
+
+    tops = np.array([0.0, 1400.0, 15500.0, 25400.0, 42000.0])
+    vp = np.array([3400.0, 5900.0, 6400.0, 7500.0, 7900.0])
+    if datum is not None:
+        tops = tops - datum
+    return velocity.layered_model(tops, vp, vp / 1.74)
+
+
+def load_tables():
+    import pickle
+
+    d = pickle.load(open(OUT / "tables_uu.pkl", "rb"))
+    return d["tables"], d["comcat_id"]
+
+
+def load_inventory():
+    import seis
+
+    return seis.read_inventory(str(DATA / "stations" / "picks" / "stations_picks.xml"))
+
+
+def load_wf_inventory():
+    import seis
+
+    return seis.read_inventory(str(DATA / "stations" / "waveforms" / "stations_waveforms.xml"))
+
+
+def p_picks_with_phase(tables):
+    """UUSS picks carry no phase hint; take it from their arrivals."""
+    p = tables.picks.merge(tables.arrivals[["pick_id", "phase"]].rename(columns={"pick_id": "resource_id"}), how="left")
+    p["phase_hint"] = p["phase_hint"].where(p["phase_hint"] != "", p["phase"].fillna(""))
+    return p.drop(columns="phase")
+
+
+def read_event_stream(comcat_id):
+    import seis
+
+    f = DATA / "waveforms" / f"{comcat_id}.mseed"
+    if not f.exists() or f.stat().st_size == 0:
+        return None
+    return seis.read(str(f))

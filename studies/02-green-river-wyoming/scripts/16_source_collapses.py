@@ -1,0 +1,68 @@
+"""Spectral Mw of the 1995 and 2000 collapses from regional P and S (to 450 km, Boatwright spreading), against the
+UUSS moment tensor of 2000 (Mw 4.27) and the ML of 1995 (5.2)."""
+
+import json
+import pickle
+import sys
+import warnings
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))  # scripts dir (python -I)
+import numpy as np
+import pandas as pd
+import seis
+import seis.source as asrc
+import seis.waveform as wf
+from common import DATA, OUT, load_tables, p_picks_with_phase, read_event_stream, uuss_model
+from seis import core
+from seis.core import geo
+
+tables, cid = load_tables()
+inv = seis.read_inventory(str(DATA / "stations" / "collapses" / "stations_collapses.xml"))
+sta = core.station_table(inv).drop_duplicates(["network", "station"]).set_index(["network", "station"])
+MAXD = 450000.0
+hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
+cat = hyp["catalogs"]["fixed_terms"]
+picks = p_picks_with_phase(cat)
+d = cat.as_dict()
+d["picks"] = picks
+cat = core.EventTables(**d)
+model = uuss_model(datum=1990.0)
+out, caught = {}, []
+for c in ("uu50109970", "uu50194715"):
+    ev = next(e for e, x in cid.items() if x == c)
+    one = cat.select([ev])
+    st = read_event_stream(c)
+    o = one.origins[one.origins.preferred].iloc[0]
+    near = {k for k in sta.index if geo.gps2dist_azimuth(o.latitude, o.longitude, sta.loc[k].latitude, sta.loc[k].longitude)[0] <= MAXD}
+    st = wf.Stream([tr for tr in st if (tr.stats.network, tr.stats.station) in near])
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        st = st.select(channel="[HBES]H?").merge(fill_value=0).detrend("demean").taper(0.05)
+        vel = st.remove_response(inv, output="VEL", pre_filt=(0.05, 0.1, 8.0, 9.5), water_level=60)
+        row = {"stations_in_stream": len({tr.stats.station for tr in vel}), "channels": sorted({tr.stats.channel for tr in vel})}
+        # the UU EH channels of 1995 and 2000 are 12-bit telemetry and clip (|counts| at ~950-1300 and ~2050-2100 for
+        # hundreds of samples); the BH channels (broadband, 24-bit) do not
+        clipped = {}
+        for tr in st.select(channel="EH?"):
+            a = np.abs(tr.data.astype(float))
+            clipped[tr.id] = int((a >= 0.98 * a.max()).sum())
+        row["eh_channels_with_over_20_samples_at_max"] = f"{sum(v > 20 for v in clipped.values())} of {len(clipped)}"
+        for sel, ph, wl in (("all", "P", 10.0), ("BH only", "P", 10.0), ("all", "S", 15.0)):
+            v = vel if sel == "all" else vel.select(channel="BH?")
+            sp = asrc.spectra(one, v, phase=ph, window_length=wl, freq_min=0.1, freq_max=8.0)
+            for spread in ("r_power_n", "boatwright"):
+                fits = asrc.fit_spectra(one, inv, model, sp, geometric_spreading=spread)
+                p = asrc.source_parameters(fits)
+                row[f"{ph}_{spread}_{sel}"] = {"stations": sorted(set(fits.station)) if sel != "all" else None, "spectra": int(sp.combined.sum()), "fits_ok": int((fits.status == 0).sum()),
+                                         **({k: float(p[k].iloc[0]) for k in ("mw", "fc", "stress_drop", "n_stations")} if len(p) else {})}
+        wa = asrc.wood_anderson(vel)
+        ml = asrc.local_magnitudes(one, inv, wa)
+        m = ml.magnitudes[ml.magnitudes.method_id.astype(str).str.contains("seis")]
+        row["ml_seis"] = float(m.mag.iloc[0]) if len(m) else None
+        row["ml_seis_stations"] = int(m.station_count.iloc[0]) if len(m) else None
+    caught += [(x.category.__name__, str(x.message)[:200]) for x in w]
+    out[c] = row
+out["tdmt_2000_mw"] = round(2 / 3 * (np.log10(3.238e15) - 9.1), 2)
+out["warnings"] = sorted(set(caught))[:12]
+(OUT / "source_collapses.json").write_text(json.dumps(out, indent=1, default=str))
+print(json.dumps(out, indent=1, default=str))

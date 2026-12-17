@@ -1,0 +1,102 @@
+{
+ "events_n_ge_6": 92,
+ "1995/2000 collapses": {
+  "events": 2,
+  "fneg_median": 0.98,
+  "all_negative": 1,
+  "fneg_ge_0.8": 2,
+  "polarities_median": 39.5
+ },
+ "Little America cluster": {
+  "events": 44,
+  "fneg_median": 0.73,
+  "all_negative": 2,
+  "fneg_ge_0.8": 15,
+  "polarities_median": 20.0
+ },
+ "deep in ComCat (>10 km)": {
+  "events": 6,
+  "fneg_median": 0.56,
+  "all_negative": 0,
+  "fneg_ge_0.8": 0,
+  "polarities_median": 16.0
+ },
+ "other district events": {
+  "events": 40,
+  "fneg_median": 0.47,
+  "all_negative": 3,
+  "fneg_ge_0.8": 6,
+  "polarities_median": 12.0
+ },
+ "hash": {
+  "mechanisms": 60,
+  "quality": {
+   "D": 58,
+   "C": 2
+  },
+  "p_plunge_median": 42.8,
+  "p_plunge_ge_45": 29,
+  "misfit_median": 0.19,
+  "by_group_p_plunge_median": {
+   "Little America cluster": 53.2,
+   "deep in ComCat (>10 km)": 33.2,
+   "other district events": 31.3
+  }
+ },
+ "rays": {
+  "distance_km_p5_50_95": [
+   12.0,
+   135.0,
+   180.0
+  ],
+  "takeoff_deg_p5_50_95": [
+   27.0,
+   27.0,
+   35.0
+  ]
+ },
+ "collapses_relaxed": [
+  {
+   "comcat_id": "uu50109970",
+   "strike": 5,
+   "dip": 66,
+   "rake": -88,
+   "p_plunge": 69,
+   "quality": "D",
+   "misfit": 0.04,
+   "n": 24.0
+  },
+  {
+   "comcat_id": "uu50194715",
+   "strike": 341,
+   "dip": 70,
+   "rake": -83,
+   "p_plunge": 64,
+   "quality": "D",
+   "misfit": 0.0,
+   "n": 15.0
+  }
+ ],
+ "warnings": [
+  [
+   "MechanismFailedWarning",
+   "61 event(s) without a mechanism: quakeml:uu.anss.org/Event/UU/50020540 (F: too few observations), quakeml:uu.anss.org/Event/UU/50029335 (F: too few observations), quakeml:uu.anss.org/Event/UU/50074565 (F: too few observations), quakeml:uu.anss.org/Event/UU/50099915 (F: too few observations), quakeml"
+  ],
+  [
+   "MissingStationWarning",
+   "1 observation(s) at stations without coordinates left out: UU.TCUT"
+  ],
+  [
+   "MissingStationWarning",
+   "4 observation(s) at stations without coordinates left out: UU.BDW, UU.GZU, UU.TCUT"
+  ],
+  [
+   "StationPositionWarning",
+   "1 channel(s) match channels or epochs at different positions (give the pick times, or an inventory of one epoch); left without coordinates: UU.TCUT.01.EHZ"
+  ],
+  [
+   "StationPositionWarning",
+   "2 channel(s) match channels or epochs at different positions (give the pick times, or an inventory of one epoch); left without coordinates: UU.GZU.01.EHZ, UU.TCUT.01.EHZ"
+  ]
+ ]
+}

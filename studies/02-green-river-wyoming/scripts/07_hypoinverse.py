@@ -1,0 +1,122 @@
+"""Hypoinverse (seis) on the UUSS picks: elevation delays, iterated station terms, free and fixed depth,
+and a misfit-vs-fixed-depth scan."""
+
+import json
+import pickle
+import sys
+import time
+import warnings
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))  # scripts dir (python -I)
+import numpy as np
+import pandas as pd
+import seis.locate.hypoinverse as hypo
+from common import DETAIL_START, OUT, km_xy, load_inventory, load_tables, uuss_model
+from seis import core
+
+tables, cid = load_tables()
+inv = load_inventory()
+model = uuss_model()  # top hung at Hypoinverse's depth datum (mean elevation of the closest stations, ~1990 m)
+MINE = 480.0  # trona level: ~450-490 m below the surface (Board et al. 2007), as model depth below the datum
+DATUM = 1990.0
+# Elevation corrections as UUSS makes them (3.4 km/s P, 1.95 km/s S, head-wave incidence sin i = 3.4/5.9),
+# relative to the datum, as station delays (seis puts every station on the datum).
+stab = core.station_table(inv)
+multi = stab.groupby("station").network.nunique()
+multi = set(multi[multi > 1].index)  # O20A (TA, then N4): a delay cannot name the network
+st1 = stab.drop_duplicates("station").set_index("station").elevation
+cos_i = np.sqrt(1 - (3.4 / 5.9) ** 2)
+ELEV = {(s, ph): (z - DATUM) * cos_i / v for s, z in st1.items() if s not in multi for ph, v in (("P", 3400.0), ("S", 1954.0))}
+# Sparse regional network: the default DIS (full weight to 50 km, none past 150 km) keeps only the four
+# local stations; UUSS uses stations to ~200 km, so weight fully to 250 km.
+BASE = dict(distance_weighting=(4, 250000.0, 1.0, 3.0))
+caught = []
+
+
+def run(delays, **kw):
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        t0 = time.time()
+        out = hypo.locate(tables, inv, model, delays=[(s, p, d) for (s, p), d in delays.items()], **BASE, **kw)
+        dt = time.time() - t0
+    for x in w:
+        caught.append((x.category.__name__, str(x.message)[:300]))
+    tab = hypo.origin_table(out)
+    tab = tab[tab.preferred & tab.method_id.str.contains("hypoinverse")].set_index("event_id")
+    return out, tab, dt
+
+
+def residuals(catalog):
+    tb = core.to_tables(catalog)
+    pref = tb.origins.loc[tb.origins.preferred & tb.origins.method_id.str.contains("hypoinverse"), ["resource_id", "time"]]
+    arr = tb.arrivals.merge(pref.rename(columns={"resource_id": "origin_id"}))
+    arr = arr[arr.time >= DETAIL_START]
+    picks = tb.picks[["resource_id", "network", "station"]].rename(columns={"resource_id": "pick_id"})
+    return arr.merge(picks)
+
+
+# iterated station terms on the detail-window events, depth held at the trona level
+delays = dict(ELEV)
+history = []
+for it in range(4):
+    cat, tab, dt = run(delays, use_catalog_trial=False, trial_depth=MINE, fix_depth=True)
+    r = residuals(cat)
+    g = r.groupby(["station", "phase"]).time_residual.agg(["median", "size"])
+    g = g[g["size"] >= 5]
+    history.append({"iteration": it, "rms_median": float(tab[tab.time >= DETAIL_START].standard_error.median()),
+                    "abs_station_median_max": float(g["median"].abs().max())})
+    for (s, ph), row in g.iterrows():
+        if s not in multi:
+            delays[(s, ph)] = delays.get((s, ph), 0.0) + row["median"]
+TERMS = delays
+print("station-term iterations:", history)
+
+results = {}
+catalogs = {}
+for name, dl in (("elev", ELEV), ("terms", TERMS)):
+    catalogs[f"free_{name}"], results[f"free_{name}"], t1 = run(dl, use_catalog_trial=False, trial_depth=[MINE, 2000.0, 5000.0])
+    catalogs[f"fixed_{name}"], results[f"fixed_{name}"], t2 = run(dl, use_catalog_trial=False, trial_depth=MINE, fix_depth=True)
+    print(f"{name}: free {len(results[f'free_{name}'])} in {t1:.1f} s, fixed {len(results[f'fixed_{name}'])} in {t2:.1f} s")
+scan = {}
+ZS = (0.0, 100.0, 250.0, 480.0, 750.0, 1000.0, 1500.0, 2000.0, 3000.0, 4000.0, 6000.0, 8000.0, 12000.0)
+for name, dl in (("elev", ELEV), ("terms", TERMS)):
+    scan[name] = {z: run(dl, use_catalog_trial=False, trial_depth=z, fix_depth=True)[1][["standard_error", "used_phase_count", "latitude", "longitude", "depth", "depth_datum", "time"]] for z in ZS}
+pickle.dump({"results": results, "catalogs": catalogs, "scan": scan, "terms": TERMS, "elev": ELEV, "history": history, "warnings": caught}, open(OUT / "hypo.pkl", "wb"))
+
+uu = tables.origins[tables.origins.preferred].set_index("event_id")
+summ = {"station_term_history": history}
+for name, t in results.items():
+    j = t.join(uu[["latitude", "longitude", "depth", "time", "standard_error"]], rsuffix="_uu", how="inner")
+    j = j[j.time_uu >= DETAIL_START]
+    x, y = km_xy(j.latitude, j.longitude)
+    xu, yu = km_xy(j.latitude_uu, j.longitude_uu)
+    h = np.hypot(x - xu, y - yu)
+    summ[name] = {
+        "n": len(j),
+        "epicentre_shift_km_p5_50_95": np.percentile(h, [5, 50, 95]).round(2).tolist(),
+        "east_north_shift_km_median": [round(float(np.median(x - xu)), 2), round(float(np.median(y - yu)), 2)],
+        "depth_m_bsl_p5_50_95": np.percentile(j.depth, [5, 50, 95]).round(0).tolist(),
+        "uu_depth_m_p5_50_95": np.percentile(j.depth_uu, [5, 50, 95]).round(0).tolist(),
+        "model_depth_m_p5_50_95": np.percentile(j.model_depth, [5, 50, 95]).round(0).tolist(),
+        "rms_s_median": round(float(j.standard_error.median()), 3),
+        "uu_rms_s_median": round(float(j.standard_error_uu.median()), 3),
+        "remarks": j.remark.value_counts().to_dict(),
+        "quality": j.quality.value_counts().to_dict(),
+        "erh_m_median": round(float(j.horizontal_uncertainty.median()), 0),
+        "erz_m_median": round(float(j.depth_uncertainty.median()), 0),
+        "frac_at_surface_lt50m": round(float((j.model_depth < 50).mean()), 3),
+    }
+for name in ("elev", "terms"):
+    rms = pd.DataFrame({z: s.standard_error for z, s in scan[name].items()})
+    tt = scan[name][MINE].time
+    rms = rms[rms.index.isin(tt[tt >= DETAIL_START].index)].dropna()
+    rel = rms.sub(rms.min(axis=1), axis=0)
+    summ[f"scan_{name}"] = {
+        "n_events": len(rms),
+        "best_depth_counts": rms.idxmin(axis=1).value_counts().sort_index().to_dict(),
+        "median_rms_by_depth": rms.median().round(4).to_dict(),
+        "median_rms_above_min_by_depth": rel.median().round(4).to_dict(),
+    }
+summ["warnings"] = sorted(set(caught))
+(OUT / "hypo_summary.json").write_text(json.dumps(summ, indent=1, default=str))
+print(json.dumps({k: v for k, v in summ.items() if k != "warnings"}, indent=1, default=str))
