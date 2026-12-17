@@ -1,0 +1,72 @@
+[
+  {
+    "criterion": "Matching headers",
+    "limit": "6",
+    "observed": 6,
+    "verdict": "met",
+    "reason": "Both stages on identical input"
+  },
+  {
+    "criterion": "Finite nonzero channels",
+    "limit": "6",
+    "observed": 6,
+    "verdict": "met",
+    "reason": "Both stages on identical input"
+  },
+  {
+    "criterion": "Velocity relative error",
+    "limit": "≤1e-6",
+    "observed": 9.284926226924562e-16,
+    "verdict": "met",
+    "reason": "Maximum absolute difference divided by ObsPy peak"
+  },
+  {
+    "criterion": "Filtered velocity relative error",
+    "limit": "≤1e-6",
+    "observed": 1.7406038078924773e-15,
+    "verdict": "met",
+    "reason": "Maximum absolute difference divided by ObsPy peak"
+  },
+  {
+    "criterion": "Characteristic function relative error",
+    "limit": "≤1e-6",
+    "observed": 1.0550522758329007e-13,
+    "verdict": "met",
+    "reason": "Maximum absolute difference divided by ObsPy peak"
+  },
+  {
+    "criterion": "Trigger counts",
+    "limit": "equal per station",
+    "observed": 2,
+    "verdict": "met",
+    "reason": "Number of agreeing stations"
+  },
+  {
+    "criterion": "On/off index difference",
+    "limit": "≤1 sample",
+    "observed": 0,
+    "verdict": "met",
+    "reason": "Maximum paired discrepancy"
+  },
+  {
+    "criterion": "Median seis wall time (s)",
+    "limit": "≤1.6319",
+    "observed": 0.05644872800030498,
+    "verdict": "met",
+    "reason": "ObsPy median plus twice paired MAD"
+  },
+  {
+    "criterion": "Coincident onsets",
+    "limit": "≥3",
+    "observed": 38,
+    "verdict": "met",
+    "reason": "Greedy nearest UTC pairs within 80 s"
+  },
+  {
+    "criterion": "Pairs per live day",
+    "limit": ">0.802238",
+    "observed": 3.8053292226293642,
+    "verdict": "met",
+    "reason": "95th percentile of 199 shifts"
+  }
+]

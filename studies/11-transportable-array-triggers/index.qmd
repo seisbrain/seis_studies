@@ -1,0 +1,88 @@
+---
+title: "Ten days on two Transportable Array stations: seis against ObsPy, and onsets above chance"
+subtitle: "obsplus `ta_test`: M11A and M14A, VH channels, 15–25 February 2007"
+description: "Response removal, filtering and recursive STA/LTA triggers on ten days of long-period records, compared sample by sample and timed against ObsPy, with a circular-shift test of coincident onsets."
+region: "Western United States (USArray Transportable Array)"
+programs: [response removal, STA/LTA triggers]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/11-transportable-array-triggers/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/11-transportable-array-triggers/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/data/SOURCE.md).
+
+## The question
+
+A regional monitoring scientist evaluating long-period triggers and processing cost before scaling up asks: do I get the same ground motion and detections from seis as from ObsPy, how long does each take, and are coincident onsets at two stations more frequent than chance? The records are ten days of 0.1 Hz VH data at two stations 204 km apart.
+
+## Summary
+
+- **Agreement.** seis and ObsPy agree to 10⁻¹⁵ of the peak after response removal and after filtering, to 10⁻¹³ in the STA/LTA characteristic function, and exactly in the triggers: 181 at M11A and 141 at M14A, with identical on and off samples.
+- **Speed.** With one worker, the median total time is 0.056 s for seis and 1.25 s for ObsPy, 22 times longer; response removal accounts for most of the difference. Two other heavy jobs shared the machine.
+- **Coincidence.** 38 onsets pair across the stations within ±80 s, 3.81 pairs per day of shared live time, against a 95th percentile of 0.80 per day for 199 circular shifts. The coincidences are above chance; two stations cannot say where they come from.
+- **Acceptance.** 10 of 10 limits met.
+
+## 1. Data
+
+obsplus's `ta_test` dataset: the VHE, VHN and VHZ channels of USArray Transportable Array stations M11A and M14A (network TA) from 15 to 25 February 2007 (end exclusive), at 0.1 Hz, with their StationXML. The local waveform bank returns 86,400 samples per M11A channel and 86,401 per M14A channel, continuous, before the end is cut by time. The copy of the dataset this run read had each hourly file indexed 24 times in obsplus's waveform index (5,760 rows per channel in [`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/coverage.csv)); the returned samples were not repeated. A fresh download, run again for this page, indexes each file once (240 rows) and gives the same waveforms, triggers and coincidences; only the timings differ.
+
+## 2. Results
+
+[`scripts/01_monitor.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/scripts/01_monitor.py) checks epochs, sub-sample start offsets, gaps and the index's repeated hourly spans ([`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/coverage.csv)), then runs the same steps on identical counts in seis and ObsPy: mean removal, a 1 % cosine taper at each end, response removal to velocity (60 dB water level, 0.002/0.004/0.035/0.045 Hz prefilter, internal mean removal and taper off), a four-pole zero-phase 0.005–0.03 Hz bandpass, and a recursive STA/LTA of 60/600 s on VHZ with on and off thresholds of 3.5 and 1.5 ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/settings.json)). Each path triggers on its own filtered output.
+
+| Criterion | Limit | Observed | Verdict |
+|---|---|---|---|
+| Start times, rates and sample counts equal | 6 channels | 6 | met |
+| Finite, nonzero output | 6 channels | 6 | met |
+| Largest velocity difference, relative to the ObsPy peak | ≤ 10⁻⁶ | 9.3 × 10⁻¹⁶ | met |
+| Largest filtered-velocity difference | ≤ 10⁻⁶ | 1.7 × 10⁻¹⁵ | met |
+| Largest characteristic-function difference | ≤ 10⁻⁶ | 1.1 × 10⁻¹³ | met |
+| Trigger counts equal | both stations | 2 | met |
+| On/off sample difference | ≤ 1 sample | 0 | met |
+| Median seis total time | ≤ 1.63 s (ObsPy's median + 2 MAD) | 0.056 s | met |
+| Coincident onsets | ≥ 3 | 38 | met |
+| Coincidence rate | > 0.80 per day (95th percentile of shifts) | 3.81 per day | met |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/acceptance.json); differences per channel in [`results/agreement.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/agreement.csv), triggers in [`results/triggers.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/triggers.csv)).
+
+### Timing
+
+After one warm-up, seven pairs of runs alternate the order, with one worker, fresh copies and loading outside the timer ([`results/runs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/runs.csv)). seis's trigger call computes the characteristic function again and returns a pick table, while ObsPy's works on the function array, so detection is slower in seis.
+
+| Stage | seis, median ± MAD | ObsPy, median ± MAD |
+|---|---|---|
+| Mean and taper | 0.0027 ± 0.0012 s | 0.0053 ± 0.0006 s |
+| Response removal | 0.0343 ± 0.0033 s | 1.2267 ± 0.1763 s |
+| Filter | 0.0067 ± 0.0002 s | 0.0149 ± 0.0010 s |
+| Detection | 0.0131 ± 0.0021 s | 0.0015 ± 0.0002 s |
+| Total | 0.0565 ± 0.0004 s | 1.2516 ± 0.1802 s |
+
+: Wall-clock times ([`results/timing.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/timing.csv)).
+
+### Coincidence
+
+Onsets within 600 s (one LTA) of a span edge are left out. On the shared coverage, the closest unused onsets within ±80 s are paired: 38 pairs, 21 % of the 181 M11A onsets and 27 % of the 140 M14A onsets on shared coverage, with a median lag (M14A minus M11A) of +20 s ([`results/pairs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/pairs.csv)). The reference distribution shifts M14A's onsets and its coverage together by 199 evenly spaced fractions of the common duration, each count divided by its own shared live time ([`results/shifts.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/shifts.csv), [`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/summary.json)).
+
+![Rate of coincident onsets for each circular shift of M14A against M11A, with the observed rate marked.](fig/shifts.png){#fig-shifts fig-alt="The observed rate of 3.81 pairs per day lies far above the shifted 95th percentile of 0.80."}
+
+## 3. Interpretation
+
+For this processing chain, seis is a drop-in replacement for ObsPy: the waveforms agree to rounding and the triggers sample for sample. The time saved is in response removal. The coincident onsets occur about five times more often than chance, so most pairs are likely shared signals rather than local noise; with two stations and no catalog for these days, what those signals are is not stated.
+
+## References
+
+- Beyreuther, M., et al. (2010). ObsPy: A Python toolbox for seismology. *Seismological Research Letters*, 81(3), 530–533. <https://doi.org/10.1785/gssrl.81.3.530>
+- Allen, R. V. (1978). Automatic earthquake recognition and timing from single traces. *Bulletin of the Seismological Society of America*, 68(5), 1521–1532. <https://doi.org/10.1785/BSSA0680051521>
+- Withers, M., Aster, R., Young, C., Beiriger, J., Harris, M., Moore, S., & Trujillo, J. (1998). A comparison of select trigger algorithms for automated global seismic phase and event detection. *Bulletin of the Seismological Society of America*, 88(1), 95–106. <https://doi.org/10.1785/BSSA0880010095>
+- Data: USArray Transportable Array (TA) <https://doi.org/10.7914/SN/TA>, through obsplus's `ta_test` dataset.
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- `pick.trigger` computes the characteristic function again; returning it with the pick table would avoid the duplicate work when both are needed.
+
+{{< study-footer >}}
