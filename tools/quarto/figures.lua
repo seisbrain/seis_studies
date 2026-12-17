@@ -59,7 +59,8 @@ local function linked(img, src, classes)
   copy.src = src
   local width = png_width(resolve(src))
   if width then
-    copy.attributes.style = "--study-fig-width: " .. width .. "px"
+    local style = copy.attributes.style
+    copy.attributes.style = (style and style ~= "" and (style .. "; ") or "") .. "--study-fig-width: " .. width .. "px"
   end
   return pandoc.Link({ copy }, src, "", pandoc.Attr("", classes))
 end
