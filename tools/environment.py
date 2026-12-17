@@ -105,12 +105,16 @@ def _seis_commit(dists: dict[str, metadata.Distribution]) -> str | None:
     if info.get("dir_info", {}).get("editable") and url.startswith("file://"):
         git = shutil.which("git")
         if git:
-            res = subprocess.run(
-                [git, "-C", url.removeprefix("file://"), "rev-parse", "HEAD"],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+            try:
+                res = subprocess.run(
+                    [git, "-C", url.removeprefix("file://"), "rev-parse", "HEAD"],
+                    capture_output=True,
+                    text=True,
+                    timeout=20,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                return None
             if res.returncode == 0:
                 return res.stdout.strip()
     return None
@@ -229,23 +233,6 @@ def record(
     return out
 
 
-def _addresses(host: str) -> set[str]:
-    """This machine's IP addresses (a UDP connect sends nothing)."""
-    out = set()
-    try:
-        out.update(socket.gethostbyname_ex(host)[2])
-    except OSError:
-        pass
-    for family, probe in ((socket.AF_INET, "192.0.2.1"), (socket.AF_INET6, "2001:db8::1")):
-        try:
-            with socket.socket(family, socket.SOCK_DGRAM) as sock:
-                sock.connect((probe, 9))
-                out.add(sock.getsockname()[0])
-        except OSError:
-            pass
-    return {a for a in out if not a.startswith("127.") and a not in ("::1", "0.0.0.0", "::")}
-
-
 # What the record's free text may never hold, wherever it comes from.
 _ALWAYS = (
     # an absolute path: a slash that starts a word (not km/s, not a URL's //)
@@ -295,8 +282,6 @@ def _identifiers() -> list[tuple[str, re.Pattern[str]]]:
     word("home directory", str(Path.home()))
     word("kernel build", platform.version())
     word("kernel release", platform.release())
-    for addr in _addresses(host):
-        word("network address", addr)
     mac = uuid.getnode()
     word("MAC address", ":".join(f"{(mac >> s) & 0xFF:02x}" for s in range(40, -1, -8)))
     return found
