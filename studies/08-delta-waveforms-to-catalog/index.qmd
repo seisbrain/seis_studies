@@ -1,0 +1,77 @@
+---
+title: "From two minutes of records to a located M4.2 in the Delta"
+subtitle: "NCEDC event 73948665, 18 October 2023, M 4.2, at 12 stations"
+description: "A small real-time network test: response removal checked against ObsPy, FilterPicker P picks, Octo association and a Hypoinverse location, scored against the NCSN analysts."
+region: "Sacramento–San Joaquin Delta, California, USA"
+programs: [response removal, FilterPicker, Octo, Hypoinverse]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/08-delta-waveforms-to-catalog/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/08-delta-waveforms-to-catalog/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/data/SOURCE.md).
+
+## The question
+
+A Bay Area duty seismologist tests a small real-time network: from two minutes of data at 12 stations, can I detect and locate the M4.2 of 18 October 2023, and see which stations picked it as the analysts did? The pipeline is seis end to end (response removal, FilterPicker, Octo, Hypoinverse), and the result is frozen before the analysts' QuakeML is read.
+
+## Summary
+
+- **Records.** All 12 stations gave usable velocity records (69 traces, no gaps). On every component, seis's response removal matches ObsPy's with the same settings to 6 × 10⁻¹⁴ of the peak.
+- **Picks.** FilterPicker made 33 P triggers; Octo associated 11 of them, at 11 stations, into exactly one event. 10 of the associated picks match an analyst P within 1 s, all on the analyst's channel, with a median absolute difference of 0.089 s.
+- **Location.** Hypoinverse puts the event 1.93 s early, 5.97 km from the network's epicentre and 3.53 km shallower (4.93 km against 8.46 km below sea level), with a residual RMS of 0.11 s.
+- **Acceptance.** 8 of 8 limits met; the origin time with little margin (1.93 s against 2 s).
+
+## 1. Data
+
+From the NCEDC: the event's QuakeML (630 analyst picks, including other stations and repeated readings), HH, EH and HN records from 30 s before to 90 s after the origin at the first 12 NC and BK stations with picks that returned data, and their StationXML. The velocity model is a proxy, as this bundle has none: the Northern California layers of HypoDD's example 2 control with Vp/Vs 1.73 ([`results/model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/model.csv)).
+
+## 2. Results
+
+[`scripts/01_delta.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/scripts/01_delta.py):
+
+- **Records.** Checks each trace's channel epoch and gaps ([`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/coverage.csv)), detrends, tapers (at most 1 s, to stay inside FilterPicker's warm-up), and removes the response to velocity with a 0.3/0.6/25/40 Hz prefilter and a 60 dB water level ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/settings.json)). The same steps in ObsPy give the comparison of [`results/velocity.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/velocity.csv).
+- **Picks.** One vertical per station (HHZ, or HNZ at BL88), a causal 2–15 Hz bandpass, FilterPicker; all triggers go to Octo without event IDs ([`results/triggers.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/triggers.csv)).
+- **Association and location.** Octo with six P stations and six picks minimum, no S, over 0–30 km; then Hypoinverse, which returned a new preferred origin. The assigned picks and the origin are written ([`results/assigned.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/assigned.csv), [`results/predictions.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/predictions.csv)) before the QuakeML is read.
+- **Scoring.** Of the 630 picks, 12 are P arrivals of the preferred origin at these stations. Each is matched to the closest associated P at the same station within 1 s ([`results/score.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/score.json), [`results/associated.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/associated.csv)).
+
+| Criterion | Limit | Observed | Verdict |
+|---|---|---|---|
+| Stations with usable velocity records | 12 | 12 | met |
+| Located events | exactly 1 | 1 | met |
+| Largest velocity difference from ObsPy, relative to its peak | ≤ 0.1 % | 5.8 × 10⁻¹⁴ | met |
+| Analyst stations matched within 1 s | ≥ 8 | 10 | met |
+| Median absolute P difference | ≤ 0.4 s | 0.089 s | met |
+| Origin-time difference | ≤ 2 s | 1.93 s | met |
+| Epicentral distance | ≤ 10 km | 5.97 km | met |
+| Depth difference | ≤ 10 km | 3.53 km | met |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/acceptance.json)), against the network's origin at 16:29:14.990 UTC, 38.127° N, 121.6428° W, 8.46 km ([`results/target.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/target.json)).
+
+The two analyst stations without a match are ALVW, whose associated pick (16:29:40.07) is more than 1 s from the analyst's, and BONV, which has no associated pick within 1 s ([`results/associated_extra.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/associated_extra.csv)). No extra event and no seis warning.
+
+![Signed FilterPicker minus analyst P time for the 10 matched stations; the dashed line marks zero.](fig/picks.png){#fig-picks fig-alt="Ten matched P readings have a median absolute error of about 0.09 seconds."}
+
+## 3. Interpretation
+
+Twelve stations and a borrowed velocity model are enough to detect the M4.2, associate it from picks alone and locate it within 6 km and 4 km in depth of the 157-station analyst solution. The origin time is the weak point: 1.93 s early with an RMS of only 0.11 s. A small residual on a P-only network with a proxy model says that the picks are consistent with the model, not that the location is right: origin time and depth can trade off against the model's errors.
+
+## References
+
+- Lomax, A., Satriano, C., & Vassallo, M. (2012). Automatic picker developments and optimization: FilterPicker—a robust, broadband picker for real-time seismic monitoring and earthquake early warning. *Seismological Research Letters*, 83(3), 531–540. <https://doi.org/10.1785/gssrl.83.3.531>
+- Münchmeyer, J. (2024). PyOcto: A high-throughput seismic phase associator. *Seismica*, 3(1). <https://doi.org/10.26443/seismica.v3i1.1130>
+- Klein, F. W. (2002). *User's guide to HYPOINVERSE-2000*. U.S. Geological Survey Open-File Report 02-171. <https://doi.org/10.3133/ofr02171>
+- Beyreuther, M., et al. (2010). ObsPy: A Python toolbox for seismology. *Seismological Research Letters*, 81(3), 530–533. <https://doi.org/10.1785/gssrl.81.3.530>
+- Data: NCEDC <https://doi.org/10.7932/NCEDC>; USGS Northern California Seismic Network (NC) <https://doi.org/10.7914/SN/NC>; Berkeley Digital Seismic Network (BK) <https://doi.org/10.7932/BDSN>.
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- Finding the analyst comparison set needs a join of the preferred origin's arrivals to the picks; the QuakeML example in the guide could show it.
+- The network has co-located broadband and strong-motion verticals. A deterministic one-vertical-per-station selection before P-only association is a step every user writes; the picking guide could show one.
+
+{{< study-footer >}}
