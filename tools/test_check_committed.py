@@ -129,6 +129,18 @@ class TestCheckCommitted(unittest.TestCase):
         self.assertFails("beyond the values at --timed paths", "timing.csv:total_*", "timing.csv:seconds")
         self.assertFails("matches nothing", "timing.csv:total_*", "timing.csv:second")
 
+    def test_a_timed_csv_is_still_checked_for_its_header_widths_and_quoting(self):
+        self.write("results/timing.csv", "path,total_median,total_max\nseis,1.0,2.0\n")
+        self.git("add", "results/timing.csv")
+        self.git("-c", "commit.gpgsign=false", "commit", "-qm", "timing")
+        self.assertPasses("timing.csv:total_*", "timing.csv:total_max")  # overlapping paths
+        for text in ("path,total_median,total_min\nseis,1.0,2.0\n", "path,total_median\nseis,1.0\n",
+                     "path,total_median,total_max\nseis,1.0\n", "path,total_median,total_max\nseis,1.0,2.0,3.0\n"):
+            self.write("results/timing.csv", text)
+            self.assertFails("in its header or in the width of a row", "timing.csv:total_*")
+        self.write("results/timing.csv", 'path,total_median,total_max\n"sei"s,1.0,2.0\n')
+        self.assertFails("is not a well-formed CSV file", "timing.csv:total_*")
+
     def test_a_timed_path_that_matches_nothing_fails(self):
         self.assertFails("matches nothing", "summary.json:UUSS.second")
 

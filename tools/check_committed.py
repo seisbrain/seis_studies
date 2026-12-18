@@ -23,6 +23,7 @@ file is an error.
 """
 
 import argparse
+import copy
 import csv
 import fnmatch
 import io
@@ -69,7 +70,7 @@ def drop_columns(rows: list[list[str]], path: list[str]) -> int:
     pattern = ".".join(path)
     keep = [i for i, name in enumerate(rows[0] if rows else []) if not fnmatch.fnmatchcase(name, pattern)]
     removed = len(rows[0]) - len(keep) if rows else 0
-    rows[:] = [[row[i] for i in keep if i < len(row)] for row in rows]
+    rows[:] = [[row[i] for i in keep] for row in rows]
     return removed
 
 
@@ -97,14 +98,24 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
             out.append(f"results/{name} is not in both HEAD and this run")
             continue
         if name.endswith(".csv"):
-            a, b = (list(csv.reader(io.StringIO(text))) for text in (committed.stdout, here.read_text()))
+            # The whole header and every row's width are compared first: only values are left out.
+            try:
+                a, b = (list(csv.reader(io.StringIO(text), strict=True)) for text in (committed.stdout, here.read_text()))
+            except csv.Error as error:
+                out.append(f"results/{name} is not a well-formed CSV file: {error}")
+                continue
+            if a[:1] != b[:1] or any(len(row) != len(t[0]) for t in (a, b) for row in t[1:]):
+                out.append(f"results/{name} differs from HEAD in its header or in the width of a row")
+                continue
             remove = drop_columns
         else:
             a, b = json.loads(committed.stdout), json.loads(here.read_text())
             remove = drop
-        for path in paths:
-            if not remove(a, path):
+        for path in paths:  # each on the committed file as it is, so that paths may overlap
+            if not remove(copy.deepcopy(a), path):
                 out.append(f"--timed {name}:{'.'.join(path)} matches nothing in the committed results/{name}")
+        for path in paths:
+            remove(a, path)
             remove(b, path)
         if a != b:
             out.append(f"results/{name} differs from HEAD beyond the values at --timed paths")
