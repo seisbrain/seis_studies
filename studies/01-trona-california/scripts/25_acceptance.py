@@ -155,7 +155,7 @@ for key, metric in [("horizontal", "dh_km"), ("depth", "dz_km")]:
         "SCSN " + key + " median",
         f"{target} ± 0.01 km",
         current,
-        abs(current - target) <= 0.01,
+        abs(round(current * 1000) - round(target * 1000)) <= 10,  # in whole metres
         "Previous median; the first page printed it to 0.01 km",
     )
 rel = load("relocation_summary")
