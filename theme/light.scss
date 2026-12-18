@@ -25,5 +25,7 @@ $study-figure-sheet-padding: 0;
 :root { color-scheme: light; }
 
 // Embedded in the seis documentation, the page takes the docs' light grey
-// (seis docs/assets/seis.css), so a study does not show as a white sheet
-html.study-embedded body { background: #f1f3f5; }
+// (seis docs/assets/seis.css), so a study does not show as a white sheet.
+// Quarto keeps this light stylesheet enabled in dark mode too (it adds the
+// dark one on top), so the rule must exclude dark mode explicitly.
+html.study-embedded body:not(.quarto-dark) { background: #f1f3f5; }
