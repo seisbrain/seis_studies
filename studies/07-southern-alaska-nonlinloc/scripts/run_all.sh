@@ -18,6 +18,12 @@ bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 $PY scripts/01_peaks.py
 $PY scripts/02_figures.py
 
+# The oracle: the original Vel2Grid, Grid2Time and NLLoc on the sample's own files, against the
+# results above (it first checks that the installed seis reproduces them). SEIS_BIN_DIR is the
+# folder of the programs seis's scripts/build_reference.sh builds (REPRODUCE.md).
+$PY scripts/40_oracle_nonlinloc.py     # results/oracle_nonlinloc.json, oracle_peaks.csv
+$PY scripts/41_oracle_figures.py       # fig/oracle_peaks.*
+
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
 
@@ -25,4 +31,5 @@ $PY -m seis citations scripts/ --format json --output results/citations.json
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109"
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
+  --program "NonLinLoc=7.1.07"

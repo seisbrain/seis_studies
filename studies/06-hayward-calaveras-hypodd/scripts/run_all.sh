@@ -15,9 +15,18 @@ mkdir -p data results fig
 # export SEISBENCH_CACHE_ROOT="${SEISBENCH_CACHE_ROOT:-$PWD/data/seisbench}"
 
 bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
+
 $PY scripts/01_compare.py
 $PY scripts/02_figures.py
 $PY scripts/03_depth_scale.py
+
+# The oracles: the original ph2dt and hypoDD (HypoDD 2.1b) on the same inputs, run as black boxes,
+# against the results above (each first checks that the installed seis reproduces them).
+# SEIS_BIN_DIR is the folder of the programs seis's scripts/build_reference.sh builds with
+# SEIS_HYPODD=ON; HYPODD_O0_BIN_DIR, if set, that of an unoptimised build (REPRODUCE.md).
+$PY scripts/40_oracle_ph2dt.py         # results/oracle_ph2dt.json
+$PY scripts/41_oracle_hypodd.py        # results/oracle_*.csv|json
+$PY scripts/42_oracle_figures.py       # fig/oracle_residuals.*, fig/oracle_iterations.*
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
@@ -26,4 +35,5 @@ $PY -m seis citations scripts/ --format json --output results/citations.json
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109"
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
+  --program "HypoDD=2.1b"

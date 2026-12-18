@@ -10,13 +10,32 @@ These are the scripts, data sources and environment record of the case study at 
    pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" matplotlib
    ```
 
-2. Run everything, from fetching the data to the figures, from this folder:
+2. Build the original programs the study compares seis with, its oracles: `ph2dt` and `hypoDD` of HypoDD 2.1b. seis does not vendor HypoDD, which carries no licence: its `scripts/build_reference.sh` downloads the unmodified source from its upstream repository (commit fb40407) and compiles it for local use only. Do not redistribute the binaries. seis's HypoDD is a clean-room implementation, and these scripts only run the binaries (this needs CMake, Ninja, gfortran and a C compiler):
+
+   ```bash
+   git clone https://github.com/seisbrain/seis seis-src
+   git -C seis-src checkout bbe14a08591c0b98bf95f18a02dc7ee951f35109
+   SEIS_HYPODD=ON bash seis-src/scripts/build_reference.sh
+   export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
+   ```
+
+   That build is optimised (`-O3`). To check that the results do not depend on it, the oracle scripts also run an unoptimised build (`-O0`) when `HYPODD_O0_BIN_DIR` names one, made from the same downloaded source:
+
+   ```bash
+   cmake -S seis-src -B hypodd-O0 -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSEIS_HYPODD=ON \
+     -DSEIS_HASH=OFF -DSEIS_HYPOINVERSE=OFF -DSEIS_NONLINLOC=OFF -DSEIS_GROWCLUST=OFF -DSEIS_CPS=OFF \
+     -DFETCHCONTENT_SOURCE_DIR_HYPODD_UPSTREAM="$PWD/seis-src/build/reference/cmake/_deps/hypodd_upstream-src"
+   cmake --build hypodd-O0 --target hypoDD ph2dt
+   export HYPODD_O0_BIN_DIR="$PWD/hypodd-O0/cmake/hypodd"
+   ```
+
+3. Run everything, from fetching the data to the figures, from this folder:
 
    ```bash
    bash scripts/run_all.sh
    ```
 
-   It writes `results/`, `fig/` and a new `environment.json`.
+   It writes `results/`, `fig/` and a new `environment.json`; the oracle steps stop with a message if `SEIS_BIN_DIR` is not set.
 
 ## Licences
 

@@ -1,0 +1,133 @@
+{
+  "program": {
+    "NLLoc": "v7.1.07(25Jun2026)"
+  },
+  "files": {
+    "model/layer.P.mod.buf: byte for byte": true,
+    "model/layer.P.mod.hdr: byte for byte": true,
+    "model/layer.S.mod.buf: byte for byte": true,
+    "model/layer.S.mod.hdr: byte for byte": true,
+    "hyp files: same lines apart from SIGNATURE": 1,
+    "hyp files: same lines apart from SIGNATURE, in any order": 7,
+    "hdr files: byte for byte": 7,
+    "hyp files": 7
+  },
+  "travel_times": {
+    "grids": 80,
+    "same_shape": true,
+    "nodes": 3400480,
+    "largest_rel": 0.002131890697278844,
+    "mean_rel": 1.038101980795234e-05,
+    "largest_s": 0.005171060562133789,
+    "worst_station": "AV_AUSB_--"
+  },
+  "residuals_on_original_grids_largest_s": 4.935755790708152e-05,
+  "seeds": {
+    "1": {
+      "original_same_maximum_likelihood": true,
+      "seis_same_maximum_likelihood": true
+    },
+    "2": {
+      "original_same_maximum_likelihood": true,
+      "seis_same_maximum_likelihood": true
+    },
+    "3": {
+      "original_same_maximum_likelihood": true,
+      "seis_same_maximum_likelihood": true
+    }
+  },
+  "comparisons": {
+    "seis / original here (the oracle)": {
+      "blocks": 7,
+      "located": 7,
+      "largest_horizontal_m": 0.05175960064369905,
+      "largest_depth_m": 205.0784375000003,
+      "largest_origin_time_s": 0.0058934688568115234,
+      "largest_rms_s": 0.01763944876386514,
+      "same_phase_counts": 7,
+      "same_phases_used": 7
+    },
+    "seis / bundled files (the study)": {
+      "blocks": 7,
+      "located": 7,
+      "largest_horizontal_m": 0.05175960064369905,
+      "largest_depth_m": 205.0784375000003,
+      "largest_origin_time_s": 0.0058934688568115234,
+      "largest_rms_s": 0.01763944876386514,
+      "same_phase_counts": 7,
+      "same_phases_used": 7
+    },
+    "seis on the original's grids / original here": {
+      "blocks": 7,
+      "located": 7,
+      "largest_horizontal_m": 0.05175960064369905,
+      "largest_depth_m": 0.0004374999998617568,
+      "largest_origin_time_s": 4.76837158203125e-07,
+      "largest_rms_s": 7.786260800557443e-07,
+      "same_phase_counts": 7,
+      "same_phases_used": 7
+    }
+  },
+  "tolerances": [
+    {
+      "criterion": "seis on the original's grids: hypocentre",
+      "tolerance": "within 1 m",
+      "observed": 0.05175960064369905,
+      "met": true
+    },
+    {
+      "criterion": "seis on the original's grids: origin time",
+      "tolerance": "within 1 ms",
+      "observed": 4.76837158203125e-07,
+      "met": true
+    },
+    {
+      "criterion": "seis on the original's grids: used phases",
+      "tolerance": "the same",
+      "observed": 7,
+      "met": true
+    },
+    {
+      "criterion": "seis on the original's grids: residuals",
+      "tolerance": "within 2 ms",
+      "observed": 4.935755790708152e-05,
+      "met": true
+    },
+    {
+      "criterion": "seis's own grids: epicentre",
+      "tolerance": "within 0.085 m (1.5 x 0.0567 m)",
+      "observed": 0.05175960064369905,
+      "met": true
+    },
+    {
+      "criterion": "seis's own grids: depth",
+      "tolerance": "within 24.2 m (1.5 x 16.1 m)",
+      "observed": 205.0784375000003,
+      "met": false
+    },
+    {
+      "criterion": "seis's own grids: origin time",
+      "tolerance": "within 5.3 ms (1.5 x 3.55 ms)",
+      "observed": 0.0058934688568115234,
+      "met": false
+    },
+    {
+      "criterion": "seis's own grids: RMS",
+      "tolerance": "within 1.8 ms (1.5 x 1.23 ms)",
+      "observed": 0.01763944876386514,
+      "met": false
+    },
+    {
+      "criterion": "travel times: largest |dt| / (1 + t)",
+      "tolerance": "3.5e-3 (1.15 x 3.05e-3)",
+      "observed": 0.002131890697278844,
+      "met": true
+    },
+    {
+      "criterion": "travel times: mean |dt| / (1 + t)",
+      "tolerance": "1.31e-4 (1.15 x 1.14e-4)",
+      "observed": 1.038101980795234e-05,
+      "met": true
+    }
+  ]
+}
