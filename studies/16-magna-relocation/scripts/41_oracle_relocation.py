@@ -8,7 +8,9 @@ checks them against results/catalogs.csv, and runs the original programs on the 
 through seis's reference wrappers (seis.test.reference.growclust and .hypodd, the ones seis's own
 oracle tests use), which write the programs' input files and read their outputs:
 
-- GrowClust on the same differential times. seis's copy reads its algorithm parameters from a
+- GrowClust on the same differential times, written in full (the wrapper prints the times to 5
+  decimals and the coefficients to 4; that printed input is an experiment here, given to the
+  originals and, rounded the same way, to seis). seis's copy reads its algorithm parameters from a
   namelist when one is given (vendor/README.md); this run gives none, so the compiled defaults
   apply. When GROWCLUST_UPSTREAM_SRC names the unmodified upstream SRC folder (REPRODUCE.md), the
   unmodified program is built (-O3 and -O0) and run as well; when scripts/40_build_growclust_f64.sh
@@ -18,11 +20,16 @@ oracle tests use), which write the programs' input files and read their outputs:
   without the picks that their arrivals weigh 0. When HYPODD_O0_BIN_DIR names an unoptimised
   build, the first two runs are repeated with it.
 
+With SEIS_SOURCE, seis is also run on GrowClust's EXAMPLE from that checkout, as seis's test of it
+runs, for the percentiles its tolerances are stated over.
+
 Writes results/oracle_events.csv (per run and event), oracle_metrics.csv (the page's table from
 each run), oracle_ph2dt.csv (seis's ph2dt rows against the original's) and oracle_relocation.json.
 """
 
 from pathlib import Path
+import gzip
+import inspect
 import json
 import os
 import shutil
@@ -38,10 +45,12 @@ from seis import locate
 import seis.io as sio
 import seis.waveform as wf
 import seis.locate.growclust as grow
+from seis.locate.growclust import io as grow_io
 import seis.locate.hypodd as hdd
 from seis.core import to_obspy, velocity
 from seis.core._relative import event_numbers
 from seis.test.reference import growclust as ref_grow
+from seis.test.reference.growclust import core as ref_grow_core
 from seis.test.reference import hypodd as ref_hdd
 from seis.test.reference.growclust.core import read_catalog
 from seis.test.reference.hypodd.core import _read_reloc
@@ -146,15 +155,37 @@ def build_upstream(folder, opt="-O3"):
     return folder
 
 
-def growclust_run(work, binary=None):
-    """The original GrowClust through the wrapper (the compiled defaults); ``binary``: that folder."""
+# The wrapper prints the differential times to 5 decimals and the coefficients to 4 in
+# xcordata.txt, where seis uses them in full. The oracle runs get them in full (%.17g): the
+# wrapper's own writer with those two formats changed, in memory.
+WRAPPER_WRITE = ref_grow_core.write_inputs
+_source = inspect.getsource(WRAPPER_WRITE)
+assert _source.count("{row.dt:.5f}") == 1 and _source.count("{row.rxcor:.4f}") == 1, "the wrapper's formats"
+_namespace = dict(ref_grow_core.__dict__)
+exec(compile(_source.replace("{row.dt:.5f}", "{row.dt:.17g}").replace("{row.rxcor:.4f}", "{row.rxcor:.17g}"),
+             "write_inputs_full_precision", "exec"), _namespace)
+FULL_WRITE = _namespace["write_inputs"]
+
+
+def growclust_run(work, binary=None, full=True):
+    """The original GrowClust through the wrapper (the compiled defaults); ``binary``: that folder;
+    ``full``: the differential times and coefficients in full, else as the wrapper prints them."""
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
+    ref_grow_core.write_inputs = FULL_WRITE if full else WRAPPER_WRITE
     try:
         ref_grow.relocate(objects, inv, model, differential_times=growclust_times, min_cc=0.7, workdir=work)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
+        ref_grow_core.write_inputs = WRAPPER_WRITE
     return growclust_table(work / "out.growclust_cat")
+
+
+def seis_growclust(times, velocity_model=model):
+    r = grow.relocate_tables(locate.events_table(catalog), inv, velocity_model, differential_times=times,
+                             min_cc=0.7, vpvs_factor=1.74)
+    return table(dict(event_id=r.event_id, relocated=r.relocated, cluster=r.cluster.where(r.relocated),
+                      latitude=r.latitude, longitude=r.longitude, depth=r.depth)), r
 
 
 def hypodd_run(work, cat=None, binary=None, **kw):
@@ -216,11 +247,7 @@ with tempfile.TemporaryDirectory() as tmp:
         datum = float(pd.read_csv(tmp / "gc" / "stlist.txt", sep=r"\s+", header=None)[3].mean())
         rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", format="growclust.vzmodel", datum=datum,
                                           vpvs_factor=1.74)
-        r = grow.relocate_tables(locate.events_table(catalog), inv, rounded, differential_times=growclust_times,
-                                 min_cc=0.7, vpvs_factor=1.74)
-        runs["GrowClust, seis on the original's rounded model"] = table(dict(
-            event_id=r.event_id, relocated=r.relocated, cluster=r.cluster.where(r.relocated),
-            latitude=r.latitude, longitude=r.longitude, depth=r.depth))
+        runs["GrowClust, seis on the original's rounded model"], r = seis_growclust(growclust_times, rounded)
         lines = (tmp / "gc" / "growclust.inp").read_text().splitlines()
         grid = [line for line in lines if len(line.split()) == 3 and line.split()[0] == "0.0"][:2]
         report["travel_time_grid"] = dict(original_km=grid, seis_m=r.attrs["travel_time_grid"])
@@ -233,6 +260,13 @@ with tempfile.TemporaryDirectory() as tmp:
             (tmp / "f64").mkdir()
             (tmp / "f64" / "growclust").symlink_to(F64)
             runs["GrowClust, double-precision original"] = growclust_run(tmp / "gc-f64", tmp / "f64")
+            runs["GrowClust, double-precision original, inputs as the wrapper prints them"] = growclust_run(
+                tmp / "gc-f64-printed", tmp / "f64", full=False)
+        # The experiment on the wrapper's printed inputs: the original given them, and seis given
+        # the times and coefficients rounded as the wrapper prints them
+        runs["GrowClust, original, inputs as the wrapper prints them"] = growclust_run(tmp / "gc-printed", full=False)
+        runs["GrowClust, seis, inputs rounded as the wrapper prints them"] = seis_growclust(
+            growclust_times.assign(dt=growclust_times.dt.round(5), cc=growclust_times.cc.round(4)))[0]
         runs["HypoDD, original on seis's ph2dt rows"] = hypodd_run(tmp / "dd", catalog_dt=ph)
         runs["HypoDD, original with its ph2dt"] = hypodd_run(tmp / "dd-ph2dt")
         runs["HypoDD, original with its ph2dt, zero-weight picks removed"] = hypodd_run(tmp / "dd-zero", cat=zero)
@@ -286,6 +320,58 @@ for run, t in runs.items():
                         p90_depth_m=float(np.percentile(z, 90)), largest_depth_m=float(z.max()),
                         largest_horizontal_at=int(ids[both][np.argmax(h)]), largest_depth_at=int(ids[both][np.argmax(z)])))
 metrics_table = pd.DataFrame(rows)
+
+
+def pairwise(name, base):
+    """Run ``name`` against run ``base``, over the events both relocate (m)."""
+    a, b = runs[name].loc[ids], runs[base].loc[ids]
+    both = (a.relocated & b.relocated).to_numpy()
+    d = position(a.longitude, a.latitude, a.depth / 1000) - position(b.longitude, b.latitude, b.depth / 1000)
+    h, z = np.hypot(d[:, 0], d[:, 1])[both] * 1000, np.abs(d[:, 2])[both] * 1000
+    return dict(run=name, against=base, relocated=int(a.relocated.sum()), against_relocated=int(b.relocated.sum()),
+                same_relocated=bool((a.relocated == b.relocated).all()),
+                only_in_run=[int(i) for i in ids[(a.relocated & ~b.relocated).to_numpy()]],
+                median_horizontal_m=float(np.median(h)), median_depth_m=float(np.median(z)),
+                p99_horizontal_m=float(np.percentile(h, 99)), p99_depth_m=float(np.percentile(z, 99)),
+                largest_horizontal_m=float(h.max()), largest_depth_m=float(z.max()))
+
+
+# What the wrapper's printed inputs do, and what the double-precision build shows
+report["growclust_inputs"] = [pairwise(a, b) for a, b in (
+    ("GrowClust, original", "GrowClust, seis"),
+    ("GrowClust, double-precision original", "GrowClust, seis"),
+    ("GrowClust, original, inputs as the wrapper prints them", "GrowClust, seis"),
+    ("GrowClust, double-precision original, inputs as the wrapper prints them", "GrowClust, seis"),
+    ("GrowClust, seis, inputs rounded as the wrapper prints them",
+     "GrowClust, double-precision original, inputs as the wrapper prints them"),
+    ("GrowClust, original, inputs as the wrapper prints them", "GrowClust, original"))
+    if a in runs and b in runs]
+
+# The tolerance's EXAMPLE: seis against the published single-precision output of GrowClust's
+# EXAMPLE, as seis's test of it runs (when SEIS_SOURCE names the seis checkout): the percentiles
+# over all its events, as the tolerances are stated, and over those it relocates
+if os.environ.get("SEIS_SOURCE"):
+    ex = Path(os.environ["SEIS_SOURCE"]) / "vendor/growclust/EXAMPLE"
+    with tempfile.TemporaryDirectory() as tmp:
+        xcor = Path(tmp) / "xcordata.txt"
+        xcor.write_bytes(gzip.decompress((ex / "IN/xcordata.txt.gz").read_bytes()))
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            t = grow.relocate_tables(
+                grow_io.read_evlist_inputs(ex / "IN/evlist.txt", fmt=1), grow_io.read_stlist_inputs(ex / "IN/stlist.txt", fmt=1),
+                sio.read_velocity_model(ex / "IN/vzmodel.txt", format="growclust.vzmodel", vpvs_factor=1.732),
+                differential_times=grow_io.read_xcordat_inputs(xcor, tdif_fmt=12), vpvs_factor=1.732,
+                min_ray_parameter=0.0, tt_dep0=0.0, tt_dep1=26000.0, tt_ddep=1000.0, tt_del0=0.0, tt_del1=200000.0,
+                tt_ddel=2000.0, min_cc=0.6, max_station_distance=80000.0, max_rms=0.2, min_pair_cc=0.0,
+                min_cc_keep=0.0, min_good=0, p_only=False, n_bootstrap=0)
+    o = grow_io.read_catalog(ex / "OUT/out.growclust_cat")
+    dh = 111195.0 * np.hypot(t.latitude - o.latitude, (t.longitude - o.longitude) * np.cos(np.radians(39.67)))
+    dz = (t.depth - o.depth).abs()
+    moved = o.relocated.to_numpy(bool)
+    report["growclust_example"] = {
+        name: dict(events=int(sel.sum()), **{f"{q}_{c}_m": float(np.percentile(np.asarray(v)[sel], int(q[1:])))
+                                             for c, v in (("horizontal", dh), ("depth", dz)) for q in ("p50", "p90", "p99")})
+        for name, sel in (("all events", np.ones(len(o), bool)), ("relocated events", moved))}
 # the page's table: each number's difference from seis's (km, correlation, degrees)
 table_by_run = metrics_table.set_index("run")
 for c in compare:

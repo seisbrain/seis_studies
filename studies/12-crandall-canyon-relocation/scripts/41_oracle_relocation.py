@@ -19,19 +19,23 @@ seis's own oracle tests use), which write the programs' input files and read the
   every real in double precision (compiler flags only, an experiment), so is every run. Each HypoDD
   run is also repeated with seis on the files the wrapper wrote (hdd.io.read_inputs).
 
-Four more experiments locate the differences: the smallest vshiftmax at which GrowClust's merges
-happen, per program; both HypoDD programs with every starting depth moved by a few metres; both
-restarted from either program's positions after the first iteration set; and both without the
-events the original's log reports as air quakes in the first iteration.
+More experiments locate the differences: for GrowClust's two collapse-kept runs with the delays,
+seis on the original's fine model and the originals given the differential times in full; the
+smallest vshiftmax at which GrowClust's merges happen, per program; both HypoDD programs with every
+starting depth moved by a few metres; both restarted from either program's positions after the
+first iteration set; and both without the events the original's log reports as air quakes in the
+first iteration.
 
 Writes results/oracle_events.csv (per test, mode, run and event), oracle_tests.csv (the
 collapse's snapshot per test, as results/controls.csv), oracle_comparison.csv, oracle_geometry.csv
 and oracle_changes.csv (the tables of the page), oracle_thresholds.csv, oracle_depth_shifts.csv,
-oracle_restarts.csv, oracle_without_airquakes.csv and oracle_relocation.json.
+oracle_restarts.csv, oracle_without_airquakes.csv, oracle_growclust_inputs.csv and
+oracle_relocation.json.
 """
 
 from pathlib import Path
 from itertools import combinations
+import inspect
 import json
 import os
 import shutil
@@ -46,10 +50,12 @@ from obspy.geodetics import gps2dist_azimuth
 from seis import locate
 from seis.core import velocity
 from seis.core._relative import event_numbers
+import seis.io as sio
 import seis.waveform as wf
 import seis.locate.growclust as grow
 import seis.locate.hypodd as hdd
 from seis.test.reference import growclust as ref_grow
+from seis.test.reference.growclust import core as ref_grow_core
 from seis.test.reference import hypodd as ref_hdd
 from seis.test.reference.growclust.core import read_catalog
 from seis.test.reference.hypodd.core import _read_reloc
@@ -337,6 +343,65 @@ with tempfile.TemporaryDirectory() as tmp:
             for run, table in runs.items():
                 events.append(table.assign(program=program, mode=mode, test=test, run=run))
                 tests.append(dict(program=program, mode=mode, test=test, run=run, **snapshot(table, program)))
+
+    # GrowClust, the two runs with the delays that keep the collapse: what moves the double-precision
+    # build's collapse 9.3 m from seis's. (1) seis on the fine model the original writes and traces
+    # its rays in (vzfine.txt, depths at whole metres; seis's GrowClust PORTING.md, deviation 2), read
+    # with the original's datum (the mean elevation of its station list). (2) The originals given
+    # the differential times and coefficients in full (the wrapper prints them to 5 and 4 decimals).
+    if f64_bin is not None:
+        source = inspect.getsource(ref_grow_core.write_inputs)
+        assert source.count("{row.dt:.5f}") == 1 and source.count("{row.rxcor:.4f}") == 1, "the wrapper's formats"
+        namespace = dict(ref_grow_core.__dict__)
+        exec(compile(source.replace("{row.dt:.5f}", "{row.dt:.17g}").replace("{row.rxcor:.4f}", "{row.rxcor:.17g}"),
+                     "write_inputs_full_precision", "exec"), namespace)
+        wrapper_write = ref_grow_core.write_inputs
+
+        def full_precision(times, opts, work, binary=None):
+            ref_grow_core.write_inputs = namespace["write_inputs"]
+            try:
+                return growclust_original(times, opts, work, binary=binary)
+            finally:
+                ref_grow_core.write_inputs = wrapper_write
+
+        def against(a, b):
+            a, b = a.set_index("event_id").loc[b.event_id], b.set_index("event_id")
+            both = a.relocated & b.relocated
+            h = pd.Series([distance(a.latitude[e], a.longitude[e], b.latitude[e], b.longitude[e]) * 1000
+                           for e in b.index], index=b.index)[both]
+            z = (a.depth - b.depth).abs()[both]
+            others = [e for e in h.index if e != COLLAPSE]
+            return dict(same_relocated=bool((a.relocated == b.relocated).all()),
+                        same_clusters=partition(a.reset_index()) == partition(b.reset_index()),
+                        collapse_horizontal_m=float(h.get(COLLAPSE, np.nan)), collapse_depth_m=float(z.get(COLLAPSE, np.nan)),
+                        others_largest_horizontal_m=float(h[others].max()), others_largest_depth_m=float(z[others].max()))
+
+        deviation2 = []
+        for test in ("collapse kept", "vshiftmax=3072"):
+            mode, times = "combined", inputs["combined"]
+            opts = next(o for program, name, o in TESTS[mode] if program == "GrowClust" and name == test)
+            w = Path(tempfile.mkdtemp(dir=tmp))
+            single = growclust_original(times, opts, w)
+            datum = float(pd.read_csv(w / "stlist.txt", sep=r"\s+", header=None)[3].mean())
+            fine = sio.read_velocity_model(w / "vzfine.txt", format="growclust.vzmodel", datum=datum, vpvs_factor=0.0)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                r = grow.relocate_tables(ev, inv, fine, differential_times=times, **(grow_options | opts))
+            on_fine = r[["event_id", "relocated", "cluster", "latitude", "longitude", "depth"]].assign(
+                cluster=lambda x: x.cluster.where(x.relocated))
+            runs = {"seis": seis_run("GrowClust", times, opts), "original": single,
+                    "double-precision original": growclust_original(times, opts, Path(tempfile.mkdtemp(dir=tmp)), f64_bin),
+                    "seis on the original's fine model": on_fine,
+                    "original, full-precision input": full_precision(times, opts, Path(tempfile.mkdtemp(dir=tmp))),
+                    "double-precision original, full-precision input": full_precision(
+                        times, opts, Path(tempfile.mkdtemp(dir=tmp)), f64_bin)}
+            for run, base in (("double-precision original", "seis"), ("original", "seis"),
+                              ("seis on the original's fine model", "double-precision original"),
+                              ("original, full-precision input", "double-precision original"),
+                              ("original, full-precision input", "seis"),
+                              ("double-precision original, full-precision input", "double-precision original")):
+                deviation2.append(dict(mode=mode, test=test, run=run, against=base, **against(runs[run], runs[base])))
+        pd.DataFrame(deviation2).to_csv(OUT / "oracle_growclust_inputs.csv", index=False)
 
     # GrowClust: the smallest vshiftmax (whole metres) at which the collapse joins a cluster, and
     # at which all seven events merge, for each program (bisection; merging grows with the limit).

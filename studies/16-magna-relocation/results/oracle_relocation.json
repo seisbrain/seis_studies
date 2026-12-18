@@ -72,6 +72,115 @@
     "largest_time_difference_s": 0.0,
     "largest_weight_difference": 2.7755575615628914e-17
   },
+  "growclust_inputs": [
+    {
+      "run": "GrowClust, original",
+      "against": "GrowClust, seis",
+      "relocated": 118,
+      "against_relocated": 118,
+      "same_relocated": true,
+      "only_in_run": [],
+      "median_horizontal_m": 5.630779302642716,
+      "median_depth_m": 5.562951313728526,
+      "p99_horizontal_m": 25.052578738919497,
+      "p99_depth_m": 22.851960816913493,
+      "largest_horizontal_m": 38.01225251010483,
+      "largest_depth_m": 28.37587821901444
+    },
+    {
+      "run": "GrowClust, double-precision original",
+      "against": "GrowClust, seis",
+      "relocated": 118,
+      "against_relocated": 118,
+      "same_relocated": true,
+      "only_in_run": [],
+      "median_horizontal_m": 0.36763268163620194,
+      "median_depth_m": 0.2549416519146419,
+      "p99_horizontal_m": 0.6752738980930303,
+      "p99_depth_m": 0.495499558778949,
+      "largest_horizontal_m": 0.6863203159273372,
+      "largest_depth_m": 0.49978945802209296
+    },
+    {
+      "run": "GrowClust, original, inputs as the wrapper prints them",
+      "against": "GrowClust, seis",
+      "relocated": 118,
+      "against_relocated": 118,
+      "same_relocated": true,
+      "only_in_run": [],
+      "median_horizontal_m": 9.203044446145064,
+      "median_depth_m": 5.4959454777758765,
+      "p99_horizontal_m": 324.2561316513541,
+      "p99_depth_m": 115.89886718438078,
+      "largest_horizontal_m": 595.2581671158301,
+      "largest_depth_m": 474.7702702500263
+    },
+    {
+      "run": "GrowClust, double-precision original, inputs as the wrapper prints them",
+      "against": "GrowClust, seis",
+      "relocated": 120,
+      "against_relocated": 118,
+      "same_relocated": false,
+      "only_in_run": [
+        60020254,
+        60020324
+      ],
+      "median_horizontal_m": 1.0903241774678718,
+      "median_depth_m": 6.538430552695207,
+      "p99_horizontal_m": 442.22931276755304,
+      "p99_depth_m": 120.98060803185403,
+      "largest_horizontal_m": 625.1552366919532,
+      "largest_depth_m": 1081.7702702500255
+    },
+    {
+      "run": "GrowClust, seis, inputs rounded as the wrapper prints them",
+      "against": "GrowClust, double-precision original, inputs as the wrapper prints them",
+      "relocated": 120,
+      "against_relocated": 120,
+      "same_relocated": true,
+      "only_in_run": [],
+      "median_horizontal_m": 0.37847294398738784,
+      "median_depth_m": 0.2649377550110188,
+      "p99_horizontal_m": 0.6149081476443657,
+      "p99_depth_m": 0.4963231935011869,
+      "largest_horizontal_m": 0.6432401146611674,
+      "largest_depth_m": 0.4976295035294953
+    },
+    {
+      "run": "GrowClust, original, inputs as the wrapper prints them",
+      "against": "GrowClust, original",
+      "relocated": 118,
+      "against_relocated": 118,
+      "same_relocated": true,
+      "only_in_run": [],
+      "median_horizontal_m": 7.385672241266638,
+      "median_depth_m": 3.0000000000001137,
+      "p99_horizontal_m": 327.0105278646116,
+      "p99_depth_m": 110.80999999999948,
+      "largest_horizontal_m": 602.1256106464668,
+      "largest_depth_m": 474.99999999999966
+    }
+  ],
+  "growclust_example": {
+    "all events": {
+      "events": 1616,
+      "p50_horizontal_m": 0.0,
+      "p90_horizontal_m": 15.627926984423187,
+      "p99_horizontal_m": 36.58433302995479,
+      "p50_depth_m": 0.0,
+      "p90_depth_m": 32.546909814850096,
+      "p99_depth_m": 303.53200032712846
+    },
+    "relocated events": {
+      "events": 734,
+      "p50_horizontal_m": 9.025048949729488,
+      "p90_horizontal_m": 20.060110078145854,
+      "p99_horizontal_m": 42.30100906125944,
+      "p50_depth_m": 12.072554429939828,
+      "p90_depth_m": 93.97107523118302,
+      "p99_depth_m": 510.8354607764541
+    }
+  },
   "comparison": [
     {
       "run": "GrowClust, seis",
@@ -124,22 +233,22 @@
       "relocated": 118,
       "same_relocated": true,
       "same_clusters": true,
-      "median_horizontal_m": 9.203044446145064,
-      "p90_horizontal_m": 20.0121565796865,
-      "p99_horizontal_m": 324.2561316513541,
-      "largest_horizontal_m": 595.2581671158301,
-      "median_depth_m": 5.4959454777758765,
-      "p99_depth_m": 115.89886718438078,
-      "p90_depth_m": 17.606906550205977,
-      "largest_depth_m": 474.7702702500263,
-      "largest_horizontal_at": 60020264,
-      "largest_depth_at": 60020394,
+      "median_horizontal_m": 5.630779302642716,
+      "p90_horizontal_m": 14.854104967039667,
+      "p99_horizontal_m": 25.052578738919497,
+      "largest_horizontal_m": 38.01225251010483,
+      "median_depth_m": 5.562951313728526,
+      "p99_depth_m": 22.851960816913493,
+      "p90_depth_m": 15.602474838309986,
+      "largest_depth_m": 28.37587821901444,
+      "largest_horizontal_at": 60020674,
+      "largest_depth_at": 60363642,
       "table_differences": {
-        "median_km": -0.0037334189931814143,
-        "correlation": 0.0035441864178816784,
-        "depth_iqr_km": -0.0008998447098846896,
-        "dip": -0.304459997567605,
-        "direction": -0.5907089052422236
+        "median_km": 0.0015301605353408854,
+        "correlation": 0.0003946047447255241,
+        "depth_iqr_km": -0.0008998447098864659,
+        "dip": -0.09335287688217875,
+        "direction": -0.11513048931536218
       }
     },
     {
@@ -167,6 +276,29 @@
     },
     {
       "run": "GrowClust, double-precision original",
+      "relocated": 118,
+      "same_relocated": true,
+      "same_clusters": true,
+      "median_horizontal_m": 0.36763268163620194,
+      "p90_horizontal_m": 0.547514987494299,
+      "p99_horizontal_m": 0.6752738980930303,
+      "largest_horizontal_m": 0.6863203159273372,
+      "median_depth_m": 0.2549416519146419,
+      "p99_depth_m": 0.495499558778949,
+      "p90_depth_m": 0.4647902611170984,
+      "largest_depth_m": 0.49978945802209296,
+      "largest_horizontal_at": 60363827,
+      "largest_depth_at": 60364267,
+      "table_differences": {
+        "median_km": -5.067170809186505e-05,
+        "correlation": 2.1676474818432823e-06,
+        "depth_iqr_km": 0.00035015529011417357,
+        "dip": -0.0003699084169070943,
+        "direction": -0.004733955162663506
+      }
+    },
+    {
+      "run": "GrowClust, double-precision original, inputs as the wrapper prints them",
       "relocated": 120,
       "same_relocated": false,
       "same_clusters": false,
@@ -186,6 +318,52 @@
         "depth_iqr_km": 0.05360015529011264,
         "dip": -0.9522201839968929,
         "direction": 1.7051921285755043
+      }
+    },
+    {
+      "run": "GrowClust, original, inputs as the wrapper prints them",
+      "relocated": 118,
+      "same_relocated": true,
+      "same_clusters": true,
+      "median_horizontal_m": 9.203044446145064,
+      "p90_horizontal_m": 20.0121565796865,
+      "p99_horizontal_m": 324.2561316513541,
+      "largest_horizontal_m": 595.2581671158301,
+      "median_depth_m": 5.4959454777758765,
+      "p99_depth_m": 115.89886718438078,
+      "p90_depth_m": 17.606906550205977,
+      "largest_depth_m": 474.7702702500263,
+      "largest_horizontal_at": 60020264,
+      "largest_depth_at": 60020394,
+      "table_differences": {
+        "median_km": -0.0037334189931814143,
+        "correlation": 0.0035441864178816784,
+        "depth_iqr_km": -0.0008998447098846896,
+        "dip": -0.304459997567605,
+        "direction": -0.5907089052422236
+      }
+    },
+    {
+      "run": "GrowClust, seis, inputs rounded as the wrapper prints them",
+      "relocated": 120,
+      "same_relocated": false,
+      "same_clusters": false,
+      "median_horizontal_m": 0.9922546281220228,
+      "p90_horizontal_m": 0.9922546281220781,
+      "p99_horizontal_m": 442.3612043089589,
+      "largest_horizontal_m": 624.667576148125,
+      "median_depth_m": 6.535547818275589,
+      "p99_depth_m": 120.96062158220602,
+      "p90_depth_m": 6.535547818275589,
+      "largest_depth_m": 1082.151840445734,
+      "largest_horizontal_at": 60020264,
+      "largest_depth_at": 60020394,
+      "table_differences": {
+        "median_km": 0.004475077914810499,
+        "correlation": 0.008668283885075123,
+        "depth_iqr_km": 0.053821444766914084,
+        "dip": -0.9524650935743821,
+        "direction": 1.7085517849778853
       }
     },
     {
@@ -268,37 +446,37 @@
     {
       "criterion": "GrowClust: median horizontal",
       "tolerance": "<= 1.5 m",
-      "observed": 9.203044446145064,
+      "observed": 5.630779302642716,
       "met": false
     },
     {
       "criterion": "GrowClust: median depth",
       "tolerance": "<= 1.5 m",
-      "observed": 5.4959454777758765,
+      "observed": 5.562951313728526,
       "met": false
     },
     {
       "criterion": "GrowClust: p90 horizontal",
       "tolerance": "<= 30 m",
-      "observed": 20.0121565796865,
+      "observed": 14.854104967039667,
       "met": true
     },
     {
       "criterion": "GrowClust: p90 depth",
       "tolerance": "<= 60 m",
-      "observed": 17.606906550205977,
+      "observed": 15.602474838309986,
       "met": true
     },
     {
       "criterion": "GrowClust: p99 horizontal",
       "tolerance": "<= 75 m",
-      "observed": 324.2561316513541,
-      "met": false
+      "observed": 25.052578738919497,
+      "met": true
     },
     {
       "criterion": "GrowClust: p99 depth",
       "tolerance": "<= 600 m",
-      "observed": 115.89886718438078,
+      "observed": 22.851960816913493,
       "met": true
     },
     {
@@ -340,7 +518,7 @@
   ],
   "verdicts": {
     "correlation delays": "none: no original program",
-    "GrowClust": "differs: not explained",
+    "GrowClust": "differs: documented deviation",
     "ph2dt and HypoDD": "differs: seis defect"
   },
   "builds": {
