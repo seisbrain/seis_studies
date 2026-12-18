@@ -49,5 +49,6 @@ awk '{ sub(/freeze: true/, "freeze: auto"); print }' "$root/_quarto.yml" > "$wor
 page "" "Text."; awk '{ print } /^  post-render:/ { print "    - run.py" }' "$root/_quarto.yml" > "$work/site/_quarto.yml"; expect_fail "post-render script"
 page "" "Text."; awk '{ print } /^  render:/ { r = 1 } /^  post-render:/ { print "  pre-render: tools/quarto/x.ts" }' "$root/_quarto.yml" > "$work/site/_quarto.yml"; expect_fail "pre-render script"
 page "" "Text."; printf 'filters:\n  - other.lua\n' >> "$work/site/_quarto.yml"; expect_fail "project filter"
+page "" "Text."; awk '{ print } /^filters:/ { print "  # a comment"; print ""; print "  - other.lua" }' "$root/_quarto.yml" > "$work/site/_quarto.yml"; expect_fail "filter after a comment"
 page "" "Text."; printf '"execute":\n  freeze: false\n' >> "$work/site/_quarto.yml"; expect_fail "quoted project key"
 echo "check_frozen.sh: all cases behave"

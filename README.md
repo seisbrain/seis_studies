@@ -1,4 +1,4 @@
-# seis case studies
+# seis Case Studies
 
 > **Conducted by AI agents, not reviewed by a human.** These case studies were conducted by AI agents, and their results have not been reviewed by a human. Check them before relying on them.
 
@@ -8,7 +8,7 @@ Each study lives in `studies/<nn>-<slug>/`:
 
 | Path | What it holds |
 |---|---|
-| `index.qmd` | The report, with its front matter (title, one-line description, region, programs) |
+| `index.qmd` | The report, with its front matter (short title, one-sentence finding, one-line description, region, programs) |
 | `scripts/` | The numbered scripts, and `run_all.sh` to run them in order |
 | `scripts/repro/` | Small reproductions of the bugs the study found |
 | `data/SOURCE.md` | Where each dataset comes from and its terms; the data itself is never committed |
@@ -22,5 +22,5 @@ Studies are run and rendered on one machine, and rerun only on purpose; the site
 ## Licences
 
 - **Code** (the scripts in `studies/*/scripts/`, `tools/`, `theme/` and the site configuration) is under the GNU General Public License v3.0, as seis is: [`LICENSE`](LICENSE).
-- **Text and figures** (each study's `index.qmd`, `fig/`, `results/`, `data/SOURCE.md`, `REPRODUCE.md` and the rendered site) are under the Creative Commons Attribution 4.0 International licence: [`LICENSE-CONTENT`](LICENSE-CONTENT). Credit "seis case studies" with a link to the study.
+- **Text and figures** (each study's `index.qmd`, `fig/`, `results/`, `data/SOURCE.md`, `REPRODUCE.md` and the rendered site) are under the Creative Commons Attribution 4.0 International licence: [`LICENSE-CONTENT`](LICENSE-CONTENT). Credit "seis Case Studies" with a link to the study.
 - **Data** is not in this repository. Each study's `data/SOURCE.md` gives the source, citation and terms of every dataset it used; those terms apply to the data, not the licences above.

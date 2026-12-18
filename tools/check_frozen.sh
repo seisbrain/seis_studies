@@ -29,6 +29,7 @@ awk '
     if (value != "") print value
     next
   }
+  key && /^[[:space:]]*(#.*)?$/ { next }  # blank lines and comments in a list
   key && /^[[:space:]]*-/ && match($0, /[^ ]/) >= indent { v = $0; sub(/^[[:space:]]*-[[:space:]]*/, "", v); print v; next }
   { key = 0 }
 ' _quarto.yml | while IFS= read -r script; do

@@ -2,62 +2,84 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 # check_page_top.sh passes on pages that open with the AI warning and the
-# finding under a numbered title, and fails on each missing or misplaced part.
+# finding under a numbered title, and fails on each missing, misplaced or
+# misnumbered part.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-title="Conducted by an AI agent, not reviewed by a human"
-title_all="Conducted by AI agents, not reviewed by a human"
-one="This case study was conducted by an AI agent, and its results have not been reviewed by a human. Check them before relying on them."
-all="These case studies were conducted by AI agents, and their results have not been reviewed by a human. Check them before relying on them."
+one=("Conducted by an AI agent, not reviewed by a human"
+  "This case study was conducted by an AI agent, and its results have not been reviewed by a human. Check them before relying on them.")
+all=("Conducted by AI agents, not reviewed by a human"
+  "These case studies were conducted by AI agents, and their results have not been reviewed by a human. Check them before relying on them.")
 
-warning() {  # warning TEXT [TITLE]: the callout as Quarto renders it
+warning() {  # warning TITLE TEXT: the callout as Quarto renders it
   printf '<div class="study-ai-warning">\n<div class="callout callout-style-default callout-warning callout-titled">\n'
-  printf '<div class="callout-title-container flex-fill">\n%s\n</div>\n' "${2:-$title}"
-  printf '<div class="callout-body-container callout-body">\n<p>%s</p>\n</div>\n</div>\n</div>\n' "$1"
+  printf '<div class="callout-header d-flex align-content-center">\n<div class="callout-title-container flex-fill">\n'
+  printf '<span class="screen-reader-only">Warning</span>%s\n</div>\n</div>\n' "$1"
+  printf '<div class="callout-body-container callout-body">\n<p>%s</p>\n</div>\n</div>\n</div>\n' "$2"
 }
-finding='<div class="study-finding">
-<p><strong>Finding:</strong> It works.</p>
-</div>'
-page() {  # page N BODY [H1]: a study page
-  local h1="${3:-$1. A study}"
-  printf '<html><head><title>%s – seis case studies</title></head><body>\n' "$h1"
+finding() { printf '<div class="study-finding">\n<p><strong>Finding:</strong>%s</p>\n</div>\n' "${1- It works &amp; is fast.}"; }
+page() {  # page TITLE BODY [BROWSER-TITLE]: a page with this title and body
+  printf '<html><head><title>%s</title></head><body>\n' "${3:-$1 – seis Case Studies}"
+  printf '<header id="quarto-header"><nav>Case Studies</nav></header>\n'
   printf '<main class="content" id="quarto-document-content">\n<header id="title-block-header" class="quarto-title-block default">\n'
-  printf '<div class="quarto-title"><h1 class="title">%s</h1></div>\n</header>\n%s\n<p>Text.</p>\n</main></body></html>\n' "$h1" "$2"
+  printf '<div class="quarto-title">\n<h1 class="title">%s</h1>\n</div>\n</header>\n%s\n<p>Text.</p>\n</main></body></html>\n' "$1" "$2"
 }
-site() {  # site BODY [H1]: a landing page and study 7 with this body
+card() { printf '<section class="study-card"><h3><a href="./studies/%s/index.html">%s</a></h3></section>\n' "$1" "$2"; }
+# site [STUDY-BODY [H1 [BROWSER-TITLE]]]: a landing page and study 7, "Here: this &amp; that";
+# an empty argument keeps the default
+site() {
   rm -rf "$work/site"
-  mkdir -p "$work/site/studies/07-x" "$work/site/studies/_template"
-  { printf '<html><body><main>\n'; warning "$all" "$title_all"; printf '</main></body></html>\n'; } > "$work/site/index.html"
-  page 7 "$1" "${2:-}" > "$work/site/studies/07-x/index.html"
+  mkdir -p "$work/site/studies/07-here"
+  printf '{"studies": [{"slug": "07-here", "title": "Here: this & that"}]}\n' > "$work/site/studies.json"
+  landing "$(warning "${all[@]}")"
+  page "${2:-7. Here: this &amp; that}" "${1:-$(warning "${one[@]}")
+$(finding)}" "${3:-}" > "$work/site/studies/07-here/index.html"
 }
+landing() { page "Case Studies" "$1
+$(card 07-here "${2:-7. Here: this &amp; that}")" > "$work/site/index.html"; }
 check() { bash "$root/tools/check_page_top.sh" "$work/site" > /dev/null; }
 expect_fail() {
   if check 2>/dev/null; then echo "not refused: $1" >&2; exit 1; fi
 }
 
-site "$(warning "$one")
-$finding";                                   check
-site "$(warning "$one")
-$finding" "7. A study";                      check
-site "$finding";                             expect_fail "no warning"
-site "$(warning "$one")";                    expect_fail "no finding"
-site "$(warning "$all")
-$finding";                                   expect_fail "the landing page's text on a study"
-site "$finding
-$(warning "$one")";                          expect_fail "warning below the finding"
+site;                                               check
+site "$(finding)";                                  expect_fail "no warning"
+site "$(warning "${one[@]}")";                      expect_fail "no finding"
+site "$(warning "${one[@]}")
+$(finding "")";                                     expect_fail "empty finding"
+site "$(warning "${all[@]}")
+$(finding)";                                        expect_fail "the landing page's warning on a study"
+site "$(finding)
+$(warning "${one[@]}")";                            expect_fail "warning below the finding"
+site "<p>A paragraph first.</p>
+$(warning "${one[@]}")
+$(finding)";                                        expect_fail "a paragraph before the warning"
 site "<div class=\"callout callout-note\"><p>Note.</p></div>
-$(warning "$one")
-$finding";                                   expect_fail "warning not first"
-site "$(warning "$one")
-$finding" "A study";                         expect_fail "unnumbered title"
-site "$(warning "$one")
-$finding" "70. A study";                     expect_fail "wrong number"
-site "$(warning "$one")
-$finding"; printf '<html><body></body></html>\n' > "$work/site/index.html"; expect_fail "landing page without the warning"
-site "$(warning "$one")
-$finding"; rm -r "$work/site/studies/07-x";  expect_fail "no study pages"
-site "$(warning "$one")
-$finding"; { printf '<html><body>\n'; warning "$all"; printf '</body></html>\n'; } > "$work/site/index.html"; expect_fail "landing page with the singular title"
+$(warning "${one[@]}")
+$(finding)";                                        expect_fail "a note before the warning"
+site "$(warning "${one[@]}")
+<h2>Heading</h2>
+$(finding)";                                        expect_fail "a heading between the warning and the finding"
+site "$(warning "${one[@]}")
+<p>Text.</p>
+$(finding)";                                        expect_fail "a paragraph between the warning and the finding"
+site "$(warning "${one[@]}")
+$(finding)
+$(warning "${one[@]}")";                            expect_fail "two warnings"
+site "" "Here: this &amp; that";                    expect_fail "unnumbered title"
+site "" "70. Here: this &amp; that";                expect_fail "wrong number"
+site "" "" "Here: this &amp; that – seis Case Studies"; expect_fail "unnumbered browser title"
+site; landing "";                                   expect_fail "landing page without the warning"
+site; landing "$(warning "${one[@]}")";             expect_fail "landing page with a study's warning"
+site; landing "<p>Intro.</p>
+$(warning "${all[@]}")";                            expect_fail "landing warning not first"
+site; landing "$(warning "${all[@]}")" "Here: this &amp; that"; expect_fail "unnumbered card"
+site; page "Case Studies" "$(warning "${all[@]}")" > "$work/site/index.html"; expect_fail "no card"
+site; printf '{"studies": [{"slug": "07-here", "title": "7. Here: this & that"}]}\n' > "$work/site/studies.json"; expect_fail "numbered title in studies.json"
+site; rm -r "$work/site/studies/07-here";           expect_fail "study page missing"
+site; mkdir -p "$work/site/studies/08-there"; cp "$work/site/studies/07-here/index.html" "$work/site/studies/08-there/"; expect_fail "page not in studies.json"
+site; printf '{"studies": []}\n' > "$work/site/studies.json"; expect_fail "no studies"
+site; rm "$work/site/studies.json";                 expect_fail "no studies.json"
 echo "check_page_top.sh: all cases behave"

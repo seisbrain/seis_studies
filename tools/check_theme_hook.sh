@@ -8,8 +8,9 @@
 # call it) sets the requested theme, called twice for each: the page is then
 # dark, or light, and only that. (Whether it stores the theme cannot be checked
 # here: on a file:// page Quarto keeps the theme in memory only.) It also checks
-# the AI warning at the top of the page: shown until that first call, as on the
-# site, and hidden after it, as the documentation shows its own.
+# that the page has one AI warning, shown until that first call, as on the site
+# or if the documentation's script fails, and hidden after each call, as the
+# documentation shows its own. Each page is checked on its own and in a frame.
 #
 #   tools/check_theme_hook.sh [SITE]   # SITE: the rendered site, _site by default
 #
@@ -25,14 +26,16 @@ trap 'rm -rf "$work"' EXIT
 limit=""
 if command -v timeout >/dev/null; then limit="timeout --kill-after=5 60"; fi
 
-# Runs after the page's own load handlers; the result goes on <html>.
+# Runs after the page's own load handlers; the result goes on <html>, and on
+# the framing page's <html> when framed.
 probe='<script>window.addEventListener("load", function () { setTimeout(function () {
   var seen = [];
-  var warning = document.querySelector(".study-ai-warning");
+  var warnings = document.querySelectorAll(".study-ai-warning");
   function shown() {
-    return warning && getComputedStyle(warning).display !== "none" && warning.offsetHeight > 0 ? "shown" : "hidden";
+    var w = warnings[0];
+    return w && getComputedStyle(w).display !== "none" && w.offsetHeight > 0 ? "shown" : "hidden";
   }
-  var before = shown();
+  var warned = [warnings.length, shown()];
   function theme() {
     var body = document.body.classList;
     if (body.contains("quarto-dark") && !body.contains("quarto-light")) return "dark";
@@ -43,14 +46,23 @@ probe='<script>window.addEventListener("load", function () { setTimeout(function
     [true, true, false, false].forEach(function (dark) {
       window.seisStudyTheme(dark);
       seen.push(theme());
+      warned.push(shown());
     });
   } catch (err) {
     seen.push("error: " + err.message);
   }
-  document.documentElement.setAttribute("data-theme-hook", seen.join(" "));
-  document.documentElement.setAttribute("data-ai-warning", before + " " + shown());
+  var framed = window.self !== window.top;
+  var result = { "data-theme-hook": seen.join(" "), "data-ai-warning": warned.join(" "), "data-where": framed ? "framed" : "alone" };
+  for (var key in result) {
+    document.documentElement.setAttribute(key, result[key]);
+    if (framed) window.top.document.documentElement.setAttribute(key, result[key]);
+  }
 }, 0); });</script>'
 probe="$(printf '%s' "$probe" | tr '\n' ' ')"
+
+# A page of the docs, framing the study
+printf '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><iframe src="probe.html" style="width: 1000px; height: 900px"></iframe></body></html>\n' \
+  > "$work/frame.html"
 
 status=0
 pages=0
@@ -61,25 +73,33 @@ for page in "$site"/studies/*/index.html; do
   # The page as rendered, reading its files from its own folder, plus the probe
   awk -v head="<base href=\"file://$dir/\">$probe" '{ print } !done && /<head>/ { print head; done = 1 }' \
     "$page" > "$work/probe.html"
-  seen=""
-  warned=""
-  for try in 1 2; do
-    $limit "$chrome" --headless --no-sandbox --disable-gpu --no-first-run \
-      --user-data-dir="$work/profile-$pages-$try" --virtual-time-budget=5000 \
-      --dump-dom "file://$work/probe.html" > "$work/dom.html" 2>/dev/null || true
-    seen="$(sed -n 's/.*data-theme-hook="\([^"]*\)".*/\1/p' "$work/dom.html" | head -n 1)"
-    warned="$(sed -n 's/.*data-ai-warning="\([^"]*\)".*/\1/p' "$work/dom.html" | head -n 1)"
-    [ -n "$seen" ] && break
+  ok=1
+  for where in alone framed; do
+    seen=""
+    warned=""
+    # Framed, the probe reaches the framing page: file:// pages need
+    # --allow-file-access-from-files to be one origin, as the docs and studies are.
+    for try in 1 2; do
+      $limit "$chrome" --headless --no-sandbox --disable-gpu --no-first-run --allow-file-access-from-files \
+        --user-data-dir="$work/profile-$pages-$where-$try" --virtual-time-budget=5000 \
+        --dump-dom "file://$work/$([ "$where" = alone ] && echo probe || echo frame).html" > "$work/dom.html" 2>/dev/null || true
+      seen="$(sed -n 's/.*data-theme-hook="\([^"]*\)".*/\1/p' "$work/dom.html" | head -n 1)"
+      warned="$(sed -n 's/.*data-ai-warning="\([^"]*\)".*/\1/p' "$work/dom.html" | head -n 1)"
+      got="$(sed -n 's/.*data-where="\([^"]*\)".*/\1/p' "$work/dom.html" | head -n 1)"
+      [ -n "$seen" ] && break
+    done
+    if [ "$got" != "$where" ]; then
+      echo "$page ($where): the probe gave no result" >&2
+      ok=0
+    elif [ "$seen" != "dark dark light light" ]; then
+      echo "$page ($where): seisStudyTheme gave '${seen:-no result}', not 'dark dark light light'; update theme/embed.html for this Quarto" >&2
+      ok=0
+    elif [ "$warned" != "1 shown hidden hidden hidden hidden" ]; then
+      echo "$page ($where): the AI warnings (how many, then shown or hidden before and after each seisStudyTheme) were '$warned', not '1 shown hidden hidden hidden hidden'" >&2
+      ok=0
+    fi
   done
-  if [ "$seen" != "dark dark light light" ]; then
-    echo "$page: seisStudyTheme gave '${seen:-no result}', not 'dark dark light light'; update theme/embed.html for this Quarto" >&2
-    status=1
-  elif [ "$warned" != "shown hidden" ]; then
-    echo "$page: the AI warning was '${warned:-not found}' before and after seisStudyTheme, not 'shown hidden'" >&2
-    status=1
-  else
-    echo "ok: $page"
-  fi
+  if [ "$ok" = 1 ]; then echo "ok: $page"; else status=1; fi
 done
 if [ "$pages" -eq 0 ]; then
   echo "no study pages under $site/studies" >&2

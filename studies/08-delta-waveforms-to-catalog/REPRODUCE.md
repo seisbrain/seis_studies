@@ -1,4 +1,4 @@
-# Reproducing Delta: from records to a catalog
+# Reproducing Delta: an M4.2 from records to location
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/08-delta-waveforms-to-catalog/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

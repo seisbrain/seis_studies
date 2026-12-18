@@ -110,7 +110,7 @@ function M.number(slug)
   return digits and tonumber(digits) or nil
 end
 
--- A title with its study's number: "1. Two years of seismicity near Trona".
+-- A title with its study's number: "1. Trona: two years of seismicity".
 function M.numbered(slug, title)
   local n = M.number(slug)
   return n and (n .. ". " .. title) or title
