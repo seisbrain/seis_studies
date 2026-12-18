@@ -136,11 +136,13 @@ def from_catalog(result):
     for f in fm.itertuples():
         comment = str(f.comments)
         match = re.search(r"S/P ratios (\d+)", comment)
-        rms = re.search(r"fault plane uncertainty (\d+) deg", comment)  # HASH's RMS angle, whole degrees
+        rms = re.search(r"fault plane uncertainty (\d+) deg", comment)  # HASH's RMS angles, whole degrees
+        aux = re.search(r"auxiliary plane uncertainty (\d+) deg", comment)
         rows.append(dict(event_id=f.event_id, grade=f.quality, n=f.station_polarity_count,
                          ratios=int(match[1]) if match else 0, misfit=f.misfit,
                          probability=f.probability, strike=f.strike_1, dip=f.dip_1, rake=f.rake_1,
-                         rms_angle=int(rms[1]) if rms else np.nan, n_acceptable=getattr(f, "n_acceptable", np.nan)))
+                         rms_angle=int(rms[1]) if rms else np.nan, aux_rms_angle=int(aux[1]) if aux else np.nan,
+                         n_acceptable=getattr(f, "n_acceptable", np.nan)))
     return preferred(rows)
 
 
@@ -148,7 +150,8 @@ def arrays_rows(r, ids, ratios=True):
     """seis's preferred solutions from focal_mechanisms_arrays' result `r` (events `ids`)."""
     return preferred([dict(event_id=ids[i], grade=str(r["solution_quality"][j]), n=r["n_polarities"][i],
                            ratios=r["n_sp_ratios"][i] if ratios else 0, misfit=r["misfit_fraction"][j],
-                           rms_angle=round(r["fault_plane_uncertainty"][j]), n_acceptable=r["n_acceptable"][i],
+                           rms_angle=round(r["fault_plane_uncertainty"][j]),
+                           aux_rms_angle=round(r["aux_plane_uncertainty"][j]), n_acceptable=r["n_acceptable"][i],
                            **{k: r[k][j] for k in ("strike", "dip", "rake", "probability")})
                       for j, i in enumerate(r["solution_event"])])
 
@@ -252,7 +255,8 @@ def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=N
     ids = inputs.events.event_id.to_numpy()
     rows = [dict(event_id=ids[m.index], grade=m.quality, n=m.n_polarities, ratios=m.n_sp_ratios, misfit=m.misfit,
                  probability=m.probability, strike=m.strike, dip=m.dip, rake=m.rake,
-                 rms_angle=int(f"{m.fault_plane_uncertainty:.0f}"), n_acceptable=m.n_acceptable)
+                 rms_angle=int(f"{m.fault_plane_uncertainty:.0f}"), aux_rms_angle=int(f"{m.aux_plane_uncertainty:.0f}"),
+                 n_acceptable=m.n_acceptable)
             for m in mechs if m.solution == 1 and m.quality not in ("E", "F") and m.strike < 999]
     return preferred(rows), planes, obs, inputs
 
@@ -304,7 +308,8 @@ def read_out(text, sp):
         rows.append(dict(event_id=x[0], strike=float(x[21]), dip=float(x[22]), rake=float(x[23]),
                          rms_angle=int(x[24]), aux_rms_angle=int(x[25]),
                          n=int(x[26]), misfit=int(x[27]) / 100, grade=x[28], probability=int(x[29]) / 100,
-                         stdr=int(x[30]) / 100, ratios=int(x[31]) if sp else 0, multiple=line.rstrip().endswith("*")))
+                         stdr=int(x[30]) / 100, ratios=int(x[31]) if sp else 0,
+                         sp_misfit=int(x[32]) / 100 if sp else 0.0, multiple=line.rstrip().endswith("*")))
     return rows
 
 
@@ -369,7 +374,8 @@ def bundled(run):
     return preferred(read_out((root / f"example{run[0]}.out").read_text(), run[0] == "3"))
 
 
-KEEP = ["event_id", "strike", "dip", "rake", "grade", "n", "ratios", "misfit", "probability", "rms_angle"]
+KEEP = ["event_id", "strike", "dip", "rake", "grade", "n", "ratios", "misfit", "probability", "rms_angle",
+        "aux_rms_angle"]
 
 
 def joined(x, y, prefix):
@@ -384,8 +390,9 @@ def relative(a, b):
     return float((np.abs(a - b)[keep] / np.abs(b[keep])).max())
 
 
+# every field of a solution line the sample drivers print, the event's line aside (the same input)
 PRINTED = ["strike", "dip", "rake", "rms_angle", "aux_rms_angle", "n", "misfit", "grade", "probability", "stdr",
-           "ratios"]
+           "ratios", "sp_misfit", "multiple"]
 angles = ["strike", "dip", "rake"]
 
 
@@ -524,26 +531,53 @@ pd.DataFrame([dict(run=run, build=build, **r) for (run, build), rows in first_ro
     OUT / "oracle_original_solutions.csv", index=False)  # multiples included
 
 # --- 4. Monte-Carlo noise: eight realizations of each program --------------------------------
-# As seis's diff_mc.rs compares them (PORTING.md, "Differential tests and tolerances"): each
-# statistic per pair of realizations, then averaged over the pairs.
+# With seis's diff_mc.rs's statistics (PORTING.md, "Differential tests and tolerances"): its median (the
+# upper middle value), the uncertainty as the mean of the two planes' RMS angles, its standard error of
+# the bias. diff_mc.rs compares two realizations of each program (one oracle-oracle pair, two
+# seis-oracle pairs); here eight: each statistic per pair, averaged over the pairs. The uncertainties
+# are in whole degrees on both sides, as the drivers print them and the catalog records them.
 noise, grades, mc_limits = [], [], {}
+
+
+def upper_median(v):
+    """diff_mc.rs's median: the value at rank floor(n / 2) of the sorted values (the upper middle)."""
+    v = np.sort(np.asarray(v, float))
+    return float(v[min(int(len(v) * .5), len(v) - 1)])
+
+
+def uncertainty(r):
+    """diff_mc.rs's uncertainty of a solution: the mean of its two planes' RMS angles."""
+    return (r.rms_angle + r.aux_rms_angle) / 2
+
+
+def pair_diffs(x, y):
+    """Per event, x minus y: probability and uncertainty (diff_mc.rs's dprob and dvar)."""
+    m = x.assign(var=uncertainty(x)).merge(y.assign(var=uncertainty(y)), on="event_id")
+    return (m.probability_x - m.probability_y).to_numpy(), (m.var_x - m.var_y).to_numpy()
 
 
 def pair_stats(x, y):
     m = x.merge(y, on="event_id")
     rot = rotations(x, y)
-    return dict(median=rot.median(), mean=rot.mean(), probability=(m.probability_x - m.probability_y).abs().mean(),
-                rms_angle=(m.rms_angle_x - m.rms_angle_y).abs().mean(), grades=int((m.grade_x != m.grade_y).sum()),
-                rot=rot)
+    dprob, dvar = pair_diffs(x, y)
+    return dict(median=upper_median(rot), mean=rot.mean(), probability=np.abs(dprob).mean(),
+                uncertainty=np.abs(dvar).mean(), grades=int((m.grade_x != m.grade_y).sum()), rot=rot)
 
 
 def bias(s, o, k):
-    """The mean over events of seis's mean minus the oracle's mean of k over the realizations, and its
-    standard error from the realizations' spread."""
-    a = pd.concat([r.set_index("event_id")[k] for r in s], axis=1)
-    b = pd.concat([r.set_index("event_id")[k] for r in o], axis=1).loc[a.index]
+    """diff_mc.rs's bias test for k ("probability" or "uncertainty"): the mean over events of seis's
+    mean minus the oracle's mean over the R realizations, and its standard error from the spread of
+    the per-event differences between realizations of each program, s^2 = sd^2 / 2 (diff_mc.rs:
+    sqrt((sd_o^2 + sd_r^2) / 4 / n) for R = 2; in general sqrt((sd_o^2 + sd_r^2) / (2 R) / n))."""
+    col = (lambda r: r.set_index("event_id").probability) if k == "probability" else (
+        lambda r: uncertainty(r).set_axis(r.event_id))
+    a = pd.concat([col(r) for r in s], axis=1)
+    b = pd.concat([col(r) for r in o], axis=1).loc[a.index]
     d = a.mean(axis=1) - b.mean(axis=1)
-    se = np.sqrt((a.var(axis=1, ddof=1) / a.shape[1] + b.var(axis=1, ddof=1) / b.shape[1]).sum()) / len(d)
+    i = 0 if k == "probability" else 1
+    sd_o = np.std(np.concatenate([pair_diffs(o[j], o[0])[i] for j in range(1, len(o))]), ddof=1)
+    sd_r = np.std(np.concatenate([pair_diffs(s[j], s[0])[i] for j in range(1, len(s))]), ddof=1)
+    se = np.sqrt((sd_o ** 2 + sd_r ** 2) / (2 * len(s)) / len(d))
     return float(d.mean()), float(se)
 
 
@@ -557,22 +591,22 @@ def monte_carlo(run, oracle, o, s):
     for kind, pp in pairs.items():
         st = [pair_stats(x, y) for x, y in pp]
         rot = pd.concat([x["rot"] for x in st])
-        means[kind] = {k: float(np.mean([x[k] for x in st])) for k in ("median", "mean", "probability", "rms_angle",
-                                                                        "grades")}
+        means[kind] = {k: float(np.mean([x[k] for x in st])) for k in ("median", "mean", "probability",
+                                                                        "uncertainty", "grades")}
         noise.append(dict(run=run, oracle=oracle, pair=kind, pairs=len(pp), events=len(rot),
                           median_rotation=rot.median(), p90_rotation=rot.quantile(.9), largest_rotation=rot.max(),
                           mean_of_median_rotations=means[kind]["median"], mean_of_mean_rotations=means[kind]["mean"],
                           probability_difference_mean=means[kind]["probability"],
-                          rms_angle_difference_mean=means[kind]["rms_angle"],
+                          uncertainty_difference_mean=means[kind]["uncertainty"],
                           grade_disagreements_mean=means[kind]["grades"]))
     so, oo = means["seis-oracle"], means["oracle-oracle"]
     limits = {f"{k} ({what})": (1.25 * oo[k] + add, so[k]) for k, what, add in (
         ("median", "median rotation, degrees", 1), ("mean", "mean rotation, degrees", 1),
         ("probability", "mean absolute probability difference", .01),
-        ("rms_angle", "mean absolute RMS-angle difference, degrees", .5))}
+        ("uncertainty", "mean absolute difference of the planes' mean RMS angle, degrees", .5))}
     limits["grade disagreements"] = (oo["grades"] + 2, so["grades"])
     out = {k: dict(tolerance=t, observed=v, met=bool(v <= t)) for k, (t, v) in limits.items()}
-    for k in ("probability", "rms_angle"):
+    for k in ("probability", "uncertainty"):
         b, se = bias(s, o, k)
         out[f"{k} bias"] = dict(tolerance=f"within 3 standard errors ({3 * se:.4f})", observed=b,
                                 met=bool(abs(b) <= 3 * se))
@@ -847,7 +881,10 @@ for run, g in single.groupby("run", sort=False):
         "events above 0.1 degree, not sampled": dict(tolerance=5, observed=int((rot[unsampled] > .1).sum()),
                                                      met=bool((rot[unsampled] > .1).sum() <= 5)),
         "events above 5 degrees": dict(tolerance=0, observed=int((rot > 5).sum()), met=bool((rot > 5).sum() == 0)),
-        "largest probability difference": dict(tolerance=.01, observed=float(gp.max()), met=bool(gp.max() <= .01)),
+        # the test's limit: 0.01, or 0.04 where seis has more than 500 acceptable mechanisms (sampled)
+        "largest probability difference, sampled": dict(
+            tolerance=.04, observed=float(gp[~unsampled].max()) if (~unsampled).any() else None,
+            met=bool(gp[~unsampled].max() <= .04) if (~unsampled).any() else True),
         "largest probability difference, not sampled": dict(
             tolerance=.01, observed=float(gp[unsampled].max()), met=bool(gp[unsampled].max() <= .01)),
         "same grades, polarity and S/P counts": dict(tolerance="all", observed=int(counts_same.sum()),
@@ -876,7 +913,11 @@ save("oracle_inputs", dict(
     realizations=REALIZATIONS, shifts=SHIFTS, seeds=list(range(REALIZATIONS)),
     compiler=(BUILD / "compiler.txt").read_text().strip(),
     builds={"v1.2": "HASH v1.2's sources as seis vendors them, with vel.inc (takeoff tables 0-39 km deep in 3 km "
-                    "steps, 0-200 km in distance) and param.inc (npick0 500) put back to v1.2's values",
+                    "steps, 0-200 km in distance) and param.inc (npick0 500) put back to v1.2's values; rot.inc, "
+                    "the third include file seis changed, keeps seis's dang0 2.0 (ncoor 472410), because seis does "
+                    "not record v1.2's choice",
+            "v1.2-rot5": "the v1.2 build with rot.inc's dang0 5.0 (ncoor 31032), the examples' grid spacing: its "
+                         "drivers print the same as the v1.2 build (rot5_identical_printed)",
             "seis's": "hash_seis with seis's include files: tables 0-100 km deep and 0-300 km in distance in 2 km "
                       "steps, npick0 1000 (seis's vendor/README.md, 'Modifications')"},
     programs={"original as distributed": "hash_driver1 to 3, v1.2, -O3 and -O0, on the files",

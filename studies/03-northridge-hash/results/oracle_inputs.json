@@ -22,7 +22,8 @@
   ],
   "compiler": "GNU Fortran (conda-forge gcc 15.3.0-8) 15.3.0",
   "builds": {
-    "v1.2": "HASH v1.2's sources as seis vendors them, with vel.inc (takeoff tables 0-39 km deep in 3 km steps, 0-200 km in distance) and param.inc (npick0 500) put back to v1.2's values",
+    "v1.2": "HASH v1.2's sources as seis vendors them, with vel.inc (takeoff tables 0-39 km deep in 3 km steps, 0-200 km in distance) and param.inc (npick0 500) put back to v1.2's values; rot.inc, the third include file seis changed, keeps seis's dang0 2.0 (ncoor 472410), because seis does not record v1.2's choice",
+    "v1.2-rot5": "the v1.2 build with rot.inc's dang0 5.0 (ncoor 31032), the examples' grid spacing: its drivers print the same as the v1.2 build (rot5_identical_printed)",
     "seis's": "hash_seis with seis's include files: tables 0-100 km deep and 0-300 km in distance in 2 km steps, npick0 1000 (seis's vendor/README.md, 'Modifications')"
   },
   "programs": {
