@@ -10,17 +10,32 @@ committed script. It reads the mechanism tables of 10_scsn_mechanisms.py and
 Style follows Frohlich (1992), from the plunges of the P, T and null (B) axes:
 strike-slip if B plunges at least 60 degrees, normal if P plunges at least
 60 degrees, reverse if T plunges at least 50 degrees, and oblique otherwise.
-The axes come from nodal plane 1 (common.pt_axes).
+HASH returns the axes. For SCSN only, derive them from nodal plane 1.
 """
-import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))  # scripts dir (python -I)
+
+import sys
+
+sys.path.insert(
+    0, str(__import__("pathlib").Path(__file__).parent)
+)  # scripts dir (python -I)
 import json
 import numpy as np, pandas as pd
-from common import *
+from common import OUT, comcat_id, pt_axes
 
 
 def frohlich(p_pl, t_pl):
     """Frohlich (1992) class from the P and T plunges (degrees)."""
-    b_pl = np.degrees(np.arcsin(np.sqrt(np.clip(1 - np.sin(np.radians(p_pl)) ** 2 - np.sin(np.radians(t_pl)) ** 2, 0, 1))))
+    b_pl = np.degrees(
+        np.arcsin(
+            np.sqrt(
+                np.clip(
+                    1 - np.sin(np.radians(p_pl)) ** 2 - np.sin(np.radians(t_pl)) ** 2,
+                    0,
+                    1,
+                )
+            )
+        )
+    )
     if b_pl >= 60:
         return "strike-slip"
     if p_pl >= 60:
@@ -35,25 +50,45 @@ def axial_mean(az):
     return float(np.degrees(np.angle(np.mean(np.exp(2j * np.radians(az))))) / 2 % 180)
 
 
-def summary(sdr):
-    axes = np.array([pt_axes(s, d, r) for s, d, r in sdr])
+def summary(axes):
     styles = pd.Series([frohlich(p, t) for p, t in axes[:, [1, 3]]]).value_counts()
-    return {"n": len(axes), "styles": {k: int(styles.get(k, 0)) for k in ("strike-slip", "normal", "reverse", "oblique")},
-            "p_azimuth_mean": axial_mean(axes[:, 0]), "t_azimuth_mean": axial_mean(axes[:, 2]),
-            "p_plunge_median": float(np.median(axes[:, 1])), "t_plunge_median": float(np.median(axes[:, 3]))}
+    return {
+        "n": len(axes),
+        "styles": {
+            k: int(styles.get(k, 0))
+            for k in ("strike-slip", "normal", "reverse", "oblique")
+        },
+        "p_azimuth_mean": axial_mean(axes[:, 0]),
+        "t_azimuth_mean": axial_mean(axes[:, 2]),
+        "p_plunge_median": float(np.median(axes[:, 1])),
+        "t_plunge_median": float(np.median(axes[:, 3])),
+    }
 
 
-res = {"method": "Frohlich (1992) plunge classes from nodal plane 1; axial mean azimuths"}
-for label, name in (("hash_growclust_A-C", "hash_scsn"), ("hash_hypoinverse_A-C", "hash_scsn_hypo")):
+res = {
+    "method": "Frohlich (1992) plunge classes from nodal plane 1; axial mean azimuths"
+}
+for label, name in (
+    ("hash_growclust_A-C", "hash_scsn"),
+    ("hash_hypoinverse_A-C", "hash_scsn_hypo"),
+):
     h = pd.read_pickle(OUT / f"{name}.pkl")
     h = h[h.quality.isin(["A", "B", "C"])]
-    res[label] = summary(zip(h.strike_1, h.dip_1, h.rake_1))
+    res[label] = summary(
+        h[["p_azimuth", "p_plunge", "t_azimuth", "t_plunge"]].to_numpy()
+    )
 h = pd.read_pickle(OUT / "hash_scsn.pkl")
 h = h[h.quality == "D"]
-res["hash_growclust_D"] = summary(zip(h.strike_1, h.dip_1, h.rake_1))
+res["hash_growclust_D"] = summary(
+    h[["p_azimuth", "p_plunge", "t_azimuth", "t_plunge"]].to_numpy()
+)
 scsn = pd.read_csv(OUT / "scsn_mechanisms.csv")
-fm = scsn[(scsn.kind == "focal-mechanism") & (scsn.source == "ci")]  # the SCSN HASH products, not the moment tensor
-res["scsn_focal_mechanisms"] = summary(zip(fm.strike, fm.dip, fm.rake))
+fm = scsn[
+    (scsn.kind == "focal-mechanism") & (scsn.source == "ci")
+]  # the SCSN HASH products, not the moment tensor
+res["scsn_focal_mechanisms"] = summary(
+    np.array([pt_axes(*r) for r in zip(fm.strike, fm.dip, fm.rake)])
+)
 
 # HASH's default gaps (90 deg azimuthal, 60 deg takeoff) against the events SCSN
 # gives a focal mechanism for: 11_hash.py ran with 120/90 deg.
@@ -61,8 +96,11 @@ fm_ids = set(scsn[scsn.kind == "focal-mechanism"].comcat_id)
 h = pd.read_pickle(OUT / "hash_scsn.pkl")
 h = h[h.event_id.map(comcat_id).isin(fm_ids)]
 over = (h.azimuthal_gap_y > 90) | (h.takeoff_gap > 60)
-res["default_gaps"] = {"scsn_fm_events": len(fm_ids), "with_relaxed_gaps": len(h),
-                       "over_default_gaps": int(over.sum()),
-                       "rejected_with_defaults": len(fm_ids) - int((~over).sum())}
+res["default_gaps"] = {
+    "scsn_fm_events": len(fm_ids),
+    "with_relaxed_gaps": len(h),
+    "over_default_gaps": int(over.sum()),
+    "rejected_with_defaults": len(fm_ids) - int((~over).sum()),
+}
 json.dump(res, open(OUT / "faulting_style.json", "w"), indent=1)
 print(json.dumps(res, indent=1))

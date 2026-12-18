@@ -13,14 +13,17 @@ cd "$(dirname "$0")/.."
 START=$(date +%s)
 R="${PYTHON:-python} -I"
 mkdir -p results fig
-bash scripts/00_fetch_data.sh            # catalogs, stations, faults -> data/
+if [[ ${OFFLINE:-0} != 1 ]]; then bash scripts/00_fetch_data.sh            # catalogs, stations, faults -> data/
+fi
 $R scripts/01_read_events.py          # SCEDC QuakeML -> results/tables_scedc
+if [[ ${OFFLINE:-0} != 1 ]]; then
 $R scripts/02_waveform_requests.py    # dataselect bodies in data/waveform_requests
 bash scripts/02b_download_waveforms.sh  # SCEDC dataselect -> data/waveforms/events
-$R scripts/03_catalog_summary.py      # counts, Mc, b, bursts; fig/catalog_summary.png
+fi
+$R scripts/03_catalog_summary.py      # counts, Mc, b, bursts; fig/catalog_summary.json
 $R scripts/04_prepare.py              # cleaned picks -> results/tables_clean
 $R scripts/05_locate.py               # Hypoinverse -> results/tables_hypo
-$R scripts/06_compare_locations.py    # vs SCSN; fig/hypo_vs_scsn.png
+$R scripts/06_compare_locations.py    # vs SCSN; fig/hypo_vs_scsn.json
 $R scripts/07_catalog_dt.py           # catalog dt -> results/dt_ct.pkl
 $R scripts/09_hypodd_ct.py            # ph2dt pairs -> results/dt_ph2dt.pkl (and a catalog-only HypoDD run)
 $R scripts/10_scsn_mechanisms.py      # SCSN mechanisms table
@@ -39,10 +42,16 @@ $R scripts/14_source.py tables_grow     # ML, spectra, Mw, fc, stress drop
 $R scripts/19_swarm_cluster.py SLA      # wf.trim_to / wf.cluster on the northern cluster
 $R scripts/16_overview_map.py
 $R scripts/23_report_checks.py          # sub-areas and other report numbers (reads 11, 14, 15)
-# The bug reproductions (scripts/repro) are run one by one; see the study page.
+$R scripts/24_figures.py
+$R scripts/25_acceptance.py
+
+# Drop generated working tables after all comparisons.
+if [[ ${KEEP_TABLES:-0} != 1 ]]; then
+  $R scripts/26_cleanup.py
+fi
 
 # Last: record the environment (tools/environment.py sits beside scripts/ in
 # reproduce.zip, and at the root of the seis_studies repository).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$R "$ENV_TOOL" --out environment.json --started "$START"
+$R "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109"
