@@ -1,0 +1,92 @@
+{
+  "bundled_outputs_reproduced": {
+    "OUT/out.growclust_cat": true,
+    "OUT/out.growclust_clust": true,
+    "TT/vzfine.txt": true,
+    "TT/tt.pg": false,
+    "TT/tt.sg": false,
+    "OUT/out.growclust_log (run summary)": true
+  },
+  "bundled_tables": {
+    "TT/tt.pg": {
+      "depths": 27,
+      "distances": 101,
+      "times": 2727,
+      "same_axes": true,
+      "differing_times": 7,
+      "largest_difference_s": 9.999999999976694e-05
+    },
+    "TT/tt.sg": {
+      "depths": 27,
+      "distances": 101,
+      "times": 2727,
+      "same_axes": true,
+      "differing_times": 12,
+      "largest_difference_s": 0.00010000000000331966
+    }
+  },
+  "tolerances": {
+    "study": {
+      "same printed position (1e-5 degree, 1 m)": {
+        "tolerance": "all 1616",
+        "observed": 899,
+        "met": false
+      },
+      "same clusters of two or more": {
+        "tolerance": "all 6",
+        "observed": 6,
+        "met": true
+      }
+    },
+    "rounded": {
+      "same printed position (1e-5 degree, 1 m)": {
+        "tolerance": "all 1616",
+        "observed": 899,
+        "met": false
+      },
+      "same clusters of two or more": {
+        "tolerance": "all 6",
+        "observed": 5,
+        "met": false
+      }
+    },
+    "f64": {
+      "same printed position (1e-5 degree, 1 m)": {
+        "tolerance": "all 1616",
+        "observed": 906,
+        "met": false
+      },
+      "same clusters of two or more": {
+        "tolerance": "all 6",
+        "observed": 5,
+        "met": false
+      }
+    },
+    "both": {
+      "same printed position (1e-5 degree, 1 m)": {
+        "tolerance": "all 1616",
+        "observed": 1616,
+        "met": true
+      },
+      "same clusters of two or more": {
+        "tolerance": "all 6",
+        "observed": 6,
+        "met": true
+      }
+    },
+    "original": {
+      "same printed position (1e-5 degree, 1 m)": {
+        "tolerance": "all 1616",
+        "observed": 899,
+        "met": false
+      },
+      "same clusters of two or more": {
+        "tolerance": "all 6",
+        "observed": 5,
+        "met": false
+      }
+    }
+  },
+  "compiler_f64": "GNU Fortran (conda-forge gcc 15.3.0-8) 15.3.0",
+  "flags_f64": "-O3 -fdefault-real-8 -fdefault-double-8 -mcmodel=medium"
+}
