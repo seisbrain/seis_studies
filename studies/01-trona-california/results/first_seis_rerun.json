@@ -1,5 +1,5 @@
 {
- "method": "scripts/checks/first_seis_rerun.sh ran the first run's scripts (seis_studies cc0e0e5) with the first run's seis (db759e8, built from source) on this run's download (17 December 2026), 30 bootstrap samples as in both runs. scripts/checks/growclust_inputs.py then ran GrowClust alone (no bootstrap) with this run's seis (bbe14a0) on each mix of the two pipelines' starting locations, catalog times and correlations, and on each pipeline's inputs less 600 random catalog rows (seeds 0-2).",
+ "method": "scripts/checks/first_seis_rerun.sh ran the first run's scripts (seis_studies cc0e0e5) with the first run's seis (db759e8, built from source) on this run's download (17 December 2026), 30 bootstrap samples as in both runs. scripts/checks/growclust_inputs.py then ran GrowClust alone (no bootstrap; catalog rows that have a kept correlation are dropped, as in the study) with this run's seis (bbe14a0) on each mix of the two pipelines' starting locations, catalog times and correlations, and on each pipeline's inputs less 600 random catalog rows (seeds 0-2).",
  "first_run": {
   "growclust_relocated": 2596,
   "growclust_clusters": 32,
@@ -10,12 +10,13 @@
   "hypodd_relocated": 2611,
   "relocator_horizontal_m": 284.0,
   "relocator_abs_depth_m": 526,
-  "kagan_median": 28,
-  "picks": 109414,
+  "kagan_median": 27.74,
+  "mechanisms": 730,
   "catalog_dt_rows": 7940111,
   "ph2dt_rows": 403934,
   "cc_measured": 904811,
-  "cc_kept": 102881
+  "cc_kept": 102881,
+  "picks": 109414
  },
  "first_seis_this_download": {
   "growclust_relocated": 2598,
@@ -62,7 +63,9 @@
    "relocated": 2594,
    "clusters": 34,
    "largest": 552,
-   "rms_p": 0.1153
+   "rms_p": 0.1153,
+   "catalog_rows": 7840326,
+   "correlation_rows": 102790
   },
   {
    "locations": "this seis",
@@ -72,7 +75,9 @@
    "relocated": 2595,
    "clusters": 34,
    "largest": 565,
-   "rms_p": 0.1151
+   "rms_p": 0.1151,
+   "catalog_rows": 7840326,
+   "correlation_rows": 102790
   },
   {
    "locations": "first seis",
@@ -82,7 +87,9 @@
    "relocated": 2594,
    "clusters": 30,
    "largest": 551,
-   "rms_p": 0.1173
+   "rms_p": 0.1173,
+   "catalog_rows": 7839736,
+   "correlation_rows": 102790
   },
   {
    "locations": "first seis",
@@ -92,7 +99,9 @@
    "relocated": 2592,
    "clusters": 30,
    "largest": 554,
-   "rms_p": 0.1178
+   "rms_p": 0.1178,
+   "catalog_rows": 7840307,
+   "correlation_rows": 102809
   },
   {
    "locations": "this seis",
@@ -102,7 +111,9 @@
    "relocated": 2595,
    "clusters": 29,
    "largest": 565,
-   "rms_p": 0.1173
+   "rms_p": 0.1173,
+   "catalog_rows": 7839736,
+   "correlation_rows": 102790
   },
   {
    "locations": "this seis",
@@ -112,7 +123,9 @@
    "relocated": 2594,
    "clusters": 32,
    "largest": 562,
-   "rms_p": 0.1147
+   "rms_p": 0.1147,
+   "catalog_rows": 7840307,
+   "correlation_rows": 102809
   },
   {
    "locations": "first seis",
@@ -122,7 +135,9 @@
    "relocated": 2593,
    "clusters": 30,
    "largest": 895,
-   "rms_p": 0.1278
+   "rms_p": 0.1278,
+   "catalog_rows": 7839716,
+   "correlation_rows": 102809
   },
   {
    "locations": "this seis",
@@ -132,7 +147,9 @@
    "relocated": 2594,
    "clusters": 30,
    "largest": 895,
-   "rms_p": 0.1272
+   "rms_p": 0.1272,
+   "catalog_rows": 7839716,
+   "correlation_rows": 102809
   }
  ],
  "growclust_drop_600_catalog_rows": [
@@ -190,5 +207,6 @@
    "largest": 584,
    "rms_p": 0.1169
   }
- ]
+ ],
+ "sources": "first_run: the first run's committed results at seis_studies cc0e0e5 (relocation_summary.json, relocator_comparison.json, hash_scsn.json, dt_counts.json, cc_summary.json; picks from reference.json). this_run: this study's results. The other entries: the runs described in method."
 }
