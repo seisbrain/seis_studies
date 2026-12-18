@@ -167,17 +167,21 @@ def save_figure(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure]
     Nothing in fig/ changes unless both themes pass the checks.
     """
     _plain(name, "figure name")
-    tables = {"": data} if isinstance(data, pd.DataFrame) else data
-    if not tables:
+    if isinstance(data, pd.DataFrame):
+        tables = {name: data}
+    elif data:
+        tables = {f"{name}.{_plain(key, 'table name')}": table for key, table in data.items()}
+    else:
         raise ValueError(f"{name}: no data")
-    stems = {key: f"{name}.{_plain(key, 'table name')}" if key else name for key in tables}
     FIG.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".draw-", dir=FIG) as tmp:
         tmp = Path(tmp)
-        for key, table in tables.items():
-            table.to_csv(tmp / f"{stems[key]}.csv", index=False)
+        for stem, table in tables.items():
+            table.to_csv(tmp / f"{stem}.csv", index=False)
         _render(name, draw, sorted(tmp.glob("*.csv")), tmp)
-        for path in _data_files(name):  # tables the figure no longer has go too
-            path.unlink()
-        for path in tmp.iterdir():
+        old = _data_files(name)
+        for path in tmp.iterdir():  # renames on the same disk
             path.replace(FIG / path.name)
+        for path in old:  # tables the figure no longer has
+            if path.stem not in tables:
+                path.unlink()
