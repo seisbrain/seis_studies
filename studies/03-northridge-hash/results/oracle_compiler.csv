@@ -1,6 +1,20 @@
-run,driver,events,identical_printed_fields,same_printed_angles_and_grade,same_grades,median_rotation,largest_rotation
-1,hash_driver1,24,24,24,24,0.0,0.0
-2,hash_driver2,24,24,24,24,0.0,0.0
-2_all,hash_driver2,24,24,24,24,0.0,0.0
-3,hash_driver3,24,4,5,24,2.111966027533268,29.400611468991375
-3_all,hash_driver3,24,1,1,21,3.3582029781972444,28.813622391804223
+run,program,trials,against,identical_printed_fields,events,median_rotation,largest_rotation,above_0_1
+1,"hash_driver1, v1.2",30,-O3,24.0,24,0.0,0.0,0
+2,"hash_driver2, v1.2",30,-O3,24.0,24,0.0,0.0,0
+3,"hash_driver3, v1.2",30,-O3,4.0,24,2.369008701762427,29.400611468991375,19
+2_all,"hash_driver2, v1.2",30,-O3,24.0,24,0.0,0.0,0
+3_all,"hash_driver3, v1.2",30,-O3,1.0,24,3.6489965568674174,26.341757129972315,23
+2,"hash_seis, seis's tables",30,-O3,,24,0.0,0.0,0
+3,"hash_seis, seis's tables",30,-O3,,24,2.757417145561221,30.695110217893745,22
+2_all,"hash_seis, seis's tables",30,-O3,,24,0.0,0.0,0
+3_all,"hash_seis, seis's tables",30,-O3,,24,3.672371302448921,27.6710798790933,23
+2,"hash_seis, seis's tables",1,-O3,,24,0.0,0.0,0
+3,"hash_seis, seis's tables",1,-O3,,24,3.4319060016337515,24.639091182703076,22
+3,"hash_driver3, v1.2, O3-fmamp-O0",30,-O3,4.0,24,2.369008701762427,29.400611468991375,19
+3,"hash_driver3, v1.2, O3-fmamp-O0",30,-O0,24.0,24,0.0,0.0,0
+3,"hash_driver3, v1.2, O3-init-zero",30,-O3,4.0,24,2.369008701762427,29.400611468991375,19
+3,"hash_driver3, v1.2, O3-init-zero",30,-O0,24.0,24,0.0,0.0,0
+3_all,"hash_driver3, v1.2, O3-fmamp-O0",30,-O3,1.0,24,3.6489965568674174,26.341757129972315,23
+3_all,"hash_driver3, v1.2, O3-fmamp-O0",30,-O0,24.0,24,0.0,0.0,0
+3_all,"hash_driver3, v1.2, O3-init-zero",30,-O3,1.0,24,3.6489965568674174,26.341757129972315,23
+3_all,"hash_driver3, v1.2, O3-init-zero",30,-O0,24.0,24,0.0,0.0,0

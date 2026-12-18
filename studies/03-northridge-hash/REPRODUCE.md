@@ -10,7 +10,7 @@ These are the scripts, data sources and environment record of the case study at 
    pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" matplotlib
    ```
 
-2. Build the original programs the study compares seis with, its oracles: HASH v1.2 through seis's `hash_seis` driver, and HASH's own sample drivers, which `scripts/40_build_hash_drivers.sh` compiles from `SEIS_SOURCE`. They are built from the seis sources at the same commit, which vendor them (this needs CMake, Ninja, gfortran and a C compiler; HypoDD is not needed here):
+2. Build the original programs the study compares seis with, its oracles: HASH v1.2 through seis's `hash_seis` driver, and HASH's own sample drivers and more builds of `hash_seis`, which `scripts/40_build_hash_drivers.sh` compiles from `SEIS_SOURCE` with gfortran and perl, at -O3 and -O0: with HASH v1.2's own include files, which seis changes (larger takeoff tables and more picks per event, seis's `vendor/README.md`), and with seis's. They are built from the seis sources at the same commit, which vendor them (this needs CMake, Ninja, gfortran, perl and a C compiler; HypoDD is not needed here):
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src

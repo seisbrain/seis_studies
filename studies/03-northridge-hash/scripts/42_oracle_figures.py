@@ -1,6 +1,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""The oracle's figure: rotations from the original's bundled outputs, of seis and of the oracle.
+"""The oracle's figure: rotations from the original's bundled outputs, of seis and of the original
+HASH v1.2 on the same files (its sample drivers, built with -O3 and with -O0).
 
     python -I scripts/42_oracle_figures.py            (from results/oracle_example*.csv)
     python -I scripts/42_oracle_figures.py --redraw   (from fig/oracle_rotations.csv only)
@@ -27,11 +28,12 @@ def draw(data, theme):
     for ax, (run, title) in zip(axes.flat, RUNS.items()):
         g = data[data.run.astype(str) == run]
         ax.axhline(g.limit.iloc[0], color=t["muted"], ls="--", lw=1)
-        for program, marker, face in (("hash", "s", "none"), ("seis", "o", None)):
+        for program, marker, face, label in (("hash", "s", "none", "original HASH v1.2, -O3"),
+                                             ("hash_O0", "x", None, "original HASH v1.2, -O0"),
+                                             ("seis", "o", None, "seis")):
             p = g[g.program == program]
-            c = colour(program, theme)
-            ax.plot(p["rank"], p.rotation, marker, ms=4.5, mfc=face or c, mec=c, mew=1.1, ls="none",
-                    label="original HASH (oracle)" if program == "hash" else "seis")
+            c = colour(program.removesuffix("_O0"), theme)
+            ax.plot(p["rank"], p.rotation, marker, ms=4.5, mfc=face or c, mec=c, mew=1.1, ls="none", label=label)
         ax.set(title=title, ylim=(-1, 39), xticks=[1, 8, 16, 24])
         ax.grid(True, lw=.5)
         ax.set_axisbelow(True)
@@ -50,7 +52,8 @@ else:
     rows = []
     for run in RUNS:
         df = pd.read_csv(STUDY / "results" / f"oracle_example{run}.csv")
-        for program, column in (("seis", "seis_original"), ("hash", "oracle_original")):
+        for program, column in (("seis", "seis_bundled"), ("hash", "original_bundled"),
+                                ("hash_O0", "original_O0_bundled")):
             rot = np.sort(df[column].to_numpy())
             rows.append(pd.DataFrame(dict(run=run, program=program, rank=np.arange(1, len(rot) + 1),
                                           rotation=rot, limit=25 if run == "1" else 35)))

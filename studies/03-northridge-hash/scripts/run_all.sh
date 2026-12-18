@@ -24,7 +24,7 @@ $PY scripts/02_figures.py
 # checkout, whose HASH sources build HASH's own sample drivers (REPRODUCE.md).
 # After the seis scripts: each oracle script first checks that its copy of the seis step reproduces
 # the results this run wrote, then runs the original on the same inputs.
-bash scripts/40_build_hash_drivers.sh  # build/hash/hash_driver1 to 3 (and -O0 builds, build/hash/O0)
+bash scripts/40_build_hash_drivers.sh  # build/hash/: v1.2's sample drivers and hash_seis, -O3 and -O0
 $PY scripts/41_oracle_hash.py           # results/oracle_*.csv|json
 $PY scripts/42_oracle_figures.py        # fig/oracle_rotations.*
 
@@ -43,4 +43,5 @@ fi
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
 $PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
-  --program "HASH=1.2"
+  --program "HASH=1.2" --program "HASH-seis-tables=1.2-modified" \
+  --note "HASH 1.2: rebuilt from seis's vendored sources with v1.2's vel.inc and param.inc put back (rot.inc keeps seis's 2-degree grid); HASH-seis-tables: hash_seis with seis's modified include files (larger takeoff tables, 1,000 picks). Both built with -O3 and -O0."

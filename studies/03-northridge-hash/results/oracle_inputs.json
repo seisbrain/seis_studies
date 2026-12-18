@@ -21,8 +21,19 @@
     7
   ],
   "compiler": "GNU Fortran (conda-forge gcc 15.3.0-8) 15.3.0",
-  "drivers": {
-    "1": "hash_driver1",
-    "modelled rays": "hash_seis"
+  "builds": {
+    "v1.2": "HASH v1.2's sources as seis vendors them, with vel.inc (takeoff tables 0-39 km deep in 3 km steps, 0-200 km in distance) and param.inc (npick0 500) put back to v1.2's values",
+    "seis's": "hash_seis with seis's include files: tables 0-100 km deep and 0-300 km in distance in 2 km steps, npick0 1000 (seis's vendor/README.md, 'Modifications')"
+  },
+  "programs": {
+    "original as distributed": "hash_driver1 to 3, v1.2, -O3 and -O0, on the files",
+    "like for like": "hash_driver1 (v1.2, -O3) for example 1; hash_seis with seis's tables (SEIS_BIN_DIR, -O3, and build/hash/seis/O0) for the modelled rays"
+  },
+  "rot5_identical_printed": {
+    "1": 24,
+    "2": 24,
+    "3": 24,
+    "2_all": 24,
+    "3_all": 24
   }
 }
