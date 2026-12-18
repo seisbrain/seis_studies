@@ -95,6 +95,20 @@ class TestRecord(unittest.TestCase):
             self.assertEqual(rec["packages"]["numpy"], "2.5.5")
             self.assertIsNone(rec["packages"]["obspy"])
 
+    def test_installed_commit_wins_and_a_mismatch_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            venv = Path(tmp)
+            (venv / "pyvenv.cfg").write_text("implementation = CPython\nversion_info = 3.14.0\n")
+            info = venv / "lib" / "python3.14" / "site-packages" / "seis-0.1.0.dist-info"
+            info.mkdir(parents=True)
+            (info / "METADATA").write_text("Metadata-Version: 2.1\nName: seis\nVersion: 0.1.0\n")
+            (info / "direct_url.json").write_text(json.dumps(
+                {"url": "https://example.org/seis", "vcs_info": {"vcs": "git", "commit_id": "abc1234def"}}))
+            rec = environment.record(venv=venv, seis_commit="abc1234")
+            self.assertEqual(rec["seis"]["commit"], "abc1234def")
+            with self.assertRaises(SystemExit):
+                environment.record(venv=venv, seis_commit="fff0000")
+
 
 if __name__ == "__main__":
     unittest.main()
