@@ -16,11 +16,16 @@ It fails when:
 A seis step that records wall-clock times makes them differ on every run. List each such value
 with --timed FILE:PATH: FILE is a JSON file under results/, PATH the keys from its top level,
 joined by dots, where * stands for every key of an object or every item of a list (for example
-summary.json:*.seconds). That file is then compared with HEAD without the values at those paths,
-and only there; a PATH that matches nothing in the committed file is an error.
+summary.json:*.seconds). For a CSV file under results/, PATH is a column name instead, where *
+stands for any characters (for example timing.csv:total_*). That file is then compared with HEAD
+without the values at those paths, and only there; a PATH that matches nothing in the committed
+file is an error.
 """
 
 import argparse
+import csv
+import fnmatch
+import io
 import json
 import subprocess
 import sys
@@ -58,6 +63,16 @@ def drop(value, path: list[str]) -> int:
     return sum(drop(value[k], rest) for k in keys)
 
 
+def drop_columns(rows: list[list[str]], path: list[str]) -> int:
+    """Remove the columns of a CSV table (header row first) whose names match `path`, a column name
+    where * stands for any characters, in place; return how many were removed."""
+    pattern = ".".join(path)
+    keep = [i for i, name in enumerate(rows[0] if rows else []) if not fnmatch.fnmatchcase(name, pattern)]
+    removed = len(rows[0]) - len(keep) if rows else 0
+    rows[:] = [[row[i] for i in keep if i < len(row)] for row in rows]
+    return removed
+
+
 def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
     """What keeps this run from being the committed one (empty if nothing)."""
     if git("rev-parse", "--git-dir").returncode:
@@ -81,11 +96,16 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
         if committed.returncode or not here.exists():
             out.append(f"results/{name} is not in both HEAD and this run")
             continue
-        a, b = json.loads(committed.stdout), json.loads(here.read_text())
+        if name.endswith(".csv"):
+            a, b = (list(csv.reader(io.StringIO(text))) for text in (committed.stdout, here.read_text()))
+            remove = drop_columns
+        else:
+            a, b = json.loads(committed.stdout), json.loads(here.read_text())
+            remove = drop
         for path in paths:
-            if not drop(a, path):
+            if not remove(a, path):
                 out.append(f"--timed {name}:{'.'.join(path)} matches nothing in the committed results/{name}")
-            drop(b, path)
+            remove(b, path)
         if a != b:
             out.append(f"results/{name} differs from HEAD beyond the values at --timed paths")
     return out
@@ -94,7 +114,7 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--timed", action="append", type=_timed, default=[], metavar="FILE:PATH",
-                        help="a wall-clock value in a JSON file under results/, left out of the comparison")
+                        help="wall-clock values in a JSON or CSV file under results/, left out of the comparison")
     found = problems(parser.parse_args(argv).timed)
     for line in found:
         print(line, file=sys.stderr)

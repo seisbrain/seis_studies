@@ -117,6 +117,18 @@ class TestCheckCommitted(unittest.TestCase):
         self.write("results/summary.json", json.dumps(s))
         self.assertFails("beyond the values at --timed paths", "summary.json:*.seconds", "summary.json:runs.*.seconds")
 
+    def test_timed_csv_columns_are_left_out_and_the_rest_compared(self):
+        self.write("results/timing.csv", "path,total_median,total_max,seconds\nseis,1.0,2.0,3.0\n")
+        self.git("add", "results/timing.csv")
+        self.git("-c", "commit.gpgsign=false", "commit", "-qm", "timing")
+        self.write("results/timing.csv", "path,total_median,total_max,seconds\nseis,1.5,2.5,3.5\n")
+        self.assertFails("results/timing.csv differs from HEAD")
+        self.assertFails("beyond the values at --timed paths", "timing.csv:total_*")
+        self.assertPasses("timing.csv:total_*", "timing.csv:seconds")
+        self.write("results/timing.csv", "path,total_median,total_max,seconds\nObsPy,1.5,2.5,3.5\n")
+        self.assertFails("beyond the values at --timed paths", "timing.csv:total_*", "timing.csv:seconds")
+        self.assertFails("matches nothing", "timing.csv:total_*", "timing.csv:second")
+
     def test_a_timed_path_that_matches_nothing_fails(self):
         self.assertFails("matches nothing", "summary.json:UUSS.second")
 

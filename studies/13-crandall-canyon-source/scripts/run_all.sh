@@ -27,12 +27,16 @@ $PY scripts/40_oracle_sourcespec.py     # results/oracle_*.csv|json
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
 
-# Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/ (staged or not).
-# A rerun on the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study").
-# No step records wall-clock times, so nothing is left out.
+# Optional: CHECK_COMMITTED=1 fails unless this run reproduced what is committed in results/ and the
+# CSVs of fig/, staged or not, with no new files (tools/check_committed.py). A rerun on the study's
+# own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"). If a seis step records
+# wall-clock times, add --timed FILE:PATH for each (for example --timed summary.json:*.seconds).
+# No step of this study records wall-clock times.
 if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
-  git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
-  git diff --exit-code --stat HEAD -- results/ || { echo "results/ differs from the committed results" >&2; exit 1; }
+  CHECK_TOOL=tools/check_committed.py
+  [ -f "$CHECK_TOOL" ] || CHECK_TOOL=../../tools/check_committed.py
+  [ -f "$CHECK_TOOL" ] || { echo "CHECK_COMMITTED=1 needs a checkout of seis_studies" >&2; exit 1; }
+  $PY "$CHECK_TOOL"
 fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every
