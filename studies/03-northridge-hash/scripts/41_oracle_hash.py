@@ -4,10 +4,10 @@
 
 The builds (scripts/40_build_hash_drivers.sh, from the HASH sources seis vendors):
 
-- v1.2: HASH v1.2's sources with the two include files seis changed put back to v1.2's values
-  (takeoff tables 0-39 km deep in 3 km steps and 0-200 km in distance, 500 picks per event):
-  HASH's own sample drivers hash_driver1 to hash_driver3 and seis's driver hash_seis, at -O3
-  and -O0;
+- v1.2: HASH v1.2's sources with two of the three include files seis changed put back to v1.2's
+  values (takeoff tables 0-39 km deep in 3 km steps and 0-200 km in distance, 500 picks per event;
+  rot.inc keeps seis's 2 degrees): HASH's own sample drivers hash_driver1 to hash_driver3 and
+  seis's driver hash_seis, at -O3 and -O0;
 - seis's: hash_seis with seis's include files (tables 0-100 km deep and 0-300 km in distance, in
   2 km steps), at -O3 from SEIS_BIN_DIR (seis's scripts/build_reference.sh; seis's oracle tests run
   it) and at -O0.
@@ -24,6 +24,10 @@ The comparisons:
 3. The causes between the two, with one trial (nothing random but the subsets of events with more
    than 500 acceptable mechanisms): the tables, the model, the drivers' rays and the optimisation
    level.
+
+The -O0 builds are compared with -O3 and with the bundled outputs, never with seis: at -O0 (gfortran
+15.3, x86-64) HASH v1.2's FOCALAMP_MC reads a stale step of its S/P tables after its first call and
+ignores the S/P ratios of every later event (seis PR #47, open).
 
 The 30-trial runs are compared in eight random realizations of each side: the original's single
 random stream moved on by reordering the events, seis's seeds 0 to 7.
@@ -447,8 +451,8 @@ for run in FILE_RUNS:
     n, c = file_control(run)
     for build in V12:
         reals = []
-        # -O0 prints the same as -O3 for drivers 1 and 2 (section 8): one realization of them is enough
-        for k in SHIFTS if build == "O3" or n == 3 else SHIFTS[:1]:
+        # -O0: one realization, compared with -O3 and the bundled outputs only (section 3)
+        for k in SHIFTS if build == "O3" else SHIFTS[:1]:
             rows, _, log = run_driver(n, c, shift=k, bindir=V12[build])
             reals.append(preferred(rows))
             if k == 0:
@@ -470,8 +474,9 @@ for run in RUNS:
     like[run] = [hash_seis(run, shift=k)[0] for k in SHIFTS]
     both = oracle_catalog(run).merge(like[run][0], on="event_id", suffixes=("", "_d"))  # as seis's tests run it
     assert len(both) == 24 and all((both[k] == both[k + "_d"]).all() for k in KEEP[1:]), run
-like_O0 = {run: [hash_seis(run, SEIS_TABLES_O0, shift=k)[0] for k in (SHIFTS if run[0] == "3" else SHIFTS[:1])]
-           for run in ("2", "3", "2_all", "3_all")}
+# hash_seis built with -O0, for section 8 only: at -O0 HASH v1.2's FOCALAMP_MC reads a stale step of its S/P
+# tables after its first call (seis PR #47), so the -O0 builds are not compared with seis
+like_O0 = {run: hash_seis(run, SEIS_TABLES_O0)[0] for run in ("2", "3", "2_all", "3_all")}
 
 summary = []
 for run in RUNS:
@@ -480,15 +485,13 @@ for run in RUNS:
     df["seis_oracle"] = df.event_id.map(rotations(s, o))
     df["oracle_bundled"] = df.event_id.map(rotations(o, ref))
     df["seis_bundled"] = df.event_id.map(rotations(s, ref))
-    if run in like_O0:
-        df["oracle_O0_bundled"] = df.event_id.map(rotations(like_O0[run][0], ref))
-        df["seis_oracle_O0"] = df.event_id.map(rotations(s, like_O0[run][0]))
     if run in FILE_RUNS:
         for build, tag in (("O3", "original"), ("O0", "original_O0")):
             x = originals[run, build][0]
             df = df.merge(x[KEEP].rename(columns={k: f"{k}_{tag}" for k in KEEP[1:]}), on="event_id", how="left")
             df[f"{tag}_bundled"] = df.event_id.map(rotations(x, ref))
-            df[f"seis_{tag}"] = df.event_id.map(rotations(s, x))
+            if build == "O3":  # -O0 is not compared with seis (section 3)
+                df[f"seis_{tag}"] = df.event_id.map(rotations(s, x))
     df.to_csv(OUT / f"oracle_example{run}.csv", index=False)
     med, tail = (10, 25) if run == "1" else (15, 35)
     summary.append(dict(
@@ -514,16 +517,21 @@ for run in FILE_RUNS:
         o = originals[run, build][0]
         m = o.merge(s, on="event_id", suffixes=("", "_seis"))
         rb, rs = rotations(o, ref), rotations(s, o)
+        # -O0 is compared with the bundled output and with -O3, not with seis (section 3)
+        vs_seis = dict(
+            same_polarity_counts=int((m.n == m.n_seis).sum()), same_ratio_counts=int((m.ratios == m.ratios_seis).sum()),
+            same_grades=int((m.grade == m.grade_seis).sum()),
+            median_rotation_seis=rs.median(), largest_rotation_seis=rs.max(),
+            seis_identical_as_printed=int(printed_alike(s, o).sum()))
+        if build != "O3":
+            vs_seis = dict.fromkeys(vs_seis, np.nan)
         original_rows.append(dict(
             run=run, program=f"hash_driver{run[0]}, v1.2, -{build}", solutions=len(o), polarities=o.n.sum(),
             ratios=o.ratios.sum(), **{g: o.grade.eq(g).sum() for g in "ABCD"}, median_misfit=o.misfit.median(),
             identical_printed_bundled=int(same_printed(o, ref).sum()),
             same_angles_and_grade_bundled=int(same_angles_and_grade(o, ref).sum()),
             median_rotation_bundled=rb.median(), largest_rotation_bundled=rb.max(), within_tail_bundled=int(rb.le(tail).sum()),
-            same_polarity_counts=int((m.n == m.n_seis).sum()), same_ratio_counts=int((m.ratios == m.ratios_seis).sum()),
-            same_grades=int((m.grade == m.grade_seis).sum()),
-            median_rotation_seis=rs.median(), largest_rotation_seis=rs.max(),
-            seis_identical_as_printed=int(printed_alike(s, o).sum()),
+            **vs_seis,
             identical_printed_O0_O3=int(same_printed(o, originals[run, "O3"][0]).sum()),
             trial_depths_outside_table=outside[run, build], rot5_identical=rot5[run] if build == "O3" else np.nan))
 pd.DataFrame(original_rows).to_csv(OUT / "oracle_original.csv", index=False)
@@ -620,17 +628,15 @@ def monte_carlo(run, oracle, o, s):
                                median_misfit=r.misfit.median(), mean_probability=r.probability.mean()))
 
 
-LIKE, LIKE_O0, ORIG, ORIG_O0 = ("hash_seis, seis's tables, -O3", "hash_seis, seis's tables, -O0",
-                                "sample drivers, v1.2, -O3", "sample drivers, v1.2, -O0")
+# Like for like: hash_seis for the modelled rays; example 1's like-for-like oracle is hash_driver1, which is
+# also the original as distributed, so it is recorded once, under the sample drivers.
+LIKE, ORIG = "hash_seis, seis's tables, -O3", "sample drivers, v1.2, -O3"
 for run in RUNS:
     if run == "3_open":
         continue  # identical to 3 on both sides (no event has a gap beyond the limits)
-    monte_carlo(run, LIKE, like[run], seis_reals[run])
-    if run in like_O0 and run[0] == "3":
-        monte_carlo(run, LIKE_O0, like_O0[run], seis_reals[run])
+    if run != "1":
+        monte_carlo(run, LIKE, like[run], seis_reals[run])
     monte_carlo(run, ORIG, originals[run, "O3"], seis_reals[run])
-    if run[0] == "3":
-        monte_carlo(run, ORIG_O0, originals[run, "O0"], seis_reals[run])
 pd.DataFrame(noise).to_csv(OUT / "oracle_noise.csv", index=False)
 pd.DataFrame(grades).to_csv(OUT / "oracle_grades.csv", index=False)
 
@@ -674,15 +680,15 @@ def cause(step, run, build, x, y, printed=False):
                        identical_as_printed=int(printed_alike(y, x).sum()) if printed else np.nan))
 
 
-exe = {"O3": V12["O3"] / "hash_seis", "O0": BUILD / "v1.2" / "O0" / "hash_seis"}
+exe = {"O3": V12["O3"] / "hash_seis"}
 for run in ("2", "3"):
     n, c1 = file_control(run, n_trials=1)
     seis_default = seis_tables(run)[0]
     assert rotations(seis_default, seis_run(run, n_trials=1)).max() < 1e-6  # the study's seis, through the arrays
     seis_v12 = seis_tables(run, V12_GRID)[0]
     seis_profile = seis_tables(run, V12_GRID, profile=True)[0]
-    for build in ("O3", "O0") if run == "3" else ("O3",):
-        tables_seis = hash_seis(run, REFERENCE if build == "O3" else SEIS_TABLES_O0, n_trials=1)[0]
+    for build in ("O3",):  # -O0 is not compared with seis (section 3)
+        tables_seis = hash_seis(run, REFERENCE, n_trials=1)[0]
         tables_v12 = hash_seis(run, exe[build], n_trials=1)[0]
         profile = hash_seis(run, exe[build], n_trials=1, profile=True)[0]
         own = driver(n, c1, bindir=V12[build])
@@ -852,7 +858,7 @@ for run in FILE_RUNS:
                          identical_printed_fields=int(same_printed(y, x).sum()), **stats(y, x)))
 for run in like_O0:
     compiler.append(dict(run=run, program="hash_seis, seis's tables", trials=30, against="-O3",
-                         identical_printed_fields=np.nan, **stats(like_O0[run][0], like[run][0])))
+                         identical_printed_fields=np.nan, **stats(like_O0[run], like[run][0])))
 for run in ("2", "3"):
     compiler.append(dict(run=run, program="hash_seis, seis's tables", trials=1, against="-O3",
                          identical_printed_fields=np.nan,
@@ -906,7 +912,11 @@ for run, g in single.groupby("run", sort=False):
 save("oracle_tolerances", {
     "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial "
               "limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
-    "one_trial": one_trial, "monte_carlo": mc_limits,
+    "one_trial": one_trial,
+    "monte_carlo": {"note": "like for like: hash_seis for examples 2 and 3; example 1's like-for-like oracle is "
+                            "hash_driver1, the original as distributed, recorded under 'sample drivers, v1.2, -O3'. "
+                            "The -O0 builds are not compared with seis: at -O0 HASH v1.2's FOCALAMP_MC ignores the "
+                            "S/P ratios after the first event (seis PR #47)", **mc_limits},
     "acceptable_sets": dict(print_step_degrees=PRINT_STEP, rounding_bound=tol / 3, tolerance=tol,
                             nearest_distinct_mechanisms=closest)})
 save("oracle_inputs", dict(
@@ -922,5 +932,5 @@ save("oracle_inputs", dict(
                       "steps, npick0 1000 (seis's vendor/README.md, 'Modifications')"},
     programs={"original as distributed": "hash_driver1 to 3, v1.2, -O3 and -O0, on the files",
               "like for like": "hash_driver1 (v1.2, -O3) for example 1; hash_seis with seis's tables (SEIS_BIN_DIR, "
-                               "-O3, and build/hash/seis/O0) for the modelled rays"},
+                               "-O3) for the modelled rays; build/hash/seis/O0 only against -O3 (section 8)"},
     rot5_identical_printed=rot5))
