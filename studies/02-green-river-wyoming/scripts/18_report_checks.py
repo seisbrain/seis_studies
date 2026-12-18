@@ -23,7 +23,9 @@ import json
 import pickle
 import sys
 
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))  # scripts dir (python -I)
+sys.path.insert(
+    0, str(__import__("pathlib").Path(__file__).resolve().parent)
+)  # scripts dir (python -I)
 import numpy as np
 import pandas as pd
 from common import DATA, DETAIL_START, OUT, km_xy, uuss_model
@@ -33,30 +35,55 @@ ml = pd.read_csv(OUT / "ml_seis.csv", index_col="event_id")
 res = {"mw_minus_uu_ml": {}}
 for name, p in src["params"].items():
     d = (p.mw - ml.uu_ml.reindex(p.index)).dropna()
-    res["mw_minus_uu_ml"][name] = {"n": int(len(d)), "median": round(float(d.median()), 2), "std": round(float(d.std()), 2)}
+    res["mw_minus_uu_ml"][name] = {
+        "n": int(len(d)),
+        "median": round(float(d.median()), 2),
+        "std": round(float(d.std()), 2),
+    }
 h = pickle.load(open(OUT / "polarity_mechanisms.pkl", "rb"))["hash"]
-res["hash_default_gaps"] = {"mechanisms": int(len(h)), "azimuthal_gap_le_90": int((h.azimuthal_gap <= 90).sum()),
-                            "azimuthal_gap_median": round(float(h.azimuthal_gap.median()), 0)}
+res["hash_default_gaps"] = {
+    "mechanisms": int(len(h)),
+    "azimuthal_gap_le_90": int((h.azimuthal_gap <= 90).sum()),
+    "azimuthal_gap_median": round(float(h.azimuthal_gap.median()), 0),
+}
 
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
 cat = hyp["catalogs"]["fixed_elev"]
 pref = cat.origins[cat.origins.preferred]
 arr = cat.arrivals[cat.arrivals.origin_id.isin(pref.resource_id)]
 arr = arr.assign(station=arr.pick_id.map(cat.picks.set_index("resource_id").station))
-arr = arr[arr.origin_id.map(pref.set_index("resource_id").time) >= pd.Timestamp(DETAIL_START)]
-per = arr.groupby(["station", "phase"]).agg(n=("time_residual", "size"), residual_s=("time_residual", "median"),
-                                             distance_deg=("distance", "median"))
+arr = arr[
+    arr.origin_id.map(pref.set_index("resource_id").time) >= pd.Timestamp(DETAIL_START)
+]
+per = arr.groupby(["station", "phase"]).agg(
+    n=("time_residual", "size"),
+    residual_s=("time_residual", "median"),
+    distance_deg=("distance", "median"),
+)
 per = per[per.n >= 5].round(2).sort_values("distance_deg")
-res["residuals_elevation_delays_only"] = [{"station": st, "phase": ph, **row} for (st, ph), row in per.to_dict("index").items()]
+res["residuals_elevation_delays_only"] = [
+    {"station": st, "phase": ph, **row}
+    for (st, ph), row in per.to_dict("index").items()
+]
 scan = pd.DataFrame({z: s.standard_error for z, s in hyp["scan"]["terms"].items()})
-deep = {d["id"]: d["time"][:10] for d in json.loads((OUT / "catalog_summary.json").read_text())["deep_events_gt10km"]}
+deep = {
+    d["id"]: d["time"][:10]
+    for d in json.loads((OUT / "catalog_summary.json").read_text())[
+        "deep_events_gt10km"
+    ]
+}
 rows = {}
 for event_id in scan.index:
     comcat_id = "uu" + event_id.rsplit("/", 1)[-1]
     if comcat_id in deep and scan.loc[event_id, [480.0, 12000.0]].notna().all():
-        rows[comcat_id] = {"date": deep[comcat_id], "rms_480m": round(float(scan.loc[event_id, 480.0]), 3),
-                           "rms_12km": round(float(scan.loc[event_id, 12000.0]), 3),
-                           "lower_at_12km": round(float(scan.loc[event_id, 480.0] - scan.loc[event_id, 12000.0]), 3)}
+        rows[comcat_id] = {
+            "date": deep[comcat_id],
+            "rms_480m": round(float(scan.loc[event_id, 480.0]), 3),
+            "rms_12km": round(float(scan.loc[event_id, 12000.0]), 3),
+            "lower_at_12km": round(
+                float(scan.loc[event_id, 480.0] - scan.loc[event_id, 12000.0]), 3
+            ),
+        }
 res["deep_events_depth_scan"] = dict(sorted(rows.items(), key=lambda kv: kv[1]["date"]))
 
 nll = pickle.load(open(OUT / "nll.pkl", "rb"))["runs"]
@@ -66,15 +93,27 @@ for name, run in nll.items():
     # as 09_location_figures.py: events NonLinLoc did not locate keep their
     # input origin as preferred, so take only NonLinLoc's own origins
     pref = run.origins[run.origins.preferred]
-    origin = pref[pref.method_id.astype(str).str.contains("nonlinloc")].set_index("event_id")
+    origin = pref[pref.method_id.astype(str).str.contains("nonlinloc")].set_index(
+        "event_id"
+    )
     located[name] = origin
-    res["nonlinloc"][name] = {"events": int(len(origin)), "not_located": int(len(pref) - len(origin)),
-                              "depth_m_bsl_median": round(float(origin.depth.median()), 0),
-                              "rms_s_median": round(float(origin.standard_error.median()), 3)}
+    res["nonlinloc"][name] = {
+        "events": int(len(origin)),
+        "not_located": int(len(pref) - len(origin)),
+        "depth_m_bsl_median": round(float(origin.depth.median()), 0),
+        "rms_s_median": round(float(origin.standard_error.median()), 3),
+    }
 both = sorted(set.intersection(*(set(o.index) for o in located.values())))
-res["nonlinloc_located_in_every_run"] = {"events": len(both), **{
-    name: {"depth_m_bsl_median": round(float(o.loc[both].depth.median()), 0), "rms_s_median": round(float(o.loc[both].standard_error.median()), 3)}
-    for name, o in located.items()}}
+res["nonlinloc_located_in_every_run"] = {
+    "events": len(both),
+    **{
+        name: {
+            "depth_m_bsl_median": round(float(o.loc[both].depth.median()), 0),
+            "rms_s_median": round(float(o.loc[both].standard_error.median()), 3),
+        }
+        for name, o in located.items()
+    },
+}
 
 # The catalog and its products (01_download_catalog.sh)
 wide = pd.read_csv(DATA / "comcat_look" / "wide.csv")
@@ -84,10 +123,18 @@ tensors = []
 for f in details:
     products = json.load(open(f))["properties"]["products"]
     for src in sources:
-        sources[src] += any(p.get("source") == src for p in products.get("phase-data", []))
-    tensors += [f.stem + " " + p.get("source", "") for p in products.get("moment-tensor", [])]
-res["catalog_products"] = {"wide_box_events": int(len(wide)), "box_details": len(details),
-                           "events_with_phase_data": sources, "moment_tensors": tensors}
+        sources[src] += any(
+            p.get("source") == src for p in products.get("phase-data", [])
+        )
+    tensors += [
+        f.stem + " " + p.get("source", "") for p in products.get("moment-tensor", [])
+    ]
+res["catalog_products"] = {
+    "wide_box_events": int(len(wide)),
+    "box_details": len(details),
+    "events_with_phase_data": sources,
+    "moment_tensors": tensors,
+}
 
 top = float(uuss_model(datum=1990.0).depth.values[0])  # model top, m below sea level
 start = hyp["catalogs"]["fixed_terms"].origins
@@ -95,16 +142,27 @@ start = start[start.preferred].set_index("event_id")
 reloc = pickle.load(open(OUT / "relocation.pkl", "rb"))["results"]
 grow = reloc["growclust"]
 above = grow[grow.depth < top]
-res["growclust_above_model_top"] = {"model_top_m_bsl": top, "events": int(len(above)),
-                                    "most_above_m": round(float(top - above.depth.min()), 0) if len(above) else 0.0}
-la_ids = start[start.latitude.between(41.53, 41.60) & start.longitude.between(-109.93, -109.83)].index
+res["growclust_above_model_top"] = {
+    "model_top_m_bsl": top,
+    "events": int(len(above)),
+    "most_above_m": round(float(top - above.depth.min()), 0) if len(above) else 0.0,
+}
+la_ids = start[
+    start.latitude.between(41.53, 41.60) & start.longitude.between(-109.93, -109.83)
+].index
 la = {k: v[v.index.isin(la_ids)] for k, v in reloc.items()}
 both = la["growclust"].index.intersection(la["hypodd"].index)
 xg, _ = km_xy(la["growclust"].loc[both].latitude, la["growclust"].loc[both].longitude)
 xh, _ = km_xy(la["hypodd"].loc[both].latitude, la["hypodd"].loc[both].longitude)
 _, yh = km_xy(la["hypodd"].latitude, la["hypodd"].longitude)
-res["little_america"] = {"hypodd_events": int(len(la["hypodd"])), "hypodd_longitude_median": round(float(la["hypodd"].longitude.median()), 4),
-                         "hypodd_north_south_p5_p95_km": round(float(np.subtract(*np.percentile(yh, [95, 5]))), 2),
-                         "events_in_both": int(len(both)), "growclust_east_of_hypodd_km_median": round(float(np.median(xg - xh)), 2)}
+res["little_america"] = {
+    "hypodd_events": int(len(la["hypodd"])),
+    "hypodd_longitude_median": round(float(la["hypodd"].longitude.median()), 4),
+    "hypodd_north_south_p5_p95_km": round(
+        float(np.subtract(*np.percentile(yh, [95, 5]))), 2
+    ),
+    "events_in_both": int(len(both)),
+    "growclust_east_of_hypodd_km_median": round(float(np.median(xg - xh)), 2),
+}
 (OUT / "report_checks.json").write_text(json.dumps(res, indent=1))
 print(json.dumps(res, indent=1))

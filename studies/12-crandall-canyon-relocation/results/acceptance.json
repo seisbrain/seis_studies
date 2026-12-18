@@ -1,0 +1,261 @@
+[
+  {
+    "criterion": "Exact catalog keys",
+    "limit": 298,
+    "observed": 298,
+    "verdict": "met",
+    "reason": "All common active station phases"
+  },
+  {
+    "criterion": "Catalog time error (s)",
+    "limit": "≤1e-06",
+    "observed": 0.0,
+    "verdict": "met",
+    "reason": "Worst absolute discrepancy across available pairs"
+  },
+  {
+    "criterion": "Unique matching correlation keys",
+    "limit": 219,
+    "observed": 219,
+    "verdict": "met",
+    "reason": "One per station phase and event pair"
+  },
+  {
+    "criterion": "Coefficients in (0, 1.01]",
+    "limit": "all",
+    "observed": 219,
+    "verdict": "met",
+    "reason": "Finite positive peaks"
+  },
+  {
+    "criterion": "Squared weight error",
+    "limit": "≤1e-09",
+    "observed": 0.0,
+    "verdict": "met",
+    "reason": "Worst absolute discrepancy across available pairs"
+  },
+  {
+    "criterion": "Corrected time error (s)",
+    "limit": "≤1e-06",
+    "observed": 1.942890293094024e-16,
+    "verdict": "met",
+    "reason": "Worst absolute discrepancy across available pairs"
+  },
+  {
+    "criterion": "Independent lag checks",
+    "limit": "≥20",
+    "observed": 219,
+    "verdict": "met",
+    "reason": "Fully normalized ObsPy peaks"
+  },
+  {
+    "criterion": "Phase coverage",
+    "limit": "2",
+    "observed": 2,
+    "verdict": "met",
+    "reason": "P and mean horizontal S"
+  },
+  {
+    "criterion": "Lag discrepancy (samples)",
+    "limit": "≤0.5",
+    "observed": 0.49879919998148115,
+    "verdict": "met",
+    "reason": "Worst absolute discrepancy across available pairs"
+  },
+  {
+    "criterion": "Screened fraction",
+    "limit": ">0.056338",
+    "observed": 0.6118721461187214,
+    "verdict": "met",
+    "reason": "Measured signal vs measured pre-event pairs"
+  },
+  {
+    "criterion": "Median absolute correction (s)",
+    "limit": "≤0.1",
+    "observed": 0.10694240940503774,
+    "verdict": "missed",
+    "reason": "cc ≥ 0.60"
+  },
+  {
+    "criterion": "Corrections within 0.20 s",
+    "limit": "≥0.9",
+    "observed": 0.7985074626865671,
+    "verdict": "missed",
+    "reason": "cc ≥ 0.60"
+  },
+  {
+    "criterion": "Independent station support",
+    "limit": "≥4 on a pair",
+    "observed": 7,
+    "verdict": "met",
+    "reason": "Only pairs reaching four can stand alone"
+  },
+  {
+    "criterion": "GrowClust catalog members",
+    "limit": "≥6 including collapse",
+    "observed": 0,
+    "verdict": "missed",
+    "reason": "No relocated group includes the collapse"
+  },
+  {
+    "criterion": "GrowClust catalog members (collapse kept)",
+    "limit": "≥6 including collapse",
+    "observed": 7,
+    "verdict": "met",
+    "reason": "vshiftmax=5000 m"
+  },
+  {
+    "criterion": "GrowClust combined members",
+    "limit": "≥6 including collapse",
+    "observed": 0,
+    "verdict": "missed",
+    "reason": "No relocated group includes the collapse"
+  },
+  {
+    "criterion": "GrowClust combined members (collapse kept)",
+    "limit": "≥6 including collapse",
+    "observed": 7,
+    "verdict": "met",
+    "reason": "vshiftmax=5000 m"
+  },
+  {
+    "criterion": "HypoDD catalog members",
+    "limit": "≥6 including collapse",
+    "observed": 0,
+    "verdict": "missed",
+    "reason": "No relocated group includes the collapse"
+  },
+  {
+    "criterion": "HypoDD catalog members (collapse kept)",
+    "limit": "≥6 including collapse",
+    "observed": 8,
+    "verdict": "met",
+    "reason": "SVD with remove_airquakes=False"
+  },
+  {
+    "criterion": "HypoDD combined members",
+    "limit": "≥6 including collapse",
+    "observed": 0,
+    "verdict": "missed",
+    "reason": "No relocated group includes the collapse"
+  },
+  {
+    "criterion": "HypoDD combined members (collapse kept)",
+    "limit": "≥6 including collapse",
+    "observed": 8,
+    "verdict": "met",
+    "reason": "SVD with remove_airquakes=False"
+  },
+  {
+    "criterion": "GrowClust common members",
+    "limit": "≥6",
+    "observed": 0,
+    "verdict": "missed",
+    "reason": "No relocated group includes the collapse"
+  },
+  {
+    "criterion": "GrowClust common members (collapse kept)",
+    "limit": "≥6",
+    "observed": 7,
+    "verdict": "met",
+    "reason": "vshiftmax=5000 m"
+  },
+  {
+    "criterion": "GrowClust median relative shift (km)",
+    "limit": "≤0.62",
+    "observed": "0 comparable events",
+    "verdict": "missed",
+    "reason": "Skipped collapse counts as a miss. No relative distance can be measured."
+  },
+  {
+    "criterion": "GrowClust median relative shift (km) (collapse kept)",
+    "limit": "≤0.62",
+    "observed": 1.191919388713555,
+    "verdict": "missed",
+    "reason": "vshiftmax=5000 m"
+  },
+  {
+    "criterion": "HypoDD common members",
+    "limit": "≥6",
+    "observed": 0,
+    "verdict": "missed",
+    "reason": "No relocated group includes the collapse"
+  },
+  {
+    "criterion": "HypoDD common members (collapse kept)",
+    "limit": "≥6",
+    "observed": 8,
+    "verdict": "met",
+    "reason": "SVD with remove_airquakes=False"
+  },
+  {
+    "criterion": "HypoDD median relative shift (km)",
+    "limit": "≤0.62",
+    "observed": "0 comparable events",
+    "verdict": "missed",
+    "reason": "Skipped collapse counts as a miss. No relative distance can be measured."
+  },
+  {
+    "criterion": "HypoDD median relative shift (km) (collapse kept)",
+    "limit": "≤0.62",
+    "observed": 0.346170826026854,
+    "verdict": "met",
+    "reason": "SVD with remove_airquakes=False"
+  },
+  {
+    "criterion": "GrowClust catalog maximum vertical offset (km)",
+    "limit": "≤0.80",
+    "observed": "0 comparable events",
+    "verdict": "missed",
+    "reason": "Skipped collapse counts as a miss. No relative distance can be measured."
+  },
+  {
+    "criterion": "GrowClust catalog maximum vertical offset (km) (collapse kept)",
+    "limit": "≤0.80",
+    "observed": 6.840557816882759,
+    "verdict": "missed",
+    "reason": "vshiftmax=5000 m"
+  },
+  {
+    "criterion": "GrowClust combined maximum vertical offset (km)",
+    "limit": "≤0.80",
+    "observed": "0 comparable events",
+    "verdict": "missed",
+    "reason": "Skipped collapse counts as a miss. No relative distance can be measured."
+  },
+  {
+    "criterion": "GrowClust combined maximum vertical offset (km) (collapse kept)",
+    "limit": "≤0.80",
+    "observed": 8.562741903920225,
+    "verdict": "missed",
+    "reason": "vshiftmax=5000 m"
+  },
+  {
+    "criterion": "HypoDD catalog maximum vertical offset (km)",
+    "limit": "≤0.80",
+    "observed": "0 comparable events",
+    "verdict": "missed",
+    "reason": "Skipped collapse counts as a miss. No relative distance can be measured."
+  },
+  {
+    "criterion": "HypoDD catalog maximum vertical offset (km) (collapse kept)",
+    "limit": "≤0.80",
+    "observed": 22.1997623155822,
+    "verdict": "missed",
+    "reason": "SVD with remove_airquakes=False"
+  },
+  {
+    "criterion": "HypoDD combined maximum vertical offset (km)",
+    "limit": "≤0.80",
+    "observed": "0 comparable events",
+    "verdict": "missed",
+    "reason": "Skipped collapse counts as a miss. No relative distance can be measured."
+  },
+  {
+    "criterion": "HypoDD combined maximum vertical offset (km) (collapse kept)",
+    "limit": "≤0.80",
+    "observed": 5.660795675582576,
+    "verdict": "missed",
+    "reason": "SVD with remove_airquakes=False"
+  }
+]

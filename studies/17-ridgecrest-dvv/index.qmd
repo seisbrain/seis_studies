@@ -1,0 +1,85 @@
+---
+title: "Did the Ridgecrest Mw 7.1 slow the near surface at CLC and SRT?"
+subtitle: "Single-station noise autocorrelations at CI.CLC and CI.SRT, 26 June to 1 August 2019"
+description: "Daily autocorrelations prepared with ObsPy, NumPy, SciPy and seis, then dv/v measured with seis's stretching, WCC and MWCS, against the drops Boschelli et al. (2021) found after the Ridgecrest Mw 7.1."
+region: "Ridgecrest, California, USA"
+programs: [response removal, dv/v (stretching, WCC, MWCS)]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/17-ridgecrest-dvv/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/17-ridgecrest-dvv/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/data/SOURCE.md).
+
+## The question
+
+A researcher monitoring near-surface damage after a large earthquake, with a few weeks of continuous data from two permanent stations, asks: from single-station autocorrelations that I prepare myself, does seis measure the velocity drop after the Mw 7.1 that Boschelli et al. (2021) found at CLC and SRT, with the right sign, timing and size? The paper reports maximum drops of −1.3 % to −0.4 % at six permanent stations including these two, no change after the Mw 6.4 34 hours earlier, and recovery at SRT after about three months; it does not give the value per station.
+
+## Summary
+
+- **Sign and timing.** Both stations slow after the Mw 7.1 in all three methods. Measured from 5 July (the day between the mainshocks), the stretching drop is −1.40 percentage points at CLC (lowest on 7 July) and −0.27 points at SRT (lowest on 13 July), both inside the −2.6 to −0.2 range.
+- **Size against noise.** CLC's drop is 14.6 pre-event daily standard deviations; SRT's only 2.4, short of the three required.
+- **5 July.** At CLC, stretching rises to +0.70 % on 5 July, half the size of the drop, so the drop measured from that day is inflated; WCC barely moves that day and finds a drop of only −0.36 points, 1.04 points from stretching. At SRT, WCC and stretching agree within 0.04 points, and the three methods within 0.07.
+- **Recovery.** SRT ends on 1 August 1.2 standard deviations below its pre-event mean; CLC ends 0.12 points below its own on 31 July.
+- **Acceptance.** 8 of 11 limits met. The misses are SRT's detection, CLC's 5 July departure and CLC's WCC–stretching agreement.
+
+## 1. Data
+
+From the SCEDC: day files of BHE, BHN and BHZ at CI.CLC and CI.SRT (40 Hz counts) from 26 June to 1 August 2019, their StationXML, and the SCSN Mw 6.4 (4 July, 17:33:49 UTC) and Mw 7.1 (6 July, 03:19:53 UTC) as QuakeML. SRT has all 37 days; CLC has 33, with no data on 12–14 July and 1 August, and its 11 July record holds no complete hour ([`results/hours.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/results/hours.csv)).
+
+## 2. Results
+
+### Preparing the autocorrelations
+
+seis measures dv/v; preparing the correlation functions is the user's job. [`scripts/01_correlations.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/scripts/01_correlations.py), following the paper where it is specific ([`results/processing.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/results/processing.csv)):
+
+- per day, removes the response to velocity with seis (0.2/0.5/8/9.5 Hz prefilter), resamples from 40 to 20 Hz with SciPy's polyphase filter, and bandpasses at 1–7 Hz (four-pole, zero-phase);
+- drops incomplete hours and hours where any component's RMS is zero or above three times that component's daily median hourly RMS (the study's reading of the paper's muting of loud hours; the median keeps aftershocks from raising the threshold);
+- applies one-bit normalisation, filters again, normalises each hour, and averages the EE, EN, EZ, NN, NZ and ZZ autocorrelations over the accepted hours of each day, keeping ±20 s, without spectral whitening.
+
+The reference is the mean of the daily stacks of each station and pair over the whole window (32 days with a daily value at CLC, 37 at SRT; [`results/daily.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/results/daily.csv)), instead of the paper's 15 months. The pre-event noise level is the standard deviation of the 8 daily values from 26 June to 3 July.
+
+### Measuring dv/v
+
+[`scripts/02_measure.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/scripts/02_measure.py) measures every day against the reference with `wf.stretching` (both sides, 2–10 s lag, ±2 %), `wf.wcc` and `wf.mwcs` (2 s windows every 0.5 s), and combines the six pairs with squared stretching correlations as weights ([`results/measurement.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/results/measurement.json)). Of 1,242 pair fits, 1,221 are usable ([`results/fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/results/fits.csv); daily series in [`results/daily.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/results/daily.csv)).
+
+![Daily dv/v of the three methods at CLC and SRT, at noon UTC; dotted and dashed lines mark the Mw 6.4 and Mw 7.1. Gaps are days without data or without a complete hour.](fig/dvv.png){#fig-dvv fig-alt="At CLC, stretching and MWCS jump up on 5 July, between the mainshocks, and then drop sharply; WCC drops without the jump. SRT shows a smaller, more sustained decrease in all three methods and remains below its pre-event mean at the end."}
+
+| Station | Before 4 July, mean ± SD | 5 July | Lowest after 6 July | Last day | Rebound from the lowest |
+|---|---|---|---|---|---|
+| CLC | −0.012 ± 0.096 % | +0.696 % | −0.704 % on 7 July | −0.131 % on 31 July | +0.573 points |
+| SRT | +0.110 ± 0.113 % | +0.071 % | −0.204 % on 13 July | −0.030 % on 1 August | +0.174 points |
+
+: Stretching ([`results/metrics.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/results/metrics.csv), which also has WCC and MWCS). Positive dv/v is faster.
+
+| Criterion | Limit | CLC | SRT |
+|---|---|---|---|
+| Stretching drop from 5 July | −2.6 to −0.2 points | −1.40 (met) | −0.27 (met) |
+| Drop in pre-event daily SDs | > 3 | 14.6 (met) | 2.4 (missed) |
+| 5 July departure from the pre-event mean, as a fraction of the drop | < 0.5 | 0.51 (missed) | 0.14 (met) |
+| WCC drop has the same sign | same | −0.36 (met) | −0.23 (met) |
+| WCC and stretching drops differ by | ≤ 0.2 points | 1.04 (missed) | 0.04 (met) |
+| SRT on 1 August, in SDs below its pre-event mean | > 1 | — | 1.23 (met) |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/17-ridgecrest-dvv/results/acceptance.json)); each method's drop is measured from its own 5 July value to its own lowest value.
+
+## 3. Interpretation
+
+seis finds the slowdown after the Mw 7.1 at both stations, with the right sign and timing. Its size is inside the acceptance range, −2.6 to −0.2 points, a factor of two around the paper's −1.3 % to −0.4 %, but not inside the paper's own range: CLC's stretching drop, −1.40 points, is just beyond it, and SRT's, −0.27, short of it. SRT stays below its pre-event mean to the end of the window, consistent with the recovery of about three months the paper reports. Two things limit the answer. At CLC the 5 July value is an outlier in stretching and MWCS but not in WCC: on that day two component pairs hit the ±2 % stretching limit and two others gave large positive values while ZZ stayed flat, so the reference day of the drop is unreliable and the stretching drop at CLC is likely overstated. At SRT all three methods drop; the scored method, stretching, drops by 2.4 standard deviations of an 8-day pre-event baseline, which does not count as a detection by the three-SD rule (WCC and MWCS are not scored for detection). The preprocessing, the short reference and the short baseline are likely causes of both, but this study did not test them; where the inputs are clean, at SRT, WCC and stretching agree within 0.04 points and the three methods within 0.07.
+
+## References
+
+- Boschelli, J., Moschetti, M. P., & Sens-Schönfelder, C. (2021). Temporal seismic velocity variations: Recovery following from the 2019 Mw 7.1 Ridgecrest, California earthquake. *Journal of Geophysical Research: Solid Earth*, 126(4), e2020JB021465. <https://doi.org/10.1029/2020JB021465>
+- Data: SCSN (network CI) <https://doi.org/10.7914/SN/CI>; SCEDC <https://doi.org/10.7909/C3WD3XH1>.
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- MWCS returns a coherence where stretching and WCC return a correlation coefficient, so combining pairs with the same weights across methods needs care; a worked example with one set of pair weights and failure masks would help.
+- One noisy day between the mainshocks serves both as the reference of the drop and as an acceptance test; the dv/v guide could suggest checking the drop against the pre-event mean as well, and reporting the usable pair counts per day.
+
+{{< study-footer >}}

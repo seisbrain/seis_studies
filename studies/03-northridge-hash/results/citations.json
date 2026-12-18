@@ -1,0 +1,242 @@
+{
+  "files": [
+    "scripts/01_mechanisms.py",
+    "scripts/02_figures.py",
+    "scripts/plotstyle.py",
+    "scripts/repro/duplicates.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismic Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismic Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.1.0"
+      },
+      "uses": {
+        "seis.source.hash": [
+          "scripts/01_mechanisms.py:10"
+        ],
+        "seis.io": [
+          "scripts/01_mechanisms.py:11"
+        ],
+        "seis.source": [
+          "scripts/01_mechanisms.py:12"
+        ],
+        "seis.core": [
+          "scripts/01_mechanisms.py:14"
+        ],
+        "seis.source.hash.io.read_reversals": [
+          "scripts/01_mechanisms.py:44"
+        ],
+        "seis.source.hash.io.read_fpfit_phase": [
+          "scripts/01_mechanisms.py:45"
+        ],
+        "seis.source.hash.io.apply_reversals": [
+          "scripts/01_mechanisms.py:46",
+          "scripts/01_mechanisms.py:64"
+        ],
+        "seis.source.hash.focal_mechanisms_arrays": [
+          "scripts/01_mechanisms.py:50"
+        ],
+        "seis.source.hash.io.read_scedc_phase": [
+          "scripts/01_mechanisms.py:63"
+        ],
+        "seis.io.read_events": [
+          "scripts/01_mechanisms.py:66"
+        ],
+        "seis.source.hash.io.read_stations": [
+          "scripts/01_mechanisms.py:68"
+        ],
+        "seis.core.channel_table": [
+          "scripts/01_mechanisms.py:72"
+        ],
+        "seis.source.hash.io.read_amplitudes": [
+          "scripts/01_mechanisms.py:74"
+        ],
+        "seis.source.hash.io.read_corrections": [
+          "scripts/01_mechanisms.py:75"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/01_mechanisms.py:94"
+        ],
+        "seis.io.read_velocity_model": [
+          "scripts/01_mechanisms.py:94"
+        ],
+        "seis.source.kagan_angle": [
+          "scripts/01_mechanisms.py:126"
+        ],
+        "seis.core.stations.StationLookup": [
+          "scripts/repro/duplicates.py:5",
+          "scripts/repro/duplicates.py:17"
+        ]
+      }
+    },
+    {
+      "key": "hardebeck2002",
+      "type": "article",
+      "text": "Hardebeck, J. L., & Shearer, P. M. (2002). A New Method for Determining First-Motion Focal Mechanisms. Bulletin of the Seismological Society of America, 92(6), 2264–2276. https://doi.org/10.1785/0120010200",
+      "fields": {
+        "author": "Hardebeck, Jeanne L. and Shearer, Peter M.",
+        "title": "A New Method for Determining First-Motion Focal Mechanisms",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2002",
+        "volume": "92",
+        "number": "6",
+        "pages": "2264--2276",
+        "doi": "10.1785/0120010200"
+      },
+      "uses": {
+        "seis.source.hash": [
+          "scripts/01_mechanisms.py:10"
+        ],
+        "seis.source.hash.io.read_reversals": [
+          "scripts/01_mechanisms.py:44"
+        ],
+        "seis.source.hash.io.read_fpfit_phase": [
+          "scripts/01_mechanisms.py:45"
+        ],
+        "seis.source.hash.io.apply_reversals": [
+          "scripts/01_mechanisms.py:46",
+          "scripts/01_mechanisms.py:64"
+        ],
+        "seis.source.hash.focal_mechanisms_arrays": [
+          "scripts/01_mechanisms.py:50"
+        ],
+        "seis.source.hash.io.read_scedc_phase": [
+          "scripts/01_mechanisms.py:63"
+        ],
+        "seis.source.hash.io.read_stations": [
+          "scripts/01_mechanisms.py:68"
+        ],
+        "seis.source.hash.io.read_amplitudes": [
+          "scripts/01_mechanisms.py:74"
+        ],
+        "seis.source.hash.io.read_corrections": [
+          "scripts/01_mechanisms.py:75"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/01_mechanisms.py:94"
+        ]
+      }
+    },
+    {
+      "key": "hardebeck2003",
+      "type": "article",
+      "text": "Hardebeck, J. L., & Shearer, P. M. (2003). Using S/P Amplitude Ratios to Constrain the Focal Mechanisms of Small Earthquakes. Bulletin of the Seismological Society of America, 93(6), 2434–2444. https://doi.org/10.1785/0120020236",
+      "fields": {
+        "author": "Hardebeck, Jeanne L. and Shearer, Peter M.",
+        "title": "Using {S/P} Amplitude Ratios to Constrain the Focal Mechanisms of Small Earthquakes",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2003",
+        "volume": "93",
+        "number": "6",
+        "pages": "2434--2444",
+        "doi": "10.1785/0120020236"
+      },
+      "uses": {
+        "seis.source.hash": [
+          "scripts/01_mechanisms.py:10"
+        ],
+        "seis.source.hash.io.read_reversals": [
+          "scripts/01_mechanisms.py:44"
+        ],
+        "seis.source.hash.io.read_fpfit_phase": [
+          "scripts/01_mechanisms.py:45"
+        ],
+        "seis.source.hash.io.apply_reversals": [
+          "scripts/01_mechanisms.py:46",
+          "scripts/01_mechanisms.py:64"
+        ],
+        "seis.source.hash.focal_mechanisms_arrays": [
+          "scripts/01_mechanisms.py:50"
+        ],
+        "seis.source.hash.io.read_scedc_phase": [
+          "scripts/01_mechanisms.py:63"
+        ],
+        "seis.source.hash.io.read_stations": [
+          "scripts/01_mechanisms.py:68"
+        ],
+        "seis.source.hash.io.read_amplitudes": [
+          "scripts/01_mechanisms.py:74"
+        ],
+        "seis.source.hash.io.read_corrections": [
+          "scripts/01_mechanisms.py:75"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/01_mechanisms.py:94"
+        ]
+      }
+    },
+    {
+      "key": "hardebeck2008hash",
+      "type": "manual",
+      "text": "Hardebeck, J. L., & Shearer, P. M. (2008). HASH: A FORTRAN Program for Computing Earthquake First-Motion Focal Mechanisms, v1.2. User manual distributed with HASH v1.2, dated January 31, 2008.",
+      "fields": {
+        "author": "Hardebeck, Jeanne L. and Shearer, Peter M.",
+        "title": "{HASH}: A {FORTRAN} Program for Computing Earthquake First-Motion Focal Mechanisms, v1.2",
+        "year": "2008",
+        "month": "jan",
+        "note": "User manual distributed with HASH v1.2, dated January 31, 2008"
+      },
+      "uses": {
+        "seis.source.hash": [
+          "scripts/01_mechanisms.py:10"
+        ],
+        "seis.source.hash.io.read_reversals": [
+          "scripts/01_mechanisms.py:44"
+        ],
+        "seis.source.hash.io.read_fpfit_phase": [
+          "scripts/01_mechanisms.py:45"
+        ],
+        "seis.source.hash.io.apply_reversals": [
+          "scripts/01_mechanisms.py:46",
+          "scripts/01_mechanisms.py:64"
+        ],
+        "seis.source.hash.focal_mechanisms_arrays": [
+          "scripts/01_mechanisms.py:50"
+        ],
+        "seis.source.hash.io.read_scedc_phase": [
+          "scripts/01_mechanisms.py:63"
+        ],
+        "seis.source.hash.io.read_stations": [
+          "scripts/01_mechanisms.py:68"
+        ],
+        "seis.source.hash.io.read_amplitudes": [
+          "scripts/01_mechanisms.py:74"
+        ],
+        "seis.source.hash.io.read_corrections": [
+          "scripts/01_mechanisms.py:75"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/01_mechanisms.py:94"
+        ]
+      }
+    },
+    {
+      "key": "kagan1991",
+      "type": "article",
+      "text": "Kagan, Y. Y. (1991). 3-D Rotation of Double-Couple Earthquake Sources. Geophysical Journal International, 106(3), 709–716. https://doi.org/10.1111/j.1365-246X.1991.tb06343.x",
+      "fields": {
+        "author": "Kagan, Yan Y.",
+        "title": "{3-D} Rotation of Double-Couple Earthquake Sources",
+        "journal": "Geophysical Journal International",
+        "year": "1991",
+        "volume": "106",
+        "number": "3",
+        "pages": "709--716",
+        "doi": "10.1111/j.1365-246X.1991.tb06343.x"
+      },
+      "uses": {
+        "seis.source.kagan_angle": [
+          "scripts/01_mechanisms.py:126"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

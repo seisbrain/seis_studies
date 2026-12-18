@@ -1,0 +1,126 @@
+---
+title: "Crandall Canyon: waveform delays do not put the collapse sequence at mine level"
+subtitle: "The 6 August 2007 collapse and seven nearby events, relocated relative to each other"
+description: "Catalog and cross-correlation differential times for eight UUSS events of the Crandall Canyon sequence, checked against ObsPy, then relocated with seis's GrowClust and HypoDD: why both drop the collapse, how to keep it, and what the relative depths show."
+region: "Crandall Canyon, Utah, USA"
+programs: [cross-correlation, GrowClust, HypoDD]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. The [bug it found](#bugs) is in HypoDD's cluster status: [seis#35](https://github.com/seisbrain/seis/issues/35).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/12-crandall-canyon-relocation/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/12-crandall-canyon-relocation/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/data/SOURCE.md).
+
+## The question
+
+A mine seismologist testing whether the regional recordings can sharpen the geometry of the August 2007 collapse sequence before temporary stations arrived asks: which waveform delays can I trust, and does adding them to the analyst readings place the other events near the collapse at mine level? Pechmann et al. (2008) relocated 150 events with double differences, including the later temporary stations, and found them at 0–1.29 km below the 3.1 km datum, 90 % within 0.14–0.85 km, with the collapse at 0.5 km. Here only the eight events of obsplus's `crandall_test` and the regional stations are available.
+
+## Summary
+
+- **Delays.** seis's differential times match the pick arithmetic exactly, and all 219 measured lags agree with ObsPy's normalised template match within half a sample. 134 lags pass the 0.60 correlation screen (61 % of measured, against 6 % on pre-event noise), but they are large: a median of 0.107 s and 80 % within 0.20 s, against limits of 0.10 s and 90 %.
+- **The collapse is dropped.** With the default settings, GrowClust leaves the collapse (248839) unclustered, with catalog times alone and with the delays added; seis's HypoDD with its SVD solver relocates none of the eight events, rejecting seven as above the surface. No relative comparison is possible: every scored relocation limit is missed.
+- **Keeping it.** One documented setting per program keeps the collapse: GrowClust's `vshiftmax=5000` (the merges it needed shift it 4.3 km down, or 3.1 km up with the delays) and HypoDD's `remove_airquakes=False`. Then GrowClust holds 7 events and HypoDD 8, but the largest vertical offset from the collapse in each run is 5.7 to 22 km, far outside the 0.8 km of a mine-level sequence; single events lie 0.5 to 22 km from it, and one, 248887 in the combined HypoDD run, inside the band ([`fig/offsets.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/fig/offsets.csv)).
+- **A bug.** HypoDD reports a cluster as relocated when every one of its events failed ([B1](#bug-b1)).
+- **Acceptance.** As specified, 11 of 25 limits met; with the collapse kept, 7 of 12 more.
+
+## 1. Data
+
+obsplus's `crandall_test` dataset, as in the [location study](../09-crandall-canyon-location/index.qmd): 8 UUSS events of 6–7 August 2007 with 614 analyst picks (edited, the README warns), the 17 stations' StationXML and the event records. The Trail Mountain model of Arabasz et al. (2005) hangs from the 3.1 km datum of Pechmann et al. (2008) ([`results/model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/model.csv), [`results/pechmann.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/pechmann.csv)).
+
+## 2. Results
+
+### Delays
+
+[`scripts/01_pairs.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/scripts/01_pairs.py) keeps the earliest non-rejected P and S per event and station with their original channel codes and weights ([`results/audit.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/audit.csv)), builds catalog differential times for all 298 common station-phase pairs, and measures `wf.correlation_differential_times` on the same pairs: whole traces filtered at 2–12 Hz, zero phase, P on the vertical and S as the mean of the horizontals, windows from −0.25 to +1 s, ±0.30 s lag ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/settings.json)). Each lag is checked against ObsPy's `correlate_template` on the same samples, and the same measurement with picks moved 3 s before the origin gives the noise level ([`results/pairs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/pairs.csv)).
+
+| Phase | Common pairs | Measured | Pass cc ≥ 0.60 | Noise: pass / measured | Median absolute lag of passing |
+|---|---|---|---|---|---|
+| P | 202 | 158 | 110 | 12 / 154 | 0.111 s |
+| S | 96 | 61 | 24 | 0 / 59 | 0.094 s |
+
+: Delays by phase ([`results/by_phase.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/by_phase.csv)). 27 P and 28 S pairs had no record at one of the events (UU.SRU, named in a `MissingWaveformWarning`); the others had a window but no accepted peak.
+
+21 of the 28 event pairs have accepted delays at four or more stations ([`results/support.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/support.csv)).
+
+![Signed waveform lags against correlation for P and S; the dashed line marks the 0.60 screen.](fig/delays.png){#fig-delays fig-alt="P waves supply most accepted correlations. Both phases have accepted lags beyond 0.20 seconds."}
+
+### Relocation, as specified
+
+GrowClust and HypoDD (SVD, the default for this many events) run with catalog times alone and with the passing delays added, settings held fixed within each program: station distances up to 200 km, GrowClust RMS and median-residual cuts of 0.3 and 0.2 s, catalog weights kept, squared coefficients as HypoDD weights.
+
+| Run | Relocated clusters | Horizontal extent | Depth spread | Collapse |
+|---|---|---|---|---|
+| GrowClust, catalog | 4 and 2 events | 1.57 and 0.66 km | 2.76 and 1.52 km | not clustered |
+| GrowClust, with delays | 6 events | 1.65 km | 4.56 km | not clustered |
+| HypoDD SVD, catalog | none | — | — | not relocated |
+| HypoDD SVD, with delays | none | — | — | not relocated |
+
+: Primary runs ([`results/geometry.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/geometry.csv)); GrowClust also leaves 248883 unclustered in both.
+
+![Cluster membership of each event in the primary runs; a zero marks an event that was not relocated.](fig/clusters.png){#fig-clusters fig-alt="Adding correlations joins two GrowClust groups into one of six. The collapse, 248839, remains outside and HypoDD skips every event."}
+
+**Why the collapse is dropped.** It has enough links: 9 to 18 catalog and waveform observations with each other event ([`results/links.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/links.csv)). In GrowClust, its merges pass the residual cuts (catalog: RMS 0.057 s, median 0.059 s) but need vertical shifts beyond the default `vshiftmax` of 2,000 m: 4,266 m down with catalog times, 3,071 m up with the delays. Raising the cap one metre past each shift admits the merge, and so, with catalog times, does raising the RMS cap to `max_rms=1.0` (the collapse then joins a cluster of 3 at 2,305 m depth; with the delays it does not); relaxing the horizontal cap or the median cut does not ([`results/merges.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/merges.csv), [`results/controls.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/controls.csv)). In HypoDD, all 298 catalog and 134 waveform times pass the selection; the other seven events, the collapse among them, are removed for proposed locations above the model top within the first few iterations, and event 248882 is left with no linked partner. seis labels it "all data removed by the cutoffs", but that label is wrong: it gets the same label with every cutoff off ([seis#35](https://github.com/seisbrain/seis/issues/35#issuecomment-7831737710)) ([`results/warnings.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/warnings.csv), [`results/iterations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/iterations.csv)). Turning the residual cutoffs off keeps none of the eight.
+
+### Relocation with the collapse kept
+
+A second scenario, chosen after seeing these losses, changes one setting per program: `vshiftmax=5000` in GrowClust and `remove_airquakes=False` in HypoDD, which resets above-surface depths instead of removing the events.
+
+| Run | Members | Horizontal extent | Depth spread | Collapse below the 3.1 km datum | Collapse from the paper's epicentre |
+|---|---|---|---|---|---|
+| GrowClust, catalog | 7 | 2.37 km | 6.84 km | 9.78 km | 0.81 km |
+| GrowClust, with delays | 7 | 1.75 km | 8.56 km | 0.44 km | 0.36 km |
+| HypoDD, catalog | 8 | 3.91 km | 24.75 km | 23.48 km | 1.02 km |
+| HypoDD, with delays | 8 | 3.75 km | 7.53 km | 23.90 km | 0.96 km |
+
+: Collapse kept ([`results/geometry.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/geometry.csv), [`results/changes.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/changes.csv)).
+
+Adding the delays changes the horizontal positions relative to the collapse by a median 1.19 km in GrowClust (limit 0.62 km) and 0.35 km in HypoDD. The only collapse depth in the paper's band, GrowClust's 0.44 km with delays, lies above GrowClust's own model top, with a `TravelTimeWarning`; it is not evidence of mine depth.
+
+![Depth of each event relative to the collapse in the collapse-kept runs; positive is deeper, and the shading is the ±0.8 km limit.](fig/offsets.png){#fig-offsets fig-alt="Both programs exceed the vertical limit with and without correlations. GrowClust moves every other member from above the collapse to below it."}
+
+| Criterion | Limit | As specified | Collapse kept |
+|---|---|---|---|
+| Catalog keys, times, correlation keys, coefficients, weights, `dt_cc` | exact or within rounding | met (6 checks) | — |
+| Lags checked against ObsPy, both phases, within half a sample | ≥ 20 | 219, at most 0.499 samples (met, 3 checks) | — |
+| Pass fraction above noise | > 0.056 | 0.61 (met) | — |
+| Median absolute correction | ≤ 0.10 s | 0.107 s (missed) | — |
+| Corrections within 0.20 s | ≥ 90 % | 79.9 % (missed) | — |
+| Pairs with four stations | ≥ 1 | 21 (met) | — |
+| Members with the collapse, each of four runs | ≥ 6 | 0 (missed ×4) | GrowClust 7, HypoDD 8 (met ×4) |
+| Common members, GrowClust / HypoDD | ≥ 6 | 0 / 0 (missed ×2) | 7 / 8 (met ×2) |
+| Median horizontal change relative to the collapse | ≤ 0.62 km | no events (missed ×2) | GrowClust 1.19 km (missed), HypoDD 0.35 km (met) |
+| Largest vertical offset from the collapse, each run | ≤ 0.80 km | no events (missed ×4) | 6.84, 8.56, 22.20, 5.66 km (missed ×4) |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/acceptance.json)), 25 checks as specified and 12 with the collapse kept.
+
+A HypoDD run with the LSQR solver (damping 70), outside the acceptance, keeps all eight events with catalog times and seven with the delays; the collapse lies 2.55 and 2.61 km below the datum, none of the depths in the paper's band, and adding the delays moves the events by a median 0.08 km relative to the collapse ([`results/stability.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/stability.csv)).
+
+## 3. Interpretation
+
+The delays are measured correctly, but for this edited set they are not clean: a fifth of the accepted lags exceed 0.2 s, about four times the reading uncertainty of the better analyst picks. With the defaults, both programs drop the collapse for documented reasons (GrowClust's vertical-shift cap, HypoDD's above-surface rule), and both settings that keep it then show why: with eight events, regional stations and these delays, the depth spreads are 6.8 to 24.7 km. Neither the catalog times nor the added delays can place the sequence at mine level without the near-field stations Pechmann et al. had.
+
+## References
+
+- Pechmann, J. C., Arabasz, W. J., Pankow, K. L., Burlacu, R., & McCarter, M. K. (2008). Seismological report on the 6 August 2007 Crandall Canyon mine collapse in Utah. *Seismological Research Letters*, 79(5), 620–636. <https://doi.org/10.1785/gssrl.79.5.620>
+- Arabasz, W. J., Nava, S. J., McCarter, M. K., Pankow, K. L., Pechmann, J. C., Ake, J., & McGarr, A. (2005). Coal-mining seismicity and ground-shaking hazard: A case study in the Trail Mountain area, Emery County, Utah. *Bulletin of the Seismological Society of America*, 95(1), 18–30.
+- Trugman, D. T., & Shearer, P. M. (2017). GrowClust: A hierarchical clustering algorithm for relative earthquake relocation. *Seismological Research Letters*, 88(2A), 379–391. <https://doi.org/10.1785/0220160188>
+- Waldhauser, F., & Ellsworth, W. L. (2000). A double-difference earthquake location algorithm. *Bulletin of the Seismological Society of America*, 90(6), 1353–1368. <https://doi.org/10.1785/0120000006>
+- Data: University of Utah Seismograph Stations (UU) <https://doi.org/10.7914/SN/UU>; USArray Transportable Array (TA) <https://doi.org/10.7914/SN/TA>; through obsplus's `crandall_test` dataset.
+
+## Bugs and friction found in seis {#bugs}
+
+The reproduction is in [`scripts/repro/`](https://github.com/seisbrain/seis_studies/tree/main/studies/12-crandall-canyon-relocation/scripts/repro); run it with `python -I scripts/repro/empty_cluster.py` from the study folder. It needs no data.
+
+### B1 — HypoDD labels a cluster relocated after losing every event — medium {#bug-b1}
+
+In both primary SVD runs, `hdd.relocate_arrays` returns cluster 1 with eight events and status 0 (`hdd.CLUSTER_STATUS[0]`, "relocated") and an empty message, although none of the eight events has a successful status or a finite depth ([`results/cluster_status.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/cluster_status.csv)). The high-level warnings name the failed events, but label an event stranded by its partners' removal as "all data removed by the cutoffs" ([`results/warnings.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/warnings.csv); [the comment on seis#35](https://github.com/seisbrain/seis/issues/35#issuecomment-7831737710)). The reproduction uses two synthetic events, five P times and one SVD iteration; it prints zero successful iterations, two NaN depths, one event removed above the surface and the other labelled "all data removed", the same mislabel for an event stranded when its only partner goes, and still "Cluster ['relocated']". Expected: a cluster with no relocated event carries a failure status and a message, and the count of events it kept is distinguishable from the count it started with. Counting events with status 0 per cluster works around it. [seis#35](https://github.com/seisbrain/seis/issues/35)
+
+### Friction
+
+- GrowClust's merge history lists accepted merges only; the rejected trials, with the limit that blocked each, would show why an event stays a singleton.
+- A cluster label can remain on an event whose relocation failed; the guide could show filtering on `relocated` before choosing a reference event.
+- The returned tables do not say which HypoDD solver ran, so it is not visible whether damping applied.
+- `seis citations` lists GrowClust3D although only the layered model was used.
+
+{{< study-footer >}}

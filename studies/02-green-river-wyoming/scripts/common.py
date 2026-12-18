@@ -123,3 +123,23 @@ def read_event_stream(comcat_id):
     if not f.exists() or f.stat().st_size == 0:
         return None
     return seis.read(str(f))
+
+
+def plot_data(name, **values):
+    """Write only drawing inputs. Convert missing measurements to JSON null."""
+    import json
+
+    def convert(x):
+        if isinstance(x, (np.ndarray, pd.Series, pd.Index)):
+            return convert(x.tolist())
+        if isinstance(x, np.generic):
+            return convert(x.item())
+        if isinstance(x, (list, tuple)):
+            return [convert(v) for v in x]
+        if isinstance(x, dict):
+            return {k:convert(v) for k,v in x.items()}
+        if isinstance(x, float):
+            return round(x, 8) if np.isfinite(x) else None
+        return x
+
+    (FIG / f"{name}.json").write_text(json.dumps(convert(values), allow_nan=False, separators=(",",":")))

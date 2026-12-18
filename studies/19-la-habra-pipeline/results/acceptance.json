@@ -1,0 +1,79 @@
+[
+  {
+    "criterion": "P recall",
+    "limit": "\u22650.80",
+    "observed": 0.9640287769784173,
+    "verdict": "met",
+    "reason": "One-to-one within 0.5 s"
+  },
+  {
+    "criterion": "P median absolute error",
+    "limit": "\u22640.10 s",
+    "observed": 0.038299837,
+    "verdict": "met",
+    "reason": "Matched P picks"
+  },
+  {
+    "criterion": "M \u2265 2",
+    "limit": "\u226518/20",
+    "observed": 20,
+    "verdict": "met",
+    "reason": "Octo within 3 s"
+  },
+  {
+    "criterion": "Hypoinverse distance",
+    "limit": "\u22642.4 km",
+    "observed": 2.2092062046470877,
+    "verdict": "met",
+    "reason": "Median absolute difference from SCSN"
+  },
+  {
+    "criterion": "Hypoinverse dz",
+    "limit": "\u22646.1 km",
+    "observed": 10.425865042431356,
+    "verdict": "missed",
+    "reason": "Median absolute difference from SCSN"
+  },
+  {
+    "criterion": "Relative improvement",
+    "limit": "decrease",
+    "observed": -0.2714761969778312,
+    "verdict": "met",
+    "reason": "Change in median 3D error (km)"
+  },
+  {
+    "criterion": "GrowClust",
+    "limit": "\u22641.2 km",
+    "observed": 1.8578060904419917,
+    "verdict": "missed",
+    "reason": "Matched gc subset including unchanged locations"
+  },
+  {
+    "criterion": "Mainshock",
+    "limit": "\u226445\u00b0",
+    "observed": 47.01069517267472,
+    "verdict": "missed",
+    "reason": "130/55/165"
+  },
+  {
+    "criterion": "Other B/C",
+    "limit": "\u226445\u00b0",
+    "observed": 78.38498414801015,
+    "verdict": "missed",
+    "reason": "6 solutions"
+  },
+  {
+    "criterion": "ML",
+    "limit": "\u22640.30",
+    "observed": 0.1967532050055304,
+    "verdict": "met",
+    "reason": "Median absolute error, \u22652 stations"
+  },
+  {
+    "criterion": "Mw",
+    "limit": "\u22640.30",
+    "observed": 0.2239123720215943,
+    "verdict": "met",
+    "reason": "Absolute error from 5.09"
+  }
+]

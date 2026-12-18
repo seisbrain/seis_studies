@@ -15,6 +15,9 @@ mkdir -p data results fig
 bash scripts/01_fetch_catalog.sh        # data/catalog.csv
 $PY scripts/02_catalog_summary.py       # results/catalog_summary.json, fig/catalog_summary.{png,dark.png,csv}
 
+# The seis functions and classes the scripts use, and the papers behind them.
+$PY -m seis citations scripts/ --format json --output results/citations.json
+
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program (an original binary) the study ran.
 ENV_TOOL=tools/environment.py

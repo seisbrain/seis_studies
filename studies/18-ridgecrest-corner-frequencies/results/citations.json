@@ -1,0 +1,796 @@
+{
+  "files": [
+    "scripts/01_spectra.py",
+    "scripts/02_sourcespec.py",
+    "scripts/03_figures.py",
+    "scripts/fetch_ridgecrest_source.py",
+    "scripts/plotstyle.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismic Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismic Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.1.0"
+      },
+      "uses": {
+        "seis": [
+          "scripts/01_spectra.py:9",
+          "scripts/02_sourcespec.py:16"
+        ],
+        "seis.io": [
+          "scripts/01_spectra.py:10",
+          "scripts/02_sourcespec.py:17"
+        ],
+        "seis.source": [
+          "scripts/01_spectra.py:11"
+        ],
+        "seis.core.velocity": [
+          "scripts/01_spectra.py:12"
+        ],
+        "seis.io.read_events": [
+          "scripts/01_spectra.py:39",
+          "scripts/02_sourcespec.py:77"
+        ],
+        "seis.read_inventory": [
+          "scripts/01_spectra.py:40",
+          "scripts/02_sourcespec.py:73"
+        ],
+        "seis.read": [
+          "scripts/01_spectra.py:41",
+          "scripts/02_sourcespec.py:71"
+        ],
+        "seis.source.clipped_traces": [
+          "scripts/01_spectra.py:42"
+        ],
+        "seis.core.velocity.layered_model": [
+          "scripts/01_spectra.py:45"
+        ],
+        "seis.Stream": [
+          "scripts/01_spectra.py:71",
+          "scripts/02_sourcespec.py:98"
+        ],
+        "seis.source.spectra": [
+          "scripts/01_spectra.py:78"
+        ],
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ],
+        "seis.source.averaged_fits": [
+          "scripts/01_spectra.py:91"
+        ],
+        "seis.source.source_parameters": [
+          "scripts/01_spectra.py:95"
+        ],
+        "seis.source.seismic_moment": [
+          "scripts/01_spectra.py:99"
+        ],
+        "seis.source.DEFAULTS": [
+          "scripts/01_spectra.py:203",
+          "scripts/01_spectra.py:205"
+        ],
+        "seis.waveform": [
+          "scripts/02_sourcespec.py:18"
+        ],
+        "seis.waveform.to_obspy": [
+          "scripts/02_sourcespec.py:140"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "seis.read_inventory": [
+          "scripts/01_spectra.py:40",
+          "scripts/02_sourcespec.py:73"
+        ],
+        "seis.read": [
+          "scripts/01_spectra.py:41",
+          "scripts/02_sourcespec.py:71"
+        ],
+        "seis.Stream": [
+          "scripts/01_spectra.py:71",
+          "scripts/02_sourcespec.py:98"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/02_sourcespec.py:11",
+          "scripts/02_sourcespec.py:114",
+          "scripts/02_sourcespec.py:127",
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:45",
+          "scripts/fetch_ridgecrest_source.py:46",
+          "scripts/fetch_ridgecrest_source.py:55"
+        ],
+        "obspy.core.event.Catalog": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:139"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:119"
+        ],
+        "obspy.core.event.Origin": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:113"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:126"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:129"
+        ],
+        "seis.waveform.to_obspy": [
+          "scripts/02_sourcespec.py:140"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:31"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:33"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:32"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_ridgecrest_source.py:14",
+          "scripts/fetch_ridgecrest_source.py:21"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_ridgecrest_source.py:15",
+          "scripts/fetch_ridgecrest_source.py:43"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "seis.read_inventory": [
+          "scripts/01_spectra.py:40",
+          "scripts/02_sourcespec.py:73"
+        ],
+        "seis.read": [
+          "scripts/01_spectra.py:41",
+          "scripts/02_sourcespec.py:71"
+        ],
+        "seis.Stream": [
+          "scripts/01_spectra.py:71",
+          "scripts/02_sourcespec.py:98"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/02_sourcespec.py:11",
+          "scripts/02_sourcespec.py:114",
+          "scripts/02_sourcespec.py:127",
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:45",
+          "scripts/fetch_ridgecrest_source.py:46",
+          "scripts/fetch_ridgecrest_source.py:55"
+        ],
+        "obspy.core.event.Catalog": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:139"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:119"
+        ],
+        "obspy.core.event.Origin": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:113"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:126"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:129"
+        ],
+        "seis.waveform.to_obspy": [
+          "scripts/02_sourcespec.py:140"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:31"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:33"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:32"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_ridgecrest_source.py:14",
+          "scripts/fetch_ridgecrest_source.py:21"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_ridgecrest_source.py:15",
+          "scripts/fetch_ridgecrest_source.py:43"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "seis.read_inventory": [
+          "scripts/01_spectra.py:40",
+          "scripts/02_sourcespec.py:73"
+        ],
+        "seis.read": [
+          "scripts/01_spectra.py:41",
+          "scripts/02_sourcespec.py:71"
+        ],
+        "seis.Stream": [
+          "scripts/01_spectra.py:71",
+          "scripts/02_sourcespec.py:98"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/02_sourcespec.py:11",
+          "scripts/02_sourcespec.py:114",
+          "scripts/02_sourcespec.py:127",
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:45",
+          "scripts/fetch_ridgecrest_source.py:46",
+          "scripts/fetch_ridgecrest_source.py:55"
+        ],
+        "obspy.core.event.Catalog": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:139"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:119"
+        ],
+        "obspy.core.event.Origin": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:113"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:126"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/02_sourcespec.py:12",
+          "scripts/02_sourcespec.py:129"
+        ],
+        "seis.waveform.to_obspy": [
+          "scripts/02_sourcespec.py:140"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:31"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:33"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:32"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_ridgecrest_source.py:14",
+          "scripts/fetch_ridgecrest_source.py:21"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_ridgecrest_source.py:15",
+          "scripts/fetch_ridgecrest_source.py:43"
+        ]
+      }
+    },
+    {
+      "key": "virtanen2020",
+      "type": "article",
+      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
+      "fields": {
+        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
+        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
+        "journal": "Nature Methods",
+        "volume": "17",
+        "pages": "261--272",
+        "year": "2020",
+        "doi": "10.1038/s41592-019-0686-2"
+      },
+      "uses": {
+        "seis.read": [
+          "scripts/01_spectra.py:41",
+          "scripts/02_sourcespec.py:71"
+        ],
+        "seis.Stream": [
+          "scripts/01_spectra.py:71",
+          "scripts/02_sourcespec.py:98"
+        ],
+        "seis.waveform": [
+          "scripts/02_sourcespec.py:18"
+        ],
+        "seis.waveform.to_obspy": [
+          "scripts/02_sourcespec.py:140"
+        ]
+      }
+    },
+    {
+      "key": "satriano2024sourcespec",
+      "type": "software",
+      "text": "Satriano, C. (2024). SourceSpec – Earthquake Source Parameters from P- or S-Wave Displacement Spectra (version 1.8) [Software]. https://doi.org/10.5281/zenodo.3688587 https://github.com/SeismicSource/sourcespec",
+      "fields": {
+        "author": "Satriano, Claudio",
+        "title": "{SourceSpec} -- Earthquake Source Parameters from {P}- or {S}-Wave Displacement Spectra",
+        "year": "2024",
+        "version": "1.8",
+        "doi": "10.5281/zenodo.3688587",
+        "url": "https://github.com/SeismicSource/sourcespec"
+      },
+      "uses": {
+        "seis.source.spectra": [
+          "scripts/01_spectra.py:78"
+        ],
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ],
+        "seis.source.averaged_fits": [
+          "scripts/01_spectra.py:91"
+        ],
+        "seis.source.source_parameters": [
+          "scripts/01_spectra.py:95"
+        ]
+      }
+    },
+    {
+      "key": "prieto2004",
+      "type": "article",
+      "text": "Prieto, G. A., Shearer, P. M., Vernon, F. L., & Kilb, D. (2004). Earthquake Source Scaling and Self-Similarity Estimation from Stacking P and S Spectra. Journal of Geophysical Research: Solid Earth, 109(B8), B08310. https://doi.org/10.1029/2004JB003084",
+      "fields": {
+        "author": "Prieto, Germ{\\'a}n A. and Shearer, Peter M. and Vernon, Frank L. and Kilb, Debi",
+        "title": "Earthquake Source Scaling and Self-Similarity Estimation from Stacking {P} and {S} Spectra",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "2004",
+        "volume": "109",
+        "number": "B8",
+        "pages": "B08310",
+        "doi": "10.1029/2004JB003084"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "brune1970",
+      "type": "article",
+      "text": "Brune, J. N. (1970). Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes. Journal of Geophysical Research, 75(26), 4997–5009. https://doi.org/10.1029/JB075i026p04997",
+      "fields": {
+        "author": "Brune, James N.",
+        "title": "Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes",
+        "journal": "Journal of Geophysical Research",
+        "year": "1970",
+        "volume": "75",
+        "number": "26",
+        "pages": "4997--5009",
+        "doi": "10.1029/JB075i026p04997"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "boatwright1980",
+      "type": "article",
+      "text": "Boatwright, J. (1980). A Spectral Theory for Circular Seismic Sources; Simple Estimates of Source Dimension, Dynamic Stress Drop, and Radiated Seismic Energy. Bulletin of the Seismological Society of America, 70(1), 1–27.",
+      "fields": {
+        "author": "Boatwright, John",
+        "title": "A Spectral Theory for Circular Seismic Sources; Simple Estimates of Source Dimension, Dynamic Stress Drop, and Radiated Seismic Energy",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1980",
+        "volume": "70",
+        "number": "1",
+        "pages": "1--27"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "aki2002",
+      "type": "book",
+      "text": "Aki, K., & Richards, P. G. (2002). Quantitative Seismology (2nd ed.). University Science Books.",
+      "fields": {
+        "author": "Aki, Keiiti and Richards, Paul G.",
+        "title": "Quantitative Seismology",
+        "edition": "2",
+        "publisher": "University Science Books",
+        "address": "Sausalito, CA",
+        "year": "2002"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "boore1984",
+      "type": "article",
+      "text": "Boore, D. M., & Boatwright, J. (1984). Average Body-Wave Radiation Coefficients. Bulletin of the Seismological Society of America, 74(5), 1615–1621. https://doi.org/10.1785/BSSA0740051615",
+      "fields": {
+        "author": "Boore, David M. and Boatwright, John",
+        "title": "Average Body-Wave Radiation Coefficients",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1984",
+        "volume": "74",
+        "number": "5",
+        "pages": "1615--1621",
+        "doi": "10.1785/BSSA0740051615"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "hanks1979",
+      "type": "article",
+      "text": "Hanks, T. C., & Kanamori, H. (1979). A Moment Magnitude Scale. Journal of Geophysical Research: Solid Earth, 84(B5), 2348–2350. https://doi.org/10.1029/JB084iB05p02348",
+      "fields": {
+        "author": "Hanks, Thomas C. and Kanamori, Hiroo",
+        "title": "A Moment Magnitude Scale",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1979",
+        "volume": "84",
+        "number": "B5",
+        "pages": "2348--2350",
+        "doi": "10.1029/JB084iB05p02348"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ],
+        "seis.source.seismic_moment": [
+          "scripts/01_spectra.py:99"
+        ]
+      }
+    },
+    {
+      "key": "iaspei2013",
+      "type": "misc",
+      "text": "IASPEI (2013). Summary of Magnitude Working Group Recommendations on Standard Procedures for Determining Earthquake Magnitudes from Digital Data. Revision of 27 March 2013. http://download.iaspei.org/commissions/CSOI/Summary_WG_recommendations_20130327.pdf",
+      "fields": {
+        "author": "{IASPEI}",
+        "title": "Summary of Magnitude Working Group Recommendations on Standard Procedures for Determining Earthquake Magnitudes from Digital Data",
+        "year": "2013",
+        "note": "Revision of 27 March 2013",
+        "url": "http://download.iaspei.org/commissions/CSOI/Summary_WG_recommendations_20130327.pdf"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ],
+        "seis.source.seismic_moment": [
+          "scripts/01_spectra.py:99"
+        ]
+      }
+    },
+    {
+      "key": "kaneko2014",
+      "type": "article",
+      "text": "Kaneko, Y., & Shearer, P. M. (2014). Seismic Source Spectra and Estimated Stress Drop Derived from Cohesive-Zone Models of Circular Subshear Rupture. Geophysical Journal International, 197(2), 1002–1015. https://doi.org/10.1093/gji/ggu030",
+      "fields": {
+        "author": "Kaneko, Yoshihiro and Shearer, Peter M.",
+        "title": "Seismic Source Spectra and Estimated Stress Drop Derived from Cohesive-Zone Models of Circular Subshear Rupture",
+        "journal": "Geophysical Journal International",
+        "year": "2014",
+        "volume": "197",
+        "number": "2",
+        "pages": "1002--1015",
+        "doi": "10.1093/gji/ggu030"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "madariaga1976",
+      "type": "article",
+      "text": "Madariaga, R. (1976). Dynamics of an Expanding Circular Fault. Bulletin of the Seismological Society of America, 66(3), 639–666. https://doi.org/10.1785/BSSA0660030639",
+      "fields": {
+        "author": "Madariaga, Raul",
+        "title": "Dynamics of an Expanding Circular Fault",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1976",
+        "volume": "66",
+        "number": "3",
+        "pages": "639--666",
+        "doi": "10.1785/BSSA0660030639"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "eshelby1957",
+      "type": "article",
+      "text": "Eshelby, J. D. (1957). The Determination of the Elastic Field of an Ellipsoidal Inclusion, and Related Problems. Proceedings of the Royal Society of London. Series A, 241(1226), 376–396. https://doi.org/10.1098/rspa.1957.0133",
+      "fields": {
+        "author": "Eshelby, J. D.",
+        "title": "The Determination of the Elastic Field of an Ellipsoidal Inclusion, and Related Problems",
+        "journal": "Proceedings of the Royal Society of London. Series A",
+        "year": "1957",
+        "volume": "241",
+        "number": "1226",
+        "pages": "376--396",
+        "doi": "10.1098/rspa.1957.0133"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "lancieri2012",
+      "type": "article",
+      "text": "Lancieri, M., Madariaga, R., & Bonilla, F. (2012). Spectral Scaling of the Aftershocks of the Tocopilla 2007 Earthquake in Northern Chile. Geophysical Journal International, 189(1), 469–480. https://doi.org/10.1111/j.1365-246X.2011.05327.x",
+      "fields": {
+        "author": "Lancieri, M. and Madariaga, R. and Bonilla, F.",
+        "title": "Spectral Scaling of the Aftershocks of the {Tocopilla} 2007 Earthquake in Northern {Chile}",
+        "journal": "Geophysical Journal International",
+        "year": "2012",
+        "volume": "189",
+        "number": "1",
+        "pages": "469--480",
+        "doi": "10.1111/j.1365-246X.2011.05327.x"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "boatwright2002",
+      "type": "article",
+      "text": "Boatwright, J., Choy, G. L., & Seekins, L. C. (2002). Regional Estimates of Radiated Seismic Energy. Bulletin of the Seismological Society of America, 92(4), 1241–1255. https://doi.org/10.1785/0120000932",
+      "fields": {
+        "author": "Boatwright, John and Choy, George L. and Seekins, Linda C.",
+        "title": "Regional Estimates of Radiated Seismic Energy",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2002",
+        "volume": "92",
+        "number": "4",
+        "pages": "1241--1255",
+        "doi": "10.1785/0120000932"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "boatwright1984",
+      "type": "article",
+      "text": "Boatwright, J., & Fletcher, J. B. (1984). The Partition of Radiated Energy between P and S Waves. Bulletin of the Seismological Society of America, 74(2), 361–376. https://doi.org/10.1785/BSSA0740020361",
+      "fields": {
+        "author": "Boatwright, John and Fletcher, Joe B.",
+        "title": "The Partition of Radiated Energy between {P} and {S} Waves",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1984",
+        "volume": "74",
+        "number": "2",
+        "pages": "361--376",
+        "doi": "10.1785/BSSA0740020361"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "boatwright1986",
+      "type": "article",
+      "text": "Boatwright, J., & Choy, G. L. (1986). Teleseismic Estimates of the Energy Radiated by Shallow Earthquakes. Journal of Geophysical Research: Solid Earth, 91(B2), 2095–2112. https://doi.org/10.1029/JB091iB02p02095",
+      "fields": {
+        "author": "Boatwright, John and Choy, George L.",
+        "title": "Teleseismic Estimates of the Energy Radiated by Shallow Earthquakes",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1986",
+        "volume": "91",
+        "number": "B2",
+        "pages": "2095--2112",
+        "doi": "10.1029/JB091iB02p02095"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "dibona1988",
+      "type": "article",
+      "text": "Di Bona, M., & Rovelli, A. (1988). Effects of the Bandwidth Limitation on Stress Drops Estimated from Integrals of the Ground Motion. Bulletin of the Seismological Society of America, 78(5), 1818–1825.",
+      "fields": {
+        "author": "Di Bona, Massimo and Rovelli, Antonio",
+        "title": "Effects of the Bandwidth Limitation on Stress Drops Estimated from Integrals of the Ground Motion",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1988",
+        "volume": "78",
+        "number": "5",
+        "pages": "1818--1825"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "ide2001",
+      "type": "article",
+      "text": "Ide, S., & Beroza, G. C. (2001). Does Apparent Stress Vary with Earthquake Size? Geophysical Research Letters, 28(17), 3349–3352. https://doi.org/10.1029/2001GL013106",
+      "fields": {
+        "author": "Ide, Satoshi and Beroza, Gregory C.",
+        "title": "Does Apparent Stress Vary with Earthquake Size?",
+        "journal": "Geophysical Research Letters",
+        "year": "2001",
+        "volume": "28",
+        "number": "17",
+        "pages": "3349--3352",
+        "doi": "10.1029/2001GL013106"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "wyss1968",
+      "type": "article",
+      "text": "Wyss, M., & Brune, J. N. (1968). Seismic Moment, Stress, and Source Dimensions for Earthquakes in the California-Nevada Region. Journal of Geophysical Research, 73(14), 4681–4694. https://doi.org/10.1029/JB073i014p04681",
+      "fields": {
+        "author": "Wyss, Max and Brune, James N.",
+        "title": "Seismic Moment, Stress, and Source Dimensions for Earthquakes in the {California-Nevada} Region",
+        "journal": "Journal of Geophysical Research",
+        "year": "1968",
+        "volume": "73",
+        "number": "14",
+        "pages": "4681--4694",
+        "doi": "10.1029/JB073i014p04681"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ]
+      }
+    },
+    {
+      "key": "choy1995",
+      "type": "article",
+      "text": "Choy, G. L., & Boatwright, J. L. (1995). Global Patterns of Radiated Seismic Energy and Apparent Stress. Journal of Geophysical Research: Solid Earth, 100(B9), 18205–18228. https://doi.org/10.1029/95JB01969",
+      "fields": {
+        "author": "Choy, George L. and Boatwright, John L.",
+        "title": "Global Patterns of Radiated Seismic Energy and Apparent Stress",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1995",
+        "volume": "100",
+        "number": "B9",
+        "pages": "18205--18228",
+        "doi": "10.1029/95JB01969"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ],
+        "seis.source.source_parameters": [
+          "scripts/01_spectra.py:95"
+        ]
+      }
+    },
+    {
+      "key": "choy2012",
+      "type": "incollection",
+      "text": "Choy, G. L., & Boatwright, J. L. (2012). Radiated Seismic Energy and Energy Magnitude. In Bormann, P. (Ed.), New Manual of Seismological Observatory Practice 2 (NMSOP-2). Information Sheet 3.6. Deutsches GeoForschungsZentrum GFZ. https://doi.org/10.2312/GFZ.NMSOP-2_IS_3.6",
+      "fields": {
+        "author": "Choy, George L. and Boatwright, John L.",
+        "title": "Radiated Seismic Energy and Energy Magnitude",
+        "booktitle": "New Manual of Seismological Observatory Practice 2 ({NMSOP-2})",
+        "editor": "Bormann, Peter",
+        "publisher": "Deutsches GeoForschungsZentrum GFZ",
+        "address": "Potsdam",
+        "year": "2012",
+        "note": "Information Sheet 3.6",
+        "doi": "10.2312/GFZ.NMSOP-2_IS_3.6"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ],
+        "seis.source.source_parameters": [
+          "scripts/01_spectra.py:95"
+        ]
+      }
+    },
+    {
+      "key": "digiacomo2010",
+      "type": "article",
+      "text": "Di Giacomo, D., Parolai, S., Bormann, P., Grosser, H., Saul, J., Wang, R., & Zschau, J. (2010). Suitability of Rapid Energy Magnitude Determinations for Emergency Response Purposes. Geophysical Journal International, 180(1), 361–374. https://doi.org/10.1111/j.1365-246X.2009.04416.x",
+      "fields": {
+        "author": "Di Giacomo, Domenico and Parolai, Stefano and Bormann, Peter and Grosser, Helmut and Saul, Joachim and Wang, Rongjiang and Zschau, Jochen",
+        "title": "Suitability of Rapid Energy Magnitude Determinations for Emergency Response Purposes",
+        "journal": "Geophysical Journal International",
+        "year": "2010",
+        "volume": "180",
+        "number": "1",
+        "pages": "361--374",
+        "doi": "10.1111/j.1365-246X.2009.04416.x"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/01_spectra.py:88"
+        ],
+        "seis.source.source_parameters": [
+          "scripts/01_spectra.py:95"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

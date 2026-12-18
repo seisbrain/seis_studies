@@ -1,0 +1,95 @@
+---
+title: "Two Ridgecrest aftershocks: where seis's corner frequencies fall in the published spread"
+subtitle: "SCEDC events 38471103 and 38483215, 7 and 8 July 2019, catalog Ml 3.3 and 3.02"
+description: "P and S source spectra fitted with seis for the two co-located aftershocks of the SCEC/USGS stress-drop validation study, compared with the ranges of Shearer et al. (2024) and with a first-pass SourceSpec 1.8 run on the same records."
+region: "Ridgecrest, California, USA"
+programs: [magnitudes and spectra]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/18-ridgecrest-corner-frequencies/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/18-ridgecrest-corner-frequencies/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/data/SOURCE.md).
+
+## The question
+
+A source seismologist joining the community stress-drop validation study wants to know where seis's spectral fits fall in the published spread before using them on a larger set: for the two nearly co-located Ridgecrest aftershocks that Shearer et al. (2024) compared across methods, are my Mw and P and S corner frequencies inside the published ranges, and close to the SourceSpec submission?
+
+## Summary
+
+- **Corners.** The first event's S corner (3.16 Hz) and the second event's P corner (4.02 Hz) are inside the published method ranges. The first event's P corner (2.76 Hz, range 3.2–14.2 Hz) and the second event's S corner (2.42 Hz, range 3.5–7.6 Hz) fall below them.
+- **Magnitudes.** Mw from S is 3.07 and 3.05, within 0.3 of the study's 3.35 and 3.15; Mw from P is 2.97 and 2.88, the first 0.38 below.
+- **SourceSpec.** SourceSpec 1.8, run on the same S records and stations (first pass, no station corrections), gives 3.47 and 2.38 Hz. Station by station, the median corner ratio between the two programs is 1.055 and 1.016 and the median Mw difference under 0.01. Both programs put the second event's S corner below the published range, and below the acceptance envelope, published SSPEC ÷ 1.25 to SPAR × 1.25.
+- **Acceptance.** 10 of 14 limits met for seis; 6 of 8 for SourceSpec, scored separately with the same S limits.
+
+## 1. Data
+
+From the SCEDC: the two events with their analyst picks (113 and 111, P and S at all 16 stations), three-component records at the 16 stations of the paper from 60 s before to 120 s after each origin (96 traces, 100 Hz, no gaps), and their StationXML. The station and component lists, the method ranges and the published S corners are from Shearer et al. (2024), Figures 5 and 6; the study Mw (3.35 and 3.15) and the stress-drop constants are from Abercrombie et al. (2025).
+
+## 2. Results
+
+[`scripts/01_spectra.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/scripts/01_spectra.py) screens for clipping (none of the 96 traces), removes the response to velocity with a 0.1/0.2/35/45 Hz prefilter, and computes P spectra on the paper's verticals and S spectra on its named horizontals, with up to 5 s windows starting 1 s before each phase and a noise window from 6 s before P. It fits Brune spectra (n = 2, γ = 1) from 0.5 to 30 Hz with t* free (0.001–0.25 s), Vp 6,000 m/s, Vs 3,500 m/s, density 2,700 kg/m³, a free-surface factor of 2 and the default radiation coefficients ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/results/settings.json)), then averages per event ([`results/stations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/results/stations.csv), [`results/averages.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/results/averages.csv)). The first event's P fits at CLC and DAW reached the upper corner bound and were left out of the average.
+
+| Criterion | Limit | 38471103 | 38483215 |
+|---|---|---|---|
+| Mw from P | study Mw ± 0.3 | 2.97 (missed) | 2.88 (met) |
+| Mw from S | study Mw ± 0.3 | 3.07 (met) | 3.05 (met) |
+| S corner in the ten-method range | 3.0–12.1 Hz; 3.5–7.6 Hz | 3.16 Hz (met) | 2.42 Hz (missed) |
+| P corner in the five-method range | 3.2–14.2 Hz; 3.7–10.3 Hz | 2.76 Hz (missed) | 4.02 Hz (met) |
+| S corner inside the envelope from SSPEC ÷ 1.25 to SPAR × 1.25 | 3.04–5.5 Hz; 2.8–4.9 Hz | 3.16 Hz (met) | 2.42 Hz (missed) |
+| Contributing S channels | ≥ 6 | 9 (met) | 10 (met) |
+| Contributing P channels | ≥ 8 | 9 (met) | 11 (met) |
+
+: Acceptance for seis ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/results/acceptance.json)). The study gives one Mw per event; seis gives one per phase, so both are scored.
+
+The ratio of the first event's corner to the second's is 0.69 for P and 1.31 for S ([`results/ratios.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/results/ratios.json)): the phases disagree on which event has the higher corner, where the paper expects similar corners. With the study's constants (k = 0.32 for P and 0.21 for S, β = 3,500 m/s, the 7/16 factor), the stress drops are 0.23 and 0.52 MPa from P, and 1.78 and 0.74 MPa from S.
+
+![seis's event corners against the published method ranges, P and S.](fig/corners.png){#fig-corners fig-alt="The first P corner and second S corner fall below the published ranges. The other two estimates are inside the ranges."}
+
+### SourceSpec on the same records
+
+[`scripts/02_sourcespec.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/scripts/02_sourcespec.py) writes, for each event, a QuakeML with the preferred origin and the P and S picks, the same 12 horizontal velocity records seis used, and a SourceSpec configuration (S waves, the same velocities, density, radiation and free-surface factor, `trace_units = vel` with no second response correction, t* free), runs SourceSpec 1.8's `source_spec` command, and reads its YAML results back ([`results/sourcespec.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/results/sourcespec.json)). It is a first pass only, without the station-residual second run of the published SSPEC submission.
+
+| Event | Common station fits | Median absolute Mw difference | Median absolute t* difference | Median corner ratio |
+|---|---|---|---|---|
+| 38471103 | 9 | 0.008 | 0.0021 s | 1.055 |
+| 38483215 | 9 | 0.003 | 0.0004 s | 1.016 |
+
+: Station fits of seis and SourceSpec paired by instrument ([`results/station_comparison.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/results/station_comparison.csv)).
+
+The largest station difference is at ISA for the first event: 4.10 Hz in seis and 7.60 Hz in SourceSpec, with t* of 0.0021 s and 0.0254 s. The event means also differ in which stations they keep: for the first event, seis leaves CWC and JRC2 out of the corner average and SourceSpec keeps both.
+
+| Event | seis | SourceSpec (this run) | Published SSPEC | Published SPAR |
+|---|---|---|---|---|
+| 38471103 | 3.16 Hz | 3.47 Hz | 3.8 Hz | 4.4 Hz |
+| 38483215 | 2.42 Hz | 2.38 Hz | 3.5 Hz | 3.9 Hz |
+
+: S corners ([`results/published_s.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/results/published_s.csv), [`results/sourcespec_scores.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/18-ridgecrest-corner-frequencies/results/sourcespec_scores.json)). SourceSpec meets 6 of the 8 S limits: both Mw, both channel counts and the first event's corner; it misses the second event's range (3.5–7.6 Hz) and band (2.8–4.9 Hz), as seis does.
+
+![First-pass S corners of each instrument from seis and SourceSpec, on logarithmic axes, including fits left out of the event averages.](fig/stations.png){#fig-stations fig-alt="Most paired station estimates nearly coincide. ISA shows the largest discrepancy for the first event, while both programs put the second event’s JRC2 corner above 20 Hz."}
+
+![seis's S corners with the published SSPEC and SPAR results; bars mark the 1.25-factor bands of the acceptance.](fig/published_s.png){#fig-published fig-alt="Both seis S corners are lower than the published SSPEC and SPAR values. The first is inside the acceptance interval at 3.16 Hz. The second is below it at 2.42 Hz."}
+
+## 3. Interpretation
+
+seis's single-spectrum fits land at the low end of the published spread, and its first-pass S fits agree closely with SourceSpec's on the same records, station by station. The second event's low S corner is therefore not specific to seis: both first-pass fits put it below every published submission, and the published SourceSpec value comes from a second pass with station corrections, which neither run here applies. Before using these fits on a larger set, the seismologist would add that station-correction step; the P and S corners also disagree on which event has the higher corner, where the paper expects them to be similar.
+
+## References
+
+- Shearer, P. M., Vandevert, I., Fan, W., Abercrombie, R. E., Bindi, D., Calderoni, G., et al. (2024). Earthquake source spectra estimates vary widely for two Ridgecrest aftershocks because of differences in attenuation corrections. *Bulletin of the Seismological Society of America*, 115(3), 777–791. <https://doi.org/10.1785/0120240134>
+- Abercrombie, R. E., Baltay, A., Chu, S., Taira, T., Bindi, D., Boyd, O. S., et al. (2025). Overview of the SCEC/USGS community stress drop validation study using the 2019 Ridgecrest earthquake sequence. *Bulletin of the Seismological Society of America*, 115(3), 734–759. <https://doi.org/10.1785/0120240158>
+- Brune, J. N. (1970). Tectonic stress and the spectra of seismic shear waves from earthquakes. *Journal of Geophysical Research*, 75(26), 4997–5009. <https://doi.org/10.1029/JB075i026p04997>
+- Satriano, C. (2024). SourceSpec – Earthquake source parameters from P- or S-wave displacement spectra (version 1.8) [Software]. <https://doi.org/10.5281/zenodo.3688587>
+- Data: SCSN (network CI) <https://doi.org/10.7914/SN/CI>; EarthScope Plate Boundary Observatory borehole network (PB); SCEDC <https://doi.org/10.7909/C3WD3XH1>.
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- seis combines the selected components of an instrument into one fit with a combined channel code, which hides which horizontals contributed; carrying the input component letters into the fit table would help.
+- The Mw and corner averages can use different stations (separate outlier rejection per parameter); the first worked example could show the per-parameter flags beside each average.
+
+{{< study-footer >}}

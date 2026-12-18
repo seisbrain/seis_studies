@@ -1,8 +1,8 @@
 {
- "decided_p_polarities": 842,
+ "decided_p_polarities": 845,
  "events_n_ge_6": 71,
  "decided_not_counted": {
-  "no_phase": 5,
+  "no_phase": 2,
   "not_p": 1
  },
  "groups": {
@@ -13,7 +13,7 @@
    "fneg_ge_0.8": 2,
    "with_a_compression": 1,
    "compressions_ge_30pct": 0,
-   "polarities_median": 19.5,
+   "polarities_median": 20.0,
    "before_2024_11": 2
   },
   "Little America cluster": {
@@ -50,7 +50,7 @@
  "collapses": {
   "uu50109970": {
    "up": 1,
-   "down": 23
+   "down": 24
   },
   "uu50194715": {
    "up": 0,
@@ -87,13 +87,13 @@
  "collapses_relaxed": [
   {
    "comcat_id": "uu50109970",
-   "strike": 33,
-   "dip": 68,
-   "rake": -114,
+   "strike": 189,
+   "dip": 16,
+   "rake": -106,
    "p_plunge": 60,
    "quality": "D",
-   "misfit": 0.03,
-   "n": 24.0
+   "misfit": 0.04,
+   "n": 25.0
   },
   {
    "comcat_id": "uu50194715",
@@ -110,6 +110,30 @@
   [
    "MechanismFailedWarning",
    "61 event(s) without a mechanism: quakeml:uu.anss.org/Event/UU/50020540 (F: too few observations), quakeml:uu.anss.org/Event/UU/50029335 (F: too few observations), quakeml:uu.anss.org/Event/UU/50074565 (F: too few observations), quakeml:uu.anss.org/Event/UU/50099915 (F: too few observations), quakeml"
+  ],
+  [
+   "PolarityCoverageWarning",
+   "2 event(s) with polarities almost all of one sign: they bound the region of the P axis (all down) or the T axis (all up), not the nodal planes, and a collapse or explosion is not a double couple: quakeml:uu.anss.org/Event/UU/50109970 (24 of 25 down), quakeml:uu.anss.org/Event/UU/50194715 (15 of 15 d"
+  ],
+  [
+   "PolarityCoverageWarning",
+   "2 event(s) with takeoff angles in a ring narrower than 15 deg: the rays sample one cone of the focal sphere, which constrains the planes only where they cross it: quakeml:uu.anss.org/Event/UU/50109970 (30-41 deg), quakeml:uu.anss.org/Event/UU/50194715 (30-30 deg)"
+  ],
+  [
+   "PolarityCoverageWarning",
+   "3 event(s) with takeoff angles in a ring narrower than 15 deg: the rays sample one cone of the focal sphere, which constrains the planes only where they cross it: quakeml:uu.anss.org/Event/UU/60355392 (30-42 deg), quakeml:uu.anss.org/Event/UU/60380762 (30-43 deg), quakeml:uu.anss.org/Event/UU/801125"
+  ],
+  [
+   "PolarityCoverageWarning",
+   "4 event(s) with polarities almost all of one sign: they bound the region of the P axis (all down) or the T axis (all up), not the nodal planes, and a collapse or explosion is not a double couple: quakeml:uu.anss.org/Event/UU/80100726 (7 of 7 down), quakeml:uu.anss.org/Event/UU/80103281 (9 of 10 down"
+  ],
+  [
+   "StationPositionWarning",
+   "16 channel(s) have no epoch at the pick time; the station's channels open then give the position: UU.BEI.01.EHZ, UU.BMUT.01.EHZ, UU.FPU.01.EHZ, UU.GMU.01.EHZ, UU.HDU.01.EHZ, UU.HONU.01.EHZ, UU.LTU.01.EHZ, UU.MCU.01.EHZ, UU.MOUT.01.EHZ, UU.PTU.01.EHZ, UU.RBU.01.EHZ, UU.RSUT.01.EHZ, UU.TCUT.01.EHZ, UU"
+  ],
+  [
+   "StationPositionWarning",
+   "20 channel(s) have no epoch at the pick time; the station's channels open then give the position: UU.GZU.01.EHZ, UU.DAU.01.EHZ, UU.HONU.01.EHZ, UU.MCU.01.EHZ, UU.BEI.01.EHZ, UU.BMUT.01.EHZ, UU.FPU.01.EHZ, UU.GMU.01.EHZ, UU.HDU.01.EHZ, UU.LTU.01.EHZ, UU.MOUT.01.EHZ, UU.PTU.01.EHZ, UU.RBU.01.EHZ, UU.R"
   ]
  ]
 }

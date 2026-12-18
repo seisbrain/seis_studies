@@ -1,0 +1,123 @@
+{
+  "config": {
+    "wave_type": "S",
+    "ignore_vertical": true,
+    "correct_instrumental_response": false,
+    "trace_units": "vel",
+    "mis_oriented_channels": "Z, 1, 2",
+    "vp_source": 6.0,
+    "vs_source": 3.5,
+    "vp_stations": 6.0,
+    "vs_stations": 3.5,
+    "vp_tt": 6.0,
+    "vs_tt": 3.5,
+    "rho_source": 2700,
+    "rho_stations": 2700,
+    "free_surface_amplification": 2,
+    "rps": 0.62,
+    "noise_pre_time": 6,
+    "signal_pre_time": 1,
+    "win_length": 5,
+    "weighting": "noise",
+    "t_star_min_max": "0.001, 0.25",
+    "ks": 0.21,
+    "plot_show": false,
+    "plot_save": false,
+    "plot_station_map": false,
+    "bp_freqmin_shortp": 0.1,
+    "bp_freqmax_shortp": 45,
+    "freq1_shortp": 0.5,
+    "freq2_shortp": 30,
+    "bp_freqmin_broadb": 0.1,
+    "bp_freqmax_broadb": 45,
+    "freq1_broadb": 0.5,
+    "freq2_broadb": 30
+  },
+  "attempts": [
+    {
+      "event": 38471103,
+      "version": "1.8",
+      "channels": [
+        "CI.CWC..HHE",
+        "CI.ISA..HHN",
+        "CI.JRC2..HHE",
+        "CI.JRC2..HHN",
+        "CI.LRL..HHE",
+        "CI.SRT..HHN",
+        "CI.TEH..HHE",
+        "CI.TEH..HHN",
+        "PB.B916..EH2",
+        "PB.B917..EH1",
+        "PB.B921..EH1",
+        "PB.B921..EH2"
+      ],
+      "station_count": 9,
+      "picks": {
+        "P": 9,
+        "S": 9
+      },
+      "channels_with_picks": {
+        "P": 12,
+        "S": 12
+      },
+      "exit_code": 0,
+      "weighted_mean": {
+        "mw": 3.0679334552854574,
+        "fc": 3.470804919166297,
+        "t_star": 0.018336956631753294
+      },
+      "fc_count": 9,
+      "common_stations": 9,
+      "median_station_differences": {
+        "abs_mw": 0.008103024641118228,
+        "abs_t_star": 0.0021020940105334895,
+        "fc_factor": 1.0548471499065366
+      },
+      "contributing_channels": 12,
+      "event_fc_factor": 1.097963324518718
+    },
+    {
+      "event": 38483215,
+      "version": "1.8",
+      "channels": [
+        "CI.CWC..HHE",
+        "CI.ISA..HHN",
+        "CI.JRC2..HHE",
+        "CI.JRC2..HHN",
+        "CI.LRL..HHE",
+        "CI.SRT..HHN",
+        "CI.TEH..HHE",
+        "CI.TEH..HHN",
+        "PB.B916..EH2",
+        "PB.B917..EH1",
+        "PB.B921..EH1",
+        "PB.B921..EH2"
+      ],
+      "station_count": 9,
+      "picks": {
+        "P": 9,
+        "S": 9
+      },
+      "channels_with_picks": {
+        "P": 12,
+        "S": 12
+      },
+      "exit_code": 0,
+      "weighted_mean": {
+        "mw": 3.06273207421774,
+        "fc": 2.377484473422586,
+        "t_star": 0.007519181231036914
+      },
+      "fc_count": 8,
+      "common_stations": 9,
+      "median_station_differences": {
+        "abs_mw": 0.00271396361766163,
+        "abs_t_star": 0.0003596053481979382,
+        "fc_factor": 1.0157201019160425
+      },
+      "contributing_channels": 10,
+      "event_fc_factor": 1.0167240791360017
+    }
+  ],
+  "fc_ratio": 1.4598643894274463
+}

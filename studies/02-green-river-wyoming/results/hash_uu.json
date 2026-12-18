@@ -20,7 +20,7 @@
  "warnings": [
   [
    "DepthClampedWarning",
-   "1 event(s) with trial depths below the takeoff tables: quakeml:uu.anss.org/Event/UU/50029335 (3 trials)"
+   "1 event(s) with trial depths below the takeoff tables: quakeml:uu.anss.org/Event/UU/50163170 (2 trials)"
   ],
   [
    "MechanismFailedWarning",
@@ -31,8 +31,20 @@
    "97 event(s) without a mechanism: quakeml:uu.anss.org/Event/UU/50020540 (F: too few observations), quakeml:uu.anss.org/Event/UU/50029335 (F: too few observations), quakeml:uu.anss.org/Event/UU/50074565 (F: too few observations), quakeml:uu.anss.org/Event/UU/50099915 (F: too few observations), quakeml"
   ],
   [
-   "MissingStationWarning",
-   "1 observation(s) at stations without coordinates left out: UU.BDW"
+   "PolarityCoverageWarning",
+   "2 event(s) with takeoff angles in a ring narrower than 15 deg: the rays sample one cone of the focal sphere, which constrains the planes only where they cross it: quakeml:uu.anss.org/Event/UU/60355392 (30-42 deg), quakeml:uu.anss.org/Event/UU/60380762 (39-43 deg)"
+  ],
+  [
+   "PolarityCoverageWarning",
+   "5 event(s) with polarities almost all of one sign: they bound the region of the P axis (all down) or the T axis (all up), not the nodal planes, and a collapse or explosion is not a double couple: quakeml:uu.anss.org/Event/UU/80099811 (8 of 8 down), quakeml:uu.anss.org/Event/UU/80103281 (8 of 8 down)"
+  ],
+  [
+   "PolarityCoverageWarning",
+   "9 event(s) with takeoff angles in a ring narrower than 15 deg: the rays sample one cone of the focal sphere, which constrains the planes only where they cross it: quakeml:uu.anss.org/Event/UU/60021947 (29-39 deg), quakeml:uu.anss.org/Event/UU/80099071 (30-42 deg), quakeml:uu.anss.org/Event/UU/801424"
+  ],
+  [
+   "StationPositionWarning",
+   "20 channel(s) have no epoch at the pick time; the station's channels open then give the position: UU.GZU.01.EHZ, UU.DAU.01.EHZ, UU.HONU.01.EHZ, UU.MCU.01.EHZ, UU.BEI.01.EHZ, UU.BMUT.01.EHZ, UU.FPU.01.EHZ, UU.GMU.01.EHZ, UU.HDU.01.EHZ, UU.LTU.01.EHZ, UU.MOUT.01.EHZ, UU.PTU.01.EHZ, UU.RBU.01.EHZ, UU.R"
   ]
  ]
 }

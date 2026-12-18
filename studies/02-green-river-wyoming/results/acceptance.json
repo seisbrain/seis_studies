@@ -1,0 +1,83 @@
+[
+  {
+    "criterion": "Station terms",
+    "limit": "\u22640.12 s",
+    "observed": 0.101,
+    "verdict": "met",
+    "reason": "Median free-depth Hypoinverse RMS"
+  },
+  {
+    "criterion": "Epicentres",
+    "limit": "\u22641.5 km",
+    "observed": 1.06,
+    "verdict": "met",
+    "reason": "Median against UUSS"
+  },
+  {
+    "criterion": "Station codes",
+    "limit": "RMS falls with the delays",
+    "observed": [
+      0.344,
+      0.126
+    ],
+    "verdict": "met",
+    "reason": "NonLinLoc median RMS without and with terms, common events (s)"
+  },
+  {
+    "criterion": "Pre-2013 location 01",
+    "limit": "Keep B2 picks",
+    "observed": [
+      28,
+      28
+    ],
+    "verdict": "met",
+    "reason": "Station lookup and preferred Hypoinverse arrivals at the four B2 stations"
+  },
+  {
+    "criterion": "1995 EH clipping",
+    "limit": "Flag all suspected clips",
+    "observed": [
+      0,
+      21
+    ],
+    "verdict": "missed",
+    "reason": "Raw seis flags intersected with the previous >20 samples within 2% screen"
+  },
+  {
+    "criterion": "2000 EH clipping",
+    "limit": "Flag all suspected clips",
+    "observed": [
+      17,
+      23
+    ],
+    "verdict": "missed",
+    "reason": "Raw seis flags intersected with the previous >20 samples within 2% screen"
+  },
+  {
+    "criterion": "2000 broadband Mw",
+    "limit": "4.27 \u00b1 0.5",
+    "observed": 3.885917841650798,
+    "verdict": "met",
+    "reason": "P, inverse-distance spreading"
+  },
+  {
+    "criterion": "All-dilatational HASH",
+    "limit": "Warn",
+    "observed": true,
+    "verdict": "met",
+    "reason": "One-sign polarity warning naming both collapses"
+  },
+  {
+    "criterion": "Above model top",
+    "limit": "No unwarned relocation",
+    "observed": {
+      "working_top": -2130.21,
+      "above_working_top": 9,
+      "warned": 9,
+      "above_input_top": 10,
+      "hypodd": 0
+    },
+    "verdict": "missed",
+    "reason": "Above the input model's top; GrowClust warns against the mean receiver elevation"
+  }
+]

@@ -1,0 +1,86 @@
+---
+title: "Automatic first motions for the Borrego Springs aftershocks: the default decides little, one keyword fixes it"
+subtitle: "37 SCSN A and B mechanisms after the 10 June 2016 Mw 5.2 Borrego Springs earthquake"
+description: "First-motion polarities measured with the Pugh method at the analysts' P picks, then HASH mechanisms from analyst, automatic and restricted polarities, compared with the SCSN catalog."
+region: "Borrego Springs, California, USA"
+programs: [polarities, HASH]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/15-borrego-springs-polarities/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/15-borrego-springs-polarities/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/data/SOURCE.md).
+
+## The question
+
+A southern California network seismologist wants first motions for small aftershocks that analysts leave undecided, without lowering the mechanism catalog's quality: if I measure polarities automatically at the analysts' P picks, do I get the same polarities as the analysts, and does HASH then return the network's A and B mechanisms for the 2016 Borrego Springs aftershocks?
+
+## Summary
+
+- **Defaults.** With the default Pugh method and each pick's own time uncertainty, the automatic polarities agree with the analysts on 150 of 152 joint decisions (98.7 %), but only 154 of 2,309 measured picks get a sign. HASH then solves 8 of 37 events, with a median rotation of 40.4° from SCSN.
+- **The warning.** seis warned that 2,155 of the picks are undecidable and that 1,749 of them would be decided with a 0.01 s onset uncertainty, because the catalog's uncertainties (median 0.15 s) are weight classes, not onset-time errors; it names `pick_uncertainty=`. The polarity guide names it too.
+- **After the warning.** With `pick_uncertainty=0.01`, 1,900 picks get a sign (783 of them undecided by the analysts), agreement is 1,113 of 1,117 (99.6 %), and HASH solves all 37 events with a median rotation of 14.5°, 36 of them within 35°, close to the analyst control (12.7°, 36 within 35°).
+- **Acceptance.** Defaults: 6 of 12 limits met, 5 missed (all mechanism limits of the automatic runs), 1 not run: with the defaults seis decided no HNZ polarity, so there is no HNZ agreement rate to score. After the warning: 9 of 9 met.
+
+## 1. Data
+
+From the SCEDC: the SCSN 2016 HASH catalog and its 37 lines near the mainshock (10–13 June 2016, within 15 km of 33.43° N, 116.44° W, quality A or B, M 1.5–3.19, at least 15 P polarities), the 37 events with 4,118 analyst picks (of 2,324 P picks, 587 up, 566 down, 1,171 undecidable), the vertical records of every P-picked instrument from 10 s before to 30 s after each origin (2,344 traces on 139 channels), and their StationXML. The velocity model is HASH's `vz.socal`, with Vp/Vs 1.73.
+
+## 2. Results
+
+[`scripts/01_mechanisms.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/scripts/01_mechanisms.py) copies the analyst polarities, removes every P polarity, and checks orientation and sign: all 305 channel epochs have a dip of −90° and positive sensitivity, so the records are used as raw counts, unfiltered, to keep the first excursion undistorted. 13 picks are on three channels missing from the StationXML ([`results/missing.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/missing.csv)). `pick.polarity` measures the P picks with the default Pugh method, then again with `pick_uncertainty=0.01` ([`results/polarity.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/polarity.csv), [`results/polarity_after_warning.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/polarity_after_warning.csv)). HASH runs three times on the SCSN origins, with the settings of Yang et al. (2012) (5° grid, 30 trials, 5 % bad polarities, 120 km, gaps of 360° in azimuth and 90° in takeoff, 45° probability angle, 0.1 multiple-solution probability): with the analyst polarities (control), with the automatic ones, and with the automatic ones only where the analysts decided (restricted). Each preferred solution is joined to the catalog by event ID and compared by the minimum rotation.
+
+| Channel | Joint decisions, default | Agreement | Joint decisions, after the warning | Agreement |
+|---|---|---|---|---|
+| HHZ | 132 | 98.5 % | 884 | 99.5 % |
+| EHZ | 20 | 100 % | 202 | 100 % |
+| HNZ | 0 | not run | 29 | 100 % |
+| All (with BHZ) | 152 | 98.7 % | 1,117 | 99.6 % |
+
+: Polarity agreement with the analysts where both decided ([`results/agreement.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/agreement.csv)).
+
+| Criterion | Limit | Default or control | After the warning |
+|---|---|---|---|
+| Agreement, each channel and overall | ≥ 90 % | met (HNZ not run: no HNZ decision) | met |
+| Control solutions | 37 | 37 (met) | — |
+| Control median rotation | ≤ 25° | 12.7° (met) | — |
+| Control within 35° | ≥ 30 of 37 | 36 (met) | — |
+| Automatic solutions | 37 | 8 (missed) | 37 (met) |
+| Restricted solutions | 37 | 8 (missed) | 37 (met) |
+| Automatic median rotation | ≤ 35° | 40.4° (missed) | 14.5° (met) |
+| Automatic within 35° | ≥ 25 of 37 | 4 (missed) | 36 (met) |
+| Automatic median above the control's | ≤ 10° | 27.7° (missed) | 1.8° (met) |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/acceptance.json)); the per-event tables are [`control.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/control.csv), [`automatic.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/automatic.csv), [`restricted.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/restricted.csv) and their `_after_warning` versions.
+
+With the defaults, the automatic and restricted runs are the same (95 polarities each). After the warning, the restricted run uses 1,117 polarities and has a median rotation of 13.8° with all 37 within 35°; adding the 783 picks the analysts left undecided raises the median to 14.5° and does not add events, since both runs solve all 37. Those 783 polarities have no analyst to check them against.
+
+![Automatic decisions per analyst label, with the defaults and with `pick_uncertainty=0.01`.](fig/coverage.png){#fig-coverage fig-alt="Automatic decisions rise from 154 to 1,900. Decisions on previously undecided analyst picks rise from two to 783."}
+
+![Cumulative rotation from the SCSN mechanisms of the solutions each run returned; the vertical line marks 35°. With the defaults, the automatic and restricted curves coincide.](fig/rotations.png){#fig-rotations fig-alt="Four of eight default automatic solutions lie within 35° of SCSN. After the warning, 36 of 37 automatic and all 37 restricted solutions lie within 35°."}
+
+## 3. Interpretation
+
+Where both the automatic polarities and the analysts decide, they agree on 150 of 152 picks with the defaults and 1,113 of 1,117 after the warning; the 783 automatic decisions on picks the analysts left undecided are unchecked. With the catalog's own pick uncertainties seis rarely decides, because a weight class of 0.15 s spreads the onset over many samples. seis says so at run time and names the fix, and with it the automatic mechanisms match the network's about as well as the analyst-polarity control. For the seismologist's goal, the extra polarities on undecided picks did not add mechanisms here (all 37 already had enough decided analyst picks), and they cannot be checked against analysts.
+
+The control is a partial replication: the catalog used S/P ratios for 36 of the 37 events and SCSN's velocity-model ensemble, which a P-only run with one model lacks.
+
+## References
+
+- Yang, W., Hauksson, E., & Shearer, P. M. (2012). Computing a large refined catalog of focal mechanisms for southern California (1981–2010): Temporal stability of the style of faulting. *Bulletin of the Seismological Society of America*, 102(3), 1179–1194. <https://doi.org/10.1785/0120110311>
+- Pugh, D. J., White, R. S., & Christie, P. A. F. (2016). Automatic Bayesian polarity determination. *Geophysical Journal International*, 206(1), 275–291. <https://doi.org/10.1093/gji/ggw146>
+- Hardebeck, J. L., & Shearer, P. M. (2002). A new method for determining first-motion focal mechanisms. *Bulletin of the Seismological Society of America*, 92(6), 2264–2276. <https://doi.org/10.1785/0120010200>
+- Kagan, Y. Y. (1991). 3-D rotation of double-couple earthquake sources. *Geophysical Journal International*, 106(3), 709–716. <https://doi.org/10.1111/j.1365-246X.1991.tb06343.x>
+- Data: SCSN (network CI) <https://doi.org/10.7914/SN/CI>; SCEDC <https://doi.org/10.7909/C3WD3XH1>.
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs. The Trona study reported this behaviour first ([Trona B1](../01-trona-california/index.qmd#bug-b1)); the warning seen here, which names the keyword and the effect of a value to try, came with its fix in [seis#13](https://github.com/seisbrain/seis/pull/13).
+
+### Friction
+
+- A pick that already has an `undecidable` label keeps it under the default overwrite policy, even when the probabilities favour a sign; for a blind test the polarity column must be removed first. The guide's blind-test example could show that.
+- A high agreement rate can hide how few picks were decided; showing coverage next to agreement, as the warning does, keeps both in view.
+
+{{< study-footer >}}

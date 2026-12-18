@@ -1,0 +1,90 @@
+---
+title: "HASH in seis recovers the Northridge mechanisms, with and without amplitudes"
+subtitle: "HASH v1.2 examples 1–3: 24 events of the 1994 Northridge sequence"
+description: "The three HASH v1.2 examples, decoded and run with seis's HASH: first-motion mechanisms from measured and modelled rays, then with S/P amplitude ratios, compared with the original's outputs."
+region: "Northridge, California, USA"
+programs: [HASH]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. The [bug it found](#bugs) is in the documentation: [seis#36](https://github.com/seisbrain/seis/issues/36).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/03-northridge-hash/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/03-northridge-hash/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/data/SOURCE.md).
+
+## The question
+
+A southern California network seismologist extending a focal mechanism catalog asks: can I recover the same faulting style for the 1994 Northridge cluster with seis, and do the solutions still agree when I add amplitude ratios? The test runs HASH's three bundled examples (measured rays; modelled rays; modelled rays with S/P ratios) from their original input files, decoded by hand from the HASH v1.2 manual, and compares the preferred mechanisms with the original's output files by event ID, using the minimum rotation between double couples.
+
+## Summary
+
+- **Mechanisms.** All three runs give solutions for all 24 events, all with positive rake (reverse motion across the cluster, as in the original). The median rotation from the original's preferred mechanisms is 3.8° (example 1, measured rays), 4.4° (example 2, modelled rays) and 5.5° (example 3, with S/P ratios).
+- **Observations.** Example 1 uses exactly the original's polarity count for every event; example 3 the original's S/P ratio count for every event (960 polarities and 189 ratios in total).
+- **Acceptance.** 11 of 12 limits met. The miss is not numerical: a full reproduction of examples 2 and 3 needs HASH's five-model velocity ensemble, and the story supplied only `vz.socal`. HASH v1.2 ships all five; the story withheld the other four.
+- **Beyond the story.** With all five models, example 2's median rotation drops from 4.4° to 1.6° (largest 3.7°; grade totals differ from the original's by at most one per grade, though three events change grade) and example 3's from 5.5° to 4.6° (largest 27.4°).
+
+## 1. Data
+
+HASH v1.2's example files: the phase files `north1.phase` (with measured takeoff angles and azimuths, example 1) and `north2.phase` (examples 2 and 3), the amplitudes `north3.amp` and station corrections `north3.statcor` (example 3), the station list `scsn.stations`, the polarity reversal list `scsn.reverse`, the southern California model `vz.socal`, the three control files, and the original's outputs `example1.out` to `example3.out`. The controls of examples 2 and 3 name five velocity models (`vz.socal`, `vz.north`, `vz.lab1`, `vz.sgm1`, `vz.vb1`); the story supplied only `vz.socal`. The other four come with HASH v1.2 too, and the fetch script downloads them for the run beyond the story in section 2.
+
+## 2. Results
+
+[`scripts/01_mechanisms.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/scripts/01_mechanisms.py) decodes the phase, amplitude and station records, applies `scsn.reverse` on each event's date (80 polarities reversed in each phase input), and runs HASH with the controls' settings and `legacy_hash_v12=True` (5° grid, 30 trials). Example 3 turns `max_distance` and `min_observations` off (1,000 km and 0): the original's example 3 driver reads them but never applies them, as seis's [HASH notes](https://seisbrain.github.io/seis/about/hash.html) say. Example 1 goes through `hash.focal_mechanisms_arrays` with the measured rays and their errors; examples 2 and 3 through `hash.focal_mechanisms` with the origins, the station coordinates and `vz.socal`. Example 3 adds linear S/P ratios, corrected with `north3.statcor`, where both signals exceed three times the noise ([`results/ratios.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/ratios.csv)).
+
+| Run | Polarities | S/P ratios | Grades A / B / C / D | Original's grades | Median misfit | Median rotation | Largest rotation |
+|---|---|---|---|---|---|---|---|
+| Example 1, measured rays | 1,039 | 0 | 9 / 13 / 2 / 0 | 7 / 16 / 1 / 0 | 0.085 | 3.8° | 15.5° |
+| Example 2, modelled rays | 1,039 | 0 | 20 / 4 / 0 / 0 | 19 / 4 / 1 / 0 | 0.074 | 4.4° | 9.1° |
+| Example 3, with S/P ratios | 960 | 189 | 23 / 1 / 0 / 0 | 20 / 4 / 0 / 0 | 0.084 | 5.5° | 30.8° |
+| Example 2, all five models (beyond the story) | 1,039 | 0 | 18 / 5 / 1 / 0 | 19 / 4 / 1 / 0 | 0.096 | 1.6° | 3.7° |
+| Example 3, all five models (beyond the story) | 960 | 189 | 23 / 1 / 0 / 0 | 20 / 4 / 0 / 0 | 0.102 | 4.6° | 27.4° |
+
+: The three story runs and the two five-model runs ([`results/summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/summary.csv); per event: [`example1.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example1.csv), [`example2.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example2.csv), [`example3.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example3.csv), [`example2_all.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example2_all.csv), [`example3_all.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example3_all.csv)). The five-model runs are not scored: the story asked about the two runs it could supply.
+
+| Criterion | Limit | Observed | Verdict |
+|---|---|---|---|
+| Example 1 solutions | 24 | 24 | met |
+| Example 1 exact polarity counts | 24 | 24 | met |
+| Example 1 median rotation | ≤ 10° | 3.8° | met |
+| Example 1 rotations within 25° | ≥ 22 | 24 | met |
+| Example 2 solutions | 24 | 24 | met |
+| Example 2 median rotation | ≤ 15° | 4.4° | met |
+| Example 2 rotations within 35° | ≥ 22 | 24 | met |
+| Example 3 solutions | 24 | 24 | met |
+| Example 3 median rotation | ≤ 15° | 5.5° | met |
+| Example 3 rotations within 35° | ≥ 22 | 24 | met |
+| Example 3 exact S/P counts | 24 | 24 | met |
+| Full velocity-model ensemble for examples 2 and 3 | 5 models | 1 model | missed |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/acceptance.json)).
+
+For event 3145744, the original's example 1 output has two solutions. The preferred one (155°/62°/140°, probability 0.54) is 10.4° from seis's; the secondary (123°/55°/72°, probability 0.26) is 47.3° away. Removing both gap limits in example 3 left every solution unchanged ([`results/example3_open.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example3_open.csv)). The largest example 3 rotation, 30.8°, is event 3150490, graded A.
+
+![Rotation of each seis mechanism from the original's preferred mechanism, sorted within each run; dashed lines mark the tail limits (25° for example 1, 35° for examples 2 and 3). Ranks are per run, so the same rank in two panels is not the same event.](fig/rotations.png){#fig-rotations fig-alt="All 24 rotations per run stay under their limits. The largest rotation is about 31 degrees in both S/P runs."}
+
+## 3. Interpretation
+
+seis's HASH reproduces the original's Northridge mechanisms to a few degrees, whether the rays are measured or modelled, and adding S/P ratios keeps the faulting style: every event stays reverse, and only one event moves by more than 25°. With the five models the story withheld, example 2 agrees to 1.6° (median). What remains is Monte-Carlo noise: seis and the original draw different random numbers for the perturbed rays, which moves mechanisms by a few degrees and can move a grade by one, as seis's HASH notes say. That is also why example 1, which uses measured rays and no velocity model, differs by a median 3.8°. Reading choices the manual leaves open, listed in the next paragraph, may add to it.
+
+Decoding the inputs took judgement. The v1.2 manual and the sample files disagree on some columns, so the study follows the field definitions in seis's HASH reader docstrings for channel, network, noise and amplitude. The station corrections use V-band channel codes at GRH, NHL, SMF and SYL where the amplitudes use E: the study matches them, an inference. The station list has 1,835 channels listed twice for one epoch at different positions; seis warned and kept the first ([`results/warnings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/warnings.json), [`results/positions.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/positions.csv)).
+
+## References
+
+- Hardebeck, J. L., & Shearer, P. M. (2002). A new method for determining first-motion focal mechanisms. *Bulletin of the Seismological Society of America*, 92(6), 2264–2276. <https://doi.org/10.1785/0120010200>
+- Hardebeck, J. L., & Shearer, P. M. (2003). Using S/P amplitude ratios to constrain the focal mechanisms of small earthquakes. *Bulletin of the Seismological Society of America*, 93(6), 2434–2444. <https://doi.org/10.1785/0120020236>
+- Kagan, Y. Y. (1991). 3-D rotation of double-couple earthquake sources. *Geophysical Journal International*, 106(3), 709–716. <https://doi.org/10.1111/j.1365-246X.1991.tb06343.x>
+
+## Bugs and friction found in seis {#bugs}
+
+The reproduction is in [`scripts/repro/`](https://github.com/seisbrain/seis_studies/tree/main/studies/03-northridge-hash/scripts/repro); run it with `python -I scripts/repro/duplicates.py` from the study folder.
+
+### B1 — The station guide omits the same-start duplicate exception — low {#bug-b1}
+
+The station section of the Key concepts guide and the `StationLookup` overview say that candidates at different positions match nothing. But a station table with conflicting coordinates for the same channel and the same start date gives a `StationPositionWarning` and a receiver: the first row's. Reversing the rows changes the receiver. The reproduction gives two longitudes for `XY.STA..BHZ`, then reverses the rows: the general rule predicts no receiver either way, and the two calls return −118° and −117°, each with a warning that the first entry was kept. The `core.channel_table` docstring documents this (duplicate channel and start-date rows are dropped before lookup); the guide does not. Expected: the guide states the exception before the conflict rule. [seis#36](https://github.com/seisbrain/seis/issues/36)
+
+### Friction
+
+- The S/P counts and misfits of a HASH solution are only in the focal mechanism's comment text; numeric columns would save parsing.
+- The HASH v1.2 manual and the example files disagree on some columns; the reader docstrings settle it, but the HASH guide could say so.
+
+{{< study-footer >}}
