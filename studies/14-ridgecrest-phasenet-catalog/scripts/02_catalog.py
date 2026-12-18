@@ -323,6 +323,10 @@ summary["within_radius"] = int(sum(
     gps2dist_azimuth(lat0, lon0, r.latitude, r.longitude)[0] <= 50000
     for r in catalog.itertuples()
 ))
+summary["GaMMA"]["within_radius"] = int(sum(
+    gps2dist_azimuth(lat0, lon0, r.latitude, r.longitude)[0] <= 50000
+    for r in refs["GaMMA"].itertuples()
+))
 summary["above_sea_level"] = int((catalog.depth < 0).sum())
 scsn = pd.read_csv(out / "SCSN_matches.csv")
 summary["SCSN"]["quartiles"] = {
