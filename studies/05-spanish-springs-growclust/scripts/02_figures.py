@@ -25,6 +25,13 @@ def draw(fig, c):
             xlim=(0, limit * 1.35),
             ylim=(0, 1.04),
         )
+        beyond = errors[name] > limit * 1.35
+        if beyond.any():  # the axis stops short of the tail: say how much is cut
+            ax.annotate(
+                f"{beyond.sum()} beyond the axis,\nlargest {errors[name].max():,.0f} m",
+                xy=(0.70, 0.06), xycoords="axes fraction", ha="right", va="bottom",
+                fontsize="small", color=c["muted"],
+            )
     fig.axes[0].set_ylabel("Fraction within distance")
 
 

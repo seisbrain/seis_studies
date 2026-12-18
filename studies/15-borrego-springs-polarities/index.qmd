@@ -21,7 +21,7 @@ A southern California network seismologist wants first motions for small aftersh
 - **Defaults.** With the default Pugh method and each pick's own time uncertainty, the automatic polarities agree with the analysts on 150 of 152 joint decisions (98.7 %), but only 154 of 2,309 measured picks get a sign. HASH then solves 8 of 37 events, with a median rotation of 40.4° from SCSN.
 - **The warning.** seis warned that 2,155 of the picks are undecidable and that 1,749 of them would be decided with a 0.01 s onset uncertainty, because the catalog's uncertainties (median 0.15 s) are weight classes, not onset-time errors; it names `pick_uncertainty=`. The polarity guide names it too.
 - **After the warning.** With `pick_uncertainty=0.01`, 1,900 picks get a sign (783 of them undecided by the analysts), agreement is 1,113 of 1,117 (99.6 %), and HASH solves all 37 events with a median rotation of 14.5°, 36 of them within 35°, close to the analyst control (12.7°, 36 within 35°).
-- **Acceptance.** Defaults: 6 of 12 limits met, 5 missed (all mechanism limits of the automatic runs), 1 not run (no joint HNZ decision). After the warning: 9 of 9 met.
+- **Acceptance.** Defaults: 6 of 12 limits met, 5 missed (all mechanism limits of the automatic runs), 1 not run: with the defaults seis decided no HNZ polarity, so there is no HNZ agreement rate to score. After the warning: 9 of 9 met.
 
 ## 1. Data
 
@@ -42,7 +42,7 @@ From the SCEDC: the SCSN 2016 HASH catalog and its 37 lines near the mainshock (
 
 | Criterion | Limit | Default or control | After the warning |
 |---|---|---|---|
-| Agreement, each channel and overall | ≥ 90 % | met (HNZ not run) | met |
+| Agreement, each channel and overall | ≥ 90 % | met (HNZ not run: no HNZ decision) | met |
 | Control solutions | 37 | 37 (met) | — |
 | Control median rotation | ≤ 25° | 12.7° (met) | — |
 | Control within 35° | ≥ 30 of 37 | 36 (met) | — |
@@ -62,7 +62,7 @@ With the defaults, the automatic and restricted runs are the same (95 polarities
 
 ## 3. Interpretation
 
-The automatic polarities are right when they decide; with the catalog's own pick uncertainties they rarely decide, because a weight class of 0.15 s spreads the onset over many samples. seis says so at run time and names the fix, and with it the automatic mechanisms match the network's about as well as the analyst-polarity control. For the seismologist's goal, the extra polarities on undecided picks did not add mechanisms here (all 37 already had enough decided analyst picks), and they cannot be checked against analysts.
+Where both the automatic polarities and the analysts decide, they agree on 150 of 152 picks with the defaults and 1,113 of 1,117 after the warning; the 783 automatic decisions on picks the analysts left undecided are unchecked. With the catalog's own pick uncertainties seis rarely decides, because a weight class of 0.15 s spreads the onset over many samples. seis says so at run time and names the fix, and with it the automatic mechanisms match the network's about as well as the analyst-polarity control. For the seismologist's goal, the extra polarities on undecided picks did not add mechanisms here (all 37 already had enough decided analyst picks), and they cannot be checked against analysts.
 
 The control is a partial replication: the catalog used S/P ratios for 36 of the 37 events and SCSN's velocity-model ensemble, which a P-only run with one model lacks.
 

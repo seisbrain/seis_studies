@@ -14,18 +14,18 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 
 ## The question
 
-A regional monitoring scientist evaluating long-period triggers and processing cost before scaling up asks: do I get the same ground motion and detections from seis as from ObsPy, how long does each take, and are coincident onsets at two stations more frequent than chance? The records are ten days of 0.1 Hz VH data at two stations 204 km apart.
+A regional monitoring scientist evaluating long-period triggers and processing cost before scaling up asks: do I get the same ground motion and detections from seis as from ObsPy, how long does each take, and are coincident onsets at two stations more frequent than chance? The records are ten days of 0.1 Hz VH data at two stations.
 
 ## Summary
 
 - **Agreement.** seis and ObsPy agree to 10⁻¹⁵ of the peak after response removal and after filtering, to 10⁻¹³ in the STA/LTA characteristic function, and exactly in the triggers: 181 at M11A and 141 at M14A, with identical on and off samples.
-- **Speed.** With one worker, the median total time is 0.056 s for seis and 1.25 s for ObsPy, 22 times longer; response removal accounts for most of the difference. Two other heavy jobs shared the machine.
+- **Speed.** With one worker, the median total time is 0.056 s for seis and 1.25 s for ObsPy, 22 times longer; response removal accounts for most of the difference. The timings come from one run on a shared workstation ([`environment.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/environment.json)).
 - **Coincidence.** 38 onsets pair across the stations within ±80 s, 3.81 pairs per day of shared live time, against a 95th percentile of 0.80 per day for 199 circular shifts. The coincidences are above chance; two stations cannot say where they come from.
 - **Acceptance.** 10 of 10 limits met.
 
 ## 1. Data
 
-obsplus's `ta_test` dataset: the VHE, VHN and VHZ channels of USArray Transportable Array stations M11A and M14A (network TA) from 15 to 25 February 2007 (end exclusive), at 0.1 Hz, with their StationXML. The local waveform bank returns 86,400 samples per M11A channel and 86,401 per M14A channel, continuous, before the end is cut by time. The copy of the dataset this run read had each hourly file indexed 24 times in obsplus's waveform index (5,760 rows per channel in [`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/coverage.csv)); the returned samples were not repeated. A fresh download, run again for this page, indexes each file once (240 rows) and gives the same waveforms, triggers and coincidences; only the timings differ.
+obsplus's `ta_test` dataset: the VHE, VHN and VHZ channels of USArray Transportable Array stations M11A and M14A (network TA) from 15 to 25 February 2007 (end exclusive), at 0.1 Hz, with their StationXML. The local waveform bank returns 86,400 samples per M11A channel and 86,401 per M14A channel, continuous, before the end is cut by time. The copy of the dataset this run read had each hourly file indexed 24 times in obsplus's waveform index (5,760 rows per channel in [`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/coverage.csv)); the returned samples were not repeated.
 
 ## 2. Results
 
@@ -54,9 +54,9 @@ After one warm-up, seven pairs of runs alternate the order, with one worker, fre
 |---|---|---|
 | Mean and taper | 0.0027 ± 0.0012 s | 0.0053 ± 0.0006 s |
 | Response removal | 0.0343 ± 0.0033 s | 1.2267 ± 0.1763 s |
-| Filter | 0.0067 ± 0.0002 s | 0.0149 ± 0.0010 s |
+| Filter | 0.0067 ± 0.0001 s | 0.0149 ± 0.0010 s |
 | Detection | 0.0131 ± 0.0021 s | 0.0015 ± 0.0002 s |
-| Total | 0.0565 ± 0.0004 s | 1.2516 ± 0.1802 s |
+| Total | 0.0564 ± 0.0004 s | 1.2516 ± 0.1802 s |
 
 : Wall-clock times ([`results/timing.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/timing.csv)).
 
@@ -68,7 +68,7 @@ Onsets within 600 s (one LTA) of a span edge are left out. On the shared coverag
 
 ## 3. Interpretation
 
-For this processing chain, seis is a drop-in replacement for ObsPy: the waveforms agree to rounding and the triggers sample for sample. The time saved is in response removal. The coincident onsets occur about five times more often than chance, so most pairs are likely shared signals rather than local noise; with two stations and no catalog for these days, what those signals are is not stated.
+For this processing chain, seis gives ObsPy's results through its own API: the waveforms agree to rounding and the triggers sample for sample. The time saved is in response removal; detection is about nine times slower in seis, because its trigger call recomputes the characteristic function and builds a pick table. The coincident onsets occur 4.7 times more often than the 95th percentile of the 199 circular shifts (0.80 per day) and 7.9 times more often than their mean (0.48 per day, [`results/shifts.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/shifts.csv)), so most pairs are likely shared signals rather than local noise; with two stations and no catalog for these days, what those signals are is not stated.
 
 ## References
 

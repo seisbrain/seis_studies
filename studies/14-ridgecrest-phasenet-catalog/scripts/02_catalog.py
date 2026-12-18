@@ -116,6 +116,30 @@ def match(ref, test, window, keys):
     return joint
 
 
+def match_near(ref, test, window, max_km):
+    """Greedy one-to-one match on time, keeping only pairs within max_km of each other.
+
+    Not part of the story's protocol: a check that the time-only matches of a busy
+    hour are the same earthquakes."""
+    a = ref.reset_index(drop=True)
+    b = test.reset_index(drop=True)
+    c = a[["time", "latitude", "longitude"]].reset_index().merge(
+        b[["time", "latitude", "longitude"]].reset_index(), how="cross", suffixes=("_a", "_b")
+    )
+    c["diff"] = (c.time_b - c.time_a).dt.total_seconds().abs()
+    c = c[c["diff"] <= window]
+    c["km"] = [
+        gps2dist_azimuth(r.latitude_a, r.longitude_a, r.latitude_b, r.longitude_b)[0] / 1000
+        for r in c.itertuples()
+    ]
+    pairs, taken = {}, set()
+    for r in c[c.km <= max_km].sort_values("diff", kind="stable").itertuples():
+        if r.index_a not in pairs and r.index_b not in taken:
+            pairs[r.index_a] = r.index_b
+            taken.add(r.index_b)
+    return len(pairs)
+
+
 stats = []
 for name, ref in [("SCSN", pd.DataFrame(analyst)), ("OSF", osf)]:
     result = match(ref, picks, 0.5, ["station", "phase_hint"])
@@ -193,7 +217,9 @@ summary = dict(
     .str[1]
     .nunique(),
     stations=len(bands),
-    missing_station="Q0072",
+    missing_station=", ".join(
+        m[1] for m in json.loads((data / "fetch_log.json").read_text())["missing"]
+    ),
     paper_stations=23,
     settings=dict(
         start=str(base),
@@ -248,6 +274,17 @@ for name, ref in {**refs, "seis": catalog}.items():
         n / len(ref) >= limit,
         f"{n}/{len(ref)} within 5 s",
     )
+    # Beside the story's time-only score: how many matches a random origin time would
+    # get by chance, and the recall when a match must also be within 2 s and 10 km.
+    near = match_near(ref, catalog, 2, 10)
+    summary[name].update(
+        chance_5s=1 - np.exp(-len(catalog) * 10 / 3600),
+        chance_2s=1 - np.exp(-len(catalog) * 4 / 3600),
+        farther_than_10km=int((pairs.horizontal_km > 10).sum()),
+        near_matched=near,
+        near_recall=near / len(ref),
+        near_verdict="met" if near / len(ref) >= limit else "missed",
+    )
     if name == "SCSN":
         early = pairs[pairs.time < six].dt.count()
 for key, limit, unit in [
@@ -265,5 +302,18 @@ for key, limit, unit in [
     )
 check("Early SCSN detections", "2", early, early == 2, "Reference origin before 00:06")
 pd.DataFrame(times).to_csv(fig / "activity.csv", index=False)
+# The catalog's own spread, for the report: events within the SCSN radius, events placed
+# above sea level, and the quartiles of the SCSN offsets.
+lat0, lon0 = summary["settings"]["center"]
+summary["within_radius"] = int(sum(
+    gps2dist_azimuth(lat0, lon0, r.latitude, r.longitude)[0] <= 50000
+    for r in catalog.itertuples()
+))
+summary["above_sea_level"] = int((catalog.depth < 0).sum())
+scsn = pd.read_csv(out / "SCSN_matches.csv")
+summary["SCSN"]["quartiles"] = {
+    k: scsn[k].abs().quantile([0.25, 0.5, 0.75]).tolist()
+    for k in ("horizontal_km", "depth_km", "dt")
+}
 save("summary.json", summary)
 save("acceptance.json", checks)

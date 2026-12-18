@@ -117,6 +117,16 @@ event_window=np.inf
 save("target",dict(latitude=38.127,longitude=-121.6428333,time="2023-10-18T16:29:14.990Z",depth=8.46,magnitude=4.2,vp_vs=1.73))
 
 core.channel_table(inv).to_csv(OUT/"stations.csv",index=False)
+# Network geometry around the analysts' epicentre, for the report.
+sta=core.channel_table(inv).drop_duplicates("station")
+km=[gps2dist_azimuth(38.127,-121.6428333,r.latitude,r.longitude) for r in sta.itertuples()]
+dist=pd.Series([k[0]/1000 for k in km],index=sta.station.to_numpy())
+az=np.sort([k[1] for k in km])
+save("geometry",dict(networks=sorted(sta.network.unique()),
+    bands=sorted({c[:2] for c in core.channel_table(inv).channel}),
+    latitude=[sta.latitude.min(),sta.latitude.max()],
+    distance_km=dict(min=dist.min(),median=dist.median(),max=dist.max(),farthest=dist.idxmax()),
+    azimuthal_gap=float(np.max(np.diff(np.r_[az,az[0]+360])))))
 model.to_dataframe().to_csv(OUT/"model.csv")
 save("settings",dict(zlim=zlim,min_total=minimum,min_p=minimum,min_s=0,min_paired=0,
     response=response,band=[2,15],corners=4,zerophase=False,taper_max_s=1,

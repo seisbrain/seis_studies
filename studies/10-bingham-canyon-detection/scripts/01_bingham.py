@@ -191,6 +191,13 @@ def match_picks(frame,stage,exact=False):
     return out.error.dropna()
 
 raw_errors=match_picks(raw,"raw")
+# Per reviewed event: where it was lost. Octo needs min_total picks of one event.
+rawm=pd.read_csv(OUT/"raw.csv")
+pd.DataFrame([dict(event_id=e,found=e in set(matches.reference),
+    reviewed_stations=g.station.nunique(),stations_with_exact_record=g[g.exact_available].station.nunique(),
+    filterpicker_matches=int(rawm[rawm.event_id==e].prediction.notna().sum()),
+    filterpicker_stations=" ".join(sorted(rawm[(rawm.event_id==e)&rawm.prediction.notna()].station.unique())))
+    for e,g in review.groupby("event_id",sort=False)]).to_csv(OUT/"events.csv",index=False)
 errors_p=match_picks(assigned,"associated")
 exact=match_picks(assigned,"exact",True)
 save("score",dict(traces=len(st),gaps=len(st.get_gaps()),all_catalog_picks=len(truth.picks),

@@ -43,11 +43,11 @@ GrowClust's own example (Trugman & Shearer, 2017): the event list, station list,
 
 The original's log reports 734 relocated events in six clusters of two or more, from 48,459 of 50,214 event pairs; seis's clusters match those counts ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/05-spanish-springs-growclust/results/summary.json)).
 
-![Cumulative distribution of the centred horizontal (left) and vertical (right) differences between seis and the original GrowClust, for the 717 events of the main cluster. Dashed lines: the 50 m and 100 m limits; dotted line: 90 %.](fig/errors.png){#fig-errors fig-alt="Cumulative error curves show nearly all horizontal errors below 50 m and just over 90% of vertical errors below 100 m."}
+![Cumulative distribution of the centred horizontal (left) and vertical (right) differences between seis and the original GrowClust, for the 717 events of the main cluster. Dashed lines: the 50 m and 100 m limits; dotted line: 90 %. The axes stop at 1.35 times the limit; the note in each panel counts the events beyond.](fig/errors.png){#fig-errors fig-alt="Cumulative error curves show nearly all horizontal errors below 50 m and just over 90% of vertical errors below 100 m. Two horizontal and 46 vertical errors lie beyond the axes, the largest at 122 m and 1,778 m."}
 
 ## 3. Interpretation
 
-The port reproduces GrowClust's clustering exactly on its own example, and the relative geometry to tens of metres horizontally. The vertical tail is wider: about 9 % of the main-cluster events differ by more than 100 m in depth. A user mapping the structure of the swarm would draw the same clusters and the same horizontal pattern; depths of individual events at the 100 m level are where the two implementations differ.
+The port reproduces GrowClust's clustering exactly on its own example, and the relative geometry to tens of metres horizontally. The vertical tail is wider: 66 of the 717 main-cluster events (9 %) differ by more than 100 m in depth, 17 by more than 300 m and 2 by more than 1 km; the largest is 1,778 m, event 1043388 ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/05-spanish-springs-growclust/results/summary.json)). seis's [GrowClust notes](https://seisbrain.github.io/seis/about/growclust.html) trace that event to the original rounding its interpolated velocity model to four decimals before tracing rays, which seis does not. A user mapping the structure of the swarm would draw the same clusters and the same horizontal pattern; individual depths are where the two implementations differ, by up to kilometres for a few events.
 
 ## References
 

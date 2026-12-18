@@ -1,6 +1,6 @@
 {
-  "association_s": 0.2264346890001434,
-  "location_s": 0.07965302299999166,
+  "association_s": 0.2131453900001361,
+  "location_s": 0.08477557899459498,
   "associations": 201,
   "preferred": {
     "smi:local/seis/method/hypoinverse": 201
@@ -47,6 +47,29 @@
       "horizontal_km": 1.2891480301984855,
       "depth_km": 1.918369281458296,
       "dt": 0.141360512
+    },
+    "chance_5s": 0.3815602812712795,
+    "chance_2s": 0.17487651265821114,
+    "farther_than_10km": 3,
+    "near_matched": 27,
+    "near_recall": 0.84375,
+    "near_verdict": "missed",
+    "quartiles": {
+      "horizontal_km": [
+        0.920748363367232,
+        1.2891480301984855,
+        3.894321457261378
+      ],
+      "depth_km": [
+        0.9737382297164041,
+        1.918369281458296,
+        5.94970975925613
+      ],
+      "dt": [
+        0.04247667199999999,
+        0.141360512,
+        0.48218975999999997
+      ]
     }
   },
   "GaMMA": {
@@ -58,7 +81,15 @@
       "horizontal_km": 3.7148216550730795,
       "depth_km": 4.238425184961827,
       "dt": 0.488463872
-    }
+    },
+    "chance_5s": 0.3815602812712795,
+    "chance_2s": 0.17487651265821114,
+    "farther_than_10km": 39,
+    "near_matched": 110,
+    "near_recall": 0.582010582010582,
+    "near_verdict": "missed"
   },
-  "six_minutes": 21
+  "six_minutes": 21,
+  "within_radius": 157,
+  "above_sea_level": 20
 }

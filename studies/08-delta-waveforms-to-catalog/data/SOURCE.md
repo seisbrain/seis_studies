@@ -17,4 +17,4 @@ Downloaded by `scripts/fetch_examples.sh` from the HypoDD 2.1b repository (https
 
 Reference: Waldhauser, F., & Ellsworth, W. L. (2000), BSSA 90(6), 1353–1368, doi:10.1785/0120000006; Waldhauser, F. (2001), hypoDD, USGS Open-File Report 01-113, doi:10.3133/ofr01113.
 
-Terms: HypoDD carries no licence; its author asks that modified code not be redistributed. These are its unmodified example data, read locally and not redistributed.
+Terms: HypoDD carries no licence; its author asks that modified code not be redistributed. These are its unmodified example data, read locally; the files are not redistributed, but the layered velocity model of example 2's `hypoDD.inp` is repeated in `results/model.csv`.

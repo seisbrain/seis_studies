@@ -1,5 +1,5 @@
 ---
-title: "Double-difference relocation of HypoDD's two examples, matched to metres"
+title: "Double-difference relocation of HypoDD's two examples: example 1 matched to metres, example 2's depths compressed by 5 %"
 subtitle: "HypoDD examples: a Hayward fault group and the Calaveras sequence, California"
 description: "The ph2dt catalog differential times and the HypoDD relocations of HypoDD's two bundled examples, recomputed with seis's clean-room HypoDD and compared with the original's files."
 region: "Hayward and Calaveras faults, California, USA"
@@ -7,7 +7,7 @@ programs: [HypoDD]
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs). seis's HypoDD is a clean-room implementation from the published method; the original's example files serve only as reference output.
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found one bug in seis, in example 2's depths ([seis#37](https://github.com/seisbrain/seis/issues/37)); it and the friction the study met are [below](#bugs). seis's HypoDD is a clean-room implementation from the published method; the original's example files serve only as reference output.
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/06-hayward-calaveras-hypodd/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/06-hayward-calaveras-hypodd/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/data/SOURCE.md).
@@ -20,6 +20,7 @@ A fault-zone researcher checks a double-difference pipeline at two sizes: can it
 
 - **Catalog differential times.** seis regenerated every event pair of both examples' `dt.ct` from the phase files and ph2dt controls: 101 of 101 pairs, and 2,954 of 2,956 (the other two pairs came back with their events in reverse order). All 2,012 and 66,420 matched differential times agree exactly with the files.
 - **Relocation.** From the supplied `dt.ct`, `dt.cc` and selections, with the original five-stage weighting and solvers (SVD for example 1, LSQR for example 2), seis relocated all 16 events of example 1 and all 308 of example 2. The centroids differ from the original's by 0.65 m and 5.9 m; the median relative 3D difference after removing them is 2.8 m and 50 m.
+- **Example 2's depths.** The 50 m is not noise. seis's Calaveras depths are compressed against the original's: the slope of seis's centred depths on the original's is 0.946 (example 1: 1.008), and removing that 5.4 % scale brings the median depth difference from 49 m to 10 m, while east and north differ by a median 8 m. It is a seis bug ([seis#37](https://github.com/seisbrain/seis/issues/37)).
 - **Acceptance.** 10 of 10 limits met.
 
 ## 1. Data
@@ -47,11 +48,15 @@ The two examples of HypoDD 2.1b, data and control files only: phase files, stati
 
 The two unmatched example 2 pairs both involve event 16766: the file has (16766, 105800) and (24674, 16766), seis has the same pairs as (105800, 16766) and (16766, 24674). They are counted as misses. On the matched rows the largest difference in differential time is 0 s and in weight 2.8 × 10⁻¹⁷ ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/results/summary.json)). Reading the phase files, `hdd.io` warned about stations without coordinates and dropped 3 and 30 picks.
 
+**Depth scaling** ([`scripts/03_depth_scale.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/scripts/03_depth_scale.py), [`results/depth_scale.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/results/depth_scale.json)). After removing each solution's centroid, example 2's depth differences have quartiles of −48.8, +0.8 and +49.2 m, against median east and north differences of 8.1 and 7.7 m; 1 % of the events differ by more than 179 m in 3D, and the largest by 528 m. The depth differences grow with distance from the centroid: seis's centred depths are 0.946 times the original's. Removing that scale leaves a median depth difference of 10.5 m. Example 1 shows no such scale (slope 1.008, median depth difference 1.7 m). The original's `hypoDD.log` reports one cluster, so a different clustering is not the cause.
+
+To find where the two programs part, the original's compiled `hypoDD`, run as a black box on example 2's files, was compared iteration by iteration with seis (outside this study's scripts; the reproduction is in [seis#37](https://github.com/seisbrain/seis/issues/37)). The compiled program reproduces the example's `hypoDD.reloc`. The two agree within 3 m in depth through iteration 10, while the cross-correlation data carry a weight of 0.01, and part at iteration 11, where they take full weight: 16 m there, growing to 49 m and the 0.946 slope at iteration 25. Different damping does not close the gap; down-weighting the cross-correlation data on the seis side does. So seis weights the cross-correlation data of the later stages more than the original does.
+
 ![Distances between corresponding seis and original HypoDD events after removing each solution's centroid, for both examples (logarithmic axis). Dashed lines: the median limits.](fig/residuals.png){#fig-residuals fig-alt="Relative differences are smaller for example 1 than for example 2. Both medians lie well left of their respective limits."}
 
 ## 3. Interpretation
 
-Both steps reproduce the original to within its printing precision for the differential times and to metres (example 1) or tens of metres (example 2) for the relocation. The larger example 2 differs more, as the story's limits anticipate for an iterative LSQR solution with links rejected at each stage; its centroids still agree to 6 m, so the centring hides no bulk shift.
+The catalog differential times reproduce the original to its printing precision, and the relocation of example 1 to metres. Example 2 meets the story's limits, but its differences are systematic: seis compresses the sequence's depth extent by 5.4 % against the original, because it weights the cross-correlation data of the later iteration stages differently ([seis#37](https://github.com/seisbrain/seis/issues/37)). For a fault-zone researcher that is a bias in the depth extent of a sequence, small (tens of metres over a few kilometres) but not random; until #37 is fixed, depth extents from seis's HypoDD with full-weight cross-correlation data should not be read to better than about 5 %. The centroids agree to 6 m.
 
 ## References
 
@@ -61,11 +66,15 @@ Both steps reproduce the original to within its printing precision for the diffe
 
 ## Bugs and friction found in seis {#bugs}
 
-No bugs.
+The reproduction needs the compiled original, run as a black box, so it is not in this study's scripts; it is in [seis#37](https://github.com/seisbrain/seis/issues/37).
+
+### B1 — HypoDD compresses example 2's depths by 5.4 % against the original — medium {#bug-b1}
+
+Once the cross-correlation data take full weight (iteration 11 of example 2), seis's relocated depths part from the compiled original's and end at 0.946 times the original's depth extent ([`results/depth_scale.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/06-hayward-calaveras-hypodd/results/depth_scale.json)). Different damping does not close the gap; down-weighting the cross-correlation data on the seis side does, which points at how seis weights them ([seis#37](https://github.com/seisbrain/seis/issues/37)).
 
 ### Friction
 
 - The story named `catalog_differential_times_arrays`, which is now `hdd.ph2dt_differential_times_arrays`. The catalog differential-time guide could point to the ph2dt array interface for users coming from ph2dt.
-- `hdd.relocate_tables` rejects the examples' `CID 1` (relocate one cluster). The error message says how to proceed: I set `CID 0` in a temporary copy of the control and selected cluster 1 after solving. An option on `read_inputs` to override the cluster selection would keep the original file unchanged.
+- `hdd.relocate_tables` rejects the examples' `CID 1` (relocate one cluster). The error message says how to proceed: the study sets `CID 0` in a temporary copy of the control and selected cluster 1 after solving. An option on `read_inputs` to override the cluster selection would keep the original file unchanged.
 
 {{< study-footer >}}

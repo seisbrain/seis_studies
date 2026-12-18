@@ -1,5 +1,5 @@
 ---
-title: "Crandall Canyon: the collapse's size is right, its spectrum is not a shear crack's"
+title: "Crandall Canyon: the collapse's size is right; its spectrum fits Brune scaling, which says nothing about its mechanism"
 subtitle: "Local magnitudes, source spectra and peak velocities of the 6 August 2007 collapse and seven nearby events"
 description: "ML, Mw, corner frequency, stress drop, radiated energy and peak ground velocity for eight UUSS events of the Crandall Canyon sequence, with ObsPy and SourceSpec 1.8 as independent checks."
 region: "Crandall Canyon, Utah, USA"
@@ -18,7 +18,7 @@ A mine seismologist reviewing the 6 August 2007 collapse and seven nearby events
 
 ## Summary
 
-- **Magnitudes.** seis's ML differs from UUSS's ml by a median 0.12 over the eight events. The collapse's Mw is 4.00, 0.10 below the moment-tensor Mw 4.1 of Ford et al. (2008), as quoted by Pechmann et al. (2008).
+- **Magnitudes.** seis's ML is above UUSS's ml for all eight events, by +0.05 to +0.19 (mean +0.12). The collapse's Mw is 4.00, 0.10 below the moment-tensor Mw 4.1 of Ford et al. (2008), as quoted by Pechmann et al. (2008).
 - **Spectra.** All eight events get finite Mw, corner, stress drop and energy, but event 248887 rests on one station's spectrum (its other station's corner hit the upper bound), against the two required. The collapse has the lowest corner, 1.24 Hz, below the other events' median of 2.36 Hz.
 - **SourceSpec.** SourceSpec 1.8 on the same collapse records agrees at the four common stations: median differences of 0.010 in Mw and 0.0099 s in t*, and a median corner ratio of 1.11. One station, P17A, differs by 0.22 in Mw and a factor 1.73 in corner.
 - **Scaling.** Only the collapse falls in the 0.1–10 MPa band of constant stress-drop scaling; the seven smaller events have corners below it.
@@ -27,7 +27,7 @@ A mine seismologist reviewing the 6 August 2007 collapse and seven nearby events
 
 ## 1. Data
 
-obsplus's `crandall_test` dataset, as in the [location study](../09-crandall-canyon-location/index.qmd): 8 UUSS events of 6–7 August 2007 with their ml and analyst picks (edited, the README warns), StationXML of the UU and TA stations, and the event records (none clipped). The literature magnitudes are from Pechmann et al. (2008), p. 10: Mw 4.1 from the moment tensor of Ford et al. (2008), UUSS ML 3.9 and MC 4.5 ([`results/literature.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/literature.json)).
+obsplus's `crandall_test` dataset, as in the [location study](../09-crandall-canyon-location/index.qmd): 8 UUSS events of 6–7 August 2007 with their ml and analyst picks (edited, the README warns), StationXML of the UU and TA stations, and the event records (none flagged by `clipped_traces`, which misses saturation with noise on it, [seis#34](https://github.com/seisbrain/seis/issues/34)). The literature magnitudes are from Pechmann et al. (2008), p. 10: Mw 4.1 from the moment tensor of Ford et al. (2008), UUSS ML 3.9 and MC 4.5 ([`results/literature.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/literature.json)).
 
 ## 2. Results
 
@@ -94,7 +94,7 @@ Peak velocities, the largest absolute component of each station over the record,
 
 ## 3. Interpretation
 
-seis reproduces the network's local magnitudes, the collapse's published moment magnitude and, on the same records, SourceSpec's spectral fits. The source interpretation is weaker. The smaller events' corners all fall below the scaling band; the limited bandwidth of regional records at these magnitudes and the trade-off between corner and attenuation make that comparison uncertain. The collapse has the lowest corner, as a larger source should, but a mine collapse has volumetric motion: a circular shear-crack radius and stress drop describe its spectrum, not its mechanism, and the agreement in Mw does not support a shear rupture.
+seis reproduces the network's local magnitudes to within 0.19, though one-sidedly (all eight higher), the collapse's published moment magnitude and, on the same records, SourceSpec's spectral fits. The source interpretation is weaker. The smaller events' corners all fall below the scaling band; the limited bandwidth of regional records at these magnitudes and the trade-off between corner and attenuation make that comparison uncertain. The collapse has the lowest corner, as a larger source should, but a mine collapse has volumetric motion: a circular shear-crack radius and stress drop describe its spectrum, not its mechanism, and the agreement in Mw does not support a shear rupture.
 
 ## References
 

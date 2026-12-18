@@ -17,4 +17,4 @@ Fetched on 2026-12-17 by `scripts/fetch_magna_relocation.py`. The request summar
 
 Reference: Pang, G., Koper, K. D., Mesimeri, M., Pankow, K. L., Baker, B., Farrell, J., et al. (2020), GRL 47(18), e2020GL089798, doi:10.1029/2020GL089798.
 
-Terms: cite Pang et al. (2020) and the ISC repository DOI for the catalog; ComCat products are US Government works in the public domain; UU data (University of Utah Seismograph Stations, doi:10.7914/SN/UU) are open, with acknowledgement.
+Terms: the ISC Seismological Dataset Repository's page for the catalog (doi:10.31905/9IE6PAF2, checked 2026-12-18) names no licence and gives a citation to use; the repository describes its datasets as submitted to be openly available to the scientific community. The study cites Pang et al. (2020) and the DOI, and repeats Pang's positions only for the 121 events it compares (`results/catalogs.csv`); ComCat products are US Government works in the public domain; UU data (University of Utah Seismograph Stations, doi:10.7914/SN/UU) are open, with acknowledgement.

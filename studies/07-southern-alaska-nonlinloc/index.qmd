@@ -1,6 +1,6 @@
 ---
 title: "NonLinLoc's Alaska sample reproduced, and five peaks pinned at the top of the grid"
-subtitle: "NonLinLoc sample: seven aftershocks of the 2018 Mw 7.1 Anchorage earthquake, 30 November 2018"
+subtitle: "NonLinLoc sample: the 2018 Mw 7.1 Anchorage earthquake and six of its aftershocks, 30 November 2018"
 description: "NonLinLoc's own southern Alaska sample relocated with seis: maximum-likelihood hypocentres against the original's output, and a check for solutions stuck at the search ceiling."
 region: "Southern Alaska, USA"
 programs: [NonLinLoc]
@@ -39,13 +39,13 @@ NonLinLoc's `nlloc_sample`: the control file `run/nlloc_sample.in`, the observat
 
 : Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/acceptance.json)).
 
-seis skipped 73 of 274 picks with a `PickSkippedWarning`: 64 because the path exceeds the grid, 9 because the station has no grid ([`results/dropped.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/dropped.csv)). The station with no grid is the first observed in several blocks: the observations spell it `NP040_D0`, the station list `NP_8040_D0`. I kept the supplied spellings.
+seis skipped 73 of 274 picks with a `PickSkippedWarning`: 64 because the path exceeds the grid, 9 because the station has no grid ([`results/dropped.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/dropped.csv)). Five of the nine are NP040_D0, the first station observed in five blocks: the observations spell it `NP040_D0`, the station list `NP_8040_D0`. The other four (`NP_AMJG1`, `NP0521`, `NP_AHOU1`, `NP_ABBK1`) are not in the station list at all. The study keeps the supplied spellings.
 
 ![Maximum-likelihood depths of seis and the original for each observation block; the shading covers the first 3 km below the grid top.](fig/peaks.png){#fig-peaks fig-alt="The NonLinLoc peaks overlap the archive positions at this scale. Five of seven are close to the grid top and only two are deep."}
 
 ## 3. Interpretation
 
-The port reproduces the original to within a fraction of a grid cell. The more useful answer for the analyst is that five of the seven aftershocks have their probability peak at the top of the search grid, above sea level, in both programs. These are boundary solutions, not shallow events: agreement between two implementations does not make a depth resolved, and these five should be flagged rather than interpreted.
+The port reproduces the original to within a fraction of a grid cell. The more useful answer for the analyst is that five of the six aftershocks have their probability peak at the top of the search grid, above sea level, in both programs. These are boundary solutions, not shallow events: agreement between two implementations does not make a depth resolved, and these five should be flagged rather than interpreted.
 
 ## References
 

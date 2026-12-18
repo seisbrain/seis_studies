@@ -18,20 +18,20 @@ A Bay Area duty seismologist tests a small real-time network: from two minutes o
 
 ## Summary
 
-- **Records.** All 12 stations gave usable velocity records (69 traces, no gaps). On every component, seis's response removal matches ObsPy's with the same settings to 6 × 10⁻¹⁴ of the peak.
+- **Records.** All 12 stations gave usable velocity records (69 traces, no gaps). On the 12 verticals used for picking, seis's response removal matches ObsPy's with the same settings to 6 × 10⁻¹⁴ of the peak.
 - **Picks.** FilterPicker made 33 P triggers; Octo associated 11 of them, at 11 stations, into exactly one event. 10 of the associated picks match an analyst P within 1 s, all on the analyst's channel, with a median absolute difference of 0.089 s.
 - **Location.** Hypoinverse puts the event 1.93 s early, 5.97 km from the network's epicentre and 3.53 km shallower (4.93 km against 8.46 km below sea level), with a residual RMS of 0.11 s.
 - **Acceptance.** 8 of 8 limits met; the origin time with little margin (1.93 s against 2 s).
 
 ## 1. Data
 
-From the NCEDC: the event's QuakeML (630 analyst picks, including other stations and repeated readings), HH, EH and HN records from 30 s before to 90 s after the origin at the first 12 NC and BK stations with picks that returned data, and their StationXML. The velocity model is a proxy, as this bundle has none: the Northern California layers of HypoDD's example 2 control with Vp/Vs 1.73 ([`results/model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/model.csv)).
+From the NCEDC: the event's QuakeML (630 analyst picks, including other stations and repeated readings), records from 30 s before to 90 s after the origin at the first 12 stations with picks that returned data, in alphabetical order of network and station code, and their StationXML. That order made them all BK stations with HH and HN channels, spread from 37.0° to 40.3° N: 58 to 250 km from the analysts' epicentre (median 105 km; the farthest is BAKR) with a largest azimuthal gap of 103° ([`results/geometry.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/geometry.json)). A network this sparse and distant limits the location test. The velocity model is a proxy, as this bundle has none: the Northern California layers of HypoDD's example 2 control with Vp/Vs 1.73 ([`results/model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/model.csv)).
 
 ## 2. Results
 
 [`scripts/01_delta.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/scripts/01_delta.py):
 
-- **Records.** Checks each trace's channel epoch and gaps ([`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/coverage.csv)), detrends, tapers (at most 1 s, to stay inside FilterPicker's warm-up), and removes the response to velocity with a 0.3/0.6/25/40 Hz prefilter and a 60 dB water level ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/settings.json)). The same steps in ObsPy give the comparison of [`results/velocity.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/velocity.csv).
+- **Records.** Checks each trace's channel epoch and gaps ([`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/coverage.csv)), detrends, tapers (at most 1 s, to stay inside FilterPicker's warm-up), and removes the response to velocity with a 0.3/0.6/25/40 Hz prefilter and a 60 dB water level ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/settings.json)). The same steps in ObsPy, on the one vertical per station that is picked, give the comparison of [`results/response.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/response.csv); [`results/velocity.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/velocity.csv) lists all 69 corrected traces.
 - **Picks.** One vertical per station (HHZ, or HNZ at BL88), a causal 2–15 Hz bandpass, FilterPicker; all triggers go to Octo without event IDs ([`results/triggers.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/triggers.csv)).
 - **Association and location.** Octo with six P stations and six picks minimum, no S, over 0–30 km; then Hypoinverse, which returned a new preferred origin. The assigned picks and the origin are written ([`results/assigned.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/assigned.csv), [`results/predictions.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/predictions.csv)) before the QuakeML is read.
 - **Scoring.** Of the 630 picks, 12 are P arrivals of the preferred origin at these stations. Each is matched to the closest associated P at the same station within 1 s ([`results/score.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/score.json), [`results/associated.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/associated.csv)).
@@ -40,7 +40,7 @@ From the NCEDC: the event's QuakeML (630 analyst picks, including other stations
 |---|---|---|---|
 | Stations with usable velocity records | 12 | 12 | met |
 | Located events | exactly 1 | 1 | met |
-| Largest velocity difference from ObsPy, relative to its peak | ≤ 0.1 % | 5.8 × 10⁻¹⁴ | met |
+| Largest velocity difference from ObsPy on the 12 picked verticals, relative to the peak | ≤ 0.1 % | 5.8 × 10⁻¹⁴ | met |
 | Analyst stations matched within 1 s | ≥ 8 | 10 | met |
 | Median absolute P difference | ≤ 0.4 s | 0.089 s | met |
 | Origin-time difference | ≤ 2 s | 1.93 s | met |
@@ -63,6 +63,8 @@ Twelve stations and a borrowed velocity model are enough to detect the M4.2, ass
 - Münchmeyer, J. (2024). PyOcto: A high-throughput seismic phase associator. *Seismica*, 3(1). <https://doi.org/10.26443/seismica.v3i1.1130>
 - Klein, F. W. (2002). *User's guide to HYPOINVERSE-2000*. U.S. Geological Survey Open-File Report 02-171. <https://doi.org/10.3133/ofr02171>
 - Beyreuther, M., et al. (2010). ObsPy: A Python toolbox for seismology. *Seismological Research Letters*, 81(3), 530–533. <https://doi.org/10.1785/gssrl.81.3.530>
+- Waldhauser, F., & Ellsworth, W. L. (2000). A double-difference earthquake location algorithm: Method and application to the northern Hayward fault, California. *Bulletin of the Seismological Society of America*, 90(6), 1353–1368. <https://doi.org/10.1785/0120000006> (the velocity model of HypoDD's example 2)
+- Waldhauser, F. (2001). *hypoDD—A program to compute double-difference hypocenter locations*. U.S. Geological Survey Open-File Report 01-113. <https://doi.org/10.3133/ofr01113>
 - Data: NCEDC <https://doi.org/10.7932/NCEDC>; USGS Northern California Seismic Network (NC) <https://doi.org/10.7914/SN/NC>; Berkeley Digital Seismic Network (BK) <https://doi.org/10.7932/BDSN>.
 
 ## Bugs and friction found in seis {#bugs}

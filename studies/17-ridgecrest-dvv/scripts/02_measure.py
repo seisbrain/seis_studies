@@ -83,8 +83,8 @@ for sta, r in a.iterrows():
     delta = abs(w-r["drop"])
     score(sta+" WCC difference", "≤0.2 pp", delta, delta <= .2, "Each method uses its own minimum")
 r = a.loc["SRT"]
-z = abs(r.remaining/r.sigma)
-score("SRT recovery", ">1 SD from baseline", z, z > 1, r["last"])
+z = -r.remaining/r.sigma  # SDs below the pre-event mean
+score("SRT recovery", ">1 SD below baseline", z, z > 1, r["last"])
 (OUT / "acceptance.json").write_text(json.dumps(scores, indent=2))
 shocks = sio.read_events(STUDY / "data/ridgecrest-dvv/mainshocks.xml")
 events = sorted((str(e.preferred_origin().time), e.preferred_magnitude().mag) for e in core.to_catalog(shocks))

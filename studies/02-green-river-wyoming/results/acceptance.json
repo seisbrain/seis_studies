@@ -15,7 +15,7 @@
   },
   {
     "criterion": "Station codes",
-    "limit": "Delays take effect",
+    "limit": "RMS falls with the delays",
     "observed": [
       0.344,
       0.126
@@ -65,18 +65,19 @@
     "limit": "Warn",
     "observed": true,
     "verdict": "met",
-    "reason": "Coverage warning for the 2000 collapse"
+    "reason": "One-sign polarity warning naming both collapses"
   },
   {
     "criterion": "Above model top",
     "limit": "No unwarned relocation",
     "observed": {
-      "datum": -2130.21,
-      "above": 9,
+      "working_top": -2130.21,
+      "above_working_top": 9,
       "warned": 9,
+      "above_input_top": 10,
       "hypodd": 0
     },
-    "verdict": "met",
-    "reason": "GrowClust uses mean receiver elevation. Also see the separate comparison with the input model in report_checks."
+    "verdict": "missed",
+    "reason": "Above the input model's top; GrowClust warns against the mean receiver elevation"
   }
 ]

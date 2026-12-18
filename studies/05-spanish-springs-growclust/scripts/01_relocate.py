@@ -46,7 +46,7 @@ def offsets(a, b):
     )
 
 
-base = STUDY / "data/growclust/GrowClust-master/EXAMPLE"
+base = STUDY / "data/growclust/GrowClust/EXAMPLE"
 files = base / "IN"
 events = grow.io.read_evlist_inputs(files / "evlist.txt", fmt=1)
 stations = grow.io.read_stlist_inputs(files / "stlist.txt", fmt=1)
@@ -124,6 +124,12 @@ save(
         centroid_east_north_down_m=shift.tolist(),
         horizontal_shift_m=np.linalg.norm(shift[:2]),
         p90_m=errors.quantile(0.9).to_dict(),
+        vertical_beyond_m={
+            str(m): int((errors.vertical > m).sum()) for m in (100, 300, 1000)
+        },
+        vertical_largest=dict(
+            event_id=int(errors.vertical.idxmax()), m=errors.vertical.max()
+        ),
         input_times=len(dt),
         guide_all_p90_m=[16, 33],
         guide_relocated_p90_m=[20, 94],

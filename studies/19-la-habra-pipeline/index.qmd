@@ -19,7 +19,7 @@ A network seismologist must produce, from raw records alone, a first catalog of 
 ## Summary
 
 - **Picks.** PhaseNet recovers 670 of 695 analyst P picks (96.4 %) with a median difference of 0.038 s, and 376 of 398 S picks.
-- **Association.** Octo finds 59 of the 60 SCSN events, including all 20 with M ≥ 2, and 84 more that match no SCSN event in the box. Some of those may be events outside the small box or aftershocks the network did not catalog; they are not all false alarms.
+- **Association.** Octo finds 59 of the 60 SCSN events, including all 20 with M ≥ 2, and 84 more that match no SCSN event in the box. They are weaker associations than the matched ones, a median of 15 picks against 31 ([`results/metrics.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/metrics.json)); some may be events outside the small box or aftershocks the network did not catalog, but the study did not check which are real.
 - **Location: the first miss.** Hypoinverse in the one-dimensional `vz.socal` model puts the matched events a median 2.2 km from SCSN's epicentres (limit 2.4 km) but 10.4 km apart in depth (limit 6.1 km); the mainshock comes out at 17.2 km against 5.1 km.
 - **Relocation.** GrowClust brings the relative geometry closer to SCSN's relocated catalog (median 3D distance 2.13 → 1.86 km, each catalog's centroid removed), but not to the 1.2 km required.
 - **Mechanisms.** The mainshock solution (308/78/−165, grade D, 15 polarities) is 47.0° from SCSN's 130/55/165, just over the 45° limit; the six other B and C events are a median 78.4° away.
@@ -62,7 +62,7 @@ Against the relocated catalog instead of the preferred origins, the Hypoinverse 
 
 ![Distance of each event to its SCSN `gc` relocation, each catalog centred, before and after GrowClust; points below the line improved.](fig/relative.png){#fig-relative fig-alt="GrowClust reduces the median error modestly. Several events still differ by more than five kilometres."}
 
-`source.clipped_traces`, which looks for flat tops of repeated extreme samples, flagged none of the mainshock's HH traces, although they are overloaded. I also left out HH traces reaching 8 million counts, an empirical cut for these recorders: that removes 23 of the mainshock's traces, so the mainshock is scored on its HN Mw only.
+`source.clipped_traces`, which looks for flat tops of repeated extreme samples, flagged none of the mainshock's HH traces, although they are overloaded. The study also leaves out HH traces reaching 8 million counts, an empirical cut for these recorders: that removes 23 of the mainshock's traces, so the mainshock is scored on its HN Mw only.
 
 ![Wood–Anderson ML against SCSN Ml for events with at least two usable stations; the dashed line is equality.](fig/magnitudes.png){#fig-magnitudes fig-alt="Most automatic magnitudes are slightly higher than SCSN, with substantial scatter for the smallest events."}
 
@@ -80,7 +80,7 @@ Against the relocated catalog instead of the preferred origins, the Hypoinverse 
 
 ## 3. Interpretation
 
-The catalog first departs from the network's at location, in depth: the picks and the association are close to the analysts', but a one-dimensional model and 16 stations put the sequence about 10 km deeper than SCSN, and the mainshock 12 km deeper. The later stages start from those depths: HASH's takeoff angles depend on them, and with 10 to 15 polarities for each of the seven B and C events the mechanisms have little to constrain them; the relocation improves the relative geometry, but only by 0.27 km in the median. The magnitudes stay within their limits.
+The catalog first departs from the network's at location, in depth: the picks and the association are close to the analysts', but the location puts the sequence about 10 km deeper than SCSN, and the mainshock 12 km deeper; the one-dimensional model and the 16 stations are likely causes, which the study did not test. The later stages start from those depths: HASH's takeoff angles depend on them, and with 10 to 15 polarities for each of the seven B and C events the mechanisms have little to constrain them; the relocation improves the relative geometry, but only by 0.27 km in the median. The magnitudes stay within their limits, but they also start from those locations: a source 10 km deeper is farther from every station, so the deeper locations may account for part of the median ML offset of +0.19 and the mainshock's Mw offset of +0.22; the study did not test how much.
 
 ## References
 

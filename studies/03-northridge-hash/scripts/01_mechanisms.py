@@ -36,6 +36,9 @@ root=DATA/"hash"
 controls=[(root/f"example{i}.inp").read_text().splitlines() for i in (1,2,3)]
 models=[s for s in controls[1] if s.startswith("vz.")]
 available=[s for s in models if (root/s).exists()]
+# The story supplies vz.socal only. HASH v1.2 ships all five models; the runs ending in
+# "_all" use them, beyond the story, and are reported but not scored.
+story_models=["vz.socal"]
 options=dict(n_trials=30,grid_spacing=5,max_mechanisms=500,bad_fraction=.1,
              cutoff_angle=45,min_multiple_probability=.25,legacy_hash_v12=True)
 rev=hash.io.read_reversals(root/"scsn.reverse")
@@ -79,13 +82,16 @@ a=amp[amp.event_id.isin(events.event_id)].merge(cor.drop(columns="network"),on=[
 a=a[(a.p_amplitude.abs()>=3*a.p_noise)&(a.s_amplitude>=3*a.s_noise)&(a.p_amplitude!=0)].copy()
 a["sp_ratio"]=a.s_amplitude/a.p_amplitude.abs()*10**(-a.correction)
 a.to_csv(OUT/"ratios.csv",index=False)
-for run in ("2","3","3_open"):
+for run in ("2","3","3_open","2_all","3_all"):
     kwargs=dict(max_distance=120000)
-    if run!="2":
+    if run[0]=="3":
         kwargs=dict(sp_ratios=a,min_observations=0,sp_noise=.3,max_distance=1000000)
     if run=="3_open":
         kwargs.update(max_azimuthal_gap=360,max_takeoff_gap=180)
-    result=hash.focal_mechanisms(cat,stations,[sio.read_velocity_model(root/f,vp_vs=1.73) for f in available],**options,**kwargs)
+    if run.endswith("_all") and len(available)<5:
+        continue
+    use=available if run.endswith("_all") else story_models
+    result=hash.focal_mechanisms(cat,stations,[sio.read_velocity_model(root/f,vp_vs=1.73) for f in use],**options,**kwargs)
     fm=result.focal_mechanisms
     fm=fm[fm.preferred]
     rows=[]
@@ -100,7 +106,7 @@ for run in ("2","3","3_open"):
 positions=stations.merge(fixed[["network","station","channel"]].drop_duplicates())
 positions=positions.drop_duplicates()
 positions[positions.duplicated(["network","station","channel"],keep=False)].to_csv(OUT/"positions.csv",index=False)
-save("inputs",dict(controls=controls,models=available,reversals=flips,settings=options,
+save("inputs",dict(controls=controls,models=story_models,models_all=available,reversals=flips,settings=options,
     vp_vs=1.73,ratio_max_distance=1000000,open_gaps=[360,180],alias_rows=alias.sum(),
     station_rows=len(stations),seed=0))
 summaries=[]
@@ -125,7 +131,11 @@ for run, s in solutions.items():
     med,tail=(10,25) if run=="1" else (15,35)
     summaries.append(dict(run=run,solutions=rot.count(),median=rot.median(),largest=rot.max(),
         positive_rake=df.rake.between(0,180).sum(),polarities=df.n.sum(),ratios=df.ratios.sum(),
-        median_misfit=df.misfit.median(),**{grade:df.grade.eq(grade).sum() for grade in "ABCD"}))
+        median_misfit=df.misfit.median(),**{grade:df.grade.eq(grade).sum() for grade in "ABCD"},
+        **{"reference_"+grade:df.ref_grade.eq(grade).sum() for grade in "ABCD"},
+        within_tail=rot.le(tail).sum()))
+    if run.endswith("_all"):
+        continue
     plot.append(pd.DataFrame(dict(run=run, rank=np.arange(1, len(rot) + 1),
                                   rotation=rot.sort_values().to_numpy(), limit=tail)))
     if run=="3_open":
@@ -140,6 +150,6 @@ for run, s in solutions.items():
     if run=="3":
         score("exact S/P counts","24",df.ratios.eq(df.ref_ratios).sum(),df.ratios.eq(df.ref_ratios).all())
 pd.DataFrame(summaries).to_csv(OUT/"summary.csv",index=False)
-check("Full model ensemble for examples 2 and 3","5",len(available),len(available)==5,"Only vz.socal supplied")
+check("Full model ensemble for examples 2 and 3","5",len(story_models),len(story_models)==5,"The story supplies vz.socal only")
 pd.concat(plot).to_csv(FIG / "rotations.csv", index=False)
 save("acceptance", checks)

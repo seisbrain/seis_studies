@@ -163,6 +163,12 @@ stats.update(
     main=MAIN,
     duplicate=37183173,
 )
+# Picks per Octo event, for the events that match SCSN and the extra ones.
+picks = pd.read_csv(OUT / "assignments.csv").groupby("event_id").size()
+picks = picks.reindex(octo.index).fillna(0)
+matched = picks.index.isin(set(cat.event_id.dropna()))
+stats.update(picks_matched_median=float(picks[matched].median()),
+             picks_extra_median=float(picks[~matched].median()))
 (OUT / "metrics.json").write_text(json.dumps(stats, indent=2))
 scores = []
 

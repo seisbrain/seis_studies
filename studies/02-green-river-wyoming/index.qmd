@@ -19,7 +19,7 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
   - **The 1995 event.** The 3 February 1995 event is ML 5.18 in ComCat, typed "mine collapse" (Pechmann et al. 1995 give ML 5.1). It was the sudden collapse of about 1 × 2 km of room-and-pillar panels in the Solvay mine, which killed one miner and caused up to 1 m of surface subsidence.
 - **Catalog.** The box 41.35–41.85° N, 110.10–109.50° W holds 127 ComCat events from 1970 to 2026-12-17:
   - 121 "earthquake", 1 "mine collapse", 3 explosions and 2 "mining explosion"; Mc is about 3.2.
-  - By permit area: Westvaco (WE Soda) 47, Granger 16, Big Island 7, Tata 6, Solvay 6, in both the Westvaco and Solvay permits 1, outside every permit 39.
+  - By permit area, for the 122 earthquakes and collapses: Westvaco (WE Soda) 47, Granger 16, Big Island 7, Tata 6, Solvay 6, in both the Westvaco and Solvay permits 1, outside every permit 39.
   - Since 2024-11, a cluster at the W edge of the Westvaco permit near Little America has produced 42 events: median M 3.1, maximum 3.67, a median 8.3 days apart.
 - **Depth.** The data do not resolve depth within the top ~1.5 km, which spans the trona bed at about 450–490 m. ComCat's UUSS depths (median −2.54 km) put the sources 0–1.4 km above the ground, which stands at about 1.99 km a.s.l.
   - In seis Hypoinverse with station terms, the RMS above each event's best depth is under 0.007 s from 0 to 1 km. It is 0.035 s at 3 km and 0.09 s at 6 km.
@@ -41,7 +41,7 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
   - S-spectral Mw is UUSS ML − 0.17, with fc 2.4–4.3 Hz.
   - Brune stress drop has a median of 0.43 MPa (IQR 0.06–2.3); Madariaga's constant makes it 5.6× larger.
   - Fixing t* at 0.02 s moves fc to about 1.1 Hz: a strong fc–t* trade-off.
-  - The 1995 and 2000 UUSS EH records are clipped. seis's clipping screen now flags 18 of the 2000 EH channels, which leaves two broadband records and an Mw of 3.89 against the moment tensor's 4.27. It flags none of the 1995 channels, so the ML 5.2 collapse still gets an Mw of 2.9 without a warning ([B4](#bug-b4)).
+  - The 1995 and 2000 UUSS EH records are clipped. seis's clipping screen now flags 18 of the 2000 EH channels, which leaves two broadband records and an Mw of 3.89 against the moment tensor's 4.27. It flags none of the 1995 channels, so the ML 5.2 collapse still gets an Mw of 2.9, and an ML of 2.53 from its one usable station, without a clipping warning ([B4](#bug-b4)).
 
 ## 1. Data
 
@@ -51,11 +51,10 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - A detail GeoJSON was fetched for each of the 127 box events.
   - UU phase-data exists for 121 events and US phase-data for 73.
   - Only one moment tensor exists: the UU TDMT of 2000-01-30.
-- **Picks.** UUSS phase-data QuakeML for 121 events (8.7 MB), read by `sio.read_events` in 2.2 s.
-  - 2,087 picks: 1,959 P and 128 S, 2,084 of them manual.
+- **Picks.** UUSS phase-data QuakeML for 121 events, read by `sio.read_events` in 2.2 s.
+  - 2,087 picks: 1,959 P and 128 S.
   - 5,698 amplitudes, and 207 magnitudes (Md 108, Ml 98, Mw 1).
   - The phase hints are empty and the phase is held only in the arrivals; the seis locators read it correctly.
-  - Polarities: 154 up, 338 down, 1,595 undecidable.
 - **Mines.**
   - MSHA Mines data set: ids and coordinates of the Westvaco, Big Island, Tata, American Soda/Solvay and the abandoned FMC Granger mines.
   - WSGS/WDEQ trona permit polygons.
@@ -64,7 +63,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 - **Stations.** From EarthScope FDSN.
   - Only four stations lie within 25 km: UU.GAWY (since 2018-08), UU.SVWY (since 2018-05), UU.FMC (2014–2023) and UU.BRWY (2017–2023). The TA stations operated only in 2007–2009.
   - All other stations are 100–200 km away, in Utah and Idaho.
-  - Responses were fetched for every picked station and every waveform channel. `seis.read_inventory` reads the 13.7 MB file in 0.26 s.
+  - Responses were fetched for every picked station and every waveform channel.
 - **Waveforms.** Radius 1.65° (about 180 km), the distance of the Wasatch Front stations that carry most UUSS P picks; a smaller radius leaves 2–4 stations per event.
   - All 127 events, HH/BH/EH/SH channels, from −60 s to +150 s.
   - For 1995 and 2000, every BH channel to +300 s as well.
@@ -86,7 +85,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - Magnitudes pile up at M 3.0–3.4. This characteristic size is typical of collapse and caving sequences and makes b meaningless here.
 - **Rate.** 0–5 events per year until 2018. The rate rose once the local stations came in 2018, and again with the Little America cluster.
   - Little America inter-event times: median 8.3 days, IQR 6.3–12.0, CV 1.73.
-  - The events are spread over all hours of the day, so they are not blasts.
+  - The Little America events fall in 20 of the 24 UTC hours (`results/catalog_summary.json`), which weakens a simple explanation by scheduled blasting but does not by itself rule blasts out or say what the sources are.
 - **Largest events.**
   - 1995-02-03, ML 5.18, Solvay permit.
   - 2000-01-30, ML 4.25, Solvay permit.
@@ -122,7 +121,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - Median RMS above each event's best depth: 0.004–0.007 s at 0–1 km, 0.012 at 1.5 km, 0.017 at 2 km, 0.035 at 3 km, 0.09 at 6 km and 0.21 at 12 km.
   - Best depths spread over 0–12 km.
   - 17 % of free-depth solutions end within 50 m of the model top, and 25 of 81 (31 %) carry remark "#" (convergence problem).
-- **NonLinLoc.** Stations at their true elevations, 250 m grids (330 grids in 6.1 s), search grid from 2.6 km a.s.l. down to 14.4 km.
+- **NonLinLoc.** Stations at their true elevations, 250 m grids, search grid from 2.6 km a.s.l. down to 14.4 km.
   - With the structural station terms (terms minus elevation delays, given as station-code delays, which now take effect; see [B1](#bug-b1)): RMS 0.126 s.
   - Maximum-likelihood depth: a median 1.14 km below the surface. 68 % depth width: median 4.0 km.
   - Median probability within ±500 m of the trona level: 0.18.
@@ -135,7 +134,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
 
 ![(a) Hypoinverse RMS above each event's best fixed depth (median and IQR), with elevation delays only and with station terms. (b) Depths below the surface from the NonLinLoc PDF samples, NonLinLoc maximum likelihood, Hypoinverse free depth and ComCat. (c) Median and 16–84 % NonLinLoc depth per event; the deep events pile up at the bottom of the grid.](fig/depth_resolution.png){#fig-depth-resolution fig-alt="Three stacked panels. The RMS penalty of fixed depths stays near zero in the top kilometre and grows below 2 km. Depth histograms: ComCat depths sit above the surface, Hypoinverse and NonLinLoc peaks within 2 km below it, and the NonLinLoc samples spread over several kilometres. Per-event NonLinLoc intervals span kilometres, with five deep events at the bottom of the grid."}
 
-![ComCat, seis Hypoinverse with terms, and NonLinLoc epicentres, with permit areas and mine sites; right panel: the Little America cluster with the NonLinLoc PDF samples. The Granger mine-site point is from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.](fig/locations_map.png){#fig-locations-map fig-alt="Two stacked maps. Top: UUSS, Hypoinverse and NonLinLoc epicentres since 2018 with the permit outlines, joined per event; the seis locations stay close to UUSS. Bottom: the Little America cluster, where both seis locators fall inside the cloud of NonLinLoc probability samples, about 5 km wide east to west."}
+![ComCat, seis Hypoinverse with terms, and NonLinLoc epicentres, with permit areas and mine sites; bottom panel: the Little America cluster with the NonLinLoc PDF samples. The Granger mine-site point is from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.](fig/locations_map.png){#fig-locations-map fig-alt="Two stacked maps. Top: UUSS, Hypoinverse and NonLinLoc epicentres since 2018 with the permit outlines, joined per event; the seis locations stay close to UUSS. Bottom: the Little America cluster, where both seis locators fall inside the cloud of NonLinLoc probability samples, about 5 km wide east to west."}
 
 ## 4. Picks, polarities and relative relocation (`11`, `12`, `14`, `17`)
 
@@ -168,7 +167,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
 ## 5. Polarities and mechanisms: can collapses be told apart? (`10`, `15`, `repro/f_hash_implosion.py`)
 
 - **Ray geometry.** Source–station distances are 12, 135 and 180 km (5th percentile, median, 95th), and takeoff angles 27°, 27° and 35°.
-  - A source in the 3.4 km/s layer sends every head wave out at about 26–27°.
+  - A source in the 3.4 km/s layer sends each head wave out at its critical angle, asin(3.4/v): 26–27° for the 7.5 and 7.9 km/s refractors, 32° and 35° for the 6.4 and 5.9 km/s layers.
   - Only GAWY and SVWY see other angles.
 - **Polarity statistics** (events with ≥ 6 decided P, each pick counted once; `results/polarity_mechanisms.json`). Little America here is a box (41.53–41.60° N, 109.93–109.83° W) on the seis locations, in any year: 2 of its 41 events predate the 2024–2026 sequence of section 2. 845 decided P polarities are counted; 2 decided picks with no phase and 1 decided S pick are not.
 
@@ -220,7 +219,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - The UUSS EH channels are 12-bit and clipped: 21 of 30 channels (1995) and 23 of 26 (2000) have more than 20 samples within 2 % of their peak.
   - The scripts now screen the raw counts with `source.clipped_traces` before removing the response, and drop what it flags. For 2000 it flags 18 EH channels, 17 of them among the 23 above; for 1995 it flags none ([B4](#bug-b4)).
   - 2000: two P spectra survive, both broadband (AHID and HWUT), and give Mw 3.89 (r⁻¹) or 3.77 (Boatwright), against the TDMT's 4.27. An isotropic or CLVD source breaks the average-radiation assumption.
-  - 1995: fits to all channels within 450 km, mostly the clipped EH channels, still give Mw 2.90 (9 stations) without a warning. BH channels are among the records, but none gives a usable P spectrum (`results/source_collapses.json`: no BH-only spectra).
+  - 1995: fits to all channels within 450 km, mostly the clipped EH channels, still give Mw 2.90 (9 stations) without a clipping warning. BH channels are among the records, but none gives a usable P spectrum (`results/source_collapses.json`: no BH-only spectra).
 
 ![seis ML and spectral Mw against UUSS ML; fc against M0 with Brune constant-stress-drop lines; fc with t* free against t* fixed at 0.02 s; an S spectrum at SVWY with its Brune fit.](fig/source_parameters.png){#fig-source-parameters fig-alt="Four stacked panels. seis magnitudes against UUSS ML, mostly below the one-to-one line. Corner frequency against moment, scattered between the 0.01 and 10 MPa Brune lines. Corner frequencies with t-star fixed at 0.02 s fall well below those with t-star free. An S displacement spectrum at SVWY far above the noise, with its fitted Brune model."}
 
@@ -234,7 +233,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - The large collapses are almost entirely dilatational (1 compression in 25 for 1995, none in 15 for 2000), and 14 of the 41 Little America events are at least 80 % dilatational.
   - The 2000 TDMT is a vertical-P CLVD.
 - **Inferences.**
-  - The district's seismicity is mining induced.
+  - The located seismicity concentrates in and next to the trona permits, and the two largest events are documented mine collapses; that, the dilatational rings and the TDMT point to mining-induced sources for those clusters. 39 earthquakes and collapses lie outside every permit, and their sources are not resolved here.
   - Vertical closure (collapse or caving) explains the dilatational rings and the TDMT. Pechmann et al. (1995) showed this mechanism for 1995 from waveforms and subsidence.
   - The Little America sequence looks like repeated roof caving or pillar failure at the W edge of the Westvaco workings.
   - The alignment with the permit boundary is suggestive, but uncertain, because the relocators disagree by a median 0.8 km.
@@ -258,7 +257,7 @@ The [first run](https://github.com/seisbrain/seis_studies/blob/cc0e0e5/studies/0
 
 - **Unchanged:** the catalog summary, the Hypoinverse and NonLinLoc locations and depth scans, PhaseNet, the waveform polarities, the S-wave source parameters and the HASH mechanisms of the district events.
 - **Historical picks** ([B2](#bug-b2) fixed). Picks whose location code has no epoch at their time now take the position of the station's channels open then. 845 decided P polarities count instead of 842, the 1995 collapse has 24 down instead of 23, and its relaxed-gap planes moved from 33/68/−114 to 189/16/−106 with the same P plunge.
-- **Cross-correlation.** Pairs with different sampling rates are now measured: 16,665 measurements instead of 16,557, and 9,672 at cc ≥ 0.7 instead of 9,645. GrowClust relocated 62 events instead of 59; 10 instead of 8 end above the input model's top, and the 9 above GrowClust's own top now come with a warning.
+- **Cross-correlation.** Pairs with different sampling rates are now measured: 16,665 measurements instead of 16,557, and 9,672 at cc ≥ 0.7 instead of 9,645. GrowClust relocated 62 events instead of 59; 10 instead of 8 end above the input model's top, and the 9 above GrowClust's own top now come with a warning. The tenth lies between the two tops, without a warning; the acceptance counts it against the input model's top, as the first run did, so that limit is missed.
 - **Clipping.** The source steps screen raw counts with `source.clipped_traces`. The 2000 collapse's regional P fit kept 2 stations instead of 10, and Mw changed from 3.87 to 3.89. The P-wave district sample lost the 2000 collapse (81 events instead of 82), and one recent ML lost a station.
 - **Scripts.** NonLinLoc delays are given as station codes. Every figure is drawn from saved plot data (`fig/<name>.json`) by `19_figures.py`, light and dark, in panels stacked for narrow screens. `20_acceptance.py` runs the reproductions, scores the story's acceptance criteria and compares with the previous results.
 
@@ -271,8 +270,8 @@ The [first run](https://github.com/seisbrain/seis_studies/blob/cc0e0e5/studies/0
 | Clipped 1995 EH channels flagged ([B3](#bug-b3)) | all suspect | 0 of 21 | missed ([B4](#bug-b4)) |
 | Clipped 2000 EH channels flagged ([B3](#bug-b3)) | all suspect | 17 of 23 | missed ([B4](#bug-b4)) |
 | 2000 Mw from broadband records | 4.27 ± 0.5 | 3.89 | met |
-| HASH warns on all-dilatational collapses | warning | `PolarityCoverageWarning` for both | met |
-| No relocated event above the model top without a warning | none | 9 of 9 above GrowClust's top warned; HypoDD none | met |
+| HASH warns on all-dilatational collapses | warning | the one-sign `PolarityCoverageWarning` names both | met |
+| No relocated event above the model top without a warning | none | GrowClust: 10 above the input model's top, 9 warned (those above its own working top, 2,130 m a.s.l.); HypoDD none | missed |
 
 The observed values are in [`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/acceptance.json). "Suspect" channels are those with more than 20 samples within 2 % of their peak, the previous run's screen.
 
@@ -319,7 +318,7 @@ uu50109970 BEI peak 948 within 2% 3310 flat 1 flag False warnings 0
 uu50194715 DAU peak 1883 within 2% 203 flat 1 flag False warnings 0
 ```
 
-Real data: none of the 21 suspect 1995 channels and 17 of the 23 suspect 2000 channels are flagged. The 1995 fit to all channels still gives Mw 2.90 for the ML 5.18 collapse, without a warning. The [La Habra study](../19-la-habra-pipeline/index.qmd) met the same limitation on a modern broadband overload.
+Real data: none of the 21 suspect 1995 channels and 17 of the 23 suspect 2000 channels are flagged. The 1995 fit to all channels still gives Mw 2.90 for the ML 5.18 collapse, and the one usable station gives ML 2.53, without a clipping warning. The [La Habra study](../19-la-habra-pipeline/index.qmd) met the same limitation on a modern broadband overload.
 
 Expected: a warning, or a flag, for a trace that stays near its extreme for many samples (a tolerance around the peak or the digitizer limit, with a minimum duration). Actual: silent. [seis#34](https://github.com/seisbrain/seis/issues/34)
 

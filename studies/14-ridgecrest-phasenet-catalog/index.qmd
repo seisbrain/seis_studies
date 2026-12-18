@@ -1,5 +1,5 @@
 ---
-title: "PhaseNet, Octo and Hypoinverse find 31 of 32 network events in a busy Ridgecrest hour"
+title: "PhaseNet, Octo and Hypoinverse in a busy Ridgecrest hour: 31 of 32 network events by origin time, 27 in place"
 subtitle: "2019-07-08 00:00–01:00 UTC, two days after the M7.1 Ridgecrest mainshock"
 description: "One hour of raw records at 16 stations, picked with SeisBench's PhaseNet, associated with Octo and located with Hypoinverse, scored against the SCSN analysts and the published GaMMA catalog."
 region: "Ridgecrest, California, USA"
@@ -18,11 +18,11 @@ An aftershock analyst at a regional network wants to know whether a pretrained d
 
 ## Summary
 
-- **Catalog.** 173 events located in the hour, against 32 SCSN events within 50 km and 189 GaMMA events. 31 of the 32 SCSN events were found (the miss is an ML 1.49 at 00:28:39.81) and 149 of the 189 GaMMA events.
+- **Catalog.** 173 events located in the hour, against 32 SCSN events within 50 km and 189 GaMMA events. Matched by origin time alone (±5 s, the story's protocol), 31 of the 32 SCSN events were found (the miss is an ML 1.49 at 00:28:39.81) and 149 of the 189 GaMMA events, both above their limits. In an hour this busy a random origin has a 38 % chance of a seis event within ±5 s, and three of the SCSN "matches" are 22 to 38 km away. Requiring the match also within 10 km and 2 s gives 27 of 32 (0.84) and 110 of 189 (0.58), both below their limits.
 - **Location.** Against SCSN the median offsets are 1.29 km horizontally, 1.92 km in depth and 0.14 s in origin time; against GaMMA 3.71 km, 4.24 km and 0.49 s.
 - **Picks.** 83.3 % of the analyst P picks are matched within 0.5 s (median 0.018 s), and 80.0 % of the published PhaseNet picks (3,743 of 4,679, median 0.012 s): just short of the 80 % limit.
 - **Early aftershocks.** Both SCSN events of 00:00–00:06 were found; the catalog has 21 events in those six minutes, GaMMA 24.
-- **Acceptance.** 9 of 10 limits met; the miss is the published-pick recall, 79.996 % against 80 %.
+- **Acceptance.** 9 of 10 limits met by the story's protocol; the miss is the published-pick recall, 79.996 % against 80 %. With the spatial condition, both event-recall limits are missed too.
 
 ## 1. Data
 
@@ -55,14 +55,16 @@ From SCEDC: continuous records from 23:55 to 01:05 UTC at the 16 stations of the
 | Median SCSN depth difference | ≤ 6.35 km | 1.92 km | met |
 | Median SCSN origin-time difference | ≤ 0.68 s | 0.14 s | met |
 | Both SCSN events of 00:00–00:06 | 2 / 2 | 2 / 2 | met |
+| *Sensitivity:* SCSN event recall within 2 s and 10 km | ≥ 0.85 | 27 / 32 (0.844) | missed |
+| *Sensitivity:* GaMMA event recall within 2 s and 10 km | ≥ 0.61 | 110 / 189 (0.582) | missed |
 
-: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/acceptance.json)).
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/acceptance.json)). The story scored event recall by origin time alone (±5 s, one-to-one), as the paper did; the sensitivity rows, not counted in the score, match one-to-one within 2 s and 10 km ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/summary.json), `near_matched`). With 173 seis origins in the hour, a reference origin has a seis origin within ±5 s by chance with probability 1 − e^(−173·10/3600) = 0.38 (0.17 within ±2 s), so the time-only score includes some chance matches: three of the 31 SCSN matches are more than 10 km apart (21.6, 27.4 and 38.0 km; [`results/SCSN_matches.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/SCSN_matches.csv)).
 
 ![Cumulative number of origins through the hour: seis (PhaseNet, Octo, Hypoinverse), GaMMA and SCSN within 50 km.](fig/activity.png){#fig-activity fig-alt="The seis curve follows GaMMA through bursts of activity and finishes at 173 events, compared with 189 GaMMA and 32 SCSN events."}
 
 ## 3. Interpretation
 
-With 16 stations instead of the paper's 23, PhaseNet with Octo and Hypoinverse recovers nearly all of the network's events of the hour and more than five times as many in total, close to GaMMA's count, and locates the network's events within about a kilometre and a half. The pick comparison with the published PhaseNet picks misses its limit by one pick in 4,679; the published picks come from the same weights, so the fifth that does not match within 0.5 s comes from differences in processing (windowing, stacking, thresholds) that this study did not separate. The S picks at single-component stations are a caveat for anyone using them: SeisBench reports them, but there is no horizontal record behind them.
+With 16 stations instead of the paper's 23, PhaseNet with Octo and Hypoinverse finds 31 of the network's 32 events of the hour by origin time, but only 27 also within 10 km and 2 s, short of the story's 0.85; it locates 157 events within 50 km, 4.9 times the network's 32, close to GaMMA's 189. The matched network events lie a median 1.29 km away horizontally and 1.92 km in depth, but the depth differences have a long tail (75th percentile 5.95 km), and 20 of the 173 events are placed above sea level ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/summary.json): `quartiles`, `above_sea_level`). The depths are the weakest part of the catalog. The pick comparison with the published PhaseNet picks misses its limit by one pick in 4,679; the published picks come from the same weights, so the fifth that does not match within 0.5 s comes from differences in processing (windowing, stacking, thresholds) that this study did not separate. The S picks at single-component stations are a caveat for anyone using them: SeisBench reports them, but there is no horizontal record behind them.
 
 ## References
 

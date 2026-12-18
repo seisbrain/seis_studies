@@ -115,9 +115,9 @@ nll = load("report_checks")["nonlinloc_located_in_every_run"]
 before, after = [nll[k]["rms_s_median"] for k in ("none", "terms")]
 score(
     "Station codes",
-    "Delays take effect",
+    "RMS falls with the delays",
     [before, after],
-    before != after,
+    after < before,
     "NonLinLoc median RMS without and with terms, common events (s)",
 )
 cat = pickle.load(open(OUT / "hypo.pkl", "rb"))["catalogs"]["fixed_terms"]
@@ -173,8 +173,20 @@ score(
     "P, inverse-distance spreading",
 )
 warn = load("polarity_mechanisms")["warnings"]
-ok = any(k == "PolarityCoverageWarning" and "50194715" in s for k, s in warn)
-score("All-dilatational HASH", "Warn", ok, ok, "Coverage warning for the 2000 collapse")
+ok = any(
+    k == "PolarityCoverageWarning"
+    and "almost all of one sign" in s
+    and "50194715" in s
+    and "50109970" in s
+    for k, s in warn
+)
+score(
+    "All-dilatational HASH",
+    "Warn",
+    ok,
+    ok,
+    "One-sign polarity warning naming both collapses",
+)
 rel = load("relocation_summary")
 msg = next(
     s for k, s in rel["warnings"] if k == "TravelTimeWarning" and "above the top" in s
@@ -183,12 +195,21 @@ top = float(re.search(r"\((-?[0-9.]+) m", msg)[1])
 frames = pickle.load(open(OUT / "relocation.pkl", "rb"))["results"]
 n = int((frames["growclust"].depth < top).sum())
 count = int(msg.split()[0])
+# Scored against the input model's top, as in the first run; GrowClust warns against its
+# own working top (the mean station elevation), which lies above it.
+above = rel["growclust"]["above_input_top"]
 score(
     "Above model top",
     "No unwarned relocation",
-    dict(datum=top, above=n, warned=count, hypodd=rel["hypodd"]["above_input_top"]),
-    n == count and rel["hypodd"]["above_input_top"] == 0,
-    "GrowClust uses mean receiver elevation. Also see the separate comparison with the input model in report_checks.",
+    dict(
+        working_top=top,
+        above_working_top=n,
+        warned=count,
+        above_input_top=above,
+        hypodd=rel["hypodd"]["above_input_top"],
+    ),
+    above == count and rel["hypodd"]["above_input_top"] == 0,
+    "Above the input model's top; GrowClust warns against the mean receiver elevation",
 )
 (OUT / "acceptance.json").write_text(json.dumps(scores, indent=2))
 if OLD.is_dir():

@@ -23,7 +23,7 @@ Terms: SCEDC data are open, with acknowledgement: cite SCEDC (doi:10.7909/C3WD3X
 
 ## `data/hash/`: HASH v1.2 examples
 
-Downloaded by `scripts/fetch_examples.sh` from seis's vendored HASH v1.2 distribution (`vendor/hash` of https://github.com/seisbrain/seis at commit `bbe14a0`): the phase files `north1.phase`, `north2.phase`, `north4.phase`, `north5.simul`, amplitudes `north3.amp` and station corrections `north3.statcor`, the station files `scsn.stations`, `scsn.stations_5char` and polarity reversals `scsn.reverse`, the southern California model `vz.socal` (one of HASH's five example models; the other four are not included), the original's control files `example1.inp` to `example3.inp` and outputs `example1.out` to `example3.out`, and the manual `HASH_manual_v1.2.pdf`.
+Downloaded by `scripts/fetch_examples.sh` from seis's vendored HASH v1.2 distribution (`vendor/hash` of https://github.com/seisbrain/seis at commit `bbe14a0`): the phase files `north1.phase`, `north2.phase`, `north4.phase`, `north5.simul`, amplitudes `north3.amp` and station corrections `north3.statcor`, the station files `scsn.stations`, `scsn.stations_5char` and polarity reversals `scsn.reverse`, HASH's five example velocity models (`vz.socal`, the southern California model, and `vz.lab1`, `vz.north`, `vz.sgm1`, `vz.vb1`), the original's control files `example1.inp` to `example3.inp` and outputs `example1.out` to `example3.out`, and the manual `HASH_manual_v1.2.pdf`.
 
 Reference: Hardebeck, J. L., & Shearer, P. M. (2002), BSSA 92(6), 2264–2276, doi:10.1785/0120010200; Hardebeck & Shearer (2003), BSSA 93(6), 2434–2444, doi:10.1785/0120020236.
 

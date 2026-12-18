@@ -1,9 +1,30 @@
 {
-  "overview_map": {"caption":"Stations and the district. Squares mark mine sites, stars mark the historical collapses and polygons show WDEQ permits. Granger site © OpenStreetMap contributors, ODbL.","alt":"Stations concentrate west of the district. The historical collapses plot close together at Solvay, south of the Little America cluster."},
-  "catalog_summary":{"caption":"ComCat events, magnitude–frequency curves, annual rates and depths. The vertical line in the first panel marks installation of GAWY.","alt":"The rate rises after local station installation and again with Little America. Most catalog depths cluster near or above the local surface."},
-  "depth_resolution":{"caption":"Fixed-depth RMS increase with interquartile bands, depth distributions and per-event NonLinLoc percentiles. Dashed lines mark mine level.","alt":"The misfit changes little near the surface and the NonLinLoc intervals span kilometres, too broad to resolve the trona bed."},
-  "locations_map":{"caption":"Station-corrected locations against UUSS with permits and mine sites, then a closer view of Little America and NonLinLoc samples. Granger site © OpenStreetMap contributors, ODbL.","alt":"The two locators agree more closely with each other than with UUSS at Little America, where the probability clouds overlap."},
-  "relocation":{"caption":"Little America starting and relocated epicentres, section and largest aligned SVWY family. Depth is relative to the district datum. Lines on the section show the surface and trona bed.","alt":"Both relocations narrow the cluster east to west. HypoDD lies farther west, and many vertical P waveforms have nearly identical codas."},
-  "polarities_mechanisms":{"caption":"Negative fraction for events with at least three decisions, lower-hemisphere first motions for the 2000 collapse and HASH P-axis plunges.","alt":"Both historical collapses are dominated by dilatation. The 2000 observations occupy a narrow ring, leaving fault planes poorly constrained."},
-  "source_parameters":{"caption":"Magnitudes, corner frequency versus moment with Brune stress contours, attenuation sensitivity and a scaled SVWY spectral fit.","alt":"Local magnitudes tend to fall below UUSS values. Fixing attenuation shifts corner frequencies downward, changing inferred stress drops."}
+  "overview_map": {
+    "caption": "Stations and the district. Squares mark mine sites, stars mark the historical collapses and polygons show WDEQ permits. Granger site © OpenStreetMap contributors, ODbL.",
+    "alt": "Two stacked maps. Top: regional stations, most of them 100 to 200 km west of the district in Utah and Idaho, with rings at 1 and 1.65 degrees and four local stations inside the district box. Bottom: the district with permit areas, mine sites and ComCat events coloured by year; the 1995 and 2000 collapses plot together in the Solvay permit, and recent events crowd the west edge of the Westvaco permit at Little America."
+  },
+  "catalog_summary": {
+    "caption": "ComCat events, magnitude–frequency curves, annual rates and depths. The vertical line in the first panel marks installation of GAWY.",
+    "alt": "Four stacked panels. Magnitude against time, with most events between M 2 and 3.5 and the rate rising after GAWY was installed in 2018; cumulative magnitude-frequency curves with Mc 3.2; events per year, dominated since 2024 by Little America; ComCat depths, most of them above sea level near the trona bed and a few between 10 and 60 km."
+  },
+  "depth_resolution": {
+    "caption": "Fixed-depth RMS increase with interquartile bands, depth distributions and per-event NonLinLoc percentiles. Dashed lines mark mine level.",
+    "alt": "Three stacked panels. The RMS penalty of fixed depths stays near zero in the top kilometre and grows below 2 km. Depth histograms: ComCat depths sit above the surface, Hypoinverse and NonLinLoc peaks within 2 km below it, and the NonLinLoc samples spread over several kilometres. Per-event NonLinLoc intervals span kilometres, with five deep events at the bottom of the grid."
+  },
+  "locations_map": {
+    "caption": "Station-corrected locations against UUSS with permits and mine sites, then a closer view of Little America and NonLinLoc samples. Granger site © OpenStreetMap contributors, ODbL.",
+    "alt": "Two stacked maps. Top: UUSS, Hypoinverse and NonLinLoc epicentres since 2018 with the permit outlines, joined per event; the seis locations stay close to UUSS. Bottom: the Little America cluster, where both seis locators fall inside the cloud of NonLinLoc probability samples, about 5 km wide east to west."
+  },
+  "relocation": {
+    "caption": "Little America starting and relocated epicentres, section and largest aligned SVWY family. Depth is relative to the district datum. Lines on the section show the surface and trona bed.",
+    "alt": "Five stacked panels. Little America epicentres before relocation, after HypoDD (a narrow north-south band on the permit boundary) and after GrowClust (a compact group further east plus a few shallow outliers to the west). An east-west section with depths below the surface around the trona bed. The 31 aligned P waveforms of the largest SVWY family, nearly identical over 3 seconds."
+  },
+  "polarities_mechanisms": {
+    "caption": "Negative fraction for events with at least three decisions, lower-hemisphere first motions for the 2000 collapse and HASH P-axis plunges.",
+    "alt": "Three stacked panels. Top: fraction of negative first motions per event; both collapses plot near 1, Little America events mostly between 0.6 and 0.9, other district events spread around 0.5. Middle: the 2000 collapse's polarities, all negative, in a narrow arc west of the centre of the focal sphere, with the moment tensor's P axis at the centre. Bottom: histogram of HASH P-axis plunges; Little America events reach 60 to 90 degrees, other events mostly below 50."
+  },
+  "source_parameters": {
+    "caption": "Magnitudes, corner frequency versus moment with Brune stress contours, attenuation sensitivity and a scaled SVWY spectral fit.",
+    "alt": "Four stacked panels. seis magnitudes against UUSS ML, mostly below the one-to-one line. Corner frequency against moment, scattered between the 0.01 and 10 MPa Brune lines. Corner frequencies with t-star fixed at 0.02 s fall well below those with t-star free. An S displacement spectrum at SVWY far above the noise, with its fitted Brune model."
+  }
 }
