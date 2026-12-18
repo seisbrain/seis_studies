@@ -91,11 +91,10 @@ with recorder.record():
     associations = octo.associate(raw, inv, model, **association)
 catalog = core.to_catalog(associations)
 located = hypo.locate(catalog, inv, model)
-pred = hypo.origin_table(located)
-study = pd.read_csv(OUT / "predictions.csv")
-assert len(pred) == len(study) == 1
-o = located[0].preferred_origin()
-assert abs(o.latitude - study.lat[0]) < 1e-12 and abs(o.depth / 1000 - study.depth[0]) < 1e-12
+# The study's predictions and assignments, every field as written (the same CSV text).
+assert co.predictions_table(located, catalog, minimum).to_csv(index=False) == (OUT / "predictions.csv").read_text()
+cols = ["event_id", "network", "station", "location", "channel", "time", "phase_hint"]
+assert associations.picks[cols].reset_index(drop=True).to_csv(index=False) == (OUT / "assigned.csv").read_text()
 
 # --- Stage 1: response removal, ObsPy on the raw records and the original StationXML -----------
 obspy_inv = obspy.read_inventory(str(root / "stations.xml"))
@@ -142,7 +141,13 @@ hypo_rows, hypo_summary = co.compare_locations(seis20, oracle_located)
 legacy_rows, legacy_summary = co.compare_locations(hypo.locate(catalog, inv, model20, legacy_hypoinverse141=True),
                                                    oracle_located)
 layer_rows, layer_summary = co.compare_locations(located, seis20)
+# The experiment: seis on the pick times Hypoinverse reads from the wrapper's phase cards (0.01 s).
+cards = co.on_cards(catalog)
+moved = [abs(a.time - b.time) for e, f in zip(catalog, cards) for a, b in zip(e.picks, f.picks)]
+cards20 = hypo.locate(cards, inv, model20)
+cards_rows, cards_summary = co.compare_locations(cards20, oracle_located)
 hypo_rows.to_csv(OUT / "oracle_locations.csv", index=False)
+co.arrivals_table(seis20, oracle_located).assign(mode="default").to_csv(OUT / "oracle_arrivals.csv", index=False)
 
 # --- End to end: ObsPy -> filterpicker 1.1.0 -> PyOcto -> Hypoinverse ----------------------------
 e2e_vertical = obspy.Stream(verticals(theirs))
@@ -182,10 +187,53 @@ def scores(catalog, assigned):
 
 
 # The experiment: seis's own chain with FilterPicker in legacy mode (1.1.0's picks) and the model's
-# first 20 layers, to separate those two documented differences from the rest of the chain.
+# first 20 layers, to separate those two documented differences from the rest of the chain: the
+# same picks as the originals' chain? the same event? and Hypoinverse on that chain's catalog.
 legacy_picks = pick.filterpicker(filtered, legacy_filterpicker110=True).sort_values("time").reset_index(drop=True)
 legacy_events = octo.associate(legacy_picks, inv, model, **association)
-legacy_located = hypo.locate(core.to_catalog(legacy_events), inv, model20)
+legacy_catalog = core.to_catalog(legacy_events)
+legacy_located = hypo.locate(legacy_catalog, inv, model20)
+key = ["network", "station", "location", "channel", "time", "uncertainty"]
+
+
+def event_sets(events):
+    """Each event's picks as sorted (station, time) pairs."""
+    return sorted(sorted(zip(g.station, g.time.astype(str), strict=True)) for _, g in events.picks.groupby("event_id"))
+
+
+legacy_chain_oracle = co.hypoinverse(legacy_catalog, inv, model20)
+_, legacy_chain_summary = co.compare_locations(legacy_located, legacy_chain_oracle)
+_, legacy_chain_cards_summary = co.compare_locations(hypo.locate(co.on_cards(legacy_catalog), inv, model20),
+                                                     legacy_chain_oracle)
+# seis's legacy Hypoinverse mode restores the original's documented precision accidents (truncated
+# travel times, integer azimuths, rounded coordinates and datum, the midpoint ray search: its
+# PORTING.md); on the same catalog it isolates them from the rest.
+_, legacy_chain_legacy_summary = co.compare_locations(
+    hypo.locate(legacy_catalog, inv, model20, legacy_hypoinverse141=True), legacy_chain_oracle)
+_, legacy_chain_legacy_cards_summary = co.compare_locations(
+    hypo.locate(co.on_cards(legacy_catalog), inv, model20, legacy_hypoinverse141=True), legacy_chain_oracle)
+# The event's depth is poorly constrained, so its location is sensitive to the 0.01 s of the phase
+# cards. seis on 100 draws of pick times that all give the same cards (card time plus a uniform
+# offset of at most 0.005 s, seeded): how far from the original's location does that alone move
+# seis, in both modes? An observed difference within that spread is the cards' precision.
+rng = np.random.default_rng(20231018)
+legacy_cards = co.on_cards(legacy_catalog)
+spread = {"default": [], "legacy": []}
+for _ in range(100):
+    draw = legacy_cards.replace(events=[e.replace(picks=[q.replace(time=q.time + float(rng.uniform(-0.005, 0.005)))
+                                                         for q in e.picks]) for e in legacy_cards])
+    for mode in spread:
+        _, d = co.compare_locations(hypo.locate(draw, inv, model20, legacy_hypoinverse141=mode == "legacy"),
+                                    legacy_chain_oracle)
+        spread[mode].append(d["worst"])
+card_spread = {mode: {k: dict(median=float(np.median([w[k] for w in v])), p95=float(np.percentile([w[k] for w in v], 95)),
+                              max=float(max(w[k] for w in v)))
+                      for k in ("horizontal", "depth", "time", "rms", "residual", "weight")}
+               for mode, v in spread.items()}
+# The original on both chains' catalogs (the same picks in different pick objects): the same origin?
+chains_same_origin = [(o.time, o.latitude, o.longitude, o.depth) == (r.time, r.latitude, r.longitude, r.depth)
+                      for o, r in ((a.preferred_origin(), b.preferred_origin())
+                                   for a, b in zip(legacy_chain_oracle, e2e_located, strict=True))]
 seis_assigned = associations.picks.assign(time=lambda d: pd.to_datetime(d.time))
 e2e_assigned = e2e_events.picks.assign(time=lambda d: pd.to_datetime(d.time))
 end_to_end = dict(seis=scores(located, seis_assigned), seis_20_layers=scores(seis20, seis_assigned),
@@ -193,20 +241,51 @@ end_to_end = dict(seis=scores(located, seis_assigned), seis_20_layers=scores(sei
                   seis_legacy_picks_20_layers=scores(legacy_located, legacy_events.picks.assign(
                       time=lambda d: pd.to_datetime(d.time))),
                   oracle_picks=len(e2e_picks),
-                  velocity_vs_seis=float(co.compare_traces(seis.Stream(verticals(vel)), e2e_vertical).relative.max()))
+                  velocity_vs_seis=float(co.compare_traces(seis.Stream(verticals(vel)), e2e_vertical).relative.max()),
+                  legacy_picks_equal_oracle_chain_picks=legacy_picks[key].reset_index(drop=True).equals(
+                      e2e_picks[key].reset_index(drop=True)),
+                  legacy_chain_events_equal_oracle_chain_events=event_sets(legacy_events) == event_sets(e2e_events),
+                  legacy_chain_location=legacy_chain_summary, legacy_chain_location_cards=legacy_chain_cards_summary,
+                  legacy_chain_location_legacy_mode=legacy_chain_legacy_summary,
+                  legacy_chain_location_legacy_mode_cards=legacy_chain_legacy_cards_summary,
+                  legacy_chain_card_precision_spread=card_spread,
+                  legacy_chain_depth_uncertainty_km=float(legacy_chain_oracle[0].preferred_origin().depth_errors.uncertainty) / 1000,
+                  hypoinverse_same_origin_on_both_chains=all(chains_same_origin))
 
 # --- Tolerances, observed values and verdicts ----------------------------------------------------
+def within(observed, tolerance):
+    return "identical" if observed == 0 else ("agrees within tolerance" if observed <= tolerance else "outside tolerance")
+
+
+def location_verdict(summary):
+    failed = [k for k, ok in summary["within"].items() if not ok]
+    return "agrees within tolerance" if not failed else "outside tolerance: " + ", ".join(failed)
+
+
+lp = pick_summary["legacy"]
 summary = dict(
     oracles=dict(response="ObsPy 1.5.2", picks="filterpicker 1.1.0 (Bagagli's NumPy reimplementation of FilterPicker)",
                  association="PyOcto 0.2.2", location="Hypoinverse 1.41 (hyp2000, seis bbe14a0 vendor/, line endings only)"),
     response=dict(tolerance=1e-9, traces=len(response_rows), observed=float(response_rows.relative.max()),
-                  identical_samples=int(response_rows.identical.sum()), samples=int(response_rows.samples.sum())),
+                  identical_samples=int(response_rows.identical.sum()), samples=int(response_rows.samples.sum()),
+                  verdict=within(float(response_rows.relative.max()), 1e-9)),
     bandpass=dict(tolerance=1e-11, traces=len(bandpass_rows), observed=float(bandpass_rows.relative.max()),
-                  identical_samples=int(bandpass_rows.identical.sum()), samples=int(bandpass_rows.samples.sum())),
-    filterpicker=dict(pick_summary, uncertainty_tolerance=1e-12),
-    octo=octo_summary,
-    hypoinverse=dict(model_layers=len(z), layers_read=20, default=hypo_summary, legacy=legacy_summary,
-                     seis_21_vs_20_layers=layer_summary),
+                  identical_samples=int(bandpass_rows.identical.sum()), samples=int(bandpass_rows.samples.sum()),
+                  verdict=within(float(bandpass_rows.relative.max()), 1e-11)),
+    filterpicker=dict(pick_summary, uncertainty_tolerance=1e-12,
+                      verdict="differs: documented deviation (seis-pick PORTING.md, FilterPicker differences 1-5)",
+                      legacy_verdict="identical" if lp["seis_legacy"] == lp["filterpicker110"] == lp["same_sample"]
+                      == lp["same_band"] == lp["same_uncertainty"] else "differs"),
+    octo=dict(octo_summary, verdict="identical" if octo_summary["default"]["identical"] == octo_summary["default"]["seis_events"]
+              == octo_summary["default"]["oracle_events"] and octo_summary["default"]["residual"] == 0 else "differs"),
+    hypoinverse=dict(model_layers=len(z), layers_read=20,
+                     default=dict(hypo_summary, verdict=location_verdict(hypo_summary)),
+                     legacy=dict(legacy_summary, verdict=location_verdict(legacy_summary)),
+                     cards=dict(cards_summary, verdict=location_verdict(cards_summary)),
+                     picks_moved_to_card_times=int(sum(m > 0 for m in moved)), picks=len(moved),
+                     largest_move=float(max(moved)),
+                     seis_21_vs_20_layers=layer_summary,
+                     verdict_21_layers="differs: documented deviation (seis-hypoinverse PORTING.md, No fixed array limits)"),
     end_to_end=end_to_end,
     settings=dict(response=response, taper=dict(max_percentage=0.05, type="hann", max_length=1), band=band,
                   filterpicker=dict(pick.DEFAULTS["filterpicker"]), association=association,

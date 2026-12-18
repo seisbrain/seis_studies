@@ -112,10 +112,12 @@ for tr, cf in zip(z, functions):
                        relative=peak_error(cf.data, theirs)))
     onsets = trigger_onset(np.asarray(cf.data, float), settings["on"], settings["off"])
     u = seis_pairs[tr.stats.station]
-    same = len(u) == len(onsets) and bool((u == onsets).all())
-    stages.append(dict(stage="trigger", id=tr.id, samples=len(onsets), identical=int(same and len(u)),
+    # The on/off pairs found by both (with unequal counts, a pairwise difference means nothing).
+    common = len(set(map(tuple, np.asarray(u).tolist())) & set(map(tuple, np.asarray(onsets).tolist())))
+    stages.append(dict(stage="trigger", id=tr.id, samples=max(len(u), len(onsets)), identical=common,
                        seis_triggers=len(u), oracle_triggers=len(onsets),
-                       largest_difference=float(abs(u - onsets).max()) if len(u) == len(onsets) else None))
+                       largest_difference=float(abs(u - onsets).max()) if len(u) == len(onsets) and len(u) else
+                       (0.0 if len(u) == len(onsets) else None)))
 stages = pd.DataFrame(stages)
 # Where the response removal's rounding comes from: the response itself, as evalresp (through
 # ObsPy) and seis evaluate it on the frequencies of ObsPy's FFT for these traces.
@@ -146,7 +148,8 @@ for tr, cf in zip(e_band.select(component="Z"), functions):
     e_onsets[tr.stats.station] = (tr, onsets)
     end_to_end.append(dict(id=tr.id, characteristic=peak_error(cf.data, theirs), seis_triggers=len(u),
                            oracle_triggers=len(onsets),
-                           identical_triggers=int(len(u) == len(onsets) and (u == onsets).all(axis=1).sum())))
+                           identical_triggers=len(set(map(tuple, np.asarray(u).tolist()))
+                                                  & set(map(tuple, np.asarray(onsets).tolist())))))
 end_to_end = pd.DataFrame(end_to_end)
 end_to_end.to_csv(OUT / "oracle_end_to_end.csv", index=False)
 # ObsPy's chain here is the one 01_monitor.py timed and compared: the same differences as its results.
@@ -203,8 +206,11 @@ verdicts = {}
 for stage, t in tolerance.items():
     d = stages[stages.stage == stage]
     worst = d.relative.max() if stage != "trigger" else d.largest_difference.max()
+    met = bool(worst <= t)
+    if stage == "trigger":  # equal counts and every pair identical on every channel
+        met = met and bool((d.seis_triggers == d.oracle_triggers).all() and (d.identical == d.samples).all())
     verdicts[stage] = dict(tolerance=t, observed=worst, channels=len(d), identical_channels=int(
-        (d.identical == d.samples).sum()), met=bool(worst <= t))
+        (d.identical == d.samples).sum()), met=met)
 verdicts["end_to_end"] = dict(
     tolerance=dict(velocity=1e-9, filtered=1e-9, characteristic=1e-9, triggers="equal"),
     observed=dict(velocity=end_to_end.velocity.max(), filtered=end_to_end.filtered.max(),
@@ -212,13 +218,21 @@ verdicts["end_to_end"] = dict(
                   triggers_identical=int(end_to_end.identical_triggers.sum()),
                   triggers=int(end_to_end.oracle_triggers.sum())),
     met=bool(end_to_end[["velocity", "filtered", "characteristic"]].max().max() <= 1e-9
-             and (end_to_end.identical_triggers.dropna() == end_to_end.oracle_triggers.dropna()).all()))
+             and len(t := end_to_end.dropna(subset=["oracle_triggers"])) == len(functions)
+             and (t.identical_triggers == t.oracle_triggers).all() and (t.seis_triggers == t.oracle_triggers).all()))
 verdicts["coincidence"] = dict(tolerance="equal", met=coincidence["oracle"] == coincidence["seis"]
                                and coincidence["identical_pairs"] == study_summary["pairs"]
                                and coincidence["identical_shift_counts"] == coincidence["shifts"]
                                and coincidence["identical_shift_rates"] == coincidence["shifts"])
 # How close seis's characteristic functions come to a threshold: a smaller difference cannot move a trigger.
 verdicts["margin"] = min(float(abs(np.asarray(cf.data) - x).min()) for cf in functions for x in (settings["on"], settings["off"]))
-verdicts["response_spectra"] = dict(observed=spectra.relative.max(), identical_values=int(spectra.identical.sum()),
-                                    values=int(spectra.frequencies.sum()))
+# The tolerance of seis's response-spectrum tests against evalresp through ObsPy: 1e-10 of the
+# peak (crates/seis-response/PORTING.md, "Tolerances").
+verdicts["response_spectra"] = dict(tolerance=1e-10, observed=spectra.relative.max(),
+                                    identical_values=int(spectra.identical.sum()),
+                                    values=int(spectra.frequencies.sum()), met=bool(spectra.relative.max() <= 1e-10))
+for v in verdicts.values():
+    if isinstance(v, dict) and "met" in v:
+        v["verdict"] = ("identical" if v.get("observed") == 0 else "agrees within tolerance") if v["met"] else "differs"
+verdicts["coincidence"]["verdict"] = "identical" if verdicts["coincidence"]["met"] else "differs"
 save("oracle_comparison", dict(oracle=f"ObsPy {obspy.__version__}", verdicts=verdicts, coincidence=coincidence))

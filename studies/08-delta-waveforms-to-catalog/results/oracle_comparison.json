@@ -10,14 +10,16 @@
     "traces": 69,
     "observed": 1.8198405597892252e-13,
     "identical_samples": 14430,
-    "samples": 828000
+    "samples": 828000,
+    "verdict": "agrees within tolerance"
   },
   "bandpass": {
     "tolerance": 1e-11,
     "traces": 12,
     "observed": 0.0,
     "identical_samples": 144000,
-    "samples": 144000
+    "samples": 144000,
+    "verdict": "identical"
   },
   "filterpicker": {
     "default": {
@@ -25,7 +27,14 @@
       "filterpicker110": 25,
       "same_sample": 20,
       "same_band": 12,
+      "other_band": {
+        "0 and 1": 7,
+        "9 and 8": 1
+      },
       "same_uncertainty": 11,
+      "other_uncertainty_same_band": 8,
+      "other_uncertainty_same_band_at_floor_b": 8,
+      "other_uncertainty_other_band": 1,
       "uncertainty_relative": 0.5
     },
     "legacy": {
@@ -33,10 +42,16 @@
       "filterpicker110": 25,
       "same_sample": 25,
       "same_band": 25,
+      "other_band": {},
       "same_uncertainty": 25,
+      "other_uncertainty_same_band": 0,
+      "other_uncertainty_same_band_at_floor_b": 0,
+      "other_uncertainty_other_band": 0,
       "uncertainty_relative": 0.0
     },
-    "uncertainty_tolerance": 1e-12
+    "uncertainty_tolerance": 1e-12,
+    "verdict": "differs: documented deviation (seis-pick PORTING.md, FilterPicker differences 1-5)",
+    "legacy_verdict": "identical"
   },
   "octo": {
     "default": {
@@ -73,7 +88,8 @@
     "ylim": [
       -198429.12240474744,
       199570.16872883923
-    ]
+    ],
+    "verdict": "identical"
   },
   "hypoinverse": {
     "model_layers": 21,
@@ -119,7 +135,8 @@
         "takeoff": true
       },
       "flips": 0,
-      "arrivals": 11
+      "arrivals": 11,
+      "verdict": "agrees within tolerance"
     },
     "legacy": {
       "worst": {
@@ -162,8 +179,56 @@
         "takeoff": true
       },
       "flips": 0,
-      "arrivals": 11
+      "arrivals": 11,
+      "verdict": "agrees within tolerance"
     },
+    "cards": {
+      "worst": {
+        "horizontal": 5.531083020110423,
+        "depth": 108.48787420117878,
+        "time": 0.006552,
+        "rms": 0.003145781092526584,
+        "gap": 1.1327920847760424,
+        "error": 0.0,
+        "residual": 0.008643929886777008,
+        "weight": 0.005126253703094497,
+        "distance": 50.99172880357533,
+        "azimuth": 1.0123185522410267,
+        "takeoff": 0.7704797713339104
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": true,
+        "depth": false,
+        "time": true,
+        "rms": true,
+        "gap": true,
+        "error": true,
+        "residual": true,
+        "weight": true,
+        "distance": true,
+        "azimuth": true,
+        "takeoff": true
+      },
+      "flips": 0,
+      "arrivals": 11,
+      "verdict": "outside tolerance: depth"
+    },
+    "picks_moved_to_card_times": 11,
+    "picks": 11,
+    "largest_move": 0.001607,
     "seis_21_vs_20_layers": {
       "worst": {
         "horizontal": 3716.984485254326,
@@ -206,7 +271,8 @@
       },
       "flips": 0,
       "arrivals": 11
-    }
+    },
+    "verdict_21_layers": "differs: documented deviation (seis-hypoinverse PORTING.md, No fixed array limits)"
   },
   "end_to_end": {
     "seis": {
@@ -258,7 +324,249 @@
       "rms": 0.08132320618891452
     },
     "oracle_picks": 25,
-    "velocity_vs_seis": 5.824926623968226e-14
+    "velocity_vs_seis": 5.824926623968226e-14,
+    "legacy_picks_equal_oracle_chain_picks": true,
+    "legacy_chain_events_equal_oracle_chain_events": true,
+    "legacy_chain_location": {
+      "worst": {
+        "horizontal": 10.013739964962255,
+        "depth": 166.72304312940105,
+        "time": 0.025356,
+        "rms": 0.0013232061889145164,
+        "gap": 1.2323121550559222,
+        "error": 0.0,
+        "residual": 0.019978477163826724,
+        "weight": 0.027917621830770623,
+        "distance": 46.04202103970877,
+        "azimuth": 0.9230049604501005,
+        "takeoff": 1.0176091247369499
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": true,
+        "depth": false,
+        "time": false,
+        "rms": true,
+        "gap": true,
+        "error": true,
+        "residual": true,
+        "weight": false,
+        "distance": true,
+        "azimuth": true,
+        "takeoff": true
+      },
+      "flips": 0,
+      "arrivals": 11
+    },
+    "legacy_chain_location_cards": {
+      "worst": {
+        "horizontal": 4.595183747543488,
+        "depth": 170.88377604880588,
+        "time": 0.025058,
+        "rms": 0.0015115012891160629,
+        "gap": 1.2396121488044685,
+        "error": 0.0,
+        "residual": 0.020125602468826997,
+        "weight": 0.02650688255236111,
+        "distance": 39.979702347689546,
+        "azimuth": 0.925765080385645,
+        "takeoff": 1.026342194712143
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": true,
+        "depth": false,
+        "time": false,
+        "rms": true,
+        "gap": true,
+        "error": true,
+        "residual": true,
+        "weight": false,
+        "distance": true,
+        "azimuth": true,
+        "takeoff": true
+      },
+      "flips": 0,
+      "arrivals": 11
+    },
+    "legacy_chain_location_legacy_mode": {
+      "worst": {
+        "horizontal": 9.986382119996287,
+        "depth": 32.139204688392056,
+        "time": 0.011639,
+        "rms": 0.002664300675616807,
+        "gap": 0.0,
+        "error": 0.0,
+        "residual": 0.012110595475149921,
+        "weight": 0.019207445619398134,
+        "distance": 39.166536163483336,
+        "azimuth": 0.0,
+        "takeoff": 0.8667505310443175
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": true,
+        "depth": true,
+        "time": true,
+        "rms": true,
+        "gap": true,
+        "error": true,
+        "residual": true,
+        "weight": false,
+        "distance": true,
+        "azimuth": true,
+        "takeoff": true
+      },
+      "flips": 0,
+      "arrivals": 11
+    },
+    "legacy_chain_location_legacy_mode_cards": {
+      "worst": {
+        "horizontal": 9.720885561893835,
+        "depth": 172.076512742442,
+        "time": 0.019609,
+        "rms": 0.0003337988874690667,
+        "gap": 0.0,
+        "error": 0.0,
+        "residual": 0.019608852585905723,
+        "weight": 0.04330402707171044,
+        "distance": 35.03469446815205,
+        "azimuth": 0.0,
+        "takeoff": 1.025149960344521
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": true,
+        "depth": false,
+        "time": false,
+        "rms": true,
+        "gap": true,
+        "error": true,
+        "residual": true,
+        "weight": false,
+        "distance": true,
+        "azimuth": true,
+        "takeoff": true
+      },
+      "flips": 0,
+      "arrivals": 11
+    },
+    "legacy_chain_card_precision_spread": {
+      "default": {
+        "horizontal": {
+          "median": 20.302098521196164,
+          "p95": 40.72861804242525,
+          "max": 51.98295846062766
+        },
+        "depth": {
+          "median": 155.68137058211323,
+          "p95": 296.4957034486964,
+          "max": 380.06495884201286
+        },
+        "time": {
+          "median": 0.024024,
+          "p95": 0.03038915,
+          "max": 0.034626
+        },
+        "rms": {
+          "median": 0.0017323394816675663,
+          "p95": 0.0030976179502493675,
+          "max": 0.003637481960808042
+        },
+        "residual": {
+          "median": 0.020679458782622895,
+          "p95": 0.028268917422437576,
+          "max": 0.030887276156438048
+        },
+        "weight": {
+          "median": 0.02538121943387861,
+          "p95": 0.04766385752529136,
+          "max": 0.06627637508064232
+        }
+      },
+      "legacy": {
+        "horizontal": {
+          "median": 19.878034626289953,
+          "p95": 43.152537487828184,
+          "max": 50.93171846483355
+        },
+        "depth": {
+          "median": 101.68691948342348,
+          "p95": 267.9163017459781,
+          "max": 414.30849165029576
+        },
+        "time": {
+          "median": 0.015473999999999998,
+          "p95": 0.023542099999999996,
+          "max": 0.030739
+        },
+        "rms": {
+          "median": 0.0024080559841093765,
+          "p95": 0.0040973858412491244,
+          "max": 0.006401925450134183
+        },
+        "residual": {
+          "median": 0.019405607482469167,
+          "p95": 0.02984492521053319,
+          "max": 0.032620277351973925
+        },
+        "weight": {
+          "median": 0.014740640470819688,
+          "p95": 0.052375001048997775,
+          "max": 0.06619906035788325
+        }
+      }
+    },
+    "legacy_chain_depth_uncertainty_km": 3.2,
+    "hypoinverse_same_origin_on_both_chains": true
   },
   "settings": {
     "response": {

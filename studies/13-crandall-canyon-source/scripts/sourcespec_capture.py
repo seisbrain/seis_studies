@@ -5,7 +5,7 @@
     python -I sourcespec_capture.py <capture.npz> <source_spec arguments...>
 
 Runs SourceSpec's own `main()` unchanged, in SourceSpec's own environment, with the arguments
-given, and records the traces and windows that its `process_traces` returns, the combined ("H") signal
+given, and records the traces and windows (P, S and noise) that its `process_traces` returns, the combined ("H") signal
 and noise spectra and the weights that its `build_spectra` returns and the station fits of its
 `spectral_inversion`, which the command does not write. Nothing in the run is changed: the two functions are called as they are and their
 results passed on.
@@ -29,7 +29,7 @@ def process_traces(config, st):
         kept[key + "|data"] = tr.data
         kept[key + "|rate"] = np.array([tr.stats.sampling_rate])
         kept[key + "|start"] = np.array([tr.stats.starttime.ns])
-        for window in ("S1", "S2", "N1", "N2"):
+        for window in ("P1", "P2", "S1", "S2", "N1", "N2"):
             kept[f"{key}|{window}"] = np.array([tr.stats.arrivals[window][1].ns])
         kept[key + "|ignore"] = np.array([str(tr.stats.get("ignore_reason", "")) if tr.stats.get("ignore") else ""])
     return out

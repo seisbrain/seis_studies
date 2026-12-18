@@ -10,6 +10,13 @@ These are the scripts, data sources and environment record of the case study at 
    pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" matplotlib
    ```
 
+   The oracle script `scripts/40_oracle_dvv.py` compares seis with ObsPy 1.5.2 (installed with seis) and with SeisDvv.jl, the original of seis's dv/v methods, run through Julia 1.10 as seis's oracle tests run it. Make the pinned Julia project once with the setup script of a seis checkout at the same commit (it downloads several GB), and point the script at it and at Julia:
+
+   ```bash
+   julia src/seis/test/reference/dvv/setup.jl ~/seisdvv-project    # in the seis checkout
+   export SEIS_SEISDVV_PROJECT=~/seisdvv-project SEIS_JULIA="$(command -v julia)"
+   ```
+
 2. Run everything, from fetching the data to the figures, from this folder:
 
    ```bash

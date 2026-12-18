@@ -29,10 +29,27 @@ $PY scripts/40_oracle_obspy.py          # results/oracle_*.csv|json
 $PY -m seis citations scripts/ --format json --output results/citations.json
 
 # Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/. A rerun on
-# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study").
+# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"), except
+# the wall-clock timings, which change on every run: runs.csv and timing.csv, and in summary.json
+# and acceptance.json the fields made from them (paired_mad, speed_ratio, the wall-time criterion).
 if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
   git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
-  git diff --exit-code --stat -- results/ || { echo "results/ differs from the committed results" >&2; exit 1; }
+  git diff --exit-code --stat -- results/ ':(exclude)results/runs.csv' ':(exclude)results/timing.csv' \
+    ':(exclude)results/summary.json' ':(exclude)results/acceptance.json' \
+    || { echo "results/ differs from the committed results" >&2; exit 1; }
+  for f in summary.json acceptance.json; do
+    git show "HEAD:./results/$f" | $PY -c '
+import json, sys
+def strip(x):
+    if isinstance(x, dict):
+        return {k: strip(v) for k, v in x.items() if k not in ("paired_mad", "speed_ratio")}
+    if isinstance(x, list):
+        return [strip(v) for v in x
+                if not (isinstance(v, dict) and str(v.get("criterion", "")).startswith("Median seis wall time"))]
+    return x
+sys.exit(strip(json.load(sys.stdin)) != strip(json.load(open(sys.argv[1]))))
+' "results/$f" || { echo "results/$f differs from the committed results" >&2; exit 1; }
+  done
 fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every

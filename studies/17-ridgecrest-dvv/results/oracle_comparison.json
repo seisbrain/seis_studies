@@ -1,0 +1,373 @@
+{
+  "oracles": {
+    "response": "ObsPy 1.5.2",
+    "dvv": "SeisDvv.jl 0f8fa8fb79e4c82f81de94305fa327bc79470a97 with SeisNoise.jl a8c5aa1b8d86f738fd13c0591ef15e660e23bdb0"
+  },
+  "response": {
+    "tolerance": 1e-09,
+    "channels": 207,
+    "observed": 2.6497653462515197e-15,
+    "identical_samples": 6039120,
+    "samples": 700659720
+  },
+  "hours": {
+    "days": 70,
+    "same_hours_used": true
+  },
+  "correlations": {
+    "days": 69,
+    "observed": 0.0
+  },
+  "dvv": {
+    "mwcs": {
+      "fits": 414,
+      "seis_finite": 414,
+      "compared": 1,
+      "within": 0,
+      "identical": 0,
+      "worst": 0.0006624105844845275,
+      "experiment_compared": 1,
+      "experiment_within": 0,
+      "experiment_worst": 1.8556633829923527e-06,
+      "tolerance": 1e-06,
+      "windows": 10764,
+      "same_windows": 4686,
+      "cycle_windows": 938,
+      "other_windows": 5140,
+      "smallest_cycle_difference": 0.14670132064990074,
+      "fits_with_cycle_windows": 294,
+      "windows_1e5_1e4": 4436,
+      "windows_1e4_1e3": 667,
+      "windows_1e3_cycle": 37,
+      "largest_non_cycle_difference": 0.09458766130100602,
+      "fits_without_cycle_windows": 120,
+      "experiment_worst_without_cycle_windows": 0.00015554046175851832,
+      "selection_changed": 365
+    },
+    "stretching": {
+      "fits": 414,
+      "seis_finite": 407,
+      "compared": 407,
+      "within": 397,
+      "identical": 0,
+      "worst": 0.0054166666666711025,
+      "experiment_compared": 407,
+      "experiment_within": 397,
+      "experiment_worst": 0.0054166666666711025,
+      "tolerance": "half a grid step, 0.0016666666666666668",
+      "grid_step": 0.0033333333333333335,
+      "within_two_steps": 407,
+      "seis_cc_not_lower": 407,
+      "cc_compared": 407,
+      "status": {
+        "0": 407,
+        "4": 6,
+        "5": 1
+      },
+      "seisdvv_finite_where_seis_not": 7
+    },
+    "wcc": {
+      "fits": 414,
+      "seis_finite": 414,
+      "compared": 414,
+      "within": 240,
+      "identical": 0,
+      "worst": 0.027160144406141458,
+      "experiment_compared": 414,
+      "experiment_within": 413,
+      "experiment_worst": 0.004355258295774992,
+      "tolerance": "the slope of half-sample delay changes, per fit",
+      "study_default_bound_changed": 330,
+      "experiment_delays_within_half_sample": 412,
+      "experiment_beyond": [
+        {
+          "station": "CLC",
+          "pair": "EZ",
+          "date": "2019-07-18",
+          "experiment_difference": 0.004355258295774992,
+          "tolerance": 0.00379746835443038,
+          "delay_difference": 0.6918500989733909
+        }
+      ]
+    }
+  },
+  "mwcs_synthetic": [
+    {
+      "noise": 0.05,
+      "window_length": 2.0,
+      "windows": 104,
+      "same": 100,
+      "median_coherence": 0.9980103089066256,
+      "windows_1e5_1e4": 4,
+      "windows_1e4_cycle": 0,
+      "cycle": 0,
+      "largest_non_cycle": 1.2874678763617753e-05
+    },
+    {
+      "noise": 0.05,
+      "window_length": 10.0,
+      "windows": 88,
+      "same": 80,
+      "median_coherence": 0.9845539329003468,
+      "windows_1e5_1e4": 0,
+      "windows_1e4_cycle": 0,
+      "cycle": 8,
+      "largest_non_cycle": 2.3116202416129106e-07
+    },
+    {
+      "noise": 0.2,
+      "window_length": 2.0,
+      "windows": 104,
+      "same": 100,
+      "median_coherence": 0.9879880412814496,
+      "windows_1e5_1e4": 4,
+      "windows_1e4_cycle": 0,
+      "cycle": 0,
+      "largest_non_cycle": 1.3594966028200595e-05
+    },
+    {
+      "noise": 0.2,
+      "window_length": 10.0,
+      "windows": 88,
+      "same": 80,
+      "median_coherence": 0.9302786147616866,
+      "windows_1e5_1e4": 0,
+      "windows_1e4_cycle": 0,
+      "cycle": 8,
+      "largest_non_cycle": 3.549208466013809e-07
+    },
+    {
+      "noise": 0.6,
+      "window_length": 2.0,
+      "windows": 104,
+      "same": 98,
+      "median_coherence": 0.9235277460993714,
+      "windows_1e5_1e4": 6,
+      "windows_1e4_cycle": 0,
+      "cycle": 0,
+      "largest_non_cycle": 2.4661123478722513e-05
+    },
+    {
+      "noise": 0.6,
+      "window_length": 10.0,
+      "windows": 88,
+      "same": 78,
+      "median_coherence": 0.8146181031544157,
+      "windows_1e5_1e4": 0,
+      "windows_1e4_cycle": 0,
+      "cycle": 10,
+      "largest_non_cycle": 9.131848483997802e-07
+    },
+    {
+      "noise": 2.0,
+      "window_length": 2.0,
+      "windows": 104,
+      "same": 53,
+      "median_coherence": 0.807881721515076,
+      "windows_1e5_1e4": 31,
+      "windows_1e4_cycle": 0,
+      "cycle": 20,
+      "largest_non_cycle": 6.014203129801887e-05
+    },
+    {
+      "noise": 2.0,
+      "window_length": 10.0,
+      "windows": 88,
+      "same": 57,
+      "median_coherence": 0.7265828758735762,
+      "windows_1e5_1e4": 0,
+      "windows_1e4_cycle": 0,
+      "cycle": 31,
+      "largest_non_cycle": 1.499414913556929e-06
+    },
+    {
+      "noise": 4.0,
+      "window_length": 2.0,
+      "windows": 104,
+      "same": 43,
+      "median_coherence": 0.779493939746101,
+      "windows_1e5_1e4": 34,
+      "windows_1e4_cycle": 0,
+      "cycle": 27,
+      "largest_non_cycle": 7.0531054221043e-05
+    },
+    {
+      "noise": 4.0,
+      "window_length": 10.0,
+      "windows": 88,
+      "same": 48,
+      "median_coherence": 0.7018321271341399,
+      "windows_1e5_1e4": 0,
+      "windows_1e4_cycle": 0,
+      "cycle": 40,
+      "largest_non_cycle": 1.660403605649452e-06
+    }
+  ],
+  "mwcs_windows": {
+    "differing": 6078,
+    "cycle": 938,
+    "1e-05_0.0001": {
+      "windows": 4436,
+      "median_coherence": 0.8240259189351994,
+      "median_difference_over_error": 0.004277589988458801,
+      "largest_difference_over_error": 0.048019530485612465
+    },
+    "0.0001_0.001": {
+      "windows": 667,
+      "median_coherence": 0.7393591501492598,
+      "median_difference_over_error": 0.02065682362731423,
+      "largest_difference_over_error": 0.1398447788865347
+    },
+    "0.001_0.142857": {
+      "windows": 37,
+      "median_coherence": 0.6806376483630949,
+      "median_difference_over_error": 0.1287616618755969,
+      "largest_difference_over_error": 18.14561967056961
+    }
+  },
+  "stretching_drop_experiment": {
+    "seis": {
+      "CLC": -1.3993040114807382,
+      "SRT": -0.2747156651246148
+    },
+    "seisdvv": {
+      "CLC": -1.5238330394111055,
+      "SRT": -0.20007801880438303
+    },
+    "seisdvv_dvv_seis_weights_and_fits": {
+      "CLC": -1.326623069564858,
+      "SRT": -0.19949368725666003
+    },
+    "seis_dvv_seisdvv_weights": {
+      "CLC": -1.3684180786458842,
+      "SRT": -0.2754122414823035
+    },
+    "seisdvv_on_seis_fits": {
+      "CLC": -1.3010649831411896,
+      "SRT": -0.20007801880438303
+    }
+  },
+  "mwcs_drop_experiment": {
+    "seis": {
+      "CLC": -0.8423359380466084,
+      "SRT": -0.3066257823567914
+    },
+    "seis_without_selection": {
+      "CLC": -1.0894596785570134,
+      "SRT": -0.2897060702699741
+    },
+    "seisdvv_delays_seis_cycles": {
+      "CLC": -1.089464984086496,
+      "SRT": -0.29018486293243007
+    },
+    "seisdvv_delays": {
+      "CLC": -0.933455252601971,
+      "SRT": -0.09594879568225409
+    },
+    "seisdvv": {
+      "CLC": -1.0472570949561626,
+      "SRT": -0.08183209915577502
+    }
+  },
+  "verdicts": {
+    "response": "agrees within tolerance",
+    "hours": "identical",
+    "correlations": "identical",
+    "stretching": "differs: documented deviation (the refinement between grid points; seis's coefficient not lower)",
+    "wcc": "differs: not explained (seis's search bound, difference 14, and sub-sample delays, difference 6, except one fit with SeisDvv's search, a window 0.69 s apart)",
+    "mwcs": "differs: not explained (window selection 1 and phase unwrapping 13, except 5,140 windows between 1e-5 s and a cycle apart, 704 of them beyond 1e-4 s, which the synthetic experiment does not reproduce)"
+  },
+  "end_to_end": {
+    "metrics": {
+      "CLC mwcs": {
+        "drop": -0.9481428868741126,
+        "drop_seis": -0.8423359380466084,
+        "drop_seis_experiment": -1.0894596785570134,
+        "sigma": 0.07894885489347585,
+        "sigma_seis": 0.09861426644478623,
+        "sigma_seis_experiment": 0.08303579866679911
+      },
+      "CLC stretching": {
+        "drop": -1.5238330394111055,
+        "drop_seis": -1.3993040114807382,
+        "drop_seis_experiment": -1.3993040114807382,
+        "sigma": 0.09742456300433111,
+        "sigma_seis": 0.09613381474454279,
+        "sigma_seis_experiment": 0.0961338147445428
+      },
+      "CLC wcc": {
+        "drop": 0.236353815517731,
+        "drop_seis": -0.35899758815848815,
+        "drop_seis_experiment": -0.005967988111129363,
+        "sigma": 0.38862884917649004,
+        "sigma_seis": 0.09494672494232546,
+        "sigma_seis_experiment": 0.3723449848059953
+      },
+      "SRT mwcs": {
+        "drop": -0.08197131981818132,
+        "drop_seis": -0.3066257823567914,
+        "drop_seis_experiment": -0.2897060702699741,
+        "sigma": 0.06986880467813798,
+        "sigma_seis": 0.08102670425320813,
+        "sigma_seis_experiment": 0.06888507405962155
+      },
+      "SRT stretching": {
+        "drop": -0.20007801880438303,
+        "drop_seis": -0.2747156651246148,
+        "drop_seis_experiment": -0.2747156651246148,
+        "sigma": 0.10869753505311032,
+        "sigma_seis": 0.11335154733496582,
+        "sigma_seis_experiment": 0.1133515473349658
+      },
+      "SRT wcc": {
+        "drop": -0.42939558414424694,
+        "drop_seis": -0.23316976144594131,
+        "drop_seis_experiment": -0.427767475059069,
+        "sigma": 0.11040573066955603,
+        "sigma_seis": 0.07747702075138375,
+        "sigma_seis_experiment": 0.08535837263233285
+      }
+    },
+    "acceptance_same": 8,
+    "acceptance": 11,
+    "oracle_met": 5
+  },
+  "settings": {
+    "remove_response": {
+      "output": "VEL",
+      "taper_fraction": 0.005,
+      "pre_filt": [
+        0.2,
+        0.5,
+        8,
+        9.5
+      ],
+      "water_level": 60,
+      "zero_mean": true,
+      "taper": true
+    },
+    "dvv": {
+      "zero_lag": "center",
+      "side": "both",
+      "lag_window": [
+        2.0,
+        10.0
+      ],
+      "freqmin": 1.0,
+      "freqmax": 7.0,
+      "max_dvv": 0.02,
+      "window_length": 2.0,
+      "window_step": 0.5
+    },
+    "experiments": {
+      "wcc": {
+        "max_dvv": "inf"
+      },
+      "mwcs": {
+        "min_coherence": "0.0",
+        "max_delay_error": "inf",
+        "max_dvv": "inf"
+      }
+    }
+  }
+}

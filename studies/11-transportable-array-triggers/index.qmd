@@ -4,7 +4,7 @@ finding: "seis matches ObsPy's triggers exactly, runs the whole chain 22 times f
 subtitle: "obsplus `ta_test`: M11A and M14A, VH channels, 15–25 February 2007"
 description: "Response removal, filtering and recursive STA/LTA triggers on ten days of long-period records, compared sample by sample and timed against ObsPy, with a circular-shift test of coincident onsets."
 region: "Western United States (USArray Transportable Array)"
-programs: [response removal, STA/LTA triggers]
+programs: [response removal, STA/LTA triggers, ObsPy]
 ---
 
 ::: {.callout-note appearance="simple"}
@@ -70,7 +70,7 @@ Each stage run by ObsPy 1.5.2 on exactly what seis's stage received: 4 of 5 stag
 
 : Stage by stage, six channels (two for the STA/LTA and trigger). ObsPy's functions are `Stream.detrend` and `taper`, `remove_response`, `filter`, `recursive_sta_lta` and `trigger_onset`; seis's trigger table is converted back to sample numbers as in `01_monitor.py`.
 
-The response removal is the only stage that is not identical. 3 % of its samples are equal to the bit, and the largest difference is about four times the rounding unit of a double (2.2 × 10⁻¹⁶) relative to the peak. seis evaluates the responses (poles and zeros, gains and FIR stages) and the FFTs with its own code. On the frequencies of ObsPy's FFT for these traces, 86,401 per channel, seis's response spectra differ from evalresp's, as ObsPy calls it, by at most 3.9 × 10⁻¹⁵ of their peak; 1,956 of 518,406 values are identical ([`results/oracle_response_spectra.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_response_spectra.csv)). seis's tests allow 10⁻¹⁰ for the spectra and measure up to 6.8 × 10⁻¹⁴ for FIR stages.
+The response removal is the only stage that is not identical. 3 % of its samples are equal to the bit, and the largest difference is about four times the rounding unit of a double (2.2 × 10⁻¹⁶) relative to the peak. seis evaluates the responses (poles and zeros, gains and FIR stages) and the FFTs with its own code. On the frequencies of ObsPy's FFT for these traces, 86,401 per channel, seis's response spectra differ from evalresp's, as ObsPy calls it, by at most 3.9 × 10⁻¹⁵ of their peak (tolerance 10⁻¹⁰, that of seis-response's tests); 1,956 of 518,406 values are identical ([`results/oracle_response_spectra.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_response_spectra.csv)). seis's tests allow 10⁻¹⁰ for the spectra and measure up to 6.8 × 10⁻¹⁴ for FIR stages.
 
 End to end, ObsPy's own chain, as the study ran it, gives the differences in the acceptance table above: 9.3 × 10⁻¹⁶ in velocity, 1.7 × 10⁻¹⁵ after filtering and 1.1 × 10⁻¹³ in the characteristic function, with identical triggers ([`results/oracle_end_to_end.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_end_to_end.csv)). The filter and the STA/LTA add no difference of their own (both identical in the stage table), so these are the response removal's rounding carried through. No trigger moved: the closest any sample of the characteristic function comes to a threshold is 6.6 × 10⁻⁶ (`margin` in `oracle_comparison.json`), and the two functions differ by at most 1.1 × 10⁻¹³ of their peak of about 9.
 :::

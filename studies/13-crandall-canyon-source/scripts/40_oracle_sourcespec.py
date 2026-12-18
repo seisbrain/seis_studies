@@ -7,8 +7,8 @@
   windows seis cut, the spectra and weights seis fitted, and seis's fitted station values.
 - Wood-Anderson records and peak velocities: ObsPy 1.5.2, the reference of seis's tests for the
   Wood-Anderson simulation and for response removal and filtering.
-- End to end on the collapse: SourceSpec's own command (scripts/sourcespec_capture.py), on seis's
-  corrected velocity as scripts/01_source.py runs it and on the original files.
+- End to end on every event: SourceSpec's own command (scripts/sourcespec_capture.py), on seis's
+  corrected velocity as scripts/01_source.py runs it on the collapse, and on the original files.
 
 Run after scripts/01_source.py: seis is rerun as that script runs it and must reproduce the
 results it wrote exactly. The settings given to each oracle are in results/oracle_comparison.json.
@@ -26,6 +26,7 @@ import numpy as np
 import obsplus
 import obspy
 import pandas as pd
+import yaml
 from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
 import seis
 from seis import source
@@ -189,11 +190,12 @@ energies.to_csv(OUT / "oracle_energies.csv", index=False)
 avg = sso.averages(all_fits, cfg).merge(params, on="event_id")
 avg.to_csv(OUT / "oracle_averages.csv", index=False)
 
-# --- SourceSpec end to end on the collapse, with its intermediates -----------------------------
-# Two runs of SourceSpec's own `source_spec` command (unchanged; scripts/sourcespec_capture.py keeps
-# what it computes on the way), in SourceSpec's own environment:
-# - "velocity": as 01_source.py's `sourcespec_fits` runs it, on seis's corrected velocity traces
-#   (a like-for-like check of the source analysis), which must reproduce results/sourcespec.csv;
+# --- SourceSpec end to end on every event, with its intermediates -------------------------------
+# Two runs of SourceSpec's own `source_spec` command per event (unchanged; scripts/sourcespec_capture.py
+# keeps what it computes on the way), in SourceSpec's own environment:
+# - "velocity": as 01_source.py's `sourcespec_fits` runs it on the collapse, on seis's corrected
+#   velocity traces (a like-for-like check of the source analysis), which for the collapse must
+#   reproduce results/sourcespec.csv;
 # - "original": on the original files, the dataset's miniSEED counts and StationXML, with
 #   SourceSpec's own response correction, filter (the study's 0.3-16 Hz band) and clipping check.
 # Both with the selected picks and the settings of 01_source.py, listed in `OPTIONS`.
@@ -215,13 +217,12 @@ ORIGINAL = dict(OPTIONS, correct_instrumental_response=True, trace_units="auto",
                 clipping_detection_algorithm="clipping_score", bp_freqmin_broadb=.3, bp_freqmax_broadb=16)
 scratch = STUDY / "tmp"
 scratch.mkdir(exist_ok=True)
-r = runs[COLLAPSE]
-keep = sorted(r["keep"])
 
 
-def sourcespec_run(options, traces, stations):
-    """SourceSpec's command on `traces` and `stations` (paths), its configuration the sample one
-    of `source_spec -S` with `options`; returns what sourcespec_capture.py kept."""
+def sourcespec_run(options, traces, stations, eid):
+    """SourceSpec's command on `traces` and `stations` (paths) for event `eid`, its configuration
+    the sample one of `source_spec -S` with `options`; returns what sourcespec_capture.py kept."""
+    r = runs[eid]
     with tempfile.TemporaryDirectory(prefix="sourcespec-", dir=scratch) as work:
         work = Path(work)
         subprocess.run([*cli, str(command), "-S"], cwd=work, check=True, capture_output=True)
@@ -232,54 +233,137 @@ def sourcespec_run(options, traces, stations):
             lines[i] = f"{key} = {value}"
         conf.write_text("\n".join(lines) + "\n")
         o = r["origin"]
-        quake = obspy.core.event.Event(resource_id=COLLAPSE, origins=[obspy.core.event.Origin(
+        quake = obspy.core.event.Event(resource_id=eid, origins=[obspy.core.event.Origin(
             time=o.time, depth=o.depth, latitude=o.latitude, longitude=o.longitude)])
         quake.preferred_origin_id = quake.origins[0].resource_id
-        for (net, sta) in keep:
+        for (net, sta) in sorted(r["keep"]):
             for phase in "PS":
-                p = selected[COLLAPSE][net, sta, phase]
+                p = selected[eid][net, sta, phase]
                 quake.picks.append(obspy.core.event.Pick(time=p.time, phase_hint=phase, waveform_id=p.waveform_id))
         obspy.Catalog([quake]).write(str(work / "event.xml"), format="QUAKEML")
-        subprocess.run([*cli, str(STUDY / "scripts/sourcespec_capture.py"), str(work / "capture.npz"),
-                        "-c", conf.name, "-q", "event.xml", "-w", str(stations), "-t", *map(str, traces),
-                        "-o", "out"], cwd=work, check=True, capture_output=True)
-        return dict(np.load(work / "capture.npz"))
+        done = subprocess.run([*cli, str(STUDY / "scripts/sourcespec_capture.py"), str(work / "capture.npz"),
+                               "-c", conf.name, "-q", "event.xml", "-w", str(stations), "-t", *map(str, traces),
+                               "-o", "out"], cwd=work, capture_output=True, text=True)
+        if done.returncode:  # SourceSpec stopped (its last message says why)
+            lines = (done.stderr or done.stdout).strip().splitlines()
+            return {"failed": np.array([lines[-1] if lines else f"exit {done.returncode}"])}
+        out = dict(np.load(work / "capture.npz"))
+        # Its event values: the weighted means of its YAML report.
+        number = eid.split("/")[-1]
+        report = yaml.safe_load((work / "out" / number / f"{number}.ssp.yaml").read_text())
+        summary = report["summary_spectral_parameters"]
+        for k in ("Mw", "fc", "t_star"):
+            value = str(summary[k]["weighted_mean"]["value"])
+            out[f"mean|{k}"] = np.array([float(value.removeprefix("np.float64(").removesuffix(")"))])
+        return out
 
 
+captures = {}
 with tempfile.TemporaryDirectory(prefix="inputs-", dir=scratch) as inputs:
     inputs = Path(inputs)
     inv.write(str(inputs / "stations.xml"), format="STATIONXML")
-    wf.to_obspy(r["clean"]).write(str(inputs / "vel.mseed"), format="MSEED", encoding="FLOAT64", reclen=4096)
-    captures = dict(velocity=sourcespec_run(OPTIONS, [inputs / "vel.mseed"], inputs / "stations.xml"))
     (inputs / "stations").mkdir()
-    for net, sta in keep:
-        (inputs / "stations" / f"{net}.{sta}.xml").symlink_to(DATA / "stations" / f"{net}.{sta}.xml")
-    files = [one for t in r["clean"] for one in (DATA / "waveforms").glob(
-        f"{t.id}__{t.stats.starttime.strftime('%Y%m%dT%H%M%S')}Z__*.mseed")]
-    assert len(files) == len(r["clean"])
-    captures["original"] = sourcespec_run(ORIGINAL, files, inputs / "stations")
+    for path in (DATA / "stations").glob("*.xml"):
+        (inputs / "stations" / path.name).symlink_to(path)
+    for eid, r in runs.items():
+        number = eid.split("/")[-1]
+        wf.to_obspy(r["clean"]).write(str(inputs / f"{number}.mseed"), format="MSEED", encoding="FLOAT64",
+                                      reclen=4096)
+        captures["velocity", eid] = sourcespec_run(OPTIONS, [inputs / f"{number}.mseed"], inputs / "stations.xml", eid)
+        files = [one for t in r["clean"] for one in (DATA / "waveforms").glob(
+            f"{t.id}__{t.stats.starttime.strftime('%Y%m%dT%H%M%S')}Z__*.mseed")]
+        assert len(files) == len(r["clean"])
+        captures["original", eid] = sourcespec_run(ORIGINAL, files, inputs / "stations", eid)
 # The same SourceSpec, the same fits as the study's (results/sourcespec.csv).
 study_ss = pd.read_csv(OUT / "sourcespec.csv")
 for row in study_ss.itertuples():
-    assert captures["velocity"][f"fit|{row.reference_seed}"].tolist() == [
+    assert captures["velocity", COLLAPSE][f"fit|{row.reference_seed}"].tolist() == [
         row.reference_mw, row.reference_fc, row.reference_t_star], row.reference_seed
-fit = r["fit"].set_index(["network", "station"])
-seis_input = {t.id: t for t in r["clean"]}
+# The isolation of the grid: seis's whole chain as the study ran it, with only its grid moved to
+# start at SourceSpec's first frequency (where SourceSpec's log grid from 0.5 Hz starts;
+# PORTING.md, difference 2).
+# SourceSpec's first frequency depends on the sampling rate (0.597 Hz at 40 Hz, 0.599 Hz at 100 Hz),
+# so seis's chain runs once for each.
+grid_starts = sorted({float(c[k][0]) for c in captures.values() for k in c if k.startswith("signal|") and k.endswith(
+    "|freq_logspaced")})
+FIT = dict(weighting="noise", density=2500, free_surface=2, radiation_s=.62, geometric_spreading="r_power_n",
+           spreading_exponent=1, fc_min=.5, fc_max=14, t_star_min=.001, t_star_max=.25)
+grid_fit = {}
+for eid, r in runs.items():
+    o = r["origin"]
+    event = obspy.core.event.Event(resource_id=eid, origins=[obspy.core.event.Origin(
+        time=o.time, latitude=o.latitude, longitude=o.longitude, depth=o.depth)])
+    event.preferred_origin_id = event.origins[0].resource_id
+    event.picks = [p for (n, s_, ph), p in selected[eid].items() if (n, s_) in r["keep"]]
+    for g in grid_starts:
+        spec = source.spectra(obspy.Catalog([event]), r["clean"], phase="S", window_length=5, signal_pre_time=1,
+                              noise_pre_time=6, freq_min=g, freq_max=14)
+        grid_fit[eid, g] = source.fit_spectra(obspy.Catalog([event]), inv, model, spec, **FIT).set_index(
+            ["network", "station"])
 
 
-def experiments(run, capture):
-    """Per station of a run, two experiments on SourceSpec's own intermediates.
-    1. seis's fit of SourceSpec's spectra and weights: a difference left is the fitters', one that
-       goes away is the spectra's.
-    2. seis's spectra of SourceSpec's processed traces, in its windows, on its grid (`freq_min` on its
-       first frequency, where the grids agree: PORTING.md, difference 2): a match leaves SourceSpec's
-       processing and grid as the source of the spectra's difference."""
-    rows = []
+def seis_fit(f, signal, noise, weight, distance, travel_time):
+    """seis's fit (as scripts/01_source.py fits) of one instrument's spectra on the grid `f`."""
+    one = np.ones(1)
+    got = source.fit_spectra_arrays(
+        f, signal[None, :], noise[None, :], weight[None, :], one * distance, one * travel_time,
+        one * 2500, one * 3500, one * 3500, one * 2500, one * 3500, one * .62, phase="S", free_surface=2,
+        geometric_spreading="r_power_n", spreading_exponent=1, weighting="noise",
+        fc_min=.5, fc_max=14, t_star_min=.001, t_star_max=.25)
+    return got["mw"][0], got["fc"][0], got["t_star"][0], int(got["status"][0])
+
+
+def experiments(run, eid, capture):
+    """Per station of a run, the experiments on SourceSpec's own intermediates, from seis's result
+    to SourceSpec's one change at a time:
+    - grid: seis's chain with its grid starting at SourceSpec's first frequency;
+    - windows: seis's spectra of seis's own records in SourceSpec's windows, on that grid;
+    - processing: seis's spectra of SourceSpec's processed records in its windows, on its grid
+      (these equal SourceSpec's spectra: a match leaves SourceSpec's processing as the source of
+      the spectra's difference), and seis's fit of SourceSpec's spectra and weights;
+    - fitter: that fit against SourceSpec's (a difference left is the fitters')."""
+    r = runs[eid]
+    fit = r["fit"].set_index(["network", "station"])
+    seis_input = {t.id: t for t in r["clean"]}
+    raw = {t.id: t for t in r["records"]}
+    rows, clipping = [], []
     seeds = sorted(k[len("trace|"):-len("|data")] for k in capture if k.startswith("trace|") and k.endswith("|data"))
-    for net, sta in keep:
+    for net, sta in sorted(r["keep"]):
         key = next((k[len("fit|"):] for k in capture if k.startswith(f"fit|{net}.{sta}.")), None)
-        row = dict(run=run, network=net, station=sta, seis_mw=fit.mw[net, sta], seis_fc=fit.fc[net, sta],
-                   seis_t_star=fit.t_star[net, sta], fitted=key is not None)
+        row = dict(run=run, event_id=eid, network=net, station=sta, fitted=key is not None,
+                   sourcespec_failed=str(capture["failed"][0]) if "failed" in capture else "")
+        g = float(capture[f"signal|{key}|freq_logspaced"][0]) if key is not None else None
+        for prefix, table in (("seis", fit), ("seis_grid", grid_fit[eid, g] if g is not None else fit.iloc[:0])):
+            have = (net, sta) in table.index
+            for c in ("mw", "fc", "t_star"):
+                row[f"{prefix}_{c}"] = float(table.loc[(net, sta), c]) if have else np.nan
+            row[f"{prefix}_status"] = int(table.loc[(net, sta), "status"]) if have else -1
+        # The components SourceSpec combined: those it did not set aside (and why it did).
+        everything = [s for s in seeds if s.split(".")[:2] == [net, sta]]
+        reasons = {s: str(capture[f"trace|{s}|ignore"][0]) or str(capture.get(f"component|{s}|ignore", [""])[0])
+                   for s in everything}
+        members = [s for s in everything if not reasons[s]]
+        row["set_aside"] = "; ".join(f"{s.split('.')[-1]}: {why}" for s, why in reasons.items() if why)
+
+        def seconds(seed, window, start):
+            return (int(capture[f"trace|{seed}|{window}"][0]) - start) / 1e9
+
+        if run == "original":
+            # Both clipping checks on the same samples: seis's on the whole raw record, as the
+            # study runs it, and on the raw counts from SourceSpec's noise start to its signal end.
+            for seed in everything:
+                counts = raw[seed]
+                t0, t1 = (obspy.UTCDateTime(ns=int(capture[f"trace|{seed}|{w}"][0])) for w in ("N1", "S2"))
+                window = counts.copy().trim(t0, t1)
+                whole = source.clipped_traces(wf.from_obspy(obspy.Stream([counts])))
+                part = source.clipped_traces(wf.from_obspy(obspy.Stream([window])))
+                data = np.asarray(counts.data, dtype=np.float64)
+                clipping.append(dict(event_id=eid, seed=seed, sourcespec=reasons[seed],
+                                     seis_whole=bool(whole.clipped[0]), seis_whole_flat=int(whole.flat_samples[0]),
+                                     seis_window=bool(part.clipped[0]), seis_window_flat=int(part.flat_samples[0]),
+                                     largest_count=float(np.abs(data).max()),
+                                     window_largest_count=float(np.abs(np.asarray(window.data, float)).max()),
+                                     samples=len(data), window_samples=len(window)))
         if key is None:
             rows.append(row)
             continue
@@ -289,57 +373,80 @@ def experiments(run, capture):
         signal = capture[f"signal|{key}|data_logspaced"] / scale
         noise = capture[f"noise|{key}|data_logspaced"] / scale
         weight = capture[f"weight|{key}|data_logspaced"]
-        one = np.ones(1)
-        got = source.fit_spectra_arrays(
-            f, signal[None, :], noise[None, :], weight[None, :], one * distance, one * fit.travel_time[net, sta],
-            one * 2500, one * 3500, one * 3500, one * 2500, one * 3500, one * .62, phase="S", free_surface=2,
-            geometric_spreading="r_power_n", spreading_exponent=1, weighting="noise",
-            fc_min=.5, fc_max=14, t_star_min=.001, t_star_max=.25)
+        travel_time = float(fit.loc[(net, sta), "travel_time"])
+        got = seis_fit(f, signal, noise, weight, distance, travel_time)
         objective = sso.ssp_inversion.objective_func(f, sso.ssp_util.moment_to_mag(signal * scale), weight)
         theirs = capture[f"fit|{key}"]
         row.update(sourcespec_mw=theirs[0], sourcespec_fc=theirs[1], sourcespec_t_star=theirs[2],
-                   seis_on_sourcespec_mw=got["mw"][0], seis_on_sourcespec_fc=got["fc"][0],
-                   seis_on_sourcespec_t_star=got["t_star"][0], seis_on_sourcespec_status=int(got["status"][0]),
-                   misfit_sourcespec=float(objective(theirs)),
-                   misfit_seis_on_sourcespec=float(objective([got["mw"][0], got["fc"][0], got["t_star"][0]])),
-                   sourcespec_grid_start=float(f[0]))
-        # The components SourceSpec combined: those it did not set aside (and why it did).
-        everything = [s for s in seeds if s.split(".")[:2] == [net, sta]]
-        reasons = {s: str(capture[f"trace|{s}|ignore"][0]) or str(capture.get(f"component|{s}|ignore", [""])[0])
-                   for s in everything}
-        members = [s for s in everything if not reasons[s]]
-        row["set_aside"] = "; ".join(f"{s.split('.')[-1]}: {why}" for s, why in reasons.items() if why)
-
-        def seconds(seed, window):
-            return (int(capture[f"trace|{seed}|{window}"][0]) - int(capture[f"trace|{seed}|start"][0])) / 1e9
-
+                   seis_on_sourcespec_mw=got[0], seis_on_sourcespec_fc=got[1], seis_on_sourcespec_t_star=got[2],
+                   seis_on_sourcespec_status=got[3], misfit_sourcespec=float(objective(theirs)),
+                   misfit_seis_on_sourcespec=float(objective(list(got[:3]))), sourcespec_grid_start=float(f[0]))
         n = len(members)
-        spectra = source.spectra_arrays(
-            [capture[f"trace|{s}|data"] for s in members], [capture[f"trace|{s}|rate"][0] for s in members],
-            np.arange(n), [seconds(s, "S1") for s in members], [seconds(s, "S2") for s in members],
-            [seconds(s, "N1") for s in members], [seconds(s, "N2") for s in members], np.zeros(n, dtype=np.int64),
-            taper_halfwidth=.05, smooth_width=.2, freq_min=float(f[0]), freq_max=14)
+        by_record = {}
+        for label, records, starts in (
+                ("sourcespec", [capture[f"trace|{s}|data"] for s in members],
+                 [int(capture[f"trace|{s}|start"][0]) for s in members]),
+                ("seis", [np.asarray(seis_input[s].data) for s in members],
+                 [seis_input[s].stats.starttime.ns for s in members])):
+            by_record[label] = source.spectra_arrays(
+                records, [capture[f"trace|{s}|rate"][0] for s in members], np.arange(n),
+                *([seconds(s, w, t) for s, t in zip(members, starts)] for w in ("S1", "S2", "N1", "N2")),
+                np.zeros(n, dtype=np.int64), taper_halfwidth=.05, smooth_width=.2, freq_min=float(f[0]),
+                freq_max=14)
+        assert all(seis_input[s].stats.sampling_rate == capture[f"trace|{s}|rate"][0] for s in members)
+        spectra = by_record["sourcespec"]
         combined = int(np.flatnonzero(spectra["row"] == -1)[0])
+        own = by_record["seis"]
+        own_row = int(np.flatnonzero(own["row"] == -1)[0])
+        w = seis_fit(own["frequency"], own["signal"][own_row], own["noise"][own_row], own["weight"][own_row],
+                     distance, travel_time)
+        row.update(seis_windows_mw=w[0], seis_windows_fc=w[1], seis_windows_t_star=w[2], seis_windows_status=w[3])
         m = min(len(f), len(spectra["frequency"]))
-        row.update(components=n, grid_frequencies=m,
+        row.update(components=n, grid_frequencies=m, sourcespec_grid_points=len(f),
+                   seis_grid_points=len(spectra["frequency"]),
                    grid_relative=float(np.max(np.abs(spectra["frequency"][:m] - f[:m]) / f[:m])))
         for name, value in (("signal", signal), ("noise", noise), ("weight", weight)):
             ours = spectra[name][combined][:m]
             ok = np.isfinite(ours) & np.isfinite(value[:m])
             row[name + "_frequencies"] = int(ok.sum())
             row[name + "_relative"] = float(np.max(np.abs(ours[ok] - value[:m][ok]) / np.abs(value[:m][ok])))
+        # SourceSpec scales its weight to a peak of 1 on its own grid, which can reach a frequency
+        # past seis's last (PORTING.md, difference 2); on seis's frequencies, scaled as seis scales:
+        row["sourcespec_last_frequency"] = float(f[-1])
+        row["seis_last_frequency"] = float(spectra["frequency"][-1])
+        row["weight_peak_past_seis_grid"] = bool(np.max(weight[m:], initial=0) > np.max(weight[:m]))
+        theirs = weight[:m] / np.max(weight[:m])
+        theirs[theirs <= 0] = 0.001
+        ours = spectra["weight"][combined][:m]
+        ok = np.isfinite(ours) & np.isfinite(theirs)
+        row["weight_rescaled_relative"] = float(np.max(np.abs(ours[ok] - theirs[ok]) / theirs[ok]))
         # How far SourceSpec's processed records are from seis's (relative to seis's peak), and
         # where its signal window starts relative to the S pick.
         row["processing_change"] = max(float(np.max(np.abs(capture[f"trace|{s}|data"] - np.asarray(seis_input[s].data)))
                                              / np.max(np.abs(seis_input[s].data))) for s in members)
-        row["signal_window_start_after_pick"] = seconds(members[0], "S1") - (
-            selected[COLLAPSE][net, sta, "S"].time.ns - int(capture[f"trace|{members[0]}|start"][0])) / 1e9
+        row["signal_window_start_after_pick"] = seconds(members[0], "S1", int(capture[f"trace|{members[0]}|start"][0])) - (
+            selected[eid][net, sta, "S"].time.ns - int(capture[f"trace|{members[0]}|start"][0])) / 1e9
         rows.append(row)
-    return rows
+    return rows, clipping
 
 
-e2e = pd.DataFrame([row for run, capture in captures.items() for row in experiments(run, capture)])
+results = [experiments(run, eid, capture) for (run, eid), capture in captures.items()]
+e2e = pd.DataFrame([row for rows, _ in results for row in rows])
 e2e.to_csv(OUT / "oracle_end_to_end.csv", index=False)
+clipping = pd.DataFrame([row for _, rows in results for row in rows])
+clipping.to_csv(OUT / "oracle_clipping.csv", index=False)
+# SourceSpec's event values (the weighted means it reports) beside seis's averages.
+event_rows = []
+for (run, eid), capture in captures.items():
+    mine = params.set_index("event_id").loc[eid]
+    fitted = sorted(k for k in capture if k.startswith("fit|"))
+    event_rows.append(dict(run=run, event_id=eid, seis_mw=float(mine.mw), seis_fc=float(mine.fc),
+                           seis_stations=int(runs[eid]["fit"].mw.notna().sum()), sourcespec_stations=len(fitted),
+                           **{f"sourcespec_{k.lower()}": float(capture[f"mean|{k}"][0]) if f"mean|{k}" in capture
+                              else np.nan for k in ("Mw", "fc", "t_star")},
+                           sourcespec_failed=str(capture["failed"][0]) if "failed" in capture else ""))
+events_e2e = pd.DataFrame(event_rows)
+events_e2e.to_csv(OUT / "oracle_end_to_end_events.csv", index=False)
 
 # --- Peak velocities: ObsPy's response removal and filter, NumPy's maximum, stage by stage -------
 ppv_rows = []
@@ -386,6 +493,24 @@ avg["oracle_scaling_stress_drop"] = sso.ssp_util.static_stress_drop(
 avg.to_csv(OUT / "oracle_averages.csv", index=False)
 study_inside = pd.read_csv(OUT / "events.csv").set_index("event_id").inside
 oracle_inside = avg.set_index("event_id").oracle_scaling_stress_drop.between(1e5, 1e7)
+# End to end: the same screen on the event values of SourceSpec's own command.
+events_e2e["scaling_stress_drop"] = sso.ssp_util.static_stress_drop(
+    sso.ssp_util.mag_to_moment(events_e2e.sourcespec_mw),
+    sso.ssp_util.source_radius(events_e2e.sourcespec_fc, 3500.0)) * 1e6
+events_e2e["inside"] = events_e2e.scaling_stress_drop.between(1e5, 1e7)
+events_e2e.to_csv(OUT / "oracle_end_to_end_events.csv", index=False)
+
+
+def step(e, a, b):
+    """How far one step of the isolation moves the station values: Mw difference and corner ratio
+    (b over a) over the stations, and how many stay within the fit tolerance."""
+    mw = (e[f"{b}_mw"] - e[f"{a}_mw"]).abs()
+    ratio = e[f"{b}_fc"] / e[f"{a}_fc"]
+    within = (mw <= 1e-3) & ((ratio - 1).abs() <= 5e-3) & ((e[f"{b}_t_star"] - e[f"{a}_t_star"]).abs() <= 5e-4)
+    worst = e.loc[mw.idxmax()] if mw.notna().any() else None
+    return dict(within=int(within.sum()), compared=int(mw.notna().sum()), mw_difference_max=float(mw.max()),
+                fc_ratio=[float(ratio.min()), float(ratio.max())],
+                worst=None if worst is None else f"{worst.event_id} {worst.network}.{worst.station}")
 
 
 def end_to_end(run):
@@ -393,13 +518,44 @@ def end_to_end(run):
     within = ((e.seis_on_sourcespec_mw - e.sourcespec_mw).abs() <= 1e-3) & (
         (e.seis_on_sourcespec_fc - e.sourcespec_fc).abs() / e.sourcespec_fc <= 5e-3) & (
         (e.seis_on_sourcespec_t_star - e.sourcespec_t_star).abs() <= 5e-4)
+    ev = events_e2e[events_e2e.run == run]
+    clip = clipping if run == "original" else clipping.iloc[:0]
+    flagged = clip[clip.sourcespec.str.contains("clip", case=False)]
     return dict(stations=int((e2e.run == run).sum()), fitted=len(e), fitter_within=int(within.sum()),
                 seis_misfit_not_larger=int((e.misfit_seis_on_sourcespec <= e.misfit_sourcespec * (1 + 1e-6)).sum()),
+                fitter_outside=e.loc[~within, ["event_id", "station", "seis_on_sourcespec_mw", "sourcespec_mw",
+                                               "seis_on_sourcespec_fc", "sourcespec_fc", "misfit_seis_on_sourcespec",
+                                               "misfit_sourcespec"]].to_dict("records"),
                 spectra_tolerance=1e-9,
                 spectra_observed=float(e[["signal_relative", "noise_relative", "weight_relative"]].max().max()),
+                signal_noise_observed=float(e[["signal_relative", "noise_relative"]].max().max()),
+                weight_peak_past_seis_grid=int(e.weight_peak_past_seis_grid.sum()),
+                weight_rescaled_observed=float(e.weight_rescaled_relative.max()),
+                sourcespec_last_frequency=sorted({float(x) for x in e.sourcespec_last_frequency}),
+                seis_last_frequency=sorted({float(x) for x in e.seis_last_frequency}),
+                compared_frequencies=sorted({int(x) for x in e.grid_frequencies}),
+                sourcespec_frequencies=sorted({int(x) for x in e.sourcespec_grid_points}),
                 grid_observed=float(e.grid_relative.max()), processing_change=float(e.processing_change.max()),
-                mw_difference=dict(zip(e.station, (e.seis_mw - e.sourcespec_mw).abs())),
-                fc_ratio=dict(zip(e.station, np.maximum(e.seis_fc / e.sourcespec_fc, e.sourcespec_fc / e.seis_fc))))
+                identical_station_values=int(((e.seis_mw == e.sourcespec_mw) & (e.seis_fc == e.sourcespec_fc)).sum()),
+                mw_within=int(((e.seis_mw - e.sourcespec_mw).abs() <= 1e-3).sum()),
+                mw_difference_max=float((e.seis_mw - e.sourcespec_mw).abs().max()),
+                fc_ratio_sourcespec_over_seis=[float((e.sourcespec_fc / e.seis_fc).min()),
+                                               float((e.sourcespec_fc / e.seis_fc).max())],
+                # One change at a time, from seis's result to SourceSpec's (experiments()).
+                isolation=dict(grid=step(e, "seis", "seis_grid"), windows=step(e, "seis_grid", "seis_windows"),
+                               processing=step(e, "seis_windows", "seis_on_sourcespec"),
+                               fitter=step(e, "seis_on_sourcespec", "sourcespec")),
+                not_fitted=e2e.loc[(e2e.run == run) & ~e2e.fitted, ["event_id", "station", "set_aside",
+                                                                    "sourcespec_failed"]].to_dict("records"),
+                clipping=dict(components=len(clip), sourcespec_flagged=len(flagged),
+                              seis_whole_flagged=int(clip.seis_whole.sum()),
+                              seis_window_flagged=int(clip.seis_window.sum()),
+                              flagged=flagged[["event_id", "seed", "sourcespec", "seis_whole_flat", "seis_window_flat",
+                                               "largest_count", "window_largest_count"]].to_dict("records")),
+                events=ev.drop(columns="run").to_dict("records"),
+                event_mw_difference_max=float((ev.sourcespec_mw - ev.seis_mw).abs().max()),
+                event_fc_ratio_sourcespec_over_seis=[float((ev.sourcespec_fc / ev.seis_fc).min()),
+                                                     float((ev.sourcespec_fc / ev.seis_fc).max())])
 
 
 summary = dict(
@@ -421,6 +577,11 @@ summary = dict(
                           smoothing_replica=float(max(smoothing))),
     fits=dict(tolerance=dict(mw=1e-3, fc_relative=5e-3, t_star=5e-4, misfit="seis at most 1e-6 above"),
               fits=len(fits), within=int(tol_fit.sum()), seis_misfit_not_larger=int(seis_better.sum()),
+              mw_within=int((fits.mw_difference <= 1e-3).sum()), fc_within=int((fits.fc_relative <= 5e-3).sum()),
+              t_star_within=int((fits.t_star_difference <= 5e-4).sum()),
+              identical=int(((fits.mw_difference == 0) & (fits.fc_relative == 0) & (fits.t_star_difference == 0)).sum()),
+              worst=dict(mw=float(fits.mw_difference.max()), fc_relative=float(fits.fc_relative.max()),
+                         t_star=float(fits.t_star_difference.max())),
               worst_misfit_ratio=float(fits.misfit_ratio.max()), best_misfit_ratio=float(fits.misfit_ratio.min()),
               outside=fits.loc[~tol_fit, ["event_id", "station", "mw_difference", "fc_relative", "t_star_difference",
                                          "misfit_ratio"]].to_dict("records")),
@@ -435,13 +596,18 @@ summary = dict(
                 both_nan=int((energies.oracle_energy.isna() & energies.energy.isna()).sum())),
     averages=dict(tolerance=1e-12, events=len(avg), parameters=avg_rows),
     scaling=dict(events=len(avg), oracle_inside=int(oracle_inside.sum()), seis_inside=int(study_inside.sum()),
-                 same_events=bool((oracle_inside == study_inside.reindex(oracle_inside.index)).all())),
+                 same_events=bool((oracle_inside == study_inside.reindex(oracle_inside.index)).all()),
+                 end_to_end={run: dict(inside=sorted(g.event_id[g.inside]),
+                                       same_events=bool((g.set_index("event_id").inside
+                                                         == study_inside.reindex(g.event_id).to_numpy()).all()))
+                             for run, g in events_e2e.groupby("run")}),
     peaks=dict(tolerance=dict(response=1e-9, filter=1e-11, peak="equal"), traces=len(ppv_rows),
                response=float(ppv_rows.response.max()), filter=float(ppv_rows["filter"].max()),
                filter_identical_traces=int((ppv_rows.filter_identical == ppv_rows.samples).sum()),
                response_identical_samples=int(ppv_rows.response_identical.sum()),
                samples=int(ppv_rows.samples.sum()), peaks_identical=int(ppv_rows.peak_identical.sum())),
-    end_to_end={run: end_to_end(run) for run in captures},
+    end_to_end={run: end_to_end(run) for run in ("velocity", "original")},
+    end_to_end_grid_starts=grid_starts,
     settings=dict(
         sourcespec_in_process={k: v for k, v in cfg.items() if k in (
             "wave_type", "weighting", "inv_algorithm", "fc_min_max", "t_star_min_max",
@@ -454,4 +620,28 @@ summary = dict(
                    simulate_seismometer=dict(paz_simulate="WOODANDERSON", taper=False, zero_mean=False,
                                              pitsasim=False))),
 )
+
+
+def verdict(entry):
+    """identical, agrees within tolerance or differs, of a stage with one tolerance and one observed value."""
+    if entry["observed"] == 0:
+        return "identical"
+    return "agrees within tolerance" if entry["observed"] <= entry["tolerance"] else "differs"
+
+
+summary["verdicts"] = {k: verdict(summary[k]) for k in ("wood_anderson", "amplitudes", "channel_ml", "event_ml",
+                                                        "component_spectra", "combined_spectra", "study_stress_drop")
+                       if k in summary}
+summary["verdicts"].update(
+    derived="agrees within tolerance" if all(v["observed"] <= 1e-12 for v in derived.values()) else "differs",
+    averages="agrees within tolerance" if all(v["observed"] <= 1e-12 and v["counts_equal"] for v in avg_rows.values())
+    else "differs",
+    scaling="identical" if summary["scaling"]["same_events"] else "differs",
+    peaks="agrees within tolerance" if (summary["peaks"]["response"] <= 1e-9 and summary["peaks"]["filter"] <= 1e-11
+                                        and summary["peaks"]["peaks_identical"] == len(ppv_rows)) else "differs",
+    fits="differs: documented deviation (difference 7, the optimizer)" if bool(seis_better.all()) else "differs",
+    energy="differs: documented deviation (difference 11, the integration)"
+    if summary["energy"]["trapezoid"] <= 1e-9 else "differs",
+    end_to_end="differs: documented deviation (differences 2 and 7, SourceSpec's processing, difference 26 on the "
+               "original files)")
 save("oracle_comparison", summary)

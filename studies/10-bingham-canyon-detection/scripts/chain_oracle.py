@@ -10,7 +10,8 @@ of its stage, as seis's oracle tests run them:
   `octo.associate` passes to its core (`associate_arrays`): its front end (projection, tables,
   defaults) is seis's, its search PyOcto's;
 - `hypoinverse`: Hypoinverse 1.41 (hyp2000) on the same catalog, through
-  `seis.test.reference.hypoinverse.locate`, with `compare_locations` from seis's oracle test.
+  `seis.test.reference.hypoinverse.locate`, with `compare_locations` from seis's oracle test;
+  `on_cards` gives seis the pick times Hypoinverse reads from the wrapper's phase cards (0.01 s).
 """
 
 from __future__ import annotations
@@ -29,6 +30,9 @@ import seis.associate.octo.core as octo_core
 from seis import pick
 from seis.core.velocity import velocity_at
 import seis.test.reference.hypoinverse as ref_hypo
+import seis.test.reference.hypoinverse._fortran as ref_fortran
+import seis.test.reference.hypoinverse.formats as ref_formats
+from seis.locate.hypoinverse import origin_table
 import seis.test.reference.pick as ref_pick
 import seis.test.reference.pyocto as ref_pyocto
 
@@ -36,6 +40,10 @@ import seis.test.reference.pyocto as ref_pyocto
 # units of the archive file the reference reads (0.01 s, 0.01 minute, 0.01 km, whole degrees).
 HYPO_TOLERANCE = dict(horizontal=50.0, depth=100.0, time=0.015, rms=0.011, gap=2.0, error=30.0,
                       residual=0.025, weight=0.01, distance=100.0, azimuth=1.5, takeoff=2.0)
+# The weight tolerance of seis-hypoinverse's own differential tests (crates/seis-hypoinverse/PORTING.md,
+# "Tolerances"): "archive precision 0.01; weights on the residual taper change by up to about 5 per
+# 0.01 s of residual, after normalization" (default mode; 0.02 in legacy mode).
+WEIGHT_TOLERANCE = dict(default=0.04, legacy=0.02)
 
 
 def compare_traces(ours, theirs):
@@ -97,7 +105,7 @@ def filterpicker(stream):
             for i, t, u, b in zip(r["index"], _times(tr, r["index"]), r["uncertainty"], r["band"], strict=True):
                 rows.append(dict(id=tr.id, network=tr.stats.network, station=tr.stats.station,
                                  location=tr.stats.location, channel=tr.stats.channel, source=source,
-                                 index=int(i), time=t, uncertainty=float(u), band=int(b)))
+                                 index=int(i), time=t, uncertainty=float(u), band=int(b), rate=rate))
     return pd.DataFrame(rows)
 
 
@@ -109,9 +117,19 @@ def compare_picks(table, a, b):
     assert x.index.is_unique and y.index.is_unique
     both = x.merge(y, left_index=True, right_index=True, suffixes=("_a", "_b"))
     uncertainty = (both.uncertainty_a - both.uncertainty_b).abs() / both.uncertainty_b
+    bands = both.band_a != both.band_b
+    other = both.uncertainty_a != both.uncertainty_b
+    # filterpicker 1.1.0's uncertainty floor, 2^k samples / 20 in band k (`limT`), twice seis's T_k/40
+    # (seis-pick PORTING.md, difference 4).
+    floor = (both.uncertainty_b - 2.0 ** both.band_b / both.rate_b / 20).abs() < 1e-12
     return dict(**{a: len(x), b: len(y)}, same_sample=len(both),
-                same_band=int((both.band_a == both.band_b).sum()),
-                same_uncertainty=int((both.uncertainty_a == both.uncertainty_b).sum()),
+                same_band=int((~bands).sum()),
+                other_band={f"{i} and {j}": int(n) for (i, j), n in
+                            both[bands].groupby(["band_a", "band_b"]).size().items()},
+                same_uncertainty=int((~other).sum()),
+                other_uncertainty_same_band=int((other & ~bands).sum()),
+                other_uncertainty_same_band_at_floor_b=int((other & ~bands & floor).sum()),
+                other_uncertainty_other_band=int((other & bands).sum()),
                 uncertainty_relative=float(uncertainty.max()) if len(both) else 0.0)
 
 
@@ -254,6 +272,58 @@ def compare_octo(ours, theirs):
             pd.DataFrame({"pick": theirs["assignment_pick"], "r": theirs["assignment_residual"]}), on="pick")
         out["residual"] = float((res.r_x - res.r_y).abs().max()) if len(res) else 0.0
     return out
+
+
+def card_time(t):
+    """The time Hypoinverse reads for a pick at `t` from the phase card seis's oracle wrapper writes
+    (`seis.test.reference.hypoinverse.formats.PhaseLine`): the seconds after the minute, rounded to
+    0.01 s by the same `implied` formatting."""
+    base = ref_formats._base_minute(t)
+    return base + int(ref_fortran.implied(t - base, 5, 2)) / 100
+
+
+def on_cards(catalog):
+    """`catalog` with every pick at its phase-card time (`card_time`)."""
+    return catalog.replace(events=[e.replace(picks=[p.replace(time=card_time(p.time)) for p in e.picks])
+                                   for e in catalog])
+
+
+def predictions_table(located, catalog, minimum):
+    """The study's predictions.csv rows (01_delta.py and 01_bingham.py build them the same way)."""
+    details = origin_table(located).set_index("event_id")
+    origins = []
+    for e, before in zip(located, catalog, strict=True):
+        o = e.preferred_origin()
+        new = o is not None and o.resource_id != before.preferred_origin_id
+        sta = {(p.waveform_id.network_code, p.waveform_id.station_code) for p in e.picks}
+        assert len(sta) >= minimum
+        origins.append(dict(event_id=str(e.resource_id), new=new, stations=len(sta),
+                            time=pd.Timestamp(o.time.datetime), lat=o.latitude, lon=o.longitude, depth=o.depth / 1000,
+                            depth_error=(o.depth_errors.uncertainty or np.nan) / 1000,
+                            datum=float(details.loc[str(e.resource_id), "depth_datum"]) if new else None,
+                            rms=o.quality.standard_error,
+                            remark=str(details.loc[str(e.resource_id), "remark"]) if new else ""))
+    return pd.DataFrame(origins)
+
+
+def arrivals_table(ours, theirs):
+    """Per arrival of the events both programs located: residuals, weights and the event's RMS of
+    each, and the residual in RMS units (where a reading sits on Hypoinverse's residual taper)."""
+    rows = []
+    for a, b in zip(ours, theirs, strict=True):
+        o, r = a.preferred_origin(), b.preferred_origin()
+        mine = {str(x.pick_id): x for x in o.arrivals}
+        station = {str(q.resource_id): q.waveform_id.station_code for q in a.picks}
+        for y in r.arrivals:
+            x = mine[str(y.pick_id)]
+            rows.append(dict(event_id=str(a.resource_id), pick_id=str(y.pick_id), station=station[str(y.pick_id)],
+                             phase=y.phase,
+                             seis_residual=x.time_residual, oracle_residual=y.time_residual,
+                             seis_weight=x.time_weight, oracle_weight=y.time_weight,
+                             weight_difference=abs(x.time_weight - y.time_weight),
+                             seis_rms=o.quality.standard_error, oracle_rms=r.quality.standard_error,
+                             seis_residual_in_rms=abs(x.time_residual) / o.quality.standard_error))
+    return pd.DataFrame(rows)
 
 
 def hypoinverse(catalog, inventory, model, **settings):
