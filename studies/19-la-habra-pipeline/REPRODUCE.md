@@ -1,4 +1,4 @@
-# Reproduce: La Habra: raw records to a relocated catalog
+# Reproducing La Habra: raw records to a catalog
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/19-la-habra-pipeline/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

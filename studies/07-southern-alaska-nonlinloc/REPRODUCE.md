@@ -1,4 +1,4 @@
-# Reproduce: NonLinLoc on the 2018 southern Alaska sequence
+# Reproducing Southern Alaska: NonLinLoc sample
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/07-southern-alaska-nonlinloc/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 
