@@ -92,6 +92,35 @@
           "median_z_m": 0.3332796918120948
         }
       ],
+      "double_precision_build, one iteration": {
+        "positions against seis, -O3 build": {
+          "events": 16,
+          "oracle_events": 16,
+          "seis_events": 16,
+          "rms_h_m": 0.3161945163119149,
+          "rms_z_m": 0.32355019355094417,
+          "max_h_m": 0.4738421310992107,
+          "max_z_m": 0.6774456273269607,
+          "median_h_m": 0.27724579344368383,
+          "median_z_m": 0.25501821383295464
+        },
+        "positions against seis, -fdefault-real-8 build": {
+          "events": 16,
+          "oracle_events": 16,
+          "seis_events": 16,
+          "rms_h_m": 0.07945563645363253,
+          "rms_z_m": 0.32355019355094417,
+          "max_h_m": 0.16900468585321546,
+          "max_z_m": 0.6774456273269607,
+          "median_h_m": 0.06651860444762665,
+          "median_z_m": 0.25501821383295464
+        },
+        "residuals, one build against the other (ms)": {
+          "rows": 3624,
+          "median": 0.0007529999999986714,
+          "max": 0.01133900000000665
+        }
+      },
       "error_ratios_final": {
         "count": 48,
         "min": 0.9842071485208582,
@@ -166,7 +195,36 @@
           "median_h_m": 0.23669545000534065,
           "median_z_m": 0.267602251902872
         }
-      ]
+      ],
+      "double_precision_build, one iteration": {
+        "positions against seis, -O3 build": {
+          "events": 308,
+          "oracle_events": 308,
+          "seis_events": 308,
+          "rms_h_m": 0.2574575404366457,
+          "rms_z_m": 0.4309047897920889,
+          "max_h_m": 0.7142030372522642,
+          "max_z_m": 1.446235456471186,
+          "median_h_m": 0.23669545000534065,
+          "median_z_m": 0.267602251902872
+        },
+        "positions against seis, -fdefault-real-8 build": {
+          "events": 308,
+          "oracle_events": 308,
+          "seis_events": 308,
+          "rms_h_m": 0.06444746750126816,
+          "rms_z_m": 0.4338025752893395,
+          "max_h_m": 0.6287357624692204,
+          "max_z_m": 1.446235456471186,
+          "median_h_m": 0.04495927126522587,
+          "median_z_m": 0.2733346008819808
+        },
+        "residuals, one build against the other (ms)": {
+          "rows": 157724,
+          "median": 0.0017610000000019,
+          "max": 0.024934999999999263
+        }
+      }
     }
   },
   "weight taper fits (u = separation at the start over the cutoff, 0.1 to 0.95: median |ratio / taper - 1|)": {
@@ -178,6 +236,9 @@
       "rows": 16113,
       "largest deviation from (5, 5)": 0.002119907010192934,
       "rows within 0.1 % of it": 16112,
+      "free fit: a": 5.000666686491464,
+      "free fit: b": 5.001644067997832,
+      "free fit: median |ratio / taper - 1|": 1.4215107797532767e-06,
       "seis: median ratio": 1.0,
       "seis: largest |ratio - 1|": 0.0
     },
@@ -189,6 +250,9 @@
       "rows": 5437,
       "largest deviation from (5, 5)": 0.0001145843688905579,
       "rows within 0.1 % of it": 5437,
+      "free fit: a": 4.999896817789574,
+      "free fit: b": 5.000658435554596,
+      "free fit: median |ratio / taper - 1|": 9.88680923130758e-07,
       "seis: median ratio": 1.0,
       "seis: largest |ratio - 1|": 0.0
     },
@@ -200,6 +264,9 @@
       "rows": 680,
       "largest deviation from (3, 3)": 0.011487332340534562,
       "rows within 0.1 % of it": 672,
+      "free fit: a": 2.9912524833419805,
+      "free fit: b": 2.978626232558683,
+      "free fit: median |ratio / taper - 1|": 8.167738100572919e-05,
       "seis: median ratio": 0.9999822062659975,
       "seis: largest |ratio - 1|": 0.013476789832890135
     },
@@ -211,6 +278,9 @@
       "rows": 6,
       "largest deviation from (3, 3)": 0.0006295513637417649,
       "rows within 0.1 % of it": 6,
+      "free fit: a": 3.315011021731992,
+      "free fit: b": 5.564530611047543,
+      "free fit: median |ratio / taper - 1|": 0.0003516084953379406,
       "seis: median ratio": 0.9999949574500993,
       "seis: largest |ratio - 1|": 0.000890780729460916
     },
@@ -221,7 +291,10 @@
       "none": 0.01047894103489766,
       "rows": 12903,
       "largest deviation from (5, 5)": 0.12803388703117746,
-      "rows within 0.1 % of it": 8943
+      "rows within 0.1 % of it": 8943,
+      "free fit: a": 4.990557500949261,
+      "free fit: b": 4.983004968927022,
+      "free fit: median |ratio / taper - 1|": 0.0003741509521140163
     },
     "iteration 25 (last), cc S": {
       "(5, 5)": 0.0003662502596688544,
@@ -230,7 +303,10 @@
       "none": 0.00423125000000002,
       "rows": 7558,
       "largest deviation from (5, 5)": 0.09062224264718177,
-      "rows within 0.1 % of it": 5571
+      "rows within 0.1 % of it": 5571,
+      "free fit: a": 4.9885498269349755,
+      "free fit: b": 4.980216090475397,
+      "free fit: median |ratio / taper - 1|": 0.0003262305018633116
     },
     "iteration 25 (last), ct P": {
       "(5, 5)": 0.006797785071704976,
@@ -239,7 +315,10 @@
       "none": 0.007000000000000006,
       "rows": 614,
       "largest deviation from (3, 3)": 0.00035131179232172904,
-      "rows within 0.1 % of it": 614
+      "rows within 0.1 % of it": 614,
+      "free fit: a": 2.9995847421192545,
+      "free fit: b": 2.9989426458085733,
+      "free fit: median |ratio / taper - 1|": 3.5896485258146704e-05
     },
     "iteration 25 (last), ct S": {
       "(5, 5)": 0.01215040350230051,
@@ -248,7 +327,10 @@
       "none": 0.01266666666666677,
       "rows": 4,
       "largest deviation from (3, 3)": 0.0009646584947218262,
-      "rows within 0.1 % of it": 4
+      "rows within 0.1 % of it": 4,
+      "free fit: a": 2.6669712351314443,
+      "free fit: b": 1.6507157936129901,
+      "free fit: median |ratio / taper - 1|": 0.00029525904445359963
     }
   },
   "tolerances": [

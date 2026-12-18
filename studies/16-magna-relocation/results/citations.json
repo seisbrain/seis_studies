@@ -4,6 +4,7 @@
     "scripts/02_figures.py",
     "scripts/03_outliers.py",
     "scripts/41_oracle_relocation.py",
+    "scripts/42_oracle_delays.py",
     "scripts/fetch_magna_relocation.py",
     "scripts/plotstyle.py"
   ],
@@ -22,7 +23,8 @@
       "uses": {
         "seis": [
           "scripts/01_relocate.py:14",
-          "scripts/41_oracle_relocation.py:36"
+          "scripts/41_oracle_relocation.py:36",
+          "scripts/42_oracle_delays.py:24"
         ],
         "seis.locate": [
           "scripts/01_relocate.py:15",
@@ -30,11 +32,13 @@
         ],
         "seis.io": [
           "scripts/01_relocate.py:16",
-          "scripts/41_oracle_relocation.py:38"
+          "scripts/41_oracle_relocation.py:38",
+          "scripts/42_oracle_delays.py:25"
         ],
         "seis.waveform": [
           "scripts/01_relocate.py:17",
-          "scripts/41_oracle_relocation.py:39"
+          "scripts/41_oracle_relocation.py:39",
+          "scripts/42_oracle_delays.py:26"
         ],
         "seis.locate.growclust": [
           "scripts/01_relocate.py:18",
@@ -50,7 +54,8 @@
         ],
         "seis.io.read_events": [
           "scripts/01_relocate.py:47",
-          "scripts/41_oracle_relocation.py:64"
+          "scripts/41_oracle_relocation.py:64",
+          "scripts/42_oracle_delays.py:35"
         ],
         "seis.read_inventory": [
           "scripts/01_relocate.py:48",
@@ -58,7 +63,8 @@
         ],
         "seis.read": [
           "scripts/01_relocate.py:49",
-          "scripts/41_oracle_relocation.py:71"
+          "scripts/41_oracle_relocation.py:71",
+          "scripts/42_oracle_delays.py:38"
         ],
         "seis.core.velocity.layered_model": [
           "scripts/01_relocate.py:51",
@@ -80,7 +86,8 @@
         ],
         "seis.waveform.correlation_differential_times": [
           "scripts/01_relocate.py:106",
-          "scripts/41_oracle_relocation.py:73"
+          "scripts/41_oracle_relocation.py:73",
+          "scripts/42_oracle_delays.py:40"
         ],
         "seis.locate.hypodd.ph2dt_differential_times": [
           "scripts/01_relocate.py:116",
@@ -96,7 +103,9 @@
         ],
         "seis.core.to_obspy": [
           "scripts/41_oracle_relocation.py:42",
-          "scripts/41_oracle_relocation.py:79"
+          "scripts/41_oracle_relocation.py:79",
+          "scripts/42_oracle_delays.py:27",
+          "scripts/42_oracle_delays.py:42"
         ],
         "seis.core._relative.event_numbers": [
           "scripts/41_oracle_relocation.py:43",
@@ -149,11 +158,13 @@
       "uses": {
         "seis.waveform": [
           "scripts/01_relocate.py:17",
-          "scripts/41_oracle_relocation.py:39"
+          "scripts/41_oracle_relocation.py:39",
+          "scripts/42_oracle_delays.py:26"
         ],
         "seis.read": [
           "scripts/01_relocate.py:49",
-          "scripts/41_oracle_relocation.py:71"
+          "scripts/41_oracle_relocation.py:71",
+          "scripts/42_oracle_delays.py:38"
         ],
         "seis.Stream": [
           "scripts/01_relocate.py:84",
@@ -167,7 +178,8 @@
         ],
         "seis.waveform.correlation_differential_times": [
           "scripts/01_relocate.py:106",
-          "scripts/41_oracle_relocation.py:73"
+          "scripts/41_oracle_relocation.py:73",
+          "scripts/42_oracle_delays.py:40"
         ]
       }
     },
@@ -305,11 +317,16 @@
         ],
         "seis.read": [
           "scripts/01_relocate.py:49",
-          "scripts/41_oracle_relocation.py:71"
+          "scripts/41_oracle_relocation.py:71",
+          "scripts/42_oracle_delays.py:38"
         ],
         "seis.Stream": [
           "scripts/01_relocate.py:84",
           "scripts/01_relocate.py:92"
+        ],
+        "obspy.signal.cross_correlation.correlate_template": [
+          "scripts/42_oracle_delays.py:23",
+          "scripts/42_oracle_delays.py:76"
         ],
         "obspy.Catalog": [
           "scripts/fetch_magna_relocation.py:25",
@@ -359,11 +376,16 @@
         ],
         "seis.read": [
           "scripts/01_relocate.py:49",
-          "scripts/41_oracle_relocation.py:71"
+          "scripts/41_oracle_relocation.py:71",
+          "scripts/42_oracle_delays.py:38"
         ],
         "seis.Stream": [
           "scripts/01_relocate.py:84",
           "scripts/01_relocate.py:92"
+        ],
+        "obspy.signal.cross_correlation.correlate_template": [
+          "scripts/42_oracle_delays.py:23",
+          "scripts/42_oracle_delays.py:76"
         ],
         "obspy.Catalog": [
           "scripts/fetch_magna_relocation.py:25",
@@ -413,11 +435,16 @@
         ],
         "seis.read": [
           "scripts/01_relocate.py:49",
-          "scripts/41_oracle_relocation.py:71"
+          "scripts/41_oracle_relocation.py:71",
+          "scripts/42_oracle_delays.py:38"
         ],
         "seis.Stream": [
           "scripts/01_relocate.py:84",
           "scripts/01_relocate.py:92"
+        ],
+        "obspy.signal.cross_correlation.correlate_template": [
+          "scripts/42_oracle_delays.py:23",
+          "scripts/42_oracle_delays.py:76"
         ],
         "obspy.Catalog": [
           "scripts/fetch_magna_relocation.py:25",
@@ -484,7 +511,8 @@
         ],
         "seis.waveform.correlation_differential_times": [
           "scripts/01_relocate.py:106",
-          "scripts/41_oracle_relocation.py:73"
+          "scripts/41_oracle_relocation.py:73",
+          "scripts/42_oracle_delays.py:40"
         ]
       }
     },
@@ -508,7 +536,8 @@
         ],
         "seis.waveform.correlation_differential_times": [
           "scripts/01_relocate.py:106",
-          "scripts/41_oracle_relocation.py:73"
+          "scripts/41_oracle_relocation.py:73",
+          "scripts/42_oracle_delays.py:40"
         ]
       }
     },

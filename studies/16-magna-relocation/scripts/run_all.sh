@@ -26,36 +26,21 @@ $PY scripts/03_outliers.py
 # seis checkout (SEIS_SOURCE=...); the oracle script runs it when it is there.
 if [ -n "${SEIS_SOURCE:-}" ]; then bash scripts/40_build_growclust_f64.sh; fi
 $PY scripts/41_oracle_relocation.py    # results/oracle_*.csv, oracle_relocation.json
+$PY scripts/42_oracle_delays.py        # results/oracle_delays.csv, oracle_delays.json
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
 
-# Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/. A rerun on
-# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"), except
-# the wall-clock times that scripts/01_relocate.py records (correlation_s in waveforms.json and
-# seconds in summary.json): those two files are compared without them.
+# Optional: CHECK_COMMITTED=1 fails unless this run reproduced what is committed in results/ and the
+# CSVs of fig/, staged or not, with no new files (tools/check_committed.py). A rerun on the study's
+# own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"). If a seis step records
+# wall-clock times, add --timed FILE:PATH for each: here scripts/01_relocate.py's correlation_s in
+# waveforms.json and seconds in summary.json.
 if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
-  git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
-  git diff --exit-code --stat HEAD -- results/ ':(exclude)results/waveforms.json' ':(exclude)results/summary.json' \
-    || { echo "results/ differs from the committed results" >&2; exit 1; }
-  $PY - <<'PYCHECK' || { echo "results/ differs from the committed results" >&2; exit 1; }
-import json
-import subprocess
-import sys
-
-
-def timeless(x):
-    if isinstance(x, dict):
-        return {k: timeless(v) for k, v in x.items() if k not in ("correlation_s", "seconds")}
-    return [timeless(v) for v in x] if isinstance(x, list) else x
-
-
-for name in ("waveforms.json", "summary.json"):
-    committed = subprocess.run(["git", "show", f"HEAD:./results/{name}"], capture_output=True, text=True, check=True)
-    with open(f"results/{name}") as f:
-        if timeless(json.loads(committed.stdout)) != timeless(json.load(f)):
-            sys.exit(f"results/{name} differs from the committed file beyond its wall-clock times")
-PYCHECK
+  CHECK_TOOL=tools/check_committed.py
+  [ -f "$CHECK_TOOL" ] || CHECK_TOOL=../../tools/check_committed.py
+  [ -f "$CHECK_TOOL" ] || { echo "CHECK_COMMITTED=1 needs a checkout of seis_studies" >&2; exit 1; }
+  $PY "$CHECK_TOOL" --timed waveforms.json:correlation_s --timed 'summary.json:*.seconds'
 fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every
@@ -63,4 +48,5 @@ fi
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
 $PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
-  --program "GrowClust=53226cf" --program "HypoDD=2.1b"
+  --program "GrowClust=53226cf" --program "HypoDD=2.1b" \
+  --note "Oracle builds, conda-forge gfortran 15.3: GrowClust as seis vendors it (upstream commit 53226cf) and ph2dt and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) by seis's build_reference.sh with SEIS_HYPODD=ON (CMake Release: -O3 -std=legacy -fallow-argument-mismatch -mcmodel=medium). The committed results also include the upstream GrowClust source at that commit (-O3 -mcmodel=medium, and -O0; GROWCLUST_UPSTREAM_SRC), GrowClust with every real in double precision (scripts/40_build_growclust_f64.sh, -O3 -fdefault-real-8 -fdefault-double-8 -mcmodel=medium; SEIS_SOURCE) and hypoDD and ph2dt at -O0 (CMake Debug, HYPODD_O0_BIN_DIR)."

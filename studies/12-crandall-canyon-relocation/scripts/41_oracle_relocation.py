@@ -19,14 +19,15 @@ seis's own oracle tests use), which write the programs' input files and read the
   every real in double precision (compiler flags only, an experiment), so is every run. Each HypoDD
   run is also repeated with seis on the files the wrapper wrote (hdd.io.read_inputs).
 
-Three more experiments locate the differences: the smallest vshiftmax at which GrowClust's merges
-happen, per program; both HypoDD programs with every starting depth moved by a few metres; and
-both restarted from either program's positions after the first iteration set.
+Four more experiments locate the differences: the smallest vshiftmax at which GrowClust's merges
+happen, per program; both HypoDD programs with every starting depth moved by a few metres; both
+restarted from either program's positions after the first iteration set; and both without the
+events the original's log reports as air quakes in the first iteration.
 
 Writes results/oracle_events.csv (per test, mode, run and event), oracle_tests.csv (the
 collapse's snapshot per test, as results/controls.csv), oracle_comparison.csv, oracle_geometry.csv
 and oracle_changes.csv (the tables of the page), oracle_thresholds.csv, oracle_depth_shifts.csv,
-oracle_restarts.csv and oracle_relocation.json.
+oracle_restarts.csv, oracle_without_airquakes.csv and oracle_relocation.json.
 """
 
 from pathlib import Path
@@ -432,6 +433,71 @@ with tempfile.TemporaryDirectory() as tmp:
     restarts = pd.DataFrame(restarts)
     restarts.to_csv(OUT / "oracle_restarts.csv", index=False)
 
+    # HypoDD, SVD as specified, without the events the original's log reports as air quakes in
+    # the first iteration: both programs cut after each iteration; after the first, also the
+    # double-precision build, seis on the original's files, and LSQR
+    def airquakes(key):
+        return sorted({int(line.split()[-1]) for line in WARNINGS[key] if "negative depth" in line})
+
+    first = airquakes("catalog, schedule through 1")
+    assert first == airquakes("combined, schedule through 1"), "the same air quakes with both data sets"
+    gone = {by_number[n] for n in first}
+    c = cat.copy()
+    c.events = [e for e in c.events if str(e.resource_id) not in gone]
+    back = {v: k for k, v in event_numbers(c).items()}
+
+    def original_on(dt, opts, w, binary=None):
+        kinds = dt.kind if "kind" in dt else pd.Series("ct", index=dt.index)
+        os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                ref_hdd.relocate(c, inv, model, catalog_dt=dt[kinds.eq("ct")],
+                                 cross_dt=dt[kinds.eq("cc")] if kinds.eq("cc").any() else None, workdir=w, **opts)
+        finally:
+            os.environ["SEIS_BIN_DIR"] = str(BIN)
+        f = w / "hypoDD.reloc"
+        rel = _read_reloc(f) if f.exists() and f.stat().st_size else pd.DataFrame(columns=["number", "latitude", "longitude", "depth"])
+        log = (w / "hypoDD.log").read_text(errors="replace")
+        return (rel.assign(event_id=[back[int(n)] for n in rel.number], depth=rel.depth * 1000 - 3100).set_index("event_id"),
+                sorted({line.strip() for line in log.splitlines() if "warning" in line.lower()}))
+
+    def largest(a, b):
+        ids = [e for e in b.index if e in a.index]
+        h = [distance(a.latitude[e], a.longitude[e], b.latitude[e], b.longitude[e]) * 1000 for e in ids]
+        z = [abs(a.depth[e] - b.depth[e]) for e in ids]
+        return dict(both=len(ids), largest_horizontal_m=max(h) if ids else None, largest_depth_m=max(z) if ids else None)
+
+    without = []
+    for mode, times in inputs.items():
+        dt = times[~times.event_id_1.isin(gone) & ~times.event_id_2.isin(gone)]
+        for solver, n in [("svd", n) for n in range(1, 9)] + [("lsqr", 1)]:
+            prefix = [(min(n, 4), *schedule[0][1:])] + ([(n - 4, *schedule[1][1:])] if n > 4 else [])
+            opts = dd_options | dict(remove_airquakes=True, solver=solver, iterations=prefix)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                mine = hdd.relocate_tables(c, inv, model, differential_times=dt, **opts).set_index("event_id")
+            mine = mine[mine.relocated]
+            w = Path(tempfile.mkdtemp(dir=tmp))
+            theirs, logged = original_on(dt, opts, w)
+            row = dict(mode=mode, solver=solver, through=n, seis_relocated=len(mine), original_relocated=len(theirs),
+                       original_warnings=len(logged), **largest(mine, theirs))
+            if solver == "svd" and n == 1:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    files = hdd.relocate_tables(**hdd.io.read_inputs(w / "hypoDD.inp"))
+                files = files.assign(event_id=files.event_id.astype(int).map(back), depth=files.depth - 3100)
+                row |= {f"seis on the original's files vs seis: {k}": v
+                        for k, v in largest(files.set_index("event_id"), mine).items()}
+                if HDD_F64 is not None:
+                    w2 = Path(tempfile.mkdtemp(dir=tmp))
+                    row |= {f"double-precision original vs original: {k}": v
+                            for k, v in largest(original_on(dt, opts, w2, HDD_F64)[0], theirs).items()}
+            without.append(row)
+    without = pd.DataFrame(without)
+    without.to_csv(OUT / "oracle_without_airquakes.csv", index=False)
+    report["without_first_airquakes"] = dict(removed=sorted(gone), kept=sorted(back.values()))
+
 events = pd.concat(events, ignore_index=True)
 events.to_csv(OUT / "oracle_events.csv", index=False)
 tests = pd.DataFrame(tests)
@@ -530,9 +596,45 @@ for r in comparison[(comparison.program == "HypoDD") & (comparison.base == "seis
                     tolerance="same, LSQR caps of seis's tests on HypoDD's example 1: < 6.7 m, < 7.8 m",
                     observed=[bool(r.same_relocated), h, z], met=bool(r.same_relocated and (h or 0) < 6.7 and (z or 0) < 7.8)))
 report["tolerances"] = tol
+
+
+# The verdicts, from the comparisons (CONTRIBUTING.md, "Oracles")
+def rows_of(program, against, primary=None):
+    c = comparison[(comparison.program == program) & (comparison.base == "seis") & (comparison.against == against)]
+    return c if primary is None else c[c.test.eq("primary") == primary]
+
+
+def met(program, rows):
+    """seis's tolerance against the single-precision original, run by run (the records above)."""
+    by = {t["criterion"].split(":")[0]: t["met"] for t in tol}
+    return rows.apply(lambda r: by[f"{program} {r['mode']}, {r.test}"], axis=1)
+
+
+def verdict(program, rows):
+    ok = met(program, rows)
+    if ok.all():
+        return "agrees within tolerance"
+    # the double-precision build of the original: does it reproduce seis where the original does not?
+    f64 = rows_of(program, "double-precision original").set_index(["mode", "test"])
+    beyond = rows[~ok.to_numpy()].set_index(["mode", "test"]).index
+    key = "same_clusters" if program == "GrowClust" else "same_relocated"
+    if len(f64) and f64.reindex(beyond)[key].fillna(False).all():
+        return "differs: documented deviation"
+    return "differs: not explained"
+
+
+status = pd.read_csv(OUT / "cluster_status.csv")
+b1 = status[(status["mode"] == "combined") & status.remove_airquakes]
+original_b1 = rows_of("HypoDD", "original", primary=True)
+original_b1 = original_b1[original_b1["mode"] == "combined"]
 report["verdicts"] = {
-    "GrowClust, as specified": "agrees within tolerance", "GrowClust, collapse kept and controls": "differs: documented deviation",
-    "HypoDD": "differs: not explained", "HypoDD, cluster status (B1)": "differs: seis defect",
+    "GrowClust, as specified": verdict("GrowClust", rows_of("GrowClust", "original", primary=True)),
+    "GrowClust, collapse kept and controls": verdict("GrowClust", rows_of("GrowClust", "original", primary=False)),
+    "HypoDD": verdict("HypoDD", rows_of("HypoDD", "original")),
+    # B1: seis reports the cluster as relocated (status 0) where the original writes no relocation
+    "HypoDD, cluster status (B1)": "differs: seis defect"
+    if (b1.status.eq("relocated").all() and b1.relocated.eq(0).all() and original_b1.other_relocated.eq(0).all())
+    else "differs: not explained",
     "correlation delays": "none: no original program"}
 report["builds"] = dict(
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",

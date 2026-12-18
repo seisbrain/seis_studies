@@ -1,0 +1,103 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+"""An independent check of the correlation delays: ObsPy's template match on the accepted lags.
+
+seis's wf.correlation_differential_times is not a rewrite of an earlier program, so it has no
+oracle. As in study 12 (scripts/01_pairs.py), each accepted lag (cc >= 0.7, the rows the
+relocations use) is measured again with ObsPy's correlate_template (normalize="full", demeaned)
+on the same filtered samples as scripts/01_relocate.py: event 1's window (0.25 s before to 1 s
+after its pick, around the pick's nearest sample) against event 2's trace within 0.3 s of its
+pick, the components of an S pick (N, E, 1, 2) averaged after moving each onto the first's lag
+grid, and the picks' offsets from their nearest samples added. Its peak is a whole-sample peak,
+so it must lie within half a sample of seis's refined lag. Pairs whose two traces have different
+sampling rates (seis resamples one) are counted and left out.
+
+Writes results/oracle_delays.csv (per accepted row) and oracle_delays.json.
+"""
+
+from pathlib import Path
+import json
+import warnings
+
+import numpy as np
+from obspy.signal.cross_correlation import correlate_template
+import seis
+import seis.io as sio
+import seis.waveform as wf
+from seis.core import to_obspy
+
+STUDY = Path(__file__).resolve().parents[1]
+OUT = STUDY / "results"
+data = STUDY / "data/magna-relocation"
+PRE, POST, MAX_LAG, THRESHOLD = 0.25, 1.0, 0.3, 0.7
+COMPONENTS = {"P": "Z", "S": "NE12"}
+
+catalog = sio.read_events(data / "events.xml")
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore")
+    filtered = seis.read(data / "waveforms.mseed").detrend("demean").filter(
+        "bandpass", freqmin=1.5, freqmax=15, corners=4, zerophase=True)
+    measured = wf.correlation_differential_times(catalog, filtered, pre=PRE, post=POST, max_lag=MAX_LAG)
+accepted = measured[measured.cc >= THRESHOLD].reset_index(drop=True)
+picks = {str(p.resource_id): p for e in to_obspy(catalog) for p in e.picks}
+traces = {}
+for tr in filtered:
+    traces.setdefault(tr.id, []).append(tr)
+
+
+def window(pick, component, padding):
+    """The samples around ``pick`` on ``component``, its fractional offset and the rate, from the
+    first trace of the channel that holds the whole window (the stream has a segment per event,
+    and those of events close in time overlap)."""
+    seed = pick.waveform_id.get_seed_string()[:-1] + component
+    for tr in traces.get(seed, []):
+        if not tr.stats.starttime <= pick.time <= tr.stats.endtime:
+            continue
+        rate = tr.stats.sampling_rate
+        centre = (pick.time.ns - tr.stats.starttime.ns) * rate / 1e9
+        k = int(np.floor(centre + 0.5))
+        pad = round(padding * rate)
+        lo, hi = k - round(PRE * rate) - pad, k + round(POST * rate) + pad + 1
+        if lo >= 0 and hi <= len(tr):
+            return np.asarray(tr.data[lo:hi], dtype=float), centre - k, rate, pad
+    return None
+
+
+def obspy_lag(row):
+    """The whole-sample lag (s) of ObsPy's normalised template match, as study 12 measures it."""
+    functions, shifts, rates = [], [], set()
+    for component in COMPONENTS[row.phase]:
+        one = window(picks[row.pick_id_1], component, 0)
+        two = window(picks[row.pick_id_2], component, MAX_LAG)
+        if one is None or two is None:
+            continue
+        rates |= {one[2], two[2]}
+        shifts.append(one[1] - two[1])
+        f = correlate_template(two[0], one[0], mode="valid", normalize="full", demean=True)
+        grid = np.arange(len(f))
+        functions.append(np.interp(grid + shifts[0] - shifts[-1], grid, f))
+        pad, rate = two[3], two[2]
+    if not functions:
+        return np.nan, np.nan, "no window"
+    if len(rates) > 1:
+        return np.nan, np.nan, "different sampling rates"
+    return (np.argmax(np.mean(functions, axis=0)) - pad + shifts[0]) / rate, rate, "checked"
+
+
+out = accepted[["event_id_1", "event_id_2", "network", "station", "phase", "cc", "lag"]].copy()
+out[["obspy_lag", "rate", "status"]] = [obspy_lag(r) for r in accepted.itertuples()]
+out["sample_error"] = (out.obspy_lag - out.lag).abs() * out.rate
+out.to_csv(OUT / "oracle_delays.csv", index=False)
+checked = out[out.status == "checked"]
+report = dict(
+    accepted=len(out),
+    checked=len(checked),
+    by_status=out.status.value_counts().to_dict(),
+    by_phase=checked.phase.value_counts().to_dict(),
+    largest_sample_error=float(checked.sample_error.max()),
+    median_sample_error=float(checked.sample_error.median()),
+    within_half_a_sample=int((checked.sample_error <= 0.5).sum()),
+    tolerance="the whole-sample peak within 0.5 samples of seis's refined lag",
+    verdict="agrees" if len(checked) and (checked.sample_error <= 0.5).all() else "differs")
+(OUT / "oracle_delays.json").write_text(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
+print(json.dumps(report, indent=2))

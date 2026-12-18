@@ -318,8 +318,21 @@ report["tolerances"] = [
                  ("the same rows, zero-weight picks removed from the original's input",
                   report["ph2dt_zero_weight_picks_removed"]["seis_only"]
                   == report["ph2dt_zero_weight_picks_removed"]["original_only"] == 0))]
-report["verdicts"] = {"correlation delays": "none: no original program", "GrowClust": "differs: not explained",
-                      "ph2dt and HypoDD": "differs: seis defect"}
+# The verdicts, from the records above (CONTRIBUTING.md, "Oracles")
+checks = {t["criterion"]: t["met"] for t in report["tolerances"]}
+gc_ok = all(v for k, v in checks.items() if k.startswith("GrowClust"))
+f64 = by_run.get("GrowClust, double-precision original")
+# the double-precision build reproduces seis when it relocates the same events, within a printed unit
+f64_ok = bool(f64 and f64["same_relocated"] and f64["largest_horizontal_m"] <= 1.5 and f64["largest_depth_m"] <= 1.5)
+rows_ok = checks["ph2dt rows: the same rows"]
+dd_ok = checks["HypoDD on seis's ph2dt rows: largest horizontal"] and checks["HypoDD on seis's ph2dt rows: largest depth"]
+zero_ok = checks["ph2dt rows: the same rows, zero-weight picks removed from the original's input"]
+report["verdicts"] = {
+    "correlation delays": "none: no original program",
+    "GrowClust": "agrees within tolerance" if gc_ok else "differs: documented deviation" if f64_ok else "differs: not explained",
+    # seis's ph2dt drops zero-weight picks the original uses (its documentation says it uses them)
+    "ph2dt and HypoDD": "agrees within tolerance" if rows_ok and dd_ok
+    else "differs: seis defect" if dd_ok and zero_ok else "differs: not explained"}
 report["builds"] = dict(
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
     upstream="GROWCLUST_UPSTREAM_SRC compiled with gfortran -O3 -mcmodel=medium, and -O0" if UPSTREAM else None,

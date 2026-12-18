@@ -15,7 +15,9 @@ hypoDD.reloc.001.NNN; seis is run with its iteration sets cut to N), and the wei
 differential time are compared with a distance taper: those hypoDD.res gives for iteration 12
 (a run cut to 12 iterations) and for the last iteration, against the pair's separation at the
 locations the iteration starts from (hypoDD.reloc.001.NNN of the iteration before), and seis's
-weights of iteration 12 (its residual table).
+weights of iteration 12 (its residual table). When HYPODD_F64_BIN_DIR names hypoDD built with
+-fdefault-real-8 -fdefault-double-8 (an experiment for study 12), one iteration of each example
+is run with both builds.
 """
 
 from pathlib import Path
@@ -28,6 +30,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import curve_fit
 import seis.locate.hypodd as hdd
 from seis.locate.hypodd._catalog import checked_differential_times, collect, differential_time_columns, events_input
 from seis.locate.hypodd.core import _HYPODD_KEYWORDS
@@ -40,6 +43,9 @@ BIN = Path(os.environ.get("SEIS_BIN_DIR", "")) / "hypoDD"
 # Optional: the same program built without optimisation (-O0; REPRODUCE.md), to check that the
 # results do not depend on the build's -O3.
 O0 = Path(os.environ.get("HYPODD_O0_BIN_DIR", "/nonexistent")) / "hypoDD"
+# Optional, an experiment for study 12: hypoDD built with -fdefault-real-8 -fdefault-double-8
+# (REPRODUCE.md; compiler flags only, its source unread), run for one iteration of each example.
+F64 = Path(os.environ.get("HYPODD_F64_BIN_DIR", "/nonexistent")) / "hypoDD"
 if not BIN.is_file():
     raise SystemExit("set SEIS_BIN_DIR to the reference programs with hypoDD (seis's scripts/build_reference.sh with SEIS_HYPODD=ON)")
 M_PER_DEG = 111_195.0  # as seis's oracle tests (crates/seis-hypodd/tests/oracle.rs)
@@ -351,6 +357,19 @@ with tempfile.TemporaryDirectory() as tmp:
             it = read_reloc(o1 / f"hypoDD.reloc.001.{n:03d}")
             firsts.append(dict(iteration=n, **location_stats(it, seis_run(kw, n))))
         porting["first_iterations"] = firsts
+        if F64.is_file():
+            # One iteration with both builds: positions against seis's, and the residuals of
+            # hypoDD.res of one build against the other's (row for row)
+            one = {b: run_hypodd(src, tmp, f"{name}-one-{b}", cut(with_cid(text, 0), 1), binary=binary)
+                   for b, binary in (("single", BIN), ("double", F64))}
+            s1 = seis_run(kw, 1)
+            ra, rb = (read_res(one[b] / "hypoDD.res") for b in ("single", "double"))
+            assert (ra[["station", "id_1", "id_2", "kind"]].to_numpy() == rb[["station", "id_1", "id_2", "kind"]].to_numpy()).all()
+            d = (ra.residual_ms - rb.residual_ms).abs()
+            porting["double_precision_build, one iteration"] = {
+                "positions against seis, -O3 build": location_stats(read_reloc(one["single"] / "hypoDD.reloc"), s1),
+                "positions against seis, -fdefault-real-8 build": location_stats(read_reloc(one["double"] / "hypoDD.reloc"), s1),
+                "residuals, one build against the other (ms)": dict(rows=len(d), median=float(d.median()), max=float(d.max()))}
         if name == "Hayward":
             ratios = error_ratios(oracle, seis)
             porting["error_ratios_final"] = dict(count=len(ratios), min=float(ratios.min()), max=float(ratios.max()),
@@ -411,6 +430,10 @@ for (run, kind), g in w[(w.u > 0.1) & (w.u < 0.95)].groupby(["run", "kind_name"]
     fits[f"{run}, {kind}"] = f | {"none": float(np.median(np.abs(g.ratio - 1))), "rows": len(g),
                                   f"largest deviation from {best}": float(dev.max()),
                                   "rows within 0.1 % of it": int((dev < 1e-3).sum())}
+    # and both exponents fitted freely (least squares of the ratio on (1 - u^a)^b, from a = b = 1)
+    (a, b), _ = curve_fit(taper, g.u.to_numpy(), g.ratio.to_numpy(), p0=(1.0, 1.0), bounds=([0.1, 0.1], [50, 50]))
+    fits[f"{run}, {kind}"] |= {"free fit: a": float(a), "free fit: b": float(b),
+                               "free fit: median |ratio / taper - 1|": float(np.median(np.abs(g.ratio / taper(g.u, a, b) - 1)))}
     if run == "iteration 12":
         fits[f"{run}, {kind}"] |= {"seis: median ratio": float(g.seis_ratio.median()),
                                    "seis: largest |ratio - 1|": float(np.abs(g.seis_ratio - 1).max())}
