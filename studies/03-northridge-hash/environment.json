@@ -20,7 +20,10 @@
     "obsplus": "0.3.5",
     "matplotlib": "3.11.2"
   },
-  "programs": {},
+  "programs": {
+    "HASH": "1.2",
+    "HASH-seis-tables": "1.2-modified"
+  },
   "machine": {
     "cpu": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
     "cpu_count": 16,
@@ -30,5 +33,6 @@
     ],
     "os": "Ubuntu 24.04.5 LTS",
     "architecture": "x86_64"
-  }
+  },
+  "note": "HASH 1.2: rebuilt from seis's vendored sources with v1.2's vel.inc and param.inc put back (rot.inc keeps seis's 2-degree grid); HASH-seis-tables: hash_seis with seis's modified include files (larger takeoff tables, 1,000 picks). Both built with -O3 and -O0."
 }

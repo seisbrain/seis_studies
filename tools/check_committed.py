@@ -1,0 +1,107 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+"""Check that a study's run reproduced its committed results (CHECK_COMMITTED=1 in run_all.sh).
+
+Run from the study folder, after the study's scripts:
+
+    python -I ../../tools/check_committed.py [--timed FILE:PATH ...]
+
+It fails when:
+
+- the study is not in a git checkout, or nothing under results/ is committed at HEAD;
+- a file under results/ or fig/ is not tracked (a file the committed run did not write);
+- a file under results/, or a CSV under fig/, differs from HEAD, staged or not (the figures'
+  PNGs are not compared: their bytes depend on the machine).
+
+A seis step that records wall-clock times makes them differ on every run. List each such value
+with --timed FILE:PATH: FILE is a JSON file under results/, PATH the keys from its top level,
+joined by dots, where * stands for every key of an object or every item of a list (for example
+summary.json:*.seconds). That file is then compared with HEAD without the values at those paths,
+and only there; a PATH that matches nothing in the committed file is an error.
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+def git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], capture_output=True, text=True)
+
+
+def _timed(text: str) -> tuple[str, list[str]]:
+    name, sep, path = text.partition(":")
+    if not sep or not name or not path or any(not k for k in path.split(".")):
+        raise argparse.ArgumentTypeError(f"expected FILE:PATH (a JSON file under results/, keys joined by dots), got {text!r}")
+    return name, path.split(".")
+
+
+def drop(value, path: list[str]) -> int:
+    """Remove the values at `path` from `value` in place; return how many were removed."""
+    key, rest = path[0], path[1:]
+    if isinstance(value, dict):
+        keys = list(value) if key == "*" else [key] if key in value else []
+    elif isinstance(value, list):
+        keys = range(len(value)) if key == "*" else [int(key)] if key.isdigit() and int(key) < len(value) else []
+    else:
+        return 0
+    if not rest:
+        if isinstance(value, dict):
+            for k in keys:
+                del value[k]
+        else:
+            for k in sorted(keys, reverse=True):
+                value[k] = None  # keep the other items' positions
+        return len(keys)
+    return sum(drop(value[k], rest) for k in keys)
+
+
+def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
+    """What keeps this run from being the committed one (empty if nothing)."""
+    if git("rev-parse", "--git-dir").returncode:
+        return ["CHECK_COMMITTED=1 needs a git checkout"]
+    tracked = git("ls-tree", "-r", "--name-only", "HEAD", "--", "results/")
+    if tracked.returncode or not tracked.stdout.strip():
+        return ["nothing under results/ is committed at HEAD: there is nothing to compare with"]
+    out = []
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", "results/", "fig/").stdout.split()
+    out += [f"{name} is not committed" for name in untracked]
+    names = sorted({name for name, _ in timed})
+    exclude = [f":(exclude)results/{name}" for name in names]
+    diff = git("diff", "--name-status", "HEAD", "--", "results/", "fig/*.csv", *exclude)
+    if diff.returncode:
+        out.append(f"git diff failed: {diff.stderr.strip()}")
+    out += [f"{line.split(None, 1)[1]} differs from HEAD ({line.split(None, 1)[0]})" for line in diff.stdout.splitlines()]
+    for name in names:
+        paths = [p for n, p in timed if n == name]
+        committed = git("show", f"HEAD:./results/{name}")
+        here = Path("results", name)
+        if committed.returncode or not here.exists():
+            out.append(f"results/{name} is not in both HEAD and this run")
+            continue
+        a, b = json.loads(committed.stdout), json.loads(here.read_text())
+        for path in paths:
+            if not drop(a, path):
+                out.append(f"--timed {name}:{'.'.join(path)} matches nothing in the committed results/{name}")
+            drop(b, path)
+        if a != b:
+            out.append(f"results/{name} differs from HEAD beyond the values at --timed paths")
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--timed", action="append", type=_timed, default=[], metavar="FILE:PATH",
+                        help="a wall-clock value in a JSON file under results/, left out of the comparison")
+    found = problems(parser.parse_args(argv).timed)
+    for line in found:
+        print(line, file=sys.stderr)
+    if found:
+        print("CHECK_COMMITTED=1: this run did not reproduce the committed results", file=sys.stderr)
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

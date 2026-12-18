@@ -1,0 +1,134 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+"""Tests of tools/check_committed.py: run with `python -m unittest discover -s tools`."""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+TOOL = Path(__file__).resolve().parent / "check_committed.py"
+ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.org", GIT_COMMITTER_NAME="t",
+           GIT_COMMITTER_EMAIL="t@example.org", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+SUMMARY = {"origin": {"seconds": " 7.75"}, "UUSS": {"seconds": 12.3, "events": 5},
+           "HypoDD": {"seconds": 40.1, "events": 4}, "runs": [{"seconds": 1.0}, {"seconds": 2.0}]}
+
+
+class TestCheckCommitted(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        repo = Path(self.tmp.name)
+        self.study = repo / "studies" / "01-x"
+        (self.study / "results").mkdir(parents=True)
+        (self.study / "fig").mkdir()
+        self.write("results/a.csv", "x\n1\n")
+        self.write("results/summary.json", json.dumps(SUMMARY))
+        self.write("fig/f.csv", "y\n2\n")
+        self.write("fig/f.png", "png")
+        self.git("init", "-q", cwd=repo)
+        self.git("add", "-A", cwd=repo)
+        self.git("-c", "commit.gpgsign=false", "commit", "-qm", "init", cwd=repo)
+
+    def git(self, *args, cwd=None):
+        subprocess.run(["git", *args], cwd=cwd or self.study, env=ENV, check=True, capture_output=True)
+
+    def write(self, name, text):
+        (self.study / name).write_text(text)
+
+    def check(self, *timed):
+        args = [a for t in timed for a in ("--timed", t)]
+        return subprocess.run([sys.executable, "-I", str(TOOL), *args], cwd=self.study, env=ENV,
+                              capture_output=True, text=True)
+
+    def assertPasses(self, *timed):
+        r = self.check(*timed)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def assertFails(self, why, *timed):
+        r = self.check(*timed)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn(why, r.stderr)
+
+    def summary(self, **changes):
+        s = json.loads(json.dumps(SUMMARY))
+        for path, value in changes.items():
+            a, b = path.split("__")
+            s[a][b] = value
+        self.write("results/summary.json", json.dumps(s))
+
+    def test_an_unchanged_run_passes(self):
+        self.assertPasses()
+
+    def test_a_changed_result_fails_staged_or_not(self):
+        self.write("results/a.csv", "x\n2\n")
+        self.assertFails("results/a.csv differs from HEAD")
+        self.git("add", "results/a.csv")
+        self.assertFails("results/a.csv differs from HEAD")
+
+    def test_a_deleted_result_fails(self):
+        (self.study / "results/a.csv").unlink()
+        self.assertFails("results/a.csv differs from HEAD (D)")
+
+    def test_a_new_file_fails(self):
+        self.write("results/new.csv", "z\n")
+        self.assertFails("results/new.csv is not committed")
+        self.write("fig/new.png", "png")
+        self.assertFails("fig/new.png is not committed")
+
+    def test_figure_csvs_are_compared_and_pngs_not(self):
+        self.write("fig/f.png", "other bytes")
+        self.assertPasses()
+        self.write("fig/f.csv", "y\n3\n")
+        self.assertFails("fig/f.csv differs from HEAD")
+
+    def test_nothing_committed_under_results_fails(self):
+        self.git("rm", "-rq", "--cached", "results")
+        self.git("-c", "commit.gpgsign=false", "commit", "-qm", "drop")
+        self.assertFails("nothing under results/ is committed at HEAD")
+
+    def test_outside_a_git_checkout_fails(self):
+        with tempfile.TemporaryDirectory() as other:
+            r = subprocess.run([sys.executable, "-I", str(TOOL)], cwd=other, env=ENV, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("needs a git checkout", r.stderr)
+
+    def test_timed_values_are_left_out_only_at_their_paths(self):
+        self.summary(UUSS__seconds=99.0, HypoDD__seconds=1.5)
+        self.assertFails("results/summary.json differs from HEAD")
+        self.assertFails("beyond the values at --timed paths", "summary.json:UUSS.seconds")
+        self.assertPasses("summary.json:UUSS.seconds", "summary.json:HypoDD.seconds")
+
+    def test_a_value_with_a_timed_key_elsewhere_is_still_compared(self):
+        self.summary(UUSS__seconds=99.0, origin__seconds=" 7.80")
+        self.assertFails("beyond the values at --timed paths", "summary.json:UUSS.seconds")
+        self.assertFails("beyond the values at --timed paths", "summary.json:UUSS.seconds", "summary.json:runs.*.seconds")
+
+    def test_wildcards_cover_objects_and_lists(self):
+        s = json.loads(json.dumps(SUMMARY))
+        s["UUSS"]["seconds"], s["HypoDD"]["seconds"], s["origin"]["seconds"] = 1.0, 2.0, "x"
+        s["runs"] = [{"seconds": 5.0}, {"seconds": 6.0}]
+        self.write("results/summary.json", json.dumps(s))
+        self.assertPasses("summary.json:*.seconds", "summary.json:runs.*.seconds")
+        s["UUSS"]["events"] = 6
+        self.write("results/summary.json", json.dumps(s))
+        self.assertFails("beyond the values at --timed paths", "summary.json:*.seconds", "summary.json:runs.*.seconds")
+
+    def test_a_timed_path_that_matches_nothing_fails(self):
+        self.assertFails("matches nothing", "summary.json:UUSS.second")
+
+    def test_a_deleted_timed_file_fails(self):
+        (self.study / "results/summary.json").unlink()
+        self.assertFails("is not in both HEAD and this run", "summary.json:UUSS.seconds")
+
+    def test_a_malformed_timed_argument_is_refused(self):
+        r = self.check("summary.json")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("expected FILE:PATH", r.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

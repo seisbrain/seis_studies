@@ -2,6 +2,9 @@
   "files": [
     "scripts/01_relocate.py",
     "scripts/02_figures.py",
+    "scripts/41_oracle_growclust.py",
+    "scripts/42_oracle_figures.py",
+    "scripts/figures.py",
     "scripts/plotstyle.py"
   ],
   "references": [
@@ -18,28 +21,37 @@
       },
       "uses": {
         "seis.io": [
-          "scripts/01_relocate.py:10"
+          "scripts/01_relocate.py:10",
+          "scripts/41_oracle_growclust.py:23"
         ],
         "seis.locate.growclust": [
-          "scripts/01_relocate.py:11"
+          "scripts/01_relocate.py:11",
+          "scripts/41_oracle_growclust.py:24"
         ],
         "seis.locate.growclust.io.read_evlist_inputs": [
-          "scripts/01_relocate.py:51"
+          "scripts/01_relocate.py:51",
+          "scripts/41_oracle_growclust.py:44"
         ],
         "seis.locate.growclust.io.read_stlist_inputs": [
-          "scripts/01_relocate.py:52"
+          "scripts/01_relocate.py:52",
+          "scripts/41_oracle_growclust.py:45"
         ],
         "seis.locate.growclust.io.read_xcordat_inputs": [
-          "scripts/01_relocate.py:53"
+          "scripts/01_relocate.py:53",
+          "scripts/41_oracle_growclust.py:46"
         ],
         "seis.io.read_velocity_model": [
-          "scripts/01_relocate.py:54"
+          "scripts/01_relocate.py:54",
+          "scripts/41_oracle_growclust.py:53"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/01_relocate.py:57"
+          "scripts/01_relocate.py:57",
+          "scripts/41_oracle_growclust.py:54"
         ],
         "seis.locate.growclust.io.read_catalog": [
-          "scripts/01_relocate.py:80"
+          "scripts/01_relocate.py:80",
+          "scripts/41_oracle_growclust.py:98",
+          "scripts/41_oracle_growclust.py:99"
         ]
       }
     },
@@ -59,22 +71,29 @@
       },
       "uses": {
         "seis.locate.growclust": [
-          "scripts/01_relocate.py:11"
+          "scripts/01_relocate.py:11",
+          "scripts/41_oracle_growclust.py:24"
         ],
         "seis.locate.growclust.io.read_evlist_inputs": [
-          "scripts/01_relocate.py:51"
+          "scripts/01_relocate.py:51",
+          "scripts/41_oracle_growclust.py:44"
         ],
         "seis.locate.growclust.io.read_stlist_inputs": [
-          "scripts/01_relocate.py:52"
+          "scripts/01_relocate.py:52",
+          "scripts/41_oracle_growclust.py:45"
         ],
         "seis.locate.growclust.io.read_xcordat_inputs": [
-          "scripts/01_relocate.py:53"
+          "scripts/01_relocate.py:53",
+          "scripts/41_oracle_growclust.py:46"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/01_relocate.py:57"
+          "scripts/01_relocate.py:57",
+          "scripts/41_oracle_growclust.py:54"
         ],
         "seis.locate.growclust.io.read_catalog": [
-          "scripts/01_relocate.py:80"
+          "scripts/01_relocate.py:80",
+          "scripts/41_oracle_growclust.py:98",
+          "scripts/41_oracle_growclust.py:99"
         ]
       }
     },
@@ -94,22 +113,29 @@
       },
       "uses": {
         "seis.locate.growclust": [
-          "scripts/01_relocate.py:11"
+          "scripts/01_relocate.py:11",
+          "scripts/41_oracle_growclust.py:24"
         ],
         "seis.locate.growclust.io.read_evlist_inputs": [
-          "scripts/01_relocate.py:51"
+          "scripts/01_relocate.py:51",
+          "scripts/41_oracle_growclust.py:44"
         ],
         "seis.locate.growclust.io.read_stlist_inputs": [
-          "scripts/01_relocate.py:52"
+          "scripts/01_relocate.py:52",
+          "scripts/41_oracle_growclust.py:45"
         ],
         "seis.locate.growclust.io.read_xcordat_inputs": [
-          "scripts/01_relocate.py:53"
+          "scripts/01_relocate.py:53",
+          "scripts/41_oracle_growclust.py:46"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/01_relocate.py:57"
+          "scripts/01_relocate.py:57",
+          "scripts/41_oracle_growclust.py:54"
         ],
         "seis.locate.growclust.io.read_catalog": [
-          "scripts/01_relocate.py:80"
+          "scripts/01_relocate.py:80",
+          "scripts/41_oracle_growclust.py:98",
+          "scripts/41_oracle_growclust.py:99"
         ]
       }
     }

@@ -18,6 +18,14 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 - **Catalog.** ...
 - **Location.** ...
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: PROGRAM VERSION — agrees within tolerance
+
+WHAT WAS COMPARED: N of M identical, and the worst difference, X, within the tolerance of Y (its reason). They are not identical because THE REASON, WITH ITS EVIDENCE.
+
+Every section that states a result ends with a collapsed callout like this one, which shows the same result computed by the original program on the same inputs (CONTRIBUTING.md, "Oracles"). Say how the oracle was built and run (`scripts/40_oracle_*.py`), show the same table or figure from `results/oracle_*`, give the largest absolute and relative differences, and explain every difference beyond the tolerance with evidence. The title is at most 70 characters, and its verdict exactly one of: identical, agrees within tolerance, agrees within random variation, differs: documented deviation, differs: seis defect, differs: not explained. A result no original program can check gets "Oracle: none — the reason in a few words".
+:::
+
 ## 1. Data
 
 What was fetched, from where, and what was left out. Details and terms are in `data/SOURCE.md`.
@@ -32,7 +40,21 @@ Short sections, each naming the scripts that produced it. Figures go in `fig/` a
 
 Numbers can be quoted from the files in `results/`, or computed in a Python cell from them. A page with code cells is rendered on the machine that ran the study, and `_freeze/` is committed with it (see CONTRIBUTING.md).
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: PROGRAM VERSION — identical
+
+WHAT WAS COMPARED: all N identical to the oracle's printed precision. Then the same table and figure from the original program.
+:::
+
 ## 3. Interpretation
+
+What the results mean, and what they do not show.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — REASON IN A FEW WORDS
+
+WHAT WAS COMPARED, or why no original program can check it. Every section but The question, Data, Changes since the previous run, Bugs and References needs an oracle callout (`tools/check_oracles.sh`).
+:::
 
 ## References
 
