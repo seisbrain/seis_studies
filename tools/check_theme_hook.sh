@@ -8,9 +8,10 @@
 # call it) sets the requested theme, called twice for each: the page is then
 # dark, or light, and only that. (Whether it stores the theme cannot be checked
 # here: on a file:// page Quarto keeps the theme in memory only.) It also checks
-# that the page has one AI warning, shown until that first call, as on the site
-# or if the documentation's script fails, and hidden after each call, as the
-# documentation shows its own. Each page is checked on its own and in a frame.
+# that the page has one AI warning and when it shows. Each page is checked on its
+# own, framed by a page that shows the warning (as the documentation does), and
+# framed by one that does not (as older documentation did). The warning shows
+# until the first call, and after it too, unless the framing page shows its own.
 #
 #   tools/check_theme_hook.sh [SITE]   # SITE: the rendered site, _site by default
 #
@@ -60,9 +61,11 @@ probe='<script>window.addEventListener("load", function () { setTimeout(function
 }, 0); });</script>'
 probe="$(printf '%s' "$probe" | tr '\n' ' ')"
 
-# A page of the docs, framing the study
-printf '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><iframe src="probe.html" style="width: 1000px; height: 900px"></iframe></body></html>\n' \
-  > "$work/frame.html"
+# Pages of the docs framing the study, with the AI warning above it and without
+frame='<iframe src="probe.html" style="width: 1000px; height: 900px"></iframe>'
+callout='<div class="callout callout-style-default callout-warning callout-titled"><div class="callout-title-container">Conducted by an AI agent, not reviewed by a human</div><p>This case study was conducted by an AI agent, and its results have not been reviewed by a human.</p></div>'
+printf '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>%s%s</body></html>\n' "$callout" "$frame" > "$work/docs.html"
+printf '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>%s</body></html>\n' "$frame" > "$work/older-docs.html"
 
 status=0
 pages=0
@@ -74,28 +77,31 @@ for page in "$site"/studies/*/index.html; do
   awk -v head="<base href=\"file://$dir/\">$probe" '{ print } !done && /<head>/ { print head; done = 1 }' \
     "$page" > "$work/probe.html"
   ok=1
-  for where in alone framed; do
+  for where in alone docs older-docs; do
     seen=""
     warned=""
-    # Framed, the probe reaches the framing page: file:// pages need
-    # --allow-file-access-from-files to be one origin, as the docs and studies are.
+    # Framed, the probe reaches the framing page, and the page's script the
+    # framing page's warning: file:// pages need --allow-file-access-from-files
+    # to be one origin, as the docs and studies are.
     for try in 1 2; do
       $limit "$chrome" --headless --no-sandbox --disable-gpu --no-first-run --allow-file-access-from-files \
         --user-data-dir="$work/profile-$pages-$where-$try" --virtual-time-budget=5000 \
-        --dump-dom "file://$work/$([ "$where" = alone ] && echo probe || echo frame).html" > "$work/dom.html" 2>/dev/null || true
+        --dump-dom "file://$work/$([ "$where" = alone ] && echo probe || echo "$where").html" > "$work/dom.html" 2>/dev/null || true
       seen="$(sed -n 's/.*data-theme-hook="\([^"]*\)".*/\1/p' "$work/dom.html" | head -n 1)"
       warned="$(sed -n 's/.*data-ai-warning="\([^"]*\)".*/\1/p' "$work/dom.html" | head -n 1)"
       got="$(sed -n 's/.*data-where="\([^"]*\)".*/\1/p' "$work/dom.html" | head -n 1)"
       [ -n "$seen" ] && break
     done
-    if [ "$got" != "$where" ]; then
+    expected="1 shown shown shown shown shown"
+    [ "$where" = docs ] && expected="1 shown hidden hidden hidden hidden"
+    if [ "$got" != "$([ "$where" = alone ] && echo alone || echo framed)" ]; then
       echo "$page ($where): the probe gave no result" >&2
       ok=0
     elif [ "$seen" != "dark dark light light" ]; then
       echo "$page ($where): seisStudyTheme gave '${seen:-no result}', not 'dark dark light light'; update theme/embed.html for this Quarto" >&2
       ok=0
-    elif [ "$warned" != "1 shown hidden hidden hidden hidden" ]; then
-      echo "$page ($where): the AI warnings (how many, then shown or hidden before and after each seisStudyTheme) were '$warned', not '1 shown hidden hidden hidden hidden'" >&2
+    elif [ "$warned" != "$expected" ]; then
+      echo "$page ($where): the AI warnings (how many, then shown or hidden before and after each seisStudyTheme) were '$warned', not '$expected'" >&2
       ok=0
     fi
   done

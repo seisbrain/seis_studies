@@ -81,5 +81,17 @@ site; printf '{"studies": [{"slug": "07-here", "title": "7. Here: this & that"}]
 site; rm -r "$work/site/studies/07-here";           expect_fail "study page missing"
 site; mkdir -p "$work/site/studies/08-there"; cp "$work/site/studies/07-here/index.html" "$work/site/studies/08-there/"; expect_fail "page not in studies.json"
 site; printf '{"studies": []}\n' > "$work/site/studies.json"; expect_fail "no studies"
+two() {  # two SLUG N: study 07-here and a copy of it as SLUG, number N, both listed and on cards
+  mkdir -p "$work/site/studies/$1"
+  sed "s/7\. Here/$2. Here/" "$work/site/studies/07-here/index.html" > "$work/site/studies/$1/index.html"
+  printf '{"studies": [{"slug": "07-here", "title": "Here: this & that"}, {"slug": "%s", "title": "Here: this & that"}]}\n' "$1" > "$work/site/studies.json"
+  landing "$(warning "${all[@]}")
+$(card "$1" "$2. Here: this &amp; that")"
+}
+site; two 08-there 8;                               check
+site; two 07-again 7;                               expect_fail "repeated number"
+site; two 008-there 8;                              expect_fail "number of another width"
+site; two 8-there 8;                                expect_fail "number of another width"
+site; two x-there 8;                                expect_fail "no number"
 site; rm "$work/site/studies.json";                 expect_fail "no studies.json"
 echo "check_page_top.sh: all cases behave"

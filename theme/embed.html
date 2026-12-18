@@ -9,11 +9,23 @@ if (window.self !== window.top) document.documentElement.classList.add("study-em
 // reading a study in the docs never changes the theme this site opens with.
 // toggleColorMode is Quarto's (1.11), internal and defined later in the page;
 // tools/check_theme_hook.sh checks this in CI after every render.
-// The documentation also shows the AI warning above the frame, so its first
-// call hides the page's own (theme/common.scss); without that call, on the
-// site or if this script fails, the page's warning stays.
+// The documentation also shows the AI warning above the frame. Its call hides
+// the page's own (theme/common.scss), but only if the framing page does show
+// that warning: a Quarto warning callout saying "not reviewed by a human".
+// Without the call, without that warning above the frame (as in documentation
+// older than it), or from another origin, the page's own warning stays.
+function seisDocsWarn() {
+  try {
+    if (window.parent === window) return false;
+    var callouts = window.parent.document.querySelectorAll(".callout-warning");
+    for (var i = 0; i < callouts.length; i++) {
+      if (callouts[i].textContent.indexOf("not reviewed by a human") !== -1) return true;
+    }
+  } catch (err) {}  // another origin: keep the warning
+  return false;
+}
 window.seisStudyTheme = function (dark) {
-  document.documentElement.classList.add("seis-docs-warning");
+  if (seisDocsWarn()) document.documentElement.classList.add("seis-docs-warning");
   toggleColorMode(dark);
 };
 </script>

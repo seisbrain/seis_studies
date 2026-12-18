@@ -9,7 +9,9 @@
 #   finding, and shows "N. Title" as its title and in the browser's <title>,
 #   N from its folder's numeric prefix;
 # - every page has one warning, and studies.json's titles carry no number
-#   (the seis documentation numbers them from the slug).
+#   (the seis documentation numbers them from the slug);
+# - no two studies share a number, and all numbers are written with the same
+#   width (the seis documentation refuses either when it refreshes its pages).
 # Needs jq.
 #
 #   tools/check_page_top.sh [SITE]   # SITE: the rendered site, _site by default
@@ -84,13 +86,20 @@ else
 fi
 
 pages=0
+numbers=" "
+width=""
 while IFS=$'\t' read -r slug title; do
   [ -n "$slug" ] || continue
   pages=$((pages + 1))
   page="$site/studies/$slug/index.html"
-  case $slug in [0-9]*-*) ;; *) fail "$json" "$slug has no number"; continue ;; esac
+  prefix="${slug%%-*}"
+  [[ $slug == *-* && $prefix =~ ^[0-9]+$ ]] || { fail "$json" "$slug has no number"; continue; }
   if [[ $title =~ ^[0-9]+\.[[:space:]] ]]; then fail "$json" "the title of $slug is numbered: $title"; fi
-  n="${slug%%-*}"; n="$((10#$n))"
+  n="$((10#$prefix))"
+  case $numbers in *" $n "*) fail "$json" "$slug repeats study number $n" ;; esac
+  numbers="$numbers$n "
+  [ -n "$width" ] || width="${#prefix}"
+  [ "${#prefix}" = "$width" ] || fail "$json" "$slug: number width ${#prefix}, but the first study's is $width"
   [ "$(awk -F '\t' -v s="$slug" '$1 == "card" && $2 == s { sub(/^[^\t]*\t[^\t]*\t/, ""); print }' <<< "$landing")" = "$n. $title" ] ||
     fail "$site/index.html" "no card \"$n. $title\" for $slug"
   [ -e "$page" ] || { fail "$page" "missing"; continue; }
