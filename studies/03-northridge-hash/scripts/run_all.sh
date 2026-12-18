@@ -18,6 +18,13 @@ bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 $PY scripts/01_mechanisms.py
 $PY scripts/02_figures.py
 
+# The oracle: the original HASH v1.2 on the same inputs. SEIS_BIN_DIR is the folder of the original
+# programs that seis's scripts/build_reference.sh builds (hash_seis); SEIS_SOURCE is that seis
+# checkout, whose HASH sources build HASH's own sample drivers (REPRODUCE.md).
+bash scripts/40_build_hash_drivers.sh  # build/hash/hash_driver1 to 3 (and -O0 builds, build/hash/O0)
+$PY scripts/41_oracle_hash.py           # results/oracle_*.csv|json
+$PY scripts/42_oracle_figures.py        # fig/oracle_rotations.*
+
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
 
@@ -25,4 +32,5 @@ $PY -m seis citations scripts/ --format json --output results/citations.json
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109"
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
+  --program "HASH=1.2"

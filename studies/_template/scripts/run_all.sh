@@ -15,6 +15,10 @@ mkdir -p data results fig
 bash scripts/01_fetch_catalog.sh        # data/catalog.csv
 $PY scripts/02_catalog_summary.py       # results/catalog_summary.json, fig/catalog_summary.{png,dark.png,csv}
 
+# The oracles: the original programs on the same inputs (CONTRIBUTING.md, "Oracles"), from 40_.
+# SEIS_BIN_DIR is the folder of the programs seis's scripts/build_reference.sh builds.
+# $PY scripts/40_oracle_hypoinverse.py  # results/oracle_*.csv|json, fig/oracle_*
+
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
 

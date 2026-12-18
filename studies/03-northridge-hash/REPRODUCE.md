@@ -10,13 +10,22 @@ These are the scripts, data sources and environment record of the case study at 
    pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" matplotlib
    ```
 
-2. Run everything, from fetching the data to the figures, from this folder:
+2. Build the original programs the study compares seis with, its oracles: HASH v1.2 through seis's `hash_seis` driver, and HASH's own sample drivers, which `scripts/40_build_hash_drivers.sh` compiles from `SEIS_SOURCE`. They are built from the seis sources at the same commit, which vendor them (this needs CMake, Ninja, gfortran and a C compiler; HypoDD is not needed here):
+
+   ```bash
+   git clone https://github.com/seisbrain/seis seis-src
+   git -C seis-src checkout bbe14a08591c0b98bf95f18a02dc7ee951f35109
+   SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
+   export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"
+   ```
+
+3. Run everything, from fetching the data to the figures, from this folder:
 
    ```bash
    bash scripts/run_all.sh
    ```
 
-   It writes `results/`, `fig/` and a new `environment.json`.
+   It writes `results/`, `fig/` and a new `environment.json`; the oracle steps stop with a message if the variables above are not set.
 
 ## Licences
 

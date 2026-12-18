@@ -18,6 +18,12 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 - **Catalog.** ...
 - **Location.** ...
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: PROGRAM VERSION (agrees within TOLERANCE, with the reason for it)
+
+Every section that states a result ends with a collapsed callout like this one, which shows the same result computed by the original program on the same inputs (CONTRIBUTING.md, "Oracles"). Say how the oracle was built and run (`scripts/40_oracle_*.py`), show the same table or figure from `results/oracle_*`, count the identical items, give the largest absolute and relative differences, and explain every difference beyond the stated tolerance with evidence. The title starts with "Oracle:" and ends with the verdict: "identical, ...", "agrees within ...", or "differs: ...". A result no original program can check gets "Oracle: none (the reason)".
+:::
+
 ## 1. Data
 
 What was fetched, from where, and what was left out. Details and terms are in `data/SOURCE.md`.
@@ -31,6 +37,12 @@ Short sections, each naming the scripts that produced it. Figures go in `fig/` a
 ```
 
 Numbers can be quoted from the files in `results/`, or computed in a Python cell from them. A page with code cells is rendered on the machine that ran the study, and `_freeze/` is committed with it (see CONTRIBUTING.md).
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: PROGRAM VERSION (identical, N of N events to the printed digit)
+
+The same table and figure from the original program, and the differences.
+:::
 
 ## 3. Interpretation
 

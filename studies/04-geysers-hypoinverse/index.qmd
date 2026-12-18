@@ -24,6 +24,27 @@ A network analyst validating a locator upgrade at a geothermal field locates eve
 - **Residuals.** All 126 arrivals match the original's by channel, phase and time; among the 86 readings seis gave a positive weight, the residuals differ by at most 22.2 ms. 79 of them have a final weight above 0.1, the count Hypoinverse reports as weighted readings; the original reports 78.
 - **Acceptance.** 5 of 5 limits met.
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: Hypoinverse 1.41 (agrees within the port's tolerances: every printed field the same except the weighted count, 79 against 78)
+
+The oracle is the original Hypoinverse 1.41: `hyp2000`, built by seis's `scripts/build_reference.sh` from the Hypoinverse sources seis vendors, run as the example's readme says (`@testone.hyp`, then `LOC`) on the example's own station, phase, delay, model and control files, the files seis read ([`scripts/40_oracle_hypoinverse.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/scripts/40_oracle_hypoinverse.py), [`results/oracle_solution.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_solution.json)). Built here, it writes `testone.arc` and the summary file byte for byte as they are bundled with the example, and `testone.prt` except the line with the run date; the example's readme says those files were made with version 1.40 on a Solaris computer in 2014. So every comparison above with "the original" is a comparison with the oracle, run here on the same inputs.
+
+| Field of the summary line | seis | Oracle | Difference | Port's tolerance |
+|---|---|---|---|---|
+| Latitude, longitude | 38° 48.82′ N, 122° 48.97′ W | 38° 48.82′ N, 122° 48.97′ W | 4.9 m | 0.1 km |
+| Origin time (s) | 7.75 | 7.75 | 2.8 ms | 15 ms |
+| Depth below the model datum (km) | 2.45 | 2.45 | 4.8 m | 0.1 km |
+| Depth below sea level (km) | 1.74 | 1.74 | 4.8 m | 0.1 km + 5.5 m |
+| Datum (m) | 710 | 710 | 0 | 0.5 m |
+| RMS (s) | 0.06 | 0.06 | 0.04 ms | 6 ms |
+| ERH, ERZ (km) | 0.09, 0.13 | 0.09, 0.13 | 3.3 m, 1.0 m | 15 m + 3 % |
+| Weighted readings | 79 | 78 | 1 | 2 |
+
+: seis's solution printed as the oracle prints its own, to 0.01 minute, 0.01 s and 0.01 km, and the differences from the oracle's printed values. The tolerances are those of seis's differential tests of the port, in its default mode, with their reasons ([`PORTING.md`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-hypoinverse/PORTING.md), "Tolerances").
+
+Relative to the oracle's printed values, the differences are 0.19 % of the depth below the datum, 0.27 % of the depth below sea level, 0.07 % of the RMS, 3.6 % of ERH and 0.8 % of ERZ. Every printed field is the same except the count of readings with a weight above 0.1: the S reading at BG.AL6 has weight 0.112 in seis and 0.08 in the oracle (see the residuals below). PORTING.md allows the count to differ by 2 for this reason: "readings whose weight is near 0.1 (the counting threshold) on the residual taper".
+:::
+
 ## 1. Data
 
 Hypoinverse 1.41's `testone` example: the station file `allseed.sta`, the phase cards `testone.phs`, the station delays `gey4.del`, the crust model `gey.crh`, the control file `testone.hyp`, and the original's outputs `testone.arc`, `testone.sum2` and the print listing `testone.prt`, which has separate columns for the depth below the model datum and below sea level.
@@ -44,9 +65,37 @@ Hypoinverse 1.41's `testone` example: the station file `allseed.sta`, the phase 
 
 ![Travel-time residuals of the arrivals weighted in seis's solution against the original's archive; the dashed line marks equality.](fig/residuals.png){#fig-residuals fig-alt="Weighted arrival residuals lie close to the archive values, with a maximum difference of 22.2 milliseconds."}
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: Hypoinverse 1.41 (agrees within the port's tolerances: residuals within 22.2 ms, weights within 0.032)
+
+The archive in the figure above is the oracle's: the original, run here on the same files, writes it byte for byte as bundled. Of the 126 readings, 86 have a positive weight in seis and 83 in the oracle. The other 3 have weights of 0.001 to 0.005 in seis, which the archive prints as 0.00: NC.NHF P at 88.6 km, BK.SUTB P at 100.4 km and BK.OHLN S at 101.4 km ([`results/oracle_residuals.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_residuals.csv)).
+
+| Readings weighted in seis (86) | seis, default mode | seis, legacy mode |
+|---|---|---|
+| Residuals within 5 ms of the oracle's (its printed precision) | 59 | 80 |
+| Largest residual difference | 22.2 ms (BK.OHLN S) | 25.1 ms (BK.OHLN S) |
+| Weights within 0.005 of the oracle's, of 126 | 98 | 124 |
+| Largest weight difference | 0.032 | 0.0056 |
+| Readings weighted above 0.1 (oracle: 78) | 79 | 78 |
+
+: The per-reading comparison in seis's default mode, which the study ran, and in its legacy mode (`legacy_hypoinverse141=True`), which restores the original's precision accidents ([`results/oracle_solution.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_solution.json)).
+
+![seis's residual minus the oracle's for every reading weighted in either mode, against distance. In default mode the P differences lie between −8 and +4 ms and the five S differences between −8 and −22 ms; in legacy mode 80 of the 81 P readings sit on one line at −2.5 ms.](fig/oracle_residuals.png){#fig-oracle-residuals fig-alt="Scatter plot of seis minus Hypoinverse residual in milliseconds against epicentral distance on a log axis from 1 to 100 km, with a grey band from −5 to +5 ms. Filled circles, default mode: P readings between −8 and +4 ms, the five S readings between −8 and −22 ms. Open squares, legacy mode: P readings on a horizontal line at −2.5 ms except one at −12.5 ms at 89 km; S readings at −6 to −7 ms within 5 km, and one at −25 ms at 101 km."}
+
+The default-mode differences are those PORTING.md documents. The original truncates each calculated travel time to 0.01 s, and computes S times as the P/S factor times the truncated P time; seis does not truncate ([`PORTING.md`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-hypoinverse/PORTING.md), "Calculated travel times are not truncated"). The truncation makes the original's residuals about 5 ms larger, and changes an S time by up to 1.78 times 10 ms.
+
+The legacy mode isolates this cause. With the truncation restored (and the original's integer azimuths and rounded coordinates), 80 of the 81 weighted P residuals differ from the oracle's by exactly −2.471 ms: seis's origin time minus the oracle's printed 7.75 s. For those 80 readings the two programs compute the same truncated travel times. The S differences are the same −2.471 ms plus the oracle's rounding of its residual to 0.01 s, up to 5 ms, because an S time (1.78 times a P time in hundredths) falls between hundredths. Two readings differ by one more truncation step: KRK P at 89 km by 12.5 ms (−2.471 − 10 ms) and OHLN S at 101 km by 25.1 ms. PORTING.md's legacy tolerance for residuals, 0.03 s, allows for this: "in legacy mode truncation jumps by 0.01 s times the P/S factor near a hundredth". In legacy mode the weighted count is 78, as in the oracle; the depths are 6.4 m from the oracle's and print one unit shallower (2.44 and 1.73 km), within the legacy tolerance of 0.1 km.
+:::
+
 ## 3. Interpretation
 
 The answer for the reservoir team is 1.74 km below sea level. The number Hypoinverse iterates on and prints in its archive's depth columns, 2.45 km, is below a datum 710 m above sea level, set by the elevation of the closest stations. seis returns both, as `depth` (below sea level, the seis convention) and `model_depth` with its `depth_datum`, so the 0.71 km difference cannot be lost in a conversion. The solution reproduces the original within the precision of its printed output: 0.01 minute of arc (about 18 m) in position, 10 m in depth, and 0.01 s in time and RMS.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: Hypoinverse 1.41 (identical answer: 1.74 km below sea level, 2.45 km below a 710 m datum)
+
+Run here on the same files, the original prints the same two depths and the same 710 m datum as its bundled print listing, and seis's depths round to them (see the Summary's oracle note). With the same datum, the 0.71 km between the two depths is the same in both programs.
+:::
 
 ## References
 

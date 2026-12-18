@@ -18,6 +18,11 @@ bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 $PY scripts/01_datum.py
 $PY scripts/02_figures.py
 
+# The oracle: the original Hypoinverse 1.41 (hyp2000) on the same files. SEIS_BIN_DIR is the
+# folder of the original programs that seis's scripts/build_reference.sh builds (REPRODUCE.md).
+$PY scripts/40_oracle_hypoinverse.py    # results/oracle_*.csv|json
+$PY scripts/41_oracle_figures.py        # fig/oracle_residuals.*
+
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
 
@@ -25,4 +30,5 @@ $PY -m seis citations scripts/ --format json --output results/citations.json
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109"
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
+  --program "Hypoinverse=1.41"

@@ -6,7 +6,8 @@
 2. Fill in the front matter of `index.qmd`: `title`, short and parallel to the others ("Place: subject", at most about 40 characters, as in "Northridge: HASH mechanisms"), `finding` (what the study finds, in one sentence), `description` (one sentence), `region` and `programs`. The landing page, `studies.json` and the seis documentation's "Case Studies" pages are made from it, so there is nothing else to list. The site numbers each study from its folder and opens every page with the warning that an AI agent conducted it and no human has reviewed it, then the finding (`tools/quarto/page-top.lua`; `tools/check_page_top.sh` checks them).
 3. Write the fetch steps as numbered scripts, and record every source and its terms in `data/SOURCE.md`. Raw data stays in `data/`, which git ignores except `SOURCE.md`.
 4. Run the study (see below), then write the report. Keep `{{< study-footer >}}` at the end: it draws the collapsed Environment and Reproduce sections.
-5. Open a pull request. CI renders the site without running anything and fails if a page would need to execute code.
+5. Compare every result with the original program, the oracle (see [Oracles](#oracles)).
+6. Open a pull request. CI renders the site without running anything and fails if a page would need to execute code.
 
 ## Running a study
 
@@ -56,6 +57,28 @@ The site shows each figure in the reader's theme, standalone and in the seis doc
 - **The data beside it.** The data goes to `fig/<name>.csv` (or `fig/<name>.<table>.csv` for a dict of tables, or `fig/<name>.json` where the data are not tables, as in 01, 02 and 17), and both variants are drawn from those files, so `draw` cannot depend on anything else. A presentation fix then redraws from the committed CSV without the raw data: `draw_figure(name, draw)`, or `--redraw` in the template's script. Keep the files small: plot summaries and subsets, not whole raw tables.
 - **Alt text.** `fig-alt` says what the figure shows to a reader who cannot see it: the kind of plot, its panels and the pattern that matters, in a sentence or two. The caption says what to read from it.
 
+### Oracles
+
+The point of a study is to compare seis with the original software, not only to find something interesting. So every result a study reports is also computed by the original program it rewrites, the oracle, on the same inputs, and shown beside seis's.
+
+- **The oracles** are the original programs, run as black boxes the way seis's oracle tests run them (`tests/oracle_tests/` and `src/seis/test/reference/` in seis): the binaries that seis's `scripts/build_reference.sh` builds from the sources it vendors, or a build script of the study's own that compiles those sources. Build them from the seis commit the study ran, and never compile or run anything from `data/`. HypoDD is clean room in seis: never read, download or translate the source of HypoDD or ph2dt; run the binaries only. Never open FilterPicker5.c or evalresp's C source, nor the Fortran of BayesISOLA, Gisola or scisola. Where no original exists (a method known only from a paper), say so.
+- **The same inputs.** Give the oracle exactly what seis received: the same files, settings and models. Never tune an input to make the two agree. The seis side stays as the study ran it: the oracle scripts check that they reproduce the study's results and fail otherwise.
+- **Scripts.** Oracle runs are numbered scripts in `scripts/` (from `40_`, after the study's own), run by `run_all.sh` after the study's steps. They write `results/oracle_*.csv` or `.json`, and their figures with `scripts/figures.py`, in both themes. Add each oracle to `environment.json` with `--program NAME=VERSION`, to the front matter's `programs`, and to `REPRODUCE.md` (how to build it).
+- **Numbers, not impressions.** For each result, show the same table or figure from the oracle, the number of items that are identical, and the largest absolute and relative differences. "Identical" means within a stated tolerance with its reason (printed precision, single against double precision, the tolerances of seis's differential tests in the program's `PORTING.md`).
+- **Every difference explained, with evidence.** A difference beyond the tolerance is explained by a documented deviation (cite the program's `PORTING.md`), a compatibility difference, a different random number generator (then show that the distributions agree), or an experiment that isolates the cause, such as seis's legacy mode or a rebuilt original. A defect in seis is called one, with whether seis's `main` still has it. A guess is not an explanation.
+
+Each section of the report that states a result ends with one collapsed callout:
+
+```markdown
+::: {.callout-note .oracle collapse="true"}
+## Oracle: <program and version> (<one-line verdict>)
+
+How the oracle was run and on which inputs; the same table or figure; the differences and their explanations.
+:::
+```
+
+The verdict says the outcome at a glance: "identical, 24 of 24 mechanisms", "agrees within <tolerance>", or "differs: <reason>". A result no original program can check gets "Oracle: none (<reason>)". `tools/check_oracles.sh` (CI) fails on a study without an oracle callout, unless `tools/oracles-pending.txt` lists it, and on an oracle callout that is not collapsed or whose title does not start with "Oracle:".
+
 ## The site
 
 The site is a Quarto website (`_quarto.yml`). Locally:
@@ -67,8 +90,9 @@ python -m unittest discover -s tools  # tests of tools/environment.py
 bash tools/test_check_figures.sh      # and of the CI checks
 bash tools/test_check_frozen.sh
 bash tools/test_check_page_top.sh
+bash tools/test_check_oracles.sh
 tools/check_page_top.sh _site         # after `quarto render`: the AI warning, findings and numbers
 CHROME=... tools/check_theme_hook.sh  # after `quarto render`: the seis docs can set a study's theme
 ```
 
-`.github/workflows/pages.yaml` renders the site on every pull request and publishes it to GitHub Pages from `main`. It installs no Python: `tools/check_frozen.sh` fails first if a page with code cells has no frozen results, `tools/check_figures.sh` if a figure has no dark variant, and the render fails if Quarto tries to execute anything. A filter (`tools/quarto/figures.lua`) links each figure to its file and swaps in its dark variant. A post-render script (`tools/quarto/studies-json.lua`) writes `studies.json`, which the seis documentation reads to make its "Case Studies" pages. A filter (`tools/quarto/page-top.lua`) numbers each study's title and opens every page with the AI warning, then the study's finding; `tools/check_page_top.sh` checks them after the render. When embedded there, a study page hides its navbar and title (`theme/embed.html`, `theme/common.scss`), and its AI warning once the seis page has called `seisStudyTheme`, if the seis page shows the same warning above it (a warning callout saying "not reviewed by a human"); the seis page sets its height and its theme, through `seisStudyTheme` in `theme/embed.html`, which does not store the theme, so the studies site keeps opening in its reader's own. `seisStudyTheme` calls a function internal to Quarto's page script, so after the render CI checks it in headless Chrome (`tools/check_theme_hook.sh`); after a Quarto upgrade that fails it, update `theme/embed.html`.
+`.github/workflows/pages.yaml` renders the site on every pull request and publishes it to GitHub Pages from `main`. It installs no Python: `tools/check_frozen.sh` fails first if a page with code cells has no frozen results, `tools/check_figures.sh` if a figure has no dark variant, `tools/check_oracles.sh` if a study has no oracle callout, and the render fails if Quarto tries to execute anything. A filter (`tools/quarto/figures.lua`) links each figure to its file and swaps in its dark variant. A post-render script (`tools/quarto/studies-json.lua`) writes `studies.json`, which the seis documentation reads to make its "Case Studies" pages. A filter (`tools/quarto/page-top.lua`) numbers each study's title and opens every page with the AI warning, then the study's finding; `tools/check_page_top.sh` checks them after the render. When embedded there, a study page hides its navbar and title (`theme/embed.html`, `theme/common.scss`), and its AI warning once the seis page has called `seisStudyTheme`, if the seis page shows the same warning above it (a warning callout saying "not reviewed by a human"); the seis page sets its height and its theme, through `seisStudyTheme` in `theme/embed.html`, which does not store the theme, so the studies site keeps opening in its reader's own. `seisStudyTheme` calls a function internal to Quarto's page script, so after the render CI checks it in headless Chrome (`tools/check_theme_hook.sh`); after a Quarto upgrade that fails it, update `theme/embed.html`.

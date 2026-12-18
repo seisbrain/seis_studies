@@ -24,6 +24,27 @@ A southern California network seismologist extending a focal mechanism catalog a
 - **Acceptance.** 11 of 12 limits met. The miss is not numerical: a full reproduction of examples 2 and 3 needs HASH's five-model velocity ensemble, and the story supplied only `vz.socal`. HASH v1.2 ships all five; the story withheld the other four.
 - **Beyond the story.** With all five models, example 2's median rotation drops from 4.4° to 1.6° (largest 3.7°; grade totals differ from the original's by at most one per grade, though three events change grade) and example 3's from 5.5° to 4.6° (largest 27.4°).
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: HASH v1.2 (agrees within Monte-Carlo noise: given the same inputs, the original is as far from its bundled outputs as seis)
+
+The oracle is the original HASH v1.2, run on the inputs seis received ([`scripts/41_oracle_hash.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/scripts/41_oracle_hash.py)):
+
+- **Example 1**: HASH's own sample driver, `hash_driver1`, compiled from the HASH v1.2 sources seis vendors with the flags of seis's reference build ([`scripts/40_build_hash_drivers.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/scripts/40_build_hash_drivers.sh)), on the unchanged `example1.inp` and the files seis read, with their measured rays.
+- **Examples 2 and 3 and the five-model runs**: `hash_seis`, the driver seis's `scripts/build_reference.sh` builds around the unchanged HASH v1.2 subroutines, run as seis's oracle tests run it (`seis.test.reference.hash`), on the observations the study gave seis: the same polarities after the reversals, S/P ratios, station positions and velocity models, and the same settings (30 trials, 5° grid). Given only `vz.socal`, it is the original on the story's inputs.
+
+| Run | seis from the bundled output | Oracle from the bundled output | seis from the oracle | Oracle from itself, other random numbers |
+|---|---|---|---|---|
+| Example 1, measured rays | 3.8° (15.5°) | 0.0° (19.9°) | 3.8° (15.5°) | 3.3° (16.9°) |
+| Example 2, modelled rays | 4.4° (9.1°) | 4.3° (8.9°) | 0.20° (1.9°) | 0.225° (6.0°) |
+| Example 3, with S/P ratios | 5.5° (30.8°) | 5.4° (30.8°) | 0.24° (3.1°) | 0.208° (11.4°) |
+| Example 2, all five models | 1.6° (3.7°) | 1.9° (4.0°) | 0.86° (4.2°) | 0.995° (12.9°) |
+| Example 3, all five models | 4.6° (27.4°) | 5.0° (27.6°) | 0.45° (3.0°) | 0.525° (5.3°) |
+
+: Median rotation between preferred mechanisms (largest in brackets), 24 events per run ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_summary.csv), [`results/oracle_noise.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_noise.csv)). The last column compares the oracle with itself over seven other random realizations (168 event pairs), as described in section 3's oracle note.
+
+In every run the oracle uses the same polarity and S/P ratio counts as seis for all 24 events, gives all 24 a solution with positive rake, and keeps every rotation within the acceptance tails. The study's 4.4° and 5.5° are therefore not differences between seis and HASH: given the same single model, the original is 4.3° and 5.4° from its bundled outputs. seis is a median 0.20° and 0.24° from the oracle, the size of the oracle's own Monte-Carlo noise (0.225° and 0.208°). With all five models the oracle is no closer to `example3.out` than seis (5.0° against 4.6°): the original's own example 3 driver does not reproduce that file here either (section 3's oracle note). Example 1 is the exception that shows the noise: the original driver reproduces its bundled output (median 0.0°), while seis, drawing other random numbers (PORTING.md deviation 8), is 3.8° from both, as far as the oracle is from itself when its random numbers change.
+:::
+
 ## 1. Data
 
 HASH v1.2's example files: the phase files `north1.phase` (with measured takeoff angles and azimuths, example 1) and `north2.phase` (examples 2 and 3), the amplitudes `north3.amp` and station corrections `north3.statcor` (example 3), the station list `scsn.stations`, the polarity reversal list `scsn.reverse`, the southern California model `vz.socal`, the three control files, and the original's outputs `example1.out` to `example3.out`. The controls of examples 2 and 3 name five velocity models (`vz.socal`, `vz.north`, `vz.lab1`, `vz.sgm1`, `vz.vb1`); the story supplied only `vz.socal`. The other four come with HASH v1.2 too, and the fetch script downloads them for the run beyond the story in section 2.
@@ -63,11 +84,69 @@ For event 3145744, the original's example 1 output has two solutions. The prefer
 
 ![Rotation of each seis mechanism from the original's preferred mechanism, sorted within each run; dashed lines mark the tail limits (25° for example 1, 35° for examples 2 and 3). Ranks are per run, so the same rank in two panels is not the same event.](fig/rotations.png){#fig-rotations fig-alt="All 24 rotations per run stay under their limits. The largest rotation is about 31 degrees in both S/P runs."}
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: HASH v1.2 (agrees within Monte-Carlo noise: the same counts in every run, 24 of 24 within the tails)
+
+The table above, computed by the oracle on the same inputs, against the same bundled outputs ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_summary.csv); per event, seis beside the oracle: `results/oracle_example*.csv`):
+
+| Run | Program | Polarities | S/P ratios | Grades A / B / C / D | seis's grades | Median misfit | Median rotation | Largest rotation |
+|---|---|---|---|---|---|---|---|---|
+| Example 1, measured rays | `hash_driver1` | 1,039 | 0 | 7 / 17 / 0 / 0 | 9 / 13 / 2 / 0 | 0.080 | 0.0° | 19.9° |
+| Example 2, modelled rays | `hash_seis` | 1,039 | 0 | 20 / 4 / 0 / 0 | 20 / 4 / 0 / 0 | 0.074 | 4.3° | 8.9° |
+| Example 3, with S/P ratios | `hash_seis` | 960 | 189 | 23 / 1 / 0 / 0 | 23 / 1 / 0 / 0 | 0.092 | 5.4° | 30.8° |
+| Example 2, all five models | `hash_seis` | 1,039 | 0 | 17 / 6 / 1 / 0 | 18 / 5 / 1 / 0 | 0.096 | 1.9° | 4.0° |
+| Example 3, all five models | `hash_seis` | 960 | 189 | 23 / 1 / 0 / 0 | 23 / 1 / 0 / 0 | 0.102 | 5.0° | 27.6° |
+
+: The oracle's solutions, rotations from the original's bundled preferred mechanisms.
+
+![Rotation of each mechanism from the bundled output, sorted within each run, for seis (filled circles) and the oracle (open squares); dashed lines mark the tail limits. In examples 2 and 3 the two programs' curves lie on top of each other; in example 1 the oracle reproduces the bundled output for all but two events.](fig/oracle_rotations.png){#fig-oracle-rotations fig-alt="Five panels, one per run, of sorted rotations in degrees against rank 1 to 24. In examples 2 and 3, with one or five models, the filled seis circles and the open oracle squares follow the same rising curves, up to about 9, 31, 4 and 28 degrees. In example 1 the oracle's squares are at zero for 22 events and rise to about 1.5 and 20 degrees, while seis's circles rise gradually to 15.5 degrees."}
+
+Against the oracle itself, seis's grades are the same for 24 of 24 events in examples 2 and 3 and in example 3 with five models, 23 in example 2 with five models and 20 in example 1; probabilities differ by at most 0.12 and misfits by at most 0.10, both in example 1, and both by at most 0.061 elsewhere. These are differences of Monte-Carlo realizations, of the size the oracle shows against itself (section 3's oracle note). Removing both gap limits leaves every oracle solution of example 3 unchanged too.
+
+For event 3145744 the original driver built here gives one solution, 146°/56°/118°, grade B, probability 0.68, where the bundled `example1.out` has two (155°/62°/140°, C, 0.54, and 123°/55°/72°, D, 0.26). It is one of the two events for which this build does not reproduce the bundled file; the other is 3159027 (1.5°). The cause was not isolated: the same driver built without optimisation gives the same output (section 3's oracle note). Event 3150490, the largest example 3 rotation for seis, is also the oracle's largest (30.8°), graded A by both.
+:::
+
 ## 3. Interpretation
 
 seis's HASH reproduces the original's Northridge mechanisms to a few degrees, whether the rays are measured or modelled, and adding S/P ratios keeps the faulting style: every event stays reverse, and only one event moves by more than 25°. With the five models the story withheld, example 2 agrees to 1.6° (median). What remains is Monte-Carlo noise: seis and the original draw different random numbers for the perturbed rays, which moves mechanisms by a few degrees and can move a grade by one, as seis's HASH notes say. That is also why example 1, which uses measured rays and no velocity model, differs by a median 3.8°. Reading choices the manual leaves open, listed in the next paragraph, may add to it.
 
 Decoding the inputs took judgement. The v1.2 manual and the sample files disagree on some columns, so the study follows the field definitions in seis's HASH reader docstrings for channel, network, noise and amplitude. The station corrections use V-band channel codes at GRH, NHL, SMF and SYL where the amplitudes use E: the study matches them, an inference. The station list has 1,835 channels listed twice for one epoch at different positions; seis warned and kept the first ([`results/warnings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/warnings.json), [`results/positions.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/positions.csv)).
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: HASH v1.2 (agrees: with nothing random, within the port's tolerances except for randomly sampled subsets; with random numbers, within the original's own noise)
+
+Four experiments with the oracle test this interpretation ([`scripts/41_oracle_hash.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/scripts/41_oracle_hash.py)).
+
+**Nothing random.** HASH's first trial uses the unperturbed rays, so with one trial nothing is random, except that an event with more than 500 acceptable mechanisms gets a random subset of 500. With one trial, seis and the oracle agree on every polarity count, S/P count and grade ([`results/oracle_single_trial_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_single_trial_summary.csv)):
+
+| Run | Oracle | Median rotation | Largest | Above 0.1° | Above 1° | Largest probability difference |
+|---|---|---|---|---|---|---|
+| Example 1 | `hash_driver1`, whole degrees | 0.47° | 1.84° | 23 | 2 | 0.014 |
+| Example 2 | `hash_seis` | 0.005° | 1.52° | 7 | 2 | 0.022 |
+| Example 3 | `hash_seis` | 0.004° | 1.33° | 3 | 1 | 0.014 |
+
+: seis's one-trial solutions against the oracle's, 24 events each.
+
+`hash_seis` also prints the acceptable mechanisms and the rays of the first trial, so examples 2 and 3 can be compared inside the search ([`results/oracle_single_trial_sets.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_single_trial_sets.csv)). The first-trial rays have the same azimuths, and takeoff angles within 0.025° for 43 of the 48 events; at the largest differences, 0.53° (3146815) and 0.22° (3158361), the acceptable sets are still identical, for 3146815 in both examples and for 3158361 in example 3 (in example 2 it has more than 500 and is sampled). Where the small takeoff differences come from was not isolated. 36 events have identical acceptable sets, and their mechanisms agree within 0.0073°. Three have sets that differ by one mechanism (in sets of 182 to 471), and their mechanisms by 0.06° to 0.17°. The other nine have more than 500 acceptable mechanisms, so both programs draw a random subset of 500, with different random numbers and samplers ([`PORTING.md`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-hash/PORTING.md), deviations 8 and 9); they are the nine largest rotations, 0.18° to 1.52°. Without them, example 2 has one event above 0.1° and example 3 none. seis's own one-trial test against this oracle requires a median below 0.02°, at most 5 of 24 events above 0.1° and none above 5° (PORTING.md, "Differential tests and tolerances"); example 2 exceeds the count only through its six sampled events. Example 1's driver prints whole degrees and no acceptable sets, so only the solutions can be compared: 19 of 24 events are identical to the printed degree, and the other five, which the driver prints on the other nodal plane, are 0.6° to 1.8° apart, within the test's 5° for any event; their cause was not isolated.
+
+**Random numbers.** The original draws its perturbations from one random stream for the whole run, so reordering the events gives each event other random numbers; seis takes a seed. Eight realizations of each program, compared pair by pair ([`results/oracle_noise.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_noise.csv), [`results/oracle_grades.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_grades.csv)):
+
+| Run | Oracle against oracle | seis against seis | seis against oracle | Grade disagreements per run (oracle, seis-oracle) |
+|---|---|---|---|---|
+| Example 1 | 3.30° (8.2°) | 3.39° (9.6°) | 3.40° (8.3°) | 3.3, 4.0 |
+| Example 2 | 0.225° (0.8°) | 0.226° (1.0°) | 0.221° (1.1°) | 0.14, 0.25 |
+| Example 3 | 0.208° (1.1°) | 0.286° (1.0°) | 0.262° (1.0°) | 0.43, 0.38 |
+| Example 2, all five models | 0.995° (2.5°) | 0.806° (2.0°) | 0.911° (2.3°) | 1.6, 1.4 |
+| Example 3, all five models | 0.525° (1.6°) | 0.431° (1.4°) | 0.455° (1.4°) | 0, 0 |
+
+: Median rotation (90th percentile in brackets) over 168 to 192 event pairs, and mean grade disagreements among 24 events.
+
+seis differs from the oracle as much as the oracle differs from itself, and its grade counts stay within the oracle's range over the eight realizations (example 1: A from 7 to 10 in both). seis's differential tests accept the rewrite when its median rotation from the oracle is at most 1.25 times the oracle's own plus 1°, and its grade disagreements at most the oracle's plus 2 (PORTING.md, "Differential tests and tolerances"); all five runs pass. So example 1's 3.8° is Monte-Carlo noise, as the study says.
+
+**Reading choices.** HASH's own sample drivers read the example files themselves. Run on the same files, with `vz.socal` alone or the five models, they use the same polarity and S/P counts as seis for every event of every run ([`results/oracle_drivers.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_drivers.csv)): the study's decoding selects the same observations as the original's. With one trial, their mechanisms are a median 0.82° (example 2) and 0.98° (example 3) from `hash_seis` on the study's decoding, largest 3.9° and 7.7°. These differences are not from randomness: the largest, 7.7° and 7.1°, are for events where `hash_seis` and seis have identical acceptable sets of 3 and 70 mechanisms and nothing is sampled ([`results/oracle_single_trial_sets.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_single_trial_sets.csv), column `driver_rotation`). They come from how the drivers turn the same observations into rays. The drivers compute distance and azimuth on a flat earth (111.2 km per degree, the longitude scaled by the cosine of the event's latitude, in `hash_driver2.f`) and look stations up by binary search; the study gives seis its own distances and the first row of each duplicate. Which of these moves the rays was not isolated. Either way, the study's decoding selects the same observations as the original's own reader.
+
+**The compiler.** Built without optimisation (`-O0`), `hash_driver1` and `hash_driver2` give the same output as the oracle built with `-O3`, but `hash_driver3` does not: 5 of 24 events identical on example 3 with `vz.socal` and 1 of 24 with the five models, median 2.1° and 3.4°, largest 29.4° and 28.8° ([`results/oracle_compiler.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_compiler.csv)). Run on its unchanged files, `hash_driver3` is a median 3.6° from the bundled `example3.out` (largest 28.8°), and `hash_driver2` 0.9° from `example2.out`. So the bundled example 3 output cannot be reproduced exactly by rebuilding the original, and its distance from any program here, seis included, is not a measure of seis. The cause inside the driver was not isolated.
+:::
 
 ## References
 
@@ -82,6 +161,12 @@ The reproduction is in [`scripts/repro/`](https://github.com/seisbrain/seis_stud
 ### B1 — The station guide omits the same-start duplicate exception — low {#bug-b1}
 
 The station section of the Key concepts guide and the `StationLookup` overview say that candidates at different positions match nothing. But a station table with conflicting coordinates for the same channel and the same start date gives a `StationPositionWarning` and a receiver: the first row's. Reversing the rows changes the receiver. The reproduction gives two longitudes for `XY.STA..BHZ`, then reverses the rows: the general rule predicts no receiver either way, and the two calls return −118° and −117°, each with a warning that the first entry was kept. The `core.channel_table` docstring documents this (duplicate channel and start-date rows are dropped before lookup); the guide does not. Expected: the guide states the exception before the conflict rule. [seis#36](https://github.com/seisbrain/seis/issues/36)
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none (a defect in seis's documentation; no program output to compare)
+
+B1 is about what seis's guide says, not about a result. HASH's own station lookup has no rule for this case to compare with: it reads no dates, finds the station code by binary search and takes the first row with a matching component and network that it meets from there (`GETSTAT_TRI` in `station_subs.f`), so among duplicate rows its choice depends on where the search lands.
+:::
 
 ### Friction
 
