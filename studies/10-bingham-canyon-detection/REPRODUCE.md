@@ -10,13 +10,23 @@ These are the scripts, data sources and environment record of the case study at 
    pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" "obsplus==0.3.5" matplotlib
    ```
 
-2. Run everything, from fetching the data to the figures, from this folder:
+2. Install and build the original programs the study compares seis with, its oracles. ObsPy 1.5.2 comes with seis. filterpicker 1.1.0 (M. Bagagli's Python reimplementation of FilterPicker) and PyOcto 0.2.2 come from PyPI (PyOcto's C++ core compiles on install), without dependencies, which seis already has. Hypoinverse 1.41, `hyp2000`, is built from the seis sources at the same commit, which vendor it (this needs CMake, Ninja, gfortran and a C compiler; HypoDD is not needed here):
+
+   ```bash
+   pip install --no-deps filterpicker==1.1.0 pyocto==0.2.2
+   git clone https://github.com/seisbrain/seis seis-src
+   git -C seis-src checkout bbe14a08591c0b98bf95f18a02dc7ee951f35109
+   SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
+   export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
+   ```
+
+3. Run everything, from fetching the data to the figures, from this folder:
 
    ```bash
    bash scripts/run_all.sh
    ```
 
-   It writes `results/`, `fig/` and a new `environment.json`.
+   It writes `results/`, `fig/` and a new `environment.json`; the oracle step stops with a message if `SEIS_BIN_DIR` is not set.
 
 ## Licences
 

@@ -26,9 +26,21 @@ A mine seismologist reviewing the 6 August 2007 collapse and seven nearby events
 - **Shaking.** seis's peak velocities match ObsPy's to 10⁻¹³ on 399 traces. UU.TMU recorded the strongest collapse motion, 2.56 mm/s, more than twice TA.P16A's 1.09 mm/s.
 - **Acceptance.** 18 of 20 limits met. The misses are the single-station event and the scaling screen.
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: documented deviation
+
+SourceSpec 1.8 and ObsPy 1.5.2 reran each stage on seis's output from the stage before. The local magnitudes are identical (8 of 8 events), and the spectra, derived values, event averages, Wood–Anderson records and peak velocities agree to 2.3 × 10⁻¹¹ relative or better, against tolerances of 10⁻⁹. Two stages differ. Only 24 of the 40 station fits are within seis's test tolerances of SourceSpec's own fit (0.001 in Mw), and the worst is off by 0.08 in Mw. The 37 station energies differ by a median of 0.5% and at most 20%. They are not identical for two documented reasons. SourceSpec's optimizer (TNC) stops at a larger misfit than seis's grid search and Levenberg–Marquardt find on the same spectrum, in all 16 fits that differ ([PORTING.md](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-source/PORTING.md), difference 7). For energy, SourceSpec sums over its linear frequencies, while seis integrates by the trapezoid on its log grid (difference 11): SourceSpec's energy formula with seis's integration rule reproduces seis's energies to 1.2 × 10⁻¹⁴. The collapse comparison with SourceSpec's own command has two causes, each isolated by an experiment. One is the same optimizer difference, at P17A. The other is SourceSpec's processing of the records: its spectra of its own processed records are seis's to 4.8 × 10⁻¹². On the original files, SourceSpec's clipping check also sets aside 4 of the 12 collapse components that seis's check passes (difference 26). The stages are in the callouts below, and the numbers are in [`results/oracle_comparison.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/oracle_comparison.json).
+:::
+
 ## 1. Data
 
 obsplus's `crandall_test` dataset, as in the [location study](../09-crandall-canyon-location/index.qmd): 8 UUSS events of 6–7 August 2007 with their ml and analyst picks (edited, the README warns), StationXML of the UU and TA stations, and the event records (none flagged by `clipped_traces`, which misses saturation with noise on it, [seis#34](https://github.com/seisbrain/seis/issues/34)). The literature magnitudes are from Pechmann et al. (2008), p. 10: Mw 4.1 from the moment tensor of Ford et al. (2008), UUSS ML 3.9 and MC 4.5 ([`results/literature.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/literature.json)).
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: SourceSpec 1.8 — differs: documented deviation
+
+SourceSpec's own clipping check (`clipping_score`, its default, threshold 10%) ran on the 12 collapse records of its run on the original files (see SourceSpec on the collapse). It flags 4 of them, and seis's `clipped_traces` flags none: TA.P17A BHE (score 15.7%) and BHZ (30.3%), and TA.Q16A BHN (37.7%) and BHZ (21.5%). The checks differ by design: seis counts samples at a record's extremes, and SourceSpec scores a kernel density estimate of the amplitudes ([PORTING.md](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-source/PORTING.md), difference 26, a method read but not ported). The flagged records are not saturated: their largest count is 2,309. So these are not the saturated records that [seis#34](https://github.com/seisbrain/seis/issues/34) describes, which stays open on seis's `main` ([`results/oracle_end_to_end.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/oracle_end_to_end.csv), column `set_aside`).
+:::
 
 ## 2. Results
 
@@ -66,6 +78,32 @@ obsplus's `crandall_test` dataset, as in the [location study](../09-crandall-can
 
 : Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/acceptance.json)).
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: SourceSpec 1.8 — differs: documented deviation
+
+SourceSpec 1.8's functions ran on seis's input to each stage, as seis's [oracle tests](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/tests/oracle_tests/test_source.py) call them. The local magnitudes are identical (8 of 8 events), and the spectra, derived station values and event averages agree within 2.3 × 10⁻¹¹ relative, against tolerances of 10⁻⁹ and 10⁻¹². The station fits and energies differ. Only 24 of the 40 station fits are within the tolerances of seis's test against SourceSpec's TNC fit (Mw 0.001, corner 0.5%, t* 0.0005 s), and 28 of the 37 energies are within 1% of SourceSpec's. They are not identical for two documented reasons, below.
+
+| Stage | Oracle, on seis's input | Compared | Identical | Worst difference | Tolerance |
+|---|---|---|---|---|---|
+| Wood–Anderson records | ObsPy `simulate_seismometer`, without taper, mean removal or PITSA detrend (difference 16), on seis's velocity | 120 traces | 24,707 of 436,813 samples | 2.6 × 10⁻¹⁵ of the peak | 10⁻⁹ |
+| Wood–Anderson peaks | the largest of ObsPy's record in seis's windows | 80 | 14 | 2.6 × 10⁻¹⁵ | 10⁻⁹ |
+| Channel ML | SourceSpec's ML formula (Hutton–Boore) of seis's peaks and distances | 80 | 74 | 4.4 × 10⁻¹⁶ | 10⁻¹² |
+| Event ML | SourceSpec's average (1.5 IQR outlier test) of seis's station ML | 8 | 8, the same station counts | 0 | 10⁻¹² |
+| Component spectra | SourceSpec's taper, FFT, integration and smoothing of seis's windows, on seis's grid | 240 | the same missing frequencies | 2.3 × 10⁻¹¹ | 10⁻⁹ |
+| Combined spectra, weights, SNR | SourceSpec's `_compute_h` and `_build_weight_from_noise` | 40 | | 1.0 × 10⁻¹¹ | 10⁻⁹ |
+| Station fits | SourceSpec's `_spec_inversion` (TNC) of seis's spectra and weights | 40 | 24 within tolerance | 0.080 in Mw, corner 14 against 7.13 Hz | Mw 0.001, corner 0.5%, t* 0.0005 s |
+| Moment, radius, stress drop, Q | SourceSpec's formulas of seis's fitted values | 39 each | 39, 39, 19, 39 | 3.5 × 10⁻¹⁶ | 10⁻¹² |
+| Energy | SourceSpec's `radiated_energy_and_apparent_stress` with seis's t*, corner and moment | 37 | 0 | 20% (median 0.5%) | 10⁻⁹ by design, see below |
+| Event averages | SourceSpec's `compute_summary_statistics` of seis's station values | 8 events, 9 parameters | the same counts | 1.2 × 10⁻¹⁴ | 10⁻¹² |
+
+: Stage by stage ([`results/oracle_comparison.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/oracle_comparison.json); per item `oracle_wood_anderson.csv`, `oracle_amplitudes.csv`, `oracle_ml.csv`, `oracle_windows.csv`, `oracle_spectra.csv`, `oracle_fits.csv`, `oracle_energies.csv`, `oracle_averages.csv`). The tolerances are those of seis's tests: 10⁻⁹ in `test_spectra_match_sourcespec` and `test_wood_anderson_matches_obspy`; the fit tolerances of `test_fit_matches_sourcespec_tnc`; 10⁻¹² for closed formulas in float64.
+
+- **Fits** ([PORTING.md](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-source/PORTING.md), difference 7). seis fits by an 80 × 80 grid search over corner and t* followed by Levenberg–Marquardt, where SourceSpec uses TNC. SourceSpec's own objective function was evaluated at both parameter sets. In all 40 fits, seis's misfit is at most SourceSpec's: the ratio runs from 0.957 to 1.000, and the largest is 1 − 10⁻¹¹. So the 16 fits beyond tolerance are TNC stopping early, often on a flat misfit. The largest: 248839 Q16A, Mw 3.983 against 3.903 and corner 0.66 against 0.78 Hz, with a misfit 4.1% smaller; 248887 SRU, where seis's corner sits at its 14 Hz bound (status 4) and TNC's at 7.13 Hz, with seis's misfit 4.3% smaller; and 248843 O18A, corner 2.50 against 1.94 Hz.
+- **Energies** (difference 11). SourceSpec's energy formula (coefficient, noise subtraction, finite-bandwidth correction), integrated by the trapezoid on seis's grid of seis's spectra, gives seis's energies to 1.2 × 10⁻¹⁴, so the integration rule is the whole difference. SourceSpec instead sums its smoothed spectrum over its linear frequencies. Of the 37 energies, 28 are within 1% and 35 within 3%. The two beyond are both at Q15A, where the noise integral is 76–83% of the signal's and the subtraction amplifies the difference (6.8% for 248843, 20% for 248891). At 248843 O18A, SourceSpec's noise sum is 0.4% above its signal sum, so SourceSpec gives no energy, while seis's noise is 99.1% of the signal and seis gives 2.2 × 10⁷ J. Both give none at 248891 O18A.
+
+The settings the oracle got are the study's, listed in `settings` in `oracle_comparison.json` (S waves, noise weighting, TNC, corner 0.5–14 Hz, t* 0.001–0.25 s, free surface 2, radiation 0.62, 1/r spreading, Vp 6.1 km/s, Vs 3.5 km/s, density 2,500 kg/m³). All others are SourceSpec's defaults. SourceSpec 1.8 imports `scipy.integrate.cumtrapz`, which SciPy 1.14 removed, so the script supplies `cumulative_trapezoid` under that name, as seis's tests do.
+:::
+
 ### SourceSpec on the collapse
 
 The script writes the collapse origin and its P and S picks as QuakeML, the same twelve corrected velocity traces as miniSEED (checked unchanged, [`results/sourcespec_input.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/sourcespec_input.csv)) and the StationXML, starts from the sample configuration of `source_spec -S` with the same windows, material properties, spreading, fit bounds and noise weighting, and turns off SourceSpec's response correction and clipping check, which were already done ([`results/sourcespec_status.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/sourcespec_status.json)). SourceSpec applies its own 0.05–19 Hz bandpass. Station fits are paired by network and station ([`results/comparison.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/comparison.csv)).
@@ -81,11 +119,37 @@ The script writes the collapse origin and its P and S picks as QuakeML, the same
 
 ![Collapse station fits of seis and SourceSpec; each line joins the two estimates at one station.](fig/comparison.png){#fig-comparison fig-alt="All three median agreement tests pass, though the two fits at P17A differ sharply in magnitude and corner frequency."}
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: SourceSpec 1.8 — differs: documented deviation
+
+SourceSpec's own `source_spec` command ran on the collapse twice. The first run is as above, on seis's corrected velocity, and it reproduces [`results/sourcespec.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/sourcespec.csv) exactly. The second run is on the original files: the dataset's miniSEED counts and StationXML files, with SourceSpec's own response correction, filter and clipping check. Neither run agrees with seis within the fit tolerances at every station. On seis's velocity, Mw differs by 0.004 to 0.216; on the original files, by 0.002 to 0.523. Two experiments on SourceSpec's own intermediates show why ([`results/oracle_end_to_end.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/oracle_end_to_end.csv)). [`scripts/sourcespec_capture.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/scripts/sourcespec_capture.py) keeps those intermediates and does not change the run.
+
+1. **The spectra are the same computation.** seis's `spectra_arrays` was run on SourceSpec's processed records, in SourceSpec's windows, on SourceSpec's grid (`freq_min` on its first frequency, where the grids agree: [PORTING.md](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-source/PORTING.md), difference 2). It gives SourceSpec's signal, noise and weight spectra at all four stations of both runs, to 8.8 × 10⁻¹² relative, against a tolerance of 10⁻⁹. The spectra therefore differ only in their inputs. On seis's velocity, SourceSpec band-passes the records again at 0.05–19 Hz. It always filters, and causally (ObsPy's `filter` with its default of one pass), and this changes the records by up to 29% of their peak, sample by sample. Its grid also starts at its first frequency, 0.597 Hz, where seis's starts at `freq_min`, 0.5 Hz. On the original files, SourceSpec also removes the response with its own pre-filter (0.3, 0.33, 14.4 and 16 Hz, from the band) before its causal 0.3–16 Hz band-pass. And its clipping check sets aside two of the three components at P17A and at Q16A (see the Data callout), so their spectra rest on one component.
+2. **The fits differ where TNC stops early** (difference 7). seis's fitter was run on SourceSpec's own spectra and weights, and it reaches a misfit at least as small as SourceSpec's at all eight station runs, within tolerance at 3 of them. At P17A on seis's velocity, SourceSpec's misfit is 17% larger than the minimum seis finds on the same spectrum: 0.197 of the 0.216 difference in Mw is the fitter.
+
+| Station | seis | SourceSpec, seis's velocity | seis's fit of those spectra | SourceSpec, original files | seis's fit of those spectra |
+|---|---|---|---|---|---|
+| TA.P17A | 3.978, 0.70 Hz | 3.762, 1.21 Hz | 3.959, 0.72 Hz | 3.455, 1.01 Hz (BHN only) | 3.447, 1.03 Hz |
+| TA.Q16A | 3.983, 0.66 Hz | 3.988, 0.66 Hz | 3.988, 0.66 Hz | 3.544, 1.37 Hz (BHE only) | 3.544, 1.37 Hz |
+| TA.R17A | 3.783, 1.74 Hz | 3.799, 1.55 Hz | 3.793, 1.59 Hz | 3.812, 1.46 Hz | 3.813, 1.46 Hz |
+| UU.SRU | 4.009, 1.44 Hz | 4.014, 1.31 Hz | 4.014, 1.32 Hz | 4.007, 1.30 Hz | 4.015, 1.27 Hz |
+
+: Collapse station Mw and corner: seis, SourceSpec's two runs, and seis's fitter on each run's spectra and weights.
+
+So, apart from the optimizer at P17A, the differences in the study's comparison come from SourceSpec processing the records again. On the original files, they also come from SourceSpec's clipping check, which leaves one component at P17A and Q16A (Mw 0.52 and 0.44 lower). Both runs used the selected picks, written as QuakeML, and the settings of `scripts/01_source.py` (`settings` in [`results/oracle_comparison.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/oracle_comparison.json)). In the second run, the response correction is SourceSpec's default, trace units are automatic, the clipping check is SourceSpec's `clipping_score`, and the band is the study's 0.3–16 Hz in place of 0.05–19 Hz.
+:::
+
 ### Scaling
 
 Each event's corner is compared with Brune scaling at its Mw, with moment from Mw, radius 0.3724 Vs / fc and stress drop (7/16) M₀ / r³: at 1 MPa the collapse's corner would be 1.59 Hz. Only the collapse lies within 0.1–10 MPa; the seven smaller events have corners below the 0.1 MPa line.
 
 ![Fitted corners against Brune scaling at each event's Mw; the star is the collapse.](fig/scaling.png){#fig-scaling fig-alt="The collapse has the lowest corner frequency and is the only event in the 0.1–10 MPa band."}
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: SourceSpec 1.8 — agrees within tolerance
+
+The screen was rerun with SourceSpec's average of seis's station fits and SourceSpec's own formulas. Stress drop is `static_stress_drop` of `mag_to_moment(Mw)` and the Brune radius `source_radius(fc, 3500 m/s)`, with k 0.3724. It puts the same 1 of 8 events inside 0.1–10 MPa: the collapse. The averaged Mw and corners are identical for 6 of 8 events and within 1.9 × 10⁻¹⁶ relative for the other two, against 10⁻¹²: one unit in the last place, from rounding in float64 sums ([`results/oracle_averages.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/oracle_averages.csv), `scaling` in `oracle_comparison.json`). The station fits behind the averages are seis's. The Results callout shows where SourceSpec's own fit of the same spectra differs.
+:::
 
 ### Shaking
 
@@ -93,9 +157,21 @@ Peak velocities, the largest absolute component of each station over the record,
 
 ![Largest absolute component velocity at each station over the collapse record.](fig/shaking.png){#fig-shaking fig-alt="UU.TMU leads at 2.56 mm/s, more than twice the peak at TA.P16A."}
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ObsPy 1.5.2 — agrees within tolerance
+
+ObsPy reran each stage on all 399 component traces of the eight events. `remove_response` of the raw records, with the dataset's StationXML and the study's settings, agrees with seis's corrected records within 3.0 × 10⁻¹⁵ of each trace's peak, against 10⁻⁹ (71,516 of 1,621,246 samples identical). ObsPy's 0.3–16 Hz zero-phase `filter` of seis's corrected records is identical to seis's on 399 of 399 traces. NumPy's largest absolute value of seis's filtered records gives the same peak and time as `peak_ground_motion` on 399 of 399. The response removal is not identical because seis evaluates the response and the FFT in its own code. The tolerance is that of seis's response tests ([seis-response PORTING.md](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-response/PORTING.md)). The study's own check above runs the whole chain in ObsPy (1.1 × 10⁻¹³). Per trace: [`results/oracle_peaks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/oracle_peaks.csv).
+:::
+
 ## 3. Interpretation
 
 seis reproduces the network's local magnitudes to within 0.19, though one-sidedly (all eight higher), the collapse's published moment magnitude and, on the same records, SourceSpec's spectral fits. The source interpretation is weaker. The smaller events' corners all fall below the scaling band; the limited bandwidth of regional records at these magnitudes and the trade-off between corner and attenuation make that comparison uncertain. The collapse has the lowest corner, as a larger source should, but a mine collapse has volumetric motion: a circular shear-crack radius and stress drop describe its spectrum, not its mechanism, and the agreement in Mw does not support a shear rupture.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: SourceSpec 1.8 — differs: documented deviation
+
+The oracles check three claims of this paragraph. The local magnitudes are identical (8 of 8) when SourceSpec's formula and average take seis's Wood–Anderson peaks, which match ObsPy's to 2.6 × 10⁻¹⁵. The collapse's Mw, 3.999 (rounded to 4.00 above), is SourceSpec's average of seis's station fits within 2 × 10⁻¹⁶. The agreement with SourceSpec on the same records holds at the four stations, but not within the fit tolerances. Its largest difference, at P17A, is SourceSpec's optimizer stopping at a 17% larger misfit ([PORTING.md](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-source/PORTING.md), difference 7). The rest is SourceSpec's own band-pass of the records. On the original files, SourceSpec's clipping check would also leave one component at P17A and Q16A, and its Mw there would be 0.52 and 0.44 lower than seis's (difference 26). The interpretation of the source is not a computation that an original can check.
+:::
 
 ## References
 

@@ -24,6 +24,12 @@ A Bay Area duty seismologist tests a small real-time network: from two minutes o
 - **Location.** Hypoinverse puts the event 1.93 s early, 5.97 km from the network's epicentre and 3.53 km shallower (4.93 km against 8.46 km below sea level), with a residual RMS of 0.11 s.
 - **Acceptance.** 8 of 8 limits met; the origin time with little margin (1.93 s against 2 s).
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ObsPy 1.5.2 to hyp2000 1.41 — differs: documented deviation
+
+Each stage's original program reran it on seis's output from the stage before ([`scripts/40_oracle_chain.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/scripts/40_oracle_chain.py)). ObsPy 1.5.2's response removal of all 69 traces agrees with seis's to 1.8 × 10⁻¹³ of the peak (tolerance 10⁻⁹), and its band-pass of the 12 verticals is identical (144,000 of 144,000 samples). PyOcto 0.2.2, given seis's 33 picks with seis's stations and travel-time table, finds the same single event from the same 11 picks, at an identical time and place. Two stages differ, for two documented reasons. filterpicker 1.1.0 (M. Bagagli's Python reimplementation of FilterPicker, not Lomax's original program) makes 25 picks where seis makes 33, and 20 of them fall on the same sample. seis's picker follows the published method where 1.1.0 does not ([seis-pick PORTING.md](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-pick/PORTING.md), FilterPicker differences 1–5). With `legacy_filterpicker110=True`, seis gives 1.1.0's 25 picks exactly. Hypoinverse 1.41 reads at most 20 layers of a crust model and drops the rest without a warning; seis reads them all ([seis-hypoinverse PORTING.md](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-hypoinverse/PORTING.md), "No fixed array limits"). This model has 21 layers, and the last one is the mantle from 26 km. On the first 20 layers, Hypoinverse and seis agree within the tolerances of seis's oracle test: 11 m apart, 65 m in depth and 0.009 s in time (tolerances 50 m, 100 m and 0.015 s). But both then put the event at 30.2–30.3 km, not seis's 4.93 km with all 21 layers. The four originals chained end to end find the same one event, with 10 picks matching the analysts' and a 1.95 s early origin time, at 30.28 km depth. seis's own chain with its legacy picker and the same 20 layers finds it 1.98 s early, 4.33 km from the analysts' epicentre (the originals: 4.34 km) and at 30.45 km, with the same 10 matches and the same median pick difference (0.094 s). The two documented differences account for the rest. The numbers are in [`results/oracle_comparison.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/oracle_comparison.json).
+:::
+
 ## 1. Data
 
 From the NCEDC: the event's QuakeML (630 analyst picks, including other stations and repeated readings), records from 30 s before to 90 s after the origin at the first 12 stations with picks that returned data, in alphabetical order of network and station code, and their StationXML. That order made them all BK stations with HH and HN channels, spread from 37.0° to 40.3° N: 58 to 250 km from the analysts' epicentre (median 105 km; the farthest is BAKR) with a largest azimuthal gap of 103° ([`results/geometry.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/geometry.json)). A network this sparse and distant limits the location test. The velocity model is a proxy, as this bundle has none: the Northern California layers of HypoDD's example 2 control with Vp/Vs 1.73 ([`results/model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/model.csv)).
@@ -54,9 +60,38 @@ The two analyst stations without a match are ALVW, whose associated pick (16:29:
 
 ![Signed FilterPicker minus analyst P time for the 10 matched stations; the dashed line marks zero.](fig/picks.png){#fig-picks fig-alt="Ten matched P readings have a median absolute error of about 0.09 seconds."}
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ObsPy 1.5.2 to hyp2000 1.41 — differs: documented deviation
+
+Stage by stage, each original was given seis's input to that stage. Response removal and band-pass match seis within tolerance and the association is identical; the picks and the location differ for documented reasons:
+
+| Stage | Original | Compared | Identical | Worst difference | Tolerance |
+|---|---|---|---|---|---|
+| Detrend, taper, `remove_response` | ObsPy 1.5.2 | 69 traces, 828,000 samples | 14,430 samples | 1.8 × 10⁻¹³ of the peak (BONV HNZ) | 10⁻⁹ |
+| Band-pass 2–15 Hz, 4 poles, causal | ObsPy 1.5.2 | 12 verticals, 144,000 samples | all | 0 | 10⁻¹¹ |
+| FilterPicker, seis's defaults | filterpicker 1.1.0 | 33 seis picks, 25 of 1.1.0 | 20 on the same sample | 13 picks seis only, 5 1.1.0 only | same sample |
+| FilterPicker, `legacy_filterpicker110=True` | filterpicker 1.1.0 | 25 and 25 picks | 25 (sample, band, uncertainty) | 0 | 10⁻¹² |
+| Association | PyOcto 0.2.2 | 1 event, 11 assignments | the same picks, time, place and residuals | 0 | — |
+| Location, the model's first 20 layers | Hypoinverse 1.41 | 1 event, 11 arrivals | — | 11 m, 65 m in depth, 0.009 s, residuals 0.009 s | 50 m, 100 m, 0.015 s, 0.025 s |
+| Same, `legacy_hypoinverse141=True` | Hypoinverse 1.41 | 1 event, 11 arrivals | — | 19 m, 9.9 m in depth, 0.007 s | the same |
+
+: The stages ([`results/oracle_comparison.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/oracle_comparison.json); per trace and per pick in [`results/oracle_response.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/oracle_response.csv), [`results/oracle_bandpass.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/oracle_bandpass.csv) and [`results/oracle_picks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/oracle_picks.csv)).
+
+- **ObsPy** ran the same steps (linear detrend, a Hann taper of 5% and at most 1 s, `remove_response` with the study's settings) on the raw miniSEED and the original StationXML.
+- **filterpicker 1.1.0** is the PyPI package, identical to its published wheel, run through seis's oracle wrapper (`seis.test.reference.pick.filterpicker110`) with seis's settings. Its picks differ from seis's in the ways the port documents. seis includes band 0 (difference 1), so the same pick is in band 0 in seis and band 1 in 1.1.0. 1.1.0 doubles the uncertainty floor (difference 4: 0.128 s where seis has 0.090 s at AASB). Together with the other documented differences (the number of bands, the up-window and the blocking after a pick, differences 2, 3 and 5), they leave 13 picks that only seis makes and 5 that only 1.1.0 makes. In legacy mode, which undoes these differences, all 25 picks are identical.
+- **PyOcto 0.2.2** (the PyPI source, built locally) received what seis's Octo core received: the stations in seis's projection, the picks in seconds, the study's settings (PyOcto's defaults otherwise, the same as seis's in km), the search volume and `time_before` (116.1 s) as seis computed them, and seis's travel-time table of the model. seis builds that table with its own eikonal solver, not PyOcto's pyrocko (difference 8). The script checks that the table it writes as a PyOcto file is the one seis searched, so this compares the association search only. seis's default mode and its legacy mode both give PyOcto's event bit for bit.
+- **Hypoinverse 1.41** is `hyp2000` built from seis's vendored source, which differs from the original only in line endings ([vendor/README.md](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/vendor/README.md)). It ran through seis's oracle wrapper (`seis.test.reference.hypoinverse.locate`), which writes the station, phase and crust files from the catalog and StationXML, with seis's defaults. The tolerances are those of seis's oracle test: a few units of the archive's printed precision. Hypoinverse cannot read the study's 21-layer model (`hycrh.for` reads 20 layers), so both programs ran on the first 20. On those, seis's location moves from 4.93 km to 30.19 km depth and 3.7 km sideways: the dropped mantle layer is what keeps the event shallow.
+:::
+
 ## 3. Interpretation
 
 Twelve stations and a borrowed velocity model are enough to detect the M4.2, associate it from picks alone and locate it within 6 km and 4 km in depth of the 157-station analyst solution. The origin time is the weak point: 1.93 s early with an RMS of only 0.11 s. A small residual on a P-only network with a proxy model says that the picks are consistent with the model, not that the location is right: origin time and depth can trade off against the model's errors.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: hyp2000 1.41 — differs: documented deviation
+
+Hypoinverse 1.41 compared seis's location of this event on the 20 layers it can read (it ignores a crust model's 21st layer). The two agree within tolerance, 11 m apart, 65 m in depth and 0.009 s in time (tolerances 50 m, 100 m and 0.015 s), but neither reproduces seis's location with all 21 layers. Without the mantle layer from 26 km, both put the event at 30.2–30.3 km, 21.7–21.8 km below the analysts' depth and 4.3 km from their epicentre, with an RMS of 0.08 s against 0.11 s. The 21st layer is the documented deviation: seis reads every layer ([seis-hypoinverse PORTING.md](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-hypoinverse/PORTING.md), "No fixed array limits"). The oracle bears out the caution above: a 25 km change in depth leaves the RMS just as small. The chain of originals, from ObsPy to Hypoinverse, gives the same picture: one event, 10 of its 11 picks matching the analysts' within 1 s (median 0.094 s), 1.95 s early, at 30.28 km.
+:::
 
 ## References
 

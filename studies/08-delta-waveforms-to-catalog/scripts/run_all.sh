@@ -18,11 +18,23 @@ bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 $PY scripts/01_delta.py
 $PY scripts/02_figures.py
 
+# The oracles, stage by stage on seis's output and then chained: ObsPy, filterpicker 1.1.0,
+# PyOcto 0.2.2 and Hypoinverse 1.41 (hyp2000 from SEIS_BIN_DIR: REPRODUCE.md). After the seis
+# scripts: it first checks that its copy of the seis steps reproduces the results this run wrote.
+$PY scripts/40_oracle_chain.py         # results/oracle_*.csv|json
+
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
+
+# Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/. A rerun on
+# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study").
+if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
+  git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
+  git diff --exit-code --stat -- results/ || { echo "results/ differs from the committed results" >&2; exit 1; }
+fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" --program "ObsPy=1.5.2"
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" --program "ObsPy=1.5.2" --program "filterpicker=1.1.0" --program "PyOcto=0.2.2" --program "Hypoinverse=1.41"

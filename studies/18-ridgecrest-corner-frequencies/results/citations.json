@@ -3,8 +3,11 @@
     "scripts/01_spectra.py",
     "scripts/02_sourcespec.py",
     "scripts/03_figures.py",
+    "scripts/40_oracle_sourcespec.py",
     "scripts/fetch_ridgecrest_source.py",
-    "scripts/plotstyle.py"
+    "scripts/plotstyle.py",
+    "scripts/sourcespec_capture.py",
+    "scripts/sourcespec_oracle.py"
   ],
   "references": [
     {
@@ -21,51 +24,65 @@
       "uses": {
         "seis": [
           "scripts/01_spectra.py:9",
-          "scripts/02_sourcespec.py:16"
+          "scripts/02_sourcespec.py:16",
+          "scripts/40_oracle_sourcespec.py:29"
         ],
         "seis.io": [
           "scripts/01_spectra.py:10",
-          "scripts/02_sourcespec.py:17"
+          "scripts/02_sourcespec.py:17",
+          "scripts/40_oracle_sourcespec.py:30"
         ],
         "seis.source": [
-          "scripts/01_spectra.py:11"
+          "scripts/01_spectra.py:11",
+          "scripts/40_oracle_sourcespec.py:31"
         ],
         "seis.core.velocity": [
-          "scripts/01_spectra.py:12"
+          "scripts/01_spectra.py:12",
+          "scripts/40_oracle_sourcespec.py:32"
         ],
         "seis.io.read_events": [
           "scripts/01_spectra.py:39",
-          "scripts/02_sourcespec.py:77"
+          "scripts/02_sourcespec.py:77",
+          "scripts/40_oracle_sourcespec.py:54"
         ],
         "seis.read_inventory": [
           "scripts/01_spectra.py:40",
-          "scripts/02_sourcespec.py:73"
+          "scripts/02_sourcespec.py:73",
+          "scripts/40_oracle_sourcespec.py:55"
         ],
         "seis.read": [
           "scripts/01_spectra.py:41",
-          "scripts/02_sourcespec.py:71"
+          "scripts/02_sourcespec.py:71",
+          "scripts/40_oracle_sourcespec.py:56"
         ],
         "seis.source.clipped_traces": [
           "scripts/01_spectra.py:42"
         ],
         "seis.core.velocity.layered_model": [
-          "scripts/01_spectra.py:45"
+          "scripts/01_spectra.py:45",
+          "scripts/40_oracle_sourcespec.py:58"
         ],
         "seis.Stream": [
           "scripts/01_spectra.py:71",
-          "scripts/02_sourcespec.py:98"
+          "scripts/02_sourcespec.py:98",
+          "scripts/40_oracle_sourcespec.py:61",
+          "scripts/40_oracle_sourcespec.py:167"
         ],
         "seis.source.spectra": [
-          "scripts/01_spectra.py:78"
+          "scripts/01_spectra.py:78",
+          "scripts/40_oracle_sourcespec.py:62"
         ],
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
         ],
         "seis.source.averaged_fits": [
-          "scripts/01_spectra.py:91"
+          "scripts/01_spectra.py:91",
+          "scripts/40_oracle_sourcespec.py:71"
         ],
         "seis.source.source_parameters": [
-          "scripts/01_spectra.py:95"
+          "scripts/01_spectra.py:95",
+          "scripts/40_oracle_sourcespec.py:75"
         ],
         "seis.source.seismic_moment": [
           "scripts/01_spectra.py:99"
@@ -75,10 +92,18 @@
           "scripts/01_spectra.py:205"
         ],
         "seis.waveform": [
-          "scripts/02_sourcespec.py:18"
+          "scripts/02_sourcespec.py:18",
+          "scripts/40_oracle_sourcespec.py:33"
         ],
         "seis.waveform.to_obspy": [
-          "scripts/02_sourcespec.py:140"
+          "scripts/02_sourcespec.py:140",
+          "scripts/40_oracle_sourcespec.py:214"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
+        ],
+        "seis.source.spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:281"
         ]
       }
     },
@@ -99,20 +124,26 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_spectra.py:40",
-          "scripts/02_sourcespec.py:73"
+          "scripts/02_sourcespec.py:73",
+          "scripts/40_oracle_sourcespec.py:55"
         ],
         "seis.read": [
           "scripts/01_spectra.py:41",
-          "scripts/02_sourcespec.py:71"
+          "scripts/02_sourcespec.py:71",
+          "scripts/40_oracle_sourcespec.py:56"
         ],
         "seis.Stream": [
           "scripts/01_spectra.py:71",
-          "scripts/02_sourcespec.py:98"
+          "scripts/02_sourcespec.py:98",
+          "scripts/40_oracle_sourcespec.py:61",
+          "scripts/40_oracle_sourcespec.py:167"
         ],
         "obspy.UTCDateTime": [
           "scripts/02_sourcespec.py:11",
           "scripts/02_sourcespec.py:114",
           "scripts/02_sourcespec.py:127",
+          "scripts/40_oracle_sourcespec.py:183",
+          "scripts/40_oracle_sourcespec.py:186",
           "scripts/fetch_ridgecrest_source.py:13",
           "scripts/fetch_ridgecrest_source.py:45",
           "scripts/fetch_ridgecrest_source.py:46",
@@ -120,26 +151,52 @@
         ],
         "obspy.core.event.Catalog": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:139"
+          "scripts/02_sourcespec.py:139",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:191"
         ],
         "obspy.core.event.Event": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:119"
+          "scripts/02_sourcespec.py:119",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:182"
         ],
         "obspy.core.event.Origin": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:113"
+          "scripts/02_sourcespec.py:113",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:182"
         ],
         "obspy.core.event.Pick": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:126"
+          "scripts/02_sourcespec.py:126",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:186"
         ],
         "obspy.core.event.WaveformStreamID": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:129"
+          "scripts/02_sourcespec.py:129",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:187"
         ],
         "seis.waveform.to_obspy": [
-          "scripts/02_sourcespec.py:140"
+          "scripts/02_sourcespec.py:140",
+          "scripts/40_oracle_sourcespec.py:214"
+        ],
+        "obspy": [
+          "scripts/40_oracle_sourcespec.py:26"
+        ],
+        "obspy.read_inventory": [
+          "scripts/40_oracle_sourcespec.py:82"
+        ],
+        "obspy.read": [
+          "scripts/40_oracle_sourcespec.py:171",
+          "scripts/40_oracle_sourcespec.py:223"
+        ],
+        "obspy.Stream": [
+          "scripts/40_oracle_sourcespec.py:218",
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:32"
         ],
         "obspy.Catalog": [
           "scripts/fetch_ridgecrest_source.py:13",
@@ -149,10 +206,6 @@
           "scripts/fetch_ridgecrest_source.py:13",
           "scripts/fetch_ridgecrest_source.py:33"
         ],
-        "obspy.Stream": [
-          "scripts/fetch_ridgecrest_source.py:13",
-          "scripts/fetch_ridgecrest_source.py:32"
-        ],
         "obspy.clients.fdsn.Client": [
           "scripts/fetch_ridgecrest_source.py:14",
           "scripts/fetch_ridgecrest_source.py:21"
@@ -160,6 +213,10 @@
         "obspy.clients.fdsn.header.FDSNNoDataException": [
           "scripts/fetch_ridgecrest_source.py:15",
           "scripts/fetch_ridgecrest_source.py:43"
+        ],
+        "obspy.Trace": [
+          "scripts/sourcespec_oracle.py:31",
+          "scripts/sourcespec_oracle.py:100"
         ]
       }
     },
@@ -180,20 +237,26 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_spectra.py:40",
-          "scripts/02_sourcespec.py:73"
+          "scripts/02_sourcespec.py:73",
+          "scripts/40_oracle_sourcespec.py:55"
         ],
         "seis.read": [
           "scripts/01_spectra.py:41",
-          "scripts/02_sourcespec.py:71"
+          "scripts/02_sourcespec.py:71",
+          "scripts/40_oracle_sourcespec.py:56"
         ],
         "seis.Stream": [
           "scripts/01_spectra.py:71",
-          "scripts/02_sourcespec.py:98"
+          "scripts/02_sourcespec.py:98",
+          "scripts/40_oracle_sourcespec.py:61",
+          "scripts/40_oracle_sourcespec.py:167"
         ],
         "obspy.UTCDateTime": [
           "scripts/02_sourcespec.py:11",
           "scripts/02_sourcespec.py:114",
           "scripts/02_sourcespec.py:127",
+          "scripts/40_oracle_sourcespec.py:183",
+          "scripts/40_oracle_sourcespec.py:186",
           "scripts/fetch_ridgecrest_source.py:13",
           "scripts/fetch_ridgecrest_source.py:45",
           "scripts/fetch_ridgecrest_source.py:46",
@@ -201,26 +264,52 @@
         ],
         "obspy.core.event.Catalog": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:139"
+          "scripts/02_sourcespec.py:139",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:191"
         ],
         "obspy.core.event.Event": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:119"
+          "scripts/02_sourcespec.py:119",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:182"
         ],
         "obspy.core.event.Origin": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:113"
+          "scripts/02_sourcespec.py:113",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:182"
         ],
         "obspy.core.event.Pick": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:126"
+          "scripts/02_sourcespec.py:126",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:186"
         ],
         "obspy.core.event.WaveformStreamID": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:129"
+          "scripts/02_sourcespec.py:129",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:187"
         ],
         "seis.waveform.to_obspy": [
-          "scripts/02_sourcespec.py:140"
+          "scripts/02_sourcespec.py:140",
+          "scripts/40_oracle_sourcespec.py:214"
+        ],
+        "obspy": [
+          "scripts/40_oracle_sourcespec.py:26"
+        ],
+        "obspy.read_inventory": [
+          "scripts/40_oracle_sourcespec.py:82"
+        ],
+        "obspy.read": [
+          "scripts/40_oracle_sourcespec.py:171",
+          "scripts/40_oracle_sourcespec.py:223"
+        ],
+        "obspy.Stream": [
+          "scripts/40_oracle_sourcespec.py:218",
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:32"
         ],
         "obspy.Catalog": [
           "scripts/fetch_ridgecrest_source.py:13",
@@ -230,10 +319,6 @@
           "scripts/fetch_ridgecrest_source.py:13",
           "scripts/fetch_ridgecrest_source.py:33"
         ],
-        "obspy.Stream": [
-          "scripts/fetch_ridgecrest_source.py:13",
-          "scripts/fetch_ridgecrest_source.py:32"
-        ],
         "obspy.clients.fdsn.Client": [
           "scripts/fetch_ridgecrest_source.py:14",
           "scripts/fetch_ridgecrest_source.py:21"
@@ -241,6 +326,10 @@
         "obspy.clients.fdsn.header.FDSNNoDataException": [
           "scripts/fetch_ridgecrest_source.py:15",
           "scripts/fetch_ridgecrest_source.py:43"
+        ],
+        "obspy.Trace": [
+          "scripts/sourcespec_oracle.py:31",
+          "scripts/sourcespec_oracle.py:100"
         ]
       }
     },
@@ -261,20 +350,26 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_spectra.py:40",
-          "scripts/02_sourcespec.py:73"
+          "scripts/02_sourcespec.py:73",
+          "scripts/40_oracle_sourcespec.py:55"
         ],
         "seis.read": [
           "scripts/01_spectra.py:41",
-          "scripts/02_sourcespec.py:71"
+          "scripts/02_sourcespec.py:71",
+          "scripts/40_oracle_sourcespec.py:56"
         ],
         "seis.Stream": [
           "scripts/01_spectra.py:71",
-          "scripts/02_sourcespec.py:98"
+          "scripts/02_sourcespec.py:98",
+          "scripts/40_oracle_sourcespec.py:61",
+          "scripts/40_oracle_sourcespec.py:167"
         ],
         "obspy.UTCDateTime": [
           "scripts/02_sourcespec.py:11",
           "scripts/02_sourcespec.py:114",
           "scripts/02_sourcespec.py:127",
+          "scripts/40_oracle_sourcespec.py:183",
+          "scripts/40_oracle_sourcespec.py:186",
           "scripts/fetch_ridgecrest_source.py:13",
           "scripts/fetch_ridgecrest_source.py:45",
           "scripts/fetch_ridgecrest_source.py:46",
@@ -282,26 +377,52 @@
         ],
         "obspy.core.event.Catalog": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:139"
+          "scripts/02_sourcespec.py:139",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:191"
         ],
         "obspy.core.event.Event": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:119"
+          "scripts/02_sourcespec.py:119",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:182"
         ],
         "obspy.core.event.Origin": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:113"
+          "scripts/02_sourcespec.py:113",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:182"
         ],
         "obspy.core.event.Pick": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:126"
+          "scripts/02_sourcespec.py:126",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:186"
         ],
         "obspy.core.event.WaveformStreamID": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:129"
+          "scripts/02_sourcespec.py:129",
+          "scripts/40_oracle_sourcespec.py:27",
+          "scripts/40_oracle_sourcespec.py:187"
         ],
         "seis.waveform.to_obspy": [
-          "scripts/02_sourcespec.py:140"
+          "scripts/02_sourcespec.py:140",
+          "scripts/40_oracle_sourcespec.py:214"
+        ],
+        "obspy": [
+          "scripts/40_oracle_sourcespec.py:26"
+        ],
+        "obspy.read_inventory": [
+          "scripts/40_oracle_sourcespec.py:82"
+        ],
+        "obspy.read": [
+          "scripts/40_oracle_sourcespec.py:171",
+          "scripts/40_oracle_sourcespec.py:223"
+        ],
+        "obspy.Stream": [
+          "scripts/40_oracle_sourcespec.py:218",
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:32"
         ],
         "obspy.Catalog": [
           "scripts/fetch_ridgecrest_source.py:13",
@@ -311,10 +432,6 @@
           "scripts/fetch_ridgecrest_source.py:13",
           "scripts/fetch_ridgecrest_source.py:33"
         ],
-        "obspy.Stream": [
-          "scripts/fetch_ridgecrest_source.py:13",
-          "scripts/fetch_ridgecrest_source.py:32"
-        ],
         "obspy.clients.fdsn.Client": [
           "scripts/fetch_ridgecrest_source.py:14",
           "scripts/fetch_ridgecrest_source.py:21"
@@ -322,6 +439,10 @@
         "obspy.clients.fdsn.header.FDSNNoDataException": [
           "scripts/fetch_ridgecrest_source.py:15",
           "scripts/fetch_ridgecrest_source.py:43"
+        ],
+        "obspy.Trace": [
+          "scripts/sourcespec_oracle.py:31",
+          "scripts/sourcespec_oracle.py:100"
         ]
       }
     },
@@ -341,17 +462,22 @@
       "uses": {
         "seis.read": [
           "scripts/01_spectra.py:41",
-          "scripts/02_sourcespec.py:71"
+          "scripts/02_sourcespec.py:71",
+          "scripts/40_oracle_sourcespec.py:56"
         ],
         "seis.Stream": [
           "scripts/01_spectra.py:71",
-          "scripts/02_sourcespec.py:98"
+          "scripts/02_sourcespec.py:98",
+          "scripts/40_oracle_sourcespec.py:61",
+          "scripts/40_oracle_sourcespec.py:167"
         ],
         "seis.waveform": [
-          "scripts/02_sourcespec.py:18"
+          "scripts/02_sourcespec.py:18",
+          "scripts/40_oracle_sourcespec.py:33"
         ],
         "seis.waveform.to_obspy": [
-          "scripts/02_sourcespec.py:140"
+          "scripts/02_sourcespec.py:140",
+          "scripts/40_oracle_sourcespec.py:214"
         ]
       }
     },
@@ -369,16 +495,26 @@
       },
       "uses": {
         "seis.source.spectra": [
-          "scripts/01_spectra.py:78"
+          "scripts/01_spectra.py:78",
+          "scripts/40_oracle_sourcespec.py:62"
         ],
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
         ],
         "seis.source.averaged_fits": [
-          "scripts/01_spectra.py:91"
+          "scripts/01_spectra.py:91",
+          "scripts/40_oracle_sourcespec.py:71"
         ],
         "seis.source.source_parameters": [
-          "scripts/01_spectra.py:95"
+          "scripts/01_spectra.py:95",
+          "scripts/40_oracle_sourcespec.py:75"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
+        ],
+        "seis.source.spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:281"
         ]
       }
     },
@@ -398,7 +534,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -418,7 +558,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -437,7 +581,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -455,7 +603,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -475,7 +627,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -495,10 +651,14 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
         ],
         "seis.source.seismic_moment": [
           "scripts/01_spectra.py:99"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -515,10 +675,14 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
         ],
         "seis.source.seismic_moment": [
           "scripts/01_spectra.py:99"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -538,7 +702,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -558,7 +726,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -578,7 +750,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -598,7 +774,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -618,7 +798,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -638,7 +822,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -658,7 +846,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -677,7 +869,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -697,7 +893,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -717,7 +917,11 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -737,10 +941,15 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
         ],
         "seis.source.source_parameters": [
-          "scripts/01_spectra.py:95"
+          "scripts/01_spectra.py:95",
+          "scripts/40_oracle_sourcespec.py:75"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -761,10 +970,15 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
         ],
         "seis.source.source_parameters": [
-          "scripts/01_spectra.py:95"
+          "scripts/01_spectra.py:95",
+          "scripts/40_oracle_sourcespec.py:75"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     },
@@ -784,10 +998,15 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/01_spectra.py:88"
+          "scripts/01_spectra.py:88",
+          "scripts/40_oracle_sourcespec.py:64"
         ],
         "seis.source.source_parameters": [
-          "scripts/01_spectra.py:95"
+          "scripts/01_spectra.py:95",
+          "scripts/40_oracle_sourcespec.py:75"
+        ],
+        "seis.source.fit_spectra_arrays": [
+          "scripts/40_oracle_sourcespec.py:258"
         ]
       }
     }

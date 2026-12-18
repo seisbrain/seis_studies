@@ -19,8 +19,20 @@ $PY scripts/01_spectra.py
 $PY scripts/02_sourcespec.py
 $PY scripts/03_figures.py
 
+# The oracle: SourceSpec 1.8's functions on seis's input of each stage, and its command on the
+# velocity records and on the original counts. After the seis scripts: it first checks that its
+# copy of the seis steps reproduces the results this run wrote.
+$PY scripts/40_oracle_sourcespec.py    # results/oracle_*.csv|json
+
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
+
+# Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/. A rerun on
+# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study").
+if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
+  git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
+  git diff --exit-code --stat -- results/ || { echo "results/ differs from the committed results" >&2; exit 1; }
+fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program the study ran (SourceSpec=1.8, ...).

@@ -17,6 +17,12 @@ These are the scripts, data sources and environment record of the case study at 
    .venv-sourcespec/bin/pip install sourcespec==1.8 six matplotlib==3.8.4 scipy==1.13.1 numpy==2.2.6 obspy==1.5.2
    ```
 
+   The oracle script `scripts/40_oracle_sourcespec.py` also calls SourceSpec's functions directly, stage by stage on seis's output, so SourceSpec goes into the first environment too, without its dependencies (they are there already; SourceSpec 1.8 imports `scipy.integrate.cumtrapz`, which SciPy 1.14 removed, and the script supplies `cumulative_trapezoid` in its place, as seis's oracle tests do):
+
+   ```bash
+   pip install --no-deps sourcespec==1.8 six
+   ```
+
 2. Run everything, from fetching the data to the figures, from this folder:
 
    ```bash

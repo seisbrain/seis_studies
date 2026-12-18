@@ -1,0 +1,464 @@
+{
+  "oracles": {
+    "spectra": "SourceSpec 1.8 (functions called on seis's input of each stage)",
+    "records": "ObsPy 1.5.2"
+  },
+  "wood_anderson": {
+    "tolerance": 1e-09,
+    "traces": 120,
+    "observed": 2.568029440258047e-15,
+    "identical_samples": 24707,
+    "samples": 436813
+  },
+  "amplitudes": {
+    "tolerance": 1e-09,
+    "amplitudes": 80,
+    "observed": 2.568029440258047e-15,
+    "identical": 14
+  },
+  "channel_ml": {
+    "tolerance": 1e-12,
+    "observed": 4.440892098500626e-16,
+    "identical": 74,
+    "magnitudes": 80
+  },
+  "event_ml": {
+    "tolerance": 1e-12,
+    "events": 8,
+    "observed": 0.0,
+    "identical": 8,
+    "station_counts_equal": true
+  },
+  "component_spectra": {
+    "tolerance": 1e-09,
+    "spectra": 240,
+    "observed": 2.301876089677226e-11,
+    "nan_pattern_equal": true
+  },
+  "combined_spectra": {
+    "tolerance": 1e-09,
+    "spectra": 40,
+    "observed": 9.966676298395395e-12,
+    "weight_observed": 5.1735127304775724e-12,
+    "snr_observed": 7.569052995883416e-13,
+    "smoothing_replica": 0.0
+  },
+  "fits": {
+    "tolerance": {
+      "mw": 0.001,
+      "fc_relative": 0.005,
+      "t_star": 0.0005,
+      "misfit": "seis at most 1e-6 above"
+    },
+    "fits": 40,
+    "within": 24,
+    "seis_misfit_not_larger": 40,
+    "worst_misfit_ratio": 0.9999999999902379,
+    "best_misfit_ratio": 0.95655178662973,
+    "outside": [
+      {
+        "event_id": "smi:local/248828",
+        "station": "P18A",
+        "mw_difference": 0.011068997065801778,
+        "fc_relative": 0.04964233836171824,
+        "t_star_difference": 0.002301835331117108,
+        "misfit_ratio": 0.9991964858372804
+      },
+      {
+        "event_id": "smi:local/248839",
+        "station": "Q16A",
+        "mw_difference": 0.0799681359732225,
+        "fc_relative": 0.14996706655371556,
+        "t_star_difference": 0.0013609279381899195,
+        "misfit_ratio": 0.9585388831405975
+      },
+      {
+        "event_id": "smi:local/248839",
+        "station": "SRU",
+        "mw_difference": 0.004219918926956723,
+        "fc_relative": 0.013029234715613392,
+        "t_star_difference": 0.0003901565486878894,
+        "misfit_ratio": 0.9999101504248121
+      },
+      {
+        "event_id": "smi:local/248839",
+        "station": "R17A",
+        "mw_difference": 0.005813796831671159,
+        "fc_relative": 0.02884127187777265,
+        "t_star_difference": 0.001354876573744751,
+        "misfit_ratio": 0.9993844151451082
+      },
+      {
+        "event_id": "smi:local/248843",
+        "station": "P18A",
+        "mw_difference": 0.004820574143690415,
+        "fc_relative": 0.04416813436470688,
+        "t_star_difference": 0.0023886130756980706,
+        "misfit_ratio": 0.9988218722566357
+      },
+      {
+        "event_id": "smi:local/248843",
+        "station": "Q15A",
+        "mw_difference": 0.0006535157361109434,
+        "fc_relative": 0.013087902923389256,
+        "t_star_difference": 0.0016272025701668247,
+        "misfit_ratio": 0.9999871474124891
+      },
+      {
+        "event_id": "smi:local/248843",
+        "station": "O18A",
+        "mw_difference": 0.007597293510940073,
+        "fc_relative": 0.2879964325949311,
+        "t_star_difference": 0.038955195799782155,
+        "misfit_ratio": 0.9968253956446593
+      },
+      {
+        "event_id": "smi:local/248882",
+        "station": "Q16A",
+        "mw_difference": 0.0031103419832225754,
+        "fc_relative": 0.005869642480680962,
+        "t_star_difference": 4.0514100857431956e-05,
+        "misfit_ratio": 0.9999418937233718
+      },
+      {
+        "event_id": "smi:local/248883",
+        "station": "SRU",
+        "mw_difference": 0.0007242384826147141,
+        "fc_relative": 0.0056640941200332955,
+        "t_star_difference": 0.0002936676971315097,
+        "misfit_ratio": 0.999948467413439
+      },
+      {
+        "event_id": "smi:local/248883",
+        "station": "P18A",
+        "mw_difference": 0.004716891721328054,
+        "fc_relative": 0.026847391673716248,
+        "t_star_difference": 0.001171550880153499,
+        "misfit_ratio": 0.9997509410411414
+      },
+      {
+        "event_id": "smi:local/248887",
+        "station": "SRU",
+        "mw_difference": 0.02118679301700377,
+        "fc_relative": 0.9632634172899533,
+        "t_star_difference": 0.02244331097917812,
+        "misfit_ratio": 0.95655178662973
+      },
+      {
+        "event_id": "smi:local/248887",
+        "station": "R17A",
+        "mw_difference": 0.0009950602218751214,
+        "fc_relative": 0.011428557633199485,
+        "t_star_difference": 0.0006151946725136762,
+        "misfit_ratio": 0.9997763713516054
+      },
+      {
+        "event_id": "smi:local/248891",
+        "station": "Q16A",
+        "mw_difference": 0.0024295353406253994,
+        "fc_relative": 0.007315657015893593,
+        "t_star_difference": 0.00021505475910307825,
+        "misfit_ratio": 0.9999767879512699
+      },
+      {
+        "event_id": "smi:local/248891",
+        "station": "P18A",
+        "mw_difference": 0.0024851561160570412,
+        "fc_relative": 0.0029711623089881197,
+        "t_star_difference": 0.0001769463527276638,
+        "misfit_ratio": 0.9998598098985048
+      },
+      {
+        "event_id": "smi:local/248891",
+        "station": "Q15A",
+        "mw_difference": 0.001199099517278146,
+        "fc_relative": 0.01213717059393318,
+        "t_star_difference": 0.001491449361204128,
+        "misfit_ratio": 0.9999587781613002
+      },
+      {
+        "event_id": "smi:local/248925",
+        "station": "P17A",
+        "mw_difference": 0.0047615173216710716,
+        "fc_relative": 0.012688996253684458,
+        "t_star_difference": 0.00022448915777113776,
+        "misfit_ratio": 0.9998666833039854
+      }
+    ]
+  },
+  "derived": {
+    "tolerance": 1e-12,
+    "m0": {
+      "compared": 39,
+      "identical": 39,
+      "observed": 0.0
+    },
+    "radius": {
+      "compared": 39,
+      "identical": 39,
+      "observed": 0.0
+    },
+    "stress_drop": {
+      "compared": 39,
+      "identical": 19,
+      "observed": 3.517037976080046e-16
+    },
+    "quality_factor": {
+      "compared": 39,
+      "identical": 39,
+      "observed": 0.0
+    }
+  },
+  "energy": {
+    "tolerance": 1e-09,
+    "energies": 37,
+    "sourcespec_sum": 0.19855510953465366,
+    "sourcespec_sum_median": 0.005229373087770499,
+    "trapezoid": 1.2195668146148947e-14,
+    "oracle_only_nan": [
+      {
+        "event_id": "smi:local/248843",
+        "station": "O18A",
+        "oracle_noise_ratio": 1.0036815474454237,
+        "trapezoid_noise_ratio": 0.9909657865064746
+      }
+    ],
+    "both_nan": 1
+  },
+  "averages": {
+    "tolerance": 1e-12,
+    "events": 8,
+    "parameters": {
+      "mw": {
+        "observed": 1.6973088313625353e-16,
+        "identical": 6,
+        "counts_equal": true
+      },
+      "m0": {
+        "observed": 1.2363964868825231e-14,
+        "identical": 3,
+        "counts_equal": true
+      },
+      "fc": {
+        "observed": 1.9340892668916268e-16,
+        "identical": 6,
+        "counts_equal": true
+      },
+      "t_star": {
+        "observed": 4.810624775545576e-16,
+        "identical": 4,
+        "counts_equal": true
+      },
+      "radius": {
+        "observed": 1.2016484385568606e-15,
+        "identical": 3,
+        "counts_equal": true
+      },
+      "stress_drop": {
+        "observed": 2.179154493355307e-15,
+        "identical": 2,
+        "counts_equal": true
+      },
+      "quality_factor": {
+        "observed": 3.7861365307943775e-16,
+        "identical": 2,
+        "counts_equal": true
+      },
+      "energy": {
+        "observed": 0.0,
+        "identical": 8,
+        "counts_equal": true
+      },
+      "apparent_stress": {
+        "observed": 3.0917572109196636e-15,
+        "identical": 2,
+        "counts_equal": true
+      }
+    }
+  },
+  "scaling": {
+    "events": 8,
+    "oracle_inside": 1,
+    "seis_inside": 1,
+    "same_events": true
+  },
+  "peaks": {
+    "tolerance": {
+      "response": 1e-09,
+      "filter": 1e-11,
+      "peak": "equal"
+    },
+    "traces": 399,
+    "response": 2.959414206522449e-15,
+    "filter": 0.0,
+    "filter_identical_traces": 399,
+    "response_identical_samples": 71516,
+    "samples": 1621246,
+    "peaks_identical": 399
+  },
+  "end_to_end": {
+    "velocity": {
+      "stations": 4,
+      "fitted": 4,
+      "fitter_within": 2,
+      "seis_misfit_not_larger": 4,
+      "spectra_tolerance": 1e-09,
+      "spectra_observed": 4.831317904529284e-12,
+      "grid_observed": 6.22739874683816e-16,
+      "processing_change": 0.28526477008660567,
+      "mw_difference": {
+        "P17A": 0.21590023664433566,
+        "Q16A": 0.004434984883563864,
+        "R17A": 0.015517020259938175,
+        "SRU": 0.004674223051604365
+      },
+      "fc_ratio": {
+        "P17A": 1.7343183611162487,
+        "Q16A": 1.0054889343399205,
+        "R17A": 1.1235165241379852,
+        "SRU": 1.0994112831647573
+      }
+    },
+    "original": {
+      "stations": 4,
+      "fitted": 4,
+      "fitter_within": 1,
+      "seis_misfit_not_larger": 4,
+      "spectra_tolerance": 1e-09,
+      "spectra_observed": 8.759880961125413e-12,
+      "grid_observed": 6.22739874683816e-16,
+      "processing_change": 1.531454230976629,
+      "mw_difference": {
+        "P17A": 0.5225596476003194,
+        "Q16A": 0.4394866667270647,
+        "R17A": 0.0285659250566912,
+        "SRU": 0.0019307871468692284
+      },
+      "fc_ratio": {
+        "P17A": 1.448905078188592,
+        "Q16A": 2.076837397954198,
+        "R17A": 1.189795159488364,
+        "SRU": 1.11218567181075
+      }
+    }
+  },
+  "settings": {
+    "sourcespec_in_process": {
+      "wave_type": "S",
+      "free_surface_amplification": 2.0,
+      "geom_spread_model": "r_power_n",
+      "geom_spread_n_exponent": 1.0,
+      "rps": 0.62,
+      "weighting": "noise",
+      "inv_algorithm": "TNC",
+      "fc_min_max": [
+        0.5,
+        14
+      ],
+      "t_star_min_max": [
+        0.001,
+        0.25
+      ],
+      "event": {
+        "hypocenter": {
+          "vp": 6.1,
+          "vs": 3.5,
+          "rho": 2500.0
+        }
+      }
+    },
+    "sourcespec_in_process_note": "all other settings SourceSpec 1.8's defaults; scipy.integrate.cumtrapz, which SourceSpec 1.8 imports and SciPy 1.14 removed, supplied as cumulative_trapezoid, as seis's oracle tests do",
+    "sourcespec_velocity_run": {
+      "correct_instrumental_response": false,
+      "trace_units": "vel",
+      "vp_tt": 6.1,
+      "vs_tt": 3.5,
+      "p_arrival_tolerance": 10,
+      "s_arrival_tolerance": 10,
+      "vp_source": "6.1,",
+      "vs_source": "3.5,",
+      "rho_source": "2500,",
+      "vp_stations": 6.1,
+      "vs_stations": 3.5,
+      "rho_stations": 2500,
+      "noise_pre_time": 6,
+      "signal_pre_time": 1,
+      "win_length": 5,
+      "wave_type": "S",
+      "clipping_detection_algorithm": "none",
+      "bp_freqmin_broadb": 0.05,
+      "bp_freqmax_broadb": 19,
+      "freq1_broadb": 0.5,
+      "freq2_broadb": 14,
+      "fc_min_max": "0.5, 14",
+      "t_star_min_max": "0.001, 0.25",
+      "weighting": "noise",
+      "inv_algorithm": "TNC",
+      "free_surface_amplification": 2,
+      "rps": 0.62,
+      "geom_spread_model": "r_power_n",
+      "geom_spread_n_exponent": 1,
+      "plot_save": false,
+      "plot_show": false,
+      "html_report": false
+    },
+    "sourcespec_original_run": {
+      "correct_instrumental_response": true,
+      "trace_units": "auto",
+      "vp_tt": 6.1,
+      "vs_tt": 3.5,
+      "p_arrival_tolerance": 10,
+      "s_arrival_tolerance": 10,
+      "vp_source": "6.1,",
+      "vs_source": "3.5,",
+      "rho_source": "2500,",
+      "vp_stations": 6.1,
+      "vs_stations": 3.5,
+      "rho_stations": 2500,
+      "noise_pre_time": 6,
+      "signal_pre_time": 1,
+      "win_length": 5,
+      "wave_type": "S",
+      "clipping_detection_algorithm": "clipping_score",
+      "bp_freqmin_broadb": 0.3,
+      "bp_freqmax_broadb": 16,
+      "freq1_broadb": 0.5,
+      "freq2_broadb": 14,
+      "fc_min_max": "0.5, 14",
+      "t_star_min_max": "0.001, 0.25",
+      "weighting": "noise",
+      "inv_algorithm": "TNC",
+      "free_surface_amplification": 2,
+      "rps": 0.62,
+      "geom_spread_model": "r_power_n",
+      "geom_spread_n_exponent": 1,
+      "plot_save": false,
+      "plot_show": false,
+      "html_report": false
+    },
+    "obspy": {
+      "remove_response": {
+        "output": "VEL",
+        "pre_filt": [
+          0.15,
+          0.3,
+          16,
+          19
+        ],
+        "water_level": 60
+      },
+      "filter": {
+        "freqmin": 0.3,
+        "freqmax": 16,
+        "corners": 4,
+        "zerophase": true
+      },
+      "simulate_seismometer": {
+        "paz_simulate": "WOODANDERSON",
+        "taper": false,
+        "zero_mean": false,
+        "pitsasim": false
+      }
+    }
+  }
+}

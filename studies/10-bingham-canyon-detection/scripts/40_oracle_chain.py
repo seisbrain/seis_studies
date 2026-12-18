@@ -1,0 +1,247 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+"""The oracles of the chain, stage by stage on seis's own output from the stage before, then the
+originals chained end to end (scripts/chain_oracle.py):
+
+- response removal and band-pass: ObsPy 1.5.2, on the merged records and the original StationXML;
+- picks: filterpicker 1.1.0 (a Python reimplementation of FilterPicker, not Lomax's program);
+- association: PyOcto 0.2.2 on the stations, picks, station tables and settings seis's Octo
+  passed on;
+- location: Hypoinverse 1.41 (hyp2000 from SEIS_BIN_DIR).
+
+seis is rerun as scripts/01_bingham.py runs it and must reproduce the results it wrote; then once
+more in its legacy modes (`legacy_filterpicker110`, `legacy_pyocto`, `legacy_hypoinverse141`),
+which undo its documented deviations from those originals, to isolate them.
+"""
+
+from pathlib import Path
+import json
+import os
+import shutil
+import sys
+import tempfile
+import warnings
+
+import numpy as np
+import obsplus
+import obspy
+import pandas as pd
+from obspy.geodetics import gps2dist_azimuth
+import seis.waveform as wf
+from seis import core, pick
+from seis.core import velocity
+import seis.associate.octo as octo
+import seis.locate.hypoinverse as hypo
+
+sys.path.insert(0, str(Path(__file__).parent))
+import chain_oracle as co  # noqa: E402
+
+STUDY = Path(__file__).resolve().parents[1]
+DATA = STUDY / "data"
+OUT = STUDY / "results"
+if not (Path(os.environ.get("SEIS_BIN_DIR", "")) / "hyp2000").is_file():
+    raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (hyp2000): seis's scripts/build_reference.sh")
+assert co.ref_pyocto.available() and co.ref_pick.have_filterpicker110(), "pyocto==0.2.2 and filterpicker==1.1.0"
+warnings.simplefilter("ignore")
+
+
+def save(name, value):
+    (OUT / f"{name}.json").write_text(json.dumps(
+        value, indent=2, ensure_ascii=False, allow_nan=False,
+        default=lambda x: x.item() if hasattr(x, "item") else str(x)) + "\n")
+
+
+def distance(a, b, c, d):
+    return gps2dist_azimuth(a, b, c, d)[0] / 1000
+
+
+# --- seis, as scripts/01_bingham.py runs it -------------------------------------------------------
+ds = obsplus.load_dataset("bingham_test")
+inv = ds.station_client
+root = DATA / "obsplus/bingham_test/waveforms"
+records = obspy.Stream()
+for path in sorted(root.rglob("*.mseed")):
+    records += obspy.read(path, format="MSEED")
+records.sort()
+pieces = []
+for tr in records:  # 01_bingham.py's merge of identical overlaps (it checked there are no conflicts)
+    if pieces and pieces[-1].id == tr.id:
+        a = pieces[-1]
+        k = round((tr.stats.starttime - a.stats.starttime) * a.stats.sampling_rate)
+        n = min(len(a) - k, len(tr))
+        if n >= 0:
+            pieces[-1] = a + tr
+            continue
+    pieces.append(tr)
+st = wf.from_obspy(obspy.Stream(pieces))
+minimum = 4
+zlim = (-3000, 20000)
+vp = np.array([3400, 5900, 6400, 7500, 7900])
+model = velocity.layered_model(np.array([0, 1400, 15500, 25400, 42000]) - 1500, vp, vp / 1.74)
+table = octo.station_tables(model, inv, xdist=200000, zlim=zlim)
+response = dict(output="VEL", pre_filt=(.3, .6, 25, 40), water_level=60, zero_mean=False, taper=False)
+band = dict(freqmin=2, freqmax=15, corners=4, zerophase=False)
+association = dict(zlim=zlim, n_picks=minimum, n_p_picks=minimum, n_s_picks=0, n_p_and_s_picks=0)
+vel = st.detrend("linear").taper(.05, max_length=1).remove_response(inv, **response)
+vertical = vel.select(component="Z")
+filtered = vertical.filter("bandpass", **band)
+raw = pick.filterpicker(filtered).sort_values("time").reset_index(drop=True)
+triggers = pd.read_csv(OUT / "triggers.csv", dtype={"location": str}, keep_default_na=False)
+codes = ["network", "station", "location", "channel", "phase_hint"]
+assert len(raw) == len(triggers) and (raw[codes].astype(str).to_numpy() == triggers[codes].to_numpy()).all()
+assert (raw.time.to_numpy() == pd.to_datetime(triggers.time).to_numpy()).all()  # the study's picks
+work = Path(tempfile.mkdtemp(prefix="seis-octo-"))  # PyOcto's table files
+recorder = co.Octo(work)
+with recorder.record():
+    associations = octo.associate(raw, inv, table, **association)
+catalog = core.to_catalog(associations)
+located = hypo.locate(catalog, inv, model)
+study = pd.read_csv(OUT / "predictions.csv")
+assert len(located) == len(study) and [str(e.resource_id) for e in located] == study.event_id.tolist()
+assert np.allclose([e.preferred_origin().latitude for e in located], study.lat, rtol=0, atol=1e-12)
+
+# --- Stage 1: response removal, ObsPy on the merged records and the original StationXML ---------
+obspy_inv = obspy.Inventory()
+for path in sorted((DATA / "obsplus/bingham_test/stations").glob("*.xml")):
+    obspy_inv += obspy.read_inventory(str(path))
+theirs = co.obspy_velocity(obspy.Stream([tr.copy() for tr in pieces]), obspy_inv, response)
+response_rows = co.compare_traces(vel, theirs)
+response_rows.to_csv(OUT / "oracle_response.csv", index=False)
+
+# --- Stage 2: band-pass of seis's verticals ------------------------------------------------------
+bandpass_rows = co.compare_traces(filtered, co.obspy_bandpass(vertical, **band))
+bandpass_rows.to_csv(OUT / "oracle_bandpass.csv", index=False)
+
+# --- Stage 3: FilterPicker on seis's filtered verticals -----------------------------------------
+picks = co.filterpicker(filtered)
+seis_picks = picks[picks.source == "seis"]
+assert (np.sort(seis_picks.time.to_numpy()) == np.sort(pd.to_datetime(triggers.time).to_numpy())).all()  # the same picks as the study's
+picks.to_csv(OUT / "oracle_picks.csv", index=False)
+pick_summary = dict(default=co.compare_picks(picks, "seis", "filterpicker110"),
+                    legacy=co.compare_picks(picks, "seis_legacy", "filterpicker110"))
+
+# --- Stage 4: association of seis's picks -------------------------------------------------------
+oracle_octo = co.Octo(work)
+with oracle_octo.pyocto():
+    octo.associate(raw, inv, table, **association)
+legacy_octo = co.Octo(work)
+with legacy_octo.record():
+    octo.associate(raw, inv, table, legacy_pyocto=True, **association)
+octo_summary = dict(default=co.compare_octo(recorder.calls[0]["out"], oracle_octo.calls[0]["out"]),
+                    legacy=co.compare_octo(legacy_octo.calls[0]["out"], oracle_octo.calls[0]["out"]),
+                    stations=len(recorder.calls[0]["ids"]), picks=len(raw),
+                    time_before=float(recorder.calls[0]["kwargs"]["time_before"]))
+co.octo_events(oracle_octo.calls[0]["out"]).assign(picks=lambda d: d.picks.map(sorted)).to_csv(
+    OUT / "oracle_octo_events.csv", index=False)
+
+# --- Stage 5: location of seis's catalog ----------------------------------------------------------
+oracle_located = co.hypoinverse(catalog, inv, model)
+hypo_rows, hypo_summary = co.compare_locations(located, oracle_located)
+legacy_rows, legacy_summary = co.compare_locations(hypo.locate(catalog, inv, model, legacy_hypoinverse141=True),
+                                                   oracle_located)
+# The experiment: seis's oracle wrapper writes the picks to Hypoinverse's phase cards to 0.01 s
+# (the cards' precision), seis locates them as they are; some traces start between samples of a
+# 0.01 s grid. seis, both modes, on the picks rounded to 0.01 s, the picks Hypoinverse read.
+rounded = catalog.replace(events=[e.replace(picks=[p.replace(time=obspy.UTCDateTime(ns=round(p.time.ns / 1e7) * 10**7))
+                                                    for p in e.picks]) for e in catalog])
+moved = [abs(a.time - b.time) for e, f in zip(catalog, rounded) for a, b in zip(e.picks, f.picks)]
+rounded_rows, rounded_summary = co.compare_locations(hypo.locate(rounded, inv, model), oracle_located)
+rounded_legacy_rows, rounded_legacy_summary = co.compare_locations(
+    hypo.locate(rounded, inv, model, legacy_hypoinverse141=True), oracle_located)
+hypo_rows.assign(mode="default").to_csv(OUT / "oracle_locations.csv", index=False)
+pd.concat([legacy_rows.assign(mode="legacy"), rounded_rows.assign(mode="default, picks to 0.01 s"),
+           rounded_legacy_rows.assign(mode="legacy, picks to 0.01 s")]).to_csv(
+    OUT / "oracle_locations_experiments.csv", index=False)
+
+# --- End to end: ObsPy -> filterpicker 1.1.0 -> PyOcto -> Hypoinverse ----------------------------
+e2e_filtered = theirs.select(component="Z").copy().filter("bandpass", **band)
+e2e_picks = co.picks_table(co.filterpicker(e2e_filtered).query("source == 'filterpicker110'"), "filterpicker110")
+chain = co.Octo(work)
+with chain.pyocto():
+    e2e_events = octo.associate(e2e_picks, inv, table, **association)
+e2e_catalog = core.to_catalog(e2e_events)
+e2e_located = co.hypoinverse(e2e_catalog, inv, model)
+reviewed = pd.read_csv(OUT / "reviewed.csv", parse_dates=["time"])
+reference = pd.read_csv(OUT / "reference.csv", parse_dates=["time"])
+
+
+def nearest(candidates):
+    """01_bingham.py's one-to-one pairing, closest first."""
+    used, pairs = set(), {}
+    for _, i, j in sorted(candidates):
+        if i not in pairs and j not in used:
+            pairs[i] = j
+            used.add(j)
+    return pairs
+
+
+def scores(located, events):
+    """01_bingham.py's scoring of a located catalog and its event tables: events paired one to one
+    by origin time within 2 s, then the reviewed P picks of each pair matched by station within
+    1 s; the acceptance's medians."""
+    new = []
+    for e in located:
+        o = e.preferred_origin()
+        if o is not None and o.method_id is not None and o.method_id.id.endswith("hypoinverse"):
+            new.append(dict(event_id=str(e.resource_id), time=pd.Timestamp(o.time.datetime), lat=o.latitude,
+                            lon=o.longitude, depth=o.depth / 1000))
+    pred = pd.DataFrame(new)
+    pairs = nearest((abs((r.time - p.time).total_seconds()), i, j) for i, r in reference.iterrows()
+                    for j, p in pred.iterrows() if abs((r.time - p.time).total_seconds()) <= 2)
+    mapping = {pred.loc[j, "event_id"]: reference.loc[i, "event_id"] for i, j in pairs.items()}
+    matches = pd.DataFrame([dict(dt=(pred.loc[j, "time"] - reference.loc[i, "time"]).total_seconds(),
+                                 horizontal=distance(reference.loc[i, "latitude"], reference.loc[i, "longitude"],
+                                                     pred.loc[j, "lat"], pred.loc[j, "lon"]),
+                                 vertical=pred.loc[j, "depth"] - reference.loc[i, "depth"] / 1000)
+                            for i, j in pairs.items()])
+    assigned = events.picks.assign(time=lambda d: pd.to_datetime(d.time))
+    candidates = []
+    for i, r in reviewed.iterrows():
+        for j, p in assigned[(assigned.network == r.network) & (assigned.station == r.station)].iterrows():
+            if mapping.get(p.event_id) == r.event_id:
+                candidates.append((abs((p.time - r.time).total_seconds()), i, j))
+    selection = nearest(c for c in candidates if c[0] <= 1)
+    errors = [(assigned.loc[j, "time"] - reviewed.loc[i, "time"]).total_seconds() for i, j in selection.items()]
+    return dict(located=len(pred), matched_events=len(pairs), extra_events=len(pred) - len(pairs),
+                associated=len(assigned), matched_picks=len(errors),
+                median_abs_pick_error=float(np.median(np.abs(errors))) if errors else None,
+                median_abs_time=float(matches.dt.abs().median()) if len(matches) else None,
+                median_horizontal_km=float(matches.horizontal.median()) if len(matches) else None,
+                median_abs_vertical_km=float(matches.vertical.abs().median()) if len(matches) else None)
+
+
+# The experiment: seis's own chain with FilterPicker in legacy mode (1.1.0's picks), to separate
+# the picker's documented differences from the rest of the chain.
+legacy_picks = pick.filterpicker(filtered, legacy_filterpicker110=True).sort_values("time").reset_index(drop=True)
+legacy_events = octo.associate(legacy_picks, inv, table, **association)
+legacy_located = hypo.locate(core.to_catalog(legacy_events), inv, model)
+end_to_end = dict(seis=scores(located, associations), oracles=scores(e2e_located, e2e_events),
+                  seis_legacy_picks=scores(legacy_located, legacy_events),
+                  oracle_picks=len(e2e_picks), oracle_events=len(e2e_catalog))
+study_score = json.loads((OUT / "score.json").read_text())
+assert end_to_end["seis"]["matched_picks"] == study_score["matched"]  # the same scoring as the study's
+
+# --- Tolerances, observed values and verdicts ----------------------------------------------------
+summary = dict(
+    oracles=dict(response="ObsPy 1.5.2", picks="filterpicker 1.1.0 (Bagagli's NumPy reimplementation of FilterPicker)",
+                 association="PyOcto 0.2.2", location="Hypoinverse 1.41 (hyp2000, seis bbe14a0 vendor/, line endings only)"),
+    response=dict(tolerance=1e-9, traces=len(response_rows), observed=float(response_rows.relative.max()),
+                  identical_samples=int(response_rows.identical.sum()), samples=int(response_rows.samples.sum())),
+    bandpass=dict(tolerance=1e-11, traces=len(bandpass_rows), observed=float(bandpass_rows.relative.max()),
+                  identical_samples=int(bandpass_rows.identical.sum()), samples=int(bandpass_rows.samples.sum())),
+    filterpicker=dict(pick_summary, uncertainty_tolerance=1e-12),
+    octo=octo_summary,
+    hypoinverse=dict(default=hypo_summary, legacy=legacy_summary, rounded=rounded_summary,
+                     rounded_legacy=rounded_legacy_summary, picks_moved_by_rounding=int(sum(m > 0 for m in moved)),
+                     picks=len(moved), largest_rounding=float(max(moved)),
+                     depth_uncertainty_km=[float(e.preferred_origin().depth_errors.uncertainty) / 1000 for e in located]),
+    end_to_end=end_to_end,
+    settings=dict(response=response, taper=dict(max_percentage=0.05, type="hann", max_length=1), band=band,
+                  filterpicker=dict(pick.DEFAULTS["filterpicker"]), association=association,
+                  pyocto_model="seis's station tables of the model (octo.station_tables, plfd eikonal, 1000 m), "
+                               "as PyOcto's StationSpecificVelocityModel1D directory, tolerance 2 s",
+                  hypoinverse=dict(hypo.DEFAULTS)),
+)
+save("oracle_comparison", summary)
+shutil.rmtree(work)
+print(json.dumps({k: v for k, v in summary.items() if k != "settings"}, indent=1, default=str)[:6000])

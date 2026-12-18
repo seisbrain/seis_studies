@@ -1,0 +1,367 @@
+{
+  "oracles": {
+    "response": "ObsPy 1.5.2",
+    "picks": "filterpicker 1.1.0 (Bagagli's NumPy reimplementation of FilterPicker)",
+    "association": "PyOcto 0.2.2",
+    "location": "Hypoinverse 1.41 (hyp2000, seis bbe14a0 vendor/, line endings only)"
+  },
+  "response": {
+    "tolerance": 1e-09,
+    "traces": 69,
+    "observed": 1.8198405597892252e-13,
+    "identical_samples": 14430,
+    "samples": 828000
+  },
+  "bandpass": {
+    "tolerance": 1e-11,
+    "traces": 12,
+    "observed": 0.0,
+    "identical_samples": 144000,
+    "samples": 144000
+  },
+  "filterpicker": {
+    "default": {
+      "seis": 33,
+      "filterpicker110": 25,
+      "same_sample": 20,
+      "same_band": 12,
+      "same_uncertainty": 11,
+      "uncertainty_relative": 0.5
+    },
+    "legacy": {
+      "seis_legacy": 25,
+      "filterpicker110": 25,
+      "same_sample": 25,
+      "same_band": 25,
+      "same_uncertainty": 25,
+      "uncertainty_relative": 0.0
+    },
+    "uncertainty_tolerance": 1e-12
+  },
+  "octo": {
+    "default": {
+      "seis_events": 1,
+      "oracle_events": 1,
+      "same_picks": 1,
+      "seis_assignments": 11,
+      "oracle_assignments": 11,
+      "time": 0.0,
+      "horizontal": 0.0,
+      "depth": 0.0,
+      "identical": 1,
+      "residual": 0.0
+    },
+    "legacy": {
+      "seis_events": 1,
+      "oracle_events": 1,
+      "same_picks": 1,
+      "seis_assignments": 11,
+      "oracle_assignments": 11,
+      "time": 0.0,
+      "horizontal": 0.0,
+      "depth": 0.0,
+      "identical": 1,
+      "residual": 0.0
+    },
+    "stations": 12,
+    "picks": 33,
+    "time_before": 116.09270282265445,
+    "xlim": [
+      -149269.95726496415,
+      150435.3036630261
+    ],
+    "ylim": [
+      -198429.12240474744,
+      199570.16872883923
+    ]
+  },
+  "hypoinverse": {
+    "model_layers": 21,
+    "layers_read": 20,
+    "default": {
+      "worst": {
+        "horizontal": 11.484863476451073,
+        "depth": 64.92363521305015,
+        "time": 0.009474,
+        "rms": 0.0025711442704136195,
+        "gap": 1.1378283219672198,
+        "error": 0.0,
+        "residual": 0.00904966213153316,
+        "weight": 0.008267195000444816,
+        "distance": 58.528394823564405,
+        "azimuth": 1.017982247315075,
+        "takeoff": 0.7943799617750642
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": true,
+        "depth": true,
+        "time": true,
+        "rms": true,
+        "gap": true,
+        "error": true,
+        "residual": true,
+        "weight": true,
+        "distance": true,
+        "azimuth": true,
+        "takeoff": true
+      },
+      "flips": 0,
+      "arrivals": 11
+    },
+    "legacy": {
+      "worst": {
+        "horizontal": 19.39733283447975,
+        "depth": 9.931452514436387,
+        "time": 0.00657,
+        "rms": 0.003962902363893683,
+        "gap": 0.0,
+        "error": 0.0,
+        "residual": 0.00704107110047536,
+        "weight": 0.005979017696938982,
+        "distance": 53.9302177385461,
+        "azimuth": 0.0,
+        "takeoff": 0.8236281587595187
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": true,
+        "depth": true,
+        "time": true,
+        "rms": true,
+        "gap": true,
+        "error": true,
+        "residual": true,
+        "weight": true,
+        "distance": true,
+        "azimuth": true,
+        "takeoff": true
+      },
+      "flips": 0,
+      "arrivals": 11
+    },
+    "seis_21_vs_20_layers": {
+      "worst": {
+        "horizontal": 3716.984485254326,
+        "depth": 25257.94698071957,
+        "time": 0.051793,
+        "rms": 0.022728688676563816,
+        "gap": 4.9566893804273775,
+        "error": 1705.1580807467556,
+        "residual": 5.6873218518443185,
+        "weight": 0.5723556121332976,
+        "distance": 3715.4453763527904,
+        "azimuth": 3.9059748869794078,
+        "takeoff": 60.97608348353603
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": false,
+        "depth": false,
+        "time": false,
+        "rms": false,
+        "gap": false,
+        "error": false,
+        "residual": false,
+        "weight": false,
+        "distance": false,
+        "azimuth": false,
+        "takeoff": false
+      },
+      "flips": 0,
+      "arrivals": 11
+    }
+  },
+  "end_to_end": {
+    "seis": {
+      "events": 1,
+      "located": 1,
+      "associated": 11,
+      "matched": 10,
+      "median_abs_error": 0.0894315,
+      "time_error": -1.927681,
+      "epicentral_km": 5.966548775728712,
+      "depth_km": 4.92712938406738,
+      "depth_error_km": 3.5328706159326204,
+      "rms": 0.10529983294697744
+    },
+    "seis_20_layers": {
+      "events": 1,
+      "located": 1,
+      "associated": 11,
+      "matched": 10,
+      "median_abs_error": 0.0894315,
+      "time_error": -1.979474,
+      "epicentral_km": 4.268388852699549,
+      "depth_km": 30.18507636478695,
+      "depth_error_km": 21.72507636478695,
+      "rms": 0.08257114427041362
+    },
+    "oracles": {
+      "events": 1,
+      "located": 1,
+      "associated": 11,
+      "matched": 10,
+      "median_abs_error": 0.0944315,
+      "time_error": -1.95,
+      "epicentral_km": 4.34042234006086,
+      "depth_km": 30.28,
+      "depth_error_km": 21.82,
+      "rms": 0.08
+    },
+    "seis_legacy_picks_20_layers": {
+      "events": 1,
+      "located": 1,
+      "associated": 11,
+      "matched": 10,
+      "median_abs_error": 0.0944315,
+      "time_error": -1.975356,
+      "epicentral_km": 4.332958371541145,
+      "depth_km": 30.446723043129403,
+      "depth_error_km": 21.986723043129402,
+      "rms": 0.08132320618891452
+    },
+    "oracle_picks": 25,
+    "velocity_vs_seis": 5.824926623968226e-14
+  },
+  "settings": {
+    "response": {
+      "output": "VEL",
+      "pre_filt": [
+        0.3,
+        0.6,
+        25,
+        40
+      ],
+      "water_level": 60,
+      "zero_mean": false,
+      "taper": false
+    },
+    "taper": {
+      "max_percentage": 0.05,
+      "type": "hann",
+      "max_length": 1
+    },
+    "band": {
+      "freqmin": 2,
+      "freqmax": 15,
+      "corners": 4,
+      "zerophase": false
+    },
+    "filterpicker": {
+      "filter_window": 3.0,
+      "long_window": 5.0,
+      "up_window": 0.2,
+      "trigger_threshold": 10.0,
+      "pick_threshold": 10.0,
+      "period_ratio": 2,
+      "legacy_filterpicker110": false,
+      "on": 10.0,
+      "off": 5.0
+    },
+    "association": {
+      "zlim": [
+        0,
+        30000
+      ],
+      "n_picks": 6,
+      "n_p_picks": 6,
+      "n_s_picks": 0,
+      "n_p_and_s_picks": 0
+    },
+    "pyocto_model": "seis's travel-time table of the model (plfd eikonal, 1000 m), as a PyOcto VelocityModel1D file, tolerance 2 s, surface velocities the model's top layer",
+    "hypoinverse": {
+      "fix_depth": false,
+      "min_stations": 4,
+      "reading_error": 0.1,
+      "rms_error_factor": 1.0,
+      "max_iterations": 20,
+      "min_adjustment": 40.0,
+      "min_rms_change": 0.001,
+      "keep_weak_events": false,
+      "s_weight": 1.0,
+      "code_weights": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "min_datum_elevation": -120.0,
+      "legacy_hypoinverse141": false,
+      "dxfix": 7000.0,
+      "dzmax": 30000.0,
+      "dzair": 0.5,
+      "damp": 0.9,
+      "eigtol": 0.012,
+      "rback": 0.02,
+      "bacfac": 0.6,
+      "dxmax": 50000.0,
+      "d2far": 250000.0,
+      "distance_weighting": [
+        4,
+        50000.0,
+        1.0,
+        3.0
+      ],
+      "initial_distance_weighting": [
+        100,
+        50000.0,
+        3.0,
+        6.0
+      ],
+      "residual_weighting": [
+        4,
+        0.16,
+        1.5,
+        3.0
+      ],
+      "vp_vs": 1.73,
+      "s_offset": 0.0,
+      "use_catalog_trial": true,
+      "weight_thresholds": [
+        0.05,
+        0.1,
+        0.2,
+        0.4
+      ],
+      "delays": [],
+      "trial_depth": 5000.0
+    }
+  }
+}
