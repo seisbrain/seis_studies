@@ -1,0 +1,194 @@
+{
+ "method": "scripts/checks/first_seis_rerun.sh ran the first run's scripts (seis_studies cc0e0e5) with the first run's seis (db759e8, built from source) on this run's download (17 December 2026), 30 bootstrap samples as in both runs. scripts/checks/growclust_inputs.py then ran GrowClust alone (no bootstrap) with this run's seis (bbe14a0) on each mix of the two pipelines' starting locations, catalog times and correlations, and on each pipeline's inputs less 600 random catalog rows (seeds 0-2).",
+ "first_run": {
+  "growclust_relocated": 2596,
+  "growclust_clusters": 32,
+  "growclust_largest": 580,
+  "growclust_rms_p": 0.1151,
+  "bootstrap_horizontal_m": 102.0,
+  "bootstrap_depth_m": 230.0,
+  "hypodd_relocated": 2611,
+  "relocator_horizontal_m": 284.0,
+  "relocator_abs_depth_m": 526,
+  "kagan_median": 28,
+  "picks": 109414,
+  "catalog_dt_rows": 7940111,
+  "ph2dt_rows": 403934,
+  "cc_measured": 904811,
+  "cc_kept": 102881
+ },
+ "first_seis_this_download": {
+  "growclust_relocated": 2598,
+  "growclust_clusters": 33,
+  "growclust_largest": 557,
+  "growclust_rms_p": 0.1151,
+  "bootstrap_horizontal_m": 106.0,
+  "bootstrap_depth_m": 225.0,
+  "hypodd_relocated": 2609,
+  "relocator_horizontal_m": 293.0,
+  "relocator_abs_depth_m": 557,
+  "kagan_median": 30.58,
+  "mechanisms": 732,
+  "catalog_dt_rows": 7943102,
+  "ph2dt_rows": 404040,
+  "cc_measured": 905081,
+  "cc_kept": 102790,
+  "picks": 109377
+ },
+ "this_run": {
+  "growclust_relocated": 2594,
+  "growclust_clusters": 30,
+  "growclust_largest": 895,
+  "growclust_rms_p": 0.1272,
+  "bootstrap_horizontal_m": 127.0,
+  "bootstrap_depth_m": 297.0,
+  "hypodd_relocated": 2608,
+  "relocator_horizontal_m": 496.0,
+  "relocator_abs_depth_m": 466,
+  "kagan_median": 30.75,
+  "mechanisms": 730,
+  "catalog_dt_rows": 7942511,
+  "ph2dt_rows": 404267,
+  "cc_measured": 905028,
+  "cc_kept": 102809,
+  "picks": 109377
+ },
+ "growclust_input_mixes": [
+  {
+   "locations": "first seis",
+   "catalog_times": "first seis",
+   "correlations": "first seis",
+   "rows": 7943116,
+   "relocated": 2594,
+   "clusters": 34,
+   "largest": 552,
+   "rms_p": 0.1153
+  },
+  {
+   "locations": "this seis",
+   "catalog_times": "first seis",
+   "correlations": "first seis",
+   "rows": 7943116,
+   "relocated": 2595,
+   "clusters": 34,
+   "largest": 565,
+   "rms_p": 0.1151
+  },
+  {
+   "locations": "first seis",
+   "catalog_times": "this seis",
+   "correlations": "first seis",
+   "rows": 7942526,
+   "relocated": 2594,
+   "clusters": 30,
+   "largest": 551,
+   "rms_p": 0.1173
+  },
+  {
+   "locations": "first seis",
+   "catalog_times": "first seis",
+   "correlations": "this seis",
+   "rows": 7943116,
+   "relocated": 2592,
+   "clusters": 30,
+   "largest": 554,
+   "rms_p": 0.1178
+  },
+  {
+   "locations": "this seis",
+   "catalog_times": "this seis",
+   "correlations": "first seis",
+   "rows": 7942526,
+   "relocated": 2595,
+   "clusters": 29,
+   "largest": 565,
+   "rms_p": 0.1173
+  },
+  {
+   "locations": "this seis",
+   "catalog_times": "first seis",
+   "correlations": "this seis",
+   "rows": 7943116,
+   "relocated": 2594,
+   "clusters": 32,
+   "largest": 562,
+   "rms_p": 0.1147
+  },
+  {
+   "locations": "first seis",
+   "catalog_times": "this seis",
+   "correlations": "this seis",
+   "rows": 7942525,
+   "relocated": 2593,
+   "clusters": 30,
+   "largest": 895,
+   "rms_p": 0.1278
+  },
+  {
+   "locations": "this seis",
+   "catalog_times": "this seis",
+   "correlations": "this seis",
+   "rows": 7942525,
+   "relocated": 2594,
+   "clusters": 30,
+   "largest": 895,
+   "rms_p": 0.1272
+  }
+ ],
+ "growclust_drop_600_catalog_rows": [
+  {
+   "inputs": "this seis",
+   "dropped_catalog_rows": 600,
+   "seed": 0,
+   "relocated": 2595,
+   "clusters": 29,
+   "largest": 555,
+   "rms_p": 0.1152
+  },
+  {
+   "inputs": "this seis",
+   "dropped_catalog_rows": 600,
+   "seed": 1,
+   "relocated": 2595,
+   "clusters": 29,
+   "largest": 558,
+   "rms_p": 0.1176
+  },
+  {
+   "inputs": "this seis",
+   "dropped_catalog_rows": 600,
+   "seed": 2,
+   "relocated": 2595,
+   "clusters": 27,
+   "largest": 551,
+   "rms_p": 0.115
+  },
+  {
+   "inputs": "first seis",
+   "dropped_catalog_rows": 600,
+   "seed": 0,
+   "relocated": 2591,
+   "clusters": 28,
+   "largest": 607,
+   "rms_p": 0.1161
+  },
+  {
+   "inputs": "first seis",
+   "dropped_catalog_rows": 600,
+   "seed": 1,
+   "relocated": 2596,
+   "clusters": 32,
+   "largest": 560,
+   "rms_p": 0.1158
+  },
+  {
+   "inputs": "first seis",
+   "dropped_catalog_rows": 600,
+   "seed": 2,
+   "relocated": 2598,
+   "clusters": 33,
+   "largest": 584,
+   "rms_p": 0.1169
+  }
+ ]
+}

@@ -153,10 +153,10 @@ for key, metric in [("horizontal", "dh_km"), ("depth", "dz_km")]:
     current = loc[metric]["0.5"]
     score(
         "SCSN " + key + " median",
-        f"{lo} to {hi} km",
+        f"{target} ± 0.01 km",
         current,
-        lo <= current <= hi,
-        f"Previous median {target} km, with its published 5th–95th percentiles",
+        abs(current - target) <= 0.01,
+        "Previous median; the first page printed it to 0.01 km",
     )
 rel = load("relocation_summary")
 for name in ("growclust", "hypodd"):

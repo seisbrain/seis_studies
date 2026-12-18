@@ -50,6 +50,9 @@ if [[ ${KEEP_TABLES:-0} != 1 ]]; then
   $R scripts/26_cleanup.py
 fi
 
+# The seis functions and classes the scripts use, and the papers behind them.
+$R -m seis citations scripts/ --format json --output results/citations.json
+
 # Last: record the environment (tools/environment.py sits beside scripts/ in
 # reproduce.zip, and at the root of the seis_studies repository).
 ENV_TOOL=tools/environment.py
