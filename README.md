@@ -1,6 +1,8 @@
 # seis case studies
 
-Case studies of [seis](https://github.com/seisbrain/seis), the Seismic Environment of Integrated Software, on real earthquake data: what it found, how well each program did, and the bugs and friction met along the way. The site is at https://seisbrain.github.io/seis_studies/ and is also shown in the [seis documentation](https://seisbrain.github.io/seis/) under "Case studies".
+> **Conducted by AI agents, not reviewed by a human.** These case studies were conducted by AI agents, and their results have not been reviewed by a human. Check them before relying on them.
+
+Case studies of [seis](https://github.com/seisbrain/seis), the Seismic Environment of Integrated Software, on real earthquake data: what it found, how well each program did, and the bugs and friction met along the way. The site is at https://seisbrain.github.io/seis_studies/ and is also shown in the [seis documentation](https://seisbrain.github.io/seis/) under "Case Studies".
 
 Each study lives in `studies/<nn>-<slug>/`:
 

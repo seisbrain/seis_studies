@@ -1,4 +1,4 @@
-# Reproduce: Bingham Canyon: event windows to a catalog
+# Reproducing Bingham Canyon: event detection
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/10-bingham-canyon-detection/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

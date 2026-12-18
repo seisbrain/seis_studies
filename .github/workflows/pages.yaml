@@ -58,7 +58,10 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all -- _freeze)"
           test -s _site/studies.json
 
-      - name: Check that the seis documentation can still set a study's theme
+      - name: Check the top of every page (the AI warning, each study's number and finding)
+        run: tools/check_page_top.sh _site
+
+      - name: Check that the seis documentation can still set a study's theme, and hide its AI warning
         # theme/embed.html calls a function internal to Quarto's page script
         run: tools/check_theme_hook.sh _site
 

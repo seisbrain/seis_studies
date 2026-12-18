@@ -1,4 +1,4 @@
-# Reproduce: Waveform-similarity relocation of the 2020 Magna sequence
+# Reproducing Magna: aftershock relocation
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/16-magna-relocation/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

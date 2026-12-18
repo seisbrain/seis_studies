@@ -7,7 +7,9 @@
 # Chrome on every rendered study page, that window.seisStudyTheme (as the docs
 # call it) sets the requested theme, called twice for each: the page is then
 # dark, or light, and only that. (Whether it stores the theme cannot be checked
-# here: on a file:// page Quarto keeps the theme in memory only.)
+# here: on a file:// page Quarto keeps the theme in memory only.) It also checks
+# the AI warning at the top of the page: shown until that first call, as on the
+# site, and hidden after it, as the documentation shows its own.
 #
 #   tools/check_theme_hook.sh [SITE]   # SITE: the rendered site, _site by default
 #
@@ -26,6 +28,11 @@ if command -v timeout >/dev/null; then limit="timeout --kill-after=5 60"; fi
 # Runs after the page's own load handlers; the result goes on <html>.
 probe='<script>window.addEventListener("load", function () { setTimeout(function () {
   var seen = [];
+  var warning = document.querySelector(".study-ai-warning");
+  function shown() {
+    return warning && getComputedStyle(warning).display !== "none" && warning.offsetHeight > 0 ? "shown" : "hidden";
+  }
+  var before = shown();
   function theme() {
     var body = document.body.classList;
     if (body.contains("quarto-dark") && !body.contains("quarto-light")) return "dark";
@@ -41,6 +48,7 @@ probe='<script>window.addEventListener("load", function () { setTimeout(function
     seen.push("error: " + err.message);
   }
   document.documentElement.setAttribute("data-theme-hook", seen.join(" "));
+  document.documentElement.setAttribute("data-ai-warning", before + " " + shown());
 }, 0); });</script>'
 probe="$(printf '%s' "$probe" | tr '\n' ' ')"
 
@@ -54,18 +62,23 @@ for page in "$site"/studies/*/index.html; do
   awk -v head="<base href=\"file://$dir/\">$probe" '{ print } !done && /<head>/ { print head; done = 1 }' \
     "$page" > "$work/probe.html"
   seen=""
+  warned=""
   for try in 1 2; do
-    seen="$($limit "$chrome" --headless --no-sandbox --disable-gpu --no-first-run \
+    $limit "$chrome" --headless --no-sandbox --disable-gpu --no-first-run \
       --user-data-dir="$work/profile-$pages-$try" --virtual-time-budget=5000 \
-      --dump-dom "file://$work/probe.html" 2>/dev/null |
-      sed -n 's/.*data-theme-hook="\([^"]*\)".*/\1/p' | head -n 1)" || true
+      --dump-dom "file://$work/probe.html" > "$work/dom.html" 2>/dev/null || true
+    seen="$(sed -n 's/.*data-theme-hook="\([^"]*\)".*/\1/p' "$work/dom.html" | head -n 1)"
+    warned="$(sed -n 's/.*data-ai-warning="\([^"]*\)".*/\1/p' "$work/dom.html" | head -n 1)"
     [ -n "$seen" ] && break
   done
-  if [ "$seen" = "dark dark light light" ]; then
-    echo "ok: $page"
-  else
+  if [ "$seen" != "dark dark light light" ]; then
     echo "$page: seisStudyTheme gave '${seen:-no result}', not 'dark dark light light'; update theme/embed.html for this Quarto" >&2
     status=1
+  elif [ "$warned" != "shown hidden" ]; then
+    echo "$page: the AI warning was '${warned:-not found}' before and after seisStudyTheme, not 'shown hidden'" >&2
+    status=1
+  else
+    echo "ok: $page"
   fi
 done
 if [ "$pages" -eq 0 ]; then

@@ -1,4 +1,4 @@
-# Reproduce: Mining-induced seismicity in the Green River trona district, Wyoming
+# Reproducing Green River: mining-induced seismicity
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/02-green-river-wyoming/. The raw data (about 340 MB) is not included: `data/SOURCE.md` lists every query and the terms of each source.
 

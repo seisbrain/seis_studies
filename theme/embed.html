@@ -9,7 +9,11 @@ if (window.self !== window.top) document.documentElement.classList.add("study-em
 // reading a study in the docs never changes the theme this site opens with.
 // toggleColorMode is Quarto's (1.11), internal and defined later in the page;
 // tools/check_theme_hook.sh checks this in CI after every render.
+// The documentation also shows the AI warning above the frame, so its first
+// call hides the page's own (theme/common.scss); without that call, on the
+// site or if this script fails, the page's warning stays.
 window.seisStudyTheme = function (dark) {
+  document.documentElement.classList.add("seis-docs-warning");
   toggleColorMode(dark);
 };
 </script>

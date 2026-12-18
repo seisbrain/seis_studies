@@ -1,4 +1,4 @@
-# Reproduce: Crandall Canyon: source spectra and shaking
+# Reproducing Crandall Canyon: source size
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/13-crandall-canyon-source/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

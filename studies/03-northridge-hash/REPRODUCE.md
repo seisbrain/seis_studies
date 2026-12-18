@@ -1,4 +1,4 @@
-# Reproduce: HASH on the 1994 Northridge cluster
+# Reproducing Northridge: HASH mechanisms
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/03-northridge-hash/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

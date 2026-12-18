@@ -76,6 +76,22 @@ $study-fade: 2.5rem;
   }
 }
 
+// The AI warning at the top of every page (tools/quarto/page-top.lua): bigger
+// than a note, with a heavy border. Inside the seis documentation, which shows
+// the same warning above the frame, it goes once the documentation has called
+// seisStudyTheme (theme/embed.html).
+.study-ai-warning .callout {
+  font-size: 1.1rem;
+  border-width: 2px;
+  border-left-width: .5rem;
+  margin: .75rem 0 1rem;
+}
+.study-ai-warning .callout .callout-title-container { font-size: 1.25rem; font-weight: 700; }
+.study-ai-warning .callout .callout-body-container p { font-size: 1.05rem; }
+html.seis-docs-warning .study-ai-warning { display: none !important; }
+// Each study's finding, under the warning
+.study-finding p { font-size: 1.15rem; }
+
 // Landing page cards
 .study-list { display: grid; gap: 1rem; margin-top: 1.25rem; }
 .study-card {
