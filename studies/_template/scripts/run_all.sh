@@ -24,41 +24,15 @@ $PY scripts/02_catalog_summary.py       # results/catalog_summary.json, fig/cata
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
 
-# Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/ (staged or not).
-# A rerun on the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"),
-# except wall-clock times: if a seis step records timings, list those JSON files of results/ in TIMED
-# and their keys in TIMED_KEYS, and they are compared without them (as study 16 does).
-TIMED=""       # e.g. "summary.json waveforms.json"
-TIMED_KEYS=""  # e.g. "seconds correlation_s"
+# Optional: CHECK_COMMITTED=1 fails unless this run reproduced what is committed in results/ and the
+# CSVs of fig/, staged or not, with no new files (tools/check_committed.py). A rerun on the study's
+# own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"). If a seis step records
+# wall-clock times, add --timed FILE:PATH for each (for example --timed summary.json:*.seconds).
 if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
-  git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
-  exclude=()
-  for name in $TIMED; do exclude+=(":(exclude)results/$name"); done
-  git diff --exit-code --stat HEAD -- results/ ${exclude[@]+"${exclude[@]}"} \
-    || { echo "results/ differs from the committed results" >&2; exit 1; }
-  if [ -n "$TIMED" ]; then
-    TIMED="$TIMED" TIMED_KEYS="$TIMED_KEYS" $PY - <<'PYCHECK' || { echo "results/ differs from the committed results" >&2; exit 1; }
-import json
-import os
-import subprocess
-import sys
-
-keys = set(os.environ["TIMED_KEYS"].split())
-
-
-def timeless(x):
-    if isinstance(x, dict):
-        return {k: timeless(v) for k, v in x.items() if k not in keys}
-    return [timeless(v) for v in x] if isinstance(x, list) else x
-
-
-for name in os.environ["TIMED"].split():
-    committed = subprocess.run(["git", "show", f"HEAD:./results/{name}"], capture_output=True, text=True, check=True)
-    with open(f"results/{name}") as f:
-        if timeless(json.loads(committed.stdout)) != timeless(json.load(f)):
-            sys.exit(f"results/{name} differs from the committed file beyond its wall-clock times")
-PYCHECK
-  fi
+  CHECK_TOOL=tools/check_committed.py
+  [ -f "$CHECK_TOOL" ] || CHECK_TOOL=../../tools/check_committed.py
+  [ -f "$CHECK_TOOL" ] || { echo "CHECK_COMMITTED=1 needs a checkout of seis_studies" >&2; exit 1; }
+  $PY "$CHECK_TOOL"
 fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every
