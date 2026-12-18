@@ -1,0 +1,270 @@
+{
+  "hypoinverse": {
+    "O0_build": {
+      "P": {
+        "seis.arc": true,
+        "seis.sum": true,
+        "seis.prt": true
+      },
+      "PS": {
+        "seis.arc": true,
+        "seis.sum": true,
+        "seis.prt": true
+      }
+    },
+    "seis": {
+      "readings": 183,
+      "largest_residual_s": 0.016457969266791633,
+      "residuals_within_5ms": 93,
+      "largest_share": 0.003864843348419484,
+      "weighted_by_seis_printed_zero": 5,
+      "largest_seis_weight_printed_zero": 0.004019475412020593,
+      "rms_from_readings_largest_s": 0.004595713084174974,
+      "rms_printed_equal": 12,
+      "events": 16
+    },
+    "seis, legacy mode": {
+      "readings": 183,
+      "largest_residual_s": 0.021100390217953152,
+      "residuals_within_5ms": 104,
+      "largest_share": 0.007385705914172567,
+      "weighted_by_seis_printed_zero": 6,
+      "largest_seis_weight_printed_zero": 0.004510301207204511,
+      "rms_from_readings_largest_s": 0.006826803227409153,
+      "rms_printed_equal": 12,
+      "events": 16
+    }
+  },
+  "nonlinloc": {
+    "P": {
+      "events_located_by_original": 8,
+      "control": [
+        "CONTROL 1 0",
+        "TRANS AZIMUTHAL_EQUIDIST WGS-84 39.519209411764706 -111.29245996979091 0",
+        "VGOUT ./model/layer",
+        "VGTYPE P",
+        "VGTYPE S",
+        "VGGRID 2 1201 88 0.0 0.0 -3.5000 0.5 0.5 0.5 SLOW_LEN",
+        "LAYER -3.5000 3.5000 0.0 1.7800 0.0 2.7 0.0",
+        "LAYER -3.0000 4.0000 0.0 2.0400 0.0 2.7 0.0",
+        "LAYER -2.7400 4.3000 0.0 2.1900 0.0 2.7 0.0",
+        "LAYER -1.0600 4.4000 0.0 2.5300 0.0 2.7 0.0",
+        "LAYER -0.6200 4.8400 0.0 2.7800 0.0 2.7 0.0",
+        "LAYER 0.7800 5.8100 0.0 3.3400 0.0 2.7 0.0",
+        "LAYER 1.0400 6.2000 0.0 3.5600 0.0 2.7 0.0",
+        "LAYER 27.6000 6.8000 0.0 3.9100 0.0 2.7 0.0",
+        "LAYER 41.9000 7.9000 0.0 4.5400 0.0 2.7 0.0",
+        "GTFILES ./model/layer ./time/layer P",
+        "GTMODE GRID2D ANGLES_YES",
+        "GTSRCE TA_P17A_-- LATLON 39.473000 -110.739998 0.0000 1.6870",
+        "GTSRCE TA_P16A_-- LATLON 39.609200 -111.659500 0.0000 1.8220",
+        "GTSRCE TA_Q16A_-- LATLON 38.917599 -111.171600 0.0000 1.9120",
+        "GTSRCE UU_SRU_-- LATLON 39.110828 -110.523827 0.0000 1.8040",
+        "GTSRCE TA_P18A_-- LATLON 39.627899 -110.245697 0.0000 2.7430",
+        "GTSRCE TA_P15A_-- LATLON 39.570801 -112.278603 0.0000 1.5760",
+        "GTSRCE TA_Q18A_-- LATLON 39.102501 -110.132797 0.0000 1.2950",
+        "GTSRCE TA_R17A_-- LATLON 38.418701 -110.710899 0.0000 1.3570",
+        "GTSRCE TA_O15A_-- LATLON 40.280701 -112.469398 0.0000 1.6110",
+        "GTSRCE TA_O16A_-- LATLON 40.206699 -111.502403 0.0000 1.7890",
+        "GTSRCE TA_Q15A_-- LATLON 38.999500 -112.379303 0.0000 1.4770",
+        "GTSRCE TA_O18A_-- LATLON 40.265499 -110.008202 0.0000 1.5820",
+        "GT_PLFD 1.0e-3 0",
+        "LOCSIG seis_studies oracle",
+        "LOCFILES ./seis.obs NLLOC_OBS ./time/layer ./loc/seis",
+        "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2 FILENAME_PUBLIC_ID",
+        "LOCSEARCH OCT 10 10 5 0.01 20000 1000 0 1",
+        "LOCGRID 401 401 81 -200.0 -200.0 -3.1 1.0 1.0 0.5 PROB_DENSITY SAVE",
+        "LOCMETH EDT_OT_WT 9999.0 4 -1 -1 -1 6 -1.0 1",
+        "LOCGAU 0.2 0.0",
+        "LOCGAU2 0.02 0.05 2.0",
+        "LOCPHASEID P P p Pn Pg",
+        "LOCPHASEID S S s Sn Sg",
+        "LOCQUAL2ERR 0.1 0.5 1.0 2.0 99999.9",
+        "LOCANGLES ANGLES_YES 5"
+      ]
+    },
+    "grids": {
+      "model": {
+        "P": {
+          "nodes": 211376,
+          "largest_rel": 4.470348163865276e-08
+        },
+        "S": {
+          "nodes": 211376,
+          "largest_rel": 3.5762785476345424e-08
+        }
+      },
+      "grids": 24,
+      "largest_source_difference_m": 0.0004959058933309279,
+      "largest_rel": 0.01058401847785411,
+      "largest_s": 0.023339509963989258,
+      "mean_rel": 6.145554921012822e-05,
+      "beyond_21_cells_largest_rel": 0.0026131499973122414,
+      "exact_nodes": 462,
+      "seis_closer": 444,
+      "seis_exact_largest_s": 0.06156433237379311,
+      "original_exact_largest_s": 0.06853050576291686,
+      "seis_exact_median_s": 0.0010283255782197465,
+      "original_exact_median_s": 0.00613047127550953
+    },
+    "PS": {
+      "events_located_by_original": 8,
+      "control": [
+        "CONTROL 1 0",
+        "TRANS AZIMUTHAL_EQUIDIST WGS-84 39.519209411764706 -111.29245996979091 0",
+        "VGOUT ./model/layer",
+        "VGTYPE P",
+        "VGTYPE S",
+        "VGGRID 2 1201 88 0.0 0.0 -3.5000 0.5 0.5 0.5 SLOW_LEN",
+        "LAYER -3.5000 3.5000 0.0 1.7800 0.0 2.7 0.0",
+        "LAYER -3.0000 4.0000 0.0 2.0400 0.0 2.7 0.0",
+        "LAYER -2.7400 4.3000 0.0 2.1900 0.0 2.7 0.0",
+        "LAYER -1.0600 4.4000 0.0 2.5300 0.0 2.7 0.0",
+        "LAYER -0.6200 4.8400 0.0 2.7800 0.0 2.7 0.0",
+        "LAYER 0.7800 5.8100 0.0 3.3400 0.0 2.7 0.0",
+        "LAYER 1.0400 6.2000 0.0 3.5600 0.0 2.7 0.0",
+        "LAYER 27.6000 6.8000 0.0 3.9100 0.0 2.7 0.0",
+        "LAYER 41.9000 7.9000 0.0 4.5400 0.0 2.7 0.0",
+        "GTFILES ./model/layer ./time/layer P",
+        "GTMODE GRID2D ANGLES_YES",
+        "GTSRCE TA_P17A_-- LATLON 39.473000 -110.739998 0.0000 1.6870",
+        "GTSRCE TA_P16A_-- LATLON 39.609200 -111.659500 0.0000 1.8220",
+        "GTSRCE TA_Q16A_-- LATLON 38.917599 -111.171600 0.0000 1.9120",
+        "GTSRCE UU_SRU_-- LATLON 39.110828 -110.523827 0.0000 1.8040",
+        "GTSRCE TA_P18A_-- LATLON 39.627899 -110.245697 0.0000 2.7430",
+        "GTSRCE TA_P15A_-- LATLON 39.570801 -112.278603 0.0000 1.5760",
+        "GTSRCE TA_Q18A_-- LATLON 39.102501 -110.132797 0.0000 1.2950",
+        "GTSRCE TA_R17A_-- LATLON 38.418701 -110.710899 0.0000 1.3570",
+        "GTSRCE TA_O15A_-- LATLON 40.280701 -112.469398 0.0000 1.6110",
+        "GTSRCE TA_O16A_-- LATLON 40.206699 -111.502403 0.0000 1.7890",
+        "GTSRCE TA_Q15A_-- LATLON 38.999500 -112.379303 0.0000 1.4770",
+        "GTSRCE TA_O18A_-- LATLON 40.265499 -110.008202 0.0000 1.5820",
+        "GT_PLFD 1.0e-3 0",
+        "LOCSIG seis_studies oracle",
+        "LOCFILES ./seis.obs NLLOC_OBS ./time/layer ./loc/seis",
+        "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2 FILENAME_PUBLIC_ID",
+        "LOCSEARCH OCT 10 10 5 0.01 20000 1000 0 1",
+        "LOCGRID 401 401 81 -200.0 -200.0 -3.1 1.0 1.0 0.5 PROB_DENSITY SAVE",
+        "LOCMETH EDT_OT_WT 9999.0 4 -1 -1 -1 6 -1.0 1",
+        "LOCGAU 0.2 0.0",
+        "LOCGAU2 0.02 0.05 2.0",
+        "LOCPHASEID P P p Pn Pg",
+        "LOCPHASEID S S s Sn Sg",
+        "LOCQUAL2ERR 0.1 0.5 1.0 2.0 99999.9",
+        "LOCANGLES ANGLES_YES 5"
+      ]
+    },
+    "pick_times": {
+      "picks": 183,
+      "largest_s": 0.0059346855374968754,
+      "mean_s": -0.0009231370300228853,
+      "median_abs_s": 0.0007478902186761616
+    }
+  },
+  "comparison": {
+    "Hypoinverse P, seis / original": {
+      "events": 8,
+      "largest_horizontal_m": 58.92530844831336,
+      "largest_depth_m": 4.772809511858878,
+      "largest_time_s": 0.011256,
+      "largest_rms_s": 0.005571430025941362,
+      "largest_used_difference": 2,
+      "same_remark": 8,
+      "largest_depth_uncertainty_ratio_deviation": 0.015954953654178095,
+      "largest_horizontal_uncertainty_ratio_deviation": 0.10442139053429034,
+      "rms_beyond_6ms": 0,
+      "events_used_differ": 2
+    },
+    "Hypoinverse P, seis, legacy mode / original": {
+      "events": 8,
+      "largest_horizontal_m": 77.9738948218233,
+      "largest_depth_m": 5.032714789599435,
+      "largest_time_s": 0.011727,
+      "largest_rms_s": 0.007031606840548654,
+      "largest_used_difference": 2,
+      "same_remark": 8,
+      "largest_depth_uncertainty_ratio_deviation": 0.02190055784920175,
+      "largest_horizontal_uncertainty_ratio_deviation": 0.09927100304476655,
+      "rms_beyond_6ms": 1,
+      "events_used_differ": 3
+    },
+    "Hypoinverse PS, seis / original": {
+      "events": 8,
+      "largest_horizontal_m": 80.21223594749867,
+      "largest_depth_m": 5.358320805156858,
+      "largest_time_s": 0.01179,
+      "largest_rms_s": 0.006461493740840096,
+      "largest_used_difference": 1,
+      "same_remark": 8,
+      "largest_depth_uncertainty_ratio_deviation": 0.011342869990553783,
+      "largest_horizontal_uncertainty_ratio_deviation": 0.01738453686816288,
+      "rms_beyond_6ms": 2,
+      "events_used_differ": 2
+    },
+    "Hypoinverse PS, seis, legacy mode / original": {
+      "events": 8,
+      "largest_horizontal_m": 69.30307611274868,
+      "largest_depth_m": 4.9293177841582825,
+      "largest_time_s": 0.007704,
+      "largest_rms_s": 0.008114151823650384,
+      "largest_used_difference": 1,
+      "same_remark": 8,
+      "largest_depth_uncertainty_ratio_deviation": 0.012644131240812762,
+      "largest_horizontal_uncertainty_ratio_deviation": 0.020375262186295595,
+      "rms_beyond_6ms": 2,
+      "events_used_differ": 2
+    },
+    "NonLinLoc P, seis / original": {
+      "events": 8,
+      "largest_horizontal_m": 220.78386631813945,
+      "largest_depth_m": 93.74999999999989,
+      "largest_time_s": 0.008777,
+      "largest_rms_s": 0.001184984329410027,
+      "largest_used_difference": 0,
+      "same_remark": 8,
+      "largest_depth_uncertainty_ratio_deviation": 0.04519140152942347,
+      "largest_horizontal_uncertainty_ratio_deviation": null,
+      "rms_beyond_6ms": 0,
+      "events_used_differ": 0
+    },
+    "NonLinLoc P, seis on the original's grids / original": {
+      "events": 8,
+      "largest_horizontal_m": 0.06573526073268593,
+      "largest_depth_m": 1.1102230246251565e-13,
+      "largest_time_s": 4e-05,
+      "largest_rms_s": 1.3865135918958438e-05,
+      "largest_used_difference": 0,
+      "same_remark": 8,
+      "largest_depth_uncertainty_ratio_deviation": null,
+      "largest_horizontal_uncertainty_ratio_deviation": null,
+      "rms_beyond_6ms": 0,
+      "events_used_differ": 0
+    },
+    "NonLinLoc PS, seis / original": {
+      "events": 8,
+      "largest_horizontal_m": 0.06771291521649167,
+      "largest_depth_m": 1.1102230246251565e-13,
+      "largest_time_s": 0.006044,
+      "largest_rms_s": 0.0005290098892270778,
+      "largest_used_difference": 0,
+      "same_remark": 8,
+      "largest_depth_uncertainty_ratio_deviation": 0.028321725756527916,
+      "largest_horizontal_uncertainty_ratio_deviation": null,
+      "rms_beyond_6ms": 0,
+      "events_used_differ": 0
+    },
+    "NonLinLoc PS, seis on the original's grids / original": {
+      "events": 8,
+      "largest_horizontal_m": 0.06771291521649167,
+      "largest_depth_m": 1.1102230246251565e-13,
+      "largest_time_s": 5e-05,
+      "largest_rms_s": 1.558619776237391e-05,
+      "largest_used_difference": 0,
+      "same_remark": 8,
+      "largest_depth_uncertainty_ratio_deviation": null,
+      "largest_horizontal_uncertainty_ratio_deviation": null,
+      "rms_beyond_6ms": 0,
+      "events_used_differ": 0
+    }
+  }
+}

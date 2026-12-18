@@ -2,7 +2,10 @@
   "files": [
     "scripts/01_locations.py",
     "scripts/02_figures.py",
+    "scripts/40_oracle_locations.py",
+    "scripts/41_oracle_figures.py",
     "scripts/fetch_obsplus.py",
+    "scripts/figures.py",
     "scripts/plotstyle.py"
   ],
   "references": [
@@ -19,34 +22,100 @@
       },
       "uses": {
         "seis.core": [
-          "scripts/01_locations.py:12"
+          "scripts/01_locations.py:12",
+          "scripts/40_oracle_locations.py:37"
         ],
         "seis.core.velocity": [
-          "scripts/01_locations.py:13"
+          "scripts/01_locations.py:13",
+          "scripts/40_oracle_locations.py:39"
         ],
         "seis.locate.nonlinloc": [
-          "scripts/01_locations.py:14"
+          "scripts/01_locations.py:14",
+          "scripts/40_oracle_locations.py:42"
         ],
         "seis.locate.hypoinverse": [
-          "scripts/01_locations.py:15"
+          "scripts/01_locations.py:15",
+          "scripts/40_oracle_locations.py:41"
         ],
         "seis.core.channel_table": [
-          "scripts/01_locations.py:44"
+          "scripts/01_locations.py:44",
+          "scripts/40_oracle_locations.py:235"
         ],
         "seis.core.velocity.layered_model": [
-          "scripts/01_locations.py:94"
+          "scripts/01_locations.py:94",
+          "scripts/40_oracle_locations.py:84"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_locations.py:116"
+          "scripts/01_locations.py:116",
+          "scripts/40_oracle_locations.py:85"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/01_locations.py:127"
+          "scripts/01_locations.py:127",
+          "scripts/40_oracle_locations.py:328",
+          "scripts/40_oracle_locations.py:329"
         ],
         "seis.locate.hypoinverse.origin_table": [
-          "scripts/01_locations.py:128"
+          "scripts/01_locations.py:128",
+          "scripts/40_oracle_locations.py:109"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/01_locations.py:130"
+          "scripts/01_locations.py:130",
+          "scripts/40_oracle_locations.py:179"
+        ],
+        "seis.core.grid": [
+          "scripts/40_oracle_locations.py:38"
+        ],
+        "seis.io": [
+          "scripts/40_oracle_locations.py:40"
+        ],
+        "seis.locate.nonlinloc.core": [
+          "scripts/40_oracle_locations.py:43",
+          "scripts/40_oracle_locations.py:175",
+          "scripts/40_oracle_locations.py:181"
+        ],
+        "seis.test.reference.hypoinverse.locate": [
+          "scripts/40_oracle_locations.py:44",
+          "scripts/40_oracle_locations.py:332",
+          "scripts/40_oracle_locations.py:336"
+        ],
+        "seis.test.reference.nonlinloc.core._layer_lines": [
+          "scripts/40_oracle_locations.py:45",
+          "scripts/40_oracle_locations.py:196"
+        ],
+        "seis.locate.nonlinloc.core._locate": [
+          "scripts/40_oracle_locations.py:166",
+          "scripts/40_oracle_locations.py:171",
+          "scripts/40_oracle_locations.py:181"
+        ],
+        "seis.io.read_grid": [
+          "scripts/40_oracle_locations.py:354",
+          "scripts/40_oracle_locations.py:272"
+        ],
+        "seis.locate.nonlinloc.locate_arrays": [
+          "scripts/40_oracle_locations.py:358"
+        ],
+        "seis.core.grid.travel_time": [
+          "scripts/40_oracle_locations.py:372",
+          "scripts/40_oracle_locations.py:373"
+        ],
+        "seis.locate.nonlinloc.DEFAULTS": [
+          "scripts/40_oracle_locations.py:231"
+        ],
+        "seis.locate.nonlinloc.core.geometry": [
+          "scripts/40_oracle_locations.py:242",
+          "scripts/40_oracle_locations.py:269"
+        ],
+        "seis.locate.nonlinloc.io.write_obs": [
+          "scripts/40_oracle_locations.py:249"
+        ],
+        "seis.locate.nonlinloc.io.read_hyp": [
+          "scripts/40_oracle_locations.py:260"
+        ],
+        "seis.locate.nonlinloc.core._nll.vel2grid": [
+          "scripts/40_oracle_locations.py:273"
+        ],
+        "seis.locate.nonlinloc.core._layers": [
+          "scripts/40_oracle_locations.py:273"
         ]
       }
     },
@@ -67,19 +136,34 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_locations.py:9",
-          "scripts/01_locations.py:37"
+          "scripts/01_locations.py:37",
+          "scripts/40_oracle_locations.py:36",
+          "scripts/40_oracle_locations.py:408",
+          "scripts/40_oracle_locations.py:103",
+          "scripts/40_oracle_locations.py:104"
         ],
         "obspy": [
-          "scripts/01_locations.py:11"
+          "scripts/01_locations.py:11",
+          "scripts/40_oracle_locations.py:35"
         ],
         "obspy.Catalog": [
-          "scripts/01_locations.py:123"
+          "scripts/01_locations.py:123",
+          "scripts/40_oracle_locations.py:92"
         ],
         "obspy.core.event.Event": [
-          "scripts/01_locations.py:123"
+          "scripts/01_locations.py:123",
+          "scripts/40_oracle_locations.py:92"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_locations.py:147"
+          "scripts/01_locations.py:147",
+          "scripts/40_oracle_locations.py:379",
+          "scripts/40_oracle_locations.py:383",
+          "scripts/40_oracle_locations.py:409",
+          "scripts/40_oracle_locations.py:102"
+        ],
+        "obspy.core.event.Origin": [
+          "scripts/40_oracle_locations.py:379",
+          "scripts/40_oracle_locations.py:383"
         ]
       }
     },
@@ -100,19 +184,34 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_locations.py:9",
-          "scripts/01_locations.py:37"
+          "scripts/01_locations.py:37",
+          "scripts/40_oracle_locations.py:36",
+          "scripts/40_oracle_locations.py:408",
+          "scripts/40_oracle_locations.py:103",
+          "scripts/40_oracle_locations.py:104"
         ],
         "obspy": [
-          "scripts/01_locations.py:11"
+          "scripts/01_locations.py:11",
+          "scripts/40_oracle_locations.py:35"
         ],
         "obspy.Catalog": [
-          "scripts/01_locations.py:123"
+          "scripts/01_locations.py:123",
+          "scripts/40_oracle_locations.py:92"
         ],
         "obspy.core.event.Event": [
-          "scripts/01_locations.py:123"
+          "scripts/01_locations.py:123",
+          "scripts/40_oracle_locations.py:92"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_locations.py:147"
+          "scripts/01_locations.py:147",
+          "scripts/40_oracle_locations.py:379",
+          "scripts/40_oracle_locations.py:383",
+          "scripts/40_oracle_locations.py:409",
+          "scripts/40_oracle_locations.py:102"
+        ],
+        "obspy.core.event.Origin": [
+          "scripts/40_oracle_locations.py:379",
+          "scripts/40_oracle_locations.py:383"
         ]
       }
     },
@@ -133,19 +232,34 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_locations.py:9",
-          "scripts/01_locations.py:37"
+          "scripts/01_locations.py:37",
+          "scripts/40_oracle_locations.py:36",
+          "scripts/40_oracle_locations.py:408",
+          "scripts/40_oracle_locations.py:103",
+          "scripts/40_oracle_locations.py:104"
         ],
         "obspy": [
-          "scripts/01_locations.py:11"
+          "scripts/01_locations.py:11",
+          "scripts/40_oracle_locations.py:35"
         ],
         "obspy.Catalog": [
-          "scripts/01_locations.py:123"
+          "scripts/01_locations.py:123",
+          "scripts/40_oracle_locations.py:92"
         ],
         "obspy.core.event.Event": [
-          "scripts/01_locations.py:123"
+          "scripts/01_locations.py:123",
+          "scripts/40_oracle_locations.py:92"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_locations.py:147"
+          "scripts/01_locations.py:147",
+          "scripts/40_oracle_locations.py:379",
+          "scripts/40_oracle_locations.py:383",
+          "scripts/40_oracle_locations.py:409",
+          "scripts/40_oracle_locations.py:102"
+        ],
+        "obspy.core.event.Origin": [
+          "scripts/40_oracle_locations.py:379",
+          "scripts/40_oracle_locations.py:383"
         ]
       }
     },
@@ -167,13 +281,48 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/01_locations.py:14"
+          "scripts/01_locations.py:14",
+          "scripts/40_oracle_locations.py:42"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_locations.py:116"
+          "scripts/01_locations.py:116",
+          "scripts/40_oracle_locations.py:85"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/01_locations.py:130"
+          "scripts/01_locations.py:130",
+          "scripts/40_oracle_locations.py:179"
+        ],
+        "seis.locate.nonlinloc.core": [
+          "scripts/40_oracle_locations.py:43",
+          "scripts/40_oracle_locations.py:175",
+          "scripts/40_oracle_locations.py:181"
+        ],
+        "seis.locate.nonlinloc.core._locate": [
+          "scripts/40_oracle_locations.py:166",
+          "scripts/40_oracle_locations.py:171",
+          "scripts/40_oracle_locations.py:181"
+        ],
+        "seis.locate.nonlinloc.locate_arrays": [
+          "scripts/40_oracle_locations.py:358"
+        ],
+        "seis.locate.nonlinloc.DEFAULTS": [
+          "scripts/40_oracle_locations.py:231"
+        ],
+        "seis.locate.nonlinloc.core.geometry": [
+          "scripts/40_oracle_locations.py:242",
+          "scripts/40_oracle_locations.py:269"
+        ],
+        "seis.locate.nonlinloc.io.write_obs": [
+          "scripts/40_oracle_locations.py:249"
+        ],
+        "seis.locate.nonlinloc.io.read_hyp": [
+          "scripts/40_oracle_locations.py:260"
+        ],
+        "seis.locate.nonlinloc.core._nll.vel2grid": [
+          "scripts/40_oracle_locations.py:273"
+        ],
+        "seis.locate.nonlinloc.core._layers": [
+          "scripts/40_oracle_locations.py:273"
         ]
       }
     },
@@ -194,13 +343,48 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/01_locations.py:14"
+          "scripts/01_locations.py:14",
+          "scripts/40_oracle_locations.py:42"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_locations.py:116"
+          "scripts/01_locations.py:116",
+          "scripts/40_oracle_locations.py:85"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/01_locations.py:130"
+          "scripts/01_locations.py:130",
+          "scripts/40_oracle_locations.py:179"
+        ],
+        "seis.locate.nonlinloc.core": [
+          "scripts/40_oracle_locations.py:43",
+          "scripts/40_oracle_locations.py:175",
+          "scripts/40_oracle_locations.py:181"
+        ],
+        "seis.locate.nonlinloc.core._locate": [
+          "scripts/40_oracle_locations.py:166",
+          "scripts/40_oracle_locations.py:171",
+          "scripts/40_oracle_locations.py:181"
+        ],
+        "seis.locate.nonlinloc.locate_arrays": [
+          "scripts/40_oracle_locations.py:358"
+        ],
+        "seis.locate.nonlinloc.DEFAULTS": [
+          "scripts/40_oracle_locations.py:231"
+        ],
+        "seis.locate.nonlinloc.core.geometry": [
+          "scripts/40_oracle_locations.py:242",
+          "scripts/40_oracle_locations.py:269"
+        ],
+        "seis.locate.nonlinloc.io.write_obs": [
+          "scripts/40_oracle_locations.py:249"
+        ],
+        "seis.locate.nonlinloc.io.read_hyp": [
+          "scripts/40_oracle_locations.py:260"
+        ],
+        "seis.locate.nonlinloc.core._nll.vel2grid": [
+          "scripts/40_oracle_locations.py:273"
+        ],
+        "seis.locate.nonlinloc.core._layers": [
+          "scripts/40_oracle_locations.py:273"
         ]
       }
     },
@@ -219,13 +403,17 @@
       },
       "uses": {
         "seis.locate.hypoinverse": [
-          "scripts/01_locations.py:15"
+          "scripts/01_locations.py:15",
+          "scripts/40_oracle_locations.py:41"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/01_locations.py:127"
+          "scripts/01_locations.py:127",
+          "scripts/40_oracle_locations.py:328",
+          "scripts/40_oracle_locations.py:329"
         ],
         "seis.locate.hypoinverse.origin_table": [
-          "scripts/01_locations.py:128"
+          "scripts/01_locations.py:128",
+          "scripts/40_oracle_locations.py:109"
         ]
       }
     },
@@ -245,10 +433,12 @@
       },
       "uses": {
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_locations.py:116"
+          "scripts/01_locations.py:116",
+          "scripts/40_oracle_locations.py:85"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/01_locations.py:130"
+          "scripts/01_locations.py:130",
+          "scripts/40_oracle_locations.py:179"
         ]
       }
     },
@@ -268,10 +458,12 @@
       },
       "uses": {
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_locations.py:116"
+          "scripts/01_locations.py:116",
+          "scripts/40_oracle_locations.py:85"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/01_locations.py:130"
+          "scripts/01_locations.py:130",
+          "scripts/40_oracle_locations.py:179"
         ]
       }
     },
@@ -291,10 +483,12 @@
       },
       "uses": {
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_locations.py:116"
+          "scripts/01_locations.py:116",
+          "scripts/40_oracle_locations.py:85"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/01_locations.py:130"
+          "scripts/01_locations.py:130",
+          "scripts/40_oracle_locations.py:179"
         ]
       }
     },
@@ -313,10 +507,12 @@
       },
       "uses": {
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_locations.py:116"
+          "scripts/01_locations.py:116",
+          "scripts/40_oracle_locations.py:85"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/01_locations.py:130"
+          "scripts/01_locations.py:130",
+          "scripts/40_oracle_locations.py:179"
         ]
       }
     },
@@ -334,7 +530,11 @@
       },
       "uses": {
         "seis.locate.nonlinloc.locate": [
-          "scripts/01_locations.py:130"
+          "scripts/01_locations.py:130",
+          "scripts/40_oracle_locations.py:179"
+        ],
+        "seis.locate.nonlinloc.locate_arrays": [
+          "scripts/40_oracle_locations.py:358"
         ]
       }
     }
