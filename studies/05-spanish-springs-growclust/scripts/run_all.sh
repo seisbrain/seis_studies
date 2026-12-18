@@ -15,15 +15,18 @@ mkdir -p data results fig
 # export SEISBENCH_CACHE_ROOT="${SEISBENCH_CACHE_ROOT:-$PWD/data/seisbench}"
 
 bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
-$PY scripts/01_relocate.py
-$PY scripts/02_figures.py
 
 # The oracle: the original GrowClust on the same inputs. SEIS_BIN_DIR is the folder of the original
 # programs that seis's scripts/build_reference.sh builds (growclust); SEIS_SOURCE is that seis
 # checkout, whose GrowClust sources build the double-precision experiment (REPRODUCE.md).
+# It runs first, before the seis scripts rewrite results/: the oracle scripts check that the
+# installed seis reproduces the committed results exactly, so a run on another seis stops here.
 bash scripts/40_build_growclust_f64.sh # build/growclust_f64/growclust_f64
 $PY scripts/41_oracle_growclust.py      # results/oracle_*.csv|json
 $PY scripts/42_oracle_figures.py        # fig/oracle_errors.*
+
+$PY scripts/01_relocate.py
+$PY scripts/02_figures.py
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json

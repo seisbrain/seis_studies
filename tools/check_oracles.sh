@@ -10,11 +10,12 @@
 # Fail when
 # - a study's index.qmd has no .oracle callout and is not listed in
 #   tools/oracles-pending.txt;
-# - an .oracle callout is not collapsed, or its title (the first line in it)
-#   does not start with "## Oracle:";
+# - an .oracle callout is not a collapsed note (.callout-note and exactly
+#   collapse="true"), its title (the first line in it) does not start with
+#   "## Oracle:", it has no text under the title, or it is not closed;
 # - the list names a study that does not exist, or one that has its oracle
 #   callouts now.
-# Examples in fenced code blocks do not count.
+# Examples in fenced code blocks and HTML comments do not count.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 shopt -s nullglob  # for studies/*/index.qmd
@@ -31,25 +32,57 @@ pending() {
 listed() { pending | grep -qxF -- "$1"; }
 
 # callouts FILE: one line per .oracle callout, "<line><TAB><problem>", with
-# an empty problem for a good one.
+# an empty problem for a good one. Code blocks (a closing fence has the
+# opening's character and at least its length) and HTML comments do not count.
 callouts() {
   awk '
-    /^[[:space:]]*(```|~~~)/ { code = !code; next }
-    code { next }
-    open && /^[[:space:]]*$/ { next }
-    open {
-      problem = ""
-      if ($0 !~ /^## Oracle:/) problem = "its title (the first line in it) does not start with \"## Oracle:\""
-      if (!collapsed) problem = (problem ? problem "; " : "") "it is not collapsed (collapse=\"true\")"
-      print start "\t" problem
-      open = 0
+    function run(s, c,   n) { n = 0; while (substr(s, n + 1, 1) == c) n++; return n }
+    function add(p) { problem = (problem ? problem "; " : "") p }
+    function finish() { print start "\t" problem; state = 0 }
+    {
+      t = $0; sub(/^[[:space:]]*/, "", t); c = substr(t, 1, 1)
+      n = (c == "`" || c == "~") ? run(t, c) : 0
+    }
+    code {
+      if (c == fc && n >= fl && substr(t, n + 1) ~ /^[[:space:]]*$/) code = 0
+      if (state == 2) body = 1
       next
     }
-    /^:::+[[:space:]]*[{]/ && /[{][^}]*[.]oracle([[:space:]}]|$)/ {
-      open = 1; start = NR
-      collapsed = ($0 ~ /collapse="?true"?/)
+    {  # drop HTML comments, which may span lines
+      line = $0; out = ""
+      while (line != "") {
+        if (comment) {
+          i = index(line, "-->"); if (!i) break
+          line = substr(line, i + 3); comment = 0
+        } else {
+          i = index(line, "<!--"); if (!i) { out = out line; break }
+          out = out substr(line, 1, i - 1); line = substr(line, i + 4); comment = 1
+        }
+      }
+      line = out
     }
-    END { if (open) print start "\tit is empty" }
+    line == $0 && n >= 3 { code = 1; fc = c; fl = n; if (state == 2) body = 1; next }
+    state == 0 && line ~ /^:::+[[:space:]]*[{]/ && line ~ /[{][^}]*[.]oracle([[:space:]}]|$)/ {
+      state = 1; start = NR; depth = 1; problem = ""
+      if (line !~ /[{][^}]*[.]callout-note([[:space:]}]|$)/) add("it is not a note callout (.callout-note)")
+      if (line !~ /[{[:space:]]collapse="true"([[:space:]}]|$)/) add("it is not collapsed (collapse=\"true\")")
+      next
+    }
+    state == 1 && line ~ /^[[:space:]]*$/ { next }
+    state == 1 {
+      if (line !~ /^## Oracle:/) add("its title (the first line in it) does not start with \"## Oracle:\"")
+      if (line ~ /^:::+[[:space:]]*$/) { finish(); next }
+      state = 2; body = 0; next
+    }
+    state == 2 && line ~ /^:::+[[:space:]]*$/ {
+      if (--depth == 0) { if (!body) add("it has no text under its title"); finish() }
+      next
+    }
+    state == 2 {
+      if (line ~ /^:::+[[:space:]]*[^[:space:]:]/) depth++
+      if (line !~ /^[[:space:]]*$/) body = 1
+    }
+    END { if (state) { add("it is not closed (:::)"); finish() } }
   ' "$1"
 }
 

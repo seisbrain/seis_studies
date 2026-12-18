@@ -15,13 +15,16 @@ mkdir -p data results fig
 # export SEISBENCH_CACHE_ROOT="${SEISBENCH_CACHE_ROOT:-$PWD/data/seisbench}"
 
 bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
-$PY scripts/01_datum.py
-$PY scripts/02_figures.py
 
 # The oracle: the original Hypoinverse 1.41 (hyp2000) on the same files. SEIS_BIN_DIR is the
 # folder of the original programs that seis's scripts/build_reference.sh builds (REPRODUCE.md).
+# It runs first, before the seis scripts rewrite results/: the oracle scripts check that the
+# installed seis reproduces the committed results exactly, so a run on another seis stops here.
 $PY scripts/40_oracle_hypoinverse.py    # results/oracle_*.csv|json
 $PY scripts/41_oracle_figures.py        # fig/oracle_residuals.*
+
+$PY scripts/01_datum.py
+$PY scripts/02_figures.py
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json

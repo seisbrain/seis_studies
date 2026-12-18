@@ -69,6 +69,17 @@ def original(program, tmp):
     return run
 
 
+def table(path):
+    """A travel-time table: a header line, the node counts, the depth axis, then one row per distance
+    (the distance and a time per depth)."""
+    lines = path.read_text().splitlines()
+    n_dist, n_dep = map(int, lines[1].split())
+    depths = np.array(lines[2].split(), float)
+    rows = np.array([s.split() for s in lines[3:3 + n_dist]], float)
+    assert depths.shape == (n_dep,) and rows.shape == (n_dist, n_dep + 1) and not "".join(lines[3 + n_dist:]).strip()
+    return dict(depths=depths, distances=rows[:, 0], times=rows[:, 1:])
+
+
 with tempfile.TemporaryDirectory() as tmp:
     o1, o2 = original(BIN, tmp), original(F64, tmp)
     same = {f: (o1 / f).read_bytes() == (base / f).read_bytes()
@@ -77,9 +88,12 @@ with tempfile.TemporaryDirectory() as tmp:
     same["OUT/out.growclust_log (run summary)"] = log(o1) == log(base)
     tables = {}
     for f in ("TT/tt.pg", "TT/tt.sg"):  # printed with four decimals
-        # after the header line, the node counts and the depth axis: rows of distance and times
-        x, y = (np.array((d / f).read_text().split("\n", 3)[3].split(), float) for d in (o1, base))
-        tables[f] = dict(values=len(x), differing=int((x != y).sum()), largest_difference_s=np.abs(x - y).max())
+        tx, ty = (table(d / f) for d in (o1, base))
+        assert all(np.array_equal(tx[k], ty[k]) for k in ("depths", "distances")), f
+        x, y = tx["times"], ty["times"]
+        tables[f] = dict(depths=len(tx["depths"]), distances=len(tx["distances"]), times=x.size,
+                         same_axes=True, differing_times=int((x != y).sum()),
+                         largest_difference_s=np.abs(x - y).max())
     shutil.copy(o1 / "TT/vzfine.txt", OUT / "oracle_vzfine.txt")  # kept with the run (not committed)
     sols = {"original": grow.io.read_catalog(o1 / "OUT/out.growclust_cat").set_index("event_id"),
             "original_f64": grow.io.read_catalog(o2 / "OUT/out.growclust_cat").set_index("event_id"),
@@ -140,5 +154,18 @@ for key, (label, x, y) in pairs.items():
     cdf.append(pd.DataFrame(dict(pair=key, horizontal=np.sort(h).round(2), vertical=np.sort(v).round(2))))
 pd.DataFrame(rows).to_csv(OUT / "oracle_comparison.csv", index=False)
 pd.concat(cdf).to_csv(OUT / "oracle_main_cluster.csv", index=False)
-save("oracle_outputs", dict(bundled_outputs_reproduced=same, bundled_tables=tables,
-                            compiler_f64=(STUDY / "build/growclust_f64/compiler.txt").read_text().strip()))
+# The tolerance: the catalog's printed precision (1e-5 degree, 1 m), once both documented deviations are
+# removed; with either left in, the differences are the deviations' (PORTING.md, deviations 1 and 2).
+table_rows = pd.DataFrame(rows).set_index("key")
+tolerances = {}
+for key in pairs:
+    r = table_rows.loc[key]
+    tolerances[key] = {
+        "same printed position (1e-5 degree, 1 m)": dict(tolerance=f"all {r.events}",
+                                                         observed=int(r.same_printed_position),
+                                                         met=bool(r.same_printed_position == r.events)),
+        "same clusters of two or more": dict(tolerance=f"all {r.clusters}", observed=int(r.same_clusters),
+                                             met=bool(r.same_clusters == r.clusters))}
+save("oracle_outputs", dict(bundled_outputs_reproduced=same, bundled_tables=tables, tolerances=tolerances,
+                            compiler_f64=(STUDY / "build/growclust_f64/compiler.txt").read_text().strip(),
+                            flags_f64=(STUDY / "build/growclust_f64/flags.txt").read_text().strip()))

@@ -102,6 +102,20 @@ for j, i in enumerate(lines["pick_line"]):
 df = pd.DataFrame(rows)
 for m in runs:
     df[f"{m}_difference"] = df[f"{m}_residual"] - df.oracle_residual
+# The archive stores a residual in hundredths of a second, limited to -999 (hylst.for: KPRES and
+# KSRES), so it prints a residual below -9.99 s as -9.99. The print listing has the residual itself.
+prt = produced["testone.prt"].splitlines()
+head = next(i for i, x in enumerate(prt) if "=RES)" in x)
+end = prt[head].index(")")
+listing = {}
+for x in prt[head + 1:]:
+    if not x.strip():
+        break
+    if x[end - 6:end].strip():  # (a line for an amplitude alone has no residual)
+        listing[(x[1:5].strip(), x[6:8], x[9:12], x[32].lower())] = float(x[end - 6:end])
+df["clipped"] = df.oracle_residual.eq(-9.99) & df.default_residual.lt(-9.995)
+df["listing_residual"] = [listing.get((*np.array(i.split("."))[[1, 0, 3]], ph), np.nan) if c else np.nan
+                          for i, ph, c in zip(df.id, df.phase, df.clipped)]
 df.to_csv(OUT / "oracle_residuals.csv", index=False)
 
 # --- The solution against the oracle's printed values ----------------------------------------
@@ -118,10 +132,12 @@ precision = dict(epicentre_km=0.5 * 0.01 / 60 * 111.19, time_s=0.005, depth_km=0
 solution["half_printed_unit"] = precision
 for m, r in runs.items():
     weighted = df[f"{m}_weight"] > 0
+    compared = (df[f"{m}_weight"] >= .1) | (df.oracle_weight >= .1)
     solution[m] = dict(
         epicentre_km=gps2dist_azimuth(r["latitude"][0], r["longitude"][0], arc["header_latitude"][0],
                                       arc["header_longitude"][0])[0] / 1000,
         time_s=abs(UTCDateTime(r["origin_time"][0]) - t_oracle),
+        time_signed_s=UTCDateTime(r["origin_time"][0]) - t_oracle,  # seis's origin time minus the oracle's
         model_depth_km=abs(r["model_depth"][0] / 1000 - solution["oracle"]["model_depth_km"]),
         depth_km=abs(r["depth"][0] / 1000 - solution["oracle"]["depth_km"]),
         datum_m=r["depth_datum"][0] - solution["oracle"]["datum_m"],
@@ -134,11 +150,44 @@ for m, r in runs.items():
         residuals_within_print=int((df.loc[weighted, f"{m}_difference"].abs() <= 0.005 + 1e-9).sum()),
         largest_weight_difference=(df[f"{m}_weight"] - df.oracle_weight).abs().max(),
         weights_within_print=int(((df[f"{m}_weight"] - df.oracle_weight).abs() <= 0.005 + 1e-9).sum()),
-        readings=len(df))
+        readings=len(df),
+        # the readings seis's differential tests compare: all but those both programs weight below 0.1
+        compared=int(compared.sum()),
+        compared_largest_residual_difference_s=df.loc[compared, f"{m}_difference"].abs().max(),
+        compared_largest_weight_difference=(df[f"{m}_weight"] - df.oracle_weight)[compared].abs().max(),
+        unweighted_largest_residual_difference_s=df.loc[~weighted & ~df.clipped, f"{m}_difference"].abs().max(),
+        clipped=[dict(id=x.id, phase=x.phase, seis_residual=x[f"{m}_residual"], archive_residual=x.oracle_residual,
+                      listing_residual=None if np.isnan(x.listing_residual) else x.listing_residual)
+                 for _, x in df[df.clipped].iterrows()])
     o = solution["oracle"]
     solution[m]["relative"] = {k: solution[m][k] / o[v] for k, v in (
         ("model_depth_km", "model_depth_km"), ("depth_km", "depth_km"), ("rms_s", "rms"), ("erh_km", "erh_km"),
         ("erz_km", "erz_km"))}  # differences relative to the oracle's printed values
+    # A residual crosses zero, so relative to itself it means nothing: relative to the observed
+    # travel time (the pick time minus the oracle's origin time) instead. A weight relative to the
+    # oracle's, where the oracle's is at least 0.1 (smaller ones print with one or no digit).
+    travel = np.array([float(phs[p + "_time"][i]) - float(t_oracle.timestamp)
+                       for p, i in zip(np.array(["p", "s"])[args["pick_phase"]], lines["pick_line"])])
+    heavy = df.oracle_weight >= .1
+    solution[m]["relative"].update(
+        residual_of_travel_time=(df.loc[weighted, f"{m}_difference"].abs() / travel[weighted]).max(),
+        weight=((df[f"{m}_weight"] - df.oracle_weight).abs()[heavy] / df.oracle_weight[heavy]).max())
+    # seis's differential-test tolerances of the port (PORTING.md, "Differential tests"), this mode's
+    legacy = m == "legacy"
+    x = solution[m]
+    limits = dict(
+        epicentre_km=(0.05 if legacy else 0.1, x["epicentre_km"]),
+        model_depth_km=(0.1, x["model_depth_km"]),
+        depth_km=(0.1 + 0.005 + (0 if legacy else 0.0005), x["depth_km"]),
+        datum_m=(0 if legacy else 0.5, abs(x["datum_m"])),
+        time_s=(0.01 if legacy else 0.015, x["time_s"]),
+        rms_s=(0.006, x["rms_s"]),
+        erh_km=(0.015 + 0.03 * o["erh_km"], x["erh_km"]),
+        erz_km=(0.015 + 0.03 * o["erz_km"], x["erz_km"]),
+        n_weighted=(1 if legacy else 2, abs(x["n_weighted"] - o["n_weighted"])),
+        residual_s=(0.03 if legacy else 0.025, x["compared_largest_residual_difference_s"]),
+        weight=(0.02 if legacy else 0.04, x["compared_largest_weight_difference"]))
+    x["tolerances"] = {k: dict(tolerance=t, observed=v, met=bool(v <= t + 1e-12)) for k, (t, v) in limits.items()}
 
 
 def printed_fields(lat, lon, seconds, model_depth_km, depth_km, rms, erh_km, erz_km, n_weighted):

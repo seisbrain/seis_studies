@@ -20,7 +20,7 @@ Studies are run and rendered on one machine, and rerun only on purpose (see belo
    pip install "seis[io] @ git+https://github.com/seisbrain/seis@<commit>" matplotlib
    ```
 
-2. Run the whole study from its folder, in the foreground:
+2. Build the oracles the study compares seis with, as its `REPRODUCE.md` says (see [Oracles](#oracles)): usually seis's `scripts/build_reference.sh` at the same commit, then `SEIS_BIN_DIR` and, for a study that compiles its own builds, `SEIS_SOURCE`. Then run the whole study from its folder, in the foreground:
 
    ```bash
    cd studies/<nn>-<slug>
@@ -63,8 +63,8 @@ The point of a study is to compare seis with the original software, not only to 
 
 - **The oracles** are the original programs, run as black boxes the way seis's oracle tests run them (`tests/oracle_tests/` and `src/seis/test/reference/` in seis): the binaries that seis's `scripts/build_reference.sh` builds from the sources it vendors, or a build script of the study's own that compiles those sources. Build them from the seis commit the study ran, and never compile or run anything from `data/`. HypoDD is clean room in seis: never read, download or translate the source of HypoDD or ph2dt; run the binaries only. Never open FilterPicker5.c or evalresp's C source, nor the Fortran of BayesISOLA, Gisola or scisola. Where no original exists (a method known only from a paper), say so.
 - **The same inputs.** Give the oracle exactly what seis received: the same files, settings and models. Never tune an input to make the two agree. The seis side stays as the study ran it: the oracle scripts check that they reproduce the study's results and fail otherwise.
-- **Scripts.** Oracle runs are numbered scripts in `scripts/` (from `40_`, after the study's own), run by `run_all.sh` after the study's steps. They write `results/oracle_*.csv` or `.json`, and their figures with `scripts/figures.py`, in both themes. Add each oracle to `environment.json` with `--program NAME=VERSION`, to the front matter's `programs`, and to `REPRODUCE.md` (how to build it).
-- **Numbers, not impressions.** For each result, show the same table or figure from the oracle, the number of items that are identical, and the largest absolute and relative differences. "Identical" means within a stated tolerance with its reason (printed precision, single against double precision, the tolerances of seis's differential tests in the program's `PORTING.md`).
+- **Scripts.** Oracle runs are numbered scripts in `scripts/` (from `40_`, after the study's own). `run_all.sh` runs them first, after the data is fetched and before the study's own scripts rewrite `results/`, so that their check of seis against the committed results means something. A build script needs only a Fortran or C compiler, `perl` for portable in-place edits, and the seis checkout; follow the flags of seis's reference build (CMake Release) so that the build is the only difference you test. They write `results/oracle_*.csv` or `.json`, and their figures with `scripts/figures.py`, in both themes. Add each oracle to `environment.json` with `--program NAME=VERSION`, to the front matter's `programs`, and to `REPRODUCE.md` (how to build it).
+- **Numbers, not impressions.** For each result, show the same table or figure from the oracle, the number of items that are identical, and the largest absolute and relative differences (say where a relative difference means nothing, such as an angle or a residual near zero). Write the tolerances, the observed values and the verdicts into the results too (for example `results/oracle_tolerances.json`), not only into the text. "Identical" means within a stated tolerance with its reason (printed precision, single against double precision, the tolerances of seis's differential tests in the program's `PORTING.md`).
 - **Every difference explained, with evidence.** A difference beyond the tolerance is explained by a documented deviation (cite the program's `PORTING.md`), a compatibility difference, a different random number generator (then show that the distributions agree), or an experiment that isolates the cause, such as seis's legacy mode or a rebuilt original. A defect in seis is called one, with whether seis's `main` still has it. A guess is not an explanation.
 
 Each section of the report that states a result ends with one collapsed callout:
@@ -77,7 +77,7 @@ How the oracle was run and on which inputs; the same table or figure; the differ
 :::
 ```
 
-The verdict says the outcome at a glance: "identical, 24 of 24 mechanisms", "agrees within <tolerance>", or "differs: <reason>". A result no original program can check gets "Oracle: none (<reason>)". `tools/check_oracles.sh` (CI) fails on a study without an oracle callout, unless `tools/oracles-pending.txt` lists it, and on an oracle callout that is not collapsed or whose title does not start with "Oracle:".
+The verdict says the outcome at a glance: "identical, 24 of 24 mechanisms", "agrees within <tolerance>", or "differs: <reason>". A result no original program can check gets "Oracle: none (<reason>)". `tools/check_oracles.sh` (CI) fails on a study without an oracle callout, unless `tools/oracles-pending.txt` lists it, and on an oracle callout that is not a collapsed note (`.callout-note`, `collapse="true"`), whose title does not start with "Oracle:", that has no text under its title, or that is not closed. Examples in code blocks and HTML comments do not count.
 
 ## The site
 

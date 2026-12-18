@@ -54,6 +54,7 @@
   "default": {
     "epicentre_km": 0.004911284276676425,
     "time_s": 0.00281,
+    "time_signed_s": -0.00281,
     "model_depth_km": 0.0047539604667523605,
     "depth_km": 0.0047539604667521385,
     "datum_m": 0.0,
@@ -68,12 +69,98 @@
     "largest_weight_difference": 0.031817114297377144,
     "weights_within_print": 98,
     "readings": 126,
+    "compared": 79,
+    "compared_largest_residual_difference_s": 0.016390973594770236,
+    "compared_largest_weight_difference": 0.031817114297377144,
+    "unweighted_largest_residual_difference_s": 0.01451479396464761,
+    "clipped": [
+      {
+        "id": "BK.CVS.--.HHE",
+        "phase": "p",
+        "seis_residual": -11.06603094191389,
+        "archive_residual": -9.99,
+        "listing_residual": -11.06
+      },
+      {
+        "id": "BK.CVS.--.HHN",
+        "phase": "p",
+        "seis_residual": -11.06603094191389,
+        "archive_residual": -9.99,
+        "listing_residual": -11.06
+      },
+      {
+        "id": "BK.JRSC.--.HLE",
+        "phase": "p",
+        "seis_residual": -25.926395134180254,
+        "archive_residual": -9.99,
+        "listing_residual": null
+      }
+    ],
     "relative": {
       "model_depth_km": 0.0019403920272458614,
       "depth_km": 0.0027321611877885853,
       "rms_s": 0.0007338622392686253,
       "erh_km": 0.03648464818596529,
-      "erz_km": 0.007882954744403063
+      "erz_km": 0.007882954744403063,
+      "residual_of_travel_time": 0.01546318694933203,
+      "weight": 0.04067527939017533
+    },
+    "tolerances": {
+      "epicentre_km": {
+        "tolerance": 0.1,
+        "observed": 0.004911284276676425,
+        "met": true
+      },
+      "model_depth_km": {
+        "tolerance": 0.1,
+        "observed": 0.0047539604667523605,
+        "met": true
+      },
+      "depth_km": {
+        "tolerance": 0.10550000000000001,
+        "observed": 0.0047539604667521385,
+        "met": true
+      },
+      "datum_m": {
+        "tolerance": 0.5,
+        "observed": 0.0,
+        "met": true
+      },
+      "time_s": {
+        "tolerance": 0.015,
+        "observed": 0.00281,
+        "met": true
+      },
+      "rms_s": {
+        "tolerance": 0.006,
+        "observed": 4.4031734356117513e-05,
+        "met": true
+      },
+      "erh_km": {
+        "tolerance": 0.0177,
+        "observed": 0.0032836183367368765,
+        "met": true
+      },
+      "erz_km": {
+        "tolerance": 0.0189,
+        "observed": 0.0010247841167723981,
+        "met": true
+      },
+      "n_weighted": {
+        "tolerance": 2,
+        "observed": 1,
+        "met": true
+      },
+      "residual_s": {
+        "tolerance": 0.025,
+        "observed": 0.016390973594770236,
+        "met": true
+      },
+      "weight": {
+        "tolerance": 0.04,
+        "observed": 0.031817114297377144,
+        "met": true
+      }
     },
     "printed": {
       "latitude": "38 48.82",
@@ -103,6 +190,7 @@
   "legacy": {
     "epicentre_km": 0.008380594677948966,
     "time_s": 0.002471,
+    "time_signed_s": 0.002471,
     "model_depth_km": 0.006399185872247415,
     "depth_km": 0.006399185872246749,
     "datum_m": 0.0,
@@ -117,12 +205,98 @@
     "largest_weight_difference": 0.00562810732373871,
     "weights_within_print": 124,
     "readings": 126,
+    "compared": 78,
+    "compared_largest_residual_difference_s": 0.012471091901266685,
+    "compared_largest_weight_difference": 0.005117791515759862,
+    "unweighted_largest_residual_difference_s": 0.012471025144065964,
+    "clipped": [
+      {
+        "id": "BK.CVS.--.HHE",
+        "phase": "p",
+        "seis_residual": -11.06247110143801,
+        "archive_residual": -9.99,
+        "listing_residual": -11.06
+      },
+      {
+        "id": "BK.CVS.--.HHN",
+        "phase": "p",
+        "seis_residual": -11.06247110143801,
+        "archive_residual": -9.99,
+        "listing_residual": -11.06
+      },
+      {
+        "id": "BK.JRSC.--.HLE",
+        "phase": "p",
+        "seis_residual": -25.92247110143801,
+        "archive_residual": -9.99,
+        "listing_residual": null
+      }
+    ],
     "relative": {
       "model_depth_km": 0.002611912600917312,
       "depth_km": 0.003677693030026867,
       "rms_s": 0.004886028809534515,
       "erh_km": 0.03691740186379815,
-      "erz_km": 0.009701234662702937
+      "erz_km": 0.009701234662702937,
+      "residual_of_travel_time": 0.006482217960493264,
+      "weight": 0.03655565368399901
+    },
+    "tolerances": {
+      "epicentre_km": {
+        "tolerance": 0.05,
+        "observed": 0.008380594677948966,
+        "met": true
+      },
+      "model_depth_km": {
+        "tolerance": 0.1,
+        "observed": 0.006399185872247415,
+        "met": true
+      },
+      "depth_km": {
+        "tolerance": 0.10500000000000001,
+        "observed": 0.006399185872246749,
+        "met": true
+      },
+      "datum_m": {
+        "tolerance": 0,
+        "observed": 0.0,
+        "met": true
+      },
+      "time_s": {
+        "tolerance": 0.01,
+        "observed": 0.002471,
+        "met": true
+      },
+      "rms_s": {
+        "tolerance": 0.006,
+        "observed": 0.00029316172857207085,
+        "met": true
+      },
+      "erh_km": {
+        "tolerance": 0.0177,
+        "observed": 0.0033225661677418333,
+        "met": true
+      },
+      "erz_km": {
+        "tolerance": 0.0189,
+        "observed": 0.001261160506151382,
+        "met": true
+      },
+      "n_weighted": {
+        "tolerance": 1,
+        "observed": 0,
+        "met": true
+      },
+      "residual_s": {
+        "tolerance": 0.03,
+        "observed": 0.012471091901266685,
+        "met": true
+      },
+      "weight": {
+        "tolerance": 0.02,
+        "observed": 0.005117791515759862,
+        "met": true
+      }
     },
     "printed": {
       "latitude": "38 48.82",

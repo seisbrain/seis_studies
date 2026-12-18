@@ -38,6 +38,8 @@ $good";                                          check  # one per section
 site "::: {.callout-note .oracle collapse=\"true\"}
 
 ## Oracle: none (no original program does this)
+
+Why not.
 :::";                                            check  # blank line before the title
 site "Text.";                                    expect_fail "no oracle callout"
 site "Text."; list "# pending" "studies/01-x  # reason"; check
@@ -60,4 +62,62 @@ site '```markdown
 site '::: {.callout-note .oracles collapse="true"}
 ## Oracle: HASH 1.2 (identical)
 :::';                                            expect_fail "another class"
+site '::: {.oracle collapse="true"}
+## Oracle: HASH 1.2 (identical)
+
+Body.
+:::';                                            expect_fail "not a callout"
+site '::: {.callout-note .oracle data-collapse="true"}
+## Oracle: HASH 1.2 (identical)
+
+Body.
+:::';                                            expect_fail "data-collapse"
+site '::: {.callout-note .oracle collapse="trueish"}
+## Oracle: HASH 1.2 (identical)
+
+Body.
+:::';                                            expect_fail "collapse not exactly true"
+site '::: {.callout-note .oracle collapse="true"}
+## Oracle: HASH 1.2 (identical)';                expect_fail "a title, then the end of the file"
+site '::: {.callout-note .oracle collapse="true"}
+## Oracle: HASH 1.2 (identical)
+:::';                                            expect_fail "no text under the title"
+site "<!--
+$good
+-->";                                            expect_fail "only in an HTML comment"
+site "Text. <!-- a note --> More.
+
+<!-- $good -->";                                 expect_fail "only in a one-line HTML comment"
+site '~~~~markdown
+```
+::: {.callout-note .oracle collapse="true"}
+## Oracle: HASH 1.2 (identical)
+
+Body.
+:::
+```
+~~~~';                                           expect_fail "only in a longer tilde fence holding backticks"
+site "<!-- a comment -->
+
+$good";                                          check  # a comment elsewhere
+site '::: {.callout-note .oracle collapse="true"}
+## Oracle: HASH 1.2 (identical)
+
+::: {.column-margin}
+A nested div.
+:::
+
+```python
+x = 1
+```
+:::';                                            check  # nested div and code inside
+site '::: {.callout-note .oracle collapse="true"}
+## Oracle: HASH 1.2 (identical)
+
+````markdown
+```
+:::
+```
+````
+:::';                                            check  # a fence of four holding a fence of three
 echo "check_oracles.sh: all cases behave"

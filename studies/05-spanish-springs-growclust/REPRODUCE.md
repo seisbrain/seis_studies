@@ -10,7 +10,7 @@ These are the scripts, data sources and environment record of the case study at 
    pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" matplotlib
    ```
 
-2. Build the original programs the study compares seis with, its oracles: the original GrowClust, and a double-precision build of it that `scripts/40_build_growclust_f64.sh` compiles from `SEIS_SOURCE`. They are built from the seis sources at the same commit, which vendor them (this needs CMake, Ninja, gfortran and a C compiler; HypoDD is not needed here):
+2. Build the original programs the study compares seis with, its oracles: the original GrowClust, and a double-precision build of it that `scripts/40_build_growclust_f64.sh` compiles from `SEIS_SOURCE`. They are built from the seis sources at the same commit, which vendor them (this needs CMake, Ninja, gfortran, a C compiler and perl; HypoDD is not needed here):
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src

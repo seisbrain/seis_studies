@@ -25,9 +25,9 @@ A network analyst validating a locator upgrade at a geothermal field locates eve
 - **Acceptance.** 5 of 5 limits met.
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: Hypoinverse 1.41 (agrees within the port's tolerances: every printed field the same except the weighted count, 79 against 78)
+## Oracle: Hypoinverse 1.41 (agrees within the port's tolerances: every field of the summary line the same except the weighted count, 79 against 78)
 
-The oracle is the original Hypoinverse 1.41: `hyp2000`, built by seis's `scripts/build_reference.sh` from the Hypoinverse sources seis vendors, run as the example's readme says (`@testone.hyp`, then `LOC`) on the example's own station, phase, delay, model and control files, the files seis read ([`scripts/40_oracle_hypoinverse.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/scripts/40_oracle_hypoinverse.py), [`results/oracle_solution.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_solution.json)). Built here, it writes `testone.arc` and the summary file byte for byte as they are bundled with the example, and `testone.prt` except the line with the run date; the example's readme says those files were made with version 1.40 on a Solaris computer in 2014. So every comparison above with "the original" is a comparison with the oracle, run here on the same inputs.
+The oracle is the original Hypoinverse 1.41: `hyp2000`, built by seis's `scripts/build_reference.sh` from the Hypoinverse sources seis vendors, run as the example's readme says (`@testone.hyp`, then `LOC`) on the example's own station, phase, delay, model and control files, the files seis read ([`scripts/40_oracle_hypoinverse.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/scripts/40_oracle_hypoinverse.py), [`results/oracle_solution.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_solution.json)). Built here, it writes `testone.arc` and the summary file byte for byte as they are bundled with the example, and `testone.prt` except the line with the run date. The example's readme says its outputs were made with version 1.40 on a Solaris computer in 2014, but the bundled `testone.prt` names version 1.41 (6/2015) and a run on 29 April 2016; either way, the build here reproduces them. So every comparison above with "the original" is a comparison with the oracle, run here on the same inputs.
 
 | Field of the summary line | seis | Oracle | Difference | Port's tolerance |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ The oracle is the original Hypoinverse 1.41: `hyp2000`, built by seis's `scripts
 
 : seis's solution printed as the oracle prints its own, to 0.01 minute, 0.01 s and 0.01 km, and the differences from the oracle's printed values. The tolerances are those of seis's differential tests of the port, in its default mode, with their reasons ([`PORTING.md`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-hypoinverse/PORTING.md), "Tolerances").
 
-Relative to the oracle's printed values, the differences are 0.19 % of the depth below the datum, 0.27 % of the depth below sea level, 0.07 % of the RMS, 3.6 % of ERH and 0.8 % of ERZ. Every printed field is the same except the count of readings with a weight above 0.1: the S reading at BG.AL6 has weight 0.112 in seis and 0.08 in the oracle (see the residuals below). PORTING.md allows the count to differ by 2 for this reason: "readings whose weight is near 0.1 (the counting threshold) on the residual taper".
+Relative to the oracle's printed values, the differences are 0.19 % of the depth below the datum, 0.27 % of the depth below sea level, 0.07 % of the RMS, 3.6 % of ERH and 0.8 % of ERZ; the tolerances, the observed differences and the verdicts are in `oracle_solution.json` (`tolerances`, for both modes). Every field of the summary line compared here is the same except the count of readings with a weight above 0.1: the S reading at BG.AL6 has weight 0.112 in seis and 0.08 in the oracle (see the residuals below). PORTING.md allows the count to differ by 2 for this reason: "readings whose weight is near 0.1 (the counting threshold) on the residual taper".
 :::
 
 ## 1. Data
@@ -66,9 +66,9 @@ Hypoinverse 1.41's `testone` example: the station file `allseed.sta`, the phase 
 ![Travel-time residuals of the arrivals weighted in seis's solution against the original's archive; the dashed line marks equality.](fig/residuals.png){#fig-residuals fig-alt="Weighted arrival residuals lie close to the archive values, with a maximum difference of 22.2 milliseconds."}
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: Hypoinverse 1.41 (agrees within the port's tolerances: residuals within 22.2 ms, weights within 0.032)
+## Oracle: Hypoinverse 1.41 (agrees within the port's tolerances of 25 ms and 0.04: residuals within 22.2 ms and weights within 0.032 for every reading either program weights)
 
-The archive in the figure above is the oracle's: the original, run here on the same files, writes it byte for byte as bundled. Of the 126 readings, 86 have a positive weight in seis and 83 in the oracle. The other 3 have weights of 0.001 to 0.005 in seis, which the archive prints as 0.00: NC.NHF P at 88.6 km, BK.SUTB P at 100.4 km and BK.OHLN S at 101.4 km ([`results/oracle_residuals.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_residuals.csv)).
+The archive in the figure above is the oracle's: the original, run here on the same files, writes it byte for byte as bundled. Of the 126 readings, 86 have a positive weight in seis and 83 in the oracle. The other 3 have weights of 0.001 to 0.005 in seis, which the archive prints as 0.00: NC.NHF P at 88.6 km, BK.SUTB P at 100.4 km and BK.OHLN S at 101.4 km ([`results/oracle_residuals.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_residuals.csv)). The remaining 40 have no weight in either program, and 37 of them have residuals within 14.5 ms of the oracle's. The last 3 cannot be compared in the archive: it stores a residual in hundredths of a second, limited to −9.99 s (`KPRES` and `KSRES` in `hylst.for`), and theirs are below that. seis gives −11.066 s for the two horizontal channels of BK.CVS, which the oracle's print listing gives as −11.06 s, and −25.93 s for BK.JRSC at 164.5 km, which the listing leaves out as unweighted (columns `clipped` and `listing_residual`).
 
 | Readings weighted in seis (86) | seis, default mode | seis, legacy mode |
 |---|---|---|
@@ -77,6 +77,9 @@ The archive in the figure above is the oracle's: the original, run here on the s
 | Weights within 0.005 of the oracle's, of 126 | 98 | 124 |
 | Largest weight difference | 0.032 | 0.0056 |
 | Readings weighted above 0.1 (oracle: 78) | 79 | 78 |
+| Readings seis's tests compare (either weight at least 0.1) | 79 | 78 |
+| Largest residual difference among them | 16.4 ms (BG.SB4 S) | 12.5 ms (NC.KRK P) |
+| Port's tolerance: residual, weight | 25 ms, 0.04 | 30 ms, 0.02 |
 
 : The per-reading comparison in seis's default mode, which the study ran, and in its legacy mode (`legacy_hypoinverse141=True`), which restores the original's precision accidents ([`results/oracle_solution.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_solution.json)).
 
@@ -84,7 +87,7 @@ The archive in the figure above is the oracle's: the original, run here on the s
 
 The default-mode differences are those PORTING.md documents. The original truncates each calculated travel time to 0.01 s, and computes S times as the P/S factor times the truncated P time; seis does not truncate ([`PORTING.md`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-hypoinverse/PORTING.md), "Calculated travel times are not truncated"). The truncation makes the original's residuals about 5 ms larger, and changes an S time by up to 1.78 times 10 ms.
 
-The legacy mode isolates this cause. With the truncation restored (and the original's integer azimuths and rounded coordinates), 80 of the 81 weighted P residuals differ from the oracle's by exactly −2.471 ms: seis's origin time minus the oracle's printed 7.75 s. For those 80 readings the two programs compute the same truncated travel times. The S differences are the same −2.471 ms plus the oracle's rounding of its residual to 0.01 s, up to 5 ms, because an S time (1.78 times a P time in hundredths) falls between hundredths. Two readings differ by one more truncation step: KRK P at 89 km by 12.5 ms (−2.471 − 10 ms) and OHLN S at 101 km by 25.1 ms. PORTING.md's legacy tolerance for residuals, 0.03 s, allows for this: "in legacy mode truncation jumps by 0.01 s times the P/S factor near a hundredth". In legacy mode the weighted count is 78, as in the oracle; the depths are 6.4 m from the oracle's and print one unit shallower (2.44 and 1.73 km), within the legacy tolerance of 0.1 km.
+The legacy mode isolates this cause. With the truncation restored (and the original's integer azimuths and rounded coordinates), 80 of the 81 weighted P residuals differ from the oracle's by exactly −2.471 ms: seis's origin time is 7.752471 s, 2.471 ms later than the oracle's printed 7.75 s, and a residual subtracts the origin time. That is what the two programs give if they compute the same truncated travel times for those 80 readings; the oracle does not print its calculated times to the millisecond, so this is inferred from the residuals. The S differences are the same −2.471 ms plus the oracle's rounding of its residual to 0.01 s, up to 5 ms, because an S time (1.78 times a P time in hundredths) falls between hundredths. Two readings differ by one more truncation step: KRK P at 89 km by 12.5 ms (−2.471 − 10 ms) and OHLN S at 101 km by 25.1 ms. PORTING.md's legacy tolerance for residuals, 0.03 s, allows for this: "in legacy mode truncation jumps by 0.01 s times the P/S factor near a hundredth". In legacy mode the weighted count is 78, as in the oracle; the depths are 6.4 m from the oracle's and print one unit shallower (2.44 and 1.73 km), within the legacy tolerance of 0.1 km.
 :::
 
 ## 3. Interpretation
