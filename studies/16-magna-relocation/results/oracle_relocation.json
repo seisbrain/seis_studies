@@ -86,7 +86,15 @@
       "p99_depth_m": 0.0,
       "p90_depth_m": 0.0,
       "largest_depth_m": 0.0,
-      "largest_at": 60363602
+      "largest_horizontal_at": 60363602,
+      "largest_depth_at": 60363602,
+      "table_differences": {
+        "median_km": 0.0,
+        "correlation": 0.0,
+        "depth_iqr_km": 0.0,
+        "dip": 0.0,
+        "direction": 0.0
+      }
     },
     {
       "run": "HypoDD, seis",
@@ -101,7 +109,15 @@
       "p99_depth_m": 0.0,
       "p90_depth_m": 0.0,
       "largest_depth_m": 0.0,
-      "largest_at": 60363602
+      "largest_horizontal_at": 60363602,
+      "largest_depth_at": 60363602,
+      "table_differences": {
+        "median_km": 0.0,
+        "correlation": 0.0,
+        "depth_iqr_km": 0.0,
+        "dip": 0.0,
+        "direction": 0.0
+      }
     },
     {
       "run": "GrowClust, original",
@@ -116,7 +132,15 @@
       "p99_depth_m": 115.89886718438078,
       "p90_depth_m": 17.606906550205977,
       "largest_depth_m": 474.7702702500263,
-      "largest_at": 60020394
+      "largest_horizontal_at": 60020264,
+      "largest_depth_at": 60020394,
+      "table_differences": {
+        "median_km": -0.0037334189931814143,
+        "correlation": 0.0035441864178816784,
+        "depth_iqr_km": -0.0008998447098846896,
+        "dip": -0.304459997567605,
+        "direction": -0.5907089052422236
+      }
     },
     {
       "run": "GrowClust, seis on the original's rounded model",
@@ -131,7 +155,15 @@
       "p99_depth_m": 0.0,
       "p90_depth_m": 0.0,
       "largest_depth_m": 0.0,
-      "largest_at": 60363602
+      "largest_horizontal_at": 60363602,
+      "largest_depth_at": 60363602,
+      "table_differences": {
+        "median_km": 0.0,
+        "correlation": 0.0,
+        "depth_iqr_km": 0.0,
+        "dip": 0.0,
+        "direction": 0.0
+      }
     },
     {
       "run": "GrowClust, double-precision original",
@@ -146,7 +178,15 @@
       "p99_depth_m": 120.98060803185403,
       "p90_depth_m": 6.9673991054747475,
       "largest_depth_m": 1081.7702702500255,
-      "largest_at": 60020394
+      "largest_horizontal_at": 60020264,
+      "largest_depth_at": 60020394,
+      "table_differences": {
+        "median_km": 0.004329192634123069,
+        "correlation": 0.00866347644641563,
+        "depth_iqr_km": 0.05360015529011264,
+        "dip": -0.9522201839968929,
+        "direction": 1.7051921285755043
+      }
     },
     {
       "run": "HypoDD, original on seis's ph2dt rows",
@@ -161,7 +201,15 @@
       "p99_depth_m": 0.7693814769169194,
       "p90_depth_m": 0.5348888851948175,
       "largest_depth_m": 0.8667257966488151,
-      "largest_at": 60363822
+      "largest_horizontal_at": 60020389,
+      "largest_depth_at": 60363822,
+      "table_differences": {
+        "median_km": 0.0005401591572465891,
+        "correlation": -1.7984203967813528e-05,
+        "depth_iqr_km": -3.126042132528539e-05,
+        "dip": 0.0006450918837437314,
+        "direction": -0.0034689830285969947
+      }
     },
     {
       "run": "HypoDD, original with its ph2dt",
@@ -176,7 +224,15 @@
       "p99_depth_m": 76.08452687431704,
       "p90_depth_m": 6.691341136491502,
       "largest_depth_m": 193.13879182525363,
-      "largest_at": 60020254
+      "largest_horizontal_at": 60020254,
+      "largest_depth_at": 60020254,
+      "table_differences": {
+        "median_km": -0.0015815952974147507,
+        "correlation": 0.00029136916977801075,
+        "depth_iqr_km": -0.01203126042132574,
+        "dip": -0.03201976497370396,
+        "direction": -0.1448071067663932
+      }
     },
     {
       "run": "HypoDD, original with its ph2dt, zero-weight picks removed",
@@ -191,9 +247,102 @@
       "p99_depth_m": 0.760905739507578,
       "p90_depth_m": 0.5348888851948175,
       "largest_depth_m": 0.7709862091260788,
-      "largest_at": 60020389
+      "largest_horizontal_at": 60020389,
+      "largest_depth_at": 60363782,
+      "table_differences": {
+        "median_km": 0.0005345638178845258,
+        "correlation": -1.3197480877025214e-06,
+        "depth_iqr_km": -3.126042132528539e-05,
+        "dip": 0.00010132285614616876,
+        "direction": -0.0036387792037544386
+      }
     }
   ],
+  "tolerances": [
+    {
+      "criterion": "GrowClust: same events relocated",
+      "tolerance": "mismatch <= 0.5 %",
+      "observed": true,
+      "met": true
+    },
+    {
+      "criterion": "GrowClust: median horizontal",
+      "tolerance": "<= 1.5 m",
+      "observed": 9.203044446145064,
+      "met": false
+    },
+    {
+      "criterion": "GrowClust: median depth",
+      "tolerance": "<= 1.5 m",
+      "observed": 5.4959454777758765,
+      "met": false
+    },
+    {
+      "criterion": "GrowClust: p90 horizontal",
+      "tolerance": "<= 30 m",
+      "observed": 20.0121565796865,
+      "met": true
+    },
+    {
+      "criterion": "GrowClust: p90 depth",
+      "tolerance": "<= 60 m",
+      "observed": 17.606906550205977,
+      "met": true
+    },
+    {
+      "criterion": "GrowClust: p99 horizontal",
+      "tolerance": "<= 75 m",
+      "observed": 324.2561316513541,
+      "met": false
+    },
+    {
+      "criterion": "GrowClust: p99 depth",
+      "tolerance": "<= 600 m",
+      "observed": 115.89886718438078,
+      "met": true
+    },
+    {
+      "criterion": "HypoDD on seis's ph2dt rows: largest horizontal",
+      "tolerance": "< 6.7 m",
+      "observed": 1.0726123294231782,
+      "met": true
+    },
+    {
+      "criterion": "HypoDD on seis's ph2dt rows: largest depth",
+      "tolerance": "< 7.8 m",
+      "observed": 0.8667257966488151,
+      "met": true
+    },
+    {
+      "criterion": "ph2dt and HypoDD, end to end: largest horizontal",
+      "tolerance": "< 6.7 m",
+      "observed": 127.98646858233003,
+      "met": false
+    },
+    {
+      "criterion": "ph2dt and HypoDD, end to end: largest depth",
+      "tolerance": "< 7.8 m",
+      "observed": 193.13879182525363,
+      "met": false
+    },
+    {
+      "criterion": "ph2dt rows: the same rows",
+      "tolerance": "identical",
+      "observed": false,
+      "met": false
+    },
+    {
+      "criterion": "ph2dt rows: the same rows, zero-weight picks removed from the original's input",
+      "tolerance": "identical",
+      "observed": true,
+      "met": true
+    }
+  ],
+  "verdicts": {
+    "correlation delays": "none: no original program",
+    "GrowClust": "differs: not explained",
+    "ph2dt and HypoDD": "differs: seis defect"
+  },
   "builds": {
     "growclust": "SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
     "upstream": "GROWCLUST_UPSTREAM_SRC compiled with gfortran -O3 -mcmodel=medium, and -O0",

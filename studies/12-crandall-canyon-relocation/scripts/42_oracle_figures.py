@@ -3,8 +3,8 @@
 """The oracles' figure: the study's offsets figure with the original programs beside seis
 (and GrowClust's double-precision build, scripts/40_build_growclust_f64.sh).
 
-    python -I scripts/41_oracle_figures.py            (from results/oracle_events.csv)
-    python -I scripts/41_oracle_figures.py --redraw   (from fig/oracle_offsets.csv only)
+    python -I scripts/42_oracle_figures.py            (from results/oracle_events.csv)
+    python -I scripts/42_oracle_figures.py --redraw   (from fig/oracle_offsets.csv only)
 """
 
 from pathlib import Path
@@ -54,7 +54,9 @@ if "--redraw" in sys.argv:
     draw_figure("oracle_offsets", offsets)
 else:
     e = pd.read_csv(STUDY / "results" / "oracle_events.csv")
-    e = e[e.test.eq("collapse kept") & e.run.isin(["seis", "original", "double-precision original"]) & e.relocated]
+    # the double-precision build of GrowClust only (hypoDD's is in the text)
+    e = e[e.test.eq("collapse kept") & e.relocated & (e.run.isin(["seis", "original"])
+                                                     | (e.run.eq("double-precision original") & e.program.eq("GrowClust")))]
     rows = []
     for (program, mode, run), g in e.groupby(["program", "mode", "run"]):
         g = g.set_index("event_id")

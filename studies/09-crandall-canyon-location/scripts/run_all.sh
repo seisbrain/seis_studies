@@ -32,7 +32,7 @@ $PY -m seis citations scripts/ --format json --output results/citations.json
 # the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study").
 if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
   git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
-  git diff --exit-code --stat -- results/ || { echo "results/ differs from the committed results" >&2; exit 1; }
+  git diff --exit-code --stat HEAD -- results/ || { echo "results/ differs from the committed results" >&2; exit 1; }
 fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every

@@ -33,6 +33,12 @@
       "rms_from_readings_largest_s": 0.006826803227409153,
       "rms_printed_equal": 12,
       "events": 16
+    },
+    "events": {
+      "solutions": 16,
+      "within_every_tolerance": 12,
+      "outside_and_diverged": 4,
+      "outside_and_not_diverged": 0
     }
   },
   "nonlinloc": {
@@ -266,5 +272,118 @@
       "rms_beyond_6ms": 0,
       "events_used_differ": 0
     }
+  },
+  "tolerances": [
+    {
+      "criterion": "Hypoinverse, epicentre_km",
+      "tolerance": "<= 0.1",
+      "observed": 0.08021223594749867,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, depth_below_model_top_km",
+      "tolerance": "<= 0.1",
+      "observed": 0.00495832080515779,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, depth_below_sea_level_km",
+      "tolerance": "<= 0.10550000000000001",
+      "observed": 0.005358320805156858,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, datum_m",
+      "tolerance": "<= 0.5",
+      "observed": 0.40000000000009095,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, origin_time_s",
+      "tolerance": "<= 0.015",
+      "observed": 0.01179,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, rms_s",
+      "tolerance": "<= 0.006",
+      "observed": 0.006461493740840096,
+      "events_beyond": 2
+    },
+    {
+      "criterion": "Hypoinverse, erh_km",
+      "tolerance": "0.015 km + 3 %",
+      "observed": 0.040724342308373254,
+      "events_beyond": 1
+    },
+    {
+      "criterion": "Hypoinverse, erz_km",
+      "tolerance": "0.015 km + 3 %",
+      "observed": 0.2059784516754389,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, remark",
+      "tolerance": "equal",
+      "observed": true,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, weighted_p",
+      "tolerance": "<= 2",
+      "observed": 1.0,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, weighted_s",
+      "tolerance": "<= 2",
+      "observed": 0.0,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, gap_deg",
+      "tolerance": "<= 2",
+      "observed": 1.7048341188917107,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, closest_km",
+      "tolerance": "<= 0.6",
+      "observed": 0.5016152409912991,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, residual_s",
+      "tolerance": "<= 0.025",
+      "observed": 0.016457969266791633,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, weight",
+      "tolerance": "<= 0.04",
+      "observed": 0.22576021663209223,
+      "events_beyond": 3
+    },
+    {
+      "criterion": "Hypoinverse, distance_km",
+      "tolerance": "<= 0.1",
+      "observed": 0.09150822043847029,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, azimuth_deg",
+      "tolerance": "<= 2",
+      "observed": 0.9688755801740285,
+      "events_beyond": 0
+    },
+    {
+      "criterion": "Hypoinverse, takeoff_deg",
+      "tolerance": "<= 2",
+      "observed": 0.9667351772654769,
+      "events_beyond": 0
+    }
+  ],
+  "verdicts": {
+    "hypoinverse": "agrees within tolerance"
   }
 }

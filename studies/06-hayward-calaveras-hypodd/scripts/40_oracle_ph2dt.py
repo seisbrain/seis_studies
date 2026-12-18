@@ -197,6 +197,15 @@ with tempfile.TemporaryDirectory() as tmp:
         assert len(seis) == s["generated_rows"] and len(pairs) == s["generated_pairs"], name
         assert sorted(map(list, set(headers) - pairs)) == s["missing_pairs"], name
         assert sorted(map(list, pairs - set(headers))) == s["extra_pairs"], name
+        # and the study's comparison of those rows with the bundled dt.ct: the same differences
+        keys = ["id_1", "id_2", "station", "phase"]
+        expected, mine = read_dt_ct(src / "dt.ct"), seis.assign(dt=seis.tt_1 - seis.tt_2)
+        for t in (expected, mine):
+            t["occurrence"] = t.groupby(keys).cumcount()
+        common = expected.merge(mine, on=keys + ["occurrence"], validate="1:1", suffixes=("", "_seis"))
+        assert len(common) == s["matched_rows"], name
+        assert (common.dt - (common.tt_1 - common.tt_2)).abs().max() == s["max_error_s"], name
+        assert (common.weight - common.weight_seis).abs().max() == s["max_weight_difference"], name
 
         run = run_ph2dt(src, tmp, name)
         oracle = read_dt_ct(run / "dt.ct")

@@ -273,7 +273,8 @@ for run, t in runs.items():
     used = t.relocated.to_numpy()
     x = position(t.longitude, t.latitude, t.depth / 1000)
     rows.append(dict(run=run, **metrics(x[used], truth[used])))
-    mine = runs[f"{run.split(',')[0]}, seis"].loc[ids]
+    seis_run = f"{run.split(',')[0]}, seis"
+    mine = runs[seis_run].loc[ids]
     both = (mine.relocated & t.relocated).to_numpy()
     d = position(t.longitude, t.latitude, t.depth / 1000) - position(mine.longitude, mine.latitude, mine.depth / 1000)
     h, z = np.hypot(d[:, 0], d[:, 1])[both] * 1000, np.abs(d[:, 2])[both] * 1000
@@ -283,10 +284,42 @@ for run, t in runs.items():
                         p99_horizontal_m=float(np.percentile(h, 99)), largest_horizontal_m=float(h.max()),
                         median_depth_m=float(np.median(z)), p99_depth_m=float(np.percentile(z, 99)),
                         p90_depth_m=float(np.percentile(z, 90)), largest_depth_m=float(z.max()),
-                        largest_at=int(ids[both][np.argmax(np.hypot(h, z))])))
+                        largest_horizontal_at=int(ids[both][np.argmax(h)]), largest_depth_at=int(ids[both][np.argmax(z)])))
 metrics_table = pd.DataFrame(rows)
+# the page's table: each number's difference from seis's (km, correlation, degrees)
+table_by_run = metrics_table.set_index("run")
+for c in compare:
+    a, b = table_by_run.loc[c["run"]], table_by_run.loc[f"{c['run'].split(',')[0]}, seis"]
+    c["table_differences"] = {k: float(a[k] - b[k]) for k in ("median_km", "correlation", "depth_iqr_km", "dip", "direction")}
 metrics_table.to_csv(OUT / "oracle_metrics.csv", index=False)
 report["comparison"] = compare
+# The tolerances: seis's GrowClust tests against the single-precision original on its EXAMPLE
+# (PORTING.md, "Tolerances"), seis's HypoDD tests' LSQR caps on HypoDD's example 1, and ph2dt's rows
+by_run = {c["run"]: c for c in compare}
+gc, dd = by_run["GrowClust, original"], by_run["HypoDD, original on seis's ph2dt rows"]
+end = by_run["HypoDD, original with its ph2dt"]
+report["tolerances"] = [
+    dict(criterion=f"GrowClust: {k}", tolerance=t, observed=v, met=ok) for k, t, v, ok in (
+        ("same events relocated", "mismatch <= 0.5 %", gc["same_relocated"], gc["same_relocated"]),
+        ("median horizontal", "<= 1.5 m", gc["median_horizontal_m"], gc["median_horizontal_m"] <= 1.5),
+        ("median depth", "<= 1.5 m", gc["median_depth_m"], gc["median_depth_m"] <= 1.5),
+        ("p90 horizontal", "<= 30 m", gc["p90_horizontal_m"], gc["p90_horizontal_m"] <= 30),
+        ("p90 depth", "<= 60 m", gc["p90_depth_m"], gc["p90_depth_m"] <= 60),
+        ("p99 horizontal", "<= 75 m", gc["p99_horizontal_m"], gc["p99_horizontal_m"] <= 75),
+        ("p99 depth", "<= 600 m", gc["p99_depth_m"], gc["p99_depth_m"] <= 600))] + [
+    dict(criterion=f"HypoDD on seis's ph2dt rows: {k}", tolerance=t, observed=v, met=v < cap)
+    for k, t, v, cap in (("largest horizontal", "< 6.7 m", dd["largest_horizontal_m"], 6.7),
+                         ("largest depth", "< 7.8 m", dd["largest_depth_m"], 7.8))] + [
+    dict(criterion=f"ph2dt and HypoDD, end to end: {k}", tolerance=t, observed=v, met=v < cap)
+    for k, t, v, cap in (("largest horizontal", "< 6.7 m", end["largest_horizontal_m"], 6.7),
+                         ("largest depth", "< 7.8 m", end["largest_depth_m"], 7.8))] + [
+    dict(criterion=f"ph2dt rows: {k}", tolerance="identical", observed=v, met=v)
+    for k, v in (("the same rows", report["ph2dt"]["seis_only"] == report["ph2dt"]["original_only"] == 0),
+                 ("the same rows, zero-weight picks removed from the original's input",
+                  report["ph2dt_zero_weight_picks_removed"]["seis_only"]
+                  == report["ph2dt_zero_weight_picks_removed"]["original_only"] == 0))]
+report["verdicts"] = {"correlation delays": "none: no original program", "GrowClust": "differs: not explained",
+                      "ph2dt and HypoDD": "differs: seis defect"}
 report["builds"] = dict(
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
     upstream="GROWCLUST_UPSTREAM_SRC compiled with gfortran -O3 -mcmodel=medium, and -O0" if UPSTREAM else None,

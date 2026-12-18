@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 import obsplus
 import obspy
-from obspy.geodetics import gps2dist_azimuth
+from obspy.geodetics import degrees2kilometers, gps2dist_azimuth
 from seis import core
 from seis.core import grid as G
 from seis.core import velocity
@@ -88,6 +88,19 @@ paper = pd.read_csv(OUT / "pechmann.csv").set_index("solution").loc["Double diff
 study = pd.read_csv(OUT / "locations.csv")
 
 
+def check_study(name, phases, s_rows):
+    """seis as the study ran it, checked before the original runs: the rows of results/locations.csv."""
+    s = study[(study.program == name) & (study.phases == phases)].set_index("event_id")
+    g = pd.DataFrame(s_rows).set_index("event_id")
+    assert sorted(g.index) == sorted(s.index[s.located]), (name, phases)
+    g = g.loc[s.index]
+    for c in ("lat", "lon", "depth", "top_km", "datum", "rms", "depth_uncertainty", "dt"):
+        assert np.allclose(g[c].to_numpy(float), s[c].to_numpy(float), rtol=0, atol=1e-9), (name, phases, c)
+    assert (g.time.astype(str) == s.time.astype(str)).all(), (name, phases)
+    assert (g.used.astype(int) == s.used.astype(int)).all() and (g.flag == s.flag).all(), (name, phases)
+    assert (g.remark.replace("", np.nan).fillna("") == s.remark.fillna("")).all(), (name, phases)
+
+
 def blind(phases):
     return obspy.Catalog([obspy.core.event.Event(resource_id=eid, picks=[p for (_, _, ph), p in first.items() if ph in phases])
                           for eid, first in selected.items()])
@@ -116,8 +129,12 @@ def catalog_rows(name, phases, result):
         datum = details.loc[eid, "depth_datum"] if details is not None else 3100
         remark = details.loc[eid, "remark"] if details is not None else ""
         u = o.origin_uncertainty
-        rows.append(row(name, phases, eid, o, datum, remark, o.quality.used_phase_count, o.quality.standard_error,
-                        o.depth_errors.uncertainty) | {"horizontal_uncertainty": u.horizontal_uncertainty if u else np.nan})
+        q = o.quality
+        rows.append(row(name, phases, eid, o, datum, remark, q.used_phase_count, q.standard_error,
+                        o.depth_errors.uncertainty) | {"horizontal_uncertainty": u.horizontal_uncertainty if u else np.nan,
+                                                       "gap": q.azimuthal_gap,
+                                                       "closest_km": degrees2kilometers(q.minimum_distance)
+                                                       if q.minimum_distance is not None else np.nan})
     return rows
 
 
@@ -130,7 +147,8 @@ def readings(run_, phases, result):
         for a in o.arrivals:
             p = picks[str(a.pick_id)]
             out.append(dict(run=run_, phases=phases, event_id=str(e.resource_id), station=p.waveform_id.station_code,
-                            phase=a.phase, residual=a.time_residual, weight=a.time_weight, rms=o.quality.standard_error))
+                            phase=a.phase, residual=a.time_residual, weight=a.time_weight, rms=o.quality.standard_error,
+                            distance_km=degrees2kilometers(a.distance), azimuth=a.azimuth, takeoff=a.takeoff_angle))
     return out
 
 
@@ -326,6 +344,7 @@ with tempfile.TemporaryDirectory() as tmp:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             seis_h = hypo.locate(blind(phases), inv, model, **settings)
+            check_study("Hypoinverse", phases, catalog_rows("Hypoinverse", phases, seis_h))
             legacy_h = hypo.locate(blind(phases), inv, model, legacy_hypoinverse141=True, **settings)
             wd = Path(tmp) / f"hyp-{phases}"
             wd.mkdir()
@@ -348,6 +367,7 @@ with tempfile.TemporaryDirectory() as tmp:
         # on the original's grids
         seis_n, call = seis_nonlinloc(phases)
         s_rows = catalog_rows("NonLinLoc", phases, seis_n)
+        check_study("NonLinLoc", phases, s_rows)
         rows += [r | {"run": "seis"} for r in s_rows]
         work, labels, phase, times, errors, offsets, search, params = run_nonlinloc(tmp, phases, call)
         hyps = nlloc_events(work)
@@ -389,12 +409,6 @@ with tempfile.TemporaryDirectory() as tmp:
             control=(work / "nll.in").read_text().splitlines())
 
 table = pd.DataFrame(rows)
-# seis as the study ran it: the same result
-for (name, phases), g in table[table.run == "seis"].groupby(["program", "phases"]):
-    s = study[(study.program == name) & (study.phases == phases)].set_index("event_id")
-    g = g.set_index("event_id")
-    assert np.allclose(g.loc[s.index, ["lat", "lon", "depth"]].to_numpy(float), s[["lat", "lon", "depth"]].to_numpy(float),
-                       rtol=0, atol=1e-9), (name, phases)
 
 # Per event: the original's, and seis's on the original's grids, against seis's
 cmp = []
@@ -457,6 +471,71 @@ for run_ in ("seis", "seis, legacy mode"):
         largest_seis_weight_printed_zero=float(m.weight[(m.weight > 0) & (m.weight_o == 0)].max()),
         rms_from_readings_largest_s=float((rms.mine - rms.theirs).abs().max()),
         rms_printed_equal=int((np.round(rms.reported + 1e-9, 2) == rms.printed).sum()), events=len(rms))
+# Hypoinverse against the tolerances of seis's differential tests of the port (its PORTING.md,
+# "Tolerances", default mode), event by event, and their rule for events outside them ("diverged").
+# Readings are compared when either program weights them 0.1 or more, as those tests do; a
+# reading weighted so by one program and missing from the other is unmatched. The tests' error-axis
+# comparison is left out (the catalog has no axes), and so is the first case of the rule, which
+# needs the true hypocentre.
+TOL = dict(epicentre_km=0.1, depth_below_model_top_km=0.1, depth_below_sea_level_km=0.1 + 0.005 + 0.0005,
+           datum_m=0.5, origin_time_s=0.015, rms_s=0.006, erh_km="0.015 km + 3 %", erz_km="0.015 km + 3 %",
+           remark="equal", weighted_p=2, weighted_s=2, gap_deg=2, closest_km=0.6, residual_s=0.025, weight=0.04,
+           distance_km=0.1, azimuth_deg=2, takeoff_deg=2)
+hyp = table[table.program == "Hypoinverse"].set_index(["phases", "event_id"])
+per_event = []
+for (phases, eid), a in hyp[hyp.run == "seis"].iterrows():
+    b = hyp[hyp.run == "original"].loc[(phases, eid)]
+    ra, rb = (arr[(arr.run == r) & (arr.phases == phases) & (arr.event_id == eid)] for r in ("seis", "original"))
+    m = ra.merge(rb, on=["station", "phase"], how="outer", suffixes=("", "_o"), indicator=True)
+    heavy = m.weight.ge(0.1) | m.weight_o.ge(0.1)
+    m = m[heavy]
+    both = m[m["_merge"] == "both"]
+
+    def counts(r, phase, column="weight"):
+        return int((r[column].ge(0.1) & r.phase.str.startswith(phase)).sum())
+
+    epi = gps2dist_azimuth(a.lat, a.lon, b.lat, b.lon)[0] / 1000
+    erh, erz = (abs(a[c] - b[c]) / 1000 for c in ("horizontal_uncertainty", "depth_uncertainty"))
+    observed = dict(
+        epicentre_km=epi, depth_below_model_top_km=abs(a.top_km - b.top_km), depth_below_sea_level_km=abs(a.depth - b.depth),
+        datum_m=abs(a.datum - b.datum), origin_time_s=abs(obspy.UTCDateTime(a.time) - obspy.UTCDateTime(b.time)),
+        rms_s=abs(a.rms - b.rms), erh_km=erh, erz_km=erz, remark=str(a.remark) == str(b.remark),
+        weighted_p=abs(counts(ra, "P") - counts(rb, "P")), weighted_s=abs(counts(ra, "S") - counts(rb, "S")),
+        gap_deg=abs(a.gap - b.gap), closest_km=abs(a.closest_km - b.closest_km),
+        residual_s=float((both.residual - both.residual_o).abs().max()), weight=float((both.weight - both.weight_o).abs().max()),
+        distance_km=float((both.distance_km - both.distance_km_o).abs().max()),
+        azimuth_deg=float(((both.azimuth - both.azimuth_o + 180) % 360 - 180).abs().max()),
+        takeoff_deg=float((both.takeoff - both.takeoff_o).abs().max()))
+    limit = dict(TOL, erh_km=0.015 + 0.03 * b.horizontal_uncertainty / 1000, erz_km=0.015 + 0.03 * b.depth_uncertainty / 1000)
+    beyond = [k for k, v in observed.items() if (not v if k == "remark" else v > limit[k] + 1e-12)]
+    unmatched = int((m["_merge"] != "both").sum())
+    # the rule's second case: geometry agrees, no reading unmatched, close, same remark, RMS and errors near
+    rule = dict(
+        geometry=observed["weighted_p"] <= 3 and observed["weighted_s"] <= 3 and observed["gap_deg"] <= 15
+        and observed["closest_km"] <= 0.6 + epi,
+        no_unmatched_reading=unmatched == 0,
+        within_1_5_km_2_km_0_1_s=epi <= 1.5 and observed["depth_below_model_top_km"] <= 2 and observed["origin_time_s"] <= 0.1,
+        same_remark=observed["remark"], rms_at_most_1_2_times_plus_tolerance=a.rms <= 1.2 * b.rms + 0.006,
+        erh_erz_within_40_percent=erh <= 0.4 * b.horizontal_uncertainty / 1000 + 0.015
+        and erz <= 0.4 * b.depth_uncertainty / 1000 + 0.015)
+    per_event.append(dict(phases=phases, event_id=eid, readings_compared=len(both), unmatched_readings=unmatched,
+                          beyond=" ".join(beyond), within=not beyond and unmatched == 0,
+                          diverged=bool(beyond) and all(rule.values()), **{f"rule_{k}": bool(v) for k, v in rule.items()},
+                          **observed))
+per_event = pd.DataFrame(per_event)
+per_event.to_csv(OUT / "oracle_hypoinverse_tolerances.csv", index=False)
+report["tolerances"] = [dict(criterion=f"Hypoinverse, {k}", tolerance=v if isinstance(v, str) else f"<= {v}",
+                             observed=bool(per_event[k].all()) if k == "remark" else float(per_event[k].max()),
+                             events_beyond=int((~per_event[k]).sum()) if k == "remark" else int(
+                                 (per_event.beyond.str.split().apply(lambda b, k=k: k in b)).sum()))
+                        for k, v in TOL.items()]
+report["hypoinverse"]["events"] = dict(
+    solutions=len(per_event), within_every_tolerance=int(per_event.within.sum()),
+    outside_and_diverged=int(per_event.diverged.sum()),
+    outside_and_not_diverged=int((~per_event.within & ~per_event.diverged).sum()))
+report["verdicts"] = dict(hypoinverse="agrees within tolerance" if (per_event.within | per_event.diverged).all()
+                          else "differs (see oracle_hypoinverse_tolerances.csv)")
+
 # NonLinLoc: each pick's travel time from both programs' grids at the original's hypocentres
 pt = pd.DataFrame(pick_times)
 pt.to_csv(OUT / "oracle_pick_times.csv", index=False)

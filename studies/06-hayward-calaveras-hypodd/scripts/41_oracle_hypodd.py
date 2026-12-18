@@ -293,6 +293,14 @@ def taper(u, a, b):
 report, rows, sweep, weights, per_event = {}, [], [], [], []
 with tempfile.TemporaryDirectory() as tmp:
     for name, src in EXAMPLES.items():
+        # seis, as the study ran it, before the original runs: the same result
+        kw = seis_inputs(src)
+        seis = seis_run(kw)
+        study = pd.read_csv(OUT / f"{name}.csv", index_col="id")
+        assert sorted(seis.index) == sorted(study.index), name
+        for k in ("latitude", "longitude", "depth"):
+            assert np.array_equal(seis.loc[study.index, k].to_numpy(), study[k].to_numpy()), (name, k)
+
         bundled = read_reloc(src / "hypoDD.reloc")
         text = (src / "hypoDD.inp").read_text()
         o1 = run_hypodd(src, tmp, f"{name}-cid1", text)
@@ -308,14 +316,11 @@ with tempfile.TemporaryDirectory() as tmp:
             + (np.abs(la[:, 16] - lb[:, 16]) > 0.05 + 1e-9).sum())
         res1, res_b = read_res(o1 / "hypoDD.res"), read_res(src / "hypoDD.res")
         files["hypoDD.res: rows, as bundled"] = [len(res1), len(res_b)]
+        # How far apart the cross-correlation pairs are after the last iteration (hypoDD.res offset)
+        cc = res1[res1.kind <= 2]
+        files["hypoDD.res: cross-correlation separation after the last iteration, median (m)"] = dict(
+            distinct_pairs=float(cc.drop_duplicates(["id_1", "id_2"]).offset_m.median()), rows=float(cc.offset_m.median()))
         iterations = sorted(int(p.name.rsplit(".", 1)[1]) for p in o1.glob("hypoDD.reloc.001.*"))
-
-        # seis, as the study ran it: the same result
-        kw = seis_inputs(src)
-        seis = seis_run(kw)
-        study = pd.read_csv(OUT / f"{name}.csv", index_col="id")
-        for k in ("latitude", "longitude", "depth"):
-            assert np.array_equal(seis.loc[study.index, k].to_numpy(), study[k].to_numpy()), (name, k)
 
         pairs = [("seis / original here (the oracle)", seis, oracle), ("seis / original's bundled file (the study)", seis, bundled),
                  ("original here / bundled file", oracle, bundled), ("original here, CID 0 / CID 1", oracle, oracle1)]

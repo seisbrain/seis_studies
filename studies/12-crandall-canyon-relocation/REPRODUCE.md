@@ -19,7 +19,7 @@ These are the scripts, data sources and environment record of the case study at 
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    ```
 
-   To compare with the unmodified GrowClust as well, download its source at the commit seis vendors; the oracle script then compiles it (gfortran `-O3`) once for each parameter set, written into `grow_params.f90` as upstream intends. The committed results include that comparison, so `CHECK_COMMITTED=1` needs it:
+   To compare with the unmodified GrowClust as well, download its source at the commit seis vendors; the oracle script then compiles it (gfortran `-O3`, and `-O0`) once for each parameter set, written into `grow_params.f90` as upstream intends. The committed results include that comparison, so `CHECK_COMMITTED=1` needs it:
 
    ```bash
    mkdir growclust-upstream
@@ -30,7 +30,7 @@ These are the scripts, data sources and environment record of the case study at 
    export GROWCLUST_UPSTREAM_SRC="$PWD/growclust-upstream"
    ```
 
-   Two more builds test the explanations of the differences, and the committed results include both. `SEIS_SOURCE` lets `run_all.sh` build GrowClust with every real in double precision from the seis checkout (`scripts/40_build_growclust_f64.sh`, an experiment, not the oracle), and `HYPODD_O0_BIN_DIR` names an unoptimised (`-O0`) build of hypoDD from the same downloaded source:
+   Three more builds test the explanations of the differences, and the committed results include all three. `SEIS_SOURCE` lets `run_all.sh` build GrowClust with every real in double precision from the seis checkout (`scripts/40_build_growclust_f64.sh`, an experiment, not the oracle). `HYPODD_O0_BIN_DIR` names an unoptimised (`-O0`) build of hypoDD from the same downloaded source, and `HYPODD_F64_BIN_DIR` one with every real in double precision, made with two compiler flags only (its source is not read or changed; keep the build output out of view, since compiler messages quote source lines):
 
    ```bash
    export SEIS_SOURCE="$PWD/seis-src"
@@ -39,6 +39,12 @@ These are the scripts, data sources and environment record of the case study at 
      -DFETCHCONTENT_SOURCE_DIR_HYPODD_UPSTREAM="$PWD/seis-src/build/reference/cmake/_deps/hypodd_upstream-src"
    cmake --build hypodd-O0 --target hypoDD ph2dt
    export HYPODD_O0_BIN_DIR="$PWD/hypodd-O0/cmake/hypodd"
+   cmake -S seis-src -B hypodd-f64 -G Ninja -DCMAKE_BUILD_TYPE=Release -DSEIS_HYPODD=ON \
+     -DSEIS_HASH=OFF -DSEIS_HYPOINVERSE=OFF -DSEIS_NONLINLOC=OFF -DSEIS_GROWCLUST=OFF -DSEIS_CPS=OFF \
+     -DCMAKE_Fortran_FLAGS="-fdefault-real-8 -fdefault-double-8" \
+     -DFETCHCONTENT_SOURCE_DIR_HYPODD_UPSTREAM="$PWD/seis-src/build/reference/cmake/_deps/hypodd_upstream-src" > /dev/null 2>&1
+   cmake --build hypodd-f64 --target hypoDD > /dev/null 2>&1
+   export HYPODD_F64_BIN_DIR="$PWD/hypodd-f64/cmake/hypodd"
    ```
 
 3. Run everything, from fetching the data to the figures, from this folder:

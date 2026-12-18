@@ -31,10 +31,31 @@ $PY scripts/41_oracle_relocation.py    # results/oracle_*.csv, oracle_relocation
 $PY -m seis citations scripts/ --format json --output results/citations.json
 
 # Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/. A rerun on
-# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study").
+# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"), except
+# the wall-clock times that scripts/01_relocate.py records (correlation_s in waveforms.json and
+# seconds in summary.json): those two files are compared without them.
 if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
   git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
-  git diff --exit-code --stat -- results/ || { echo "results/ differs from the committed results" >&2; exit 1; }
+  git diff --exit-code --stat HEAD -- results/ ':(exclude)results/waveforms.json' ':(exclude)results/summary.json' \
+    || { echo "results/ differs from the committed results" >&2; exit 1; }
+  $PY - <<'PYCHECK' || { echo "results/ differs from the committed results" >&2; exit 1; }
+import json
+import subprocess
+import sys
+
+
+def timeless(x):
+    if isinstance(x, dict):
+        return {k: timeless(v) for k, v in x.items() if k not in ("correlation_s", "seconds")}
+    return [timeless(v) for v in x] if isinstance(x, list) else x
+
+
+for name in ("waveforms.json", "summary.json"):
+    committed = subprocess.run(["git", "show", f"HEAD:./results/{name}"], capture_output=True, text=True, check=True)
+    with open(f"results/{name}") as f:
+        if timeless(json.loads(committed.stdout)) != timeless(json.load(f)):
+            sys.exit(f"results/{name} differs from the committed file beyond its wall-clock times")
+PYCHECK
 fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every

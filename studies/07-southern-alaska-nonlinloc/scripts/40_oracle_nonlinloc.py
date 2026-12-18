@@ -26,6 +26,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
+from obspy import UTCDateTime
 from obspy.geodetics import gps2dist_azimuth
 import seis.io as sio
 import seis.locate.nonlinloc as nll
@@ -136,6 +137,19 @@ def residuals(events, out, p):
     return worst
 
 
+# seis as the study ran it, before any original runs: the same results, block by block
+c, p, model, stations = seis_inputs()
+grids = nll.travel_time_grids(stations, model, projection=c["projection"], phases=["P"], grid_spacing=1000,
+                              max_distance=400000, top=-5000, max_depth=100000)
+seis = locate(c, p, grids)
+study = pd.read_csv(OUT / "peaks.csv")
+assert [nll.STATUS[x] for x in seis["status"]] == study.status.tolist()
+for column, values in (("latitude", seis["latitude"]), ("longitude", seis["longitude"]),
+                       ("depth_km", seis["hypocenter"][:, 2] / 1000), ("rms", seis["rms"])):
+    assert np.array_equal(values, study[column]), column
+# the study wrote origin times as text, to the microsecond
+assert all(abs(t - float(UTCDateTime(u))) < 1e-6 for t, u in zip(seis["origin_time"], study.time))
+
 report, rows = {"program": {}}, []
 with tempfile.TemporaryDirectory() as tmp:
     work, logs = run_original(tmp, "sample")
@@ -158,13 +172,7 @@ with tempfile.TemporaryDirectory() as tmp:
     files["hyp files"] = len(hyps)
     report["files"] = files
 
-    # 2. seis as the study ran it: the same result
-    c, p, model, stations = seis_inputs()
-    grids = nll.travel_time_grids(stations, model, projection=c["projection"], phases=["P"], grid_spacing=1000,
-                                  max_distance=400000, top=-5000, max_depth=100000)
-    seis = locate(c, p, grids)
-    study = pd.read_csv(OUT / "peaks.csv")
-    assert np.array_equal(seis["latitude"], study.latitude) and np.array_equal(seis["hypocenter"][:, 2] / 1000, study.depth_km)
+    # 2. seis as the study ran it (checked above), against the original
     rows += compare(original, seis, p, "seis / original here (the oracle)")
     rows += compare(bundled, seis, p, "seis / bundled files (the study)")
 

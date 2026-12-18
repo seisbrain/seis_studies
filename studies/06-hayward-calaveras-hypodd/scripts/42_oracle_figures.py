@@ -64,7 +64,10 @@ def iterations(data, theme):
     u = np.linspace(0, 1, 201)
     ax.plot(u, (1 - u ** 5) ** 5, color=t["muted"], lw=1.4, label="(1 − u⁵)⁵")
     ax.plot(u, (1 - u ** 3) ** 3, color=t["muted"], lw=1.4, ls="--", label="(1 − u³)³")
-    ax.plot([0, 1, 1], [1, 1, 0], color=colour("seis", theme), lw=1.6, label="seis, every kind")
+    ax.plot([0, 1, 1], [1, 1, 0], color=colour("seis", theme), lw=1.6, label="seis, cc P and S")
+    g = w[w.kind_name == "ct P"]
+    ax.scatter(g.u_median, g.seis_ratio_median, marker="v", s=30, color=colour("seis", theme), label="seis, ct P",
+               zorder=3)
     for kind, marker in (("cc P", "o"), ("cc S", "s"), ("ct P", "^")):
         g = w[w.kind_name == kind]
         ax.scatter(g.u_median, g.ratio_median, marker=marker, s=30, color=colour("hypodd", theme),
@@ -86,4 +89,4 @@ else:
     it = pd.read_csv(STUDY / "results" / "oracle_iterations.csv")[["iteration", "slope", "median_abs_dz_m"]]
     w = pd.read_csv(STUDY / "results" / "oracle_weights.csv")
     w = w[(w.run == "iteration 12") & (w.rows >= 3) & w.kind_name.isin(["cc P", "cc S", "ct P"])]
-    save_figure("oracle_iterations", iterations, {"iterations": it, "weights": w[["kind_name", "u_median", "rows", "ratio_median"]]})
+    save_figure("oracle_iterations", iterations, {"iterations": it, "weights": w[["kind_name", "u_median", "rows", "ratio_median", "seis_ratio_median"]]})
