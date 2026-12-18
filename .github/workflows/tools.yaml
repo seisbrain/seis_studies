@@ -1,5 +1,5 @@
-# Tests of tools/environment.py and tools/check_frozen.sh (the site build itself
-# runs no Python).
+# Tests of tools/environment.py, tools/check_frozen.sh and tools/check_figures.sh
+# (the site build itself runs no Python).
 name: tools
 
 on:
@@ -32,3 +32,4 @@ jobs:
         run: |
           python -m unittest discover -s tools -v
           bash tools/test_check_frozen.sh
+          bash tools/test_check_figures.sh

@@ -13,7 +13,7 @@ PY="${PYTHON:-python} -I"
 mkdir -p data results fig
 
 bash scripts/01_fetch_catalog.sh        # data/catalog.csv
-$PY scripts/02_catalog_summary.py       # results/catalog_summary.json, fig/catalog_summary.png
+$PY scripts/02_catalog_summary.py       # results/catalog_summary.json, fig/catalog_summary.{png,dark.png,csv}
 
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program (an original binary) the study ran.
