@@ -72,7 +72,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 - **Velocity model.** The UUSS Wasatch Front model (quake.utah.edu): Vp 3.4/5.9/6.4/7.5/7.9 km/s with tops at 0, 1.4, 15.5, 25.4 and 42 km, Vp/Vs 1.74. It hangs from a datum of 1,990 m, the mean elevation of GAWY and SVWY.
 - **PhaseNet.** The "original" weights, through SeisBench.
 
-![Regional stations with 1° and 1.65° rings; the district with WDEQ permit areas, ComCat events by year, the 1995 and 2000 collapses (stars), MSHA mine sites and local stations. The Granger mine-site point is from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.](fig/overview_map.png){#fig-overview-map fig-alt="Overview"}
+![Regional stations with 1° and 1.65° rings; the district with WDEQ permit areas, ComCat events by year, the 1995 and 2000 collapses (stars), MSHA mine sites and local stations. The Granger mine-site point is from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.](fig/overview_map.png){#fig-overview-map fig-alt="Two maps: regional stations with rings at 1° and 1.65° around the study box; and the district's trona permit areas with ComCat events coloured by year, the 1995 and 2000 collapses as stars, explosions, mine sites and local stations."}
 
 ## 2. Catalog summary (`05_catalog_summary.py`)
 
@@ -99,7 +99,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - Their polarities are mixed (median 56 % negative).
   - I treat them as a separate, possibly tectonic population.
 
-![Magnitude against time by type; magnitude–frequency with Mc; annual rate; ComCat depths.](fig/catalog_summary.png){#fig-catalog-summary fig-alt="Catalog"}
+![Magnitude against time by type; magnitude–frequency with Mc; annual rate; ComCat depths.](fig/catalog_summary.png){#fig-catalog-summary fig-alt="Four panels: magnitude against time by ComCat event type since 1985; magnitude–frequency curves for 1981–2026 and since 2018 with their fits; annual event counts rising sharply after 2024, mostly in the Little America cluster; and ComCat depths, most near the trona level."}
 
 ## 3. Absolute location and depth (`07`, `08`, `09`)
 These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
@@ -133,9 +133,9 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - NonLinLoc: 41.5570° N, 109.8799° W.
   - UUSS: 41.5618° N, 109.8777° W.
 
-![(a) Hypoinverse RMS above each event's best fixed depth (median and IQR), with elevation delays only and with station terms. (b) Depths below the surface from the NonLinLoc PDF samples, NonLinLoc maximum likelihood, Hypoinverse free depth and ComCat. (c) Median and 16–84 % NonLinLoc depth per event; the deep events pile up at the bottom of the grid.](fig/depth_resolution.png){#fig-depth-resolution fig-alt="Depth"}
+![(a) Hypoinverse RMS above each event's best fixed depth (median and IQR), with elevation delays only and with station terms. (b) Depths below the surface from the NonLinLoc PDF samples, NonLinLoc maximum likelihood, Hypoinverse free depth and ComCat. (c) Median and 16–84 % NonLinLoc depth per event; the deep events pile up at the bottom of the grid.](fig/depth_resolution.png){#fig-depth-resolution fig-alt="Three panels: the Hypoinverse RMS misfit above the best fixed depth, growing with depth, with elevation delays only and with station terms; depth histograms from NonLinLoc, Hypoinverse and ComCat; and NonLinLoc median depths with 16–84 % bars per event, most within a few kilometres of the surface and a few near the bottom of the grid."}
 
-![ComCat, seis Hypoinverse with terms, and NonLinLoc epicentres, with permit areas and mine sites; right panel: the Little America cluster with the NonLinLoc PDF samples. The Granger mine-site point is from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.](fig/locations_map.png){#fig-locations-map fig-alt="Locations"}
+![ComCat, seis Hypoinverse with terms, and NonLinLoc epicentres, with permit areas and mine sites; right panel: the Little America cluster with the NonLinLoc PDF samples. The Granger mine-site point is from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.](fig/locations_map.png){#fig-locations-map fig-alt="Two maps: ComCat, seis Hypoinverse and NonLinLoc epicentres across the district, with a line from each ComCat location to its Hypoinverse location, the permit boundaries and mine sites; and a close-up of the Little America cluster over a grey cloud of NonLinLoc PDF samples."}
 
 ## 4. Picks, polarities and relative relocation (`11`, `12`, `14`, `17`)
 
@@ -164,7 +164,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - 71 windows, median pair cc 0.43. One family has 31 members with nearly identical 3 s waveforms (@fig-relocation).
   - 10 windows were left out: 9 because an event window held two events' P picks, and 1 without a P pick in its span.
 
-![Starting, HypoDD and GrowClust epicentres of the Little America cluster, coloured by depth below the surface, with the permit boundary; an E–W section; the 31 events of the largest SVWY family aligned by `wf.cluster`.](fig/relocation.png){#fig-relocation fig-alt="Relocation"}
+![Starting, HypoDD and GrowClust epicentres of the Little America cluster, coloured by depth below the surface, with the permit boundary; an E–W section; the 31 events of the largest SVWY family aligned by `wf.cluster`.](fig/relocation.png){#fig-relocation fig-alt="Three maps of the Little America cluster from seis Hypoinverse, HypoDD and GrowClust, coloured by depth; an east–west depth section of the HypoDD and GrowClust locations; and 31 aligned waveforms of the largest family at SVWY."}
 
 ## 5. Polarities and mechanisms: can collapses be told apart? (`10`, `15`, `repro/f_hash_implosion.py`)
 
@@ -200,7 +200,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - Compressions rule out a pure closure. Nearly every event has at least one (40 of 41 Little America, all 24 other district, all 4 deep), but a single compression can be a misread onset. Those with 30 % or more (21 of 24 other district, all 4 deep, 15 of 41 Little America) have shear or tectonic components.
   - Separating the two needs isotropic/CLVD moment tensors (as UUSS found for 2000 and Pechmann et al. 1995 for 1995), SV/P ratios or near-source stations. seis 0.1.0 has none of these.
 
-![Fraction of dilatational polarities per event by group (events with 3 or more decided P); the 2000 polarities on the lower hemisphere, all 27–35° from the centre, with the TDMT P axis; HASH P-axis plunges.](fig/polarities_mechanisms.png){#fig-polarities-mechanisms fig-alt="Polarities"}
+![Fraction of dilatational polarities per event by group (events with 3 or more decided P); the 2000 polarities on the lower hemisphere, all 27–35° from the centre, with the TDMT P axis; HASH P-axis plunges.](fig/polarities_mechanisms.png){#fig-polarities-mechanisms fig-alt="Three panels: the fraction of dilatational P polarities per event against the number of decided polarities, by event group; the 2000 collapse's polarities on a lower-hemisphere plot, all dilatations in a narrow arc, with the TDMT P axis at the centre; and a histogram of HASH P-axis plunges by group."}
 
 ## 6. Magnitudes and source parameters (`13`, `16`)
 
@@ -227,7 +227,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - The 2000 broadband BH records (AHID, HWUT) give Mw 3.89 (r⁻¹) or 3.77 (Boatwright), against the TDMT's 4.27. An isotropic or CLVD source breaks the average-radiation assumption.
   - For 1995, BH channels are among the records within 450 km, but none gives a usable P spectrum (`results/source_collapses.json`: no BH-only spectra).
 
-![seis ML and spectral Mw against UUSS ML; fc against M0 with Brune constant-stress-drop lines; fc with t* free against t* fixed at 0.02 s; an S spectrum at SVWY with its Brune fit.](fig/source_parameters.png){#fig-source-parameters fig-alt="Source"}
+![seis ML and spectral Mw against UUSS ML; fc against M0 with Brune constant-stress-drop lines; fc with t* free against t* fixed at 0.02 s; an S spectrum at SVWY with its Brune fit.](fig/source_parameters.png){#fig-source-parameters fig-alt="Four panels: seis ML and spectral Mw against UUSS ML; corner frequency against seismic moment with Brune constant-stress-drop lines; corner frequency with t* free against t* fixed, coloured by the free t*; and one S displacement spectrum at SVWY with its noise and Brune fit."}
 
 ## 7. Interpretation
 

@@ -34,7 +34,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - Left out: events below M 1.0 (1,654), stations beyond 0.65°, short-period and strong-motion channels, and PB EH channels and CI.APL (not archived).
 - **Faults.** CGS Fault Activity Map (Quaternary faults). The 2019 M6.4 and M7.1 rupture outlines come from USGS ShakeMap.
 
-![ComCat seismicity coloured by depth, the study box, stations, CGS faults and the 2019 ruptures (red).](fig/overview_map.png){#fig-overview-map fig-alt="Overview"}
+![ComCat seismicity coloured by depth, the study box, stations, CGS faults and the 2019 ruptures (red).](fig/overview_map.png){#fig-overview-map fig-alt="Map of ComCat epicentres in the study box, coloured by depth and concentrated along the north-west-trending 2019 ruptures west of Trona (star), with grey events outside the box, stations as triangles and fault traces as grey lines."}
 
 ## 2. Catalog summary (`03_catalog_summary.py`)
 
@@ -50,7 +50,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 - **Sub-areas** (`23_report_checks.py`, in this order): the northern cluster (within 6 km of 35.957, −117.392) holds 108 events, the Garlock area (more than 22 km south of Trona) 50, and the 2019 zone (within 5 km of a 2019 rupture surface trace) 2,167 (82 %). 328 are scattered elsewhere. Northern-cluster activity rose in 2026: 13, 35, 12 and 23 events in Q1–Q4, including M 3.12 and M 2.69 on 2026-11-04.
 - **Depth histogram.** The ComCat depth histogram has peaks near 2.5, 4.6 and 7.3 km. The 4.6 km peak matches the 5.5 km Hadley–Kanamori interface measured from the station datum. I read these peaks as layered-model artefacts, not structure.
 
-![Magnitude–frequency distribution with Mc and b, time series, daily rate and ComCat depths.](fig/catalog_summary.png){#fig-catalog-summary fig-alt="Catalog summary"}
+![Magnitude–frequency distribution with Mc and b, time series, daily rate and ComCat depths.](fig/catalog_summary.png){#fig-catalog-summary fig-alt="Four panels: the magnitude–frequency distribution with its b-value fit and completeness line; magnitudes and the cumulative count rising steadily through 2025 and 2026; the daily rate with a dashed burst threshold; and a ComCat depth histogram, mostly shallower than 12 km."}
 
 ## 3. Absolute location (`05`, `06`, `12`)
 
@@ -78,7 +78,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - Against SCSN: epicentre median 0.40 km (90 %: 0.85 km), depth +0.32 km.
   - Median 68 % ellipse semi-major axis 566 m and depth uncertainty 1,320 m.
 
-![Hypoinverse − SCSN: epicentre shift, depth difference and depth distributions.](fig/hypo_vs_scsn.png){#fig-hypo-vs-scsn fig-alt="Hypoinverse vs SCSN"}
+![Hypoinverse − SCSN: epicentre shift, depth difference and depth distributions.](fig/hypo_vs_scsn.png){#fig-hypo-vs-scsn fig-alt="Three histograms: seis Hypoinverse epicentre shifts from SCSN, mostly under 1 km; depth differences centred on zero; and the SCSN and seis Hypoinverse depth distributions, both mostly between 2 and 12 km."}
 
 ## 4. Relative relocation (`07`, `09`, `13`, `15`, `18`, `19`)
 
@@ -109,13 +109,13 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 | GrowClust | 2.38 | 6.45 | 10.52 |
 | HypoDD | 2.74 | 6.75 | 10.29 |
 
-![Hypoinverse, GrowClust and HypoDD epicentres coloured by depth, with CGS faults, 2019 ruptures (red), Trona (star) and profile A–A′.](fig/relocation_maps.png){#fig-relocation-maps fig-alt="Relocation maps"}
+![Hypoinverse, GrowClust and HypoDD epicentres coloured by depth, with CGS faults, 2019 ruptures (red), Trona (star) and profile A–A′.](fig/relocation_maps.png){#fig-relocation-maps fig-alt="Three side-by-side maps of the same area, for Hypoinverse, GrowClust and HypoDD: epicentres coloured by depth along the north-west-trending 2019 ruptures, with fault traces, Trona as a star and the profile line A–A′."}
 
-![Section along A–A′ (azimuth 145°), ±3 km.](fig/section_along.png){#fig-section-along fig-alt="Along-strike"}
+![Section along A–A′ (azimuth 145°), ±3 km.](fig/section_along.png){#fig-section-along fig-alt="Three stacked depth sections along profile A–A′, for Hypoinverse, GrowClust and HypoDD, with events between the surface and about 14 km."}
 
-![Across-strike sections at −16, −8, 0, +8 and +16 km (±4 km), positive to the SW. Top: GrowClust; bottom: HypoDD.](fig/sections_across.png){#fig-sections-across fig-alt="Across-strike"}
+![Across-strike sections at −16, −8, 0, +8 and +16 km (±4 km), positive to the SW. Top: GrowClust; bottom: HypoDD.](fig/sections_across.png){#fig-sections-across fig-alt="Ten small depth sections across the rupture zone at five places along it, GrowClust in the top row and HypoDD in the bottom row, with events mostly between 4 and 12 km deep."}
 
-![HypoDD − GrowClust differences and GrowClust bootstrap uncertainties.](fig/relocator_comparison.png){#fig-relocator-comparison fig-alt="Relocator comparison"}
+![HypoDD − GrowClust differences and GrowClust bootstrap uncertainties.](fig/relocator_comparison.png){#fig-relocator-comparison fig-alt="Three histograms: HypoDD minus GrowClust epicentre differences, mostly a few hundred metres; their depth differences, spread over ±2 km; and GrowClust bootstrap uncertainties, smaller horizontally than in depth."}
 
 - **Structure** (`relocator_comparison.json`).
   - The zone is near vertical: apparent dips are 71–89°, all dipping to the SW (corrected after the run: the first version of `18_relocation_figures.py` labelled the across-strike axis NE-positive, but it points SW, to azimuth 235°; the section figure and `relocator_comparison.json` were regenerated from the same relocations).
@@ -130,7 +130,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - The events form 11 families (largest 22); 87 % are in families of 3 or more. The median alignment shift against the SCSN picks is 16 ms.
   - The coda is highly similar, so the source is compact. These 47 are the events within 3 km of the cluster centre on Hypoinverse locations (`19_swarm_cluster.py`). On GrowClust locations, the 107 relocated events within 6 km lie at 1.1–2.8 km depth (5–95 %; median 2.3 km; `results/report_checks.json`).
 
-![Northern-cluster P waveforms at SLA.HHZ. Left: at the SCSN picks. Right: aligned by `wf.cluster`. Colours mark the six largest families.](fig/swarm_cluster_SLA.png){#fig-swarm-cluster-sla fig-alt="Swarm"}
+![Northern-cluster P waveforms at SLA.HHZ. Left: at the SCSN picks. Right: aligned by `wf.cluster`. Colours mark the six largest families.](fig/swarm_cluster_SLA.png){#fig-swarm-cluster-sla fig-alt="Two panels of the same stacked P waveforms at station SLA, coloured by cluster: at the SCSN picks on the left, and as aligned by wf.cluster on the right."}
 
 ## 5. Focal mechanisms (`10`, `11`, `17`, `20`)
 
@@ -164,11 +164,11 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
   - USGS Mwr: 138.6/84.6/143.3.
   - All are strike-slip with a N–S P axis.
 
-![Kagan angles: HASH(SCSN polarities) vs SCSN; HASH(seis polarities) vs SCSN; seis vs SCSN polarities.](fig/mechanism_kagan.png){#fig-mechanism-kagan fig-alt="Kagan"}
+![Kagan angles: HASH(SCSN polarities) vs SCSN; HASH(seis polarities) vs SCSN; seis vs SCSN polarities.](fig/mechanism_kagan.png){#fig-mechanism-kagan fig-alt="Three histograms of Kagan angles, stacked by mechanism quality, each with a dashed median near 30°: HASH with SCSN polarities against SCSN, HASH with seis polarities against SCSN, and seis against SCSN polarities."}
 
-![HASH A–C mechanisms on GrowClust locations.](fig/mechanism_map.png){#fig-mechanism-map fig-alt="Mechanism map"}
+![HASH A–C mechanisms on GrowClust locations.](fig/mechanism_map.png){#fig-mechanism-map fig-alt="Map of HASH focal-mechanism beachballs on GrowClust locations along the 2019 ruptures west of Trona, green for strike-slip, blue for normal and red for reverse faulting."}
 
-![P and T axis azimuths of the A–C mechanisms (computed from the planes; [B4](#bug-b4)).](fig/mechanism_axes.png){#fig-mechanism-axes fig-alt="Axes"}
+![P and T axis azimuths of the A–C mechanisms (computed from the planes; [B4](#bug-b4)).](fig/mechanism_axes.png){#fig-mechanism-axes fig-alt="Two rose diagrams: the P-axis azimuths point mostly north–south and the T-axis azimuths east–west."}
 
 ## 6. Magnitudes and source parameters (`14_source.py`)
 
@@ -190,7 +190,7 @@ Details and terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_st
 - **The Mw 3.59 (TMTS).** Mw 3.36, fc 3.6 Hz, stress drop 1.7 MPa.
 - **Sensitivity.** A fixed-t* test was not possible (equal bounds are rejected).
 
-![seis ML vs SCSN ML; spectral Mw vs catalog M; fc against M0 with constant stress-drop lines.](fig/magnitudes_source.png){#fig-magnitudes-source fig-alt="Magnitudes"}
+![seis ML vs SCSN ML; spectral Mw vs catalog M; fc against M0 with constant stress-drop lines.](fig/magnitudes_source.png){#fig-magnitudes-source fig-alt="Three panels: seis ML against SCSN ML along the one-to-one line; seis spectral Mw against SCSN ML with its linear fit; and corner frequency against seismic moment, coloured by stress drop, with lines of constant stress drop."}
 
 ## 7. Interpretation
 
@@ -228,7 +228,7 @@ Each DOI resolved at doi.org or was checked against Crossref and the publisher.
 - Brune 1970, JGR 75(26):4997–5009, https://doi.org/10.1029/JB075i026p04997
 - DuRoss et al. 2020, BSSA 110(4):1400–1418, https://doi.org/10.1785/0120200058
 - Frohlich 1992, PEPI 75(1–3):193–198, https://doi.org/10.1016/0031-9201(92)90130-N
-- Hadley & Kanamori 1977, GSA Bull. 88(10):1469–1478, https://doi.org/10.1130/0016-7606(1977)88<1469:SSOTTR>2.0.CO;2
+- Hadley & Kanamori 1977, GSA Bull. 88(10):1469–1478, [https://doi.org/10.1130/0016-7606(1977)88<1469:SSOTTR>2.0.CO;2](https://doi.org/10.1130/0016-7606(1977)88%3C1469:SSOTTR%3E2.0.CO;2)
 - Hanks & Kanamori 1979, JGR 84(B5):2348–2350, https://doi.org/10.1029/JB084iB05p02348
 - Hardebeck & Shearer 2002, BSSA 92(6):2264–2276, https://doi.org/10.1785/0120010200
 - Hutton & Boore 1987, BSSA 77(6):2074–2094, https://doi.org/10.1785/BSSA0770062074
