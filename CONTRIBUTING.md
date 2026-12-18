@@ -29,7 +29,7 @@ Studies are run and rendered on one machine, and rerun only on purpose (see belo
 
    `run_all.sh` ends with `tools/environment.py`, which writes `environment.json`: seis version and commit, Python, the key packages, reference programs (`--program NAME=VERSION`), CPU, cores, RAM, GPU, operating system, run date and run time. It refuses to write anything that identifies the machine or its user (user and host names, home and temporary paths, file URLs, e-mail addresses, network and MAC addresses, kernel build strings), also in `--note`. If seis was not installed from git, pass `--seis-commit <commit>` in `run_all.sh`.
    Python always runs with `-I`: downloaded data is untrusted, and `-I` keeps Python from importing anything that sits beside it.
-   To confirm that a study reproduces on its own seis commit, run `CHECK_COMMITTED=1 bash scripts/run_all.sh`: it also fails if the run changed a committed file in `results/`. Leave it off for a study's first run and for a rerun on a newer seis.
+   To confirm that a study reproduces on its own seis commit, run `CHECK_COMMITTED=1 bash scripts/run_all.sh`: it also fails if the run changed a committed file in `results/`, staged or not. If a seis step records wall-clock times, list those JSON files in `TIMED` and their keys in `TIMED_KEYS` in `run_all.sh` (see the template), and they are compared without them. Leave it off for a study's first run and for a rerun on a newer seis.
 
 3. Draw every figure with `scripts/figures.py` from the template, for both themes and from the data it plots (see [Figures](#figures)). Studies 01–19, run before the template had it, draw with their own `scripts/plotstyle.py` to the same rules.
 
