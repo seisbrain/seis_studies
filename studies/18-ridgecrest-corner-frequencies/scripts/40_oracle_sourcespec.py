@@ -210,6 +210,10 @@ def sourcespec_run(config, event_id, traces, selection):
             value = str(summary[k]["weighted_mean"]["value"])
             out[f"mean|{k}"] = np.array([float(value.removeprefix("np.float64(").removesuffix(")"))])
         out["mean|fc_count"] = np.array([int(summary["fc"]["weighted_mean"]["nobs"])])
+        # Its warnings, which say why an instrument has no fit, without their wall-clock time stamps.
+        out["log"] = np.array([" ".join(line.split()[2:]) for path in sorted((work / "output" / number).glob("*.log"))
+                               for line in path.read_text().splitlines() if "WARNING" in line or "ERROR" in line],
+                              dtype=str)
         return out
 
 
@@ -278,9 +282,12 @@ def experiments(phase, run, event_id, capture):
     result to SourceSpec's one change at a time:
     - grid: seis's chain with its grid starting at SourceSpec's first frequency;
     - windows: seis's spectra of seis's own records in SourceSpec's windows, on that grid;
-    - processing: seis's spectra of SourceSpec's processed records in its windows, on its grid
-      (these equal SourceSpec's spectra: a match leaves SourceSpec's processing as the source of
-      the spectra's difference), and seis's fit of SourceSpec's spectra and weights;
+    - processing: seis's fit of its own spectra and weights of SourceSpec's processed records, in
+      SourceSpec's windows, on the grid of the step before (these spectra equal SourceSpec's on the
+      frequencies both have: a match leaves SourceSpec's processing as the source of the spectra's
+      difference);
+    - spectra: seis's fit of SourceSpec's own spectra and weights, with SourceSpec's frequency past
+      seis's last, its weight scaled on it, and its FFT of an even window (differences 2 and 1);
     - fitter: that fit against SourceSpec's (a difference left is the fitters')."""
     rows = []
     seis_input = {tr.id: tr for tr in event_traces(phase, event_id)}
@@ -332,6 +339,15 @@ def experiments(phase, run, event_id, capture):
         assert all(seis_input[s].stats.sampling_rate == capture[f"trace|{s}|rate"][0] for s in members)
         spectra = by_record["sourcespec"]
         combined = int(np.flatnonzero(spectra["row"] == -1)[0])
+        q = seis_fit(phase, spectra["frequency"], spectra["signal"][combined], spectra["noise"][combined],
+                     spectra["weight"][combined], distance, mine.travel_time)
+        row.update(seis_processed_mw=q[0], seis_processed_fc=q[1], seis_processed_t_star=q[2],
+                   seis_processed_status=q[3])
+        # The signal window in samples: seis's rule on SourceSpec's times (the start rounded to a
+        # sample, then the length, both halves away from zero, the end sample included).
+        row["seis_window_samples"] = " ".join(sorted({str(int(np.floor(
+            (seconds(s, f"{phase}2", t) - seconds(s, f"{phase}1", t)) * capture[f"trace|{s}|rate"][0] + 0.5)) + 1)
+            for s, t in zip(members, [int(capture[f"trace|{s}|start"][0]) for s in members])}))
         own = by_record["seis"]
         own_row = int(np.flatnonzero(own["row"] == -1)[0])
         w = seis_fit(phase, own["frequency"], own["signal"][own_row], own["noise"][own_row], own["weight"][own_row],
@@ -346,6 +362,7 @@ def experiments(phase, run, event_id, capture):
 
         lengths = {nearest(s, f"{phase}2") - nearest(s, f"{phase}1") + 1 for s in members}
         row["even_window"] = any(x % 2 == 0 for x in lengths)
+        row["sourcespec_window_samples"] = " ".join(str(x) for x in sorted(lengths))
         m = min(len(f), len(spectra["frequency"]))
         row.update(components=n, grid_frequencies=m, sourcespec_grid_points=len(f),
                    seis_grid_points=len(spectra["frequency"]), sourcespec_last_frequency=float(f[-1]),
@@ -422,8 +439,31 @@ def step(e, a, b):
                 fc_ratio=[float(ratio.min()), float(ratio.max())])
 
 
+def not_fitted(phase, run):
+    """The instruments seis fitted that SourceSpec's command did not, with SourceSpec's reasons: the
+    components it set aside, and its warnings that name the station."""
+    rows = []
+    for (ph, rn, eid), capture in captures.items():
+        if (ph, rn) != (phase, run):
+            continue
+        fitted = {k.split("|")[1] for k in capture if k.startswith("fit|")}
+        seeds = [k.split("|")[1] for k in capture if k.startswith("trace|") and k.endswith("|data")]
+        for ev_id, key in fit[phase].index:
+            if ev_id != eid or key in fitted:
+                continue
+            net, sta = key.split(".")[:2]
+            rows.append(dict(event_id=eid.split("=")[-1], instrument=key,
+                             seis_status=int(fit[phase].loc[(eid, key)].status),
+                             set_aside="; ".join(f"{x.split('.')[-1]}: {capture[f'trace|{x}|ignore'][0]}"
+                                                 for x in seeds if x.split(".")[:2] == [net, sta]
+                                                 and str(capture[f"trace|{x}|ignore"][0])),
+                             warnings=" | ".join(line for line in capture["log"] if f"{net}.{sta}." in line)))
+    return rows
+
+
 def end_to_end(phase, run):
     e = e2e[(e2e.phase == phase) & (e2e.run == run)]
+    missing = not_fitted(phase, run)
     within = ((e.seis_on_sourcespec_mw - e.sourcespec_mw).abs() <= 1e-3) & (
         (e.seis_on_sourcespec_fc - e.sourcespec_fc).abs() / e.sourcespec_fc <= 5e-3) & (
         (e.seis_on_sourcespec_t_star - e.sourcespec_t_star).abs() <= 5e-4)
@@ -457,20 +497,28 @@ def end_to_end(phase, run):
                               float((e.misfit_seis_on_sourcespec / e.misfit_sourcespec).max())],
                 # One change at a time, from seis's result to SourceSpec's (experiments()).
                 isolation=dict(grid=step(e, "seis", "seis_grid"), windows=step(e, "seis_grid", "seis_windows"),
-                               processing=step(e, "seis_windows", "seis_on_sourcespec"),
+                               processing=step(e, "seis_windows", "seis_processed"),
+                               spectra=step(e, "seis_processed", "seis_on_sourcespec"),
                                fitter=step(e, "seis_on_sourcespec", "sourcespec")),
                 not_converged=e.loc[(e[["seis_status", "seis_grid_status", "seis_windows_status",
-                                        "seis_on_sourcespec_status"]] != 0).any(axis=1),
+                                        "seis_processed_status", "seis_on_sourcespec_status"]] != 0).any(axis=1),
                                     ["event_id", "instrument", "seis_status", "seis_grid_status",
-                                     "seis_windows_status", "seis_on_sourcespec_status", "seis_on_sourcespec_fc"]
-                                    ].to_dict("records"),
+                                     "seis_windows_status", "seis_processed_status", "seis_on_sourcespec_status",
+                                     "seis_on_sourcespec_fc"]].to_dict("records"),
+                window_samples_differ=e.loc[e.seis_window_samples != e.sourcespec_window_samples,
+                                            ["event_id", "instrument", "seis_window_samples",
+                                             "sourcespec_window_samples"]].to_dict("records"),
+                seis_instruments=sum(len(x) for x in [[k for (ev_id, k) in fit[phase].index if ev_id == eid]
+                                                      for eid in origin.index]),
+                not_fitted=missing,
                 grid_observed=float(e.grid_relative.max()), processing_change=float(e.processing_change.max()),
                 set_aside=e.loc[e.set_aside.fillna("") != "", ["event_id", "instrument", "set_aside"]].to_dict("records"),
                 events=ev.drop(columns=["phase", "run"]).to_dict("records"),
                 event_fc_ratio_sourcespec_over_seis=[float(x) for x in ev.sourcespec_fc / ev.seis_fc],
                 event_mw_difference=[float(x) for x in ev.sourcespec_mw - ev.seis_mw],
                 verdict="differs: documented deviation (seis-source differences 1, 2 and 7; SourceSpec's own "
-                        "processing of the records)")
+                        "processing of the records" + ("; its clipping check, difference 26" if any(
+                            "clipping" in x["set_aside"] for x in missing) else "") + ")")
 
 
 summary = dict(
@@ -525,7 +573,8 @@ summary = dict(
         combined_spectra="differs: documented deviation (the even P windows, seis-source difference 1)",
         fits="differs: documented deviation (TNC stops at a higher misfit, seis-source difference 7)",
         derived="agrees within tolerance",
-        energy="differs: documented deviation (the integration rule, seis-source difference 11)",
+        energy="differs: documented deviation (the integration rule, seis-source difference 11, and at the even "
+               "P windows also SourceSpec's FFT, difference 1)",
         averages="agrees within tolerance",
         study_stress_drop="agrees within tolerance"),
     settings=dict(

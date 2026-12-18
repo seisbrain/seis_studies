@@ -513,6 +513,16 @@
       "signal_noise_observed": 8.755722198024193e-12,
       "weight_peak_past_seis_grid": 1,
       "weight_rescaled_observed": 2.828193070711194e-08,
+      "weight_worst": {
+        "event_id": "smi:local/248891",
+        "station": "Q15A",
+        "weight_rescaled_relative": 2.828193070711194e-08,
+        "weight_worst_seis": 1.0042921913563964e-09,
+        "weight_worst_sourcespec": 1.0042922197597194e-09,
+        "weight_worst_absolute": 2.840332296893602e-17,
+        "weight_worst_frequency": 5.970149253731346,
+        "weight_worst_snr": 1.9017019664210728
+      },
       "sourcespec_last_frequency": [
         14.996336904534814,
         15.041236116823844
@@ -558,12 +568,22 @@
           "worst": "smi:local/248839 UU.SRU"
         },
         "processing": {
-          "within": 3,
+          "within": 14,
           "compared": 39,
-          "mw_difference_max": 0.03840304079845103,
+          "mw_difference_max": 0.023494474626409634,
           "fc_ratio": [
-            0.7860077923916091,
-            1.1815947572479528
+            0.9458521408880137,
+            1.032961416191595
+          ],
+          "worst": "smi:local/248839 TA.P17A"
+        },
+        "spectra": {
+          "within": 9,
+          "compared": 39,
+          "mw_difference_max": 0.03942776754795929,
+          "fc_ratio": [
+            0.7799095033589096,
+            1.1720672581998905
           ],
           "worst": "smi:local/248891 TA.Q18A"
         },
@@ -847,6 +867,16 @@
       "signal_noise_observed": 1.1039201082507233e-11,
       "weight_peak_past_seis_grid": 1,
       "weight_rescaled_observed": 5.263565436244865e-10,
+      "weight_worst": {
+        "event_id": "smi:local/248891",
+        "station": "Q15A",
+        "weight_rescaled_relative": 5.263565436244865e-10,
+        "weight_worst_seis": 1.0012261541008702e-09,
+        "weight_worst_sourcespec": 1.0012261546278721e-09,
+        "weight_worst_absolute": 5.270019381363624e-19,
+        "weight_worst_frequency": 5.970149253731346,
+        "weight_worst_snr": 1.9211717296653352
+      },
       "sourcespec_last_frequency": [
         14.996336904534814,
         15.041236116823844
@@ -894,12 +924,22 @@
         "processing": {
           "within": 0,
           "compared": 39,
-          "mw_difference_max": 0.13498630282675972,
+          "mw_difference_max": 0.13791704915535652,
           "fc_ratio": [
-            0.7263902782648525,
-            1.1348476282801914
+            0.7182285010554178,
+            1.1569642658785937
           ],
           "worst": "smi:local/248839 TA.P17A"
+        },
+        "spectra": {
+          "within": 9,
+          "compared": 39,
+          "mw_difference_max": 0.04022848745828167,
+          "fc_ratio": [
+            0.7741533635822926,
+            1.141265544804683
+          ],
+          "worst": "smi:local/248891 TA.Q18A"
         },
         "fitter": {
           "within": 26,

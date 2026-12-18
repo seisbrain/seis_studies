@@ -10,6 +10,12 @@
     "identical_samples": 6039120,
     "samples": 700659720
   },
+  "baseline": {
+    "fits_identical": true,
+    "daily_identical": true,
+    "metrics_tolerance": 1e-12,
+    "metrics_observed": 1.443590670430797e-16
+  },
   "hours": {
     "days": 70,
     "same_hours_used": true
@@ -42,7 +48,10 @@
       "largest_non_cycle_difference": 0.09458766130100602,
       "fits_without_cycle_windows": 120,
       "experiment_worst_without_cycle_windows": 0.00015554046175851832,
-      "selection_changed": 365
+      "selection_changed": 365,
+      "all_fits_worst": 0.014402971208026027,
+      "all_fits_experiment_worst": 0.012392972105522981,
+      "largest_window_difference": 0.3531554665186582
     },
     "stretching": {
       "fits": 414,
@@ -79,6 +88,24 @@
       "tolerance": "the slope of half-sample delay changes, per fit",
       "study_default_bound_changed": 330,
       "experiment_delays_within_half_sample": 412,
+      "experiment_delays_beyond_half_sample": [
+        {
+          "station": "CLC",
+          "pair": "EE",
+          "date": "2019-07-05",
+          "delay_difference": 0.43351224352121764,
+          "experiment_difference": 0.00182814792581938,
+          "tolerance": 0.00379746835443038
+        },
+        {
+          "station": "CLC",
+          "pair": "EZ",
+          "date": "2019-07-18",
+          "delay_difference": 0.6918500989733909,
+          "experiment_difference": 0.004355258295774992,
+          "tolerance": 0.00379746835443038
+        }
+      ],
       "experiment_beyond": [
         {
           "station": "CLC",
@@ -267,6 +294,32 @@
     "seisdvv": {
       "CLC": -1.0472570949561626,
       "SRT": -0.08183209915577502
+    }
+  },
+  "wcc_drop_experiment": {
+    "seis fits, seis weights": {
+      "CLC": -0.35899758815848815,
+      "SRT": -0.23316976144594131
+    },
+    "seis fits, seisdvv weights": {
+      "CLC": -0.30326587393173543,
+      "SRT": -0.23380243453069333
+    },
+    "seis every lag fits, seis weights": {
+      "CLC": -0.005967988111129363,
+      "SRT": -0.427767475059069
+    },
+    "seis every lag fits, seisdvv weights": {
+      "CLC": 0.18137429208238764,
+      "SRT": -0.42776283556832984
+    },
+    "SeisDvv fits, seis weights": {
+      "CLC": 0.018421575898439346,
+      "SRT": -0.42942806834909475
+    },
+    "SeisDvv fits, seisdvv weights": {
+      "CLC": 0.236353815517731,
+      "SRT": -0.42939558414424694
     }
   },
   "verdicts": {

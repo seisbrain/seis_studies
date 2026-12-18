@@ -173,6 +173,7 @@ for (mode, event), g in draws.groupby(["mode", "event_id"]):
         **{f"{k}_p95": float(g[k].quantile(0.95)) for k in ("horizontal", "depth", "time", "rms", "weight")},
         seis_rms_min=float(g.seis_rms.min()), seis_rms_max=float(g.seis_rms.max()),
         draws_rms_beyond_test=int((g.rms > co.HYPO_TOLERANCE["rms"]).sum()),
+        draws_within_test_quantities=["horizontal", "depth", "time", "rms"],
         draws_within_test=int(((g.horizontal <= co.HYPO_TOLERANCE["horizontal"]) & (g.depth <= co.HYPO_TOLERANCE["depth"])
                                & (g.time <= co.HYPO_TOLERANCE["time"]) & (g.rms <= co.HYPO_TOLERANCE["rms"])).sum()))
 arrivals = pd.concat([co.arrivals_table(located, oracle_located).assign(mode="default"),
@@ -324,7 +325,9 @@ summary = dict(
                      largest_move=float(max(moved)),
                      depth_uncertainty_km=[float(e.preferred_origin().depth_errors.uncertainty) / 1000 for e in located],
                      card_precision_spread=card_spread,
-                     legacy_verdict="differs: the phase cards' precision (card_precision_spread)"),
+                     legacy_verdict="differs: not explained (legacy mode ends the 15:10:58 event at another solution "
+                                    "on the card times Hypoinverse reads; card_precision_spread shows two nearby "
+                                    "solutions, not the cause)"),
     end_to_end=end_to_end,
     settings=dict(response=response, taper=dict(max_percentage=0.05, type="hann", max_length=1), band=band,
                   filterpicker=dict(pick.DEFAULTS["filterpicker"]), association=association,

@@ -318,9 +318,12 @@ def experiments(run, eid, capture):
     to SourceSpec's one change at a time:
     - grid: seis's chain with its grid starting at SourceSpec's first frequency;
     - windows: seis's spectra of seis's own records in SourceSpec's windows, on that grid;
-    - processing: seis's spectra of SourceSpec's processed records in its windows, on its grid
-      (these equal SourceSpec's spectra: a match leaves SourceSpec's processing as the source of
-      the spectra's difference), and seis's fit of SourceSpec's spectra and weights;
+    - processing: seis's fit of its own spectra and weights of SourceSpec's processed records, in
+      SourceSpec's windows, on the grid of the step before (these spectra equal SourceSpec's on the
+      frequencies both have: a match leaves SourceSpec's processing as the source of the spectra's
+      difference);
+    - spectra: seis's fit of SourceSpec's own spectra and weights, with SourceSpec's frequency past
+      seis's last and its weight scaled on it (difference 2);
     - fitter: that fit against SourceSpec's (a difference left is the fitters')."""
     r = runs[eid]
     fit = r["fit"].set_index(["network", "station"])
@@ -396,6 +399,10 @@ def experiments(run, eid, capture):
         assert all(seis_input[s].stats.sampling_rate == capture[f"trace|{s}|rate"][0] for s in members)
         spectra = by_record["sourcespec"]
         combined = int(np.flatnonzero(spectra["row"] == -1)[0])
+        q = seis_fit(spectra["frequency"], spectra["signal"][combined], spectra["noise"][combined],
+                     spectra["weight"][combined], distance, travel_time)
+        row.update(seis_processed_mw=q[0], seis_processed_fc=q[1], seis_processed_t_star=q[2],
+                   seis_processed_status=q[3])
         own = by_record["seis"]
         own_row = int(np.flatnonzero(own["row"] == -1)[0])
         w = seis_fit(own["frequency"], own["signal"][own_row], own["noise"][own_row], own["weight"][own_row],
@@ -420,6 +427,13 @@ def experiments(run, eid, capture):
         ours = spectra["weight"][combined][:m]
         ok = np.isfinite(ours) & np.isfinite(theirs)
         row["weight_rescaled_relative"] = float(np.max(np.abs(ours[ok] - theirs[ok]) / theirs[ok]))
+        # Where that relative difference is largest: the two weights (a weight near the 0.001 floor
+        # makes a small absolute difference a large relative one), the absolute difference, and the
+        # signal-to-noise ratio there (SourceSpec's weight is log10 of it, scaled).
+        k = np.flatnonzero(ok)[np.argmax(np.abs(ours[ok] - theirs[ok]) / theirs[ok])]
+        row.update(weight_worst_seis=float(ours[k]), weight_worst_sourcespec=float(theirs[k]),
+                   weight_worst_absolute=float(abs(ours[k] - theirs[k])), weight_worst_frequency=float(f[k]),
+                   weight_worst_snr=float(signal[k] / noise[k]))
         # How far SourceSpec's processed records are from seis's (relative to seis's peak), and
         # where its signal window starts relative to the S pick.
         row["processing_change"] = max(float(np.max(np.abs(capture[f"trace|{s}|data"] - np.asarray(seis_input[s].data)))
@@ -531,6 +545,10 @@ def end_to_end(run):
                 signal_noise_observed=float(e[["signal_relative", "noise_relative"]].max().max()),
                 weight_peak_past_seis_grid=int(e.weight_peak_past_seis_grid.sum()),
                 weight_rescaled_observed=float(e.weight_rescaled_relative.max()),
+                weight_worst=e.loc[e.weight_rescaled_relative.idxmax(),
+                                   ["event_id", "station", "weight_rescaled_relative", "weight_worst_seis",
+                                    "weight_worst_sourcespec", "weight_worst_absolute", "weight_worst_frequency",
+                                    "weight_worst_snr"]].to_dict(),
                 sourcespec_last_frequency=sorted({float(x) for x in e.sourcespec_last_frequency}),
                 seis_last_frequency=sorted({float(x) for x in e.seis_last_frequency}),
                 compared_frequencies=sorted({int(x) for x in e.grid_frequencies}),
@@ -543,7 +561,8 @@ def end_to_end(run):
                                                float((e.sourcespec_fc / e.seis_fc).max())],
                 # One change at a time, from seis's result to SourceSpec's (experiments()).
                 isolation=dict(grid=step(e, "seis", "seis_grid"), windows=step(e, "seis_grid", "seis_windows"),
-                               processing=step(e, "seis_windows", "seis_on_sourcespec"),
+                               processing=step(e, "seis_windows", "seis_processed"),
+                               spectra=step(e, "seis_processed", "seis_on_sourcespec"),
                                fitter=step(e, "seis_on_sourcespec", "sourcespec")),
                 not_fitted=e2e.loc[(e2e.run == run) & ~e2e.fitted, ["event_id", "station", "set_aside",
                                                                     "sourcespec_failed"]].to_dict("records"),

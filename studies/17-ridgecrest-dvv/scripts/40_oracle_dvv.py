@@ -174,6 +174,11 @@ seis_fits = measure(daily["seis"])
 study_fits = pd.read_csv(OUT / "fits.csv")
 assert np.array_equal(seis_fits.dvv.to_numpy(), study_fits.dvv.to_numpy(), equal_nan=True)
 assert np.array_equal(seis_fits.status.to_numpy(), study_fits.status.to_numpy())
+# The whole fit table, with 02_measure.py's weights, as it wrote it (fits.csv; the correlations
+# themselves are not committed, so the fits stand for them).
+_keys = ["date", "station", "pair"]
+_weights = seis_fits.query('method == "stretching"')[_keys + ["cc"]].rename(columns={"cc": "weight_cc"})
+assert seis_fits.merge(_weights, on=_keys, validate="m:1").to_csv(index=False) == (OUT / "fits.csv").read_text()
 fits = seis_fits.set_index(["station", "pair", "method", "date"])
 lag = START + np.arange(801) / FS
 seg = seisdvv.segments(801, FS, START, lags["lag_window"], "both")
@@ -275,8 +280,18 @@ def metrics_of(series_table):
 
 
 # The same code on seis's fits gives the study's metrics.
-assert np.allclose(metrics_of(daily_of(seis_fits))[["drop", "sigma"]].to_numpy(),
-                   pd.read_csv(OUT / "metrics.csv")[["drop", "sigma"]].to_numpy(), rtol=0, atol=1e-12)
+assert daily_of(seis_fits).to_csv(index=False) == (OUT / "daily.csv").read_text()
+# The metrics are equal in every text column and to 1e-12 relative in the numbers: the pre-event SD
+# can differ in its last bit between two runs on the same daily values (observed 1 ulp; a NumPy
+# reduction, whose rounding can depend on the array's memory alignment).
+rebuilt = metrics_of(daily_of(seis_fits))
+committed_metrics = pd.read_csv(OUT / "metrics.csv")
+numbers = committed_metrics.select_dtypes("number").columns
+assert list(rebuilt.columns) == list(committed_metrics.columns)
+assert rebuilt.drop(columns=numbers).astype(str).equals(committed_metrics.drop(columns=numbers).astype(str))
+metrics_rebuilt_relative = float(np.max(np.abs(rebuilt[numbers].to_numpy() - committed_metrics[numbers].to_numpy())
+                                        / np.abs(committed_metrics[numbers].to_numpy())))
+assert metrics_rebuilt_relative <= 1e-12
 end = []
 for (station, pair, method, dates, _), out in seisdvv_run(daily["obspy"]):
     for k, date in enumerate(dates):
@@ -295,6 +310,7 @@ experiment_metrics.to_csv(OUT / "oracle_metrics_experiment.csv", index=False)
 # are ObsPy's: identical) combined with seis's weights and on seis's fits, and seis's dv/v with
 # SeisDvv's weights. What is left is the dv/v of the fits (the refinement, PORTING.md difference 7).
 keys = ["station", "pair", "method", "date"]
+study_metrics_drop = pd.read_csv(OUT / "metrics.csv").set_index(["station", "method"])["drop"]
 mixed = dvv[dvv.method == "stretching"].merge(seis_fits[keys + ["cc"]], on=keys)
 
 
@@ -307,13 +323,19 @@ def stretching_drop(dvv_column, weight_column, only_seis_fits=False):
 
 
 
-def mwcs_drop(column):
-    """The MWCS drop of each station with dv/v from `column` of the MWCS rows, seis's weights."""
-    m = dvv[dvv.method == "mwcs"]
-    t = pd.concat([seis_fits.loc[seis_fits.method == "stretching", keys + ["dvv", "cc"]],
-                   m.assign(dvv=m[column], cc=np.nan)[keys + ["dvv", "cc"]]], ignore_index=True)
-    out = metrics_of(daily_of(t)).query('method == "mwcs"')
+def method_drop(method, column, weights="seis"):
+    """The drop of each station with dv/v from `column` of the method's rows, weighted by seis's
+    stretching coefficients or SeisDvv's."""
+    m = dvv[dvv.method == method]
+    w = mixed.assign(cc=mixed.cc if weights == "seis" else mixed.seisdvv_cc)
+    t = pd.concat([w[keys + ["dvv", "cc"]], m.assign(dvv=m[column], cc=np.nan)[keys + ["dvv", "cc"]]],
+                  ignore_index=True)
+    out = metrics_of(daily_of(t)).query("method == @method")
     return {r.station: float(r["drop"]) for _, r in out.iterrows()}
+
+
+def mwcs_drop(column):
+    return method_drop("mwcs", column)
 
 
 # From seis's MWCS drop to SeisDvv's, one thing at a time: without seis's window selection
@@ -322,6 +344,16 @@ def mwcs_drop(column):
 mwcs_mix = dict(seis=mwcs_drop("dvv"), seis_without_selection=mwcs_drop("experiment_dvv"),
                 seisdvv_delays_seis_cycles=mwcs_drop("refit_seisdvv_delays_seis_cycles"),
                 seisdvv_delays=mwcs_drop("refit_seisdvv_delays"), seisdvv=mwcs_drop("seisdvv_dvv"))
+# The WCC drop, crossed: seis's fits (with its search bound and searching every lag, as SeisDvv
+# does) and SeisDvv's, each with seis's and SeisDvv's stretching coefficients as weights. SeisDvv
+# has a coefficient where seis has none (the grid's ends, PORTING.md difference 7).
+wcc_mix = {f"{fit} fits, {w} weights": method_drop("wcc", column, w)
+           for fit, column in (("seis", "dvv"), ("seis every lag", "experiment_dvv"), ("SeisDvv", "seisdvv_dvv"))
+           for w in ("seis", "seisdvv")}
+# The same code with seis's fits and weights gives the study's drops.
+for method, mix in (("wcc", wcc_mix["seis fits, seis weights"]), ("mwcs", mwcs_mix["seis"])):
+    for station, value in mix.items():
+        assert abs(value - study_metrics_drop[station, method]) <= 1e-12, (station, method)
 stretching_mix = dict(seis=stretching_drop("dvv", "cc"), seisdvv=stretching_drop("seisdvv_dvv", "seisdvv_cc"),
                       seisdvv_dvv_seis_weights_and_fits=stretching_drop("seisdvv_dvv", "cc", True),
                       seis_dvv_seisdvv_weights=stretching_drop("dvv", "seisdvv_cc"),
@@ -377,6 +409,9 @@ for method, g in dvv.groupby("method"):
         entry["tolerance"] = "the slope of half-sample delay changes, per fit"
         entry["study_default_bound_changed"] = int((g.dvv != g.experiment_dvv).sum())
         entry["experiment_delays_within_half_sample"] = int((g.delay_difference <= 0.5 / FS + 1e-9).sum())
+        entry["experiment_delays_beyond_half_sample"] = g.loc[g.delay_difference > 0.5 / FS + 1e-9,
+                                                              ["station", "pair", "date", "delay_difference",
+                                                               "experiment_difference", "tolerance"]].to_dict("records")
         entry["experiment_beyond"] = g.loc[g.experiment_difference > g.tolerance + 1e-12,
                                            ["station", "pair", "date", "experiment_difference", "tolerance",
                                             "delay_difference"]].to_dict("records")
@@ -396,6 +431,10 @@ for method, g in dvv.groupby("method"):
         entry["fits_without_cycle_windows"] = len(clean)
         entry["experiment_worst_without_cycle_windows"] = float(clean.experiment_difference.max()) if len(clean) else None
         entry["selection_changed"] = int((g.dvv != g.experiment_dvv).sum())
+        # Over every fit and window, not only those of seis's oracle test.
+        entry["all_fits_worst"] = float(finite.difference.max())
+        entry["all_fits_experiment_worst"] = float(exp_all.experiment_difference.max())
+        entry["largest_window_difference"] = float(g.delay_difference.max())
     per_method[method] = entry
 # The experiment: the same MWCS comparison on synthetic correlation functions of known dv/v in the
 # study's band (seis.examples.make_dvv_pair, as seis's oracle tests make them), with the study's
@@ -441,6 +480,8 @@ summary = dict(
                                           f"{seisdvv.SEISNOISE_COMMIT}"),
     response=dict(tolerance=1e-9, channels=len(response_rows), observed=float(response_rows.relative.max()),
                   identical_samples=int(response_rows.identical.sum()), samples=int(response_rows.samples.sum())),
+    baseline=dict(fits_identical=True, daily_identical=True, metrics_tolerance=1e-12,
+                  metrics_observed=metrics_rebuilt_relative),
     hours=dict(days=len(hours), same_hours_used=bool((hours.used == hours.obspy_used).all())),
     correlations=dict(days=len(correlation_rows), observed=float(correlation_rows.worst.max())),
     dvv=per_method,
@@ -457,6 +498,7 @@ summary = dict(
                                                & (window_rows.difference <= b)]]}),
     stretching_drop_experiment=stretching_mix,
     mwcs_drop_experiment=mwcs_mix,
+    wcc_drop_experiment=wcc_mix,
     verdicts=verdicts,
     end_to_end=dict(
         metrics={f"{sta} {method}": dict(drop=float(r["drop"]), drop_seis=float(r["drop_seis"]),

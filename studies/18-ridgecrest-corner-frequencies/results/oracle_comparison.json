@@ -338,11 +338,19 @@
           ]
         },
         "processing": {
-          "within": 2,
-          "mw_difference_max": 0.02431988361978421,
+          "within": 8,
+          "mw_difference_max": 0.022571648686206647,
           "fc_ratio": [
-            0.8788048115539051,
-            6.397575035825023
+            0.9405305280340163,
+            1.014261518510787
+          ]
+        },
+        "spectra": {
+          "within": 5,
+          "mw_difference_max": 0.025110828198209312,
+          "fc_ratio": [
+            0.8740832106162432,
+            6.367770260733179
           ]
         },
         "fitter": {
@@ -361,10 +369,14 @@
           "seis_status": 0,
           "seis_grid_status": 0,
           "seis_windows_status": 0,
+          "seis_processed_status": 0,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 26.138672589231504
         }
       ],
+      "window_samples_differ": [],
+      "seis_instruments": 18,
+      "not_fitted": [],
       "grid_observed": 1.0770768303311028e-15,
       "processing_change": 0.24496923765662032,
       "set_aside": [],
@@ -459,11 +471,19 @@
           ]
         },
         "processing": {
-          "within": 1,
-          "mw_difference_max": 0.024220952925387618,
+          "within": 6,
+          "mw_difference_max": 0.023505139157594446,
           "fc_ratio": [
-            0.8821290871276479,
-            6.397575035825023
+            0.9400643513564612,
+            1.0574514628192144
+          ]
+        },
+        "spectra": {
+          "within": 5,
+          "mw_difference_max": 0.02508890508671202,
+          "fc_ratio": [
+            0.8744997459124154,
+            6.47460661074385
           ]
         },
         "fitter": {
@@ -482,10 +502,14 @@
           "seis_status": 0,
           "seis_grid_status": 0,
           "seis_windows_status": 0,
+          "seis_processed_status": 0,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 26.138672589231504
         }
       ],
+      "window_samples_differ": [],
+      "seis_instruments": 18,
+      "not_fitted": [],
       "grid_observed": 1.0770768303311028e-15,
       "processing_change": 0.23780034036844994,
       "set_aside": [],
@@ -594,11 +618,19 @@
           ]
         },
         "processing": {
-          "within": 1,
-          "mw_difference_max": 0.1053200155179379,
+          "within": 5,
+          "mw_difference_max": 0.06315962968541289,
           "fc_ratio": [
-            0.8307567673885875,
-            8.031484933029528
+            0.882073096041195,
+            1.0310049464510271
+          ]
+        },
+        "spectra": {
+          "within": 7,
+          "mw_difference_max": 0.10474125541523094,
+          "fc_ratio": [
+            0.8381186930086507,
+            8.024513168574153
           ]
         },
         "fitter": {
@@ -617,6 +649,7 @@
           "seis_status": 4,
           "seis_grid_status": 4,
           "seis_windows_status": 4,
+          "seis_processed_status": 4,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 25.767454404757114
         },
@@ -626,6 +659,7 @@
           "seis_status": 4,
           "seis_grid_status": 4,
           "seis_windows_status": 4,
+          "seis_processed_status": 4,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 37.78187691498165
         },
@@ -635,6 +669,7 @@
           "seis_status": 0,
           "seis_grid_status": 0,
           "seis_windows_status": 0,
+          "seis_processed_status": 0,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 30.68141617452811
         },
@@ -644,6 +679,7 @@
           "seis_status": 0,
           "seis_grid_status": 0,
           "seis_windows_status": 0,
+          "seis_processed_status": 0,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 25.438157862843276
         },
@@ -653,8 +689,27 @@
           "seis_status": 0,
           "seis_grid_status": 0,
           "seis_windows_status": 4,
+          "seis_processed_status": 4,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 60.800722623727346
+        }
+      ],
+      "window_samples_differ": [
+        {
+          "event_id": "38483215",
+          "instrument": "PB.B918..EHH",
+          "seis_window_samples": "299",
+          "sourcespec_window_samples": "300"
+        }
+      ],
+      "seis_instruments": 24,
+      "not_fitted": [
+        {
+          "event_id": "38483215",
+          "instrument": "CI.CCA..HHH",
+          "seis_status": 0,
+          "set_aside": "HHZ: clipping: 26.1%",
+          "warnings": "ssp_process_traces WARNING CI.CCA..HHZ broadb: Trace is clipped or significantly distorted: skipping trace"
         }
       ],
       "grid_observed": 1.1957487685232719e-15,
@@ -688,7 +743,7 @@
         -0.03407898776197715,
         0.007537454014352907
       ],
-      "verdict": "differs: documented deviation (seis-source differences 1, 2 and 7; SourceSpec's own processing of the records)"
+      "verdict": "differs: documented deviation (seis-source differences 1, 2 and 7; SourceSpec's own processing of the records; its clipping check, difference 26)"
     },
     "P original": {
       "instruments": 22,
@@ -765,11 +820,19 @@
           ]
         },
         "processing": {
-          "within": 0,
-          "mw_difference_max": 0.11297619052813213,
+          "within": 2,
+          "mw_difference_max": 0.06808629292013135,
           "fc_ratio": [
-            0.691830970918937,
-            8.031484933029528
+            0.13040737493961443,
+            1.0379701408386413
+          ]
+        },
+        "spectra": {
+          "within": 7,
+          "mw_difference_max": 0.10364331385145853,
+          "fc_ratio": [
+            0.8374437821290702,
+            7.878744466843465
           ]
         },
         "fitter": {
@@ -788,6 +851,7 @@
           "seis_status": 4,
           "seis_grid_status": 4,
           "seis_windows_status": 4,
+          "seis_processed_status": 4,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 25.767454404757114
         },
@@ -797,6 +861,7 @@
           "seis_status": 0,
           "seis_grid_status": 0,
           "seis_windows_status": 0,
+          "seis_processed_status": 0,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 30.68141617452811
         },
@@ -806,6 +871,7 @@
           "seis_status": 0,
           "seis_grid_status": 0,
           "seis_windows_status": 0,
+          "seis_processed_status": 0,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 25.438157862843276
         },
@@ -815,8 +881,34 @@
           "seis_status": 0,
           "seis_grid_status": 0,
           "seis_windows_status": 4,
+          "seis_processed_status": 0,
           "seis_on_sourcespec_status": 4,
           "seis_on_sourcespec_fc": 42.06382296534623
+        }
+      ],
+      "window_samples_differ": [
+        {
+          "event_id": "38483215",
+          "instrument": "PB.B918..EHH",
+          "seis_window_samples": "299",
+          "sourcespec_window_samples": "300"
+        }
+      ],
+      "seis_instruments": 24,
+      "not_fitted": [
+        {
+          "event_id": "38471103",
+          "instrument": "CI.DAW..HHH",
+          "seis_status": 4,
+          "set_aside": "",
+          "warnings": "ssp_inversion WARNING CI.DAW..HHH broadb: optimal fc within 0.1% of fc_max: 21.741 ~= 21.741: ignoring inversion results"
+        },
+        {
+          "event_id": "38483215",
+          "instrument": "CI.CCA..HHH",
+          "seis_status": 0,
+          "set_aside": "HHZ: clipping: 17.7%",
+          "warnings": "ssp_process_traces WARNING CI.CCA..HHZ broadb: Trace is clipped or significantly distorted: skipping trace"
         }
       ],
       "grid_observed": 1.1957487685232719e-15,
@@ -850,7 +942,7 @@
         -0.02329254237844891,
         0.030526735989703457
       ],
-      "verdict": "differs: documented deviation (seis-source differences 1, 2 and 7; SourceSpec's own processing of the records)"
+      "verdict": "differs: documented deviation (seis-source differences 1, 2 and 7; SourceSpec's own processing of the records; its clipping check, difference 26)"
     }
   },
   "end_to_end_grid_starts": {
@@ -872,7 +964,7 @@
     "combined_spectra": "differs: documented deviation (the even P windows, seis-source difference 1)",
     "fits": "differs: documented deviation (TNC stops at a higher misfit, seis-source difference 7)",
     "derived": "agrees within tolerance",
-    "energy": "differs: documented deviation (the integration rule, seis-source difference 11)",
+    "energy": "differs: documented deviation (the integration rule, seis-source difference 11, and at the even P windows also SourceSpec's FFT, difference 1)",
     "averages": "agrees within tolerance",
     "study_stress_drop": "agrees within tolerance"
   },

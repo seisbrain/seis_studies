@@ -316,7 +316,8 @@ def arrivals_table(ours, theirs):
         station = {str(q.resource_id): q.waveform_id.station_code for q in a.picks}
         for y in r.arrivals:
             x = mine[str(y.pick_id)]
-            rows.append(dict(event_id=str(a.resource_id), pick_id=str(y.pick_id), station=station[str(y.pick_id)],
+            # Not the pick's id: seis makes a new random one on every run.
+            rows.append(dict(event_id=str(a.resource_id), station=station[str(y.pick_id)],
                              phase=y.phase,
                              seis_residual=x.time_residual, oracle_residual=y.time_residual,
                              seis_weight=x.time_weight, oracle_weight=y.time_weight,

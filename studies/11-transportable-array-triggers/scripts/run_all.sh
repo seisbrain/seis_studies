@@ -28,28 +28,63 @@ $PY scripts/40_oracle_obspy.py          # results/oracle_*.csv|json
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
 
-# Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/. A rerun on
-# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"), except
-# the wall-clock timings, which change on every run: runs.csv and timing.csv, and in summary.json
-# and acceptance.json the fields made from them (paired_mad, speed_ratio, the wall-time criterion).
+# Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/ (staged or not).
+# A rerun on the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"),
+# except wall-clock times: scripts/01_monitor.py times each path, so runs.csv and timing.csv hold
+# times and are compared without them (path and repeat stay), and summary.json and
+# acceptance.json without the fields made from them (paired_mad, speed_ratio, and the wall-time
+# criterion of acceptance.json).
+TIMED="summary.json acceptance.json"
+TIMED_KEYS="paired_mad speed_ratio"
+TIMED_CSV="runs.csv timing.csv"
+TIMED_CSV_COLUMNS="preprocess response filter detect total"
 if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
   git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
-  git diff --exit-code --stat -- results/ ':(exclude)results/runs.csv' ':(exclude)results/timing.csv' \
-    ':(exclude)results/summary.json' ':(exclude)results/acceptance.json' \
+  exclude=()
+  for name in $TIMED $TIMED_CSV; do exclude+=(":(exclude)results/$name"); done
+  git diff --exit-code --stat HEAD -- results/ ${exclude[@]+"${exclude[@]}"} \
     || { echo "results/ differs from the committed results" >&2; exit 1; }
-  for f in summary.json acceptance.json; do
-    git show "HEAD:./results/$f" | $PY -c '
-import json, sys
-def strip(x):
+  TIMED="$TIMED" TIMED_KEYS="$TIMED_KEYS" TIMED_CSV="$TIMED_CSV" TIMED_CSV_COLUMNS="$TIMED_CSV_COLUMNS" \
+    $PY - <<'PYCHECK' || { echo "results/ differs from the committed results" >&2; exit 1; }
+import csv
+import io
+import json
+import os
+import subprocess
+import sys
+
+keys = set(os.environ["TIMED_KEYS"].split())
+columns = set(os.environ["TIMED_CSV_COLUMNS"].split())
+
+
+def timeless(x):
     if isinstance(x, dict):
-        return {k: strip(v) for k, v in x.items() if k not in ("paired_mad", "speed_ratio")}
+        return {k: timeless(v) for k, v in x.items() if k not in keys}
     if isinstance(x, list):
-        return [strip(v) for v in x
-                if not (isinstance(v, dict) and str(v.get("criterion", "")).startswith("Median seis wall time"))]
+        return [timeless(v) for v in x if not (isinstance(v, dict) and str(v.get("criterion", ""))
+                                              .startswith("Median seis wall time"))]
     return x
-sys.exit(strip(json.load(sys.stdin)) != strip(json.load(open(sys.argv[1]))))
-' "results/$f" || { echo "results/$f differs from the committed results" >&2; exit 1; }
-  done
+
+
+def untimed(row):
+    """A CSV row without its timed columns (a name in TIMED_CSV_COLUMNS, or its name_* summaries)."""
+    return {k: v for k, v in row.items() if k not in columns and k.rsplit("_", 1)[0] not in columns}
+
+
+def committed(name):
+    return subprocess.run(["git", "show", f"HEAD:./results/{name}"], capture_output=True, text=True, check=True).stdout
+
+
+for name in os.environ["TIMED"].split():
+    with open(f"results/{name}") as f:
+        if timeless(json.loads(committed(name))) != timeless(json.load(f)):
+            sys.exit(f"results/{name} differs from the committed file beyond its wall-clock times")
+for name in os.environ["TIMED_CSV"].split():
+    with open(f"results/{name}") as f:
+        a, b = (list(csv.DictReader(io.StringIO(text))) for text in (committed(name), f.read()))
+    if [untimed(r) for r in a] != [untimed(r) for r in b]:
+        sys.exit(f"results/{name} differs from the committed file beyond its wall-clock times")
+PYCHECK
 fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every

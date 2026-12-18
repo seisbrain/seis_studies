@@ -286,7 +286,9 @@ summary = dict(
                      largest_move=float(max(moved)),
                      seis_21_vs_20_layers=layer_summary,
                      verdict_21_layers="differs: documented deviation (seis-hypoinverse PORTING.md, No fixed array limits)"),
-    end_to_end=end_to_end,
+    end_to_end=dict(end_to_end, legacy_chain_verdict=(
+        "differs: not explained (outside the location tolerances also on the card times Hypoinverse reads)"
+        if not all(end_to_end["legacy_chain_location_cards"]["within"].values()) else "agrees within tolerance")),
     settings=dict(response=response, taper=dict(max_percentage=0.05, type="hann", max_length=1), band=band,
                   filterpicker=dict(pick.DEFAULTS["filterpicker"]), association=association,
                   pyocto_model="seis's travel-time table of the model (plfd eikonal, 1000 m), as a PyOcto "
