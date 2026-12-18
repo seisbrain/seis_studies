@@ -7,6 +7,7 @@ from pathlib import Path
 
 from obspy import UTCDateTime
 from obspy.clients.fdsn import Client
+from obspy.clients.fdsn.header import FDSNNoDataException
 
 UA = "generic-research-client/1.0"  # no machine or user details in requests
 out = Path(sys.argv[1])
@@ -37,7 +38,7 @@ for net, sta in stas:
     try:
         s = nc.get_waveforms(net, sta, "*", "HH?,EH?,HN?", o.time - 30, o.time + 90)
         i = nc.get_stations(network=net, station=sta, channel="HH?,EH?,HN?", starttime=o.time, endtime=o.time + 1, level="response")
-    except Exception as exc:
+    except FDSNNoDataException as exc:  # other errors stop the download
         print("skip", net, sta, type(exc).__name__)
         continue
     st += s

@@ -19,6 +19,9 @@ $PY scripts/01_correlations.py
 $PY scripts/02_measure.py
 $PY scripts/03_figures.py
 
+# The seis functions and classes the scripts use, and the papers behind them.
+$PY -m seis citations scripts/ --format json --output results/citations.json
+
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py

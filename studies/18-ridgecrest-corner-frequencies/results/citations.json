@@ -3,6 +3,7 @@
     "scripts/01_spectra.py",
     "scripts/02_sourcespec.py",
     "scripts/03_figures.py",
+    "scripts/fetch_ridgecrest_source.py",
     "scripts/plotstyle.py"
   ],
   "references": [
@@ -34,15 +35,15 @@
         ],
         "seis.io.read_events": [
           "scripts/01_spectra.py:39",
-          "scripts/02_sourcespec.py:76"
+          "scripts/02_sourcespec.py:77"
         ],
         "seis.read_inventory": [
           "scripts/01_spectra.py:40",
-          "scripts/02_sourcespec.py:72"
+          "scripts/02_sourcespec.py:73"
         ],
         "seis.read": [
           "scripts/01_spectra.py:41",
-          "scripts/02_sourcespec.py:70"
+          "scripts/02_sourcespec.py:71"
         ],
         "seis.source.clipped_traces": [
           "scripts/01_spectra.py:42"
@@ -52,7 +53,7 @@
         ],
         "seis.Stream": [
           "scripts/01_spectra.py:71",
-          "scripts/02_sourcespec.py:97"
+          "scripts/02_sourcespec.py:98"
         ],
         "seis.source.spectra": [
           "scripts/01_spectra.py:78"
@@ -77,7 +78,7 @@
           "scripts/02_sourcespec.py:18"
         ],
         "seis.waveform.to_obspy": [
-          "scripts/02_sourcespec.py:139"
+          "scripts/02_sourcespec.py:140"
         ]
       }
     },
@@ -98,43 +99,67 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_spectra.py:40",
-          "scripts/02_sourcespec.py:72"
+          "scripts/02_sourcespec.py:73"
         ],
         "seis.read": [
           "scripts/01_spectra.py:41",
-          "scripts/02_sourcespec.py:70"
+          "scripts/02_sourcespec.py:71"
         ],
         "seis.Stream": [
           "scripts/01_spectra.py:71",
-          "scripts/02_sourcespec.py:97"
+          "scripts/02_sourcespec.py:98"
         ],
         "obspy.UTCDateTime": [
           "scripts/02_sourcespec.py:11",
-          "scripts/02_sourcespec.py:113",
-          "scripts/02_sourcespec.py:126"
+          "scripts/02_sourcespec.py:114",
+          "scripts/02_sourcespec.py:127",
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:45",
+          "scripts/fetch_ridgecrest_source.py:46",
+          "scripts/fetch_ridgecrest_source.py:55"
         ],
         "obspy.core.event.Catalog": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:138"
+          "scripts/02_sourcespec.py:139"
         ],
         "obspy.core.event.Event": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:118"
+          "scripts/02_sourcespec.py:119"
         ],
         "obspy.core.event.Origin": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:112"
+          "scripts/02_sourcespec.py:113"
         ],
         "obspy.core.event.Pick": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:125"
+          "scripts/02_sourcespec.py:126"
         ],
         "obspy.core.event.WaveformStreamID": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:128"
+          "scripts/02_sourcespec.py:129"
         ],
         "seis.waveform.to_obspy": [
-          "scripts/02_sourcespec.py:139"
+          "scripts/02_sourcespec.py:140"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:31"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:33"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:32"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_ridgecrest_source.py:14",
+          "scripts/fetch_ridgecrest_source.py:21"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_ridgecrest_source.py:15",
+          "scripts/fetch_ridgecrest_source.py:43"
         ]
       }
     },
@@ -155,43 +180,67 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_spectra.py:40",
-          "scripts/02_sourcespec.py:72"
+          "scripts/02_sourcespec.py:73"
         ],
         "seis.read": [
           "scripts/01_spectra.py:41",
-          "scripts/02_sourcespec.py:70"
+          "scripts/02_sourcespec.py:71"
         ],
         "seis.Stream": [
           "scripts/01_spectra.py:71",
-          "scripts/02_sourcespec.py:97"
+          "scripts/02_sourcespec.py:98"
         ],
         "obspy.UTCDateTime": [
           "scripts/02_sourcespec.py:11",
-          "scripts/02_sourcespec.py:113",
-          "scripts/02_sourcespec.py:126"
+          "scripts/02_sourcespec.py:114",
+          "scripts/02_sourcespec.py:127",
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:45",
+          "scripts/fetch_ridgecrest_source.py:46",
+          "scripts/fetch_ridgecrest_source.py:55"
         ],
         "obspy.core.event.Catalog": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:138"
+          "scripts/02_sourcespec.py:139"
         ],
         "obspy.core.event.Event": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:118"
+          "scripts/02_sourcespec.py:119"
         ],
         "obspy.core.event.Origin": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:112"
+          "scripts/02_sourcespec.py:113"
         ],
         "obspy.core.event.Pick": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:125"
+          "scripts/02_sourcespec.py:126"
         ],
         "obspy.core.event.WaveformStreamID": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:128"
+          "scripts/02_sourcespec.py:129"
         ],
         "seis.waveform.to_obspy": [
-          "scripts/02_sourcespec.py:139"
+          "scripts/02_sourcespec.py:140"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:31"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:33"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:32"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_ridgecrest_source.py:14",
+          "scripts/fetch_ridgecrest_source.py:21"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_ridgecrest_source.py:15",
+          "scripts/fetch_ridgecrest_source.py:43"
         ]
       }
     },
@@ -212,43 +261,67 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_spectra.py:40",
-          "scripts/02_sourcespec.py:72"
+          "scripts/02_sourcespec.py:73"
         ],
         "seis.read": [
           "scripts/01_spectra.py:41",
-          "scripts/02_sourcespec.py:70"
+          "scripts/02_sourcespec.py:71"
         ],
         "seis.Stream": [
           "scripts/01_spectra.py:71",
-          "scripts/02_sourcespec.py:97"
+          "scripts/02_sourcespec.py:98"
         ],
         "obspy.UTCDateTime": [
           "scripts/02_sourcespec.py:11",
-          "scripts/02_sourcespec.py:113",
-          "scripts/02_sourcespec.py:126"
+          "scripts/02_sourcespec.py:114",
+          "scripts/02_sourcespec.py:127",
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:45",
+          "scripts/fetch_ridgecrest_source.py:46",
+          "scripts/fetch_ridgecrest_source.py:55"
         ],
         "obspy.core.event.Catalog": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:138"
+          "scripts/02_sourcespec.py:139"
         ],
         "obspy.core.event.Event": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:118"
+          "scripts/02_sourcespec.py:119"
         ],
         "obspy.core.event.Origin": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:112"
+          "scripts/02_sourcespec.py:113"
         ],
         "obspy.core.event.Pick": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:125"
+          "scripts/02_sourcespec.py:126"
         ],
         "obspy.core.event.WaveformStreamID": [
           "scripts/02_sourcespec.py:12",
-          "scripts/02_sourcespec.py:128"
+          "scripts/02_sourcespec.py:129"
         ],
         "seis.waveform.to_obspy": [
-          "scripts/02_sourcespec.py:139"
+          "scripts/02_sourcespec.py:140"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:31"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:33"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_ridgecrest_source.py:13",
+          "scripts/fetch_ridgecrest_source.py:32"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_ridgecrest_source.py:14",
+          "scripts/fetch_ridgecrest_source.py:21"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_ridgecrest_source.py:15",
+          "scripts/fetch_ridgecrest_source.py:43"
         ]
       }
     },
@@ -268,17 +341,17 @@
       "uses": {
         "seis.read": [
           "scripts/01_spectra.py:41",
-          "scripts/02_sourcespec.py:70"
+          "scripts/02_sourcespec.py:71"
         ],
         "seis.Stream": [
           "scripts/01_spectra.py:71",
-          "scripts/02_sourcespec.py:97"
+          "scripts/02_sourcespec.py:98"
         ],
         "seis.waveform": [
           "scripts/02_sourcespec.py:18"
         ],
         "seis.waveform.to_obspy": [
-          "scripts/02_sourcespec.py:139"
+          "scripts/02_sourcespec.py:140"
         ]
       }
     },

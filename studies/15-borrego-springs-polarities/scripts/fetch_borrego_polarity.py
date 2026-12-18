@@ -17,6 +17,7 @@ from pathlib import Path
 
 from obspy import Catalog, Inventory, Stream, UTCDateTime
 from obspy.clients.fdsn import Client
+from obspy.clients.fdsn.header import FDSNNoDataException
 
 UA = "generic-research-client/1.0"  # no machine or user details in requests
 
@@ -59,7 +60,7 @@ for line in selected:
         st += got
         chans |= {(tr.stats.network, tr.stats.station, tr.stats.location, tr.stats.channel)
                   for tr in got}
-    except Exception as exc:
+    except FDSNNoDataException as exc:  # other errors stop the download
         missing.append([evid, type(exc).__name__])
 inv = Inventory(networks=[], source="SCEDC")
 nets = sorted({c[0] for c in chans})

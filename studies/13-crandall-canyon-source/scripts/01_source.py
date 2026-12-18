@@ -249,8 +249,9 @@ def sourcespec_fits(origin, stream, times, work):
 
 
 # Intermediates include local paths. Publish only the validated numerical results.
-scratch = STUDY.parent / "tmp"
-with TemporaryDirectory(prefix="sourcespec-", dir=scratch if scratch.is_dir() else OUT) as work:
+scratch = STUDY / "tmp"
+scratch.mkdir(exist_ok=True)
+with TemporaryDirectory(prefix="sourcespec-", dir=scratch) as work:
     ss = sourcespec_fits(*collapse_data, Path(work))
 ss.to_csv(OUT / "sourcespec.csv", index=False)
 

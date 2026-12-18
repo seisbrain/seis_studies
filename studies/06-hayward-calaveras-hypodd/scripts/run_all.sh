@@ -17,6 +17,10 @@ mkdir -p data results fig
 bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 $PY scripts/01_compare.py
 $PY scripts/02_figures.py
+$PY scripts/03_depth_scale.py
+
+# The seis functions and classes the scripts use, and the papers behind them.
+$PY -m seis citations scripts/ --format json --output results/citations.json
 
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program the study ran (SourceSpec=1.8, ...).

@@ -20,6 +20,10 @@ $PY scripts/02_catalog.py
 $PY scripts/03_compare.py
 $PY scripts/04_figures.py
 
+$PY scripts/repro/b_bre_clipping.py
+# The seis functions and classes the scripts use, and the papers behind them.
+$PY -m seis citations scripts/ --format json --output results/citations.json
+
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py

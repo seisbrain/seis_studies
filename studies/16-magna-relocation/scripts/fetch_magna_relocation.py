@@ -24,6 +24,7 @@ from pathlib import Path
 
 from obspy import Catalog, Stream, UTCDateTime, read_events
 from obspy.clients.fdsn import Client
+from obspy.clients.fdsn.header import FDSNNoDataException
 
 UA = "generic-research-client/1.0"  # no machine or user details in requests
 
@@ -88,7 +89,7 @@ for ev in cat:
         continue
     try:
         st += iris.get_waveforms_bulk([(*w, o.time - 10, o.time + 40) for w in want])
-    except Exception as exc:
+    except FDSNNoDataException as exc:  # other errors stop the download
         failed.append([str(ev.resource_id), type(exc).__name__])
 st.write(str(out / "waveforms.mseed"), format="MSEED")
 log = {"isc": ISC, "comcat_query": COMCAT + q, "comcat_events": len(summary["features"]),

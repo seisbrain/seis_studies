@@ -12,6 +12,7 @@ from pathlib import Path
 
 from obspy import Catalog, Inventory, Stream, UTCDateTime
 from obspy.clients.fdsn import Client
+from obspy.clients.fdsn.header import FDSNNoDataException
 
 UA = "generic-research-client/1.0"  # no machine or user details in requests
 
@@ -39,7 +40,7 @@ for evid in EVENTS:
     for (net, sta), cha in CHANNELS.items():
         try:
             st += client.get_waveforms(net, sta, "*", cha, t0 - 60, t0 + 120)
-        except Exception as exc:  # no data for this station and event
+        except FDSNNoDataException as exc:  # no data; other errors stop the download
             log["missing"].append([evid, net, sta, type(exc).__name__])
 t_first = min(UTCDateTime(v["origin_time"]) for v in log["events"].values())
 t_last = max(UTCDateTime(v["origin_time"]) for v in log["events"].values())

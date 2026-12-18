@@ -7,7 +7,7 @@ These are the scripts, data sources and environment record of the case study at 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" matplotlib
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" "obsplus==0.3.5" matplotlib
    ```
 
 2. Run everything, from fetching the data to the figures, from this folder:

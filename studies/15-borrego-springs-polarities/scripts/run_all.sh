@@ -18,6 +18,9 @@ bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 $PY scripts/01_mechanisms.py
 $PY scripts/02_figures.py
 
+# The seis functions and classes the scripts use, and the papers behind them.
+$PY -m seis citations scripts/ --format json --output results/citations.json
+
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py

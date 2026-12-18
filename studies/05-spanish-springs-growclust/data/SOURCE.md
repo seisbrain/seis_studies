@@ -4,7 +4,7 @@ The study reads the datasets below from `data/<name>/`. `scripts/00_fetch_data.s
 
 ## `data/growclust/`: GrowClust example: the 2012 Spanish Springs swarm
 
-Downloaded by `scripts/fetch_examples.sh` from https://github.com/dttrugman/GrowClust/archive/refs/heads/master.tar.gz; only `GrowClust-master/EXAMPLE` is extracted: `IN/` (event list, station list, velocity model, cross-correlation data), the control file `ssprings.inp` and the original's `OUT/`.
+Downloaded by `scripts/fetch_examples.sh` from https://github.com/dttrugman/GrowClust/archive/53226cf7662ab5bab5db87138d1ae63227d4ba63.tar.gz (the commit of 17 October 2024, the last change to `EXAMPLE/`); only `EXAMPLE/` is extracted, into `GrowClust/EXAMPLE`: `IN/` (event list, station list, velocity model, cross-correlation data), the control file `ssprings.inp` and the original's `OUT/`.
 
 Reference: Trugman, D. T., & Shearer, P. M. (2017), SRL 88(2A), 379–391, doi:10.1785/0220160188.
 

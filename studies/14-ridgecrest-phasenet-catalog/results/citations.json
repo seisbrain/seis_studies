@@ -3,6 +3,8 @@
     "scripts/01_pick.py",
     "scripts/02_catalog.py",
     "scripts/03_figures.py",
+    "scripts/fetch_ridgecrest_ml.py",
+    "scripts/fetch_seisbench.py",
     "scripts/plotstyle.py"
   ],
   "references": [
@@ -53,13 +55,13 @@
           "scripts/02_catalog.py:51"
         ],
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:155"
+          "scripts/02_catalog.py:179"
         ],
         "seis.core.velocity.layered_model": [
-          "scripts/02_catalog.py:167"
+          "scripts/02_catalog.py:191"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/02_catalog.py:168"
+          "scripts/02_catalog.py:192"
         ]
       }
     },
@@ -108,10 +110,38 @@
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/02_catalog.py:12",
           "scripts/02_catalog.py:53",
-          "scripts/02_catalog.py:227"
+          "scripts/02_catalog.py:253",
+          "scripts/02_catalog.py:309",
+          "scripts/02_catalog.py:132"
         ],
         "seis.read_inventory": [
           "scripts/02_catalog.py:48"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:84"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:70"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:70"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:32",
+          "scripts/fetch_ridgecrest_ml.py:33",
+          "scripts/fetch_ridgecrest_ml.py:90"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_ridgecrest_ml.py:22",
+          "scripts/fetch_ridgecrest_ml.py:76"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_ridgecrest_ml.py:23",
+          "scripts/fetch_ridgecrest_ml.py:69"
         ]
       }
     },
@@ -136,10 +166,38 @@
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/02_catalog.py:12",
           "scripts/02_catalog.py:53",
-          "scripts/02_catalog.py:227"
+          "scripts/02_catalog.py:253",
+          "scripts/02_catalog.py:309",
+          "scripts/02_catalog.py:132"
         ],
         "seis.read_inventory": [
           "scripts/02_catalog.py:48"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:84"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:70"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:70"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:32",
+          "scripts/fetch_ridgecrest_ml.py:33",
+          "scripts/fetch_ridgecrest_ml.py:90"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_ridgecrest_ml.py:22",
+          "scripts/fetch_ridgecrest_ml.py:76"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_ridgecrest_ml.py:23",
+          "scripts/fetch_ridgecrest_ml.py:69"
         ]
       }
     },
@@ -164,10 +222,38 @@
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/02_catalog.py:12",
           "scripts/02_catalog.py:53",
-          "scripts/02_catalog.py:227"
+          "scripts/02_catalog.py:253",
+          "scripts/02_catalog.py:309",
+          "scripts/02_catalog.py:132"
         ],
         "seis.read_inventory": [
           "scripts/02_catalog.py:48"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:84"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:70"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:70"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:32",
+          "scripts/fetch_ridgecrest_ml.py:33",
+          "scripts/fetch_ridgecrest_ml.py:90"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_ridgecrest_ml.py:22",
+          "scripts/fetch_ridgecrest_ml.py:76"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_ridgecrest_ml.py:23",
+          "scripts/fetch_ridgecrest_ml.py:69"
         ]
       }
     },
@@ -208,7 +294,7 @@
           "scripts/02_catalog.py:15"
         ],
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:155"
+          "scripts/02_catalog.py:179"
         ]
       }
     },
@@ -230,7 +316,7 @@
           "scripts/02_catalog.py:16"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/02_catalog.py:168"
+          "scripts/02_catalog.py:192"
         ]
       }
     },
@@ -252,7 +338,7 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:155"
+          "scripts/02_catalog.py:179"
         ]
       }
     },
@@ -272,7 +358,7 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:155"
+          "scripts/02_catalog.py:179"
         ]
       }
     },
@@ -292,7 +378,7 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:155"
+          "scripts/02_catalog.py:179"
         ]
       }
     },
@@ -312,7 +398,7 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:155"
+          "scripts/02_catalog.py:179"
         ]
       }
     },
@@ -331,7 +417,7 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:155"
+          "scripts/02_catalog.py:179"
         ]
       }
     }

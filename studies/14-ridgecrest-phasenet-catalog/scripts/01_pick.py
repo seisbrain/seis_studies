@@ -18,7 +18,7 @@ st = seis.read(data / "waveforms.mseed")
 bands = {tr.stats.station: tr.stats.channel[:2] for tr in st}
 gaps = [dict(id=".".join(g[:4]), seconds=g[6], samples=g[7]) for g in st.get_gaps()]
 loaded = perf_counter()
-model = sbm.PhaseNet.from_pretrained("original")
+model = sbm.PhaseNet.from_pretrained("original", version_str="2")
 threshold = 0.3
 picks = seisbench.pick(
     model, st, strict=False, P_threshold=threshold, S_threshold=threshold

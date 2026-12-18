@@ -34,6 +34,9 @@ done
 
 $PY scripts/19_figures.py
 $PY scripts/20_acceptance.py
+# The seis functions and classes the scripts use, and the papers behind them.
+$PY -m seis citations scripts/ --format json --output results/citations.json
+
 # Last: record the environment (tools/environment.py sits beside scripts/ in
 # reproduce.zip, and at the root of the seis_studies repository).
 ENV_TOOL=tools/environment.py

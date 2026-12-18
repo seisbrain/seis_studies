@@ -11,6 +11,6 @@ out.mkdir(parents=True, exist_ok=True)
 os.environ["SEISBENCH_CACHE_ROOT"] = str(out)
 import seisbench.models as sbm  # noqa: E402  (reads SEISBENCH_CACHE_ROOT on import)
 
-sbm.PhaseNet.from_pretrained("original")
-sbm.EQTransformer.from_pretrained("original")
+sbm.PhaseNet.from_pretrained("original", version_str="2")
+sbm.EQTransformer.from_pretrained("original", version_str="3")
 print("models in", out.name)

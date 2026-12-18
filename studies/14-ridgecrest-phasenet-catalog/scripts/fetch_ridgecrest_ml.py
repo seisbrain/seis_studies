@@ -19,6 +19,7 @@ import urllib.request
 from pathlib import Path
 
 from obspy import Catalog, Inventory, Stream, UTCDateTime
+from obspy.clients.fdsn.header import FDSNNoDataException
 from obspy.clients.fdsn import Client
 
 UA = "generic-research-client/1.0"  # no machine or user details in requests
@@ -72,7 +73,7 @@ for (net, sta), (loc, band) in sorted(choice.items()):
         st += client.get_waveforms(net, sta, loc or "--", band + "?", T0, T1)
         inv += client.get_stations(network=net, station=sta, location=loc or "--",
                                    channel=band + "?", starttime=T0, endtime=T1, level="response")
-    except Exception as exc:
+    except FDSNNoDataException as exc:  # other errors stop the download
         missing.append([net, sta, loc, band, type(exc).__name__])
 st.write(str(out / "waveforms.mseed"), format="MSEED")
 inv.write(str(out / "stations.xml"), format="STATIONXML")

@@ -7,7 +7,7 @@ These are the scripts, data sources and environment record of the case study at 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install torch --index-url https://download.pytorch.org/whl/cpu
+   pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
    pip install "seis[io,seisbench] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" "seisbench==0.13.0" matplotlib
    ```
 

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from obspy import Stream, UTCDateTime
 from obspy.clients.fdsn import Client
+from obspy.clients.fdsn.header import FDSNNoDataException
 
 UA = "generic-research-client/1.0"  # no machine or user details in requests
 
@@ -27,7 +28,7 @@ for code in log["stations"]:
         i = client.get_stations(network=net, station=sta, channel="HN?", starttime=T0,
                                 endtime=T1, level="response")
         inv = i if inv is None else inv + i
-    except Exception as exc:
+    except FDSNNoDataException as exc:  # other errors stop the download
         missing.append([net, sta, type(exc).__name__])
 st.write(str(out / "waveforms_hn_mainshock.mseed"), format="MSEED")
 inv.write(str(out / "stations_hn.xml"), format="STATIONXML")

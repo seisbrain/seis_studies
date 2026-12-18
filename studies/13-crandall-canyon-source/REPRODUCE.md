@@ -7,7 +7,7 @@ These are the scripts, data sources and environment record of the case study at 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" matplotlib pyyaml
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" "obsplus==0.3.5" matplotlib pyyaml
    ```
 
    SourceSpec 1.8 needs older Matplotlib and SciPy than seis, so it gets its own environment beside the first one; the script that runs it calls its `source_spec` command (set `SOURCESPEC` to use another path):
