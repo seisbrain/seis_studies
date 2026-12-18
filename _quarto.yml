@@ -9,7 +9,7 @@ project:
   post-render:
     - tools/quarto/studies-json.lua
 
-# Studies are run and rendered once, on the machine that ran them; the site
+# Studies are run and rendered on the machine that ran them; the site
 # build only reuses the committed results in _freeze/ and never executes code.
 execute:
   freeze: true
@@ -19,6 +19,8 @@ shortcodes:
 # Each figure links to its full-size file and swaps in its dark variant
 filters:
   - tools/quarto/figures.lua
+  # Each study's title shows its number on its page and in the browser's <title>
+  - tools/quarto/study-number.lua
 
 website:
   title: "seis case studies"
@@ -26,7 +28,7 @@ website:
   repo-url: https://github.com/seisbrain/seis_studies
   navbar:
     left:
-      - text: Case studies
+      - text: Case Studies
         href: index.qmd
       - text: seis documentation
         href: https://seisbrain.github.io/seis/

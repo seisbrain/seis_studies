@@ -15,7 +15,7 @@ Each study lives in `studies/<nn>-<slug>/`:
 | `environment.json` | The environment the study ran in, written by `tools/environment.py` |
 | `REPRODUCE.md` | The exact commands, shipped as the README of the study's `reproduce.zip` |
 
-Studies are run once, on one machine, and rendered there; the site build never reruns them (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+Studies are run and rendered on one machine, and rerun only on purpose; the site build never reruns them (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Licences
 

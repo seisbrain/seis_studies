@@ -32,7 +32,7 @@ local function project_root()
 end
 
 local function study_card(s)
-  local link = pandoc.Link(text(s.title or s.slug), s.path .. "index.qmd")
+  local link = pandoc.Link(text(studies.numbered(s.slug, s.title or s.slug)), s.path .. "index.qmd")
   local meta = {}
   if s.region then
     table.insert(meta, text(s.region))

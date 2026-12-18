@@ -102,6 +102,20 @@ function M.all(root)
   return out
 end
 
+-- A study's number, from its folder's numeric prefix ("01-trona-california" is 1),
+-- or nil. Pages and cards show it; the front matter and studies.json keep the
+-- title unnumbered, because the seis documentation numbers it from the slug.
+function M.number(slug)
+  local digits = slug:match("^(%d+)%-")
+  return digits and tonumber(digits) or nil
+end
+
+-- A title with its study's number: "1. Two years of seismicity near Trona".
+function M.numbered(slug, title)
+  local n = M.number(slug)
+  return n and (n .. ". " .. title) or title
+end
+
 -- "seis 0.1.0 (db759e8)", or nil.
 function M.seis_label(study)
   if study.seis_version == nil then

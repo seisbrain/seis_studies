@@ -3,14 +3,14 @@
 ## Adding a study
 
 1. Copy `studies/_template/` to `studies/<nn>-<slug>/`, with the next free two-digit number and a short slug (`03-ridgecrest`). Folders starting with `_` are not published.
-2. Fill in the front matter of `index.qmd`: `title`, `description` (one sentence), `region` and `programs`. The landing page, `studies.json` and the seis documentation's "Case studies" pages are made from it, so there is nothing else to list.
+2. Fill in the front matter of `index.qmd`: `title`, `description` (one sentence), `region` and `programs`. The landing page, `studies.json` and the seis documentation's "Case Studies" pages are made from it, so there is nothing else to list.
 3. Write the fetch steps as numbered scripts, and record every source and its terms in `data/SOURCE.md`. Raw data stays in `data/`, which git ignores except `SOURCE.md`.
 4. Run the study (see below), then write the report. Keep `{{< study-footer >}}` at the end: it draws the collapsed Environment and Reproduce sections.
 5. Open a pull request. CI renders the site without running anything and fails if a page would need to execute code.
 
 ## Running a study
 
-Studies are run and rendered on one machine, once. The site build only publishes what that machine produced.
+Studies are run and rendered on one machine, and rerun only on purpose (see below). The site build only publishes what that machine produced.
 
 1. Make a fresh environment with the seis version under test, and note its commit if it is not installed from git:
 
