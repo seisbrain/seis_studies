@@ -16,4 +16,14 @@ $study-ink: #e6e9ec;
 $study-accent: #ef9474;
 $study-muted: #999999;
 $study-card-bg: #222222;
+// Figures drawn for the light theme only: their white sheet becomes a dimmed
+// off-white card, so a figure does not glare on the dark page
+$study-figure-sheet-filter: brightness(.84) contrast(1.06);
+$study-figure-sheet-padding: .5rem;
+
+/*-- scss:rules --*/
+// Quarto enables this sheet only in dark mode. Without it the page keeps the
+// light scheme: light scrollbars and controls, and, framed in the dark seis
+// docs, an opaque white canvas behind the study.
+:root { color-scheme: dark; }
 
