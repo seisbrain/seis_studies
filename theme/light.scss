@@ -24,3 +24,6 @@ $study-figure-sheet-padding: 0;
 // The page's scheme, for scrollbars and native controls (dark.scss sets dark)
 :root { color-scheme: light; }
 
+// Embedded in the seis documentation, the page takes the docs' light grey
+// (seis docs/assets/seis.css), so a study does not show as a white sheet
+html.study-embedded body { background: #f1f3f5; }
