@@ -24,12 +24,14 @@ st, inv, missing = Stream(), None, []
 for code in log["stations"]:
     net, sta = code.split(".")
     try:
-        st += client.get_waveforms(net, sta, "*", "HN?", T0, T1)
+        w = client.get_waveforms(net, sta, "*", "HN?", T0, T1)
         i = client.get_stations(network=net, station=sta, channel="HN?", starttime=T0,
                                 endtime=T1, level="response")
-        inv = i if inv is None else inv + i
     except FDSNNoDataException as exc:  # other errors stop the download
         missing.append([net, sta, type(exc).__name__])
+        continue
+    st += w  # waveforms are kept only with their station metadata
+    inv = i if inv is None else inv + i
 st.write(str(out / "waveforms_hn_mainshock.mseed"), format="MSEED")
 inv.write(str(out / "stations_hn.xml"), format="STATIONXML")
 log["hn"] = {"window": [str(T0), str(T1)], "traces": len(st),

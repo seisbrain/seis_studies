@@ -39,7 +39,8 @@ H = hyp["results"]["fixed_terms"]
 model = uuss_model(datum=1990.0)
 terms = hyp["terms"]
 uu = p_picks_with_phase(tables)
-model_pn = sbm.PhaseNet.from_pretrained("original")
+WEIGHTS = "2"  # the PhaseNet "original" weights version this study ran with
+model_pn = sbm.PhaseNet.from_pretrained("original", version_str=WEIGHTS)
 rows, extra, caught = [], [], []
 for ev in H.index[H.time >= DETAIL_START]:
     st = read_event_stream(cid[ev])
@@ -150,5 +151,6 @@ if len(ex):
         sum(1 for ev, g in ex.groupby("event_id") if set(g.station) == {"SVWY", "GAWY"})
     )
 summ["warnings"] = sorted(set(caught))[:5]
+summ["weights"] = f"PhaseNet original, version {WEIGHTS}"
 (OUT / "phasenet_summary.json").write_text(json.dumps(summ, indent=1, default=str))
 print(json.dumps(summ, indent=1, default=str))

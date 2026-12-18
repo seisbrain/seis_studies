@@ -89,7 +89,7 @@ for run in ("2","3","3_open","2_all","3_all"):
     if run=="3_open":
         kwargs.update(max_azimuthal_gap=360,max_takeoff_gap=180)
     if run.endswith("_all") and len(available)<5:
-        continue
+        raise SystemExit(f"the five-model runs need HASH's five models; found {available}: rerun scripts/fetch_examples.sh")
     use=available if run.endswith("_all") else story_models
     result=hash.focal_mechanisms(cat,stations,[sio.read_velocity_model(root/f,vp_vs=1.73) for f in use],**options,**kwargs)
     fm=result.focal_mechanisms

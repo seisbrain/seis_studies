@@ -115,11 +115,16 @@ use=ar[ar.origin_id.isin(truth.origins.query("preferred").resource_id)&ar.phase.
 review=truth.picks[truth.picks.resource_id.isin(use.pick_id)]
 event_window=np.inf
 save("target",dict(latitude=38.127,longitude=-121.6428333,time="2023-10-18T16:29:14.990Z",depth=8.46,magnitude=4.2,vp_vs=1.73))
+# The analysts' epicentre, from the catalog just read; stop if the query found another event.
+epi=truth.origins.query("preferred").iloc[0]
+lat0,lon0=float(epi.latitude),float(epi.longitude)
+if distance(lat0,lon0,38.127,-121.6428333)>1:
+    raise SystemExit(f"the catalog's preferred origin ({lat0}, {lon0}) is not the story's M4.2")
 
 core.channel_table(inv).to_csv(OUT/"stations.csv",index=False)
 # Network geometry around the analysts' epicentre, for the report.
 sta=core.channel_table(inv).drop_duplicates("station")
-km=[gps2dist_azimuth(38.127,-121.6428333,r.latitude,r.longitude) for r in sta.itertuples()]
+km=[gps2dist_azimuth(lat0,lon0,r.latitude,r.longitude) for r in sta.itertuples()]
 dist=pd.Series([k[0]/1000 for k in km],index=sta.station.to_numpy())
 az=np.sort([k[1] for k in km])
 save("geometry",dict(networks=sorted(sta.network.unique()),
@@ -212,7 +217,7 @@ r=pred[pred.new].iloc[0]
 for label,v,limit in [
     ("Median absolute P error (s)",errors_p.abs().median(),.4),
     ("Absolute origin time error (s)",abs((r.time-pd.Timestamp("2023-10-18 16:29:14.990")).total_seconds()),2),
-    ("Epicentral error (km)",distance(r.lat,r.lon,38.127,-121.6428333),10),
+    ("Epicentral error (km)",distance(r.lat,r.lon,lat0,lon0),10),
     ("Depth error (km)",abs(r.depth-8.46),10)]:
     check(label,f"≤{limit}",v,v<=limit,"Compared with preferred P picks and fixed story origin")
 

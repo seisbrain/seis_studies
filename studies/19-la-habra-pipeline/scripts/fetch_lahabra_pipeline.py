@@ -62,12 +62,14 @@ chosen = [k for k, _ in counts.most_common() if k in has_hh][:16]
 st, inv, missing = Stream(), None, []
 for net, sta in chosen:
     try:
-        st += client.get_waveforms(net, sta, "*", "HH?", T0, T1)
+        w = client.get_waveforms(net, sta, "*", "HH?", T0, T1)
         i = client.get_stations(network=net, station=sta, channel="HH?", starttime=T0,
                                 endtime=T1, level="response")
-        inv = i if inv is None else inv + i
     except FDSNNoDataException as exc:  # other errors stop the download
         missing.append([net, sta, type(exc).__name__])
+        continue
+    st += w  # waveforms are kept only with their station metadata
+    inv = i if inv is None else inv + i
 st.write(str(out / "waveforms.mseed"), format="MSEED")
 inv.write(str(out / "stations.xml"), format="STATIONXML")
 

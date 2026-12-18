@@ -21,7 +21,7 @@ A southern California network seismologist extending a focal mechanism catalog a
 - **Mechanisms.** All three runs give solutions for all 24 events, all with positive rake (reverse motion across the cluster, as in the original). The median rotation from the original's preferred mechanisms is 3.8° (example 1, measured rays), 4.4° (example 2, modelled rays) and 5.5° (example 3, with S/P ratios).
 - **Observations.** Example 1 uses exactly the original's polarity count for every event; example 3 the original's S/P ratio count for every event (960 polarities and 189 ratios in total).
 - **Acceptance.** 11 of 12 limits met. The miss is not numerical: a full reproduction of examples 2 and 3 needs HASH's five-model velocity ensemble, and the story supplied only `vz.socal`. HASH v1.2 ships all five; the story withheld the other four.
-- **Beyond the story.** With all five models, example 2's median rotation drops from 4.4° to 1.6° (largest 3.7°, grades within one event of the original's) and example 3's from 5.5° to 4.6° (largest 27.4°).
+- **Beyond the story.** With all five models, example 2's median rotation drops from 4.4° to 1.6° (largest 3.7°; grade totals differ from the original's by at most one per grade, though three events change grade) and example 3's from 5.5° to 4.6° (largest 27.4°).
 
 ## 1. Data
 
@@ -39,7 +39,7 @@ HASH v1.2's example files: the phase files `north1.phase` (with measured takeoff
 | Example 2, all five models (beyond the story) | 1,039 | 0 | 18 / 5 / 1 / 0 | 19 / 4 / 1 / 0 | 0.096 | 1.6° | 3.7° |
 | Example 3, all five models (beyond the story) | 960 | 189 | 23 / 1 / 0 / 0 | 20 / 4 / 0 / 0 | 0.102 | 4.6° | 27.4° |
 
-: The three runs ([`results/summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/summary.csv); per event: [`example1.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example1.csv), [`example2.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example2.csv), [`example3.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example3.csv), [`example2_all.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example2_all.csv), [`example3_all.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example3_all.csv)). The five-model runs are not scored: the story asked about the two runs it could supply.
+: The three story runs and the two five-model runs ([`results/summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/summary.csv); per event: [`example1.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example1.csv), [`example2.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example2.csv), [`example3.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example3.csv), [`example2_all.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example2_all.csv), [`example3_all.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/example3_all.csv)). The five-model runs are not scored: the story asked about the two runs it could supply.
 
 | Criterion | Limit | Observed | Verdict |
 |---|---|---|---|

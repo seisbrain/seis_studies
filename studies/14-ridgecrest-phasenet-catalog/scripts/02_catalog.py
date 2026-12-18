@@ -197,6 +197,16 @@ def hour(table):
     return table[(table.time >= base) & (table.time < base + pd.Timedelta(hours=1))]
 
 
+def covered(window):
+    """Fraction of the hour within ±window seconds of a seis origin."""
+    t = np.sort((catalog.time - base).dt.total_seconds().to_numpy())
+    total = end = 0.0
+    for lo, hi in zip(np.clip(t - window, 0, 3600), np.clip(t + window, 0, 3600)):
+        total += max(hi - max(lo, end), 0.0)
+        end = max(end, hi)
+    return total / 3600
+
+
 origins = located.origins.query("preferred")
 catalog = hour(origins)[
     ["time", "longitude", "latitude", "depth", "method_id"]
@@ -275,11 +285,15 @@ for name, ref in {**refs, "seis": catalog}.items():
         f"{n}/{len(ref)} within 5 s",
     )
     # Beside the story's time-only score: how many matches a random origin time would
-    # get by chance, and the recall when a match must also be within 2 s and 10 km.
+    # get by chance (under a homogeneous Poisson rate, and as the fraction of the hour
+    # the seis origins actually cover), and the recall when a match must also be within
+    # 2 s and 10 km.
     near = match_near(ref, catalog, 2, 10)
     summary[name].update(
         chance_5s=1 - np.exp(-len(catalog) * 10 / 3600),
         chance_2s=1 - np.exp(-len(catalog) * 4 / 3600),
+        covered_5s=covered(5),
+        covered_2s=covered(2),
         farther_than_10km=int((pairs.horizontal_km > 10).sum()),
         near_matched=near,
         near_recall=near / len(ref),

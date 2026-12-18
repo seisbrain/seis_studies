@@ -70,11 +70,14 @@ client = Client("SCEDC", timeout=300, user_agent=UA)
 st, inv, missing = Stream(), Inventory(networks=[], source="SCEDC"), []
 for (net, sta), (loc, band) in sorted(choice.items()):
     try:
-        st += client.get_waveforms(net, sta, loc or "--", band + "?", T0, T1)
-        inv += client.get_stations(network=net, station=sta, location=loc or "--",
-                                   channel=band + "?", starttime=T0, endtime=T1, level="response")
+        w = client.get_waveforms(net, sta, loc or "--", band + "?", T0, T1)
+        i = client.get_stations(network=net, station=sta, location=loc or "--",
+                                channel=band + "?", starttime=T0, endtime=T1, level="response")
     except FDSNNoDataException as exc:  # other errors stop the download
         missing.append([net, sta, loc, band, type(exc).__name__])
+        continue
+    st += w  # waveforms are kept only with their station metadata
+    inv += i
 st.write(str(out / "waveforms.mseed"), format="MSEED")
 inv.write(str(out / "stations.xml"), format="STATIONXML")
 log.update(traces=len(st), channels=sorted({tr.id for tr in st}), missing=missing)

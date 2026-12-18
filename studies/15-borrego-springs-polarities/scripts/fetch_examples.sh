@@ -4,7 +4,8 @@
 # The original programs' example data (see data/SOURCE.md), into data/<name>.
 #   bash fetch_examples.sh DATADIR NAME...   (hash, hypoinverse, hypodd, growclust, nonlinloc)
 # HASH and Hypoinverse come from seis's vendored copies; HypoDD's examples are fetched
-# as data files only, never its code. Each dataset is skipped when its folder exists.
+# as data files only, never its code. A dataset is skipped when its folder holds a
+# complete fetch of these same pinned versions; any other folder is fetched again.
 set -euo pipefail
 D="$1"; shift
 UA='generic-research-client/1.0'
@@ -13,8 +14,10 @@ HDD=https://raw.githubusercontent.com/fwaldhauser/HypoDD/fb40407fb768cbdc23a11e2
 GC=53226cf7662ab5bab5db87138d1ae63227d4ba63    # GrowClust, last change to EXAMPLE (2024-10-17)
 NLL=3eb0c1e5be11e3cc4229f1130d4d11c4699b31da   # NonLinLoc main on 2026-12-17
 get() { curl -sSfL -A "$UA" --retry 3 --max-time 300 -o "$1" "$2"; }
+STAMP="fetch_examples 2: $SEIS $HDD $GC $NLL"
 for name in "$@"; do
-  [ -d "$D/$name" ] && continue
+  [ "$(cat "$D/$name/.fetched" 2>/dev/null)" = "$STAMP" ] && continue
+  rm -rf "$D/$name"
   tmp="$D/.$name.part"; rm -rf "$tmp"; mkdir -p "$tmp"
   case "$name" in
     hash)
@@ -48,5 +51,6 @@ for name in "$@"; do
       done ;;
     *) echo "unknown dataset $name" >&2; exit 2 ;;
   esac
+  echo "$STAMP" > "$tmp/.fetched"
   mv "$tmp" "$D/$name"
 done
