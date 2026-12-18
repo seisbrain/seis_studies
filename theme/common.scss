@@ -24,9 +24,11 @@ $link-decoration: none;
 :not(pre) > code { color: $code-color; }
 
 // Output and plain text blocks (fences without a language) get the code
-// block's box; long lines scroll inside it.
+// blocks' background, and a border, as the background alone barely shows on
+// the light page; long lines scroll inside the box.
 #quarto-document-content pre:not(.sourceCode) {
-  background: $code-bg;
+  background: $code-block-bg-color;
+  border: 1px solid $border-color;
   border-radius: 6px;
   padding: .6rem .8rem;
   overflow-x: auto;
@@ -46,12 +48,31 @@ $link-decoration: none;
 .figure-caption, figcaption { color: $study-muted; }
 // Phones: a figure keeps at least half its pixel width (labels drawn at 10 pt
 // and 150 dpi stay 10 px high) and scrolls sideways; a tap opens it full size.
+// theme/figures.html marks a figure that scrolls and the edges with more of it
+// beyond: those edges fade out, and a line under the figure says so.
+$study-fade: 2.5rem;
 @media (max-width: 576px) {
   #quarto-document-content .quarto-figure .study-figure { overflow-x: auto; }
   #quarto-document-content .quarto-figure .study-figure img {
     width: calc(var(--study-fig-width, 200%) / 2);
     max-width: none;
     height: auto;
+  }
+  #quarto-document-content .quarto-figure .study-figure {
+    &.more-right { mask-image: linear-gradient(to right, #000 calc(100% - #{$study-fade}), transparent); }
+    &.more-left { mask-image: linear-gradient(to left, #000 calc(100% - #{$study-fade}), transparent); }
+    &.more-left.more-right {
+      mask-image: linear-gradient(to right, transparent, #000 $study-fade, #000 calc(100% - #{$study-fade}), transparent);
+    }
+  }
+  #quarto-document-content .quarto-figure.study-figure-scrolls figcaption::before {
+    content: "Swipe sideways for the whole figure, or tap to enlarge it.";
+    content: "Swipe sideways for the whole figure, or tap to enlarge it." / "";  // not read out: the alt text describes the whole figure
+    display: block;
+    margin-bottom: .2rem;
+    font-size: .8rem;
+    font-style: italic;
+    color: $study-muted;
   }
 }
 

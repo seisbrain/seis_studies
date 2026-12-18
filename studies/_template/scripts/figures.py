@@ -4,7 +4,8 @@
 
     save_figure("catalog_summary", draw, data)
 
-writes the plotted data, then draws it twice from that file:
+draws the figure for both themes from the data as read back from CSV, checks
+both, and only then writes the data and the two images:
 
     fig/catalog_summary.csv        the data (a dict of tables gives
                                    fig/catalog_summary.<key>.csv, one per table)
@@ -29,6 +30,7 @@ Rules for every figure (CONTRIBUTING.md, "Figures"):
 from __future__ import annotations
 
 import re
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
@@ -133,29 +135,49 @@ def _read(name: str, files: list[Path]) -> Data:
     return {f.name[len(name) + 1 : -len(".csv")]: pd.read_csv(f) for f in files}
 
 
-def draw_figure(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure]) -> None:
-    """Draw fig/<name>.png and fig/<name>.dark.png from fig/<name>*.csv."""
-    files = _data_files(name)
-    if not files:
-        raise FileNotFoundError(f"no data for {name} in {FIG}")
+def _render(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure], files: list[Path], out: Path) -> None:
+    """Draw and check both themes from `files`, saving the PNGs in `out`."""
     for theme, suffix in (("light", ""), ("dark", ".dark")):
         with plt.rc_context(style(theme)):
             fig = draw(_read(name, files), theme)  # a fresh copy for each theme
             try:
                 _check(name, fig)
-                fig.savefig(FIG / f"{name}{suffix}.png", dpi=DPI)
+                fig.savefig(out / f"{name}{suffix}.png", dpi=DPI)
             finally:
                 plt.close(fig)
 
 
+def draw_figure(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure]) -> None:
+    """Draw fig/<name>.png and fig/<name>.dark.png from fig/<name>*.csv.
+
+    Nothing in fig/ changes unless both themes pass the checks.
+    """
+    files = _data_files(name)
+    if not files:
+        raise FileNotFoundError(f"no data for {name} in {FIG}")
+    with tempfile.TemporaryDirectory(prefix=".draw-", dir=FIG) as tmp:
+        _render(name, draw, files, Path(tmp))
+        for png in Path(tmp).iterdir():
+            png.replace(FIG / png.name)
+
+
 def save_figure(name: str, draw: Callable[[Data, str], matplotlib.figure.Figure], data: Data) -> None:
-    """Write the data of figure `name` to fig/, then draw it for both themes."""
-    FIG.mkdir(exist_ok=True)
-    old = _data_files(name)
+    """Draw figure `name` for both themes from `data`, then write its data and PNGs to fig/.
+
+    Nothing in fig/ changes unless both themes pass the checks.
+    """
+    _plain(name, "figure name")
     tables = {"": data} if isinstance(data, pd.DataFrame) else data
+    if not tables:
+        raise ValueError(f"{name}: no data")
     stems = {key: f"{name}.{_plain(key, 'table name')}" if key else name for key in tables}
-    for path in old:
-        path.unlink()
-    for key, table in tables.items():
-        table.to_csv(FIG / f"{stems[key]}.csv", index=False)
-    draw_figure(name, draw)
+    FIG.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".draw-", dir=FIG) as tmp:
+        tmp = Path(tmp)
+        for key, table in tables.items():
+            table.to_csv(tmp / f"{stems[key]}.csv", index=False)
+        _render(name, draw, sorted(tmp.glob("*.csv")), tmp)
+        for path in _data_files(name):  # tables the figure no longer has go too
+            path.unlink()
+        for path in tmp.iterdir():
+            path.replace(FIG / path.name)

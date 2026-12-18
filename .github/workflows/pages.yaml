@@ -58,6 +58,10 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all -- _freeze)"
           test -s _site/studies.json
 
+      - name: Check that the seis documentation can still set a study's theme
+        # theme/embed.html calls a function internal to Quarto's page script
+        run: tools/check_theme_hook.sh _site
+
       - name: Build each study's reproduce.zip
         run: tools/build_reproduce.sh _site
 

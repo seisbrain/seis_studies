@@ -7,7 +7,8 @@ if (window.self !== window.top) document.documentElement.classList.add("study-em
 // The seis page sets the theme with seisStudyTheme(dark): Quarto's light or
 // dark theme, applied without storing it (unlike the site's toggle), so that
 // reading a study in the docs never changes the theme this site opens with.
-// toggleColorMode is Quarto's (1.11), defined later in the page.
+// toggleColorMode is Quarto's (1.11), internal and defined later in the page;
+// tools/check_theme_hook.sh checks this in CI after every render.
 window.seisStudyTheme = function (dark) {
   toggleColorMode(dark);
 };
