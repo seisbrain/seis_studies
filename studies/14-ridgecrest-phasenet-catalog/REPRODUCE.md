@@ -1,4 +1,4 @@
-# Reproduce: PhaseNet, Octo and Hypoinverse in one busy Ridgecrest hour
+# Reproducing Ridgecrest: a PhaseNet catalog
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/14-ridgecrest-phasenet-catalog/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

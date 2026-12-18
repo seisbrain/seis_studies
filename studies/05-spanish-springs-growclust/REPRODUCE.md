@@ -1,4 +1,4 @@
-# Reproduce: GrowClust on the 2012 Spanish Springs swarm
+# Reproducing Spanish Springs: GrowClust clusters
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/05-spanish-springs-growclust/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

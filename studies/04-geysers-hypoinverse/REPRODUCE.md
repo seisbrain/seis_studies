@@ -1,4 +1,4 @@
-# Reproduce: Hypoinverse depth datum at The Geysers
+# Reproducing The Geysers: Hypoinverse depth datum
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/04-geysers-hypoinverse/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

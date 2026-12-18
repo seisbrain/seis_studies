@@ -6,8 +6,9 @@
 # - _quarto.yml does not freeze execution, quotes a key, or runs scripts or
 #   filters other than the site's own tools/quarto/*.lua;
 # - a _metadata.yml, an _extensions folder or a Lua file is under studies/;
-# - a page's front matter has a key other than title, subtitle, description,
-#   region, programs and toc (so no filters, engine, execute, freeze or format);
+# - a page's front matter has a key other than title, finding, subtitle,
+#   description, region, programs and toc (so no filters, engine, execute,
+#   freeze or format);
 # - a page has code cells or inline expressions but no valid frozen result in
 #   _freeze/ (jq checks the JSON; no Python runs here).
 # This keeps the promise that pages show what ran on the study's machine; the
@@ -28,6 +29,7 @@ awk '
     if (value != "") print value
     next
   }
+  key && /^[[:space:]]*(#.*)?$/ { next }  # blank lines and comments in a list
   key && /^[[:space:]]*-/ && match($0, /[^ ]/) >= indent { v = $0; sub(/^[[:space:]]*-[[:space:]]*/, "", v); print v; next }
   { key = 0 }
 ' _quarto.yml | while IFS= read -r script; do
@@ -39,14 +41,14 @@ done | grep -q x && status=1
 while IFS= read -r -d '' found; do
   fail "$found: studies may not carry _metadata.yml, extensions or Lua; the site's own are in _quarto.yml and tools/quarto/"
 done < <(find studies index.qmd \( -name '_metadata.yml' -o -name '_extensions' -o -name '*.lua' \) -print0)
-allowed='^(title|subtitle|description|region|programs|toc)[[:space:]]*:'
+allowed='^(title|finding|subtitle|description|region|programs|toc)[[:space:]]*:'
 
 for page in index.qmd studies/*/index.qmd; do
   case $page in studies/_*) continue ;; esac
   front=$(awk 'NR == 1 && /^---[[:space:]]*$/ { inside = 1; next } inside && /^---[[:space:]]*$/ { exit } inside { print }' "$page")
   # Top-level keys: lines that are not indented, list items or comments
   if grep -Ev '^([[:space:]]|-|#|$)' <<<"$front" | grep -Evq "$allowed"; then
-    fail "$page: front matter may set only title, subtitle, description, region, programs and toc"
+    fail "$page: front matter may set only title, finding, subtitle, description, region, programs and toc"
   fi
   # Code cells (```{python}, ```{r}, ... but not raw ```{=html}) and inline
   # expressions (`{python} x`, `r x`).

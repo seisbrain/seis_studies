@@ -1,4 +1,4 @@
-# Reproduce: Two years of seismicity near Trona, California
+# Reproducing Trona: two years of seismicity
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/01-trona-california/. The raw data (about 830 MB) is not included: `data/SOURCE.md` lists every query and the terms of each source.
 

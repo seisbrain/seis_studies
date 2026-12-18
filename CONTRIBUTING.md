@@ -3,14 +3,14 @@
 ## Adding a study
 
 1. Copy `studies/_template/` to `studies/<nn>-<slug>/`, with the next free two-digit number and a short slug (`03-ridgecrest`). Folders starting with `_` are not published.
-2. Fill in the front matter of `index.qmd`: `title`, `description` (one sentence), `region` and `programs`. The landing page, `studies.json` and the seis documentation's "Case studies" pages are made from it, so there is nothing else to list.
+2. Fill in the front matter of `index.qmd`: `title`, short and parallel to the others ("Place: subject", at most about 40 characters, as in "Northridge: HASH mechanisms"), `finding` (what the study finds, in one sentence), `description` (one sentence), `region` and `programs`. The landing page, `studies.json` and the seis documentation's "Case Studies" pages are made from it, so there is nothing else to list. The site numbers each study from its folder and opens every page with the warning that an AI agent conducted it and no human has reviewed it, then the finding (`tools/quarto/page-top.lua`; `tools/check_page_top.sh` checks them).
 3. Write the fetch steps as numbered scripts, and record every source and its terms in `data/SOURCE.md`. Raw data stays in `data/`, which git ignores except `SOURCE.md`.
 4. Run the study (see below), then write the report. Keep `{{< study-footer >}}` at the end: it draws the collapsed Environment and Reproduce sections.
 5. Open a pull request. CI renders the site without running anything and fails if a page would need to execute code.
 
 ## Running a study
 
-Studies are run and rendered on one machine, once. The site build only publishes what that machine produced.
+Studies are run and rendered on one machine, and rerun only on purpose (see below). The site build only publishes what that machine produced.
 
 1. Make a fresh environment with the seis version under test, and note its commit if it is not installed from git:
 
@@ -44,7 +44,7 @@ Studies are run and rendered on one machine, once. The site build only publishes
 
 6. Check what you commit: scripts (each starting with the two-line `SPDX-License-Identifier: GPL-3.0-only` header of the template's), fetch scripts that download every file the other scripts read, `data/SOURCE.md`, figures with their dark variants and data, small CSV and JSON results, `environment.json` and `REPRODUCE.md`. No raw data, no large intermediate files (git ignores everything in `results/` except CSV and JSON), and no paths or names from your machine in scripts or text.
 
-A study is not rerun to update it. A later run on a newer seis is a new run of the same study: replace its results, figures, report and environment together, in one pull request.
+A study is not rerun to keep it current. Rerun it only on purpose: a later run on a newer seis is a new run of the same study, so replace its results, figures, report and environment together, in one pull request.
 
 ### Figures
 
@@ -66,7 +66,9 @@ tools/build_reproduce.sh _site        # after `quarto render`: builds each repro
 python -m unittest discover -s tools  # tests of tools/environment.py
 bash tools/test_check_figures.sh      # and of the CI checks
 bash tools/test_check_frozen.sh
+bash tools/test_check_page_top.sh
+tools/check_page_top.sh _site         # after `quarto render`: the AI warning, findings and numbers
 CHROME=... tools/check_theme_hook.sh  # after `quarto render`: the seis docs can set a study's theme
 ```
 
-`.github/workflows/pages.yaml` renders the site on every pull request and publishes it to GitHub Pages from `main`. It installs no Python: `tools/check_frozen.sh` fails first if a page with code cells has no frozen results, `tools/check_figures.sh` if a figure has no dark variant, and the render fails if Quarto tries to execute anything. A filter (`tools/quarto/figures.lua`) links each figure to its file and swaps in its dark variant. A post-render script (`tools/quarto/studies-json.lua`) writes `studies.json`, which the seis documentation reads to make its "Case studies" pages. When embedded there, a study page hides its navbar and title (`theme/embed.html`, `theme/common.scss`); the seis page sets its height and its theme, through `seisStudyTheme` in `theme/embed.html`, which does not store the theme, so the studies site keeps opening in its reader's own. `seisStudyTheme` calls a function internal to Quarto's page script, so after the render CI checks it in headless Chrome (`tools/check_theme_hook.sh`); after a Quarto upgrade that fails it, update `theme/embed.html`.
+`.github/workflows/pages.yaml` renders the site on every pull request and publishes it to GitHub Pages from `main`. It installs no Python: `tools/check_frozen.sh` fails first if a page with code cells has no frozen results, `tools/check_figures.sh` if a figure has no dark variant, and the render fails if Quarto tries to execute anything. A filter (`tools/quarto/figures.lua`) links each figure to its file and swaps in its dark variant. A post-render script (`tools/quarto/studies-json.lua`) writes `studies.json`, which the seis documentation reads to make its "Case Studies" pages. A filter (`tools/quarto/page-top.lua`) numbers each study's title and opens every page with the AI warning, then the study's finding; `tools/check_page_top.sh` checks them after the render. When embedded there, a study page hides its navbar and title (`theme/embed.html`, `theme/common.scss`), and its AI warning once the seis page has called `seisStudyTheme`, if the seis page shows the same warning above it (a warning callout saying "not reviewed by a human"); the seis page sets its height and its theme, through `seisStudyTheme` in `theme/embed.html`, which does not store the theme, so the studies site keeps opening in its reader's own. `seisStudyTheme` calls a function internal to Quarto's page script, so after the render CI checks it in headless Chrome (`tools/check_theme_hook.sh`); after a Quarto upgrade that fails it, update `theme/embed.html`.

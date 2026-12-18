@@ -1,4 +1,4 @@
-# Reproduce: Automatic first motions for the Borrego Springs aftershocks
+# Reproducing Borrego Springs: automatic first motions
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/15-borrego-springs-polarities/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

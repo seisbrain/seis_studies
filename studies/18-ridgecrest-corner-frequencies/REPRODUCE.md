@@ -1,4 +1,4 @@
-# Reproduce: Corner frequencies of two Ridgecrest aftershocks
+# Reproducing Ridgecrest: corner frequencies
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/18-ridgecrest-corner-frequencies/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 

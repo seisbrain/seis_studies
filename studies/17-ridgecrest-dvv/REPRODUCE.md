@@ -1,4 +1,4 @@
-# Reproduce: Velocity drop at two Ridgecrest stations from noise autocorrelations
+# Reproducing Ridgecrest: velocity changes (dv/v)
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/17-ridgecrest-dvv/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 
