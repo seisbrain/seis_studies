@@ -1,0 +1,118 @@
+{
+  "files": [
+    "scripts/01_relocate.py",
+    "scripts/02_figures.py",
+    "scripts/plotstyle.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismic Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismic Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.1.0"
+      },
+      "uses": {
+        "seis.io": [
+          "scripts/01_relocate.py:10"
+        ],
+        "seis.locate.growclust": [
+          "scripts/01_relocate.py:11"
+        ],
+        "seis.locate.growclust.io.read_evlist_inputs": [
+          "scripts/01_relocate.py:51"
+        ],
+        "seis.locate.growclust.io.read_stlist_inputs": [
+          "scripts/01_relocate.py:52"
+        ],
+        "seis.locate.growclust.io.read_xcordat_inputs": [
+          "scripts/01_relocate.py:53"
+        ],
+        "seis.io.read_velocity_model": [
+          "scripts/01_relocate.py:54"
+        ],
+        "seis.locate.growclust.relocate_tables": [
+          "scripts/01_relocate.py:57"
+        ],
+        "seis.locate.growclust.io.read_catalog": [
+          "scripts/01_relocate.py:80"
+        ]
+      }
+    },
+    {
+      "key": "trugman2017",
+      "type": "article",
+      "text": "Trugman, D. T., & Shearer, P. M. (2017). GrowClust: A Hierarchical Clustering Algorithm for Relative Earthquake Relocation, with Application to the Spanish Springs and Sheldon, Nevada, Earthquake Sequences. Seismological Research Letters, 88(2A), 379–391. https://doi.org/10.1785/0220160188",
+      "fields": {
+        "author": "Trugman, Daniel T. and Shearer, Peter M.",
+        "title": "{GrowClust}: A Hierarchical Clustering Algorithm for Relative Earthquake Relocation, with Application to the {Spanish Springs} and {Sheldon}, {Nevada}, Earthquake Sequences",
+        "journal": "Seismological Research Letters",
+        "year": "2017",
+        "volume": "88",
+        "number": "2A",
+        "pages": "379--391",
+        "doi": "10.1785/0220160188"
+      },
+      "uses": {
+        "seis.locate.growclust": [
+          "scripts/01_relocate.py:11"
+        ],
+        "seis.locate.growclust.io.read_evlist_inputs": [
+          "scripts/01_relocate.py:51"
+        ],
+        "seis.locate.growclust.io.read_stlist_inputs": [
+          "scripts/01_relocate.py:52"
+        ],
+        "seis.locate.growclust.io.read_xcordat_inputs": [
+          "scripts/01_relocate.py:53"
+        ],
+        "seis.locate.growclust.relocate_tables": [
+          "scripts/01_relocate.py:57"
+        ],
+        "seis.locate.growclust.io.read_catalog": [
+          "scripts/01_relocate.py:80"
+        ]
+      }
+    },
+    {
+      "key": "trugman2023",
+      "type": "article",
+      "text": "Trugman, D. T., Chamberlain, C. J., Savvaidis, A., & Lomax, A. (2023). GrowClust3D.jl: A Julia Package for the Relative Relocation of Earthquake Hypocenters Using 3D Velocity Models. Seismological Research Letters, 94(1), 443–456. https://doi.org/10.1785/0220220193",
+      "fields": {
+        "author": "Trugman, Daniel T. and Chamberlain, Calum J. and Savvaidis, Alexandros and Lomax, Anthony",
+        "title": "{GrowClust3D.jl}: A {Julia} Package for the Relative Relocation of Earthquake Hypocenters Using {3D} Velocity Models",
+        "journal": "Seismological Research Letters",
+        "year": "2023",
+        "volume": "94",
+        "number": "1",
+        "pages": "443--456",
+        "doi": "10.1785/0220220193"
+      },
+      "uses": {
+        "seis.locate.growclust": [
+          "scripts/01_relocate.py:11"
+        ],
+        "seis.locate.growclust.io.read_evlist_inputs": [
+          "scripts/01_relocate.py:51"
+        ],
+        "seis.locate.growclust.io.read_stlist_inputs": [
+          "scripts/01_relocate.py:52"
+        ],
+        "seis.locate.growclust.io.read_xcordat_inputs": [
+          "scripts/01_relocate.py:53"
+        ],
+        "seis.locate.growclust.relocate_tables": [
+          "scripts/01_relocate.py:57"
+        ],
+        "seis.locate.growclust.io.read_catalog": [
+          "scripts/01_relocate.py:80"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

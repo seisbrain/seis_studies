@@ -37,7 +37,7 @@ All data were fetched on 2026-12-17 (UTC) by the scripts in `../scripts/` or by 
 
 ## Models
 
-- SeisBench PhaseNet weights `original` (Zhu and Beroza, 2019; SeisBench, Woollam et al., 2022), downloaded by SeisBench to its cache on first use.
+- SeisBench PhaseNet weights `original`, version 2 (Zhu and Beroza, 2019; SeisBench, Woollam et al., 2022), downloaded by SeisBench to its cache on first use.
 
 ## Networks in the downloaded waveforms
 

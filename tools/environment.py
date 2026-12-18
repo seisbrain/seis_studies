@@ -212,6 +212,9 @@ def record(
     """Build the environment record (see the module docstring)."""
     dists = _distributions(venv)
     seis = dists.get("seis")
+    installed = _seis_commit(dists)
+    if seis_commit and installed and not (installed.startswith(seis_commit) or seis_commit.startswith(installed)):
+        raise SystemExit(f"seis is installed from commit {installed}, not the expected {seis_commit}")
     now = dt.datetime.now(dt.UTC)
     run_time = None if started is None else round(now.timestamp() - started)
     out: dict[str, object] = {
@@ -221,7 +224,7 @@ def record(
         "run_time_s": run_time,
         "seis": {
             "version": seis.version if seis else None,
-            "commit": seis_commit or _seis_commit(dists),
+            "commit": installed or seis_commit,
         },
         "python": _python(venv),
         "packages": {name: (dists[name].version if name in dists else None) for name in PACKAGES},
@@ -332,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("environment.json"), help="file to write")
     parser.add_argument("--started", type=float, help="run start, in seconds since the epoch (date +%%s)")
     parser.add_argument("--run-date", help="the run's date (YYYY-MM-DD); default today (UTC)")
-    parser.add_argument("--seis-commit", help="the seis commit, when the install does not record it")
+    parser.add_argument("--seis-commit", help="the expected seis commit: recorded when the install does not record one, and checked against it when it does")
     parser.add_argument(
         "--program", action="append", type=_program, default=[], metavar="NAME=VERSION", help="a reference program the study ran"
     )

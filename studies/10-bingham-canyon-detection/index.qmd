@@ -1,0 +1,86 @@
+---
+title: "Bingham Canyon: which event windows support a location?"
+subtitle: "obsplus `bingham_test`: 11 UUSS events around the Manefay slide, April 2013"
+description: "A detector test on edited event windows: response removal, FilterPicker P picks, Octo association and Hypoinverse locations from the records alone, scored against the reviewed UUSS catalog."
+region: "Bingham Canyon, Utah, USA"
+programs: [FilterPicker, Octo, Hypoinverse]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/10-bingham-canyon-detection/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/10-bingham-canyon-detection/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/data/SOURCE.md).
+
+## The question
+
+A Utah duty analyst testing whether a detector could triage the Manefay slide sequence asks: which events can I find and locate from the recordings alone, and which of my automatic onsets match a reviewed P? The records are 70 s event windows, so their file names and labels give the events away; the pipeline discards them and works from the merged traces only, and its predictions are written before the catalog is opened.
+
+## Summary
+
+- **Events.** Six of the 11 UUSS events found and located, with no extra event. For the six, the median differences are 0.32 s in origin time, 0.57 km in epicentre and 1.33 km in depth; one origin is 16.6 km from its catalog epicentre despite a 0.49 s time difference.
+- **Picks.** FilterPicker made 90 vertical P triggers; 35 match one of the 51 reviewed P readings that have a recorded vertical. Octo associated 46, of which 30 match, all on the analyst's channel, with a median absolute difference of 0.046 s.
+- **Depth.** Every Hypoinverse solution carries the unresolved-parameter remark, with depth uncertainties of 12.9 to 22.1 km; five of the six depths are above sea level.
+- **Acceptance.** 7 of 7 limits met.
+
+## 1. Data
+
+obsplus's `bingham_test` dataset: 462 event-window records at 14 UUSS stations (42 channels) in April 2013, their StationXML, and the 11 reviewed UUSS events with 233 picks. Its README warns that picks were edited. The velocity model is a regional proxy, the UUSS Wasatch Front model: layer tops 0, 1.4, 15.5, 25.4 and 42 km below a 1.5 km datum, Vp 3.4, 5.9, 6.4, 7.5 and 7.9 km/s, Vp/Vs 1.74 ([`results/model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/model.csv), with the tops moved to sea level).
+
+## 2. Results
+
+[`scripts/01_bingham.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/scripts/01_bingham.py):
+
+- **Records.** Checks each channel's epoch at both ends, merges the 84 overlaps (141,378 identical samples, no conflicts) and keeps the gaps open: 378 spans on 42 channels ([`results/merge.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/merge.json), [`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/coverage.csv)). Because the windows cover only parts of the month, a false-alarm rate is not stated.
+- **Picks.** Detrend, taper, response removal to velocity, causal 2–15 Hz four-pole bandpass at 100 Hz, and FilterPicker on the verticals ([`results/triggers.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/triggers.csv)).
+- **Association and location.** Octo with four P stations and four picks minimum, no S, searching −3 to 20 km with per-station travel-time tables (so the search can go above the model top); then Hypoinverse, which returned a new preferred origin for each ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/settings.json), [`results/predictions.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/predictions.csv), [`results/assigned.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/assigned.csv)).
+- **Scoring.** Events paired one to one by origin time within 2 s; within each pair, P picks by station and closest time within 1 s ([`results/score.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/score.json)).
+
+| Criterion | Limit | Observed | Verdict |
+|---|---|---|---|
+| Events matched | ≥ 6 of 11 | 6 | met |
+| Extra locations | ≤ 2 | 0 | met |
+| Associated P matched | ≥ 26 of 51 | 30 | met |
+| Median absolute P difference | ≤ 0.20 s | 0.046 s | met |
+| Median origin-time difference | ≤ 1 s | 0.32 s | met |
+| Median epicentral distance | ≤ 5 km | 0.57 km | met |
+| Median depth difference | ≤ 10.4 km | 1.33 km | met |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/acceptance.json)).
+
+| Origin (2013, UTC) | Depth below sea level | Depth uncertainty | Station datum (above sea level) |
+|---|---|---|---|
+| 4 Apr 15:10:58 | −0.22 km | 21.9 km | 1,603 m |
+| 11 Apr 03:43:01 | 0.71 km | 22.1 km | 1,586 m |
+| 11 Apr 05:07:36 | −0.49 km | 21.2 km | 1,603 m |
+| 11 Apr 05:08:41 | −0.49 km | 18.1 km | 1,614 m |
+| 11 Apr 05:11:04 | −1.30 km | 21.1 km | 1,596 m |
+| 11 Apr 05:16:12 | −0.48 km | 12.9 km | 1,593 m |
+
+: The six matched locations ([`results/matched_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/matched_events.csv)). The catalog depths are compared as encoded; their datum is uncertain.
+
+The five missed events are listed in [`results/score.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/score.json); 16 of the 46 associated picks have no reviewed match ([`results/associated_extra.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/associated_extra.csv)). No seis warning.
+
+![FilterPicker minus reviewed P time for the 30 matched readings, by station; repeated stations are offset vertically.](fig/picks.png){#fig-picks fig-alt="Thirty matches cluster around zero with a median absolute timing error of about 0.05 seconds."}
+
+## 3. Interpretation
+
+From windowed records alone, the detector finds six of the eleven reviewed events and picks their P onsets to within a few hundredths of a second of the analysts. Station coverage alone does not decide which: two of the missed events, 3e6f9d88 and 467ae95b, have the reviewed channel recorded at three stations, as do four of the found ones. For all five missed events FilterPicker's triggers match the reviewed P only at NOQ; for two of them, e670b379 and e800964a, only one station recorded the reviewed channel ([`results/events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/events.csv)). That alone does not explain the misses: found events also have only two or three such matches, because Octo also associates triggers that match no reviewed pick, and this study did not count all the triggers in each event's window. FilterPicker's sensitivity on these small events is the likely limit, not a tested one. Four epicentres are within 0.6 km of the catalog's (median of the six 0.57 km); one is 2.0 km off and one 16.6 km. The depths are not constrained: all six carry the unresolved remark, with uncertainties of 13 to 22 km against a 23 km search range. The small median depth difference says only that both the catalog depths (−2.69 to 2.23 km as encoded, with formal errors of 0.79 to 31.6 km) and the new ones are near the surface.
+
+## References
+
+- Lomax, A., Satriano, C., & Vassallo, M. (2012). Automatic picker developments and optimization: FilterPicker—a robust, broadband picker for real-time seismic monitoring and earthquake early warning. *Seismological Research Letters*, 83(3), 531–540. <https://doi.org/10.1785/gssrl.83.3.531>
+- Münchmeyer, J. (2024). PyOcto: A high-throughput seismic phase associator. *Seismica*, 3(1). <https://doi.org/10.26443/seismica.v3i1.1130>
+- Klein, F. W. (2002). *User's guide to HYPOINVERSE-2000*. U.S. Geological Survey Open-File Report 02-171. <https://doi.org/10.3133/ofr02171>
+- Data: University of Utah Seismograph Stations (UU) <https://doi.org/10.7914/SN/UU>, through obsplus's `bingham_test` dataset.
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- Searching above the regional model's top needs per-station travel-time tables; the option for negative depths could link to the example that builds them.
+- Every depth had a large uncertainty despite a small median depth difference. Catalog examples could show the unresolved remark beside each preferred depth.
+
+{{< study-footer >}}

@@ -1,0 +1,64 @@
+---
+title: "Which depth goes on the reservoir map: Hypoinverse's datum at The Geysers"
+subtitle: "Hypoinverse 1.41 `testone` example: event 71329580, 3 January 2010"
+description: "One Geysers event located with seis's Hypoinverse from its original phase cards, compared with the original's archive and print output, and its depth expressed below sea level and below the model datum."
+region: "The Geysers geothermal field, California, USA"
+programs: [Hypoinverse]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/04-geysers-hypoinverse/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/04-geysers-hypoinverse/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/data/SOURCE.md).
+
+## The question
+
+A network analyst validating a locator upgrade at a geothermal field locates event 71329580 from its phase cards and has to tell the reservoir team which depth is relative to sea level. Hypoinverse locates in a model whose top is a datum above sea level. Its archive's summary line prints the depth below that datum in the depth columns, and Hypoinverse 1.41 adds the datum and the depth below sea level at the end of the line; a 0.71 km datum mistake would put the event in the wrong part of the reservoir.
+
+## Summary
+
+- **Location.** seis's Hypoinverse puts the event at 38.81362° N, 122.81615° W at 08:33:07.747 UTC, 4.9 m and 2.8 ms from the original's solution, with an RMS of 0.0600 s (original: 0.06 s).
+- **Depth.** 1.735 km below sea level, which is 2.445 km below the model datum at 710 m above sea level, the datum set by the five closest stations. The original's print listing gives 1.74 km and 2.45 km. Its archive summary line prints 2.45 km in the depth columns and the 710 m datum and 1.74 km at its end; the HYPO71 summary file prints only the 2.45 km.
+- **Residuals.** All 126 arrivals match the original's by channel, phase and time; among the 86 readings seis gave a positive weight, the residuals differ by at most 22.2 ms. 79 of them have a final weight above 0.1, the count Hypoinverse reports as weighted readings; the original reports 78.
+- **Acceptance.** 5 of 5 limits met.
+
+## 1. Data
+
+Hypoinverse 1.41's `testone` example: the station file `allseed.sta`, the phase cards `testone.phs`, the station delays `gey4.del`, the crust model `gey.crh`, the control file `testone.hyp`, and the original's outputs `testone.arc`, `testone.sum2` and the print listing `testone.prt`, which has separate columns for the depth below the model datum and below sea level.
+
+## 2. Results
+
+[`scripts/01_datum.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/scripts/01_datum.py) passes the station, phase and delay cards to `hypo.io.read_inputs` and the model to `read_crh`, then locates with the control's settings: 5 km trial depth, Vp/Vs 1.78, 0.10 s reading error, and the RMS, DI1, DIS and WET weightings of `testone.hyp` ([`results/solution.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/solution.json)). The comparison uses the archive and summary lines for time and position, and the print listing for the two depths.
+
+| Criterion | Limit | Observed | Verdict |
+|---|---|---|---|
+| Epicentral distance from the original | ≤ 0.15 km | 0.005 km | met |
+| Origin-time difference | ≤ 0.05 s | 0.003 s | met |
+| Depth below sea level (original 1.74 km) | ≤ 0.20 km | 0.005 km | met |
+| Depth below the model datum (original 2.45 km) | ≤ 0.20 km | 0.005 km | met |
+| RMS difference (original 0.06 s) | ≤ 0.02 s | 0.00004 s | met |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/acceptance.json)). The depth differences are against the printed values, rounded to 10 m.
+
+![Travel-time residuals of the arrivals weighted in seis's solution against the original's archive; the dashed line marks equality.](fig/residuals.png){#fig-residuals fig-alt="Weighted arrival residuals lie close to the archive values, with a maximum difference of 22.2 milliseconds."}
+
+## 3. Interpretation
+
+The answer for the reservoir team is 1.74 km below sea level. The number Hypoinverse iterates on and prints in its archive's depth columns, 2.45 km, is below a datum 710 m above sea level, set by the elevation of the closest stations. seis returns both, as `depth` (below sea level, the seis convention) and `model_depth` with its `depth_datum`, so the 0.71 km difference cannot be lost in a conversion. The solution reproduces the original within the precision of its printed output: 0.01 minute of arc (about 18 m) in position, 10 m in depth, and 0.01 s in time and RMS.
+
+## References
+
+- Klein, F. W. (2002). *User's guide to HYPOINVERSE-2000, a Fortran program to solve for earthquake locations and magnitudes*. U.S. Geological Survey Open-File Report 02-171. <https://doi.org/10.3133/ofr02171>
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- The story asked to pass the text of the card files. `hypo.io.read_inputs` treats every string as a path, so passing the cards as a string failed with a "file name too long" error from the operating system; wrapping the text in `io.StringIO` worked. The docstring could say which file-like objects it accepts, and a string with newlines could get a clear message.
+- The archive depth is only meaningful with its datum. The Hypoinverse guide's summary example could show `depth`, `model_depth` and `depth_datum` side by side.
+- seis and the original weight different numbers of readings (79 and 78); plots of residuals need the weighted subset kept explicit.
+
+{{< study-footer >}}

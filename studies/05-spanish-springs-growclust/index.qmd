@@ -1,0 +1,65 @@
+---
+title: "GrowClust in Python keeps every Spanish Springs cluster intact"
+subtitle: "The 2012 Spanish Springs swarm, Nevada (GrowClust example)"
+description: "Relocating GrowClust's own Spanish Springs example with seis: cluster membership, centroid and relative positions against the original program's output."
+region: "Spanish Springs, Nevada, USA"
+programs: [GrowClust]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/05-spanish-springs-growclust/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/05-spanish-springs-growclust/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/05-spanish-springs-growclust/data/SOURCE.md).
+
+## The question
+
+A researcher mapping the narrow structure of the 2012 Spanish Springs swarm wants to know which events belong to the main cluster, and whether their relative depths survive the move from the Fortran GrowClust to seis. The test: relocate GrowClust's bundled example with the same inputs and settings, and compare with the output the original program ships.
+
+## Summary
+
+- **Membership.** All 1,616 events were kept; 734 were relocated in clusters of two or more, exactly as in the original. All six clusters (717, 5, 4, 3, 3 and 2 events) have the same members.
+- **Position.** On the 717 events of the main cluster, the centroid moved 0.014 m horizontally and 0.017 m in depth. After removing it, 90 % of the events lie within 20.2 m horizontally and 94.3 m vertically of the original.
+- **Acceptance.** 6 of 6 limits met; the vertical one narrowly (90.8 % within 100 m against a 90 % limit).
+
+## 1. Data
+
+GrowClust's own example (Trugman & Shearer, 2017): the event list, station list, 1D velocity model and cross-correlation differential times of the 2012 Spanish Springs swarm, the control file `ssprings.inp` and the original's output `OUT/out.growclust_cat` and `out.growclust_log`.
+
+## 2. Results
+
+[`scripts/01_relocate.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/05-spanish-springs-growclust/scripts/01_relocate.py) reads the four inputs with `grow.io` and `seis.io` (event and station lists in format 1, differential times with sign convention 12, the model with a sea-level datum and Vp/Vs 1.732) and runs `grow.relocate_tables` with the control's settings: minimum correlation 0.6, 80 km station limit, 0.2 s RMS limit, travel-time tables over 0–26 km depth and 0–200 km distance, no bootstrap. It joins the result to the original catalog by event ID ([`results/membership.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/05-spanish-springs-growclust/results/membership.csv)) and compares clusters as sets, since cluster numbers can change.
+
+| Criterion | Limit | Observed | Verdict |
+|---|---|---|---|
+| Events retained | all 1,616 | 1,616 | met |
+| Relocated precision | ≥ 95 % | 734 / 734 | met |
+| Relocated recall | ≥ 95 % | 734 / 734 | met |
+| Main-cluster intersection over union | ≥ 95 % | 717 / 717 | met |
+| Main cluster within 50 m horizontally (centred) | ≥ 90 % | 99.3 % | met |
+| Main cluster within 100 m vertically (centred) | ≥ 90 % | 90.8 % | met |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/05-spanish-springs-growclust/results/acceptance.json)).
+
+The original's log reports 734 relocated events in six clusters of two or more, from 48,459 of 50,214 event pairs; seis's clusters match those counts ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/05-spanish-springs-growclust/results/summary.json)).
+
+![Cumulative distribution of the centred horizontal (left) and vertical (right) differences between seis and the original GrowClust, for the 717 events of the main cluster. Dashed lines: the 50 m and 100 m limits; dotted line: 90 %. The axes stop at 1.35 times the limit; the note in each panel counts the events beyond.](fig/errors.png){#fig-errors fig-alt="Cumulative error curves show nearly all horizontal errors below 50 m and just over 90% of vertical errors below 100 m. Two horizontal and 46 vertical errors lie beyond the axes, the largest at 122 m and 1,778 m."}
+
+## 3. Interpretation
+
+The port reproduces GrowClust's clustering exactly on its own example, and the relative geometry to tens of metres horizontally. The vertical tail is wider: 66 of the 717 main-cluster events (9 %) differ by more than 100 m in depth, 17 by more than 300 m and 2 by more than 1 km; the largest is 1,778 m, event 1043388 ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/05-spanish-springs-growclust/results/summary.json)). seis's [GrowClust notes](https://seisbrain.github.io/seis/about/growclust.html) trace that event to the original rounding its interpolated velocity model to four decimals before tracing rays, which seis does not. A user mapping the structure of the swarm would draw the same clusters and the same horizontal pattern; individual depths are where the two implementations differ, by up to kilometres for a few events.
+
+## References
+
+- Trugman, D. T., & Shearer, P. M. (2017). GrowClust: A hierarchical clustering algorithm for relative earthquake relocation, with application to the Spanish Springs and Sheldon, Nevada, earthquake sequences. *Seismological Research Letters*, 88(2A), 379–391. <https://doi.org/10.1785/0220160188>
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- The story quoted 16 m and 33 m from the seis GrowClust guide as the expected 90th percentiles. The guide's About page explains that those include the unrelocated singletons, and gives 20 m and 94 m for relocated events, which is what this run found. Quoting the relocated-event numbers in the guide itself would save the confusion.
+- The velocity-model reader is `seis.io.read_velocity_model`, while the other three GrowClust inputs are read with `grow.io`. A pointer from `grow.io` to the model reader, or a worked translation of `ssprings.inp`, would help.
+
+{{< study-footer >}}

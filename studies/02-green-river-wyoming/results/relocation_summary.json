@@ -1,12 +1,12 @@
 {
  "events": 81,
  "ct_rows": 18580,
- "cc_rows": 16557,
- "cc_median": 0.758,
- "cc_ge_0.7": 9645,
- "cc_ge_0.7_pairs": 1280,
+ "cc_rows": 16665,
+ "cc_median": 0.757,
+ "cc_ge_0.7": 9672,
+ "cc_ge_0.7_pairs": 1284,
  "cc_ge_0.7_by_phase": {
-  "P": 9301,
+  "P": 9328,
   "S": 344
  },
  "cc_ge_0.7_stations": {
@@ -22,32 +22,34 @@
   "RDMU": 513
  },
  "growclust": {
-  "relocated": 59,
-  "shift_km_median": 0.696,
-  "depth_change_m_median": 108.0,
+  "above_input_top": 10,
+  "relocated": 62,
+  "shift_km_median": 0.688,
+  "depth_change_m_median": 87.0,
   "depth_bsl_p5_50_95": [
-   -2363.0,
-   -1393.0,
-   -794.0
+   -2479.0,
+   -1406.0,
+   -869.0
   ],
-  "little_america_n": 40,
+  "little_america_n": 41,
   "little_america_iqr_km_before": [
-   0.74,
-   0.82
+   0.75,
+   0.83
   ],
   "little_america_iqr_km_after": [
-   0.43,
-   0.86
+   0.44,
+   0.84
   ]
  },
  "hypodd": {
+  "above_input_top": 0,
   "relocated": 72,
-  "shift_km_median": 0.698,
-  "depth_change_m_median": 17.0,
+  "shift_km_median": 0.689,
+  "depth_change_m_median": 18.0,
   "depth_bsl_p5_50_95": [
-   -1783.0,
+   -1776.0,
    -1496.0,
-   -918.0
+   -922.0
   ],
   "little_america_n": 43,
   "little_america_iqr_km_before": [
@@ -55,8 +57,8 @@
    0.85
   ],
   "little_america_iqr_km_after": [
-   0.44,
-   0.85
+   0.46,
+   0.86
   ]
  },
  "svwy_family": {
@@ -87,7 +89,7 @@
  "warnings": [
   [
    "MissingWaveformWarning",
-   "938 of 18580 pick pair(s) not measured: 114 with traces of different sampling rates; 824 with a pick at 13 station(s) without a trace of the picked channel in the stream: UU.LTU, UU.CTU, UU.GMU, IW.SNOW, UU.KHUT, UU.RBU, UU.MLI, UU.NAI, UU."
+   "824 of 18580 pick pair(s) not measured: 824 with a pick at 13 station(s) without a trace of the picked channel in the stream: UU.LTU, UU.CTU, UU.GMU, IW.SNOW, UU.KHUT, UU.RBU, UU.MLI, UU.NAI, UU.PCCW, UU.RCJ, UU.WVUT, UU.DCU, UU.MHD"
   ],
   [
    "MissingWindowWarning",
@@ -100,6 +102,10 @@
   [
    "StationPositionWarning",
    "7 station(s) with channels or epochs at different positions; one position per station, the first listed, used: UU.BMUT, UU.GZU, UU.HLJ, UU.KLJ, UU.MCU, UU.MOUT, UU.TCUT"
+  ],
+  [
+   "TravelTimeWarning",
+   "9 event(s) relocated above the top of the model (-2130.21 m below sea level; HypoDD leaves such airquakes out): check the model and the depths: quakeml:uu.anss.org/Event/UU/60398002 (-2335 m), quakeml:uu.anss.org/Event/UU/80097596 (-2584 m)"
   ]
  ]
 }

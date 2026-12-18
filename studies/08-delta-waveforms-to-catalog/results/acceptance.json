@@ -1,0 +1,58 @@
+[
+  {
+    "criterion": "Usable stations",
+    "limit": "12",
+    "observed": 12,
+    "verdict": "met",
+    "reason": "All components finite and nonzero"
+  },
+  {
+    "criterion": "New locations",
+    "limit": "1",
+    "observed": 1,
+    "verdict": "met",
+    "reason": "Preferred origin changed"
+  },
+  {
+    "criterion": "Largest relative velocity error",
+    "limit": "≤0.001",
+    "observed": 5.824926623968226e-14,
+    "verdict": "met",
+    "reason": "Selected verticals vs ObsPy"
+  },
+  {
+    "criterion": "Associated stations",
+    "limit": "≥8",
+    "observed": 10,
+    "verdict": "met",
+    "reason": "Nearest P within one second"
+  },
+  {
+    "criterion": "Median absolute P error (s)",
+    "limit": "≤0.4",
+    "observed": 0.0894315,
+    "verdict": "met",
+    "reason": "Compared with preferred P picks and fixed story origin"
+  },
+  {
+    "criterion": "Absolute origin time error (s)",
+    "limit": "≤2",
+    "observed": 1.927681,
+    "verdict": "met",
+    "reason": "Compared with preferred P picks and fixed story origin"
+  },
+  {
+    "criterion": "Epicentral error (km)",
+    "limit": "≤10",
+    "observed": 5.966548775728712,
+    "verdict": "met",
+    "reason": "Compared with preferred P picks and fixed story origin"
+  },
+  {
+    "criterion": "Depth error (km)",
+    "limit": "≤10",
+    "observed": 3.5328706159326204,
+    "verdict": "met",
+    "reason": "Compared with preferred P picks and fixed story origin"
+  }
+]

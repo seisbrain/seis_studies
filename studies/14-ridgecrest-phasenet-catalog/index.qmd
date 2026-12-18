@@ -1,0 +1,87 @@
+---
+title: "PhaseNet, Octo and Hypoinverse in a busy Ridgecrest hour: 31 of 32 network events by origin time, 27 in place"
+subtitle: "2019-07-08 00:00–01:00 UTC, two days after the M7.1 Ridgecrest mainshock"
+description: "One hour of raw records at 16 stations, picked with SeisBench's PhaseNet, associated with Octo and located with Hypoinverse, scored against the SCSN analysts and the published GaMMA catalog."
+region: "Ridgecrest, California, USA"
+programs: [PhaseNet (SeisBench), Octo, Hypoinverse]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/14-ridgecrest-phasenet-catalog/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/14-ridgecrest-phasenet-catalog/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/data/SOURCE.md).
+
+## The question
+
+An aftershock analyst at a regional network wants to know whether a pretrained deep-learning picker, with seis association and location, can enrich the routine catalog during a vigorous sequence: from one hour of raw records, how many of the network's events does PhaseNet + Octo + Hypoinverse find, how close are its picks to the analysts', and how does the catalog compare with the published GaMMA catalog of Zhu et al. (2022), made with the same picker?
+
+## Summary
+
+- **Catalog.** 173 events located in the hour, against 32 SCSN events within 50 km and 189 GaMMA events. Matched by origin time alone (±5 s, the story's protocol), 31 of the 32 SCSN events were found (the miss is an ML 1.49 at 00:28:39.81) and 149 of the 189 GaMMA events, both above their limits. In an hour this busy the seis origins cover 45 % of the hour within ±5 s (38 % under a homogeneous Poisson rate), so some time-only matches may be chance: three of the SCSN "matches" are 22 to 38 km away, which could also be location errors. Requiring the match also within 10 km and 2 s gives 27 of 32 (0.84) and 110 of 189 (0.58), both below their limits.
+- **Location.** Against SCSN the median offsets are 1.29 km horizontally, 1.92 km in depth and 0.14 s in origin time; against GaMMA 3.71 km, 4.24 km and 0.49 s.
+- **Picks.** 83.3 % of the analyst P picks are matched within 0.5 s (median 0.018 s), and 80.0 % of the published PhaseNet picks (3,743 of 4,679, median 0.012 s): just short of the 80 % limit.
+- **Early aftershocks.** Both SCSN events of 00:00–00:06 were found; the catalog has 21 events in those six minutes, GaMMA 24.
+- **Acceptance.** 9 of 10 limits met by the story's protocol; the miss is the published-pick recall, 79.996 % against 80 %. With the combined 2 s and 10 km requirement, both event-recall limits are missed too.
+
+## 1. Data
+
+From SCEDC: continuous records from 23:55 to 01:05 UTC at the 16 stations of the OSF station list that returned data (Q0072, an HN-only site, returned none): three-component HH at 13 stations, a single EHZ at WNM, WRV2 and WVP2, 43 traces at 100 Hz, with one 0.45 s gap on WRC2 HHZ ([`results/waveforms.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/waveforms.json)). The station metadata, and the SCSN events of the hour with their analyst picks (manual and automatic). From the OSF project of Zhu et al. (2022): the station list, the GaMMA catalog and the 11,863 published PhaseNet picks of the window. The paper used 23 stations; the OSF list has 17.
+
+## 2. Results
+
+**Picking** ([`scripts/01_pick.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/scripts/01_pick.py)). PhaseNet `original` (weights version 2) through `seisbench.pick`, on the raw counts, with P and S thresholds of 0.3, the floor of the published pick file. With `strict=False` SeisBench fills missing components with zeros, so the three single-component EH stations also produced S picks (20, 41 and 14), which have no horizontal evidence behind them. Picks were matched one-to-one to the reference picks of the same station and phase, smallest time difference first.
+
+| Reference | Phase | Picks | Matched within 0.5 s | Median difference |
+|---|---|---|---|---|
+| SCSN | P | 335 | 279 (83.3 %) | 0.018 s |
+| SCSN | S | 185 | 145 (78.4 %) | 0.062 s |
+| OSF PhaseNet | P | 2,306 | 1,803 (78.2 %) | 0.010 s |
+| OSF PhaseNet | S | 2,373 | 1,940 (81.8 %) | 0.012 s |
+
+: Picks against the analysts and the published PhaseNet picks ([`results/pick_scores.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/pick_scores.csv)).
+
+**Association and location** ([`scripts/02_catalog.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/scripts/02_catalog.py)). Octo searched 0–30 km with the paper's homogeneous model (Vp 6,000 m/s, Vp/Vs 1.73) and required 8 picks, 4 P stations, 2 S stations and 2 stations with both phases. Hypoinverse relocated all 201 associations of the padded window with the southern California profile of HASH's `vz.socal`, each 1 km sample becoming a constant-velocity layer. Association took 0.20 s and location 0.09 s (in the rerun that added the coverage below); the whole study ran in 12 s. Origins were matched one-to-one by smallest origin-time difference within 5 s ([`results/catalog.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/catalog.csv), [`results/SCSN_matches.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/SCSN_matches.csv), [`results/GaMMA_matches.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/GaMMA_matches.csv)).
+
+| Criterion | Limit | Observed | Verdict |
+|---|---|---|---|
+| SCSN P picks matched within 0.5 s | ≥ 80 % | 279 / 335 (83.3 %) | met |
+| Median SCSN P difference | ≤ 0.10 s | 0.018 s | met |
+| OSF picks recovered within 0.5 s | ≥ 80 % | 3,743 / 4,679 (79.996 %) | missed |
+| Median OSF pick difference | ≤ 0.02 s | 0.012 s | met |
+| SCSN event recall | ≥ 0.85 | 31 / 32 | met |
+| GaMMA event recall | ≥ 0.61 | 149 / 189 | met |
+| Median SCSN horizontal offset | ≤ 2.6 km | 1.29 km | met |
+| Median SCSN depth difference | ≤ 6.35 km | 1.92 km | met |
+| Median SCSN origin-time difference | ≤ 0.68 s | 0.14 s | met |
+| Both SCSN events of 00:00–00:06 | 2 / 2 | 2 / 2 | met |
+| *Sensitivity:* SCSN event recall within 2 s and 10 km | ≥ 0.85 | 27 / 32 (0.844) | missed |
+| *Sensitivity:* GaMMA event recall within 2 s and 10 km | ≥ 0.61 | 110 / 189 (0.582) | missed |
+
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/acceptance.json)). The story scored event recall by origin time alone (±5 s, one-to-one), as the paper did; the sensitivity rows, not counted in the score, match one-to-one within 2 s and 10 km ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/summary.json), `near_matched`). The 173 seis origins in the hour leave 45 % of it within ±5 s of an origin (19 % within ±2 s; `covered_5s`, `covered_2s`). Under a homogeneous Poisson rate the chance would be 1 − e^(−173·10/3600) = 0.38 (0.17 within ±2 s); the actual coverage is higher because the origins' windows overlap less than random ones would. So the time-only score may include chance matches; which ones cannot be told from time alone. Three of the 31 SCSN matches are more than 10 km apart, possibly spurious or badly located (21.6, 27.4 and 38.0 km; [`results/SCSN_matches.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/SCSN_matches.csv)).
+
+![Cumulative number of origins through the hour: seis (PhaseNet, Octo, Hypoinverse), GaMMA and SCSN within 50 km.](fig/activity.png){#fig-activity fig-alt="The seis curve follows GaMMA through bursts of activity and finishes at 173 events, compared with 189 GaMMA and 32 SCSN events."}
+
+## 3. Interpretation
+
+With 16 stations instead of the paper's 23, PhaseNet with Octo and Hypoinverse finds 31 of the network's 32 events of the hour by origin time, but only 27 also within 10 km and 2 s, short of the story's 0.85; it locates 157 events within 50 km, 4.9 times the network's 32, against GaMMA's 174 within 50 km (189 in all). The matched network events lie a median 1.29 km away horizontally and 1.92 km in depth, but the depth differences have a long tail (75th percentile 5.95 km), and 20 of the 173 events are placed above sea level ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/summary.json): `quartiles`, `above_sea_level`). The depths are the weakest part of the catalog. The pick comparison with the published PhaseNet picks misses its limit by one pick in 4,679; the published picks come from the same weights, so the fifth that does not match within 0.5 s comes from differences in processing (windowing, stacking, thresholds) that this study did not separate. The S picks at single-component stations are a caveat for anyone using them: SeisBench reports them, but there is no horizontal record behind them.
+
+## References
+
+- Zhu, W., & Beroza, G. C. (2019). PhaseNet: A deep-neural-network-based seismic arrival-time picking method. *Geophysical Journal International*, 216(1), 261–273. <https://doi.org/10.1093/gji/ggy423>
+- Zhu, W., McBrearty, I. W., Mousavi, S. M., Ellsworth, W. L., & Beroza, G. C. (2022). Earthquake phase association using a Bayesian Gaussian mixture model. *Journal of Geophysical Research: Solid Earth*, 127(5), e2021JB023249. <https://doi.org/10.1029/2021JB023249>. Data: <https://doi.org/10.17605/OSF.IO/3GP72>
+- Woollam, J., et al. (2022). SeisBench—A toolbox for machine learning in seismology. *Seismological Research Letters*, 93(3), 1695–1709. <https://doi.org/10.1785/0220210324>
+- Münchmeyer, J. (2024). PyOcto: A high-throughput seismic phase associator. *Seismica*, 3(1). <https://doi.org/10.26443/seismica.v3i1.1130>
+- Klein, F. W. (2002). *User's guide to HYPOINVERSE-2000*. U.S. Geological Survey Open-File Report 02-171. <https://doi.org/10.3133/ofr02171>
+- Data: SCSN (network CI) <https://doi.org/10.7914/SN/CI>; SCEDC <https://doi.org/10.7909/C3WD3XH1>.
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- The SeisBench pick table leaves the channel code blank, so matching to reference picks of the same instrument band needs the input band kept alongside it.
+- The S picks that SeisBench makes at single-component stations (zero-filled horizontals) are kept without a flag; a column or a warning saying that a pick came from zero-filled components would let users drop them.
+
+{{< study-footer >}}

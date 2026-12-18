@@ -1,0 +1,78 @@
+---
+title: "Crandall Canyon: the regional network finds the events, not the mine depth"
+subtitle: "The 6 August 2007 collapse and seven nearby events, 6–7 August 2007"
+description: "Eight UUSS events of the Crandall Canyon mine collapse located from P picks alone with seis's Hypoinverse and NonLinLoc in the Trail Mountain model, against the network catalog and the depths of Pechmann et al. (2008)."
+region: "Crandall Canyon, Utah, USA"
+programs: [Hypoinverse, NonLinLoc]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/09-crandall-canyon-location/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/09-crandall-canyon-location/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/data/SOURCE.md).
+
+## The question
+
+A mine seismologist reviewing the 6 August 2007 collapse and the nearby seismicity before the temporary instruments arrived asks: can I recover the UUSS epicentres and times without starting at the answers, and would I infer sources near the workings, about 0.6 km below the surface, from these picks alone? Both locators start from picks only (no origins, no catalog trial), in the Trail Mountain model of Arabasz et al. (2005). NonLinLoc hangs it from the 3.1 km datum that Pechmann et al. (2008) used; Hypoinverse, by design, hangs it from each event's station datum, 1.85 to 2.01 km above sea level, so its layers sit about 1.1 km lower.
+
+## Summary
+
+- **Epicentres and times.** Both P-only locators place all eight events within 5.5 km and 1 s of UUSS. Median offsets: 3.8 km and 0.16 s (Hypoinverse), 3.8 km and 0.35 s (NonLinLoc). The collapse lies 2.8 km and 2.5 km from Pechmann et al.'s double-difference epicentre.
+- **Depth.** Neither recovers the mine depth. Below the 3.1 km datum, the collapse is at 6.11 km (Hypoinverse) and 4.19 km (NonLinLoc), against 0.5–0.6 km in the paper; the two locators hang the model about 1.1 km apart, so these two depths are not a like-for-like comparison of the locators; no P-only depth falls in the paper's 0.14–0.85 km interval. Against the catalog depths as encoded, the median depth differences are 1.17 km and 3.08 km, within the 6 km screening limit.
+- **Resolution.** Hypoinverse stays at its 5 km trial depth below the station datum, with a 12.7 km depth uncertainty for the collapse and the `-` remark (unresolved or fixed depth) on every event. Adding S picks moves NonLinLoc's collapse to 1.13 km, but not Hypoinverse's.
+- **Acceptance.** 6 of 10 limits met: all the catalog checks, none of the four mine-depth checks.
+
+## 1. Data
+
+obsplus's `crandall_test` dataset: 8 UUSS events of 6–7 August 2007 (UUSS ML 1.17–3.92 in the dataset, including the collapse, event 248839) with 614 analyst picks, the 17 stations' StationXML and the event records. Its README warns that picks were edited and added. The velocity model is Arabasz et al. (2005), Table 1 ([`results/model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/results/model.csv)): nine layers from Vp 3.5 to 7.9 km/s with the table's S velocities (Vp/Vs 1.96 between 0.10 and 2.04 km below the datum, as Pechmann et al. note). The paper's values are from its Table 3 and text ([`results/pechmann.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/results/pechmann.csv)).
+
+## 2. Results
+
+[`scripts/01_locations.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/scripts/01_locations.py) audits all 614 picks against the 17 stations ([`results/audit.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/results/audit.csv)) and keeps the earliest first P (and, for a sensitivity run, S) per event and station: it drops 211 rejected readings, 33 of unknown phase, 254 at stations without an active channel and 4 later readings, and keeps 112 ([`results/selection.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/results/selection.json)). The model's layer tops, given below the datum, are moved to sea level by subtracting 3.1 km. Hypoinverse hangs the model top at each event's station datum (1,848–2,014 m above sea level, [`results/locations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/results/locations.csv) `datum`), not at 3.1 km, and starts 5 km below it with depth free and catalog trials off; NonLinLoc uses 500 m grids reaching up to 3.1 km above sea level ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/results/settings.json)). Depths are compared with the paper after adding 3.1 km to the depth below sea level.
+
+| Criterion | Limit | Hypoinverse | NonLinLoc |
+|---|---|---|---|
+| New solutions | 8 | 8 (met) | 8 (met) |
+| Within 5.5 km and 1 s of UUSS | ≥ 6 of 8 | 8 (met) | 8 (met) |
+| Median absolute depth difference from the catalog | ≤ 6 km | 1.17 km (met) | 3.08 km (met) |
+| Collapse depth below the 3.1 km datum | 0.6 ± 1 km | 6.11 km (missed) | 4.19 km (missed) |
+| Median depth below the 3.1 km datum | 0.6 ± 1 km | 6.12 km (missed) | 4.19 km (missed) |
+
+: Acceptance, P picks only ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/results/acceptance.json)).
+
+| Locator | Picks | Collapse from the paper's epicentre | Collapse depth | Median depth | In 0.14–0.85 km | Flagged |
+|---|---|---|---|---|---|---|
+| Hypoinverse | P | 2.82 km | 6.11 km | 6.12 km | 0 | 8 |
+| NonLinLoc | P | 2.47 km | 4.19 km | 4.19 km | 0 | 0 |
+| Hypoinverse | P + S | 1.83 km | 6.08 km | 6.11 km | 0 | 8 |
+| NonLinLoc | P + S | 2.59 km | 1.13 km | 1.42 km | 2 | 1 |
+
+: Depths below the 3.1 km datum ([`results/summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/results/summary.csv)). "Flagged": Hypoinverse's `-` remark (unresolved or fixed depth), or within 0.5 km of the search top.
+
+![Depth below the 3.1 km datum of each event for both locators, P only and P + S; the band is the paper's 0.14–0.85 km interval. Open symbols: unresolved, or within 0.5 km of the search top.](fig/depths.png){#fig-depths fig-alt="Neither locator places any P-only depth in the 0.14–0.85 km band. Adding S moves two NonLinLoc estimates into it. All Hypoinverse solutions have flags."}
+
+For the collapse, Hypoinverse hung the model from a station datum 1,994 m above sea level and stayed 5.005 km below it, at its trial depth, using 11 of 12 P readings (RMS 0.14 s) with a 12.7 km depth uncertainty. NonLinLoc used all 12 (RMS 0.21 s) with a 5.8 km depth uncertainty ([`results/locations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/results/locations.csv), [`results/arrivals.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/09-crandall-canyon-location/results/arrivals.csv)). In the P + S run, NonLinLoc put event 248882 at 12.66 km and event 248887 0.28 km below the search top. Neither locator warned about a search boundary.
+
+## 3. Interpretation
+
+The regional network's picks locate these events in map view and time about as well as UUSS did, but say nothing reliable about depth: the P-only depths are where the locators started (Hypoinverse) or several kilometres below the workings (NonLinLoc), with uncertainties larger than the whole crustal section of interest. The catalog depth check passes, but, as the story warned, a constant trial depth can meet that loose limit: the catalog depths have no formal errors and span 0.41–6.57 km. A user who read "depth error 1.2 km" against UUSS without checking the remark and the uncertainty would draw the wrong conclusion. Pechmann et al. needed calibrated station delays, a master event and, later, temporary stations close to the mine to get the 0.5–0.6 km depth.
+
+## References
+
+- Arabasz, W. J., Nava, S. J., McCarter, M. K., Pankow, K. L., Pechmann, J. C., Ake, J., & McGarr, A. (2005). Coal-mining seismicity and ground-shaking hazard: A case study in the Trail Mountain area, Emery County, Utah. *Bulletin of the Seismological Society of America*, 95(1), 18–30.
+- Pechmann, J. C., Arabasz, W. J., Pankow, K. L., Burlacu, R., & McCarter, M. K. (2008). Seismological report on the 6 August 2007 Crandall Canyon mine collapse in Utah. *Seismological Research Letters*, 79(5), 620–636. <https://doi.org/10.1785/gssrl.79.5.620>
+- Klein, F. W. (2002). *User's guide to HYPOINVERSE-2000*. U.S. Geological Survey Open-File Report 02-171. <https://doi.org/10.3133/ofr02171>
+- Lomax, A., Virieux, J., Volant, P., & Berge-Thierry, C. (2000). Probabilistic earthquake location in 3D and layered models. In *Advances in Seismic Event Location* (pp. 101–134). Springer. <https://doi.org/10.1007/978-94-015-9536-0_5>
+- Data: University of Utah Seismograph Stations (UU) <https://doi.org/10.7914/SN/UU>; USArray Transportable Array (TA) <https://doi.org/10.7914/SN/TA>; through obsplus's `crandall_test` dataset.
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- Hypoinverse hangs a layered model from the station datum of each event (here about 1.99 km above sea level), which is not the paper's 3.1 km datum. An example in the Hypoinverse guide converting between the model datum, the station datum and sea level before comparing depths would help.
+- Neither locator warns when a depth sits at the trial depth or within a few hundred metres of the search top; returning the locator's datum and the distance to the search boundary together would make such solutions easy to flag.
+
+{{< study-footer >}}

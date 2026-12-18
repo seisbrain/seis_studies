@@ -1,0 +1,153 @@
+{
+  "files": [
+    "scripts/01_datum.py",
+    "scripts/02_figures.py",
+    "scripts/plotstyle.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismic Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismic Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.1.0"
+      },
+      "uses": {
+        "seis.locate.hypoinverse": [
+          "scripts/01_datum.py:12"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/01_datum.py:41"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/01_datum.py:42"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/01_datum.py:46"
+        ],
+        "seis.locate.hypoinverse.io.read_archive": [
+          "scripts/01_datum.py:47",
+          "scripts/01_datum.py:48"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/01_datum.py:9",
+          "scripts/01_datum.py:34"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/01_datum.py:11",
+          "scripts/01_datum.py:70",
+          "scripts/01_datum.py:76",
+          "scripts/01_datum.py:84"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/01_datum.py:9",
+          "scripts/01_datum.py:34"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/01_datum.py:11",
+          "scripts/01_datum.py:70",
+          "scripts/01_datum.py:76",
+          "scripts/01_datum.py:84"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/01_datum.py:9",
+          "scripts/01_datum.py:34"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/01_datum.py:11",
+          "scripts/01_datum.py:70",
+          "scripts/01_datum.py:76",
+          "scripts/01_datum.py:84"
+        ]
+      }
+    },
+    {
+      "key": "klein2002",
+      "type": "techreport",
+      "text": "Klein, F. W. (2002). User's Guide to HYPOINVERSE-2000, a Fortran Program to Solve for Earthquake Locations and Magnitudes (Open-File Report 2002-171). U.S. Geological Survey. https://doi.org/10.3133/ofr02171",
+      "fields": {
+        "author": "Klein, Fred W.",
+        "title": "User's Guide to {HYPOINVERSE-2000}, a {Fortran} Program to Solve for Earthquake Locations and Magnitudes",
+        "institution": "U.S. Geological Survey",
+        "type": "Open-File Report",
+        "number": "2002-171",
+        "year": "2002",
+        "doi": "10.3133/ofr02171"
+      },
+      "uses": {
+        "seis.locate.hypoinverse": [
+          "scripts/01_datum.py:12"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/01_datum.py:41"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/01_datum.py:42"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/01_datum.py:46"
+        ],
+        "seis.locate.hypoinverse.io.read_archive": [
+          "scripts/01_datum.py:47",
+          "scripts/01_datum.py:48"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

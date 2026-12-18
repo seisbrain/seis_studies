@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+# Run the whole study from data to figures, then record the environment.
+# Python runs isolated (-I) because data/ is untrusted.
+#
+#   scripts/run_all.sh          (PYTHON=... chooses the interpreter; default python)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+START=$(date +%s)
+PY="${PYTHON:-python} -I"
+mkdir -p data results fig
+# Only for stories that use them:
+# export OPSDATA_PATH="${OPSDATA_PATH:-$PWD/data/obsplus}"
+# export SEISBENCH_CACHE_ROOT="${SEISBENCH_CACHE_ROOT:-$PWD/data/seisbench}"
+
+bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
+$PY scripts/01_datum.py
+$PY scripts/02_figures.py
+
+# The seis functions and classes the scripts use, and the papers behind them.
+$PY -m seis citations scripts/ --format json --output results/citations.json
+
+# Last: record the environment. Add --program "NAME=VERSION" for every
+# reference program the study ran (SourceSpec=1.8, ...).
+ENV_TOOL=tools/environment.py
+[ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109"

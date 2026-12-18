@@ -1,0 +1,371 @@
+{
+  "files": [
+    "scripts/01_mechanisms.py",
+    "scripts/02_figures.py",
+    "scripts/fetch_borrego_polarity.py",
+    "scripts/plotstyle.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismic Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismic Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.1.0"
+      },
+      "uses": {
+        "seis": [
+          "scripts/01_mechanisms.py:11"
+        ],
+        "seis.core": [
+          "scripts/01_mechanisms.py:12"
+        ],
+        "seis.pick": [
+          "scripts/01_mechanisms.py:12"
+        ],
+        "seis.source": [
+          "scripts/01_mechanisms.py:12"
+        ],
+        "seis.io": [
+          "scripts/01_mechanisms.py:13"
+        ],
+        "seis.source.hash": [
+          "scripts/01_mechanisms.py:14"
+        ],
+        "seis.core.velocity": [
+          "scripts/01_mechanisms.py:15"
+        ],
+        "seis.io.read_events": [
+          "scripts/01_mechanisms.py:42"
+        ],
+        "seis.read_inventory": [
+          "scripts/01_mechanisms.py:43"
+        ],
+        "seis.read": [
+          "scripts/01_mechanisms.py:44"
+        ],
+        "seis.pick.polarity": [
+          "scripts/01_mechanisms.py:55",
+          "scripts/01_mechanisms.py:86"
+        ],
+        "seis.core.channel_table": [
+          "scripts/01_mechanisms.py:69"
+        ],
+        "seis.pick.DEFAULTS": [
+          "scripts/01_mechanisms.py:104"
+        ],
+        "seis.core.velocity.layered_model": [
+          "scripts/01_mechanisms.py:156"
+        ],
+        "seis.core.EventTables": [
+          "scripts/01_mechanisms.py:187"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/01_mechanisms.py:188"
+        ],
+        "seis.source.kagan_angle": [
+          "scripts/01_mechanisms.py:217"
+        ]
+      }
+    },
+    {
+      "key": "hardebeck2002",
+      "type": "article",
+      "text": "Hardebeck, J. L., & Shearer, P. M. (2002). A New Method for Determining First-Motion Focal Mechanisms. Bulletin of the Seismological Society of America, 92(6), 2264–2276. https://doi.org/10.1785/0120010200",
+      "fields": {
+        "author": "Hardebeck, Jeanne L. and Shearer, Peter M.",
+        "title": "A New Method for Determining First-Motion Focal Mechanisms",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2002",
+        "volume": "92",
+        "number": "6",
+        "pages": "2264--2276",
+        "doi": "10.1785/0120010200"
+      },
+      "uses": {
+        "seis.source.hash": [
+          "scripts/01_mechanisms.py:14"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/01_mechanisms.py:188"
+        ]
+      }
+    },
+    {
+      "key": "hardebeck2003",
+      "type": "article",
+      "text": "Hardebeck, J. L., & Shearer, P. M. (2003). Using S/P Amplitude Ratios to Constrain the Focal Mechanisms of Small Earthquakes. Bulletin of the Seismological Society of America, 93(6), 2434–2444. https://doi.org/10.1785/0120020236",
+      "fields": {
+        "author": "Hardebeck, Jeanne L. and Shearer, Peter M.",
+        "title": "Using {S/P} Amplitude Ratios to Constrain the Focal Mechanisms of Small Earthquakes",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2003",
+        "volume": "93",
+        "number": "6",
+        "pages": "2434--2444",
+        "doi": "10.1785/0120020236"
+      },
+      "uses": {
+        "seis.source.hash": [
+          "scripts/01_mechanisms.py:14"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/01_mechanisms.py:188"
+        ]
+      }
+    },
+    {
+      "key": "hardebeck2008hash",
+      "type": "manual",
+      "text": "Hardebeck, J. L., & Shearer, P. M. (2008). HASH: A FORTRAN Program for Computing Earthquake First-Motion Focal Mechanisms, v1.2. User manual distributed with HASH v1.2, dated January 31, 2008.",
+      "fields": {
+        "author": "Hardebeck, Jeanne L. and Shearer, Peter M.",
+        "title": "{HASH}: A {FORTRAN} Program for Computing Earthquake First-Motion Focal Mechanisms, v1.2",
+        "year": "2008",
+        "month": "jan",
+        "note": "User manual distributed with HASH v1.2, dated January 31, 2008"
+      },
+      "uses": {
+        "seis.source.hash": [
+          "scripts/01_mechanisms.py:14"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/01_mechanisms.py:188"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "seis.read_inventory": [
+          "scripts/01_mechanisms.py:43"
+        ],
+        "seis.read": [
+          "scripts/01_mechanisms.py:44"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:45"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:65"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:45"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:31",
+          "scripts/fetch_borrego_polarity.py:37",
+          "scripts/fetch_borrego_polarity.py:76"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_borrego_polarity.py:19",
+          "scripts/fetch_borrego_polarity.py:44"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_borrego_polarity.py:20",
+          "scripts/fetch_borrego_polarity.py:63"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "seis.read_inventory": [
+          "scripts/01_mechanisms.py:43"
+        ],
+        "seis.read": [
+          "scripts/01_mechanisms.py:44"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:45"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:65"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:45"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:31",
+          "scripts/fetch_borrego_polarity.py:37",
+          "scripts/fetch_borrego_polarity.py:76"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_borrego_polarity.py:19",
+          "scripts/fetch_borrego_polarity.py:44"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_borrego_polarity.py:20",
+          "scripts/fetch_borrego_polarity.py:63"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "seis.read_inventory": [
+          "scripts/01_mechanisms.py:43"
+        ],
+        "seis.read": [
+          "scripts/01_mechanisms.py:44"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:45"
+        ],
+        "obspy.Inventory": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:65"
+        ],
+        "obspy.Stream": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:45"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/fetch_borrego_polarity.py:18",
+          "scripts/fetch_borrego_polarity.py:31",
+          "scripts/fetch_borrego_polarity.py:37",
+          "scripts/fetch_borrego_polarity.py:76"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/fetch_borrego_polarity.py:19",
+          "scripts/fetch_borrego_polarity.py:44"
+        ],
+        "obspy.clients.fdsn.header.FDSNNoDataException": [
+          "scripts/fetch_borrego_polarity.py:20",
+          "scripts/fetch_borrego_polarity.py:63"
+        ]
+      }
+    },
+    {
+      "key": "virtanen2020",
+      "type": "article",
+      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
+      "fields": {
+        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
+        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
+        "journal": "Nature Methods",
+        "volume": "17",
+        "pages": "261--272",
+        "year": "2020",
+        "doi": "10.1038/s41592-019-0686-2"
+      },
+      "uses": {
+        "seis.read": [
+          "scripts/01_mechanisms.py:44"
+        ]
+      }
+    },
+    {
+      "key": "pugh2016",
+      "type": "article",
+      "text": "Pugh, D. J., White, R. S., & Christie, P. A. F. (2016). Automatic Bayesian Polarity Determination. Geophysical Journal International, 206(1), 275–291. https://doi.org/10.1093/gji/ggw146",
+      "fields": {
+        "author": "Pugh, David J. and White, Robert S. and Christie, Philip A. F.",
+        "title": "Automatic {Bayesian} Polarity Determination",
+        "journal": "Geophysical Journal International",
+        "volume": "206",
+        "number": "1",
+        "pages": "275--291",
+        "year": "2016",
+        "doi": "10.1093/gji/ggw146"
+      },
+      "uses": {
+        "seis.pick.polarity": [
+          "scripts/01_mechanisms.py:55",
+          "scripts/01_mechanisms.py:86"
+        ]
+      }
+    },
+    {
+      "key": "lomax2012",
+      "type": "article",
+      "text": "Lomax, A., Satriano, C., & Vassallo, M. (2012). Automatic Picker Developments and Optimization: FilterPicker, a Robust, Broadband Picker for Real-Time Seismic Monitoring and Earthquake Early Warning. Seismological Research Letters, 83(3), 531–540. https://doi.org/10.1785/gssrl.83.3.531",
+      "fields": {
+        "author": "Lomax, Anthony and Satriano, Claudio and Vassallo, Maurizio",
+        "title": "Automatic Picker Developments and Optimization: {FilterPicker}, a Robust, Broadband Picker for Real-Time Seismic Monitoring and Earthquake Early Warning",
+        "journal": "Seismological Research Letters",
+        "volume": "83",
+        "number": "3",
+        "pages": "531--540",
+        "year": "2012",
+        "doi": "10.1785/gssrl.83.3.531"
+      },
+      "uses": {
+        "seis.pick.polarity": [
+          "scripts/01_mechanisms.py:55",
+          "scripts/01_mechanisms.py:86"
+        ]
+      }
+    },
+    {
+      "key": "kagan1991",
+      "type": "article",
+      "text": "Kagan, Y. Y. (1991). 3-D Rotation of Double-Couple Earthquake Sources. Geophysical Journal International, 106(3), 709–716. https://doi.org/10.1111/j.1365-246X.1991.tb06343.x",
+      "fields": {
+        "author": "Kagan, Yan Y.",
+        "title": "{3-D} Rotation of Double-Couple Earthquake Sources",
+        "journal": "Geophysical Journal International",
+        "year": "1991",
+        "volume": "106",
+        "number": "3",
+        "pages": "709--716",
+        "doi": "10.1111/j.1365-246X.1991.tb06343.x"
+      },
+      "uses": {
+        "seis.source.kagan_angle": [
+          "scripts/01_mechanisms.py:217"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

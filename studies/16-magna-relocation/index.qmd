@@ -1,0 +1,73 @@
+---
+title: "Two days of Magna aftershocks tighten toward the published structure, but not all the way"
+subtitle: "The first 48 hours of the 2020 Mw 5.7 Magna, Utah, sequence: 121 M ≥ 2 events"
+description: "Cross-correlation differential times from the network's event records, relocated with GrowClust and HypoDD and compared with the high-precision catalog of Pang et al. (2020)."
+region: "Magna, Utah, USA"
+programs: [GrowClust, HypoDD, cross-correlation]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/16-magna-relocation/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/16-magna-relocation/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/data/SOURCE.md).
+
+## The question
+
+A Utah network seismologist wants a quick relocated catalog of the 2020 Magna sequence before a template-matching study is available. Starting from the network's analyst picks and event records, do cross-correlation delays with GrowClust or HypoDD tighten the first two days' M ≥ 2 aftershocks into the structure that the high-precision catalog of Pang et al. (2020) shows? The comparison is of relative structure only: each catalog's mean position is removed.
+
+## Summary
+
+- **Inputs.** 121 UUSS events with 3,177 P and 804 S analyst picks and 6,494 event records. Of 132,256 measured correlations, 12,341 (11,675 P, 666 S) passed cc ≥ 0.7, over 4,926 event pairs.
+- **GrowClust** relocated 118 events in one cluster: median distance to Pang's relative positions 0.44 km (the starting catalog: 0.76 km), pairwise-distance correlation 0.896 (start: 0.880), depth interquartile range 0.99 km (start: 1.37; Pang: 0.80), and a plane dipping 24° toward 247°.
+- **HypoDD** relocated all 121: median distance 0.53 km, correlation 0.746, depth interquartile range 0.97 km, plane dipping 21° toward 239°.
+- **Acceptance** (one relocation must meet all limits): HypoDD meets 5 of 6, missing the pairwise-distance correlation; GrowClust also meets 4 of 6, missing the correlation by 0.004 and the dip direction by 3.6°.
+
+## 1. Data
+
+The ComCat events of 2020-03-18T13:00 to 2020-03-20T13:10 near Magna with M ≥ 2 (123 events; ComCat refused one event's phase data, and one has no UUSS origin), the UUSS phase data of the other 121 (3,981 picks), every component of each picked UU instrument from 10 s before to 40 s after each origin (6,494 traces, from EarthScope), the UU station metadata, and the relocated catalog of Pang et al. (2020) from the ISC repository. The velocity model is the UUSS Wasatch Front model (layer tops 0, 1.4, 15.5, 25.4 and 42 km below a 1.5 km datum, Vp 3.4–7.9 km/s, Vp/Vs 1.74).
+
+## 2. Results
+
+[`scripts/01_relocate.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/scripts/01_relocate.py) keeps the UUSS preferred origins as the starting catalog. The picks carry no phase hints (the phase is on the arrivals); given the full event tables, seis took each pick's phase from its arrival without help. It makes catalog differential times, filters every trace at 1.5–15 Hz (zero phase, four corners), cuts windows from 0.25 s before to 1 s after each pick, and measures correlation differential times with a ±0.3 s lag search ([`results/waveforms.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/waveforms.json)). Inspecting the windows with `wf.cluster`, the largest P group on NOQ HHZ held 93 of 96 windows, and both LKC horizontals grouped all 91 S windows ([`results/similarity.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/similarity.csv)). GrowClust relocated from the catalog and correlation times (0.42 s), HypoDD with LSQR from 15,564 ph2dt rows plus the same correlation times (0.18 s).
+
+Each catalog is compared with Pang's locations of the same events, after removing both means: the median 3D distance per event, the correlation of all pairwise inter-event distances, the depth interquartile range, and the plane fitted by regressing depth on east and north ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/summary.json), [`results/catalogs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/catalogs.csv)).
+
+| Criterion | Limit | GrowClust (118) | HypoDD (121) | UUSS start (121) |
+|---|---|---|---|---|
+| Events relocated | ≥ 100 | 118 | 121 | – |
+| Median 3D distance to Pang | ≤ 0.6 km | 0.44 km | 0.53 km | 0.76 km |
+| Pairwise-distance correlation | ≥ 0.90 | 0.896 | 0.746 | 0.880 |
+| Depth interquartile range | ≤ 1.1 km | 0.99 km | 0.97 km | 1.37 km |
+| Plane dip | 15–30° | 24.3° | 21.1° | 17.0° |
+| Plane dip direction | 177–243° | 246.6° | 238.9° | 198.7° |
+
+: The relocations against Pang et al. (2020). The acceptance file scores HypoDD, the relocation meeting more limits: 5 met, 1 missed (the correlation) ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/acceptance.json)). Pang's own locations of the 121 events give a depth interquartile range of 0.80 km and a plane dipping 20.4° toward 208°.
+
+![Epicentres relative to 40.75° N, 112.08° W: UUSS, Pang et al. (2020), GrowClust and HypoDD. Only newly relocated origins appear in the relocation panels.](fig/map.png){#fig-map fig-alt="Maps show both relocators concentrating the central group, with branches extending northwest and southwest as in Pang's locations."}
+
+![East–west sections at equal horizontal and vertical scale, depth below sea level.](fig/east.png){#fig-east fig-alt="The diffuse UUSS depths narrow into a band that deepens westward, most clearly in GrowClust and Pang."}
+
+![North–south sections, with the same events as the map.](fig/north.png){#fig-north fig-alt="The dense cluster becomes shallower to the north in the relocated sections, with fewer extreme depths than in the starting catalog."}
+
+## 3. Interpretation
+
+Both relocations move the catalog toward Pang's: the median distance drops from 0.76 km to 0.44–0.53 km and the depth spread from 1.37 km to under 1 km, and the sections show the westward-deepening band of the published catalog. What stops HypoDD's pairwise-distance correlation (0.746) from passing is a handful of events, each of which affects many pair distances at once. The worst is event 60020689, which UUSS and Pang both put at 1.54 km depth and HypoDD moved to 7.41 km; without it the correlation is 0.853, and five events must go before it reaches 0.90 (0.905; [`results/outliers.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/outliers.json), removing the most harmful event at each step). GrowClust leaves three events unrelocated; counting them at their unchanged UUSS positions, its correlation rises to 0.926 and its plane to 23° toward 228°, within every limit, but the acceptance scores relocated events only. The fitted planes summarise these subsets; they are not the 30–35° mainshock fault of the paper.
+
+## References
+
+- Pang, G., Koper, K. D., Mesimeri, M., Pankow, K. L., Baker, B., Farrell, J., et al. (2020). Seismic analysis of the 2020 Magna, Utah, earthquake sequence: Evidence for a listric Wasatch fault. *Geophysical Research Letters*, 47(18), e2020GL089798. <https://doi.org/10.1029/2020GL089798>. Catalog: <https://doi.org/10.31905/9IE6PAF2>
+- Trugman, D. T., & Shearer, P. M. (2017). GrowClust: A hierarchical clustering algorithm for relative earthquake relocation. *Seismological Research Letters*, 88(2A), 379–391. <https://doi.org/10.1785/0220160188>
+- Waldhauser, F., & Ellsworth, W. L. (2000). A double-difference earthquake location algorithm. *Bulletin of the Seismological Society of America*, 90(6), 1353–1368. <https://doi.org/10.1785/0120000006>
+- Data: University of Utah Seismograph Stations (UU) <https://doi.org/10.7914/SN/UU>.
+
+## Bugs and friction found in seis {#bugs}
+
+No bugs.
+
+### Friction
+
+- The relocated catalogs keep the unchanged preferred origins of the events a relocator did not move, so the denominator of any comparison depends on filtering by method ID. Showing that mask beside each relocation example in the guides would make it explicit.
+- The plane and the pairwise correlation change materially with the set of events compared; future criteria should say whether unchanged origins count.
+
+{{< study-footer >}}
