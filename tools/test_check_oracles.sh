@@ -25,6 +25,12 @@ check() { bash "$work/site/tools/check_oracles.sh"; }
 expect_fail() {
   if check 2>/dev/null; then echo "not refused: $1" >&2; exit 1; fi
 }
+expect_section() {  # expect_section <heading> <case>: refused for that section alone
+  if check 2>"$work/err"; then echo "not refused: $2" >&2; exit 1; fi
+  if ! grep -qF "the section \"$1\" has no oracle callout" "$work/err" || [ "$(wc -l < "$work/err")" -ne 1 ]; then
+    echo "refused for another reason: $2" >&2; cat "$work/err" >&2; exit 1
+  fi
+}
 list() { printf '%s\n' "$@" > "$work/site/tools/oracles-pending.txt"; }
 
 site "$good";                                    check
@@ -120,6 +126,98 @@ site '::: {.callout-note .oracle collapse="true"}
 ```
 ````
 :::';                                            check  # a fence of four holding a fence of three
+# Every section needs a callout, apart from the unchecked ones.
+site "---
+title: A study
+## a YAML comment, not a section
+---
+
+Introduction.
+
+## The question
+
+Why?
+
+## Summary
+
+$good
+
+## 1. Data
+
+The data.
+
+## 2. Results {#sec-results}
+
+### A subsection
+
+$good
+
+## 3. Interpretation
+
+::: {.panel-tabset}
+## A tab, not a section
+
+Text.
+:::
+
+<!--
+## A heading in a comment
+-->
+
+\`\`\`markdown
+## A heading in a code block
+\`\`\`
+
+$good
+
+## Changes since the previous run {#changes}
+
+Changes.
+
+## References
+
+## Bugs and friction found in seis {#bugs}
+
+B1.";                                            check  # every result section has one
+site "## Summary
+
+Text.
+
+## 2. Results
+
+$good";                                          expect_section "Summary" "a section without a callout"
+site "## Summary
+
+$good
+
+## 2. Results {#sec-results}
+
+Text.";                                          expect_section "2. Results" "the last section without one"
+site "## Summary
+
+$good
+
+## 1. Data and its quality
+
+Text.";                                          expect_section "1. Data and its quality" "an unchecked name with more words"
+site "## Summary
+
+$good
+
+## 2. Results
+
+::: {.callout-note}
+## A note
+
+Text.
+:::";                                            expect_section "2. Results" "only another callout in it"
+site "## Summary
+
+Text.
+
+## 2. Results
+
+Text."; list studies/01-x;                       check  # pending: sections not checked
 titled() {  # titled <title>: a good callout with this title line
   printf '::: {.callout-note .oracle collapse="true"}\n%s\n\nBody.\n:::' "$1"
 }

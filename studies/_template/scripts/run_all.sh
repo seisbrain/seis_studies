@@ -13,17 +13,23 @@ PY="${PYTHON:-python} -I"
 mkdir -p data results fig
 
 bash scripts/01_fetch_catalog.sh        # data/catalog.csv
-
-# The oracles: the original programs on the same inputs (CONTRIBUTING.md, "Oracles"), from 40_.
-# SEIS_BIN_DIR is the folder of the programs seis's scripts/build_reference.sh builds. They run
-# before the seis scripts rewrite results/: each first checks that the installed seis reproduces
-# the committed results exactly, so a run on another seis stops here.
-# $PY scripts/40_oracle_hypoinverse.py  # results/oracle_*.csv|json, fig/oracle_*
-
 $PY scripts/02_catalog_summary.py       # results/catalog_summary.json, fig/catalog_summary.{png,dark.png,csv}
+
+# The oracles: the original programs on the same inputs (CONTRIBUTING.md, "Oracles"), from 40_,
+# after the seis scripts. SEIS_BIN_DIR is the folder of the programs seis's
+# scripts/build_reference.sh builds. Each oracle script first checks that its copy of the seis step
+# reproduces the results this run wrote.
+# $PY scripts/40_oracle_hypoinverse.py  # results/oracle_*.csv|json, fig/oracle_*
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
+
+# Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/. A rerun on
+# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study").
+if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
+  git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
+  git diff --exit-code --stat -- results/ || { echo "results/ differs from the committed results" >&2; exit 1; }
+fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program (an original binary) the study ran.

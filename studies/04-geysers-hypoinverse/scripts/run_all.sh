@@ -16,18 +16,25 @@ mkdir -p data results fig
 
 bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 
-# The oracle: the original Hypoinverse 1.41 (hyp2000) on the same files. SEIS_BIN_DIR is the
-# folder of the original programs that seis's scripts/build_reference.sh builds (REPRODUCE.md).
-# It runs first, before the seis scripts rewrite results/: the oracle scripts check that the
-# installed seis reproduces the committed results exactly, so a run on another seis stops here.
-$PY scripts/40_oracle_hypoinverse.py    # results/oracle_*.csv|json
-$PY scripts/41_oracle_figures.py        # fig/oracle_residuals.*
-
 $PY scripts/01_datum.py
 $PY scripts/02_figures.py
 
+# The oracle: the original Hypoinverse 1.41 (hyp2000) on the same files. SEIS_BIN_DIR is the
+# folder of the original programs that seis's scripts/build_reference.sh builds (REPRODUCE.md).
+# After the seis scripts: each oracle script first checks that its copy of the seis step reproduces
+# the results this run wrote, then runs the original on the same inputs.
+$PY scripts/40_oracle_hypoinverse.py    # results/oracle_*.csv|json
+$PY scripts/41_oracle_figures.py        # fig/oracle_residuals.*
+
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
+
+# Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/. A rerun on
+# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study").
+if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
+  git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
+  git diff --exit-code --stat -- results/ || { echo "results/ differs from the committed results" >&2; exit 1; }
+fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program the study ran (SourceSpec=1.8, ...).
