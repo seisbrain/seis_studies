@@ -5,14 +5,17 @@
 # (CONTRIBUTING.md, "Oracles"), in collapsed callouts:
 #
 #   ::: {.callout-note .oracle collapse="true"}
-#   ## Oracle: <program and version> (<verdict>)
+#   ## Oracle: <program> <version> — <verdict>
+#
+# with one of the verdicts below (VERDICTS), or "## Oracle: none — <reason>",
+# in at most 70 characters (counted in bytes, the em dash as one).
 #
 # Fail when
 # - a study's index.qmd has no .oracle callout and is not listed in
 #   tools/oracles-pending.txt;
 # - an .oracle callout is not a collapsed note (.callout-note and exactly
-#   collapse="true"), its title (the first line in it) does not start with
-#   "## Oracle:", it has no text under the title, or it is not closed;
+#   collapse="true"), its title (the first line in it) is not in that form,
+#   it has no text under the title, or it is not closed;
 # - the list names a study that does not exist, or one that has its oracle
 #   callouts now.
 # Examples in fenced code blocks and HTML comments do not count.
@@ -20,6 +23,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 shopt -s nullglob  # for studies/*/index.qmd
 list=tools/oracles-pending.txt
+# The verdicts of a title (CONTRIBUTING.md, "Oracles"), and its longest length.
+VERDICTS="identical|agrees within tolerance|agrees within random variation|differs: documented deviation|differs: seis defect|differs: not explained"
+LONGEST=70
 status=0
 fail() { echo "$*" >&2; status=1; }
 
@@ -35,10 +41,21 @@ listed() { pending | grep -qxF -- "$1"; }
 # an empty problem for a good one. Code blocks (a closing fence has the
 # opening's character and at least its length) and HTML comments do not count.
 callouts() {
-  awk '
+  # The C locale makes every awk count bytes; the em dash is three of them.
+  LC_ALL=C awk -v verdicts="$VERDICTS" -v longest="$LONGEST" '
     function run(s, c,   n) { n = 0; while (substr(s, n + 1, 1) == c) n++; return n }
     function add(p) { problem = (problem ? problem "; " : "") p }
     function finish() { print start "\t" problem; state = 0 }
+    function titled(t,   i, head, verdict, n, k, v) {
+      if (t ~ /^Oracle: none — [^[:space:]]/) return 1
+      i = index(t, " — ")
+      if (!i) return 0
+      head = substr(t, 1, i - 1); verdict = substr(t, i + length(" — "))
+      if (head !~ /^Oracle: [^[:space:]]+( [^[:space:]]+)+$/ || head ~ /^Oracle: none( |$)/) return 0
+      n = split(verdicts, v, "|")
+      for (k = 1; k <= n; k++) if (verdict == v[k]) return 1
+      return 0
+    }
     {
       t = $0; sub(/^[[:space:]]*/, "", t); c = substr(t, 1, 1)
       n = (c == "`" || c == "~") ? run(t, c) : 0
@@ -70,7 +87,11 @@ callouts() {
     }
     state == 1 && line ~ /^[[:space:]]*$/ { next }
     state == 1 {
-      if (line !~ /^## Oracle:/) add("its title (the first line in it) does not start with \"## Oracle:\"")
+      t = substr(line, 4); sub(/[[:space:]]+$/, "", t)
+      if (line !~ /^## / || !titled(t))
+        add("its title (the first line in it) is not \"## Oracle: <program> <version> — <verdict>\" with a verdict of CONTRIBUTING.md, or \"## Oracle: none — <reason>\"")
+      w = t; gsub(/—/, "-", w)
+      if (length(w) > longest + 0) add("its title has " length(w) " characters, more than " longest)
       if (line ~ /^:::+[[:space:]]*$/) { finish(); next }
       state = 2; body = 0; next
     }

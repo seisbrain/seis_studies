@@ -64,20 +64,35 @@ The point of a study is to compare seis with the original software, not only to 
 - **The oracles** are the original programs, run as black boxes the way seis's oracle tests run them (`tests/oracle_tests/` and `src/seis/test/reference/` in seis): the binaries that seis's `scripts/build_reference.sh` builds from the sources it vendors, or a build script of the study's own that compiles those sources. Build them from the seis commit the study ran, and never compile or run anything from `data/`. HypoDD is clean room in seis: never read, download or translate the source of HypoDD or ph2dt; run the binaries only. Never open FilterPicker5.c or evalresp's C source, nor the Fortran of BayesISOLA, Gisola or scisola. Where no original exists (a method known only from a paper), say so.
 - **The same inputs.** Give the oracle exactly what seis received: the same files, settings and models. Never tune an input to make the two agree. The seis side stays as the study ran it: the oracle scripts check that they reproduce the study's results and fail otherwise.
 - **Scripts.** Oracle runs are numbered scripts in `scripts/` (from `40_`, after the study's own). `run_all.sh` runs them first, after the data is fetched and before the study's own scripts rewrite `results/`, so that their check of seis against the committed results means something. A build script needs only a Fortran or C compiler, `perl` for portable in-place edits, and the seis checkout; follow the flags of seis's reference build (CMake Release) so that the build is the only difference you test. They write `results/oracle_*.csv` or `.json`, and their figures with `scripts/figures.py`, in both themes. Add each oracle to `environment.json` with `--program NAME=VERSION`, to the front matter's `programs`, and to `REPRODUCE.md` (how to build it).
-- **Numbers, not impressions.** For each result, show the same table or figure from the oracle, the number of items that are identical, and the largest absolute and relative differences (say where a relative difference means nothing, such as an angle or a residual near zero). Write the tolerances, the observed values and the verdicts into the results too (for example `results/oracle_tolerances.json`), not only into the text. "Identical" means within a stated tolerance with its reason (printed precision, single against double precision, the tolerances of seis's differential tests in the program's `PORTING.md`).
+- **Numbers, not impressions.** For each result, show the same table or figure from the oracle, the number of items that are identical, and the largest absolute and relative differences (say where a relative difference means nothing, such as an angle or a residual near zero). Write the tolerances, the observed values and the verdicts into the results too (for example `results/oracle_tolerances.json`), not only into the text. "Identical" means the same to the oracle's printed precision; a tolerance beyond that needs its reason (single against double precision, the tolerances of seis's differential tests in the program's `PORTING.md`).
 - **Every difference explained, with evidence.** A difference beyond the tolerance is explained by a documented deviation (cite the program's `PORTING.md`), a compatibility difference, a different random number generator (then show that the distributions agree), or an experiment that isolates the cause, such as seis's legacy mode or a rebuilt original. A defect in seis is called one, with whether seis's `main` still has it. A guess is not an explanation.
 
 Each section of the report that states a result ends with one collapsed callout:
 
 ```markdown
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: <program and version> (<one-line verdict>)
+## Oracle: <program> <version> — <verdict>
+
+<What was compared>: <how many items are identical>, and <the worst difference> against <its tolerance>. They are not identical because <the reason, with its evidence>.
 
 How the oracle was run and on which inputs; the same table or figure; the differences and their explanations.
 :::
 ```
 
-The verdict says the outcome at a glance: "identical, 24 of 24 mechanisms", "agrees within <tolerance>", or "differs: <reason>". A result no original program can check gets "Oracle: none (<reason>)". `tools/check_oracles.sh` (CI) fails on a study without an oracle callout, unless `tools/oracles-pending.txt` lists it, and on an oracle callout that is not a collapsed note (`.callout-note`, `collapse="true"`), whose title does not start with "Oracle:", that has no text under its title, or that is not closed. Examples in code blocks and HTML comments do not count.
+The title reads at a glance: at most 70 characters after `## `, an em dash before the verdict, and the verdict exactly one of these:
+
+| Verdict | When |
+|---|---|
+| `identical` | the same to the oracle's printed precision |
+| `agrees within tolerance` | the differences are within a stated tolerance with its reason |
+| `agrees within random variation` | the programs draw different random numbers, and the distributions agree (seis's Monte-Carlo test limits, or the oracle's own spread) |
+| `differs: documented deviation` | beyond tolerance, from a deviation in the program's `PORTING.md`, shown by an experiment |
+| `differs: seis defect` | beyond tolerance, from a defect in seis (say whether `main` still has it) |
+| `differs: not explained` | beyond tolerance, and the cause was not found |
+
+A result no original program can check gets `## Oracle: none — <reason in a few words>`. The first sentence of the body carries the numbers: what was compared, how many items are identical, and the worst difference against its tolerance. Under any verdict but `identical`, the body also says why the results are not identical.
+
+`tools/check_oracles.sh` (CI) fails on a study without an oracle callout, unless `tools/oracles-pending.txt` lists it, and on an oracle callout that is not a collapsed note (`.callout-note`, `collapse="true"`), whose title is not in this form with one of these verdicts or is longer than 70 characters, that has no text under its title, or that is not closed. Examples in code blocks and HTML comments do not count.
 
 ## The site
 

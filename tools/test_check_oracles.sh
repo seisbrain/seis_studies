@@ -10,7 +10,7 @@ trap 'rm -rf "$work"' EXIT
 bash "$root/tools/check_oracles.sh"
 
 good='::: {.callout-note .oracle collapse="true"}
-## Oracle: HASH 1.2 (identical, 24 of 24 mechanisms)
+## Oracle: HASH 1.2 — identical
 
 Body.
 :::'
@@ -37,7 +37,7 @@ Text.
 $good";                                          check  # one per section
 site "::: {.callout-note .oracle collapse=\"true\"}
 
-## Oracle: none (no original program does this)
+## Oracle: none — no original program does this
 
 Why not.
 :::";                                            check  # blank line before the title
@@ -49,38 +49,38 @@ site '::: {.callout-note .oracle collapse="true"}
 ## Comparison with HASH
 :::';                                            expect_fail "title without Oracle:"
 site '::: {.callout-note .oracle}
-## Oracle: HASH 1.2 (identical)
+## Oracle: HASH 1.2 — identical
 :::';                                            expect_fail "not collapsed"
 site '::: {.callout-note .oracle collapse="true"}
 :::';                                            expect_fail "no title"
 site '::: {.callout-note .oracle collapse="true"}';  expect_fail "empty at the end"
 site '```markdown
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: HASH 1.2 (identical)
+## Oracle: HASH 1.2 — identical
 :::
 ```';                                            expect_fail "only an example in a code block"
 site '::: {.callout-note .oracles collapse="true"}
-## Oracle: HASH 1.2 (identical)
+## Oracle: HASH 1.2 — identical
 :::';                                            expect_fail "another class"
 site '::: {.oracle collapse="true"}
-## Oracle: HASH 1.2 (identical)
+## Oracle: HASH 1.2 — identical
 
 Body.
 :::';                                            expect_fail "not a callout"
 site '::: {.callout-note .oracle data-collapse="true"}
-## Oracle: HASH 1.2 (identical)
+## Oracle: HASH 1.2 — identical
 
 Body.
 :::';                                            expect_fail "data-collapse"
 site '::: {.callout-note .oracle collapse="trueish"}
-## Oracle: HASH 1.2 (identical)
+## Oracle: HASH 1.2 — identical
 
 Body.
 :::';                                            expect_fail "collapse not exactly true"
 site '::: {.callout-note .oracle collapse="true"}
-## Oracle: HASH 1.2 (identical)';                expect_fail "a title, then the end of the file"
+## Oracle: HASH 1.2 — identical';                expect_fail "a title, then the end of the file"
 site '::: {.callout-note .oracle collapse="true"}
-## Oracle: HASH 1.2 (identical)
+## Oracle: HASH 1.2 — identical
 :::';                                            expect_fail "no text under the title"
 site "<!--
 $good
@@ -91,7 +91,7 @@ site "Text. <!-- a note --> More.
 site '~~~~markdown
 ```
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: HASH 1.2 (identical)
+## Oracle: HASH 1.2 — identical
 
 Body.
 :::
@@ -101,7 +101,7 @@ site "<!-- a comment -->
 
 $good";                                          check  # a comment elsewhere
 site '::: {.callout-note .oracle collapse="true"}
-## Oracle: HASH 1.2 (identical)
+## Oracle: HASH 1.2 — identical
 
 ::: {.column-margin}
 A nested div.
@@ -112,7 +112,7 @@ x = 1
 ```
 :::';                                            check  # nested div and code inside
 site '::: {.callout-note .oracle collapse="true"}
-## Oracle: HASH 1.2 (identical)
+## Oracle: HASH 1.2 — identical
 
 ````markdown
 ```
@@ -120,4 +120,25 @@ site '::: {.callout-note .oracle collapse="true"}
 ```
 ````
 :::';                                            check  # a fence of four holding a fence of three
+titled() {  # titled <title>: a good callout with this title line
+  printf '::: {.callout-note .oracle collapse="true"}\n%s\n\nBody.\n:::' "$1"
+}
+for verdict in "identical" "agrees within tolerance" "agrees within random variation" \
+  "differs: documented deviation" "differs: seis defect" "differs: not explained"; do
+  site "$(titled "## Oracle: GrowClust 53226cf — $verdict")"; check
+done
+site "$(titled "## Oracle: none — a defect in the documentation")"; check
+p50=$(printf 'P%.0s' $(seq 40))" "$(printf 'v%.0s' $(seq 9))   # 50 characters
+site "$(titled "## Oracle: $p50 — identical")";              check  # 70 characters
+site "$(titled "## Oracle: ${p50}v — identical")";           expect_fail "71 characters"
+site "$(titled "## Oracle: HASH 1.2 (identical)")";          expect_fail "the old form"
+site "$(titled "## Oracle: HASH 1.2 — agrees")";             expect_fail "a verdict not in the list"
+site "$(titled "## Oracle: HASH 1.2 — Identical")";          expect_fail "a verdict in another case"
+site "$(titled "## Oracle: HASH 1.2 — identical.")";         expect_fail "a verdict with a full stop"
+site "$(titled "## Oracle: HASH 1.2 — differs: other")";     expect_fail "another reason to differ"
+site "$(titled "## Oracle: HASH 1.2 - identical")";          expect_fail "a hyphen for the dash"
+site "$(titled "## Oracle: HASH — identical")";              expect_fail "no version"
+site "$(titled "## Oracle: none — ")";                       expect_fail "none without a reason"
+site "$(titled "## Oracle: none 1.2 — identical")";          expect_fail "none as a program"
+site "$(titled "### Oracle: HASH 1.2 — identical")";         expect_fail "a level-3 title"
 echo "check_oracles.sh: all cases behave"

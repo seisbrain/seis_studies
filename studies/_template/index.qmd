@@ -19,9 +19,11 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 - **Location.** ...
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: PROGRAM VERSION (agrees within TOLERANCE, with the reason for it)
+## Oracle: PROGRAM VERSION — agrees within tolerance
 
-Every section that states a result ends with a collapsed callout like this one, which shows the same result computed by the original program on the same inputs (CONTRIBUTING.md, "Oracles"). Say how the oracle was built and run (`scripts/40_oracle_*.py`), show the same table or figure from `results/oracle_*`, count the identical items, give the largest absolute and relative differences, and explain every difference beyond the stated tolerance with evidence. The title starts with "Oracle:" and ends with the verdict: "identical, ...", "agrees within ...", or "differs: ...". A result no original program can check gets "Oracle: none (the reason)".
+WHAT WAS COMPARED: N of M identical, and the worst difference, X, within the tolerance of Y (its reason). They are not identical because THE REASON, WITH ITS EVIDENCE.
+
+Every section that states a result ends with a collapsed callout like this one, which shows the same result computed by the original program on the same inputs (CONTRIBUTING.md, "Oracles"). Say how the oracle was built and run (`scripts/40_oracle_*.py`), show the same table or figure from `results/oracle_*`, give the largest absolute and relative differences, and explain every difference beyond the tolerance with evidence. The title is at most 70 characters, and its verdict exactly one of: identical, agrees within tolerance, agrees within random variation, differs: documented deviation, differs: seis defect, differs: not explained. A result no original program can check gets "Oracle: none — the reason in a few words".
 :::
 
 ## 1. Data
@@ -39,9 +41,9 @@ Short sections, each naming the scripts that produced it. Figures go in `fig/` a
 Numbers can be quoted from the files in `results/`, or computed in a Python cell from them. A page with code cells is rendered on the machine that ran the study, and `_freeze/` is committed with it (see CONTRIBUTING.md).
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: PROGRAM VERSION (identical, N of N events to the printed digit)
+## Oracle: PROGRAM VERSION — identical
 
-The same table and figure from the original program, and the differences.
+WHAT WAS COMPARED: all N identical to the oracle's printed precision. Then the same table and figure from the original program.
 :::
 
 ## 3. Interpretation

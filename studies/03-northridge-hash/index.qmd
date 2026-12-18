@@ -25,7 +25,9 @@ A southern California network seismologist extending a focal mechanism catalog a
 - **Beyond the story.** With all five models, example 2's median rotation drops from 4.4° to 1.6° (largest 3.7°; grade totals differ from the original's by at most one per grade, though three events change grade) and example 3's from 5.5° to 4.6° (largest 27.4°).
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: HASH v1.2 (agrees within Monte-Carlo noise: given the same inputs, the original is as far from its bundled outputs as seis)
+## Oracle: HASH v1.2 — agrees within random variation
+
+Preferred mechanisms of the five runs, seis's against the oracle's on the same inputs: 2 of 120 identical (within 0.01°), and the largest per-run median rotation between them (averaged over pairs of realizations), 3.35° in example 1, within the 5.28° limit of seis's Monte-Carlo test ([`results/oracle_tolerances.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_tolerances.json)). They are not identical because the two programs draw different random numbers for the 30 perturbed trials ([`PORTING.md`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-hash/PORTING.md), deviation 8); the oracle differs from itself as much when its random numbers change, and seis is a median 0.20° to 3.8° from it per run.
 
 The oracle is the original HASH v1.2, run on the inputs seis received ([`scripts/41_oracle_hash.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/scripts/41_oracle_hash.py)):
 
@@ -85,7 +87,9 @@ For event 3145744, the original's example 1 output has two solutions. The prefer
 ![Rotation of each seis mechanism from the original's preferred mechanism, sorted within each run; dashed lines mark the tail limits (25° for example 1, 35° for examples 2 and 3). Ranks are per run, so the same rank in two panels is not the same event.](fig/rotations.png){#fig-rotations fig-alt="All 24 rotations per run stay under their limits. The largest rotation is about 31 degrees in both S/P runs."}
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: HASH v1.2 (agrees within Monte-Carlo noise: the same counts in every run, 24 of 24 within the tails)
+## Oracle: HASH v1.2 — agrees within random variation
+
+The results table from the oracle, on the same inputs: polarity and S/P ratio counts identical for all 120 events of the five runs and grades for 115, and the oracle's largest rotation from the bundled outputs, 30.8° (example 3), within the 35° tail. They are not identical because the two programs draw different random numbers for the perturbed trials (section 3's oracle note); the largest difference from seis, 0.122 in probability (example 1), is of the size of the oracle's own variation between realizations.
 
 The table above, computed by the oracle on the same inputs, against the same bundled outputs ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_summary.csv); per event, seis beside the oracle: `results/oracle_example*.csv`):
 
@@ -113,7 +117,9 @@ seis's HASH reproduces the original's Northridge mechanisms to a few degrees, wh
 Decoding the inputs took judgement. The v1.2 manual and the sample files disagree on some columns, so the study follows the field definitions in seis's HASH reader docstrings for channel, network, noise and amplitude. The station corrections use V-band channel codes at GRH, NHL, SMF and SYL where the amplitudes use E: the study matches them, an inference. The station list has 1,835 channels listed twice for one epoch at different positions; seis warned and kept the first ([`results/warnings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/warnings.json), [`results/positions.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/positions.csv)).
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: HASH v1.2 (agrees: with nothing random, within the port's tolerances except for randomly sampled subsets; with random numbers, within the original's own noise)
+## Oracle: HASH v1.2 — agrees within random variation
+
+One trial, where only the subset drawn for an event with more than 500 acceptable mechanisms is random, in 72 events: counts and grades identical for all, acceptable sets for 36 of the 39 unsampled events of examples 2 and 3, and every limit of seis's one-trial test (median below 0.02°, at most 5 events above 0.1°, none above 5°, probabilities within 0.01) met on every unsampled event; the largest rotation, 1.52°, is on a sampled event. They are not identical because the sampled subsets, and the perturbations of the 30-trial runs, use different random numbers (PORTING.md, deviations 8 and 9); over eight realizations of each program, every limit of seis's Monte-Carlo test is met.
 
 Four experiments with the oracle test this interpretation ([`scripts/41_oracle_hash.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/scripts/41_oracle_hash.py)). The tolerances, the observed values and the verdicts are in [`results/oracle_tolerances.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_tolerances.json).
 
@@ -169,7 +175,7 @@ The reproduction is in [`scripts/repro/`](https://github.com/seisbrain/seis_stud
 The station section of the Key concepts guide and the `StationLookup` overview say that candidates at different positions match nothing. But a station table with conflicting coordinates for the same channel and the same start date gives a `StationPositionWarning` and a receiver: the first row's. Reversing the rows changes the receiver. The reproduction gives two longitudes for `XY.STA..BHZ`, then reverses the rows: the general rule predicts no receiver either way, and the two calls return −118° and −117°, each with a warning that the first entry was kept. The `core.channel_table` docstring documents this (duplicate channel and start-date rows are dropped before lookup); the guide does not. Expected: the guide states the exception before the conflict rule. [seis#36](https://github.com/seisbrain/seis/issues/36)
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: none (a defect in seis's documentation; no program output to compare)
+## Oracle: none — a defect in seis's documentation
 
 B1 is about what seis's guide says, not about a result. HASH's own station lookup has no rule for this case to compare with: it reads no dates, finds the station code by binary search and takes the first row with a matching component and network that it meets from there (`GETSTAT_TRI` in `station_subs.f`), so among duplicate rows its choice depends on where the search lands.
 :::
