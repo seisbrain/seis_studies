@@ -19,7 +19,7 @@ These are the scripts, data sources and environment record of the case study at 
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    ```
 
-   That build is optimised (`-O3`). To check that the results do not depend on it, the oracle scripts also run an unoptimised build (`-O0`) when `HYPODD_O0_BIN_DIR` names one, made from the same downloaded source:
+   That build is optimised (`-O3`). To check that the results do not depend on it, the oracle scripts also run an unoptimised build (`-O0`) when `HYPODD_O0_BIN_DIR` names one, made from the same downloaded source. The committed results include that check, so `CHECK_COMMITTED=1` needs it:
 
    ```bash
    cmake -S seis-src -B hypodd-O0 -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSEIS_HYPODD=ON \

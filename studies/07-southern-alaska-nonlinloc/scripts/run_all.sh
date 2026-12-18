@@ -27,6 +27,13 @@ $PY scripts/41_oracle_figures.py       # fig/oracle_peaks.*
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
 
+# Optional: CHECK_COMMITTED=1 fails if this run changed a committed file in results/. A rerun on
+# the study's own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study").
+if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
+  git rev-parse --git-dir > /dev/null 2>&1 || { echo "CHECK_COMMITTED=1 needs a git checkout" >&2; exit 1; }
+  git diff --exit-code --stat -- results/ || { echo "results/ differs from the committed results" >&2; exit 1; }
+fi
+
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
