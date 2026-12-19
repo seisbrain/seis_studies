@@ -26,6 +26,7 @@ $PY scripts/02_figures.py
 # the results this run wrote, then runs the original on the same inputs.
 $PY scripts/40_oracle_hash.py           # results/oracle_*.csv|json
 $PY scripts/41_polarity_check.py        # results/oracle_polarity_check.csv|json
+$PY scripts/42_oracle_figures.py        # fig/oracle_rotations.*
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
