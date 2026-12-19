@@ -342,6 +342,12 @@ def compare_locations(x, y, legacy):
                weighted_s=1 if legacy else 2)
     within = np.logical_and.reduce([rows[k] <= t + 1e-12 for k, t in tol.items()])
     rows["within"] = within & both
+    # the same as the original prints it: epicentre to 0.01 minutes, depth to 0.01 km, time to 0.01 s
+    # (the original's values lie on that grid, so seis's round to them within half a unit)
+    rows["identical_to_the_print"] = both & np.logical_and.reduce([
+        ((m.latitude - m.latitude_oracle).abs() * 60 < 0.005).to_numpy(),
+        ((m.longitude - m.longitude_oracle).abs() * 60 < 0.005).to_numpy(),
+        (rows.depth_km < 0.005).to_numpy(), (rows.time_s < 0.005).to_numpy()])
     # where both stopped iterating (hyp2000's ITR; seis's iterations, where it reports them)
     rows["iterations"], rows["iterations_oracle"] = m.iterations, m.iterations_oracle
     known = both & m.iterations.notna() & m.iterations_oracle.notna()
@@ -353,6 +359,7 @@ def compare_locations(x, y, legacy):
         outside_tolerance_same_stop=int((~rows.within & same).sum()),
         outside_tolerance_other_stop=int((~rows.within & known & ~same).sum()))
     return rows, dict(events=len(m), located_by_both=int(both.sum()), within_all=int(rows.within.sum()),
+                      identical_to_the_print=int(rows.identical_to_the_print.sum()),
                       tolerances=tol, largest={k: float(rows.loc[both, k].max()) for k in tol},
                       median={k: float(rows.loc[both, k].median()) for k in tol}, stop_iterations=stops)
 
@@ -486,8 +493,9 @@ location["top_20_layers"] = compare_locations(seis_20, oracle_20, True)[1]
 # original's own spread there (the same five variants, the restart from its solutions there), and
 # where each stops iterating.
 def visits(depths, bands):
-    """Whether any of the depths (km) lies in one of the bands (top, next top)."""
-    return any(a <= z <= b for z in depths for a, b in bands)
+    """Whether any of the printed depths (km, to 0.01) lies in one of the layers (top, next top):
+    HYTRH puts a source in the layer whose top is the last at or above it."""
+    return any(a <= z < b for z in depths for a, b in bands)
 
 
 bands = stock_ties["p"] + stock_ties["s"]
