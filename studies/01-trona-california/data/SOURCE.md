@@ -1,6 +1,6 @@
 # Data sources for the Trona case study
 
-The first run's downloads were made on 2026-12-16. The run shown, on 2026-12-17, fetched everything again with the study's scripts: `scripts/00_fetch_data.sh` with the user agent `generic-research-client/1.0`, and `scripts/02b_download_waveforms.sh` with `Mozilla/5.0 (generic research client)`, sequentially or at most three connections at a time. The counts below are those of the first download unless a second is given. Downloaded files are data only: nothing here is executed, and Python reads them with `python -I` from scripts kept in `../scripts/`.
+The run shown uses the catalogs, station metadata, faults and ruptures fetched on 2026-12-17, and the waveforms fetched on 2026-12-19 (byte for byte those of 2026-12-17), with the study's scripts: `scripts/00_fetch_data.sh` with the user agent `generic-research-client/1.0`, and `scripts/02b_download_waveforms.sh` with `Mozilla/5.0 (generic research client)`, sequentially or at most three connections at a time. The counts below are those of a first download on 2026-12-16 unless a second is given. Downloaded files are data only: nothing here is executed, and Python reads them with `python -I` from scripts kept in `../scripts/`.
 
 `scripts/00_fetch_data.sh` repeats every query below that the scripts depend on, and writes `scedc_events/months.txt` and `fm_ids.txt` (the ids of the focal-mechanism query) itself; the first looks (`test_scedc.xml`, `stations_text.txt`, the 2019 detail files) are not repeated.
 
@@ -29,7 +29,7 @@ Study period: 2024-12-16T00:00 to 2026-12-16T00:00 UTC. Study box: 35.49–36.03
 
 | Files | Query | Notes |
 |---|---|---|
-| `waveforms/events/req_<batch>_<n>.mseed` | `POST https://service.scedc.caltech.edu/fdsnws/dataselect/1/query` with the bodies in `waveform_requests/events/` (made by `scripts/02_waveform_requests.py`, sent by `scripts/02b_download_waveforms.sh`) | One request per event: the 1004 earthquakes of M ≥ 1.0 (`waveform_requests/events.csv`), channels HHZ, HHN, HHE of the 24 broadband stations within 0.65° of Trona that SCEDC archives (CI.CCC CLC DAW DTP FSR GSC JRC2 LRL MPM RPK RRC SEV SLA SRT TOW2 WBM WBP WCS2 WMF WNM WRC2 WRV2 WVP2, NN.QSM), origin − 10 s to origin + 35 s. SCEDC's POST service returns no data (HTTP 204) for wildcard channels (`HH?`), so the channels are listed. The PB borehole EH channels and CI.APL were not available from SCEDC. `waveforms_download.log` has the status, size and time of every request. |
+| `waveforms/events/req_<batch>_<n>.mseed` | `POST https://service.scedc.caltech.edu/fdsnws/dataselect/1/query` with the bodies in `waveform_requests/events/` (made by `scripts/02_waveform_requests.py`, sent by `scripts/02b_download_waveforms.sh`) | One request per event: the 1004 earthquakes of M ≥ 1.0 (`waveform_requests/events.csv`), channels HHZ, HHN, HHE of the 24 broadband stations within 0.65° of Trona that SCEDC archives (CI.CCC CLC DAW DTP FSR GSC JRC2 LRL MPM RPK RRC SEV SLA SRT TOW2 WBM WBP WCS2 WMF WNM WRC2 WRV2 WVP2, NN.QSM), origin − 10 s to origin + 35 s. SCEDC's POST service returns no data (HTTP 204) for wildcard channels (`HH?`), so the channels are listed. The PB borehole EH channels and CI.APL were not available from SCEDC. The script prints the HTTP status of every request. |
 
 ## Faults and 2019 ruptures
 

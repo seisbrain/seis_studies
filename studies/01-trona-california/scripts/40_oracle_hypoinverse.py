@@ -12,10 +12,9 @@ The experiments, as in study 02 (scripts/40_oracle_hypoinverse.py there):
 
 - The files are rounded. The original keeps pick times in whole hundredths of a second whatever its
   files hold (hyphs.for, KP) and station coordinates in 0.01 minutes, and its archive header gives
-  the trial to 0.01 s, 0.01 minute and 0.01 km; the wrapper rounds the CRH velocities to 0.01 km/s,
-  its own choice (F5.2 reads an explicit decimal point, so three decimals fit below 10, and seis#57
-  writes them since). So seis also locates from exactly the files hyp2000 read (hypo.io.read_inputs,
-  read_crh), in two steps: in its default mode, which isolates that rounding, and then with
+  the trial to 0.01 s, 0.01 minute and 0.01 km; the wrapper writes the CRH velocities to 0.001 km/s.
+  So seis also locates from exactly the files hyp2000 read (hypo.io.read_inputs, read_crh), in two
+  steps: in its default mode, which isolates that rounding, and then with
   legacy_hypoinverse141=True, which reverts the documented deviations of the default mode: truncated
   calculated times, whole-degree azimuths, rounded station coordinates and depth datum
   (crates/seis-hypoinverse/PORTING.md, "Deliberate differences").
@@ -341,7 +340,7 @@ report = {
     "original_restarted_from_its_own_solutions": dict(
         solutions=len(restart), moved_beyond_the_tolerances=int(restart.original_restart_moves.astype(bool).sum()),
         of_the_not_explained=int(unexplained.original_restart_moves.fillna(False).astype(bool).sum())),
-    "double_precision_original_moves": len(moved),
+    "double_precision_original_beyond_a_tolerance": len(moved),
     "not_explained": strict(unexplained[["comcat_id", "beyond", "epicentre_km", "depth_below_model_top_km", "origin_time_s",
                                          "rms_s", "gap_deg", "original_restart_moves"]].to_dict("records")),
     "page": page,

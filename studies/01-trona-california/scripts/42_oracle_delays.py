@@ -218,7 +218,8 @@ for i in range(n):
         rate = windows[i].stats.sampling_rate
         assert len(a) == len(b) and rate == windows[j].stats.sampling_rate, "windows of one length and rate"
         pad = round(MAX_LAG * rate)
-        # the first window's samples that stay inside the second at every lag: pad to len - pad
+        # the first window's samples that stay inside the second at every lag: pad to len - pad. The
+        # lag is the second's delay behind the first, the sign of the cluster's
         f = correlate_template(b, a[pad:len(a) - pad], mode="valid", normalize="full", demean=True)
         k = int(np.argmax(f))
         measured = 0 < k < len(f) - 1 and f[k] > 0  # a peak at max_lag, or no positive one, is not
@@ -227,7 +228,7 @@ for i in range(n):
             obspy_cc[i, j] = obspy_cc[j, i] = peak
         rows.append(dict(trace=i, other=j, cc=fam.cc.values[i, j], lag=fam.lag.values[i, j],
                          status=int(fam.status.values[i, j]), obspy_measured=measured, obspy_cc=peak,
-                         obspy_lag=starts[i] - starts[j] - (k + d - pad) / rate, refinement=how))
+                         obspy_lag=starts[j] - starts[i] + (k + d - pad) / rate, refinement=how))
 families = pd.DataFrame(rows)
 families["lag_difference"] = families.obspy_lag - families.lag
 families["cc_difference"] = families.obspy_cc - families.cc
@@ -248,7 +249,7 @@ def same_partition(u, v):
 
 
 tree, scipy_clusters = dendrogram(fam.cc.values.copy())
-_, obspy_clusters = dendrogram(obspy_cc.copy())
+obspy_tree, obspy_clusters = dendrogram(obspy_cc.copy())
 both = families[families.status == 0]
 r = report["families"] = dict(
     windows=n, pairs=len(families), measured_pairs=len(both), clusters=len(sizes), largest=int(sizes.max()),
@@ -257,6 +258,7 @@ r = report["families"] = dict(
     largest_lag_difference_s=float(both.lag_difference.abs().max()),
     largest_cc_difference=float(both.cc_difference.abs().max()),
     scipy_linkage_largest_difference=float(np.abs(tree - fam.linkage.values).max()),
+    obspy_linkage_largest_difference=float(np.abs(obspy_tree - fam.linkage.values).max()),
     scipy_same_clusters=same_partition(scipy_clusters, fam.cluster.values),
     obspy_same_clusters=same_partition(obspy_clusters, fam.cluster.values),
     tolerance="the same pairs measured, lags and cc within 1e-9 (s); SciPy's dendrogram within 1e-12 and the "
@@ -264,6 +266,7 @@ r = report["families"] = dict(
 r["check"] = "passed" if (
     r["same_pairs_measured"] == len(families) and r["largest_lag_difference_s"] <= EXACT
     and r["largest_cc_difference"] <= EXACT and r["scipy_linkage_largest_difference"] < 1e-12
+    and r["obspy_linkage_largest_difference"] < 1e-12
     and r["scipy_same_clusters"] and r["obspy_same_clusters"]) else "failed"
 report["verdicts"] = {k: f"none: no original program; independent check {report[k]['check']}" for k in ("delays", "families")}
 (OUT / "oracle_delays.json").write_text(json.dumps(report, indent=1, ensure_ascii=False, allow_nan=False) + "\n")

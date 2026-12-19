@@ -34,7 +34,6 @@ out.mkdir(parents=True, exist_ok=True)
             files=len(files),
             seconds=elapsed,
             counts={n: len(getattr(tables, n)) for n in names},
-            old_commit="db759e8",
         ),
         indent=2,
     )

@@ -12,19 +12,43 @@ import json, time
 import numpy as np, pandas as pd
 import seis
 from seis import source
-from common import OUT, batches, comcat_id, hk_model, inventory, load_tables, plot_data
+from common import (
+    OUT,
+    ROOT,
+    batches,
+    comcat_id,
+    hk_model,
+    inventory,
+    load_tables,
+    plot_data,
+)
 
 inv = inventory()
 model = hk_model()
 
 cat = load_tables(sys.argv[1] if len(sys.argv) > 1 else "tables_hypo")
+requested = pd.read_csv(ROOT / "data/waveform_requests/events.csv").set_index(
+    "event_id"
+)
+record_starts = pd.to_datetime(requested.time).dt.tz_localize(None) - pd.Timedelta(
+    "10s"
+)
 mag_rows, fit_rows = [], []
 count = bad_count = 0
+# Records whose every sample lies beyond this many counts sit at the digitizer's rail. clipped_traces
+# looks for flat tops and passes them; they stay in, and the summary says what they do.
+RAIL = 7.9e6
+railed = set()
 response_seconds = 0.0
 for ids, raw in batches():
     count += len(raw)
     flags = source.clipped_traces(raw)
     bad_count += int(flags.clipped.sum())
+    starts = record_starts.loc[ids]
+    for tr in raw:
+        if len(tr.data) and np.abs(tr.data).min() > RAIL:
+            event = (starts - tr.stats.starttime.datetime).abs().idxmin()
+            railed.add((event, tr.stats.station, tr.stats.channel))
     st = seis.Stream([tr for tr, bad in zip(raw, flags.clipped) if not bad])
     start = time.time()
     vel = (
@@ -108,6 +132,25 @@ res = {
         "fc_Hz_median": float(mw.fc.median()),
     },
     "fits_status": fits.status.value_counts().to_dict(),
+}
+# what the railed records do: the spectral fits of their stations, and the events without those fits
+at_rail = pd.Series(
+    [(e, s) in {r[:2] for r in railed} for e, s in zip(fits.event_id, fits.station)],
+    index=fits.index,
+)
+without = source.source_parameters(fits[~at_rail]).set_index("event_id")
+without = without[without.mw_count >= 3]
+changed = (good.mw - without.mw.reindex(good.index)).abs()
+res["railed"] = {
+    "counts_beyond": RAIL,
+    "records": len(railed),
+    "channels": sorted({f"{s}.{c}" for _, s, c in railed}),
+    "fits": int(at_rail.sum()),
+    "good_fits": int((at_rail & (fits.status == 0)).sum()),
+    "events_with_mw_without_them": len(without),
+    "largest_mw_change_without_them": float(changed.max()),
+    "fc_Hz_median_without_them": float(without.fc.median()),
+    "stress_drop_MPa_median_without_them": float(without.stress_drop.median() / 1e6),
 }
 big = mw[mw.scsn >= 2.0]
 res["mw"]["M>=2"] = {

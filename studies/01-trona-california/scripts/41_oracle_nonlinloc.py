@@ -206,9 +206,7 @@ j = SEIS.join(first, rsuffix="_a", how="inner")
 assert len(j) == len(EVENT_IDS) and np.allclose(j.depth, j.depth_a, rtol=0, atol=1e-6)
 assert np.allclose(j.depth_uncertainty, j.depth_uncertainty_a, rtol=1e-9, atol=1e-6)
 assert np.allclose(j.max_horizontal_uncertainty, j.semimajor_m, rtol=1e-9, atol=1e-6)
-# the events seis did not locate keep their SCSN origin in the study's table, and so in the page's numbers
-SKIPPED = SEIS.loc[~SEIS.index.isin(EVENT_IDS), ["latitude", "longitude", "depth", "max_horizontal_uncertainty",
-                                                 "depth_uncertainty"]].rename(columns={"max_horizontal_uncertainty": "semimajor_m"})
+NOT_LOCATED = [comcat_id(e) for e in SEIS.index if e not in EVENT_IDS]  # no picks
 with tempfile.TemporaryDirectory() as tmp:
     gridwork = Path(tmp) / "grids"
     for d in ("model", "time"):
@@ -262,7 +260,7 @@ scsn = t.origins.query("preferred").set_index("event_id")
 
 
 def page_numbers(tab):
-    tab, res = pd.concat([tab[SKIPPED.columns], SKIPPED]), {}
+    res = {}
     for nm, ref in (("hypo", hyp), ("scsn", scsn)):
         k = tab[["latitude", "longitude", "depth"]].join(ref[["latitude", "longitude", "depth"]], rsuffix="_r", how="inner")
         x0, y0 = xy(k.latitude_r, k.longitude_r)
@@ -281,7 +279,7 @@ for k, v in page["seis"].items():
     for a, b in ((v, committed[k]),) if not isinstance(v, dict) else ((v[x], committed[k][x]) for x in v):
         assert np.isclose(a, b, rtol=1e-9, atol=1e-9), k
 pdf = pd.DataFrame([dict(program=p, seed=s, semimajor_m_median=float(x.semimajor_m.median()),
-                         depth_uncertainty_m_median=float(x.depth_uncertainty.median())) for (p, s), x in seeds.items()])  # located only
+                         depth_uncertainty_m_median=float(x.depth_uncertainty.median())) for (p, s), x in seeds.items()])
 pdf.to_csv(OUT / "oracle_nonlinloc_pdf.csv", index=False)
 
 
@@ -299,7 +297,7 @@ def stats(g):
 
 
 comparisons = {c: stats(g) for c, g in per_event.groupby("comparison", sort=False)}
-# seis's oracle-test tolerances for NonLinLoc (tests/oracle_tests/test_nonlinloc.py at bbe14a0, as
+# seis's oracle-test tolerances for NonLinLoc (tests/oracle_tests/test_nonlinloc.py, as
 # studies 02, 07 and 09 use them)
 a, b = comparisons[THEIRS], comparisons["seis"]
 hyp_t = max(a["largest_horizontal_m"], a["largest_depth_m"])
@@ -307,21 +305,21 @@ G1, G2 = "seis on the original's grids", "seis's own grids"
 crit = [
     (f"{G1}: the same events located", "the same", a["events"] - a["located_by_both"], a["events"] == a["located_by_both"]),
     (f"{G1}: hypocentre", "within 1 m", hyp_t, hyp_t <= 1.0),
-    (f"{G1}: origin time", "within 1 ms", a["largest_time_s"], a["largest_time_s"] <= 1e-3),
+    (f"{G1}: origin time", "within 0.001 s", a["largest_time_s"], a["largest_time_s"] <= 1e-3),
     (f"{G1}: used phases", "the same", a["located_by_both"] - a["same_phase_counts"],
      a["located_by_both"] == a["same_phase_counts"]),
     (f"{G2}: the same events located", "the same", b["events"] - b["located_by_both"], b["events"] == b["located_by_both"]),
     (f"{G2}: epicentre", "within 0.085 m", b["largest_horizontal_m"], b["largest_horizontal_m"] <= 0.085),
-    (f"{G2}: depth", "within 24.2 m", b["largest_depth_m"], b["largest_depth_m"] <= 24.15),
-    (f"{G2}: origin time", "within 5.3 ms", b["largest_time_s"], b["largest_time_s"] <= 5.325e-3),
-    (f"{G2}: RMS", "within 1.8 ms", b["largest_rms_s"], b["largest_rms_s"] <= 1.845e-3)]
+    (f"{G2}: depth", "within 24.15 m", b["largest_depth_m"], b["largest_depth_m"] <= 24.15),
+    (f"{G2}: origin time", "within 0.005325 s", b["largest_time_s"], b["largest_time_s"] <= 5.325e-3),
+    (f"{G2}: RMS", "within 0.001845 s", b["largest_rms_s"], b["largest_rms_s"] <= 1.845e-3)]
 tolerances = [dict(criterion=c, tolerance=w, observed=v, met=bool(ok)) for c, w, v, ok in crit]
 met = {x["criterion"]: x["met"] for x in tolerances}
 spread = {col: {p: [float(g[col].min()), float(g[col].max())] for p, g in pdf.groupby("program")}
           for col in ("semimajor_m_median", "depth_uncertainty_m_median")}
 overlap = {c: bool(r["seis"][0] <= r["original"][1] and r["original"][0] <= r["seis"][1]) for c, r in spread.items()}
 report = dict(
-    events=dict(selected=len(SEIS), located=len(EVENT_IDS), not_located=[comcat_id(e) for e in SKIPPED.index]),
+    events=dict(selected=len(SEIS), located=len(EVENT_IDS), not_located=NOT_LOCATED),
     control=control_text, stations=len(STATIONS), comparisons=comparisons, tolerances=tolerances,
     grids=dict(grids=len(gr), largest_rel=float(gr.largest_rel.max()), mean_rel=float(gr.mean_rel.mean()),
                largest_s=float(gr.largest_s.max())),

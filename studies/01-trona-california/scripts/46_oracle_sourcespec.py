@@ -15,9 +15,7 @@ stage before, batch by batch as scripts/14_source.py runs seis.
 
 The settings are seis's defaults; the matching SourceSpec settings are in results/oracle_sourcespec.json.
 seis must reproduce results/source_summary.json. A spectrum beyond its tolerance is computed again with
-seis's FFT of every sample at seis's frequencies, which must then agree: an even window (difference 1) or
-a window whose band ends on a tie between two frequencies, which seis and numpy break differently
-(seis#64, a seis defect). A fit that SourceSpec or seis refuses counts as explained only when seis's
+seis's FFT of every sample, which must then agree: an even window (difference 1). A fit that SourceSpec or seis refuses counts as explained only when seis's
 misfit is not larger. The clipping screen (one record of 63,667) is seis's own and is not compared.
 
 Writes results/oracle_source_fits.csv, oracle_source_events.csv and oracle_sourcespec.json.
@@ -53,7 +51,7 @@ PART = int(sys.argv[1]) if len(sys.argv) > 1 else None  # the process of one par
 warnings.simplefilter("ignore")
 RESPONSE = dict(output="VEL", pre_filt=(0.2, 0.4, 40.0, 45.0), water_level=60)
 D = source.DEFAULTS
-SPECTRA = dict(freq_min=D["freq_min"], freq_max=D["freq_max"], taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
+SPECTRA = dict(freqmin=D["freqmin"], freqmax=D["freqmax"], taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
 RELATIVE = ("signal_relative", "noise_relative", "weight_relative", "snr_relative")
 inv, model = inventory(), hk_model()
 TOPS, VP, VS = (model[k].values for k in ("depth", "vp", "vs"))
@@ -103,7 +101,7 @@ def hypocentral(ev, lat, lon, elevation):
 CFG = sso.layered(sso.config(
     wave_type="S", weighting=D["weighting"], inv_algorithm="TNC", fc_min_max=None,
     t_star_min_max=[D["t_star_min"], D["t_star_max"]], free_surface_amplification=D["free_surface"],
-    rps=D["radiation_s"], rpp=D["radiation_p"], geom_spread_model=D["geometric_spreading"],
+    rps=D["s_radiation"], rpp=D["p_radiation"], geom_spread_model=D["geometric_spreading"],
     geom_spread_n_exponent=D["spreading_exponent"], geom_spread_cutoff_distance=D["spreading_cutoff"] / 1e3,
     Mw_0_variability=D["mw_variability"], nIQR=D["n_iqr"], spectral_smooth_width_decades=D["smooth_width"]),
     TOPS, VP, VS, np.full(len(VP), 2500.0))
@@ -213,7 +211,7 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
 
     # --- Spectra, fits and energies: SourceSpec on seis's input of each stage
     w1, g1, objects, check = sso.spectra(spec, vel, **SPECTRA)
-    w2, g2, objects_seis_fft, _ = sso.spectra(spec, vel, **SPECTRA, every_sample=True, seis_frequencies=True)
+    w2, g2, objects_seis_fft, _ = sso.spectra(spec, vel, **SPECTRA, every_sample=True)
     assert len(w1) == len(w2) and len(g1) == len(g2)
     windows.append(w1.assign(relative_seis_fft=w2.relative.to_numpy()))
     groups.append(g1.assign(**{f"{c}_seis_fft": g2[c].to_numpy() for c in RELATIVE}))
@@ -300,7 +298,7 @@ for column, _, _ in sso.PARAMETERS.values():
                        same_nan=bool((a.isna() == b.isna()).all()),
                        counts_equal=bool((averages[column + "_count"] == averages["oracle_" + column + "_count"]).all()))
 off = windows[windows.relative > 1e-9]
-odd, tie = off.n_samples % 2 == 1, off.band_differs.astype(bool)
+odd = off.n_samples % 2 == 1
 
 
 def group_key(table):
@@ -320,12 +318,10 @@ def spread(g):
 
 
 groups["beyond"] = (groups[list(RELATIVE)] > 1e-9).any(axis=1)
-combined_by_cause, keys = {}, group_key(groups)
-for cause, part in (("band tie", off[odd & tie]), ("even window", off[~odd])):
-    members = set(group_key(part))
-    g = groups[groups.beyond & np.array([k in members for k in keys])]
-    combined_by_cause[cause] = dict(spectra=len(g), **{f"largest_{c}": float(g[c].max()) if len(g) else None for c in (
-        "signal_relative", "noise_relative", "weight_absolute", "snr_relative")})
+members = set(group_key(off[~odd]))
+g = groups[groups.beyond & np.array([k in members for k in group_key(groups)])]
+combined_even = dict(spectra=len(g), **{f"largest_{c}": float(g[c].max()) if len(g) else None for c in (
+    "signal_relative", "noise_relative", "weight_absolute", "snr_relative")})
 energy_rows["relative"] = energy_off
 top = energy_rows.loc[energy_rows.relative.idxmax()]
 rule_alone = (energy_rows.energy - energy_rows.oracle_energy_seis_fft).abs() / energy_rows.oracle_energy_seis_fft
@@ -353,14 +349,14 @@ summary = dict(
                   identical=int((station_ml.difference == 0).sum()),
                   station_counts_equal=bool((station_ml.stations == station_ml.oracle_stations).all())),
     component_spectra=dict(
-        even_windows_relative=spread(off[~odd]), band_tie_windows_relative=spread(off[odd & tie]),
+        even_windows_relative=spread(off[~odd]),
         padded_windows=int((windows.samples_outside > 0).sum()), most_samples_outside=int(windows.samples_outside.max()),
         beyond=where(off, ["station", "channel", "kind", "n_samples", "relative", "relative_frequency"]) if len(off) <= 20 else None,
         tolerance=1e-9, spectra=len(windows), observed=float(windows.relative.max()), nan_pattern_equal=bool(windows.same_nan.all()),
-        beyond_tolerance=len(off), even_windows=int((~odd).sum()), band_tie_windows=int((odd & tie).sum()),
-        unexplained_windows=int((odd & ~tie).sum()), observed_seis_fft=float(windows.relative_seis_fft.max())),
+        beyond_tolerance=len(off), even_windows=int((~odd).sum()),
+        unexplained_windows=int(odd.sum()), observed_seis_fft=float(windows.relative_seis_fft.max())),
     combined_spectra=dict(
-        within=int((~groups.beyond).sum()), beyond_by_cause=combined_by_cause,
+        within=int((~groups.beyond).sum()), beyond_with_even_windows=combined_even,
         smoothed_snr_at_most_1_at_every_frequency=dict(
             spectra=len(no_signal), beyond=int(no_signal.beyond.sum()),
             fit_statuses={str(k): int(n) for k, n in no_signal.status.value_counts().items()}),
@@ -369,7 +365,7 @@ summary = dict(
         tolerance=1e-9, spectra=len(groups), observed=float(groups[list(RELATIVE)].max().max()),
         observed_seis_fft=float(groups[[c + "_seis_fft" for c in RELATIVE]].max().max()), smoothing_replica=float(max(smoothing))),
     fits=dict(
-        tolerance=dict(mw=1e-3, fc_relative=5e-3, t_star=5e-4, misfit="seis at most 1e-6 above"), station_fits=len(fit_rows),
+        tolerance=dict(mw=1e-3, fc_relative=5e-3, t_star=5e-4, misfit="seis's at most a relative 1e-6 above"), station_fits=len(fit_rows),
         seis_misfit_larger=where(larger, ["station", "status", "oracle_status", "misfit_ratio", "mw_difference",
                                           "fc_relative", "t_star_difference"]),
         seis_fitted=len(fitted), both_fitted=len(both), within=int(tol_fit.sum()), seis_misfit_not_larger=int(seis_better.sum()),
@@ -448,7 +444,7 @@ c = summary["component_spectra"]
 for k in ("component_spectra", "combined_spectra"):
     if v[k] == "differs: not explained" and c["unexplained_windows"] == 0 and max(
             c["observed_seis_fft"], summary["combined_spectra"]["observed_seis_fft"]) <= 1e-9:
-        v[k] = "differs: seis defect" if c["band_tie_windows"] else "differs: documented deviation"
+        v[k] = "differs: documented deviation"
 v["medium"] = "identical" if same_medium else "differs: not explained"
 v["derived"] = "agrees within tolerance" if all(x["observed"] <= 1e-12 for x in derived.values()) else "differs: not explained"
 v["averages"] = "agrees within tolerance" if all(

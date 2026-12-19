@@ -7,13 +7,9 @@ The wrapper of seis's own oracle tests (seis.test.reference.hypodd) writes the p
 files from the same located catalog, stations and model and reads their outputs.
 
 - ph2dt on the catalog's picks against seis's ph2dt_differential_times (scripts/09_hypodd_ct.py),
-  row by row: event pair, station, phase, travel times and weight. seis leaves out picks whose
-  arrival weighs them 0; the original is also given the catalog without them.
+  row by row: event pair, station, phase, travel times and weight.
 - hypoDD on seis's ph2dt rows alone (scripts/09_hypodd_ct.py) and with the correlation times the
   study keeps (scripts/15_relocate.py), with the same settings and iterations, event by event.
-- What the differences come from: seis on the files the original read (its printed precision),
-  hypoDD with every real in double precision (HYPODD_F64_BIN_DIR, compiler flags only; REPRODUCE.md),
-  and hypoDD after its own ph2dt.
 
 Writes results/oracle_ph2dt.json, oracle_hypodd_events.csv and oracle_hypodd.json.
 """
@@ -38,7 +34,6 @@ from common import OUT, comcat_id, hk_model, inventory, load_tables, rotate, xy 
 BIN = Path(os.environ.get("SEIS_BIN_DIR", ""))
 if not all((BIN / p).is_file() for p in ("ph2dt", "hypoDD")):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs, built with SEIS_HYPODD=ON (REPRODUCE.md)")
-F64 = Path(os.environ["HYPODD_F64_BIN_DIR"]) if os.environ.get("HYPODD_F64_BIN_DIR") else None
 warnings.simplefilter("ignore")
 
 
@@ -95,26 +90,15 @@ numbers = event_numbers(objects)
 by_number = {v: k for k, v in numbers.items()}
 
 
-def original(work, binary=None, catalog=objects, **kw):
+def original(work, **kw):
     """hypoDD through the wrapper; its relocated events, depths below sea level."""
     work.mkdir()
-    os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
-    try:
-        ref_hdd.relocate(catalog, inv, model, workdir=work, **kw)
-    finally:
-        os.environ["SEIS_BIN_DIR"] = str(BIN)
+    ref_hdd.relocate(objects, inv, model, workdir=work, **kw)
     r = _read_reloc(work / "hypoDD.reloc")
     r = r[r.number.isin(list(by_number))]
     return pd.DataFrame(dict(latitude=r.latitude.to_numpy(), longitude=r.longitude.to_numpy(),
                              depth=r.depth.to_numpy() * 1000 + TOP, relocated=True),
                         index=pd.Index(r.number.map(by_number), name="event_id"))
-
-
-def on_files(work):
-    """seis on the files the original read (their depths are below the model's top)."""
-    out = hdd.relocate_tables(**hdd.io.read_inputs(work / "hypoDD.inp"))
-    out = out[out.relocated].assign(event_id=lambda x: x.event_id.astype(int).map(by_number))
-    return out.set_index("event_id")[["latitude", "longitude", "depth", "relocated"]].assign(depth=lambda x: x.depth + TOP)
 
 
 def read_dt_ct(path):
@@ -153,27 +137,13 @@ def compare_ph2dt(theirs):
         largest_weight_difference=float((both.weight.round(4) - both.weight_o).abs().max()))
 
 
-# the catalog without the picks that its preferred origin (seis's Hypoinverse location) weighs 0
-zero, removed = objects.copy(), 0
-for e in zero:
-    o = e.preferred_origin() or e.origins[-1]
-    ids = {str(a.pick_id) for a in o.arrivals if a.time_weight == 0}
-    removed += len(ids)
-    e.picks = [p for p in e.picks if str(p.resource_id) not in ids]
-    o.arrivals = [a for a in o.arrivals if str(a.pick_id) not in ids]
-
 inputs = {CT: dict(catalog_dt=ph), ALL: dict(catalog_dt=ph, cross_dt=CC_TEXT, iterations=[list(r) for r in SCHEDULE])}
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     for k, (data, kw) in enumerate(inputs.items()):
         runs[data, "original"] = original(tmp / f"dd{k}", **kw)
-        runs[data, "seis on the original's files"] = on_files(tmp / f"dd{k}")
-        if F64 is not None:
-            runs[data, "double-precision original"] = original(tmp / f"f64{k}", F64, **kw)
-    runs[CT, "original with its ph2dt"] = original(tmp / "ph2dt")
-    runs[CT, "original with its ph2dt, zero-weight picks removed"] = original(tmp / "zero", catalog=zero)
-    ph2dt = {"picks_with_weight_0": removed, "as given": compare_ph2dt(read_dt_ct(tmp / "ph2dt" / "dt.ct")),
-             "zero-weight picks removed": compare_ph2dt(read_dt_ct(tmp / "zero" / "dt.ct"))}
+    original(tmp / "ph2dt")
+    ph2dt = {"comparison": compare_ph2dt(read_dt_ct(tmp / "ph2dt" / "dt.ct"))}
 
 
 def rows_identical(c):
@@ -181,15 +151,13 @@ def rows_identical(c):
             and c["largest_weight_difference"] < 5e-5)
 
 
-ph2dt["verdicts"] = {"ph2dt": "identical" if rows_identical(ph2dt["as given"]) else "differs: seis defect"
-                     if rows_identical(ph2dt["zero-weight picks removed"]) else "differs: not explained"}
+ph2dt["verdicts"] = {"ph2dt": "identical" if rows_identical(ph2dt["comparison"]) else "differs: not explained"}
 (OUT / "oracle_ph2dt.json").write_text(json.dumps(strict(ph2dt), indent=1, allow_nan=False) + "\n")
 print(json.dumps(strict(ph2dt), indent=1))
 
 for k, t in runs.items():
     runs[k] = t[t.relocated][["latitude", "longitude", "depth"]]
-columns = ("seis", "original", "double-precision original")
-events = pd.concat([runs[ALL, k].add_suffix(f" ({k})") for k in columns if (ALL, k) in runs], axis=1).sort_index()
+events = pd.concat([runs[ALL, k].add_suffix(f" ({k})") for k in ("seis", "original")], axis=1).sort_index()
 events.index = events.index.map(comcat_id)
 events.round({c: 1 if c.startswith("depth") else 7 for c in events}).to_csv(OUT / "oracle_hypodd_events.csv")
 
@@ -211,7 +179,7 @@ def pairwise(data, name, base):
                 **{f"{q}_depth_m": float(np.quantile(z, p)) for q, p in (("median", 0.5), ("p90", 0.9), ("p99", 0.99), ("largest", 1))})
 
 
-ORIGINAL, DOUBLE, FILES = "original", "double-precision original", "seis on the original's files"
+ORIGINAL = "original"
 
 
 def apart(a, b, ids):
@@ -222,18 +190,12 @@ def apart(a, b, ids):
     return pd.DataFrame(dict(horizontal_m=np.hypot(xa - xb, ya - yb) * 1000, depth_m=(a.depth - b.depth).abs()), index=ids)
 
 
-# the events that seis and the original place more than 200 m apart horizontally or 1 km in depth, and how far
-# the original moves them when only its precision changes
+# the events that seis and the original place more than 200 m apart horizontally or 1 km in depth
 far = apart("seis", ORIGINAL, runs[ALL, "seis"].index)
-far = far[(far.horizontal_m > 200) | (far.depth_m > 1000)].sort_values("horizontal_m").index
-tail = {f"{a} against {b}": {comcat_id(e): [round(float(v), 1) for v in r] for e, r in zip(far, apart(a, b, far).to_numpy())}
-        for a, b in (("seis", ORIGINAL), (DOUBLE, ORIGINAL), (DOUBLE, "seis")) if (ALL, a) in runs}
-wanted = [(d, a, b) for d in (CT, ALL) for a, b in (
-    (ORIGINAL, "seis"), (DOUBLE, "seis"), (FILES, "seis"), (ORIGINAL, FILES), (DOUBLE, FILES), (DOUBLE, ORIGINAL))] + [
-    (CT, "original with its ph2dt", ORIGINAL), (CT, "original with its ph2dt", "seis"),
-    (CT, "original with its ph2dt, zero-weight picks removed", ORIGINAL)]
-comparison = [pairwise(*w) for w in wanted if (w[0], w[1]) in runs and (w[0], w[2]) in runs]
-by = {(c["data"], c["run"], c["against"]): c for c in comparison}
+far = far[(far.horizontal_m > 200) | (far.depth_m > 1000)].sort_values("horizontal_m")
+tail = {comcat_id(e): [round(float(v), 1) for v in r] for e, r in zip(far.index, far.to_numpy())}
+comparison = [pairwise(data, ORIGINAL, "seis") for data in (CT, ALL)]
+by = {c["data"]: c for c in comparison}
 
 # --- The page's numbers from each program (scripts/18_relocation_figures.py and 23_report_checks.py) --
 grow = pd.read_pickle(OUT / "growclust_table.pkl").set_index("event_id")
@@ -262,8 +224,8 @@ def page(t):
                 depth_km={k: round(float(np.quantile(z, k)), 2) for k in (0.05, 0.5, 0.95)}, sections=sections)
 
 
-numbers = {run: page(runs[ALL, run]) for run in ("seis", ORIGINAL, DOUBLE) if (ALL, run) in runs}
-numbers |= {f"{run}, {CT}": dict(relocated=len(runs[CT, run])) for run in ("seis", ORIGINAL, DOUBLE) if (CT, run) in runs}
+numbers = {run: page(runs[ALL, run]) for run in ("seis", ORIGINAL)}
+numbers |= {f"{run}, {CT}": dict(relocated=len(runs[CT, run])) for run in ("seis", ORIGINAL)}
 kept, checks = (json.loads((OUT / f"{f}.json").read_text()) for f in ("relocator_comparison", "report_checks"))
 s = numbers["seis"]
 assert s["in_both"] == kept["n_both"] and s["dz_abs_median_m"] == kept["dz_abs_median_m"]
@@ -283,18 +245,14 @@ def within(c):
 
 tolerances, verdicts = [], {}
 for data in (CT, ALL):
-    c = by[data, ORIGINAL, "seis"]
+    c = by[data]
     tolerances += [dict(data=data, criterion="the same events relocated", tolerance="all", observed=c["same_relocated"],
                         met=c["same_relocated"])] + [
         dict(data=data, criterion=k, tolerance=f"< {v} m", observed=c[k], met=c[k] < v) for k, v in CAPS.items()]
-    # a documented deviation (PORTING.md, "Single vs double precision") where the double-precision
-    # original agrees within the same caps, with seis or with seis on the original's printed files
-    verdicts[f"hypodd, {data}"] = (
-        "agrees within tolerance" if within(c) else "differs: documented deviation"
-        if within(by.get((data, DOUBLE, "seis"))) or within(by.get((data, DOUBLE, FILES))) else "differs: not explained")
+    verdicts[f"hypodd, {data}"] = "agrees within tolerance" if within(c) else "differs: not explained"
 report = dict(settings=dict(iterations=[list(r) for r in SCHEDULE], solver="lsqr (more than 50 events)"),
               inputs=dict(catalog_rows=len(ph), correlation_rows=len(good)), comparison=comparison, tail_horizontal_and_depth_m=tail, page=numbers,
-              tolerances=tolerances, verdicts=verdicts, double_precision_build=F64 is not None)
+              tolerances=tolerances, verdicts=verdicts)
 (OUT / "oracle_hypodd.json").write_text(json.dumps(strict(report), indent=1, ensure_ascii=False, allow_nan=False) + "\n")
 pd.set_option("display.width", 250)
 print(pd.DataFrame(comparison).T.to_string())
