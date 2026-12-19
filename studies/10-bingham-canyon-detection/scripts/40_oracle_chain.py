@@ -136,7 +136,9 @@ co.octo_events(oracle_octo.calls[0]["out"]).assign(picks=lambda d: d.picks.map(s
     OUT / "oracle_octo_events.csv", index=False)
 
 # --- Stage 5: location of seis's catalog ----------------------------------------------------------
-oracle_located = co.hypoinverse(catalog, inv, model)
+stage_files = work / "hyp2000"
+stage_files.mkdir()
+oracle_located = co.hypoinverse(catalog, inv, model, workdir=stage_files)
 hypo_rows, hypo_summary = co.compare_locations(located, oracle_located)
 legacy_located_stage = hypo.locate(catalog, inv, model, legacy_hypoinverse141=True)
 legacy_rows, legacy_summary = co.compare_locations(legacy_located_stage, oracle_located)
@@ -149,10 +151,34 @@ cards_located = hypo.locate(cards, inv, model)
 cards_legacy_located = hypo.locate(cards, inv, model, legacy_hypoinverse141=True)
 cards_rows, cards_summary = co.compare_locations(cards_located, oracle_located)
 cards_legacy_rows, cards_legacy_summary = co.compare_locations(cards_legacy_located, oracle_located)
+# The cards are not the only input seis's reference wrapper rounds. It also writes the trial
+# hypocentre (the catalog's origin) to the archive header, to 0.01 s, 0.01 minute and 0.01 km, and the
+# model to CRH files, at this seis commit to 0.01 km/s (this model's P velocities have one decimal, so
+# they are the same). seis starts from the catalog's trial in full. So: both modes on the card times with the
+# header's trial, and with every input as hyp2000 read it, and where each program's iterations stop
+# (seis-hypoinverse PORTING.md at 31a10004, "Reference inputs and the stop test").
+FILE_RUNS = {"card times": ("times",), "card times and header trial": ("times", "trial"),
+             "every input as read": tuple(co.FILE_INPUTS)}
+on_files, file_rows = dict(oracle_iterations=co.stop_iterations(stage_files)), []
+for name, inputs in FILE_RUNS.items():
+    for mode in ("default", "legacy"):
+        located_, iterations = co.locate_on_files(catalog, inv, model, stage_files, inputs=inputs,
+                                                  legacy_hypoinverse141=mode == "legacy")
+        rows, s = co.compare_locations(located_, oracle_located)
+        on_files[f"{name}, {mode}"] = dict(s, iterations=iterations)
+        if name != "card times":  # (cards_rows and cards_legacy_rows already hold those)
+            file_rows.append(rows.assign(mode=f"{mode}, {name}", iterations=iterations,
+                                         oracle_iterations=on_files["oracle_iterations"]))
 hypo_rows.assign(mode="default").to_csv(OUT / "oracle_locations.csv", index=False)
 pd.concat([legacy_rows.assign(mode="legacy"), cards_rows.assign(mode="default, card times"),
-           cards_legacy_rows.assign(mode="legacy, card times")]).to_csv(
+           cards_legacy_rows.assign(mode="legacy, card times"), *file_rows]).to_csv(
     OUT / "oracle_locations_experiments.csv", index=False)
+# The original's own sensitivity to its trial, for the event legacy mode ends elsewhere on the card
+# times (15:10:58): the 81 header trials within one unit of the one it read.
+(main_row,) = np.flatnonzero(cards_legacy_rows.time > 0.1)
+trials = co.header_trials(stage_files, int(main_row))
+trials.to_csv(OUT / "oracle_header_trials.csv", index=False)
+trial_moves = co.trial_moves(catalog, stage_files, int(main_row))
 # How far do pick times that all write the same phase cards (card time plus a uniform offset of at
 # most 0.005 s, 100 seeded draws) move seis from the original's locations, per event and mode?
 rng = np.random.default_rng(20130411)
@@ -185,7 +211,10 @@ arrivals.to_csv(OUT / "oracle_arrivals.csv", index=False)
 
 def location_verdict(summary, mode):
     """The location tolerances of seis's Python oracle test, and for weights also those of
-    seis-hypoinverse's own differential tests (for readings on the residual taper)."""
+    seis-hypoinverse's own differential tests (for readings on the residual taper); beyond them on the
+    card times, what the runs on every input as hyp2000 reads it explain (chain_oracle.explained_verdict)."""
+    files, files_legacy = (on_files[f"every input as read, {m}"] for m in ("default", "legacy"))
+    legacy = mode.startswith("legacy")
     rows = arrivals[arrivals["mode"] == mode]
     beyond = rows[rows.weight_difference > co.HYPO_TOLERANCE["weight"]]
     taper = co.WEIGHT_TOLERANCE["legacy" if mode.startswith("legacy") else "default"]
@@ -195,7 +224,8 @@ def location_verdict(summary, mode):
                                                           "seis_residual_in_rms"]].to_dict("records"),
                 weight_tolerance_differential_tests=taper,
                 weights_within_differential_tests=bool(rows.weight_difference.max() <= taper),
-                **(dict(verdict=co.location_verdict(summary, legacy=mode.startswith("legacy")))
+                **(dict(verdict=co.explained_verdict(summary, files_legacy if legacy else files, files_legacy,
+                                                     legacy=legacy))
                    if mode.endswith("card times") else dict(input=co.SEIS_TIMES)))
 
 
@@ -328,9 +358,7 @@ summary = dict(
                      largest_move=float(max(moved)),
                      depth_uncertainty_km=[float(e.preferred_origin().depth_errors.uncertainty) / 1000 for e in located],
                      card_precision_spread=card_spread,
-                     legacy_verdict="differs: not explained (legacy mode ends the 15:10:58 event at another solution "
-                                    "on the card times Hypoinverse reads; card_precision_spread shows two nearby "
-                                    "solutions, not the cause)"),
+                     on_files=on_files, header_trial=trial_moves, header_trials=co.summarize_trials(trials)),
     end_to_end=end_to_end,
     settings=dict(response=response, taper=dict(max_percentage=0.05, type="hann", max_length=1), band=band,
                   filterpicker=dict(pick.DEFAULTS["filterpicker"]), association=association,
@@ -338,6 +366,11 @@ summary = dict(
                                "as PyOcto's StationSpecificVelocityModel1D directory, tolerance 2 s",
                   hypoinverse=dict(hypo.DEFAULTS)),
 )
+summary["verdict"] = co.worst_verdict(
+    response=summary["response"]["verdict"], bandpass=summary["bandpass"]["verdict"],
+    picks=summary["filterpicker"]["verdict"], association=summary["octo"]["verdict"],
+    location=summary["hypoinverse"]["cards"]["verdict"], legacy_location=summary["hypoinverse"]["cards_legacy"]["verdict"],
+    end_to_end=summary["end_to_end"]["legacy_chain_verdict"])
 save("oracle_comparison", summary)
 shutil.rmtree(work)
 print(json.dumps({k: v for k, v in summary.items() if k != "settings"}, indent=1, default=str)[:6000])

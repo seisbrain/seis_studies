@@ -11,7 +11,8 @@ of its stage, as seis's oracle tests run them:
   defaults) is seis's, its search PyOcto's;
 - `hypoinverse`: Hypoinverse 1.41 (hyp2000) on the same catalog, through
   `seis.test.reference.hypoinverse.locate`, with `compare_locations` from seis's oracle test;
-  `on_cards` gives seis the pick times Hypoinverse reads from the wrapper's phase cards (0.01 s).
+  `on_cards` gives seis the pick times Hypoinverse reads from the wrapper's phase cards (0.01 s),
+  `locate_on_files` every input as Hypoinverse reads it (the trial and the model too).
 """
 
 from __future__ import annotations
@@ -19,7 +20,10 @@ from __future__ import annotations
 from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
+import itertools
 import math
+import shutil
+import tempfile
 
 import numpy as np
 import obspy
@@ -31,10 +35,14 @@ from seis import pick
 from seis.core.velocity import velocity_at
 import seis.test.reference.hypoinverse as ref_hypo
 import seis.test.reference.hypoinverse._fortran as ref_fortran
+import seis.test.reference.hypoinverse.core as ref_core
 import seis.test.reference.hypoinverse.formats as ref_formats
+import seis.locate.hypoinverse.core as hypo_core
+import seis.locate.hypoinverse.io as hypo_io
 from seis.locate.hypoinverse import origin_table
 import seis.test.reference.pick as ref_pick
 import seis.test.reference.pyocto as ref_pyocto
+from seis.test.reference._programs import run_program
 
 # The tolerances of seis's Hypoinverse oracle test (tests/oracle_tests/test_hypoinverse.py): a few
 # units of the archive file the reference reads (0.01 s, 0.01 minute, 0.01 km, whole degrees).
@@ -307,6 +315,208 @@ def on_cards(catalog):
     """`catalog` with every pick at its phase-card time (`card_time`)."""
     return catalog.replace(events=[e.replace(picks=[p.replace(time=card_time(p.time)) for p in e.picks])
                                    for e in catalog])
+
+
+# What seis's arrays take from the files hyp2000 reads, by the kind of input.
+FILE_INPUTS = dict(
+    times=("pick_time",),
+    trial=("trial_latitude", "trial_longitude", "trial_model_depth", "trial_origin_time"),
+    model=("p_model", "s_model"),
+    stations=("station_latitude", "station_longitude", "station_elevation"),
+)
+
+
+def file_inputs(workdir):
+    """What hyp2000 read in `workdir`, as `hypo.locate_arrays` takes it: the pick times from the phase
+    cards (0.01 s), the trial hypocentres from the archive headers (0.01 s, 0.01 minute, 0.01 km), the
+    station coordinates (0.0001 minute, whole metres) and the CRH models (velocities to 0.01 km/s). These
+    decimals are those seis's reference wrapper writes at the study's seis commit, not all of them the
+    files' limit: a CRH velocity below 10 km/s could have three (`crh_three_decimals`)."""
+    data, _ = hypo_io.read_inputs(Path(workdir) / "seis.sta", Path(workdir) / "seis.phs", trials="header")
+    models = {f"{w}_model": hypo_io.read_crh(Path(workdir) / f"seis_{w}.crh")[1] for w in "ps"}
+    return data | models
+
+
+def trial_moves(catalog, workdir, event):
+    """How far the trial hyp2000 read for `event` (a row of `catalog`) is from the catalog's origin, which
+    seis starts from, and its model depth. The header's fields (`hyphs.for`, F4.2 for the seconds and
+    the minutes of latitude and longitude, F5.2 for the depth in km) hold at most two decimals of seconds
+    and minutes of 1 or more and of a depth of 10 km or more; of smaller values they could hold three,
+    and two is the choice of seis's reference wrapper."""
+    read, origin = file_inputs(workdir), catalog[event].preferred_origin()
+    return dict(event_id=str(catalog[event].resource_id), model_depth_km=float(read["trial_model_depth"][event]) / 1000,
+                time=abs(float(read["trial_origin_time"][event]) - origin.time.timestamp),
+                latitude_minutes=abs(float(read["trial_latitude"][event]) - origin.latitude) * 60,
+                longitude_minutes=abs(float(read["trial_longitude"][event]) - origin.longitude) * 60)
+
+
+def locate_on_files(catalog, inventory, model, workdir, inputs=tuple(FILE_INPUTS), **settings):
+    """`hypo.locate` with the arrays it passes to its core replaced by those hyp2000 read in `workdir`
+    (`file_inputs`; `inputs` names the kinds to replace, and the others stay as seis has them).
+    Returns the located catalog and the iterations of each event."""
+    read = file_inputs(workdir)
+    original, calls = hypo_core.locate_arrays, []
+
+    def locate_arrays(**kw):
+        for k in ("event_offsets", "pick_station", "pick_phase", "pick_weight_code"):
+            assert np.array_equal(kw[k], read[k]), f"{k}: not the catalog the files were written from"
+        assert np.abs(kw["pick_time"] - read["pick_time"]).max() <= 0.005 + 1e-6
+        calls.append(original(**{**kw, **{k: read[k] for kind in inputs for k in FILE_INPUTS[kind] if k in kw}}))
+        return calls[-1]
+
+    with mock.patch.object(hypo_core, "locate_arrays", locate_arrays):
+        located = hypo_core.locate(catalog, inventory, model, **settings)
+    assert len(calls) == 1
+    return located, [int(n) for n in calls[0]["iterations"]]
+
+
+def stop_iterations(workdir):
+    """The iteration hyp2000 stopped at for each event, from its print file (ITR, under the NSTA NPHS
+    heading), in the order of the events."""
+    lines = (Path(workdir) / "seis.prt").read_text().splitlines()
+    return [int(lines[i + 1].split()[5]) for i, line in enumerate(lines) if line.startswith(" NSTA NPHS")]
+
+
+def archive_model_depths(workdir):
+    """hyp2000's model depths (km below the model top) from its archive, in the order of the events."""
+    return [x.depth_km for x in ref_formats.read_archive(Path(workdir) / "seis.arc")]
+
+
+def crh_three_decimals(path, velocity_model, wave="P"):
+    """A CRH file as seis's reference wrapper writes it since seis#57 (31a10004): velocities and layer
+    tops with three decimals where the five columns hold them, two otherwise (`crh_number` there).
+    The pinned wrapper writes two. `hycrh.for` reads an explicit decimal point in F5.2."""
+    WRITE_CRH(path, velocity_model, wave)
+    m = ref_formats.km_model(velocity_model)
+    tops = m["depth"].values - m["depth"].values[0]
+
+    def number(value):
+        return next(t for t in (f"{value:5.3f}", f"{value:5.2f}") if len(t) == 5)
+
+    head = Path(path).read_text().splitlines()[0]
+    layers = [number(v) + number(z) for v, z in zip(m["vp" if wave.upper() == "P" else "vs"].values, tops, strict=True)]
+    Path(path).write_text("\n".join([head, *layers]) + "\n")
+
+
+WRITE_CRH = ref_formats.write_crh
+
+
+def hypoinverse_three_decimals(catalog, inventory, model, **settings):
+    """`hypoinverse` with the CRH files of `crh_three_decimals`."""
+    with mock.patch.object(ref_core, "write_crh", crh_three_decimals):
+        return hypoinverse(catalog, inventory, model, **settings)
+
+
+def stopped_at(read, stop, **settings):
+    """seis on the arrays `read` of one event (`file_inputs`), ended at iteration `stop`: only the two
+    thresholds of the stop test change (the RMS change, `min_rms_change`, or the step,
+    `min_adjustment`, below which it stops), on which the iterations before the stop do not depend.
+    None where no threshold tried ends it there."""
+    for change, step in [*((c, 1e-6) for c in np.geomspace(1e-8, 1.0, 161)), *((1e-12, s) for s in np.geomspace(1e-2, 1e5, 141))]:
+        out = hypo_core.locate_arrays(**read, min_rms_change=float(change), min_adjustment=float(step), **settings)
+        if out["iterations"][0] == stop:
+            return out
+    return None
+
+
+def apart(ours, theirs):
+    """How far seis's origin (`locate_arrays`, one event) is from hyp2000's (its archive's event): m, s."""
+    return dict(horizontal=gps2dist_azimuth(ours["latitude"][0], ours["longitude"][0], theirs.latitude, theirs.longitude)[0],
+                depth=abs(float(ours["depth"][0]) - theirs.depth * 1000),
+                time=abs(float(ours["origin_time"][0]) - theirs.time.timestamp),
+                rms=abs(float(ours["rms"][0]) - theirs.rms))
+
+
+def one_event(workdir):
+    """hyp2000's origin and stop iteration in `workdir` (one event), and seis's legacy mode on the same
+    files as it stops by itself and ended at hyp2000's iteration (`stopped_at`), each against it."""
+    (theirs,) = ref_formats.read_archive(Path(workdir) / "seis.arc")
+    (stop,) = stop_iterations(workdir)
+    read = file_inputs(workdir)
+    ours = hypo_core.locate_arrays(**read, legacy_hypoinverse141=True)
+    there = stopped_at(read, stop, legacy_hypoinverse141=True)
+    return dict(oracle_iterations=stop, oracle_rms=theirs.rms, oracle_model_depth=theirs.depth_km * 1000,
+                seis_iterations=int(ours["iterations"][0]), seis_rms=float(ours["rms"][0]),
+                seis_model_depth=float(ours["model_depth"][0]), **apart(ours, theirs),
+                **{f"{k}_at_oracle_stop": np.nan if there is None else v
+                   for k, v in apart(ours if there is None else there, theirs).items()})
+
+
+def header_trials(workdir, event):
+    """`one_event` from the 81 header trials within one unit of the one hyp2000 read for `event` (a row
+    of the catalog) in `workdir`: origin time 0.01 s, latitude and longitude 0.01 minute, depth
+    0.01 km, each -1, 0 and 1. A row per trial."""
+    workdir = Path(workdir)
+    blocks, block = [], []
+    for line in (workdir / "seis.phs").read_text().splitlines():
+        block.append(line)
+        if line.startswith("    "):  # the terminator
+            blocks.append(block)
+            block = []
+    head, *rest = blocks[event]
+    fields = dict(d_time=(12, 16), d_latitude=(19, 23), d_longitude=(27, 31), d_depth=(31, 36))  # the header's columns
+    rows = []
+    for step in itertools.product((-1, 0, 1), repeat=4):
+        moved = head
+        for (a, b), n in zip(fields.values(), step, strict=True):
+            value = int(moved[a:b]) + n
+            assert 0 <= value < (6000 if b - a == 4 else 99999), "the unit stays inside its field"
+            moved = f"{moved[:a]}{value:{b - a}d}{moved[b:]}"
+        with tempfile.TemporaryDirectory() as wd:
+            for name in ("seis.sta", "seis_p.crh", "seis_s.crh", "seis.hyp"):
+                shutil.copy(workdir / name, wd)
+            (Path(wd) / "seis.phs").write_text("\n".join([moved, *rest]) + "\n")
+            run_program("hyp2000", cwd=wd, stdin="@seis.hyp\nLOC\nSTO\n")
+            rows.append(dict(zip(fields, step, strict=True)) | one_event(wd))
+    return pd.DataFrame(rows)
+
+
+def summarize_trials(trials):
+    """`header_trials` in summary: at how many of the trials each program stops at which iteration and
+    RMS, over what depths, and at how many their origins agree within the oracle test's tolerances."""
+    def within(suffix=""):
+        return np.logical_and.reduce([trials[k + suffix] <= HYPO_TOLERANCE[k] for k in ("horizontal", "depth", "time", "rms")])
+
+    by_itself, there = within(), within("_at_oracle_stop")
+    same = (trials.seis_iterations == trials.oracle_iterations).to_numpy()
+    out = dict(trials=len(trials), legacy_within_tolerances=int(by_itself.sum()), same_stop_iteration=int(same.sum()),
+               outside_with_another_stop=int((~by_itself & ~same).sum()),
+               stopped_at_the_oracles_iteration=int(trials.horizontal_at_oracle_stop.notna().sum()),
+               within_tolerances_there=int(there.sum()),
+               largest_there={k: float(trials[f"{k}_at_oracle_stop"].max()) for k in ("horizontal", "depth", "time", "rms")})
+    for who in ("oracle", "seis"):
+        out[who] = dict(iterations={str(k): int(n) for k, n in trials[f"{who}_iterations"].value_counts().sort_index().items()},
+                        rms={f"{k:.2f}": int(n) for k, n in trials[f"{who}_rms"].round(2).value_counts().sort_index().items()},
+                        model_depth_km=[float(trials[f"{who}_model_depth"].min() / 1000),
+                                        float(trials[f"{who}_model_depth"].max() / 1000)])
+    return out
+
+
+def explained_verdict(cards, files, files_legacy, legacy=False):
+    """The verdict of a location stage (`legacy`: of seis's legacy mode) from the comparison on the card
+    times and, where that is beyond the tolerances, the runs on every input as hyp2000 reads it:
+    within the tolerances there, the reference wrapper's rounding of the trial and the model is the
+    cause; within them in legacy mode only, so are the documented deviations legacy mode reverts."""
+    on_card_times = location_verdict(cards, legacy=legacy)
+    if not on_card_times.startswith("differs") or location_verdict(files_legacy, legacy=True).startswith("differs"):
+        return on_card_times
+    if not location_verdict(files, legacy=legacy).startswith("differs"):
+        return ("agrees within tolerance (on every input as hyp2000 reads it; on the card times alone, the trial "
+                "and the model, which seis's reference wrapper rounds, move the iteration a location stops at)")
+    return ("differs: documented deviation (seis-hypoinverse PORTING.md, 'Calculated travel times are not truncated "
+            "to 0.01 s' and 'Exact azimuths and station coordinates': on every input as hyp2000 reads it, legacy "
+            "mode, which reverts them, is within the tolerances and the default mode is not)")
+
+
+RANK = ["identical", "agrees within tolerance", "agrees within random variation", "differs: documented deviation",
+        "differs: seis defect", "differs: not explained"]
+
+
+def worst_verdict(**verdicts):
+    """The worst verdict of several stages, and the stages that have it."""
+    rank = {stage: next(i for i, r in enumerate(RANK) if v.startswith(r)) for stage, v in verdicts.items()}
+    low = max(rank.values())
+    return f"{RANK[low]} ({', '.join(k for k, r in rank.items() if r == low)})"
 
 
 def predictions_table(located, catalog, minimum):

@@ -22,29 +22,29 @@
       "uses": {
         "seis": [
           "scripts/01_delta.py:11",
-          "scripts/40_oracle_chain.py:28"
+          "scripts/40_oracle_chain.py:29"
         ],
         "seis.core": [
           "scripts/01_delta.py:12",
-          "scripts/40_oracle_chain.py:29"
+          "scripts/40_oracle_chain.py:30"
         ],
         "seis.pick": [
           "scripts/01_delta.py:12",
-          "scripts/40_oracle_chain.py:29",
-          "scripts/chain_oracle.py:30"
+          "scripts/40_oracle_chain.py:30",
+          "scripts/chain_oracle.py:34"
         ],
         "seis.core.velocity": [
           "scripts/01_delta.py:13",
-          "scripts/40_oracle_chain.py:30"
+          "scripts/40_oracle_chain.py:31"
         ],
         "seis.associate.octo": [
           "scripts/01_delta.py:14",
-          "scripts/40_oracle_chain.py:31",
-          "scripts/chain_oracle.py:28"
+          "scripts/40_oracle_chain.py:32",
+          "scripts/chain_oracle.py:32"
         ],
         "seis.locate.hypoinverse": [
           "scripts/01_delta.py:15",
-          "scripts/40_oracle_chain.py:32"
+          "scripts/40_oracle_chain.py:33"
         ],
         "seis.waveform": [
           "scripts/01_delta.py:16"
@@ -54,57 +54,58 @@
         ],
         "seis.read": [
           "scripts/01_delta.py:43",
-          "scripts/40_oracle_chain.py:58"
+          "scripts/40_oracle_chain.py:59"
         ],
         "seis.read_inventory": [
           "scripts/01_delta.py:44",
-          "scripts/40_oracle_chain.py:59"
+          "scripts/40_oracle_chain.py:60"
         ],
         "seis.core.velocity.layered_model": [
           "scripts/01_delta.py:50",
-          "scripts/40_oracle_chain.py:65",
-          "scripts/40_oracle_chain.py:137"
+          "scripts/40_oracle_chain.py:66",
+          "scripts/40_oracle_chain.py:138"
         ],
         "seis.Stream": [
           "scripts/01_delta.py:76",
-          "scripts/40_oracle_chain.py:80",
-          "scripts/40_oracle_chain.py:247"
+          "scripts/40_oracle_chain.py:81",
+          "scripts/40_oracle_chain.py:300"
         ],
         "seis.pick.filterpicker": [
           "scripts/01_delta.py:83",
-          "scripts/40_oracle_chain.py:82",
-          "scripts/40_oracle_chain.py:195"
+          "scripts/40_oracle_chain.py:83",
+          "scripts/40_oracle_chain.py:228"
         ],
         "seis.associate.octo.associate": [
           "scripts/01_delta.py:86",
-          "scripts/40_oracle_chain.py:91",
-          "scripts/40_oracle_chain.py:120",
-          "scripts/40_oracle_chain.py:123",
-          "scripts/40_oracle_chain.py:161",
-          "scripts/40_oracle_chain.py:196"
+          "scripts/40_oracle_chain.py:92",
+          "scripts/40_oracle_chain.py:121",
+          "scripts/40_oracle_chain.py:124",
+          "scripts/40_oracle_chain.py:194",
+          "scripts/40_oracle_chain.py:229"
         ],
         "seis.core.to_catalog": [
           "scripts/01_delta.py:88",
-          "scripts/40_oracle_chain.py:92",
-          "scripts/40_oracle_chain.py:162",
-          "scripts/40_oracle_chain.py:197"
+          "scripts/40_oracle_chain.py:93",
+          "scripts/40_oracle_chain.py:195",
+          "scripts/40_oracle_chain.py:230"
         ],
         "seis.locate.hypoinverse.locate": [
           "scripts/01_delta.py:89",
-          "scripts/40_oracle_chain.py:93",
-          "scripts/40_oracle_chain.py:138",
-          "scripts/40_oracle_chain.py:141",
-          "scripts/40_oracle_chain.py:147",
-          "scripts/40_oracle_chain.py:198",
-          "scripts/40_oracle_chain.py:209",
-          "scripts/40_oracle_chain.py:215",
-          "scripts/40_oracle_chain.py:217",
-          "scripts/40_oracle_chain.py:229"
+          "scripts/40_oracle_chain.py:94",
+          "scripts/40_oracle_chain.py:139",
+          "scripts/40_oracle_chain.py:144",
+          "scripts/40_oracle_chain.py:150",
+          "scripts/40_oracle_chain.py:152",
+          "scripts/40_oracle_chain.py:231",
+          "scripts/40_oracle_chain.py:262",
+          "scripts/40_oracle_chain.py:268",
+          "scripts/40_oracle_chain.py:270",
+          "scripts/40_oracle_chain.py:282"
         ],
         "seis.locate.hypoinverse.origin_table": [
           "scripts/01_delta.py:90",
-          "scripts/chain_oracle.py:35",
-          "scripts/chain_oracle.py:314"
+          "scripts/chain_oracle.py:42",
+          "scripts/chain_oracle.py:524"
         ],
         "seis.core.to_tables": [
           "scripts/01_delta.py:109"
@@ -119,78 +120,119 @@
         ],
         "seis.pick.DEFAULTS": [
           "scripts/01_delta.py:139",
-          "scripts/40_oracle_chain.py:294"
+          "scripts/40_oracle_chain.py:357"
         ],
         "seis.locate.hypoinverse.DEFAULTS": [
-          "scripts/40_oracle_chain.py:297"
+          "scripts/40_oracle_chain.py:360"
         ],
         "seis.associate.octo.core": [
-          "scripts/chain_oracle.py:29",
-          "scripts/chain_oracle.py:188",
-          "scripts/chain_oracle.py:189"
+          "scripts/chain_oracle.py:33",
+          "scripts/chain_oracle.py:196",
+          "scripts/chain_oracle.py:197"
         ],
         "seis.core.velocity.velocity_at": [
-          "scripts/chain_oracle.py:31",
-          "scripts/chain_oracle.py:217"
+          "scripts/chain_oracle.py:35",
+          "scripts/chain_oracle.py:225"
         ],
         "seis.test.reference.hypoinverse": [
-          "scripts/chain_oracle.py:32"
-        ],
-        "seis.test.reference.hypoinverse._fortran": [
-          "scripts/chain_oracle.py:33"
-        ],
-        "seis.test.reference.hypoinverse.formats": [
-          "scripts/chain_oracle.py:34"
-        ],
-        "seis.test.reference.pick": [
           "scripts/chain_oracle.py:36"
         ],
-        "seis.test.reference.pyocto": [
+        "seis.test.reference.hypoinverse._fortran": [
           "scripts/chain_oracle.py:37"
         ],
+        "seis.test.reference.hypoinverse.core": [
+          "scripts/chain_oracle.py:38",
+          "scripts/chain_oracle.py:406"
+        ],
+        "seis.test.reference.hypoinverse.formats": [
+          "scripts/chain_oracle.py:39"
+        ],
+        "seis.locate.hypoinverse.core": [
+          "scripts/chain_oracle.py:40",
+          "scripts/chain_oracle.py:367"
+        ],
+        "seis.locate.hypoinverse.io": [
+          "scripts/chain_oracle.py:41"
+        ],
+        "seis.test.reference.pick": [
+          "scripts/chain_oracle.py:43"
+        ],
+        "seis.test.reference.pyocto": [
+          "scripts/chain_oracle.py:44"
+        ],
+        "seis.test.reference._programs.run_program": [
+          "scripts/chain_oracle.py:45",
+          "scripts/chain_oracle.py:469"
+        ],
+        "seis.test.reference.hypoinverse.formats.write_crh": [
+          "scripts/chain_oracle.py:401",
+          "scripts/chain_oracle.py:389"
+        ],
         "seis.test.reference.pick.filterpicker110": [
-          "scripts/chain_oracle.py:121"
+          "scripts/chain_oracle.py:129"
         ],
         "seis.pick.filterpicker_arrays": [
-          "scripts/chain_oracle.py:122",
-          "scripts/chain_oracle.py:123"
+          "scripts/chain_oracle.py:130",
+          "scripts/chain_oracle.py:131"
         ],
         "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:175",
-          "scripts/chain_oracle.py:179"
+          "scripts/chain_oracle.py:183",
+          "scripts/chain_oracle.py:187"
         ],
         "seis.associate.octo.core.associate_arrays": [
-          "scripts/chain_oracle.py:193",
-          "scripts/chain_oracle.py:194"
+          "scripts/chain_oracle.py:201",
+          "scripts/chain_oracle.py:202"
         ],
         "seis.associate.octo.core.DEFAULTS.value": [
-          "scripts/chain_oracle.py:206",
           "scripts/chain_oracle.py:214",
-          "scripts/chain_oracle.py:216"
+          "scripts/chain_oracle.py:222",
+          "scripts/chain_oracle.py:224"
         ],
         "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:214"
+          "scripts/chain_oracle.py:222"
         ],
         "seis.associate.octo.TravelTimeModel.table": [
-          "scripts/chain_oracle.py:218"
+          "scripts/chain_oracle.py:226"
         ],
         "seis.test.reference.pyocto.load": [
-          "scripts/chain_oracle.py:236"
+          "scripts/chain_oracle.py:244"
         ],
         "seis.associate.octo.core._SETTINGS": [
-          "scripts/chain_oracle.py:239"
+          "scripts/chain_oracle.py:247"
         ],
         "seis.test.reference.pyocto.associate": [
-          "scripts/chain_oracle.py:252"
+          "scripts/chain_oracle.py:260"
         ],
         "seis.test.reference.hypoinverse.formats._base_minute": [
-          "scripts/chain_oracle.py:302"
+          "scripts/chain_oracle.py:310"
         ],
         "seis.test.reference.hypoinverse._fortran.implied": [
-          "scripts/chain_oracle.py:303"
+          "scripts/chain_oracle.py:311"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/chain_oracle.py:335"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/chain_oracle.py:336"
+        ],
+        "seis.locate.hypoinverse.core.locate_arrays": [
+          "scripts/chain_oracle.py:358",
+          "scripts/chain_oracle.py:364",
+          "scripts/chain_oracle.py:416",
+          "scripts/chain_oracle.py:436"
+        ],
+        "seis.locate.hypoinverse.core.locate": [
+          "scripts/chain_oracle.py:368"
+        ],
+        "seis.test.reference.hypoinverse.formats.read_archive": [
+          "scripts/chain_oracle.py:382",
+          "scripts/chain_oracle.py:433"
+        ],
+        "seis.test.reference.hypoinverse.formats.km_model": [
+          "scripts/chain_oracle.py:390"
         ],
         "seis.test.reference.hypoinverse.locate": [
-          "scripts/chain_oracle.py:353"
+          "scripts/chain_oracle.py:563"
         ]
       }
     },
@@ -213,53 +255,54 @@
           "scripts/01_delta.py:9",
           "scripts/01_delta.py:127",
           "scripts/01_delta.py:39",
-          "scripts/40_oracle_chain.py:27",
-          "scripts/40_oracle_chain.py:54",
-          "scripts/chain_oracle.py:27",
-          "scripts/chain_oracle.py:370"
+          "scripts/40_oracle_chain.py:28",
+          "scripts/40_oracle_chain.py:55",
+          "scripts/chain_oracle.py:31",
+          "scripts/chain_oracle.py:424",
+          "scripts/chain_oracle.py:580"
         ],
         "obspy": [
           "scripts/01_delta.py:10",
-          "scripts/40_oracle_chain.py:25",
-          "scripts/chain_oracle.py:25"
+          "scripts/40_oracle_chain.py:26",
+          "scripts/chain_oracle.py:29"
         ],
         "seis.read": [
           "scripts/01_delta.py:43",
-          "scripts/40_oracle_chain.py:58"
+          "scripts/40_oracle_chain.py:59"
         ],
         "seis.read_inventory": [
           "scripts/01_delta.py:44",
-          "scripts/40_oracle_chain.py:59"
+          "scripts/40_oracle_chain.py:60"
         ],
         "seis.Stream": [
           "scripts/01_delta.py:76",
-          "scripts/40_oracle_chain.py:80",
-          "scripts/40_oracle_chain.py:247"
+          "scripts/40_oracle_chain.py:81",
+          "scripts/40_oracle_chain.py:300"
         ],
         "obspy.read": [
           "scripts/01_delta.py:77",
-          "scripts/40_oracle_chain.py:101"
+          "scripts/40_oracle_chain.py:102"
         ],
         "obspy.Stream": [
           "scripts/01_delta.py:78",
-          "scripts/40_oracle_chain.py:156",
-          "scripts/chain_oracle.py:82",
-          "scripts/chain_oracle.py:92",
+          "scripts/40_oracle_chain.py:189",
+          "scripts/chain_oracle.py:90",
           "scripts/chain_oracle.py:100",
-          "scripts/chain_oracle.py:94",
+          "scripts/chain_oracle.py:108",
+          "scripts/chain_oracle.py:102",
           "scripts/fetch_fdsn.py:31",
           "scripts/fetch_fdsn.py:33"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracle_chain.py:100"
+          "scripts/40_oracle_chain.py:101"
         ],
         "obspy.UTCDateTime": [
-          "scripts/40_oracle_chain.py:185",
+          "scripts/40_oracle_chain.py:218",
           "scripts/fetch_fdsn.py:8",
           "scripts/fetch_fdsn.py:16"
         ],
         "obspy.Trace": [
-          "scripts/chain_oracle.py:94"
+          "scripts/chain_oracle.py:102"
         ],
         "obspy.clients.fdsn.Client": [
           "scripts/fetch_fdsn.py:9",
@@ -290,53 +333,54 @@
           "scripts/01_delta.py:9",
           "scripts/01_delta.py:127",
           "scripts/01_delta.py:39",
-          "scripts/40_oracle_chain.py:27",
-          "scripts/40_oracle_chain.py:54",
-          "scripts/chain_oracle.py:27",
-          "scripts/chain_oracle.py:370"
+          "scripts/40_oracle_chain.py:28",
+          "scripts/40_oracle_chain.py:55",
+          "scripts/chain_oracle.py:31",
+          "scripts/chain_oracle.py:424",
+          "scripts/chain_oracle.py:580"
         ],
         "obspy": [
           "scripts/01_delta.py:10",
-          "scripts/40_oracle_chain.py:25",
-          "scripts/chain_oracle.py:25"
+          "scripts/40_oracle_chain.py:26",
+          "scripts/chain_oracle.py:29"
         ],
         "seis.read": [
           "scripts/01_delta.py:43",
-          "scripts/40_oracle_chain.py:58"
+          "scripts/40_oracle_chain.py:59"
         ],
         "seis.read_inventory": [
           "scripts/01_delta.py:44",
-          "scripts/40_oracle_chain.py:59"
+          "scripts/40_oracle_chain.py:60"
         ],
         "seis.Stream": [
           "scripts/01_delta.py:76",
-          "scripts/40_oracle_chain.py:80",
-          "scripts/40_oracle_chain.py:247"
+          "scripts/40_oracle_chain.py:81",
+          "scripts/40_oracle_chain.py:300"
         ],
         "obspy.read": [
           "scripts/01_delta.py:77",
-          "scripts/40_oracle_chain.py:101"
+          "scripts/40_oracle_chain.py:102"
         ],
         "obspy.Stream": [
           "scripts/01_delta.py:78",
-          "scripts/40_oracle_chain.py:156",
-          "scripts/chain_oracle.py:82",
-          "scripts/chain_oracle.py:92",
+          "scripts/40_oracle_chain.py:189",
+          "scripts/chain_oracle.py:90",
           "scripts/chain_oracle.py:100",
-          "scripts/chain_oracle.py:94",
+          "scripts/chain_oracle.py:108",
+          "scripts/chain_oracle.py:102",
           "scripts/fetch_fdsn.py:31",
           "scripts/fetch_fdsn.py:33"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracle_chain.py:100"
+          "scripts/40_oracle_chain.py:101"
         ],
         "obspy.UTCDateTime": [
-          "scripts/40_oracle_chain.py:185",
+          "scripts/40_oracle_chain.py:218",
           "scripts/fetch_fdsn.py:8",
           "scripts/fetch_fdsn.py:16"
         ],
         "obspy.Trace": [
-          "scripts/chain_oracle.py:94"
+          "scripts/chain_oracle.py:102"
         ],
         "obspy.clients.fdsn.Client": [
           "scripts/fetch_fdsn.py:9",
@@ -367,53 +411,54 @@
           "scripts/01_delta.py:9",
           "scripts/01_delta.py:127",
           "scripts/01_delta.py:39",
-          "scripts/40_oracle_chain.py:27",
-          "scripts/40_oracle_chain.py:54",
-          "scripts/chain_oracle.py:27",
-          "scripts/chain_oracle.py:370"
+          "scripts/40_oracle_chain.py:28",
+          "scripts/40_oracle_chain.py:55",
+          "scripts/chain_oracle.py:31",
+          "scripts/chain_oracle.py:424",
+          "scripts/chain_oracle.py:580"
         ],
         "obspy": [
           "scripts/01_delta.py:10",
-          "scripts/40_oracle_chain.py:25",
-          "scripts/chain_oracle.py:25"
+          "scripts/40_oracle_chain.py:26",
+          "scripts/chain_oracle.py:29"
         ],
         "seis.read": [
           "scripts/01_delta.py:43",
-          "scripts/40_oracle_chain.py:58"
+          "scripts/40_oracle_chain.py:59"
         ],
         "seis.read_inventory": [
           "scripts/01_delta.py:44",
-          "scripts/40_oracle_chain.py:59"
+          "scripts/40_oracle_chain.py:60"
         ],
         "seis.Stream": [
           "scripts/01_delta.py:76",
-          "scripts/40_oracle_chain.py:80",
-          "scripts/40_oracle_chain.py:247"
+          "scripts/40_oracle_chain.py:81",
+          "scripts/40_oracle_chain.py:300"
         ],
         "obspy.read": [
           "scripts/01_delta.py:77",
-          "scripts/40_oracle_chain.py:101"
+          "scripts/40_oracle_chain.py:102"
         ],
         "obspy.Stream": [
           "scripts/01_delta.py:78",
-          "scripts/40_oracle_chain.py:156",
-          "scripts/chain_oracle.py:82",
-          "scripts/chain_oracle.py:92",
+          "scripts/40_oracle_chain.py:189",
+          "scripts/chain_oracle.py:90",
           "scripts/chain_oracle.py:100",
-          "scripts/chain_oracle.py:94",
+          "scripts/chain_oracle.py:108",
+          "scripts/chain_oracle.py:102",
           "scripts/fetch_fdsn.py:31",
           "scripts/fetch_fdsn.py:33"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracle_chain.py:100"
+          "scripts/40_oracle_chain.py:101"
         ],
         "obspy.UTCDateTime": [
-          "scripts/40_oracle_chain.py:185",
+          "scripts/40_oracle_chain.py:218",
           "scripts/fetch_fdsn.py:8",
           "scripts/fetch_fdsn.py:16"
         ],
         "obspy.Trace": [
-          "scripts/chain_oracle.py:94"
+          "scripts/chain_oracle.py:102"
         ],
         "obspy.clients.fdsn.Client": [
           "scripts/fetch_fdsn.py:9",
@@ -441,43 +486,43 @@
       "uses": {
         "seis.associate.octo": [
           "scripts/01_delta.py:14",
-          "scripts/40_oracle_chain.py:31",
-          "scripts/chain_oracle.py:28"
+          "scripts/40_oracle_chain.py:32",
+          "scripts/chain_oracle.py:32"
         ],
         "seis.associate.octo.associate": [
           "scripts/01_delta.py:86",
-          "scripts/40_oracle_chain.py:91",
-          "scripts/40_oracle_chain.py:120",
-          "scripts/40_oracle_chain.py:123",
-          "scripts/40_oracle_chain.py:161",
-          "scripts/40_oracle_chain.py:196"
+          "scripts/40_oracle_chain.py:92",
+          "scripts/40_oracle_chain.py:121",
+          "scripts/40_oracle_chain.py:124",
+          "scripts/40_oracle_chain.py:194",
+          "scripts/40_oracle_chain.py:229"
         ],
         "seis.associate.octo.core": [
-          "scripts/chain_oracle.py:29",
-          "scripts/chain_oracle.py:188",
-          "scripts/chain_oracle.py:189"
+          "scripts/chain_oracle.py:33",
+          "scripts/chain_oracle.py:196",
+          "scripts/chain_oracle.py:197"
         ],
         "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:175",
-          "scripts/chain_oracle.py:179"
+          "scripts/chain_oracle.py:183",
+          "scripts/chain_oracle.py:187"
         ],
         "seis.associate.octo.core.associate_arrays": [
-          "scripts/chain_oracle.py:193",
-          "scripts/chain_oracle.py:194"
+          "scripts/chain_oracle.py:201",
+          "scripts/chain_oracle.py:202"
         ],
         "seis.associate.octo.core.DEFAULTS.value": [
-          "scripts/chain_oracle.py:206",
           "scripts/chain_oracle.py:214",
-          "scripts/chain_oracle.py:216"
+          "scripts/chain_oracle.py:222",
+          "scripts/chain_oracle.py:224"
         ],
         "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:214"
+          "scripts/chain_oracle.py:222"
         ],
         "seis.associate.octo.TravelTimeModel.table": [
-          "scripts/chain_oracle.py:218"
+          "scripts/chain_oracle.py:226"
         ],
         "seis.associate.octo.core._SETTINGS": [
-          "scripts/chain_oracle.py:239"
+          "scripts/chain_oracle.py:247"
         ]
       }
     },
@@ -497,27 +542,50 @@
       "uses": {
         "seis.locate.hypoinverse": [
           "scripts/01_delta.py:15",
-          "scripts/40_oracle_chain.py:32"
+          "scripts/40_oracle_chain.py:33"
         ],
         "seis.locate.hypoinverse.locate": [
           "scripts/01_delta.py:89",
-          "scripts/40_oracle_chain.py:93",
-          "scripts/40_oracle_chain.py:138",
-          "scripts/40_oracle_chain.py:141",
-          "scripts/40_oracle_chain.py:147",
-          "scripts/40_oracle_chain.py:198",
-          "scripts/40_oracle_chain.py:209",
-          "scripts/40_oracle_chain.py:215",
-          "scripts/40_oracle_chain.py:217",
-          "scripts/40_oracle_chain.py:229"
+          "scripts/40_oracle_chain.py:94",
+          "scripts/40_oracle_chain.py:139",
+          "scripts/40_oracle_chain.py:144",
+          "scripts/40_oracle_chain.py:150",
+          "scripts/40_oracle_chain.py:152",
+          "scripts/40_oracle_chain.py:231",
+          "scripts/40_oracle_chain.py:262",
+          "scripts/40_oracle_chain.py:268",
+          "scripts/40_oracle_chain.py:270",
+          "scripts/40_oracle_chain.py:282"
         ],
         "seis.locate.hypoinverse.origin_table": [
           "scripts/01_delta.py:90",
-          "scripts/chain_oracle.py:35",
-          "scripts/chain_oracle.py:314"
+          "scripts/chain_oracle.py:42",
+          "scripts/chain_oracle.py:524"
         ],
         "seis.locate.hypoinverse.DEFAULTS": [
-          "scripts/40_oracle_chain.py:297"
+          "scripts/40_oracle_chain.py:360"
+        ],
+        "seis.locate.hypoinverse.core": [
+          "scripts/chain_oracle.py:40",
+          "scripts/chain_oracle.py:367"
+        ],
+        "seis.locate.hypoinverse.io": [
+          "scripts/chain_oracle.py:41"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/chain_oracle.py:335"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/chain_oracle.py:336"
+        ],
+        "seis.locate.hypoinverse.core.locate_arrays": [
+          "scripts/chain_oracle.py:358",
+          "scripts/chain_oracle.py:364",
+          "scripts/chain_oracle.py:416",
+          "scripts/chain_oracle.py:436"
+        ],
+        "seis.locate.hypoinverse.core.locate": [
+          "scripts/chain_oracle.py:368"
         ]
       }
     },
@@ -540,12 +608,12 @@
         ],
         "seis.read": [
           "scripts/01_delta.py:43",
-          "scripts/40_oracle_chain.py:58"
+          "scripts/40_oracle_chain.py:59"
         ],
         "seis.Stream": [
           "scripts/01_delta.py:76",
-          "scripts/40_oracle_chain.py:80",
-          "scripts/40_oracle_chain.py:247"
+          "scripts/40_oracle_chain.py:81",
+          "scripts/40_oracle_chain.py:300"
         ]
       }
     },
@@ -566,12 +634,12 @@
       "uses": {
         "seis.pick.filterpicker": [
           "scripts/01_delta.py:83",
-          "scripts/40_oracle_chain.py:82",
-          "scripts/40_oracle_chain.py:195"
+          "scripts/40_oracle_chain.py:83",
+          "scripts/40_oracle_chain.py:228"
         ],
         "seis.pick.filterpicker_arrays": [
-          "scripts/chain_oracle.py:122",
-          "scripts/chain_oracle.py:123"
+          "scripts/chain_oracle.py:130",
+          "scripts/chain_oracle.py:131"
         ]
       }
     },
@@ -594,15 +662,15 @@
       "uses": {
         "seis.associate.octo.associate": [
           "scripts/01_delta.py:86",
-          "scripts/40_oracle_chain.py:91",
-          "scripts/40_oracle_chain.py:120",
-          "scripts/40_oracle_chain.py:123",
-          "scripts/40_oracle_chain.py:161",
-          "scripts/40_oracle_chain.py:196"
+          "scripts/40_oracle_chain.py:92",
+          "scripts/40_oracle_chain.py:121",
+          "scripts/40_oracle_chain.py:124",
+          "scripts/40_oracle_chain.py:194",
+          "scripts/40_oracle_chain.py:229"
         ],
         "seis.associate.octo.core.associate_arrays": [
-          "scripts/chain_oracle.py:193",
-          "scripts/chain_oracle.py:194"
+          "scripts/chain_oracle.py:201",
+          "scripts/chain_oracle.py:202"
         ]
       }
     },
@@ -623,18 +691,18 @@
       "uses": {
         "seis.associate.octo.associate": [
           "scripts/01_delta.py:86",
-          "scripts/40_oracle_chain.py:91",
-          "scripts/40_oracle_chain.py:120",
-          "scripts/40_oracle_chain.py:123",
-          "scripts/40_oracle_chain.py:161",
-          "scripts/40_oracle_chain.py:196"
+          "scripts/40_oracle_chain.py:92",
+          "scripts/40_oracle_chain.py:121",
+          "scripts/40_oracle_chain.py:124",
+          "scripts/40_oracle_chain.py:194",
+          "scripts/40_oracle_chain.py:229"
         ],
         "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:175",
-          "scripts/chain_oracle.py:179"
+          "scripts/chain_oracle.py:183",
+          "scripts/chain_oracle.py:187"
         ],
         "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:214"
+          "scripts/chain_oracle.py:222"
         ]
       }
     },
@@ -655,18 +723,18 @@
       "uses": {
         "seis.associate.octo.associate": [
           "scripts/01_delta.py:86",
-          "scripts/40_oracle_chain.py:91",
-          "scripts/40_oracle_chain.py:120",
-          "scripts/40_oracle_chain.py:123",
-          "scripts/40_oracle_chain.py:161",
-          "scripts/40_oracle_chain.py:196"
+          "scripts/40_oracle_chain.py:92",
+          "scripts/40_oracle_chain.py:121",
+          "scripts/40_oracle_chain.py:124",
+          "scripts/40_oracle_chain.py:194",
+          "scripts/40_oracle_chain.py:229"
         ],
         "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:175",
-          "scripts/chain_oracle.py:179"
+          "scripts/chain_oracle.py:183",
+          "scripts/chain_oracle.py:187"
         ],
         "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:214"
+          "scripts/chain_oracle.py:222"
         ]
       }
     },
@@ -687,18 +755,18 @@
       "uses": {
         "seis.associate.octo.associate": [
           "scripts/01_delta.py:86",
-          "scripts/40_oracle_chain.py:91",
-          "scripts/40_oracle_chain.py:120",
-          "scripts/40_oracle_chain.py:123",
-          "scripts/40_oracle_chain.py:161",
-          "scripts/40_oracle_chain.py:196"
+          "scripts/40_oracle_chain.py:92",
+          "scripts/40_oracle_chain.py:121",
+          "scripts/40_oracle_chain.py:124",
+          "scripts/40_oracle_chain.py:194",
+          "scripts/40_oracle_chain.py:229"
         ],
         "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:175",
-          "scripts/chain_oracle.py:179"
+          "scripts/chain_oracle.py:183",
+          "scripts/chain_oracle.py:187"
         ],
         "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:214"
+          "scripts/chain_oracle.py:222"
         ]
       }
     },
@@ -718,18 +786,18 @@
       "uses": {
         "seis.associate.octo.associate": [
           "scripts/01_delta.py:86",
-          "scripts/40_oracle_chain.py:91",
-          "scripts/40_oracle_chain.py:120",
-          "scripts/40_oracle_chain.py:123",
-          "scripts/40_oracle_chain.py:161",
-          "scripts/40_oracle_chain.py:196"
+          "scripts/40_oracle_chain.py:92",
+          "scripts/40_oracle_chain.py:121",
+          "scripts/40_oracle_chain.py:124",
+          "scripts/40_oracle_chain.py:194",
+          "scripts/40_oracle_chain.py:229"
         ],
         "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:175",
-          "scripts/chain_oracle.py:179"
+          "scripts/chain_oracle.py:183",
+          "scripts/chain_oracle.py:187"
         ],
         "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:214"
+          "scripts/chain_oracle.py:222"
         ]
       }
     }
