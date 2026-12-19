@@ -23,15 +23,20 @@ The comparisons:
 3. One trial (nothing random but the random subsets of events with more than 500 acceptable
    mechanisms): seis's one-trial test limits (tests/oracle_tests/test_hash.py), and on the sampled
    events eight realizations of each side against the original's own spread.
-4. The two default runs, whose 8 events are fewer than diff_mc.rs's 10: event by event, 32
-   realizations of each side, a permutation test of whether seis's mechanisms are distributed as
-   the original's, and diff_mc.rs's scatter rule per event.
+4. The two default runs, whose 8 events are fewer than diff_mc.rs's 10: event by event, 256
+   realizations of each side and a permutation test of whether seis's mechanisms are distributed
+   as the original's; beside it, deciding nothing, the earlier comparison of 32 realizations, a
+   second distance and diff_mc.rs's scatter rule per event.
 
-The original's realizations: HASH has no seed. Its depth perturbations come from RAN_NORM
+The original's realizations: HASH has no seed, and both its random streams restart with every run of
+hash_seis, so the realizations are one run on copies of the events, through which both run on. The
+random subsets come from the compiler's rand(0), about 500 draws for an event that HASH samples, of a
+period near 2^31: no realization reuses them. The depth perturbations come from RAN_NORM
 (util_subs.f), twelve draws of a linear congruential generator of period 120,050 per normal draw,
-nmc - 1 normal draws for every event read; its random subsets from the compiler's rand(0). Both
-restart with every run of hash_seis. So the realizations are one run on copies of the events: both
-streams run on through the copies, and no stretch of RAN_NORM's is used twice (asserted).
+n_trials - 1 normal draws for every event read. Within a set of realizations no event gets a draw
+twice (places()), but that does not make its depths independent: the generator's draws 1,715 k apart
+differ by a constant, modulo 120,050, so some realizations perturb the depths almost alike
+(alike_depths()).
 """
 
 from pathlib import Path
@@ -139,24 +144,45 @@ def oracle_run(run, n_trials=30):
         return rows(original(events(run), inv, model, **dict(SETTINGS, n_trials=n_trials)))
 
 
-def lcg_period(state=314159, a=2311, c=25367, m=120050):
-    """The period of RAN_NORM's generator from its first state (util_subs.f: jran = mod(jran*ia + ic, im))."""
-    first = x = (state * a + c) % m
-    n = 1
-    while (x := (x * a + c) % m) != first:
-        n += 1
-    return n
+def ran_norm(state=314159, a=2311, c=25367, m=120050):
+    """One period of the uniform draws RAN_NORM sums (util_subs.f: jran = mod(jran*ia + ic, im))."""
+    draws = [(state * a + c) % m]
+    while (x := (draws[-1] * a + c) % m) != draws[0]:
+        draws.append(x)
+    return np.array(draws) / m
 
 
-RAN_NORM_PERIOD = lcg_period()
+RAN_NORM = ran_norm()
+RAN_NORM_PERIOD = len(RAN_NORM)
 
 
-def oracle_realizations(run, n_trials, copies, keep=None):
-    """The original's `copies` realizations of `run`, each a table of preferred solutions as rows()
-    gives them: one run of hash_seis, through the wrapper, on the run's events followed by copies - 1
-    copies of the events in `keep` (every event if None), so that neither random stream restarts.
-    Every copy is read by the wrapper itself (its index mapped back to the event's), and copy 0, the
-    ordinary run, is checked against a separate ordinary run."""
+def places(n, kept, sizes, n_trials):
+    """The place in a run of hash_seis at which each realization (row) reads each event of `kept`
+    (column), for sets of realizations of the given sizes. Realization 0 is the run's n events, every
+    other one a copy of `kept` alone. An event's depths take 12 (n_trials - 1) draws of RAN_NORM, and
+    within a set no event gets a draw twice: a copy waits until that holds, for as few places as that
+    takes (filled by an event HASH fails before it draws a subset)."""
+    draws, sets, end = 12 * (n_trials - 1), [], n
+    for size in sizes:
+        rows_ = [] if sets else [np.array(kept)]
+        while len(rows_) < size:
+            new = end + np.arange(len(kept))
+            gap = (new - np.array(rows_).reshape(-1, len(kept))) * draws % RAN_NORM_PERIOD
+            end += 1
+            if (np.minimum(gap, RAN_NORM_PERIOD - gap) >= draws).all():
+                rows_.append(new)
+                end = new[-1] + 1
+            assert end < RAN_NORM_PERIOD, (sizes, n_trials)
+        sets.append(rows_)
+    return np.array([r for rows_ in sets for r in rows_])
+
+
+def oracle_realizations(run, n_trials, sizes, keep=None):
+    """The original's realizations of `run`, sum(sizes) of them in sets of the given sizes, each a table
+    of preferred solutions as rows() gives them: one run of hash_seis, through the wrapper, on the
+    run's events followed by copies of the events in `keep` (every event if None), at places(), so
+    that neither random stream restarts. Every copy is read by the wrapper itself (its index mapped
+    back to the event's), and copy 0, the ordinary run, is checked against a separate ordinary run."""
     plain = oracle_run(run, n_trials)
     run_, out = reference_core._run, []
 
@@ -165,24 +191,27 @@ def oracle_realizations(run, n_trials, copies, keep=None):
             ids = [str(x).split("=")[-1] for x in inputs.events.event_id]
             later = [i for i, e in enumerate(ids) if keep is None or e in keep]
             assert keep is None or len(later) == len(keep), run
-            order = list(range(len(ids))) + later * (copies - 1)
-            copy = [0] * len(ids) + [1 + k // len(later) for k in range(len(later) * (copies - 1))]
-            # RAN_NORM: 12 draws per normal, n_trials - 1 normals for every event read (tables mode)
-            assert 12 * (n_trials - 1) * len(order) <= RAN_NORM_PERIOD, (run, n_trials, copies)
+            at = places(len(ids), later, sizes, n_trials)
+            copy = np.full(at.max() + 1, -1)  # -1: an event that only fills a place
+            copy[:len(ids)], copy[at] = 0, np.arange(len(at))[:, None]
+            order = np.full(len(copy), next((i for i in range(len(ids)) if i not in later), -1))
+            order[:len(ids)], order[at] = np.arange(len(ids)), later
+            assert (order >= 0).all(), (run, n_trials, sizes)  # no event HASH fails to fill a place with
             start, end = inputs.offsets[:-1], inputs.offsets[1:]
             many = dataclasses.replace(
                 inputs, events=inputs.events.iloc[order].reset_index(drop=True),
                 observations=pd.concat([inputs.observations.iloc[start[i]:end[i]] for i in order], ignore_index=True),
                 offsets=np.r_[0, np.cumsum([end[i] - start[i] for i in order])])
-            per_copy = [[] for _ in range(copies)]
+            per_copy = [[] for _ in range(sum(sizes))]
             for m in run_(many, *args, **kwargs):
-                per_copy[copy[m.index]].append(dataclasses.replace(m, index=order[m.index]))
+                if copy[m.index] >= 0:
+                    per_copy[copy[m.index]].append(dataclasses.replace(m, index=int(order[m.index])))
             out.extend(per_copy)
         return out[len(reals)]
 
     reference_core._run, reals = repeated, []
     try:
-        for _ in range(copies):
+        for _ in range(sum(sizes)):
             reals.append(oracle_run(run, n_trials))
     finally:
         reference_core._run = run_
@@ -218,7 +247,7 @@ for run in RUNS:
 # count as failure disagreements.
 seis_reals = {run: [as_run[run]] + [seis_run(run, seed=k) for k in range(1, REALIZATIONS)] for run in RUNS}
 legacy_reals = {run: [seis_run(run, seed=k, legacy=True) for k in range(REALIZATIONS)] for run in RUNS}
-oracle_reals = {run: oracle_realizations(run, 30, REALIZATIONS) for run in RUNS}
+oracle_reals = {run: oracle_realizations(run, 30, [REALIZATIONS]) for run in RUNS}
 
 
 def upper_median(v):
@@ -389,8 +418,9 @@ pd.concat(single, ignore_index=True).to_csv(OUT / "oracle_single_trial.csv", ind
 
 def identical_pairs(reals, ids):
     """Pairs of realizations (each pair once) and events of ids with the same solution in both."""
-    sol = [r.set_index("event_id").reindex(sorted(ids))[["strike", "dip", "rake", "probability"]] for r in reals]
-    return int(sum(((sol[i] == sol[j]).all(axis=1)).sum() for i in range(len(sol)) for j in range(i + 1, len(sol))))
+    sol = [r.set_index("event_id").reindex(sorted(ids))[["strike", "dip", "rake", "probability"]].to_numpy()
+           for r in reals]
+    return int(sum((sol[i] == sol[j]).all(axis=1).sum() for i in range(len(sol)) for j in range(i + 1, len(sol))))
 
 
 # One trial, eight realizations of each side (seis with legacy_hash_v12=True): on the events HASH
@@ -398,7 +428,7 @@ def identical_pairs(reals, ids):
 # spread, by diff_mc.rs's scatter rules (1.25 times the original against itself, plus 1 degree, 0.01).
 single_noise, one_trial_sampled = [], {}
 for run in RUNS:
-    o = oracle_realizations(run, 1, REALIZATIONS)
+    o = oracle_realizations(run, 1, [REALIZATIONS])
     sr = [seis_run(run, n_trials=1, seed=k, legacy=True) for k in range(REALIZATIONS)]
     sampled_ids = set(sr[0].event_id[sr[0].n_acceptable > 500])
     if not sampled_ids:
@@ -436,47 +466,67 @@ pd.DataFrame(single_noise).to_csv(OUT / "oracle_single_trial_noise.csv", index=F
 
 
 # --- 4. The default runs, event by event ------------------------------------------------------
-# The two default runs solve 8 events, fewer than the 10 diff_mc.rs asks for. So, per event and with
-# 32 realizations of each side: are seis's mechanisms distributed as the original's? A permutation
-# test of the per-event energy statistic 2 mean(seis-original) - mean(seis-seis) - mean(original-
-# original), over pairs of distinct realizations (an unbiased estimate, which can be negative),
-# summed over the events, against 99,999 relabellings of the 64 runs (whole runs, the same for every
-# event); with two distances: the rotation angle between mechanisms (with p < 0.01, fixed before the
-# first version ran) and, added after a review as a check, the Euclidean distance of the unit moment
-# tensors (whose population energy distance is zero only for equal distributions of the mechanisms,
-# which rotation angles do not guarantee). Per event, p-values adjusted by Holm's method, and
-# diff_mc.rs's scatter limit adapted to single events (diff_mc.rs takes it over the medians of 20 to
-# 30 events): the median rotation seis-original at most 1.25 times the original's own plus 1 degree.
-# Outcome: "differs" if both tests give p < 0.01; "within the scatter limits" if neither does and
-# every event meets the limit; "undecided" otherwise. The tests take the original's realizations,
-# from stretches of its streams that do not overlap, as independent, like seis's seeds.
-# Deciding: 30 trials with legacy_hash_v12=True (deviations 1 to 3 restored); reported beside it:
-# as run, and one trial.
-# seis's realizations are seeds 0 to 31; the original's, oracle_realizations() with the 8 events that
-# have at least min_observations (8) observations written in copies 1 to 31. The other 29 have at most
-# 7, so hash_seis fails them before it draws any subset, in every realization, and leaving them out
-# keeps RAN_NORM within one period. Earlier versions, with 9,999 relabellings, took the original's
-# realizations from runs with the events shifted cyclically (each restarts both streams, so shifts
-# with the same first sampled event draw the same subsets; p = 0.0001), and then from 32 copies of
-# all 37 events (412,032 of RAN_NORM's uniform draws, 3.4 periods, so realizations shared stretches
-# of that uniform stream).
-PER_EVENT, PERMUTATIONS, ALPHA = 32, 99999, 0.01
-
-
-def same_solutions(x, y):
-    """The same events with the same angles and probabilities."""
-    m = x.merge(y, on="event_id", suffixes=("", "_y"))
-    return len(m) == len(x) == len(y) and all(np.array_equal(m[c], m[c + "_y"]) for c in ("strike", "dip", "rake",
-                                                                                          "probability"))
+# The two default runs solve 8 events, fewer than the 10 diff_mc.rs asks for. So, per event: are
+# seis's mechanisms distributed as the original's? A permutation test of the per-event energy
+# statistic 2 mean(seis-original) - mean(seis-seis) - mean(original-original) of the rotation angles
+# between mechanisms, over pairs of distinct realizations (an unbiased estimate, which can be
+# negative), summed over the events, against 99,999 relabellings of the runs (whole runs, the same
+# for every event).
+#
+# What decides: 256 realizations of each side, 30 trials, legacy_hash_v12=True (deviations 1 to 3
+# restored). seis differs from the original if p < 0.01, the only rule of this test's first version.
+# The sizes, the seeds and the rule were committed before this comparison ran, and it ran once.
+# seis's realizations are its seeds 10000 to 10255, which no comparison had used; the original's are
+# copies 32 to 287 of the 8 events that have at least min_observations (8) observations, in the run of
+# hash_seis whose copies 0 to 31 are the earlier comparison's. The other 29 events have at most 7, so
+# HASH fails them before it draws any subset, in every realization.
+#
+# Reported beside it, deciding nothing: seis as run, and one trial; the same test on the Euclidean
+# distance of the unit moment tensors (whose population energy distance is zero only for equal
+# distributions of the mechanisms, which rotation angles do not guarantee); per event, p-values
+# adjusted by Holm's method, and diff_mc.rs's scatter limit for the median over 20 to 30 events,
+# adapted to single events: the median rotation seis-original at most 1.25 times the original's own
+# plus 1 degree; and the earlier comparison of 32 realizations (seis's seeds 0 to 31).
+#
+# That the original's realizations are independent rests on rand(0)'s subsets, which no realization
+# reuses and which carry nearly all of the scatter (with one trial nothing else is random, and the
+# mechanisms scatter about as much). The depths are not independent at every lag (alike_depths()).
+#
+# The history: the first version took the original's 32 realizations from runs with the events shifted
+# cyclically. Every run restarts both streams, and the 32 shifts begin with only 8 different sampled
+# events, so groups of realizations shared subset draws; that makes the original look too much like
+# itself and the test reject too often (its p = 0.0001 was not valid). The second took 32 copies of
+# all 37 events. They overran RAN_NORM's period, but the stretches that overlap belong to different
+# events and the test compares each event with itself, so that does not explain its p = 0.0089. The
+# third is the earlier comparison. All three used seis's seeds 0 to 31 and 32 realizations. The tensor
+# test was added after the first version rejected, the scatter limit after the second.
+EARLIER, LARGER = range(32), range(10000, 10256)  # seis's seeds; as many realizations of the original
+PERMUTATIONS, ALPHA = 99999, 0.01
 
 
 def rotation_matrix(reals, ids):
     """Per event of ids, the rotation (degrees) between every two of the realizations."""
-    sol = [r.set_index("event_id").loc[ids, ["strike", "dip", "rake"]].to_numpy() for r in reals]
+    sol = np.stack([r.set_index("event_id").loc[ids, ["strike", "dip", "rake"]].to_numpy() for r in reals], axis=1)
+    i, j = np.triu_indices(len(reals), 1)
     out = np.zeros((len(ids), len(reals), len(reals)))
-    for i in range(len(reals)):
-        for j in range(i + 1, len(reals)):
-            out[:, i, j] = out[:, j, i] = [source.kagan_angle(*a, *b) for a, b in zip(sol[i], sol[j])]
+    out[:, i, j] = out[:, j, i] = [source.kagan_angle(*x[i].T, *x[j].T) for x in sol]
+    return out
+
+
+def alike_depths(at, n_trials):
+    """Per event (column of at, places()) and pair of its realizations, whether RAN_NORM perturbs their
+    trial depths almost alike: a correlation above 0.8 of the two runs of normal draws, shifted by up
+    to 9 trials (HASH pools an event's trials, so their order does not matter)."""
+    n = n_trials - 1
+    draws = (np.asarray(at).T[:, :, None] * 12 * n + np.arange(12 * n)) % RAN_NORM_PERIOD
+    normals = RAN_NORM[draws].reshape(*draws.shape[:2], n, 12).sum(axis=-1) - 6
+    out = np.zeros((len(normals), normals.shape[1], normals.shape[1]), bool)
+    for k, x in enumerate(normals):
+        for shift in range(10):
+            a, b = ((y - y.mean(axis=1, keepdims=True)) / y.std(axis=1, keepdims=True)
+                    for y in (x[:, shift:], x[:, :n - shift]))
+            r = a @ b.T / (n - shift) > .8
+            out[k] |= r | r.T
     return out
 
 
@@ -539,80 +589,109 @@ assert np.allclose(np.linalg.norm(mt, axis=1), np.sqrt(2)) and np.allclose(mt[:,
 assert np.allclose(mt, tensors(*aux.T), atol=1e-9)
 
 MIN_OBSERVATIONS = reference_core.DEFAULTS.value("min_observations", None)
-default_runs, default_rows = {}, []
-for run in ("automatic", "restricted"):
-    with warnings.catch_warnings():  # the wrapper collects them so: all 37 events go to hash.inp
+
+
+def compare(mine, theirs, at, n_trials):
+    """The comparison of seis's realizations `mine` with the original's `theirs`, as many of each,
+    read at the places `at`: its entry of oracle_tolerances.json and its rows per event."""
+    both, size = sorted(mine[0].event_id), len(mine)
+    # every realization of both sides solves the same events: none drops out of the comparison
+    assert len(theirs) == size and all(sorted(r.event_id) == both for r in mine + theirs)
+    rot = rotation_matrix(mine + theirs, both)
+    first = np.r_[np.ones(size, bool), np.zeros(size, bool)]
+    rng = np.random.default_rng(2026)
+    masks = np.array([rng.permutation(first) for _ in range(PERMUTATIONS)])
+    p_value = {}
+    for name, dist in (("rotation angles", rot), ("moment tensors", tensor_distances(mine + theirs, both))):
+        assert np.array_equal(np.diagonal(dist, axis1=1, axis2=2), np.zeros((len(both), 2 * size)))
+        observed = energy(dist, first)
+        relabelled = np.concatenate([energies(dist, m) for m in np.array_split(masks, 20)])
+        assert np.allclose(energies(dist, first[None])[0], observed, rtol=0, atol=1e-9)
+        assert np.allclose(relabelled[:3], [energy(dist, x) for x in masks[:3]], rtol=0, atol=1e-9)
+        tie = 1e-9 * max(1.0, float(np.abs(observed).sum()))
+        p_value[name] = (1 + int((relabelled.sum(axis=1) >= observed.sum() - tie).sum())) / (PERMUTATIONS + 1)
+        if name == "rotation angles":
+            p_each = (1 + (relabelled >= observed - 1e-9).sum(axis=0)) / (PERMUTATIONS + 1)
+            energy_each = observed
+    p_holm = holm(p_each)
+    iu = np.triu_indices(size, 1)
+    per_event, within = [], []
+    for k, e in enumerate(both):
+        oo, ss, so = rot[k, size:, size:][iu], rot[k, :size, :size][iu], rot[k, :size, size:]
+        limit = 1.25 * float(np.median(oo)) + 1
+        within.append(bool(np.median(so) <= limit))
+        per_event.append(dict(event_id=e, median_seis_oracle=float(np.median(so)),
+                              median_oracle_oracle=float(np.median(oo)), median_seis_seis=float(np.median(ss)),
+                              scatter_limit=limit, within_scatter_limit=within[-1],
+                              oracle_oracle_90th_percentile=float(np.percentile(oo, 90)),
+                              energy=float(energy_each[k]), p=float(p_each[k]), p_holm=float(p_holm[k])))
+
+    def test(name, **decides):
+        p = p_value[name]
+        return dict(**decides, observed=p, monte_carlo_standard_error=float(np.sqrt(p * (1 - p) / PERMUTATIONS)))
+
+    p = p_value["rotation angles"]
+    entry = dict(
+        events=len(both), realizations=size, identical_original_pairs=identical_pairs(theirs, both),
+        outcome="differs" if p < ALPHA else "no difference found",
+        test=test("rotation angles", tolerance=f"p >= {ALPHA}", met=bool(p >= ALPHA)),
+        test_with_moment_tensors=test("moment tensors"),
+        events_within_scatter_limit=f"{sum(within)} of {len(within)}",
+        events_below_alpha_holm=int((p_holm < ALPHA).sum()), events_below_alpha_unadjusted=int((p_each < ALPHA).sum()))
+    if n_trials > 1:  # else no depth is perturbed
+        # the original's own mean rotation, averaged over the events, with and without the pairs of alike depths
+        alike, oo = alike_depths(at, n_trials)[:, iu[0], iu[1]], rot[:, size:, size:][:, iu[0], iu[1]]
+        entry["pairs_with_alike_depths"] = dict(
+            pairs=int(alike.sum()), of=alike.size,
+            mean_rotation_minus_the_other_pairs=float(np.mean(
+                [x[a].mean() - x[~a].mean() for x, a in zip(oo, alike) if a.any()])),
+            mean_rotation=float(oo.mean()), mean_rotation_without_them=float(np.mean(
+                [x[~a].mean() for x, a in zip(oo, alike)])))
+    return entry, per_event
+
+
+def written_inputs(run):
+    """What the wrapper writes to hash.inp for `run`, every event of the catalog, the event IDs and the
+    numbers of the events with at least min_observations observations."""
+    with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        written = collect(events(run), inv, True, sp_ratios=None, takeoff_uncertainty=0.0,
-                          bottom=float(model["depth"].values[0]) + MAX_TABLE_DEPTH)
-    assert len(written.events) == len(t.events) == 37 and not written.skipped, run
-    keep = {str(e).split("=")[-1] for e, n in zip(written.events.event_id, np.diff(written.offsets))
-            if n >= MIN_OBSERVATIONS}
-    theirs = {n: oracle_realizations(run, n, PER_EVENT, keep) for n in (30, 1)}
-    pd.testing.assert_frame_equal(theirs[30][0], oracle_reals[run][0])
-    default_runs[run] = {}
-    for mode, n_trials, legacy in (("30 trials, legacy_hash_v12=True", 30, True), ("30 trials, as run", 30, False),
-                                   ("one trial, legacy_hash_v12=True", 1, True)):
-        mine = [seis_run(run, n_trials=n_trials, seed=k, legacy=legacy) for k in range(PER_EVENT)]
-        # every realization of both sides solves exactly the 8 events: none drops out of the comparison
-        assert all(set(r.event_id) == keep for r in mine + theirs[n_trials]), (run, mode)
-        both = sorted(set.intersection(*(set(r.event_id) for r in mine + theirs[n_trials])))
-        d = tensor_distances(mine + theirs[n_trials], both)
-        rot = rotation_matrix(mine + theirs[n_trials], both)
-        first = np.r_[np.ones(PER_EVENT, bool), np.zeros(PER_EVENT, bool)]
-        rng = np.random.default_rng(2026)
-        masks = np.array([rng.permutation(first) for _ in range(PERMUTATIONS)])
-        p_value = {}
-        for name, dist in (("rotation angles", rot), ("moment tensors", d)):
-            assert np.array_equal(np.diagonal(dist, axis1=1, axis2=2), np.zeros((len(both), 2 * PER_EVENT)))
-            observed = energy(dist, first)
-            relabelled = energies(dist, masks)
-            assert np.allclose(energies(dist, first[None])[0], observed, rtol=0, atol=1e-9)
-            assert np.allclose(relabelled[:3], [energy(dist, x) for x in masks[:3]], rtol=0, atol=1e-9)
-            tie = 1e-9 * max(1.0, float(np.abs(observed).sum()))
-            p_value[name] = (1 + int((relabelled.sum(axis=1) >= observed.sum() - tie).sum())) / (PERMUTATIONS + 1)
-            if name == "rotation angles":
-                p_each = (1 + (relabelled >= observed - 1e-9).sum(axis=0)) / (PERMUTATIONS + 1)
-                energy_each = observed
-        p_holm = holm(p_each)
-        iu = np.triu_indices(PER_EVENT, 1)
-        within = []
-        for k, e in enumerate(both):
-            oo, ss = rot[k, PER_EVENT:, PER_EVENT:][iu], rot[k, :PER_EVENT, :PER_EVENT][iu]
-            so = rot[k, :PER_EVENT, PER_EVENT:]
-            limit = 1.25 * float(np.median(oo)) + 1
-            within.append(bool(np.median(so) <= limit))
-            default_rows.append(dict(run=run, mode=mode, event_id=e,
-                                     median_seis_oracle=float(np.median(so)), median_oracle_oracle=float(np.median(oo)),
-                                     median_seis_seis=float(np.median(ss)), scatter_limit=limit,
-                                     within_scatter_limit=within[-1],
-                                     oracle_oracle_90th_percentile=float(np.percentile(oo, 90)),
-                                     energy=float(energy_each[k]), p=float(p_each[k]), p_holm=float(p_holm[k])))
-        rejects = [p < ALPHA for p in p_value.values()]
-        outcome = ("differs" if all(rejects) else "within the scatter limits" if not any(rejects) and all(within)
-                   else "undecided")
+        inputs = collect(events(run), inv, True, sp_ratios=None, takeoff_uncertainty=0.0,
+                         bottom=float(model["depth"].values[0]) + MAX_TABLE_DEPTH)
+    assert len(inputs.events) == len(t.events) == 37 and not inputs.skipped, run
+    return (inputs, [str(e).split("=")[-1] for e in inputs.events.event_id],
+            [i for i, n in enumerate(np.diff(inputs.offsets)) if n >= MIN_OBSERVATIONS])
 
-        def test(name, reason):
-            p = p_value[name]
-            return dict(tolerance=f"p >= {ALPHA}", observed=p, met=bool(p >= ALPHA),
-                        monte_carlo_standard_error=float(np.sqrt(p * (1 - p) / PERMUTATIONS)), reason=reason)
 
-        default_runs[run][mode] = dict(
-            events=len(both), realizations=PER_EVENT, identical_original_pairs=identical_pairs(theirs[n_trials], both),
-            test=test("rotation angles", "permutation test of the summed energy statistic of the rotation angles "
-                                         "between mechanisms, 99,999 relabellings of whole runs; fixed before the "
-                                         "first version ran"),
-            test_with_moment_tensors=test("moment tensors", "the same test on the Euclidean distances of the unit "
-                                                            "moment tensors; added after a review, as a check"),
-            events_within_scatter_limit=f"{sum(within)} of {len(within)}", outcome=outcome,
-            events_below_alpha_holm=int((p_holm < ALPHA).sum()), events_below_alpha_unadjusted=int((p_each < ALPHA).sum()))
+# The two default runs give both programs the same inputs for the 8 events, so they are compared once.
+written, ids, kept = written_inputs("automatic")
+other, other_ids, other_kept = written_inputs("restricted")
+assert (ids, kept) == (other_ids, other_kept)
+pd.testing.assert_frame_equal(written.events, other.events)
+for i in kept:
+    pd.testing.assert_frame_equal(*(w.observations.iloc[w.offsets[i]:w.offsets[i + 1]].reset_index(drop=True)
+                                    for w in (written, other)))
+pd.testing.assert_frame_equal(as_run["automatic"], as_run["restricted"])
+pd.testing.assert_frame_equal(oracle_reals["automatic"][0], oracle_reals["restricted"][0])
+
+keep, sizes = {ids[i] for i in kept}, [len(EARLIER), len(LARGER)]
+theirs = {n: oracle_realizations("automatic", n, sizes, keep) for n in (30, 1)}
+pd.testing.assert_frame_equal(theirs[30][0], oracle_reals["automatic"][0])
+default_runs, earlier_runs, default_rows = {}, {}, []
+for mode, n_trials, legacy in (("30 trials, legacy_hash_v12=True", 30, True), ("30 trials, as run", 30, False),
+                               ("one trial, legacy_hash_v12=True", 1, True)):
+    at = places(len(ids), kept, sizes, n_trials)[:, np.argsort([ids[i] for i in kept])]  # sorted as compare() does
+    for seeds, part, into in ((LARGER, slice(len(EARLIER), None), default_runs),
+                              (EARLIER, slice(len(EARLIER)), earlier_runs)):
+        mine = [seis_run("automatic", n_trials=n_trials, seed=k, legacy=legacy) for k in seeds]
+        assert set(mine[0].event_id) == keep, mode
+        into[mode], per_event = compare(mine, theirs[n_trials][part], at[part], n_trials)
+        default_rows += [dict(mode=mode, realizations=len(seeds), **x) for x in per_event]
 pd.DataFrame(default_rows).to_csv(OUT / "oracle_default_runs.csv", index=False)
 save("oracle_tolerances", {
     "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial "
               "limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
     "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at bbe14a0, -O3, without the per-file "
-              "flags seis PR #47 added later; with them its output was byte-identical on all 33 calls of this script, "
-              "REPRODUCE.md), as "
+              "flags seis PR #47 added later; REPRODUCE.md compares its output with a build that has them), as "
               "seis.test.reference.hash.focal_mechanisms runs it",
     "monte_carlo": mc_limits, "one_trial": one_trial,
     "one_trial_sampled": dict(
@@ -622,12 +701,16 @@ save("oracle_tolerances", {
     "realizations": dict(
         count=REALIZATIONS, seis_seeds=list(range(REALIZATIONS)),
         oracle="one run of hash_seis on the run's events written eight times in a row: both random streams run on, "
-               f"none restarts, and RAN_NORM (period {RAN_NORM_PERIOD:,} draws) is used once at most"),
+               f"none restarts, and no draw of RAN_NORM (period {RAN_NORM_PERIOD:,} draws) is used twice"),
     "default_runs_per_event": dict(
-        note="the two default runs, 32 realizations of each side (the original: one hash_seis run of the 37 events "
-             "and then 31 copies of the 8 with at least 8 observations, both random streams running on, RAN_NORM "
-             "within one period; seis: seeds 0 to 31); deciding: 30 trials, legacy_hash_v12=True; outcome: "
-             "differs if both tests give p < 0.01, within the scatter limits if neither does and every event "
-             "meets diff_mc.rs's scatter limit adapted to single events, undecided otherwise; per-event p-values "
-             "(rotation angles) adjusted by Holm's method",
-        runs=default_runs)})
+        note="the two default runs, which give the 8 events they solve the same inputs, event by event, 256 "
+             "realizations of each side (seis: seeds 10000 to 10255; the original: copies 32 to 287 of the 8 events "
+             "with at least 8 observations, in one hash_seis run); deciding: the test on the rotation angles between mechanisms, 30 trials, legacy_hash_v12=True, "
+             "differs if p < 0.01; 99,999 relabellings of whole runs; sizes, seeds and rule committed before the "
+             "run; reported beside it, deciding nothing: the same test on the Euclidean distances of the unit "
+             "moment tensors, diff_mc.rs's scatter limit adapted to single events, per-event p-values (rotation "
+             "angles, adjusted by Holm's method), the other modes, and the pairs of the original's realizations "
+             "whose trial depths RAN_NORM perturbs almost alike (correlation above 0.8)",
+        modes=default_runs,
+        earlier=dict(note="the comparison before it: 32 realizations of each side (seis: seeds 0 to 31; the "
+                          "original: copies 0 to 31 of the same run)", modes=earlier_runs))})
