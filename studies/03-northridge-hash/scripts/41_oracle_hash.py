@@ -28,8 +28,8 @@ The comparisons:
    optimisation level. The drivers' reading is replayed: hash_driver2 prints its first trial's rays,
    and a diagnostic copy of hash_driver3 (build/hash/v1.2/O3-rays) its rays and S/P ratios; then the
    drivers' flat-earth geometry, in double precision and in single precision as they compute it, with
-   one trial and with 30, and with 30 also without the event 3153955, which shows HASH's shared random
-   stream at work.
+   one trial and with 30, and with 30 also without the event 3153955 and with only its geometry in
+   double precision, whose pattern is consistent with HASH's shared random stream.
 
 The sample drivers' angles are those they print in full on their standard output, except against the
 bundled outputs and between builds, where both sides are their mechanism files (whole degrees).
@@ -305,10 +305,10 @@ def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=N
                 f"{options['bad_fraction']} {kwargs['max_distance'] / 1000.0} 45 0.25")
         stdin = ["hash.inp", "hash.out", line, f"{int(sp is not None)} 0.3", str(int(bool(files)))]
         stdin += [str(len(files)), *files] if files else []
-        proc = subprocess.run([str(binary)], input="\n".join(stdin) + "\n", cwd=wd, capture_output=True, text=True,
-                              timeout=600)
+        proc = subprocess.run([str(binary)], input=("\n".join(stdin) + "\n").encode(), cwd=wd, capture_output=True,
+                              timeout=600)  # bytes: keep_output compares the standard output as it is
         if proc.returncode or not Path(wd, "hash.out").exists():
-            raise RuntimeError(f"{binary} failed: {proc.stderr[-500:]}")
+            raise RuntimeError(f"{binary} failed: {proc.stderr[-500:].decode(errors='replace')}")
         mechs, planes, obs = read_output(Path(wd, "hash.out"))
         if keep_output is not None:
             keep_output.update(output=Path(wd, "hash.out").read_bytes(), stdout=proc.stdout)
@@ -880,9 +880,10 @@ PHASE_ORDER = [b[0].split()[-1] for b in blocks(root / "north2.phase")]  # the d
 def stream_pattern(rot, sampled):
     """In the drivers' order of events: the first sampled event beyond the prints, and how the events
     before and from it compare. HASH draws every sampled event's subset from one stream (rand(0) in
-    FOCALMC and FOCALAMP_MC) and the number of draws depends on the event's number of acceptable
-    mechanisms, so one sampled event whose set differs moves the subsets of every later one; the
-    depth perturbations (RAN_NORM) are another stream and stay in step."""
+    FOCALMC and FOCALAMP_MC) until it has 500 different mechanisms, so the number of draws depends on
+    the event's number of acceptable mechanisms: a sampled event whose number differs can move the
+    subsets of every later one, while the depth perturbations (RAN_NORM) are another stream and stay
+    in step. The replays do not show the numbers themselves, which hash_seis prints only up to 500."""
     order = [e for e in PHASE_ORDER if e in rot.index]
     beyond = rot.loc[order] > WITHIN_PRINT["rotation"]
     s = pd.Series([e in sampled for e in order], index=order)
