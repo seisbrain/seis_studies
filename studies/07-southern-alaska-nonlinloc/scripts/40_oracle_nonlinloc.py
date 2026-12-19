@@ -241,6 +241,13 @@ crit = [
     ("travel times: mean |dt| / (1 + t)", "1.31e-4 (1.15 x 1.14e-4)", t["mean_rel"], t["mean_rel"] <= 1.15 * 1.14e-4),
 ]
 report["tolerances"] = [dict(criterion=a, tolerance=b, observed=v, met=bool(ok)) for a, b, v, ok in crit]
+# The verdict (CONTRIBUTING.md, "Oracles"): within seis's tolerances on its own grids, or a
+# documented deviation (PORTING.md, deviation 1: seis's own travel-time solver) where seis's
+# locator on the original's grids meets every tolerance
+met = {t["criterion"]: t["met"] for t in report["tolerances"]}
+report["verdicts"] = {"NonLinLoc": "agrees within tolerance" if all(met.values()) else "differs: documented deviation"
+                      if all(v for k, v in met.items() if k.startswith("seis on the original's grids"))
+                      else "differs: not explained"}
 save("oracle_nonlinloc", report)
 print(table.to_string())
 print(json.dumps({k: v for k, v in report.items() if k != "tolerances"}, indent=1))

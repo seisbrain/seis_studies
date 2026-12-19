@@ -473,6 +473,34 @@ crit = [
      P["Calaveras"]["first_iterations"][0]["rms_h_m"] < 0.35 and P["Calaveras"]["first_iterations"][0]["rms_z_m"] < 0.62),
 ]
 report["tolerances"] = [dict(criterion=a, tolerance=b, observed=v, met=bool(ok)) for a, b, v, ok in crit]
+# seis's test caps on example 2 were set at 1.3 times this very difference, so they cannot detect
+# it. The criterion that can: the centred depths on a 1:1 slope within 1 %, about 30 times the
+# original's own departure from its bundled files (0.0003 and 0.0002).
+for t in report["tolerances"]:
+    if t["criterion"].startswith("Example 2 LSQR"):
+        t["note"] = "seis's cap, set at 1.3 times this difference: it cannot detect it"
+slopes = comparison.set_index(["example", "pair"]).depth_slope
+ORACLE, NO_CUTOFFS = "seis / original here (the oracle)", "seis / original, both without distance cutoffs (experiment)"
+for name, label in (("Hayward", "Example 1"), ("Calaveras", "Example 2")):
+    for pair, what in ((ORACLE, ""), (NO_CUTOFFS, ", both without distance cutoffs (experiment)")):
+        v = float(slopes[name, pair])
+        report["tolerances"].append(dict(
+            criterion=f"{label}{what}: centred depth slope, seis on the original",
+            tolerance="within 0.01 of 1 (the original on its bundled file: "
+                      f"{float(slopes[name, 'original here / bundled file']):.4f})", observed=v, met=abs(v - 1) <= 0.01))
+# The verdict (CONTRIBUTING.md, "Oracles"). A seis defect needs: a criterion missed with the
+# distance cutoffs, every criterion met without them (in both programs), and the weights of
+# iteration 12 showing the original's taper, (1 - u^5)^5 for cross-correlation and (1 - u^3)^3
+# for catalog data, fitted freely within 0.05 in both exponents, where seis's are not tapered.
+met = {t["criterion"]: t["met"] for t in report["tolerances"]}
+missed = [k for k, v in met.items() if not v and "experiment" not in k]
+experiment = all(v for k, v in met.items() if "experiment" in k)
+taper_shown = all(
+    abs(fits[f"iteration 12, {kind}"]["free fit: a"] - e) < 0.05 and abs(fits[f"iteration 12, {kind}"]["free fit: b"] - e) < 0.05
+    and fits[f"iteration 12, {kind}"]["seis: largest |ratio - 1|"] < 0.02
+    for kind, e in (("cc P", 5), ("cc S", 5), ("ct P", 3)))
+report["verdicts"] = {"hypoDD": "agrees within tolerance" if not missed else "differs: seis defect"
+                      if experiment and taper_shown else "differs: not explained"}
 save("oracle_hypodd", report)
 print(comparison.to_string())
 print(json.dumps(report["tolerances"], indent=1))

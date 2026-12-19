@@ -49,6 +49,8 @@ These are the scripts, data sources and environment record of the case study at 
 
    It writes `results/`, `fig/` and a new `environment.json`; the oracle steps stop with a message if `SEIS_BIN_DIR` is not set.
 
+   For the original GrowClust, the oracle script writes the differential times and correlation coefficients of `xcordata.txt` with `%.17g`, as seis uses them, where seis's reference wrapper at this commit prints them with `%.5f` and `%.4f`. It does so through an in-memory copy of `seis.test.reference.growclust.core.write_inputs` with those two formats changed, and it asserts that the wrapper is bbe14a0's. The printed input is run as a separate experiment. seis's PR #55 ("GrowClust reference wrapper: write its inputs in full") makes the patch unnecessary for later seis versions.
+
 ## Licences
 
 The scripts are under the GNU General Public License v3.0 only (`LICENSE`); the text, figures and results are under Creative Commons Attribution 4.0 (`LICENSE-CONTENT`). The data keep the terms of their sources, listed in `data/SOURCE.md`.

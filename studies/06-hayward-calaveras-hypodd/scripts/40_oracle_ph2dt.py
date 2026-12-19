@@ -323,6 +323,18 @@ for name, r in report.items():
                                             met=d["rows_same_printed_weight"] == d["oracle_rows"]),
     }
 report["tolerances"] = tol
+# The verdict (CONTRIBUTING.md, "Oracles"): identical where every row and pair matches to the
+# printed digit. A seis defect where only pair order misses and the tie experiment accounts for
+# every reversed pair: the two events are equidistant from the third, and with their phase-file
+# blocks swapped each program writes the other's order.
+missed = [(name, k) for name, t in tol.items() for k, v in t.items() if not v["met"]]
+tie = report["Calaveras"]["tie"]
+tie_explains = bool(
+    tie["same_hypocentre"] and len(set(tie["separations_km"])) == 1
+    and sorted(map(sorted, report["Calaveras"]["dt_ct"]["reversed_pairs"])) == sorted(map(sorted, tie["as_given"]["seis"]))
+    and tie["swapped"]["oracle"] == tie["as_given"]["seis"] and tie["swapped"]["seis"] == tie["as_given"]["oracle"])
+report["verdicts"] = {"ph2dt": "identical" if not missed else "differs: seis defect"
+                      if missed == [("Calaveras", "same ordered pairs")] and tie_explains else "differs: not explained"}
 report["program"] = dict(binary="ph2dt", version=re.search(r"starting ph2dt \((.+?)\)", log).group(1))
 save("oracle_ph2dt", report)
 print(json.dumps({k: v["dt_ct"] for k, v in report.items() if "dt_ct" in v}, indent=1))

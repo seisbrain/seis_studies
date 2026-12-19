@@ -533,8 +533,31 @@ report["hypoinverse"]["events"] = dict(
     solutions=len(per_event), within_every_tolerance=int(per_event.within.sum()),
     outside_and_diverged=int(per_event.diverged.sum()),
     outside_and_not_diverged=int((~per_event.within & ~per_event.diverged).sum()))
-report["verdicts"] = dict(hypoinverse="agrees within tolerance" if (per_event.within | per_event.diverged).all()
-                          else "differs (see oracle_hypoinverse_tolerances.csv)")
+# NonLinLoc against the tolerances of seis's oracle tests of NonLinLoc (tests/oracle_tests/
+# test_nonlinloc.py at bbe14a0, as in study 07), over all 16 solutions: seis's own grids, and
+# seis's locator on the original's (Grid2Time's) grids
+n = cmp[cmp.program == "NonLinLoc"]
+own, on_theirs = n[n.comparison == "seis / original"], n[n.comparison == "seis on the original's grids / original"]
+nll_crit = [
+    ("seis on the original's grids: hypocentre", "within 1 m",
+     float(max(on_theirs.horizontal_m.abs().max(), on_theirs.depth_m.abs().max())), 1.0),
+    ("seis on the original's grids: origin time", "within 1 ms", float(on_theirs.time_s.abs().max()), 1e-3),
+    ("seis's own grids: epicentre", "within 0.085 m", float(own.horizontal_m.abs().max()), 0.085),
+    ("seis's own grids: depth", "within 24.2 m", float(own.depth_m.abs().max()), 24.15),
+    ("seis's own grids: origin time", "within 5.3 ms", float(own.time_s.abs().max()), 5.325e-3),
+    ("seis's own grids: RMS", "within 1.8 ms", float(own.rms_s.abs().max()), 1.845e-3)]
+report["tolerances"] += [dict(criterion=f"NonLinLoc, {a}", tolerance=b, observed=v, met=bool(v <= cap))
+                         for a, b, v, cap in nll_crit]
+report["tolerances"] += [dict(criterion=f"NonLinLoc, {k}: used phases", tolerance="the same", observed=int(
+    (g.used_seis == g.used_other).sum()), met=bool((g.used_seis == g.used_other).all()))
+    for k, g in (("seis on the original's grids", on_theirs), ("seis's own grids", own))]
+met = {t["criterion"]: t["met"] for t in report["tolerances"] if t["criterion"].startswith("NonLinLoc")}
+report["verdicts"] = dict(
+    hypoinverse="agrees within tolerance" if (per_event.within | per_event.diverged).all() else "differs: not explained",
+    # a documented deviation (PORTING.md, deviation 1: seis's own travel-time solver) where seis's
+    # locator on the original's grids meets every tolerance
+    nonlinloc="agrees within tolerance" if all(met.values()) else "differs: documented deviation"
+    if all(v for k, v in met.items() if "original's grids" in k) else "differs: not explained")
 
 # NonLinLoc: each pick's travel time from both programs' grids at the original's hypocentres
 pt = pd.DataFrame(pick_times)

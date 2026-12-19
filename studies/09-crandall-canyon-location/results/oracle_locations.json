@@ -381,9 +381,58 @@
       "tolerance": "<= 2",
       "observed": 0.9667351772654769,
       "events_beyond": 0
+    },
+    {
+      "criterion": "NonLinLoc, seis on the original's grids: hypocentre",
+      "tolerance": "within 1 m",
+      "observed": 0.06771291521649167,
+      "met": true
+    },
+    {
+      "criterion": "NonLinLoc, seis on the original's grids: origin time",
+      "tolerance": "within 1 ms",
+      "observed": 5e-05,
+      "met": true
+    },
+    {
+      "criterion": "NonLinLoc, seis's own grids: epicentre",
+      "tolerance": "within 0.085 m",
+      "observed": 220.78386631813945,
+      "met": false
+    },
+    {
+      "criterion": "NonLinLoc, seis's own grids: depth",
+      "tolerance": "within 24.2 m",
+      "observed": 93.74999999999989,
+      "met": false
+    },
+    {
+      "criterion": "NonLinLoc, seis's own grids: origin time",
+      "tolerance": "within 5.3 ms",
+      "observed": 0.008777,
+      "met": false
+    },
+    {
+      "criterion": "NonLinLoc, seis's own grids: RMS",
+      "tolerance": "within 1.8 ms",
+      "observed": 0.001184984329410027,
+      "met": true
+    },
+    {
+      "criterion": "NonLinLoc, seis on the original's grids: used phases",
+      "tolerance": "the same",
+      "observed": 16,
+      "met": true
+    },
+    {
+      "criterion": "NonLinLoc, seis's own grids: used phases",
+      "tolerance": "the same",
+      "observed": 16,
+      "met": true
     }
   ],
   "verdicts": {
-    "hypoinverse": "agrees within tolerance"
+    "hypoinverse": "agrees within tolerance",
+    "nonlinloc": "differs: documented deviation"
   }
 }

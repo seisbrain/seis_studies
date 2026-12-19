@@ -422,19 +422,48 @@
       "criterion": "Example 2 LSQR: median horizontal",
       "tolerance": "< 14.7 m",
       "observed": 11.26316674295607,
-      "met": true
+      "met": true,
+      "note": "seis's cap, set at 1.3 times this difference: it cannot detect it"
     },
     {
       "criterion": "Example 2 LSQR: median depth",
       "tolerance": "< 61.1 m",
       "observed": 46.997479631012766,
-      "met": true
+      "met": true,
+      "note": "seis's cap, set at 1.3 times this difference: it cannot detect it"
     },
     {
       "criterion": "Example 2, iteration 1: RMS horizontal / depth",
       "tolerance": "< 0.35 / 0.62 m",
       "observed": "0.26 / 0.43",
       "met": true
+    },
+    {
+      "criterion": "Example 1: centred depth slope, seis on the original",
+      "tolerance": "within 0.01 of 1 (the original on its bundled file: 0.9997)",
+      "observed": 1.0087373289743742,
+      "met": true
+    },
+    {
+      "criterion": "Example 1, both without distance cutoffs (experiment): centred depth slope, seis on the original",
+      "tolerance": "within 0.01 of 1 (the original on its bundled file: 0.9997)",
+      "observed": 0.9996985464992534,
+      "met": true
+    },
+    {
+      "criterion": "Example 2: centred depth slope, seis on the original",
+      "tolerance": "within 0.01 of 1 (the original on its bundled file: 0.9998)",
+      "observed": 0.9462717881013124,
+      "met": false
+    },
+    {
+      "criterion": "Example 2, both without distance cutoffs (experiment): centred depth slope, seis on the original",
+      "tolerance": "within 0.01 of 1 (the original on its bundled file: 0.9998)",
+      "observed": 1.0000658891208227,
+      "met": true
     }
-  ]
+  ],
+  "verdicts": {
+    "hypoDD": "differs: seis defect"
+  }
 }

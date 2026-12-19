@@ -444,6 +444,8 @@ report["verdicts"] = {
     "ph2dt and HypoDD": "agrees within tolerance" if rows_ok and dd_ok and end_ok
     else "differs: seis defect" if dd_ok and zero_ok else "differs: not explained"}
 report["builds"] = dict(
+    xcordata="GrowClust's xcordata.txt: dt and rxcor with %.17g (an in-memory copy of the wrapper's "
+             "write_inputs); the runs 'inputs as the wrapper prints them': %.5f and %.4f, bbe14a0's",
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
     upstream="GROWCLUST_UPSTREAM_SRC compiled with gfortran -O3 -mcmodel=medium, and -O0" if UPSTREAM else None,
     double_precision=(STUDY / "build/growclust_f64/flags.txt").read_text().strip() if F64.is_file() else None,
