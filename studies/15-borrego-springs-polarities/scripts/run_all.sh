@@ -48,4 +48,4 @@ ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
 $PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
   --program "HASH=1.2" \
-  --note "HASH 1.2: hash_seis, HASH v1.2's subroutines with seis's include files (larger takeoff tables, 1,000 picks), built by seis's scripts/build_reference.sh at bbe14a0 with -O3, without the per-file flags of seis PR #47 (a build with them gave byte-identical output on all 33 calls of scripts/40_oracle_hash.py, REPRODUCE.md)."
+  --note "HASH 1.2: hash_seis, HASH v1.2's subroutines with seis's include files (larger takeoff tables, 1,000 picks), built by seis's scripts/build_reference.sh at bbe14a0 with -O3, without the per-file flags of seis PR #47 (a build with them gave byte-identical output on all 29 calls of scripts/40_oracle_hash.py, REPRODUCE.md)."
