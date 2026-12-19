@@ -1418,7 +1418,7 @@
     "oracle": "one run of hash_seis on the run's events written eight times in a row: both random streams run on, none restarts, and RAN_NORM (period 120,050 draws) is used once at most"
   },
   "default_runs_per_event": {
-    "note": "the two default runs, 32 realizations of each side (the original: one hash_seis run of the 37 events and then 31 copies of the 8 with at least 8 observations, both random streams running on, RAN_NORM within one period; seis: seeds 0 to 31); deciding: 30 trials, legacy_hash_v12=True; outcome: differs if both tests give p < 0.01, within the original's variation if neither does and every event meets diff_mc.rs's scatter rule, undecided otherwise; per-event p-values (rotation angles) adjusted by Holm's method",
+    "note": "the two default runs, 32 realizations of each side (the original: one hash_seis run of the 37 events and then 31 copies of the 8 with at least 8 observations, both random streams running on, RAN_NORM within one period; seis: seeds 0 to 31); deciding: 30 trials, legacy_hash_v12=True; outcome: differs if both tests give p < 0.01, within the scatter limits if neither does and every event meets diff_mc.rs's scatter limit adapted to single events, undecided otherwise; per-event p-values (rotation angles) adjusted by Holm's method",
     "runs": {
       "automatic": {
         "30 trials, legacy_hash_v12=True": {
@@ -1440,7 +1440,7 @@
             "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
           "events_within_scatter_limit": "8 of 8",
-          "outcome": "within the original's variation",
+          "outcome": "within the scatter limits",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 1
         },
@@ -1463,7 +1463,7 @@
             "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
           "events_within_scatter_limit": "8 of 8",
-          "outcome": "within the original's variation",
+          "outcome": "within the scatter limits",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 1
         },
@@ -1486,7 +1486,7 @@
             "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
           "events_within_scatter_limit": "8 of 8",
-          "outcome": "within the original's variation",
+          "outcome": "within the scatter limits",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 0
         }
@@ -1511,7 +1511,7 @@
             "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
           "events_within_scatter_limit": "8 of 8",
-          "outcome": "within the original's variation",
+          "outcome": "within the scatter limits",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 1
         },
@@ -1534,7 +1534,7 @@
             "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
           "events_within_scatter_limit": "8 of 8",
-          "outcome": "within the original's variation",
+          "outcome": "within the scatter limits",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 1
         },
@@ -1557,7 +1557,7 @@
             "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
           "events_within_scatter_limit": "8 of 8",
-          "outcome": "within the original's variation",
+          "outcome": "within the scatter limits",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 0
         }

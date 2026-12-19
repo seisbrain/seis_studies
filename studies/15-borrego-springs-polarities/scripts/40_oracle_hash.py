@@ -445,18 +445,21 @@ pd.DataFrame(single_noise).to_csv(OUT / "oracle_single_trial_noise.csv", index=F
 # first version ran) and, added after a review as a check, the Euclidean distance of the unit moment
 # tensors (whose population energy distance is zero only for equal distributions of the mechanisms,
 # which rotation angles do not guarantee). Per event, p-values adjusted by Holm's method, and
-# diff_mc.rs's scatter rule: the median rotation seis-original at most 1.25 times the original's
-# own plus 1 degree. Outcome: "differs" if both tests give p < 0.01; "within the original's
-# variation" if neither does and every event meets the scatter rule; "undecided" otherwise.
+# diff_mc.rs's scatter limit adapted to single events (diff_mc.rs takes it over the medians of 20 to
+# 30 events): the median rotation seis-original at most 1.25 times the original's own plus 1 degree.
+# Outcome: "differs" if both tests give p < 0.01; "within the scatter limits" if neither does and
+# every event meets the limit; "undecided" otherwise. The tests take the original's realizations,
+# from stretches of its streams that do not overlap, as independent, like seis's seeds.
 # Deciding: 30 trials with legacy_hash_v12=True (deviations 1 to 3 restored); reported beside it:
 # as run, and one trial.
 # seis's realizations are seeds 0 to 31; the original's, oracle_realizations() with the 8 events that
 # have at least min_observations (8) observations written in copies 1 to 31. The other 29 have at most
 # 7, so hash_seis fails them before it draws any subset, in every realization, and leaving them out
-# keeps RAN_NORM within one period. Earlier versions took the original's realizations from runs with
-# the events shifted cyclically (each restarts both streams, so shifts with the same first sampled
-# event draw the same subsets; p = 0.0001), and then from 32 copies of all 37 events (412,032 of
-# RAN_NORM's draws, 3.4 periods, so realizations shared stretches of its stream).
+# keeps RAN_NORM within one period. Earlier versions, with 9,999 relabellings, took the original's
+# realizations from runs with the events shifted cyclically (each restarts both streams, so shifts
+# with the same first sampled event draw the same subsets; p = 0.0001), and then from 32 copies of
+# all 37 events (412,032 of RAN_NORM's uniform draws, 3.4 periods, so realizations shared stretches
+# of that uniform stream).
 PER_EVENT, PERMUTATIONS, ALPHA = 32, 99999, 0.01
 
 
@@ -551,7 +554,8 @@ for run in ("automatic", "restricted"):
     for mode, n_trials, legacy in (("30 trials, legacy_hash_v12=True", 30, True), ("30 trials, as run", 30, False),
                                    ("one trial, legacy_hash_v12=True", 1, True)):
         mine = [seis_run(run, n_trials=n_trials, seed=k, legacy=legacy) for k in range(PER_EVENT)]
-        assert all(set(r.event_id) <= keep for r in mine + theirs[n_trials][:1]), (run, mode)
+        # every realization of both sides solves exactly the 8 events: none drops out of the comparison
+        assert all(set(r.event_id) == keep for r in mine + theirs[n_trials]), (run, mode)
         both = sorted(set.intersection(*(set(r.event_id) for r in mine + theirs[n_trials])))
         d = tensor_distances(mine + theirs[n_trials], both)
         rot = rotation_matrix(mine + theirs[n_trials], both)
@@ -585,7 +589,7 @@ for run in ("automatic", "restricted"):
                                      oracle_oracle_90th_percentile=float(np.percentile(oo, 90)),
                                      energy=float(energy_each[k]), p=float(p_each[k]), p_holm=float(p_holm[k])))
         rejects = [p < ALPHA for p in p_value.values()]
-        outcome = ("differs" if all(rejects) else "within the original's variation" if not any(rejects) and all(within)
+        outcome = ("differs" if all(rejects) else "within the scatter limits" if not any(rejects) and all(within)
                    else "undecided")
 
         def test(name, reason):
@@ -623,7 +627,7 @@ save("oracle_tolerances", {
         note="the two default runs, 32 realizations of each side (the original: one hash_seis run of the 37 events "
              "and then 31 copies of the 8 with at least 8 observations, both random streams running on, RAN_NORM "
              "within one period; seis: seeds 0 to 31); deciding: 30 trials, legacy_hash_v12=True; outcome: "
-             "differs if both tests give p < 0.01, within the original's variation if neither does and every "
-             "event meets diff_mc.rs's scatter rule, undecided otherwise; per-event p-values (rotation angles) "
-             "adjusted by Holm's method",
+             "differs if both tests give p < 0.01, within the scatter limits if neither does and every event "
+             "meets diff_mc.rs's scatter limit adapted to single events, undecided otherwise; per-event p-values "
+             "(rotation angles) adjusted by Holm's method",
         runs=default_runs)})
