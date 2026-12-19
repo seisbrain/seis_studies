@@ -4,24 +4,18 @@
     "1": {
       "median rotation, degrees": {
         "tolerance": "below 0.02",
-        "observed": 0.47118765577984634,
-        "met": null,
-        "applicable": false,
-        "reason": "not applicable: hash_driver1 prints whole degrees"
+        "observed": 3.8273970449642105e-05,
+        "met": true
       },
       "events above 0.1 degree": {
         "tolerance": 5,
-        "observed": 23,
-        "met": null,
-        "applicable": false,
-        "reason": "not applicable: hash_driver1 prints whole degrees"
+        "observed": 7,
+        "met": false
       },
       "events above 0.1 degree, not sampled": {
         "tolerance": 5,
-        "observed": 17,
-        "met": null,
-        "applicable": false,
-        "reason": "not applicable: hash_driver1 prints whole degrees"
+        "observed": 0,
+        "met": true
       },
       "events above 5 degrees": {
         "tolerance": 0,
@@ -42,11 +36,6 @@
       "same grades, polarity and S/P counts": {
         "tolerance": "all",
         "observed": 24,
-        "met": true
-      },
-      "identical as printed (whole degrees, either plane), not sampled": {
-        "tolerance": "all",
-        "observed": "17 of 17",
         "met": true
       }
     },
@@ -130,13 +119,13 @@
     "sample drivers, v1.2, -O3": {
       "1": {
         "median (median rotation, degrees)": {
-          "tolerance": 5.414526363525414,
-          "observed": 3.4397821788591703,
+          "tolerance": 5.347313218131434,
+          "observed": 3.398584172257727,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 5.994229250303495,
-          "observed": 4.2312308423174985,
+          "tolerance": 5.8597079020879415,
+          "observed": 4.139594876809774,
           "met": true
         },
         "probability (mean absolute probability difference)": {
@@ -173,13 +162,13 @@
       },
       "2": {
         "median (median rotation, degrees)": {
-          "tolerance": 1.2671976418172326,
-          "observed": 0.8671818686598594,
+          "tolerance": 1.3262050831100527,
+          "observed": 0.723312421473779,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 1.7641899883310737,
-          "observed": 1.1097299881539742,
+          "tolerance": 1.6097832842113768,
+          "observed": 0.9895851187290436,
           "met": true
         },
         "probability (mean absolute probability difference)": {
@@ -216,13 +205,13 @@
       },
       "3": {
         "median (median rotation, degrees)": {
-          "tolerance": 1.6341372541104684,
-          "observed": 0.9405068661207414,
+          "tolerance": 1.3387766777443846,
+          "observed": 0.6591635997281338,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 1.8528742229281527,
-          "observed": 1.8582211002387143,
+          "tolerance": 1.591655983330784,
+          "observed": 1.6573151206681418,
           "met": false
         },
         "probability (mean absolute probability difference)": {
@@ -259,13 +248,13 @@
       },
       "2_all": {
         "median (median rotation, degrees)": {
-          "tolerance": 2.6328181349217457,
-          "observed": 1.6293583211456766,
+          "tolerance": 2.327622489123878,
+          "observed": 1.5685128157547021,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 2.775105860972035,
-          "observed": 1.914261792744404,
+          "tolerance": 2.581665227545154,
+          "observed": 1.8596105436464032,
           "met": true
         },
         "probability (mean absolute probability difference)": {
@@ -302,13 +291,13 @@
       },
       "3_all": {
         "median (median rotation, degrees)": {
-          "tolerance": 2.2023204284946543,
-          "observed": 1.6285154334912477,
-          "met": true
+          "tolerance": 1.5456010260736455,
+          "observed": 1.5711365820228185,
+          "met": false
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 2.1595858750057326,
-          "observed": 1.9186882695674048,
+          "tolerance": 1.946763463281406,
+          "observed": 1.881391670315316,
           "met": true
         },
         "probability (mean absolute probability difference)": {
@@ -524,5 +513,184 @@
     "rounding_bound": 0.00028527205031181335,
     "tolerance": 0.0008558161509354401,
     "nearest_distinct_mechanisms": 3.7470027081099033e-16
+  },
+  "pr47_flags": {
+    "note": "the v1.2 sample drivers and hash_seis at -O3 with seis PR #47's per-file flags (fmamp_subs.f -fno-automatic, uncert_subs.f -finit-integer=1; build/hash/v1.2/O3-flags) against the builds without them, which the study's comparisons use. The drivers: the same standard output, solutions and acceptable planes, on every run's files with one trial and with 30. hash_seis: the same output file and standard output, byte for byte, on the drivers' geometry in double and in single precision with 30 trials",
+    "checks": [
+      {
+        "program": "hash_seis",
+        "run": "2",
+        "n_trials": 30,
+        "input": "the drivers' geometry",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
+        "run": "2",
+        "n_trials": 30,
+        "input": "the drivers' geometry in single precision",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
+        "run": "2_all",
+        "n_trials": 30,
+        "input": "the drivers' geometry",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
+        "run": "2_all",
+        "n_trials": 30,
+        "input": "the drivers' geometry in single precision",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
+        "run": "3",
+        "n_trials": 30,
+        "input": "the drivers' geometry",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
+        "run": "3",
+        "n_trials": 30,
+        "input": "the drivers' geometry in single precision",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
+        "run": "3_all",
+        "n_trials": 30,
+        "input": "the drivers' geometry",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
+        "run": "3_all",
+        "n_trials": 30,
+        "input": "the drivers' geometry in single precision",
+        "same_print": true
+      },
+      {
+        "program": "hash_driver1",
+        "run": "1",
+        "n_trials": 1,
+        "input": "the files",
+        "same_print": true
+      },
+      {
+        "program": "hash_driver1",
+        "run": "1",
+        "n_trials": 30,
+        "input": "the files",
+        "same_print": true
+      },
+      {
+        "program": "hash_driver2",
+        "run": "2",
+        "n_trials": 1,
+        "input": "the files",
+        "same_print": true
+      },
+      {
+        "program": "hash_driver2",
+        "run": "2",
+        "n_trials": 30,
+        "input": "the files",
+        "same_print": true
+      },
+      {
+        "program": "hash_driver3",
+        "run": "3",
+        "n_trials": 1,
+        "input": "the files",
+        "same_print": true
+      },
+      {
+        "program": "hash_driver3",
+        "run": "3",
+        "n_trials": 30,
+        "input": "the files",
+        "same_print": true
+      },
+      {
+        "program": "hash_driver2",
+        "run": "2_all",
+        "n_trials": 1,
+        "input": "the files",
+        "same_print": true
+      },
+      {
+        "program": "hash_driver2",
+        "run": "2_all",
+        "n_trials": 30,
+        "input": "the files",
+        "same_print": true
+      },
+      {
+        "program": "hash_driver3",
+        "run": "3_all",
+        "n_trials": 1,
+        "input": "the files",
+        "same_print": true
+      },
+      {
+        "program": "hash_driver3",
+        "run": "3_all",
+        "n_trials": 30,
+        "input": "the files",
+        "same_print": true
+      }
+    ],
+    "all_same": true
+  },
+  "drivers_reading": {
+    "note": "hash_seis (v1.2's build, -O3) given each sample driver's own first-trial reading in full, against the driver with one trial: the same within the prints (hash_seis prints angles with two decimals, the drivers probabilities and misfits with two); results/oracle_driver_replays.csv",
+    "2": {
+      "largest rotation, degrees": {
+        "tolerance": 0.015,
+        "observed": 0.009193701130278616,
+        "met": true
+      },
+      "largest probability difference": {
+        "tolerance": 0.00505,
+        "observed": 0.0045000000000000595,
+        "met": true
+      },
+      "largest misfit difference": {
+        "tolerance": 0.00505,
+        "observed": 0.004899999999999995,
+        "met": true
+      },
+      "same grades, polarity and S/P counts": {
+        "tolerance": 24,
+        "observed": 24,
+        "met": true
+      }
+    },
+    "3": {
+      "largest rotation, degrees": {
+        "tolerance": 0.015,
+        "observed": 0.007239320035749186,
+        "met": true
+      },
+      "largest probability difference": {
+        "tolerance": 0.00505,
+        "observed": 0.0046000000000000485,
+        "met": true
+      },
+      "largest misfit difference": {
+        "tolerance": 0.00505,
+        "observed": 0.004900000000000002,
+        "met": true
+      },
+      "same grades, polarity and S/P counts": {
+        "tolerance": 24,
+        "observed": 24,
+        "met": true
+      }
+    }
   }
 }
