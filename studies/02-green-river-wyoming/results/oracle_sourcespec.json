@@ -1,0 +1,1049 @@
+{
+ "oracles": {
+  "records": "ObsPy 1.5.2",
+  "spectra": "SourceSpec 1.8 (functions called on seis's input of each stage)"
+ },
+ "response": {
+  "tolerance": 1e-09,
+  "traces": 2818,
+  "observed": 1.4177937607878167e-10,
+  "identical_samples": 597866,
+  "samples": 52149983
+ },
+ "wood_anderson": {
+  "tolerance": 1e-09,
+  "traces": 2818,
+  "observed": 4.592796846312062e-15,
+  "identical_samples": 1234465,
+  "samples": 52149983
+ },
+ "geometry": {
+  "tolerance": 1e-09,
+  "fits": 1098,
+  "observed": 7.116324552242203e-12,
+  "identical": 0
+ },
+ "medium": {
+  "same": true,
+  "points": 924,
+  "hypocentres_in_layer": {
+   "3400.0": 81
+  },
+  "receivers_in_layer": {
+   "3400.0": 843
+  },
+  "nearest_interface_m": 5.0,
+  "rule": "both take the layer whose top is the deepest at or above the depth, and the first layer above the model (SourceSpec ssp_util.MediumProperties.get_from_config_param_source, depths in km; seis seis.core.velocity.velocity_at, in m)"
+ },
+ "amplitudes": {
+  "tolerance": 1e-09,
+  "amplitudes": 1218,
+  "observed": 3.23079851310861e-15,
+  "identical": 76
+ },
+ "channel_ml": {
+  "tolerance": 1e-09,
+  "magnitudes": 1218,
+  "observed": 5.247136058983415e-12,
+  "identical": 2,
+  "note": "ObsPy's distances (the geometry above), not seis's"
+ },
+ "event_ml": {
+  "tolerance": 1e-09,
+  "events": 81,
+  "observed": 4.440892098500626e-16,
+  "identical": 69,
+  "station_counts_equal": true
+ },
+ "collapse_ml": {
+  "tolerance": 1e-09,
+  "observed": 0.0,
+  "uu50109970": {
+   "ml": 2.5336895501270438,
+   "oracle_ml": 2.5336895501270438,
+   "stations": 1,
+   "oracle_stations": 1,
+   "difference": 0.0,
+   "amplitudes": 2,
+   "largest_amplitude_difference": 4.548600933132066e-16,
+   "largest_record_difference": 5.357544876975755e-15
+  },
+  "uu50194715": {
+   "ml": 3.740623513682638,
+   "oracle_ml": 3.740623513682638,
+   "stations": 2,
+   "oracle_stations": 2,
+   "difference": 0.0,
+   "amplitudes": 4,
+   "largest_amplitude_difference": 1.3233805345574184e-16,
+   "largest_record_difference": 2.1379194851393853e-15
+  }
+ },
+ "component_spectra": {
+  "tolerance": 1e-09,
+  "spectra": 5532,
+  "observed": 15.260458205284149,
+  "nan_pattern_equal": true,
+  "beyond_tolerance": 342,
+  "even_windows": 312,
+  "band_tie_windows": 30,
+  "unexplained_windows": 0,
+  "band_tie_window_lengths": [
+   315,
+   345,
+   365
+  ],
+  "band_tie_stations": [
+   "UU.GAWY P",
+   "UU.SVWY P"
+  ],
+  "observed_seis_fft": 1.2689027275377455e-10,
+  "even_windows_relative": {
+   "largest": 15.260458205284149,
+   "largest_at": {
+    "event_id": "quakeml:uu.anss.org/Event/UU/60481932",
+    "station": "SVWY",
+    "channel": "HHZ",
+    "phase": "P",
+    "kind": "signal",
+    "n_samples": 326.0,
+    "relative_frequency": 0.5482390980715924
+   },
+   "median_over_frequencies": [
+    0.002759807987843425,
+    0.008198097875869682,
+    0.02670594181903891
+   ]
+  },
+  "band_tie_windows_relative": {
+   "largest": 1.042950436976993,
+   "largest_at": {
+    "event_id": "quakeml:uu.anss.org/Event/UU/80099346",
+    "station": "SVWY",
+    "channel": "HHE",
+    "phase": "P",
+    "kind": "noise",
+    "n_samples": 345.0,
+    "relative_frequency": 28.771996866857844
+   },
+   "median_over_frequencies": [
+    0.0008989329700063325,
+    0.010022350782175518,
+    0.015098751961137398
+   ]
+  },
+  "note": "with seis's FFT of every sample on seis's frequencies k/(N dt) in place of SourceSpec's (numpy's rfftfreq, k*(1/(N dt))): an even window drops its last sample in SourceSpec (difference 1); and where freq_max or freq_min lies exactly halfway between two frequencies of a window, the last bit of the frequencies decides which neighbour Spectrum.slice(nearest_sample=True) keeps, which changes the last two frequencies, so SourceSpec's smoothing step and window (_smooth_spectrum) and every smoothed value"
+ },
+ "combined_spectra": {
+  "tolerance": 1e-09,
+  "spectra": 1085,
+  "observed": 413.3216630756165,
+  "signal_and_noise_observed": 1.8546511474316447,
+  "weight_absolute_observed": 0.4133216630756165,
+  "snr_observed": 0.021569722669126556,
+  "within": 1028,
+  "beyond_by_cause": {
+   "band tie": {
+    "spectra": 5,
+    "largest_signal_relative": 0.5806288560923731,
+    "largest_noise_relative": 0.5786945186420305,
+    "largest_weight_absolute": 0.4133216630756165,
+    "largest_snr_relative": 0.020284496415601243
+   },
+   "even window": {
+    "spectra": 52,
+    "largest_signal_relative": 0.617117887608817,
+    "largest_noise_relative": 1.8546511474316447,
+    "largest_weight_absolute": 0.2967829438211775,
+    "largest_snr_relative": 0.021569722669126556
+   }
+  },
+  "observed_seis_fft": 4.617903345520569e-11,
+  "smoothing_replica": 0.0
+ },
+ "fits": {
+  "tolerance": {
+   "mw": 0.001,
+   "fc_relative": 0.005,
+   "t_star": 0.0005,
+   "misfit": "seis at most 1e-6 above"
+  },
+  "station_fits": 2416,
+  "seis_fitted": 2298,
+  "both_fitted": 2292,
+  "within": 1617,
+  "seis_misfit_not_larger": 2292,
+  "mw_within": 1814,
+  "fc_within": 1686,
+  "t_star_within": 1915,
+  "identical": 0,
+  "worst": {
+   "mw": 0.1311019720022366,
+   "fc_relative": 1.80618948928215,
+   "t_star": 0.07019479156028258
+  },
+  "worst_misfit_ratio": 1.0000002821532046,
+  "best_misfit_ratio": 0.7842468992311515,
+  "by_run": {
+   "P_kaneko": {
+    "both_fitted": 782,
+    "within": 527,
+    "seis_misfit_not_larger": 782,
+    "worst_mw": 0.11403548091883264,
+    "worst_fc_relative": 1.284682437481068,
+    "worst_t_star": 0.07019479156028258,
+    "median_mw": 0.00013799657310831215
+   },
+   "P_madariaga": {
+    "both_fitted": 782,
+    "within": 527,
+    "seis_misfit_not_larger": 782,
+    "worst_mw": 0.11403548091883264,
+    "worst_fc_relative": 1.284682437481068,
+    "worst_t_star": 0.07019479156028258,
+    "median_mw": 0.00013799657310831215
+   },
+   "S_brune": {
+    "both_fitted": 230,
+    "within": 154,
+    "seis_misfit_not_larger": 230,
+    "worst_mw": 0.1311019720022366,
+    "worst_fc_relative": 1.80618948928215,
+    "worst_t_star": 0.03636466056690654,
+    "median_mw": 0.00015424690291609977
+   },
+   "S_madariaga": {
+    "both_fitted": 230,
+    "within": 154,
+    "seis_misfit_not_larger": 230,
+    "worst_mw": 0.1311019720022366,
+    "worst_fc_relative": 1.80618948928215,
+    "worst_t_star": 0.03636466056690654,
+    "median_mw": 0.00015424690291609977
+   },
+   "S_tstar0.02": {
+    "both_fitted": 246,
+    "within": 238,
+    "seis_misfit_not_larger": 246,
+    "worst_mw": 0.0029373251056776795,
+    "worst_fc_relative": 0.005827365709003021,
+    "worst_t_star": 0.0,
+    "median_mw": 4.440892098500626e-16
+   },
+   "collapse P boatwright": {
+    "both_fitted": 11,
+    "within": 8,
+    "seis_misfit_not_larger": 11,
+    "worst_mw": 0.009417152349341151,
+    "worst_fc_relative": 0.021373343125088467,
+    "worst_t_star": 0.0005980725071878766,
+    "median_mw": 4.440892098500626e-16
+   },
+   "collapse P r_power_n": {
+    "both_fitted": 11,
+    "within": 9,
+    "seis_misfit_not_larger": 11,
+    "worst_mw": 0.006168950216021596,
+    "worst_fc_relative": 0.07196076605053081,
+    "worst_t_star": 0.006408221463893277,
+    "median_mw": 4.440892098500626e-16
+   }
+  },
+  "statuses": {
+   "fitted": {
+    "0": 2292,
+    "2": 0,
+    "4": 74
+   },
+   "optimal fc within 0.1% of fc_max 13.771 ": {
+    "0": 0,
+    "2": 0,
+    "4": 2
+   },
+   "optimal fc within 0.1% of fc_max 15.100 ": {
+    "0": 0,
+    "2": 0,
+    "4": 2
+   },
+   "optimal fc within 0.1% of fc_max 16.557 ": {
+    "0": 0,
+    "2": 0,
+    "4": 4
+   },
+   "optimal fc within 0.1% of fc_max 18.154 ": {
+    "0": 2,
+    "2": 0,
+    "4": 6
+   },
+   "optimal fc within 0.1% of fc_max 19.905 ": {
+    "0": 0,
+    "2": 0,
+    "4": 4
+   },
+   "optimal fc within 0.1% of fc_max 21.826 ": {
+    "0": 0,
+    "2": 0,
+    "4": 2
+   },
+   "optimal fc within 0.1% of fc_max 23.932 ": {
+    "0": 0,
+    "2": 0,
+    "4": 2
+   },
+   "optimal fc within 0.1% of fc_max 28.772 ": {
+    "0": 0,
+    "2": 0,
+    "4": 2
+   },
+   "optimal fc within 0.1% of fc_max 34.592 ": {
+    "0": 0,
+    "2": 0,
+    "4": 2
+   },
+   "optimal fc within 0.1% of fc_max 41.588 ": {
+    "0": 0,
+    "2": 0,
+    "4": 4
+   },
+   "optimal fc within 0.1% of fc_max 45.601 ": {
+    "0": 0,
+    "2": 0,
+    "4": 2
+   },
+   "optimal fc within 0.1% of fc_max 50.000 ": {
+    "0": 2,
+    "2": 0,
+    "4": 2
+   },
+   "optimal fc within 0.1% of fc_max 60.113 ": {
+    "0": 0,
+    "2": 0,
+    "4": 2
+   },
+   "optimal fc within 0.1% of fc_max 65.913 ": {
+    "0": 0,
+    "2": 0,
+    "4": 2
+   },
+   "optimal fc within 0.1% of fc_max 72.272 ": {
+    "0": 2,
+    "2": 0,
+    "4": 0
+   },
+   "unable to find a frequency range to comp": {
+    "0": 0,
+    "2": 6,
+    "4": 0
+   }
+  },
+  "seis_fitted_sourcespec_refused": [
+   {
+    "run": "P_kaneko",
+    "event_id": "quakeml:uu.anss.org/Event/UU/60398002",
+    "station": "BW06",
+    "channel": "BHH",
+    "oracle_status": "optimal fc within 0.1% of fc_max 50.000 ~= 50.000 ignoring inversion results",
+    "fc": 4.148540949528423,
+    "refused_fc": 49.99999999999999,
+    "misfit_ratio": 0.9358130978756517
+   },
+   {
+    "run": "P_kaneko",
+    "event_id": "quakeml:uu.anss.org/Event/UU/60528607",
+    "station": "MCU",
+    "channel": "HHH",
+    "oracle_status": "optimal fc within 0.1% of fc_max 72.272 ~= 72.272 ignoring inversion results",
+    "fc": 5.397750042185104,
+    "refused_fc": 72.27198853729635,
+    "misfit_ratio": 0.7842713672255478
+   },
+   {
+    "run": "P_kaneko",
+    "event_id": "quakeml:uu.anss.org/Event/UU/80104426",
+    "station": "LHUT",
+    "channel": "EHH",
+    "oracle_status": "optimal fc within 0.1% of fc_max 18.154 ~= 18.154 ignoring inversion results",
+    "fc": 3.3148670455780285,
+    "refused_fc": 18.15390273850507,
+    "misfit_ratio": 0.9739442456576242
+   },
+   {
+    "run": "P_madariaga",
+    "event_id": "quakeml:uu.anss.org/Event/UU/60398002",
+    "station": "BW06",
+    "channel": "BHH",
+    "oracle_status": "optimal fc within 0.1% of fc_max 50.000 ~= 50.000 ignoring inversion results",
+    "fc": 4.148540949528423,
+    "refused_fc": 49.99999999999999,
+    "misfit_ratio": 0.9358130978756517
+   },
+   {
+    "run": "P_madariaga",
+    "event_id": "quakeml:uu.anss.org/Event/UU/60528607",
+    "station": "MCU",
+    "channel": "HHH",
+    "oracle_status": "optimal fc within 0.1% of fc_max 72.272 ~= 72.272 ignoring inversion results",
+    "fc": 5.397750042185104,
+    "refused_fc": 72.27198853729635,
+    "misfit_ratio": 0.7842713672255478
+   },
+   {
+    "run": "P_madariaga",
+    "event_id": "quakeml:uu.anss.org/Event/UU/80104426",
+    "station": "LHUT",
+    "channel": "EHH",
+    "oracle_status": "optimal fc within 0.1% of fc_max 18.154 ~= 18.154 ignoring inversion results",
+    "fc": 3.3148670455780285,
+    "refused_fc": 18.15390273850507,
+    "misfit_ratio": 0.9739442456576242
+   }
+  ],
+  "seis_fitted_sourcespec_refused_seis_misfit_not_larger": 6,
+  "sourcespec_fitted_seis_status": {
+   "4": 74
+  },
+  "sourcespec_fitted_seis_misfit_not_larger": 74,
+  "sourcespec_fitted_seis_status_misfit_ratio": [
+   0.9199228518805046,
+   0.9997802150677128
+  ],
+  "outside": []
+ },
+ "derived": {
+  "tolerance": 1e-12,
+  "m0": {
+   "compared": 2298,
+   "identical": 2201,
+   "observed": 2.2152485936590935e-16
+  },
+  "radius": {
+   "compared": 2298,
+   "identical": 2298,
+   "observed": 0.0
+  },
+  "stress_drop": {
+   "compared": 2298,
+   "identical": 1304,
+   "observed": 6.545804350469401e-16
+  },
+  "quality_factor": {
+   "compared": 2298,
+   "identical": 2298,
+   "observed": 0.0
+  }
+ },
+ "energy": {
+  "tolerance": 1e-09,
+  "energies": 1791,
+  "sourcespec_sum": 10.820164615967187,
+  "sourcespec_sum_median": 0.034416192308219996,
+  "rule_alone": 10.820164615971208,
+  "rule_alone_median": 0.03387203090400093,
+  "spectra_alone": {
+   "changed": 100,
+   "largest": 0.2921018526163447,
+   "nan_in_one": 0
+  },
+  "largest_at": {
+   "run": "P_kaneko",
+   "event_id": "quakeml:uu.anss.org/Event/UU/60407507",
+   "station": "MCU",
+   "channel": "EHH",
+   "energy": 1171090896335.9048,
+   "oracle_energy": 99075684170.58633,
+   "oracle_noise_ratio": 0.996794797268693
+  },
+  "trapezoid": 2.8761096629854613e-13,
+  "oracle_only_nan": 48,
+  "seis_only_nan": 14,
+  "seis_only_nan_trapezoid_nan": 14,
+  "trapezoid_nan_pattern_equal": true,
+  "both_nan": 423
+ },
+ "averages": {
+  "tolerance": 1e-12,
+  "events": 83,
+  "parameters": {
+   "mw": {
+    "observed": 1.2637649497561843e-15,
+    "identical": 116,
+    "compared": 403,
+    "same_nan": true,
+    "counts_equal": true
+   },
+   "m0": {
+    "observed": 1.2231597989532623e-14,
+    "identical": 155,
+    "compared": 403,
+    "same_nan": true,
+    "counts_equal": true
+   },
+   "fc": {
+    "observed": 9.115550563909263e-16,
+    "identical": 175,
+    "compared": 403,
+    "same_nan": true,
+    "counts_equal": true
+   },
+   "t_star": {
+    "observed": 6.361262589045392e-16,
+    "identical": 182,
+    "compared": 403,
+    "same_nan": true,
+    "counts_equal": true
+   },
+   "radius": {
+    "observed": 3.1872607418133517e-15,
+    "identical": 177,
+    "compared": 403,
+    "same_nan": true,
+    "counts_equal": true
+   },
+   "stress_drop": {
+    "observed": 4.551047788514082e-13,
+    "identical": 18,
+    "compared": 403,
+    "same_nan": true,
+    "counts_equal": true
+   },
+   "quality_factor": {
+    "observed": 6.146219402109911e-16,
+    "identical": 182,
+    "compared": 403,
+    "same_nan": true,
+    "counts_equal": true
+   },
+   "energy": {
+    "observed": 4.1936146599570906e-15,
+    "identical": 378,
+    "compared": 403,
+    "same_nan": true,
+    "counts_equal": true
+   },
+   "apparent_stress": {
+    "observed": 4.173491736984851e-14,
+    "identical": 47,
+    "compared": 403,
+    "same_nan": true,
+    "counts_equal": true
+   }
+  }
+ },
+ "page": {
+  "S_brune": {
+   "seis": {
+    "n": 79,
+    "n_stations_median": 3.0,
+    "mw_median": 2.667362279228655,
+    "mw_minus_ml_median": 0.2552350939166703,
+    "mw_minus_uu_ml_median": -0.1716964766141107,
+    "mw_minus_uu_ml_std": 0.2733120916088736,
+    "fc_median_hz": 3.202586305320089,
+    "fc_p25_75": [
+     2.4343430037031624,
+     4.303437078355078
+    ],
+    "stress_drop_mpa_median": 0.4318963980746291,
+    "stress_drop_mpa_p25_75": [
+     0.05500043662708759,
+     2.3098453415583817
+    ],
+    "radius_m_median": 227.21578485199052,
+    "t_star_median": 0.09093554264450628
+   },
+   "SourceSpec, the spectra seis averaged": {
+    "n": 79,
+    "n_stations_median": 3.0,
+    "mw_median": 2.6471836391138845,
+    "mw_minus_ml_median": 0.25805749767535424,
+    "mw_minus_uu_ml_median": -0.17040719284474148,
+    "mw_minus_uu_ml_std": 0.2589977312149418,
+    "fc_median_hz": 3.2035052414844554,
+    "fc_p25_75": [
+     2.4684015799661156,
+     4.302945707335761
+    ],
+    "stress_drop_mpa_median": 0.4523219891405751,
+    "stress_drop_mpa_p25_75": [
+     0.05794905928975687,
+     2.3354605332022196
+    ],
+    "radius_m_median": 227.15060724618803,
+    "t_star_median": 0.09267711740401637
+   },
+   "SourceSpec, every spectrum it fits": {
+    "n": 79,
+    "n_stations_median": 3.0,
+    "mw_median": 2.659228742890055,
+    "mw_minus_ml_median": 0.25805749767535424,
+    "mw_minus_uu_ml_median": -0.17040719284474148,
+    "mw_minus_uu_ml_std": 0.24396241472980748,
+    "fc_median_hz": 3.2035052414844554,
+    "fc_p25_75": [
+     2.471837928050117,
+     4.121028608499737
+    ],
+    "stress_drop_mpa_median": 0.4074601450606404,
+    "stress_drop_mpa_p25_75": [
+     0.05794905928975687,
+     1.8866211688988488
+    ],
+    "radius_m_median": 227.15060724618803,
+    "t_star_median": 0.09267711740401637
+   }
+  },
+  "S_madariaga": {
+   "seis": {
+    "n": 79,
+    "n_stations_median": 3.0,
+    "mw_median": 2.667362279228655,
+    "mw_minus_ml_median": 0.2552350939166703,
+    "mw_minus_uu_ml_median": -0.1716964766141107,
+    "mw_minus_uu_ml_std": 0.2733120916088736,
+    "fc_median_hz": 3.202586305320089,
+    "fc_p25_75": [
+     2.4343430037031624,
+     4.303437078355078
+    ],
+    "stress_drop_mpa_median": 2.408522539323503,
+    "stress_drop_mpa_p25_75": [
+     0.30671659194083956,
+     12.88113212403647
+    ],
+    "radius_m_median": 128.1292019842052,
+    "t_star_median": 0.09093554264450628
+   },
+   "SourceSpec, the spectra seis averaged": {
+    "n": 79,
+    "n_stations_median": 3.0,
+    "mw_median": 2.6471836391138845,
+    "mw_minus_ml_median": 0.25805749767535424,
+    "mw_minus_uu_ml_median": -0.17040719284474148,
+    "mw_minus_uu_ml_std": 0.2589977312149418,
+    "fc_median_hz": 3.2035052414844554,
+    "fc_p25_75": [
+     2.4684015799661156,
+     4.302945707335761
+    ],
+    "stress_drop_mpa_median": 2.5224283201557727,
+    "stress_drop_mpa_p25_75": [
+     0.323159943111765,
+     13.023978340625234
+    ],
+    "radius_m_median": 128.09244769521897,
+    "t_star_median": 0.09267711740401637
+   },
+   "SourceSpec, every spectrum it fits": {
+    "n": 79,
+    "n_stations_median": 3.0,
+    "mw_median": 2.659228742890055,
+    "mw_minus_ml_median": 0.25805749767535424,
+    "mw_minus_uu_ml_median": -0.17040719284474148,
+    "mw_minus_uu_ml_std": 0.24396241472980748,
+    "fc_median_hz": 3.2035052414844554,
+    "fc_p25_75": [
+     2.471837928050117,
+     4.121028608499737
+    ],
+    "stress_drop_mpa_median": 2.2722508166993256,
+    "stress_drop_mpa_p25_75": [
+     0.323159943111765,
+     10.520971299400719
+    ],
+    "radius_m_median": 128.09244769521897,
+    "t_star_median": 0.09267711740401637
+   }
+  },
+  "S_tstar0.02": {
+   "seis": {
+    "n": 79,
+    "n_stations_median": 3.0,
+    "mw_median": 2.691688527929037,
+    "mw_minus_ml_median": 0.24274748184068295,
+    "mw_minus_uu_ml_median": -0.10275660107888962,
+    "mw_minus_uu_ml_std": 0.34979141719920803,
+    "fc_median_hz": 1.0922045484051657,
+    "fc_p25_75": [
+     0.856819289263852,
+     1.7166587257050403
+    ],
+    "stress_drop_mpa_median": 0.017699280038443493,
+    "stress_drop_mpa_p25_75": [
+     0.008284746083525628,
+     0.04282292469030555
+    ],
+    "radius_m_median": 670.95547902733,
+    "t_star_median": 0.02
+   },
+   "SourceSpec, the spectra seis averaged": {
+    "n": 79,
+    "n_stations_median": 3.0,
+    "mw_median": 2.6918200510128596,
+    "mw_minus_ml_median": 0.25898956571115805,
+    "mw_minus_uu_ml_median": -0.10293727248583773,
+    "mw_minus_uu_ml_std": 0.3498369592155069,
+    "fc_median_hz": 1.0689562013248985,
+    "fc_p25_75": [
+     0.8419169824980643,
+     1.688581888809349
+    ],
+    "stress_drop_mpa_median": 0.021309152267924715,
+    "stress_drop_mpa_p25_75": [
+     0.008522793066639257,
+     0.05302584492877493
+    ],
+    "radius_m_median": 701.7227511154762,
+    "t_star_median": 0.02
+   },
+   "SourceSpec, every spectrum it fits": {
+    "n": 79,
+    "n_stations_median": 3.0,
+    "mw_median": 2.6918200510128596,
+    "mw_minus_ml_median": 0.25898956571115805,
+    "mw_minus_uu_ml_median": -0.10293727248583773,
+    "mw_minus_uu_ml_std": 0.3498369592155069,
+    "fc_median_hz": 1.0689562013248985,
+    "fc_p25_75": [
+     0.8419169824980643,
+     1.688581888809349
+    ],
+    "stress_drop_mpa_median": 0.021309152267924715,
+    "stress_drop_mpa_p25_75": [
+     0.008522793066639257,
+     0.05302584492877493
+    ],
+    "radius_m_median": 701.7227511154762,
+    "t_star_median": 0.02
+   }
+  },
+  "P_kaneko": {
+   "seis": {
+    "n": 81,
+    "n_stations_median": 10.0,
+    "mw_median": 2.5271269141034085,
+    "mw_minus_ml_median": 0.04392861557415184,
+    "mw_minus_uu_ml_median": -0.45723749836630656,
+    "mw_minus_uu_ml_std": 0.23689994225149266,
+    "fc_median_hz": 3.376989920171727,
+    "fc_p25_75": [
+     2.8098485503109867,
+     3.8801206842940643
+    ],
+    "stress_drop_mpa_median": 0.163288395866361,
+    "stress_drop_mpa_p25_75": [
+     0.06398663041766513,
+     0.34625737434587195
+    ],
+    "radius_m_median": 211.49849021593627,
+    "t_star_median": 0.049441430588525154
+   },
+   "SourceSpec, the spectra seis averaged": {
+    "n": 81,
+    "n_stations_median": 10.0,
+    "mw_median": 2.530535658412184,
+    "mw_minus_ml_median": 0.0526567692500568,
+    "mw_minus_uu_ml_median": -0.45496521548582614,
+    "mw_minus_uu_ml_std": 0.23729170094252983,
+    "fc_median_hz": 3.4442862664678247,
+    "fc_p25_75": [
+     2.8418449206318197,
+     3.908064622532678
+    ],
+    "stress_drop_mpa_median": 0.16491926421044037,
+    "stress_drop_mpa_p25_75": [
+     0.0689850961283247,
+     0.33575181034264084
+    ],
+    "radius_m_median": 207.8903225871631,
+    "t_star_median": 0.049709533742542826
+   },
+   "SourceSpec, every spectrum it fits": {
+    "n": 81,
+    "n_stations_median": 10.0,
+    "mw_median": 2.530535658412184,
+    "mw_minus_ml_median": 0.07067072860293822,
+    "mw_minus_uu_ml_median": -0.45496521548582614,
+    "mw_minus_uu_ml_std": 0.23942225692719485,
+    "fc_median_hz": 3.4442862664678247,
+    "fc_p25_75": [
+     2.864255755060914,
+     3.908064622532678
+    ],
+    "stress_drop_mpa_median": 0.18429841582918627,
+    "stress_drop_mpa_p25_75": [
+     0.07092716760636733,
+     0.3452266212904266
+    ],
+    "radius_m_median": 207.8903225871631,
+    "t_star_median": 0.05076801688286778
+   }
+  },
+  "P_madariaga": {
+   "seis": {
+    "n": 81,
+    "n_stations_median": 10.0,
+    "mw_median": 2.5271269141034085,
+    "mw_minus_ml_median": 0.04392861557415184,
+    "mw_minus_uu_ml_median": -0.45723749836630656,
+    "mw_minus_uu_ml_std": 0.23689994225149266,
+    "fc_median_hz": 3.376989920171727,
+    "fc_p25_75": [
+     2.8098485503109867,
+     3.8801206842940643
+    ],
+    "stress_drop_mpa_median": 0.27343630548031433,
+    "stress_drop_mpa_p25_75": [
+     0.10714948682489402,
+     0.5798289381441272
+    ],
+    "radius_m_median": 178.10399176078823,
+    "t_star_median": 0.049441430588525154
+   },
+   "SourceSpec, the spectra seis averaged": {
+    "n": 81,
+    "n_stations_median": 10.0,
+    "mw_median": 2.530535658412184,
+    "mw_minus_ml_median": 0.0526567692500568,
+    "mw_minus_uu_ml_median": -0.45496521548582614,
+    "mw_minus_uu_ml_std": 0.23729170094252983,
+    "fc_median_hz": 3.4442862664678247,
+    "fc_p25_75": [
+     2.8418449206318197,
+     3.908064622532678
+    ],
+    "stress_drop_mpa_median": 0.27616729326645717,
+    "stress_drop_mpa_p25_75": [
+     0.1155197202988719,
+     0.5622367351416439
+    ],
+    "radius_m_median": 175.06553481024255,
+    "t_star_median": 0.049709533742542826
+   },
+   "SourceSpec, every spectrum it fits": {
+    "n": 81,
+    "n_stations_median": 10.0,
+    "mw_median": 2.530535658412184,
+    "mw_minus_ml_median": 0.07067072860293822,
+    "mw_minus_uu_ml_median": -0.45496521548582614,
+    "mw_minus_uu_ml_std": 0.23942225692719485,
+    "fc_median_hz": 3.4442862664678247,
+    "fc_p25_75": [
+     2.864255755060914,
+     3.908064622532678
+    ],
+    "stress_drop_mpa_median": 0.3086188559991185,
+    "stress_drop_mpa_p25_75": [
+     0.11877183657521329,
+     0.5781028797439051
+    ],
+    "radius_m_median": 175.06553481024255,
+    "t_star_median": 0.05076801688286778
+   }
+  },
+  "ml": {
+   "seis": {
+    "n": 67,
+    "median_diff": -0.46433384670541145,
+    "std_diff": 0.24587549944910914
+   },
+   "SourceSpec": {
+    "n": 67,
+    "median_diff": -0.46433384670541145,
+    "std_diff": 0.24587549944910916
+   }
+  },
+  "collapses": {
+   "uu50109970 r_power_n": {
+    "seis": {
+     "mw": 2.8971662775082474,
+     "fc": 3.1499545289675663,
+     "stress_drop": 122871.53496821875,
+     "n_stations": 9.0
+    },
+    "SourceSpec, the spectra seis averaged": {
+     "mw": 2.897125247540542,
+     "fc": 3.151587077595495,
+     "stress_drop": 122890.63180949968,
+     "n_stations": 9.0
+    }
+   },
+   "uu50109970 boatwright": {
+    "seis": {
+     "mw": 2.7851911814513333,
+     "fc": 3.1829471954151756,
+     "stress_drop": 88216.5431575012,
+     "n_stations": 9.0
+    },
+    "SourceSpec, the spectra seis averaged": {
+     "mw": 2.7871731350266775,
+     "fc": 3.1805803330389666,
+     "stress_drop": 88007.28354233831,
+     "n_stations": 9.0
+    }
+   },
+   "uu50194715 r_power_n": {
+    "seis": {
+     "mw": 3.885917841650798,
+     "fc": 1.7096579930746976,
+     "stress_drop": 4628719.949872985,
+     "n_stations": 2.0
+    },
+    "SourceSpec, the spectra seis averaged": {
+     "mw": 3.890455959086445,
+     "fc": 1.685133495600364,
+     "stress_drop": 4382854.703642339,
+     "n_stations": 2.0
+    }
+   },
+   "uu50194715 boatwright": {
+    "seis": {
+     "mw": 3.7728646957001306,
+     "fc": 1.75850746748342,
+     "stress_drop": 3366854.971451681,
+     "n_stations": 2.0
+    },
+    "SourceSpec, the spectra seis averaged": {
+     "mw": 3.772415180642935,
+     "fc": 1.755193337300936,
+     "stress_drop": 3354838.6390363877,
+     "n_stations": 2.0
+    }
+   }
+  }
+ },
+ "clipping": {
+  "note": "the collapses' raw records within 450 km, as scripts/16_source_collapses.py screens them: seis's source.clipped_traces (a flat-top count, difference 26) against SourceSpec 1.8's default screen (compute_clipping_score above clipping_score_threshold 10) and its clipping_peaks (sensitivity 3, percentile 10), on the whole record (SourceSpec screens the noise window's start to the signal's end)",
+  "uu50109970": {
+   "records": 57,
+   "EH records": 30,
+   "flagged by seis": 0,
+   "flagged by SourceSpec's score": 49,
+   "flagged by SourceSpec's clipping_peaks": 46,
+   "flagged by both seis and SourceSpec's score": 0
+  },
+  "uu50194715": {
+   "records": 113,
+   "EH records": 26,
+   "flagged by seis": 21,
+   "flagged by SourceSpec's score": 28,
+   "flagged by SourceSpec's clipping_peaks": 22,
+   "flagged by both seis and SourceSpec's score": 21
+  }
+ },
+ "verdicts": {
+  "response": "agrees within tolerance",
+  "wood_anderson": "agrees within tolerance",
+  "geometry": "agrees within tolerance",
+  "amplitudes": "agrees within tolerance",
+  "channel_ml": "agrees within tolerance",
+  "event_ml": "agrees within tolerance",
+  "collapse_ml": "identical",
+  "component_spectra": "differs: seis defect",
+  "combined_spectra": "differs: seis defect",
+  "medium": "identical",
+  "clipping": "differs: documented deviation",
+  "derived": "agrees within tolerance",
+  "averages": "agrees within tolerance",
+  "fits": "differs: documented deviation",
+  "energy": "differs: documented deviation",
+  "sourcespec": "differs: seis defect"
+ },
+ "deviations": {
+  "source": "seis-source PORTING.md, 'Deliberate differences from SourceSpec' (seis main; the numbering of bbe14a0's differences 1-26 is unchanged)",
+  "fits": "difference 7 (seis's grid search and Levenberg-Marquardt, SourceSpec's TNC); with the fixed t*, 25",
+  "energy": "difference 11 (seis's trapezoid on its log grid, SourceSpec's sum over linear frequencies)",
+  "statuses": "difference 13 (seis keeps failed fits with a status, SourceSpec drops them)",
+  "geometry": "difference 27 (the receiver's burial depth)",
+  "clipping": "difference 26 (a flat-top count, not SourceSpec's kernel density)",
+  "wood_anderson": "difference 16 (no taper, mean removal or PITSA detrend)",
+  "spectra": "difference 1 (an even window); the tie of freq_max between two frequencies of a window is not in PORTING.md (see component_spectra.note)"
+ },
+ "settings": {
+  "sourcespec_in_process": {
+   "weighting": "noise",
+   "inv_algorithm": "TNC",
+   "fc_min_max": null,
+   "t_star_min_max": [
+    0.001,
+    0.25
+   ],
+   "free_surface_amplification": 2.0,
+   "rps": 0.62,
+   "rpp": 0.52,
+   "geom_spread_model": "r_power_n",
+   "geom_spread_n_exponent": 1.0,
+   "Mw_0_variability": 0.1,
+   "nIQR": 1.5,
+   "kp": 0.38,
+   "ks": 0.3724,
+   "layer_top_depths": [
+    -1.99,
+    -0.59,
+    13.51,
+    23.41,
+    40.01
+   ],
+   "vp_source": [
+    3.4,
+    5.9,
+    6.4,
+    7.5,
+    7.9
+   ],
+   "vs_source": [
+    1.9540229885057472,
+    3.390804597701149,
+    3.67816091954023,
+    4.310344827586206,
+    4.540229885057472
+   ],
+   "rho_source": [
+    2500.0,
+    2500.0,
+    2500.0,
+    2500.0,
+    2500.0
+   ]
+  },
+  "per_fit": {
+   "S_brune": {
+    "wave_type": "S"
+   },
+   "S_madariaga": {
+    "wave_type": "S",
+    "radius_constant": 0.21
+   },
+   "S_tstar0.02": {
+    "wave_type": "S",
+    "t_star_min": 0.02,
+    "t_star_max": 0.02
+   },
+   "P_kaneko": {
+    "wave_type": "P"
+   },
+   "P_madariaga": {
+    "wave_type": "P",
+    "radius_constant": 0.32
+   }
+  },
+  "note": "all other settings SourceSpec 1.8's defaults; scipy.integrate.cumtrapz, which SourceSpec 1.8 imports and SciPy 1.14 removed, supplied as cumulative_trapezoid, as seis's oracle tests do; np.sum of a generator in its clipping_peaks, which NumPy 2.5 refuses, as the built-in sum NumPy used before",
+  "obspy": {
+   "remove_response": {
+    "output": "VEL",
+    "pre_filt": [
+     0.2,
+     0.4,
+     35.0,
+     45.0
+    ],
+    "water_level": 60
+   },
+   "simulate_seismometer": {
+    "paz_simulate": "WOODANDERSON",
+    "taper": false,
+    "zero_mean": false,
+    "pitsasim": false
+   }
+  }
+ }
+}
