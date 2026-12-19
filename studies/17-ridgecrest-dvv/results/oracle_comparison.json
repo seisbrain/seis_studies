@@ -65,6 +65,144 @@
       "tolerance": "half a grid step, 0.0016666666666666668",
       "grid_step": 0.0033333333333333335,
       "within_two_steps": 407,
+      "grid_points": 13,
+      "fits_near_grid_end": 5,
+      "fits_near_grid_end_seisdvv_on_grid": 5,
+      "beyond_or_near_grid_end": [
+        {
+          "station": "CLC",
+          "pair": "EE",
+          "date": "2019-07-15",
+          "dvv": 0.0017894755958752216,
+          "seisdvv_dvv": -0.001175684702738811,
+          "grid_maximum": 0.0,
+          "points_from_grid_end": 6.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.0029651602986140325,
+          "steps": 0.8895480895842097
+        },
+        {
+          "station": "CLC",
+          "pair": "EN",
+          "date": "2019-07-05",
+          "dvv": 0.017857142857105313,
+          "seisdvv_dvv": 0.016666666666666666,
+          "grid_maximum": 0.016666666666666666,
+          "points_from_grid_end": 1.0,
+          "seisdvv_on_grid": true,
+          "difference": 0.0011904761904386468,
+          "steps": 0.35714285713159405
+        },
+        {
+          "station": "CLC",
+          "pair": "EN",
+          "date": "2019-07-06",
+          "dvv": -0.012941728793004759,
+          "seisdvv_dvv": -0.01,
+          "grid_maximum": -0.013333333333333332,
+          "points_from_grid_end": 2.0,
+          "seisdvv_on_grid": true,
+          "difference": 0.0029417287930047584,
+          "steps": 0.8825186379014275
+        },
+        {
+          "station": "CLC",
+          "pair": "EZ",
+          "date": "2019-07-15",
+          "dvv": -0.018750000000004437,
+          "seisdvv_dvv": -0.013333333333333334,
+          "grid_maximum": -0.016666666666666666,
+          "points_from_grid_end": 1.0,
+          "seisdvv_on_grid": true,
+          "difference": 0.0054166666666711025,
+          "steps": 1.6250000000013307
+        },
+        {
+          "station": "CLC",
+          "pair": "EZ",
+          "date": "2019-07-30",
+          "dvv": 0.0014095340661665473,
+          "seisdvv_dvv": -0.0010955243820975284,
+          "grid_maximum": 0.0,
+          "points_from_grid_end": 6.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.0025050584482640757,
+          "steps": 0.7515175344792226
+        },
+        {
+          "station": "CLC",
+          "pair": "EZ",
+          "date": "2019-07-31",
+          "dvv": 0.0022921255151974753,
+          "seisdvv_dvv": -0.0025918503674014696,
+          "grid_maximum": 0.003333333333333334,
+          "points_from_grid_end": 5.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.004883975882598945,
+          "steps": 1.4651927647796834
+        },
+        {
+          "station": "CLC",
+          "pair": "NN",
+          "date": "2019-07-22",
+          "dvv": 0.005076142131980258,
+          "seisdvv_dvv": 0.0026586506346025383,
+          "grid_maximum": 0.003333333333333334,
+          "points_from_grid_end": 5.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.0024174914973777197,
+          "steps": 0.7252474492133159
+        },
+        {
+          "station": "CLC",
+          "pair": "NN",
+          "date": "2019-07-26",
+          "dvv": 0.00449304223311476,
+          "seisdvv_dvv": 0.002798931195724783,
+          "grid_maximum": 0.003333333333333334,
+          "points_from_grid_end": 5.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.0016941110373899773,
+          "steps": 0.5082333112169931
+        },
+        {
+          "station": "CLC",
+          "pair": "ZZ",
+          "date": "2019-07-07",
+          "dvv": -0.01612903225806875,
+          "seisdvv_dvv": -0.013333333333333334,
+          "grid_maximum": -0.016666666666666666,
+          "points_from_grid_end": 1.0,
+          "seisdvv_on_grid": true,
+          "difference": 0.0027956989247354142,
+          "steps": 0.8387096774206242
+        },
+        {
+          "station": "CLC",
+          "pair": "ZZ",
+          "date": "2019-07-08",
+          "dvv": -0.012820512820517917,
+          "seisdvv_dvv": -0.01,
+          "grid_maximum": -0.013333333333333332,
+          "points_from_grid_end": 2.0,
+          "seisdvv_on_grid": true,
+          "difference": 0.0028205128205179165,
+          "steps": 0.8461538461553749
+        },
+        {
+          "station": "SRT",
+          "pair": "EE",
+          "date": "2019-07-05",
+          "dvv": 0.00873504111011112,
+          "seisdvv_dvv": 0.004829659318637275,
+          "grid_maximum": 0.006666666666666668,
+          "points_from_grid_end": 4.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.003905381791473846,
+          "steps": 1.1716145374421538
+        }
+      ],
+      "beyond_near_grid_end": 4,
       "seis_cc_not_lower": 407,
       "cc_compared": 407,
       "status": {
@@ -117,138 +255,122 @@
       ]
     }
   },
-  "mwcs_synthetic": [
-    {
-      "noise": 0.05,
-      "window_length": 2.0,
-      "windows": 104,
-      "same": 100,
-      "median_coherence": 0.9980103089066256,
-      "windows_1e5_1e4": 4,
-      "windows_1e4_cycle": 0,
-      "cycle": 0,
-      "largest_non_cycle": 1.2874678763617753e-05
+  "switch": {
+    "tolerance": 1e-09,
+    "mwcs": {
+      "windows": 10764,
+      "numpy_vs_seis": 6.365741267444491e-14,
+      "numpy_vs_seis_error_relative": 9.042100401757125e-12,
+      "switched_vs_seisdvv": 2.5282553828276377e-13,
+      "switched_vs_seisdvv_error_relative": 1.3850032232198828e-11,
+      "cycle_shift_worst": 2.7755575615628914e-16,
+      "decomposition_worst": 2.5281166049495596e-13,
+      "cycle": {
+        "windows": 928,
+        "plus_one": 485,
+        "minus_one": 443,
+        "more": 0,
+        "fits": 293,
+        "smallest": 0.16872228715892132,
+        "largest": 0.35308444258527394,
+        "largest_taper_part": 0.002358125405970226,
+        "near_ties": 2,
+        "median_error_ratio": 2.295200200959605,
+        "larger_errors": 815
+      },
+      "taper_alone": {
+        "windows": 9807,
+        "beyond_1e5": 5121,
+        "largest": 0.0024045148657453885,
+        "median_over_error": 0.0022952534681096037,
+        "largest_over_error": 0.17263514933583213
+      },
+      "near_ties": {
+        "windows": 31,
+        "flips": 29,
+        "smallest": 1.8992068360096023e-05,
+        "largest": 0.2389786701749802,
+        "smallest_magnitude": 2.1081290776742162e-07,
+        "largest_magnitude": 0.009939266991608372,
+        "median_coherence": 0.10406577257161773,
+        "flip_turns": [
+          0.8889323118371638,
+          1.032955279789905
+        ],
+        "other_turns_largest": 0.022791345604448947,
+        "flips_unwrap_part": 0.0
+      },
+      "unwrapped_first": {
+        "cycle": {
+          "windows": 933,
+          "plus_one": 489,
+          "minus_one": 444
+        },
+        "near_ties": {
+          "windows": 40,
+          "with_a_cycle": 9
+        },
+        "taper_alone": {
+          "windows": 9800,
+          "largest": 0.0024045148657453885
+        },
+        "windows_in_another_class": 11
+      },
+      "classes": {
+        "about a cycle: cycle": 928,
+        "about a cycle: near tie": 10,
+        "agree to 1e-5 s: taper alone": 4686,
+        "between: near tie": 19,
+        "between: taper alone": 5121
+      },
+      "seisdvv_line_worst": 3.469446951953614e-18
     },
-    {
-      "noise": 0.05,
-      "window_length": 10.0,
-      "windows": 88,
-      "same": 80,
-      "median_coherence": 0.9845539329003468,
-      "windows_1e5_1e4": 0,
-      "windows_1e4_cycle": 0,
-      "cycle": 8,
-      "largest_non_cycle": 2.3116202416129106e-07
-    },
-    {
-      "noise": 0.2,
-      "window_length": 2.0,
-      "windows": 104,
-      "same": 100,
-      "median_coherence": 0.9879880412814496,
-      "windows_1e5_1e4": 4,
-      "windows_1e4_cycle": 0,
-      "cycle": 0,
-      "largest_non_cycle": 1.3594966028200595e-05
-    },
-    {
-      "noise": 0.2,
-      "window_length": 10.0,
-      "windows": 88,
-      "same": 80,
-      "median_coherence": 0.9302786147616866,
-      "windows_1e5_1e4": 0,
-      "windows_1e4_cycle": 0,
-      "cycle": 8,
-      "largest_non_cycle": 3.549208466013809e-07
-    },
-    {
-      "noise": 0.6,
-      "window_length": 2.0,
-      "windows": 104,
-      "same": 98,
-      "median_coherence": 0.9235277460993714,
-      "windows_1e5_1e4": 6,
-      "windows_1e4_cycle": 0,
-      "cycle": 0,
-      "largest_non_cycle": 2.4661123478722513e-05
-    },
-    {
-      "noise": 0.6,
-      "window_length": 10.0,
-      "windows": 88,
-      "same": 78,
-      "median_coherence": 0.8146181031544157,
-      "windows_1e5_1e4": 0,
-      "windows_1e4_cycle": 0,
-      "cycle": 10,
-      "largest_non_cycle": 9.131848483997802e-07
-    },
-    {
-      "noise": 2.0,
-      "window_length": 2.0,
-      "windows": 104,
-      "same": 53,
-      "median_coherence": 0.807881721515076,
-      "windows_1e5_1e4": 31,
-      "windows_1e4_cycle": 0,
-      "cycle": 20,
-      "largest_non_cycle": 6.014203129801887e-05
-    },
-    {
-      "noise": 2.0,
-      "window_length": 10.0,
-      "windows": 88,
-      "same": 57,
-      "median_coherence": 0.7265828758735762,
-      "windows_1e5_1e4": 0,
-      "windows_1e4_cycle": 0,
-      "cycle": 31,
-      "largest_non_cycle": 1.499414913556929e-06
-    },
-    {
-      "noise": 4.0,
-      "window_length": 2.0,
-      "windows": 104,
-      "same": 43,
-      "median_coherence": 0.779493939746101,
-      "windows_1e5_1e4": 34,
-      "windows_1e4_cycle": 0,
-      "cycle": 27,
-      "largest_non_cycle": 7.0531054221043e-05
-    },
-    {
-      "noise": 4.0,
-      "window_length": 10.0,
-      "windows": 88,
-      "same": 48,
-      "median_coherence": 0.7018321271341399,
-      "windows_1e5_1e4": 0,
-      "windows_1e4_cycle": 0,
-      "cycle": 40,
-      "largest_non_cycle": 1.660403605649452e-06
-    }
-  ],
-  "mwcs_windows": {
-    "differing": 6078,
-    "cycle": 938,
-    "1e-05_0.0001": {
-      "windows": 4436,
-      "median_coherence": 0.8240259189351994,
-      "median_difference_over_error": 0.004277589988458801,
-      "largest_difference_over_error": 0.048019530485612465
-    },
-    "0.0001_0.001": {
-      "windows": 667,
-      "median_coherence": 0.7393591501492598,
-      "median_difference_over_error": 0.02065682362731423,
-      "largest_difference_over_error": 0.1398447788865347
-    },
-    "0.001_0.142857": {
-      "windows": 37,
-      "median_coherence": 0.6806376483630949,
-      "median_difference_over_error": 0.1287616618755969,
-      "largest_difference_over_error": 18.14561967056961
+    "wcc": {
+      "windows": 10764,
+      "numpy_vs_seis": 2.498001805406602e-16,
+      "switched_vs_seisdvv": 0.0,
+      "same_peak": 10762,
+      "peaks_changed": [
+        {
+          "station": "CLC",
+          "pair": "EE",
+          "date": "2019-07-05",
+          "window_lag": 3.475,
+          "delay": -0.0335122435212176,
+          "seisdvv_delay": 0.4,
+          "numpy_residual": -6.938893903907228e-18,
+          "seis_taper_lag": -1,
+          "seisnoise_taper_lag": 8,
+          "oracle_residual": 0.0,
+          "peak_changed": true,
+          "gap_seis_taper": 2.191326619283737e-05,
+          "gap_seisnoise_taper": 0.00015254959697395752,
+          "default_bound": 0.040675689115539565,
+          "lags_apart": 9,
+          "beyond_default_bound": true
+        },
+        {
+          "station": "CLC",
+          "pair": "EZ",
+          "date": "2019-07-18",
+          "window_lag": 6.475,
+          "delay": 0.19185009897339095,
+          "seisdvv_delay": -0.5,
+          "numpy_residual": 0.0,
+          "seis_taper_lag": 4,
+          "seisnoise_taper_lag": -10,
+          "oracle_residual": 0.0,
+          "peak_changed": true,
+          "gap_seis_taper": 7.066038323822572e-05,
+          "gap_seisnoise_taper": 1.0822454344341237e-05,
+          "default_bound": 0.06854438779252908,
+          "lags_apart": 14,
+          "beyond_default_bound": true
+        }
+      ],
+      "seisdvv_line_worst": 6.938893903907228e-18,
+      "experiment_within_with_seis_taper_peaks": 414,
+      "experiment_worst_with_seis_taper_peaks": 0.002228967958587502
     }
   },
   "stretching_drop_experiment": {
@@ -262,6 +384,10 @@
     },
     "seisdvv_dvv_seis_weights_and_fits": {
       "CLC": -1.326623069564858,
+      "SRT": -0.19949368725666003
+    },
+    "seisdvv_dvv_seis_weights_and_fits_seis_near_grid_ends": {
+      "CLC": -1.3927730023231573,
       "SRT": -0.19949368725666003
     },
     "seis_dvv_seisdvv_weights": {
@@ -289,6 +415,10 @@
     "seisdvv_delays": {
       "CLC": -0.933455252601971,
       "SRT": -0.09594879568225409
+    },
+    "seisdvv_errors_without_cycles": {
+      "CLC": -0.9352836983813784,
+      "SRT": -0.09454538801393361
     },
     "seisdvv": {
       "CLC": -1.0472570949561626,
@@ -319,15 +449,26 @@
     "SeisDvv fits, seisdvv weights": {
       "CLC": 0.236353815517731,
       "SRT": -0.42939558414424694
+    },
+    "SeisDvv with seis's taper's peaks fits, seis weights": {
+      "CLC": 0.018421575898439124,
+      "SRT": -0.42942806834909497
+    },
+    "SeisDvv with seis's taper's peaks fits, seisdvv weights": {
+      "CLC": 0.20490522200261335,
+      "SRT": -0.42939558414424706
     }
   },
   "verdicts": {
     "response": "agrees within tolerance",
     "hours": "identical",
     "correlations": "identical",
-    "stretching": "differs: documented deviation (the refinement between grid points; seis's coefficient not lower)",
-    "wcc": "differs: not explained (seis's search bound, difference 14, and sub-sample delays, difference 6, except one fit with SeisDvv's search, a window 0.69 s apart)",
-    "mwcs": "differs: not explained (window selection 1 and phase unwrapping 13, except 5,140 windows between 1e-5 s and a cycle apart, 704 of them beyond 1e-4 s, which the synthetic experiment does not reproduce)"
+    "stretching": "differs: documented deviation (the refinement between grid points and near the grid's ends, difference 7; seis's coefficient not lower)",
+    "wcc": "differs: documented deviation (seis's search bound, difference 14, sub-sample delays, 6, and SeisNoise's taper, 5, which reverses two near-equal peaks; every window reproduced by switching them)",
+    "mwcs": "differs: documented deviation (window selection, difference 1, unwrapping from 0 Hz, 13, and SeisNoise's taper, 5; every window reproduced by switching them)",
+    "dvv": "differs: documented deviation (stretching, wcc, mwcs)",
+    "end_to_end": "differs: documented deviation (dvv)",
+    "summary": "differs: documented deviation (stretching, wcc, mwcs)"
   },
   "end_to_end": {
     "metrics": {
