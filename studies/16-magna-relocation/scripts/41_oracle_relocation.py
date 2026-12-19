@@ -8,17 +8,16 @@ checks them against results/catalogs.csv, and runs the original programs on the 
 through seis's reference wrappers (seis.test.reference.growclust and .hypodd, the ones seis's own
 oracle tests use), which write the programs' input files and read their outputs:
 
-- GrowClust on the same differential times, written in full (the wrapper prints the times to 5
-  decimals and the coefficients to 4; that printed input is an experiment here, given to the
-  originals and, rounded the same way, to seis). seis's copy reads its algorithm parameters from a
+- GrowClust on the same differential times. seis's copy reads its algorithm parameters from a
   namelist when one is given (vendor/README.md); this run gives none, so the compiled defaults
   apply. When GROWCLUST_UPSTREAM_SRC names the unmodified upstream SRC folder (REPRODUCE.md), the
   unmodified program is built (-O3 and -O0) and run as well; when scripts/40_build_growclust_f64.sh
   has built the original with every real in double precision (an experiment), that runs too.
 - hypoDD 2.1b (a black box; its source is not read) on seis's ph2dt rows and the same correlation
-  times, and end to end: the original ph2dt on the catalog's picks, then hypoDD; and once more
-  without the picks that their arrivals weigh 0. When HYPODD_O0_BIN_DIR names an unoptimised
-  build, the first two runs are repeated with it.
+  times, and end to end: the original ph2dt on the catalog's picks, then hypoDD. When
+  HYPODD_O0_BIN_DIR names an unoptimised build, both runs are repeated with it; when
+  HYPODD_F64_BIN_DIR names a build with every real in double precision (compiler flags only, an
+  experiment), that build also gets seis's ph2dt rows.
 
 With SEIS_SOURCE, seis is also run on GrowClust's EXAMPLE from that checkout, as seis's test of it
 runs, for the percentiles its tolerances are stated over.
@@ -29,7 +28,6 @@ each run), oracle_ph2dt.csv (seis's ph2dt rows against the original's) and oracl
 
 from pathlib import Path
 import gzip
-import inspect
 import json
 import os
 import shutil
@@ -50,7 +48,6 @@ import seis.locate.hypodd as hdd
 from seis.core import to_obspy, velocity
 from seis.core._relative import event_numbers
 from seis.test.reference import growclust as ref_grow
-from seis.test.reference.growclust import core as ref_grow_core
 from seis.test.reference import hypodd as ref_hdd
 from seis.test.reference.growclust.core import read_catalog
 from seis.test.reference.hypodd.core import _read_reloc
@@ -155,29 +152,14 @@ def build_upstream(folder, opt="-O3"):
     return folder
 
 
-# The wrapper prints the differential times to 5 decimals and the coefficients to 4 in
-# xcordata.txt, where seis uses them in full. The oracle runs get them in full (%.17g): the
-# wrapper's own writer with those two formats changed, in memory.
-WRAPPER_WRITE = ref_grow_core.write_inputs
-_source = inspect.getsource(WRAPPER_WRITE)
-assert _source.count("{row.dt:.5f}") == 1 and _source.count("{row.rxcor:.4f}") == 1, "the wrapper's formats"
-_namespace = dict(ref_grow_core.__dict__)
-exec(compile(_source.replace("{row.dt:.5f}", "{row.dt:.17g}").replace("{row.rxcor:.4f}", "{row.rxcor:.17g}"),
-             "write_inputs_full_precision", "exec"), _namespace)
-FULL_WRITE = _namespace["write_inputs"]
-
-
-def growclust_run(work, binary=None, full=True):
-    """The original GrowClust through the wrapper (the compiled defaults); ``binary``: that folder;
-    ``full``: the differential times and coefficients in full, else as the wrapper prints them."""
+def growclust_run(work, binary=None):
+    """The original GrowClust through the wrapper (the compiled defaults); ``binary``: that folder."""
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
-    ref_grow_core.write_inputs = FULL_WRITE if full else WRAPPER_WRITE
     try:
         ref_grow.relocate(objects, inv, model, differential_times=growclust_times, min_cc=0.7, workdir=work)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
-        ref_grow_core.write_inputs = WRAPPER_WRITE
     return growclust_table(work / "out.growclust_cat")
 
 
@@ -188,11 +170,11 @@ def seis_growclust(times, velocity_model=model):
                       latitude=r.latitude, longitude=r.longitude, depth=r.depth)), r
 
 
-def hypodd_run(work, cat=None, binary=None, **kw):
+def hypodd_run(work, binary=None, **kw):
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
     try:
-        ref_hdd.relocate(objects if cat is None else cat, inv, model, cross_dt=cc, solver="lsqr", workdir=work, **kw)
+        ref_hdd.relocate(objects, inv, model, cross_dt=cc, solver="lsqr", workdir=work, **kw)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
     return hypodd_table(work)
@@ -222,20 +204,11 @@ def compare_ph2dt(theirs):
                    largest_weight_difference=float(np.abs(both.weight - both.weight_o).max()))
 
 
-# Picks whose arrival weighs them 0: seis's ph2dt never uses them (crates/seis-hypodd, MIN_PICK_WEIGHT)
-zero = objects.copy()
-zero_picks = []
-for e in zero:
-    o = e.preferred_origin() or e.origins[-1]
-    ids = {str(a.pick_id) for a in o.arrivals if a.time_weight == 0}
-    zero_picks += [dict(event_id=str(e.resource_id), pick_id=str(p.resource_id), station=p.waveform_id.station_code)
-                   for p in e.picks if str(p.resource_id) in ids]
-    e.picks = [p for p in e.picks if str(p.resource_id) not in ids]
-    o.arrivals = [a for a in o.arrivals if str(a.pick_id) not in ids]
-
 F64 = STUDY / "build/growclust_f64/growclust_f64"
 O0 = Path(os.environ["HYPODD_O0_BIN_DIR"]) if os.environ.get("HYPODD_O0_BIN_DIR") else None
-report = {"zero_weight_picks": zero_picks}
+# hypoDD built with every real in double precision (compiler flags only; REPRODUCE.md), an experiment
+HDD_F64 = Path(os.environ["HYPODD_F64_BIN_DIR"]) if os.environ.get("HYPODD_F64_BIN_DIR") else None
+report = {}
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     with warnings.catch_warnings():
@@ -260,16 +233,11 @@ with tempfile.TemporaryDirectory() as tmp:
             (tmp / "f64").mkdir()
             (tmp / "f64" / "growclust").symlink_to(F64)
             runs["GrowClust, double-precision original"] = growclust_run(tmp / "gc-f64", tmp / "f64")
-            runs["GrowClust, double-precision original, inputs as the wrapper prints them"] = growclust_run(
-                tmp / "gc-f64-printed", tmp / "f64", full=False)
-        # The experiment on the wrapper's printed inputs: the original given them, and seis given
-        # the times and coefficients rounded as the wrapper prints them
-        runs["GrowClust, original, inputs as the wrapper prints them"] = growclust_run(tmp / "gc-printed", full=False)
-        runs["GrowClust, seis, inputs rounded as the wrapper prints them"] = seis_growclust(
-            growclust_times.assign(dt=growclust_times.dt.round(5), cc=growclust_times.cc.round(4)))[0]
         runs["HypoDD, original on seis's ph2dt rows"] = hypodd_run(tmp / "dd", catalog_dt=ph)
         runs["HypoDD, original with its ph2dt"] = hypodd_run(tmp / "dd-ph2dt")
-        runs["HypoDD, original with its ph2dt, zero-weight picks removed"] = hypodd_run(tmp / "dd-zero", cat=zero)
+        if HDD_F64 is not None:
+            runs["HypoDD, double-precision original on seis's ph2dt rows"] = hypodd_run(
+                tmp / "dd-f64", binary=HDD_F64, catalog_dt=ph)
         if O0 is not None:
             for name in ("dd", "dd-ph2dt"):
                 hypodd_run(tmp / f"{name}-O0", binary=O0, **({"catalog_dt": ph} if name == "dd" else {}))
@@ -278,7 +246,6 @@ with tempfile.TemporaryDirectory() as tmp:
     # ph2dt: seis's rows against the original's dt.ct, by event pair, station and phase
     m, report["ph2dt"] = compare_ph2dt(read_dt_ct(tmp / "dd-ph2dt" / "dt.ct"))
     m.to_csv(OUT / "oracle_ph2dt.csv", index=False)
-    report["ph2dt_zero_weight_picks_removed"] = compare_ph2dt(read_dt_ct(tmp / "dd-zero" / "dt.ct"))[1]
 
 events = pd.concat({k: v for k, v in runs.items()}, names=["run", "event_id"]).reset_index()
 events.to_csv(OUT / "oracle_events.csv", index=False)
@@ -326,31 +293,6 @@ for run, t in runs.items():
 metrics_table = pd.DataFrame(rows)
 
 
-def pairwise(name, base):
-    """Run ``name`` against run ``base``, over the events both relocate (m)."""
-    a, b = runs[name].loc[ids], runs[base].loc[ids]
-    both = (a.relocated & b.relocated).to_numpy()
-    d = position(a.longitude, a.latitude, a.depth / 1000) - position(b.longitude, b.latitude, b.depth / 1000)
-    h, z = np.hypot(d[:, 0], d[:, 1])[both] * 1000, np.abs(d[:, 2])[both] * 1000
-    return dict(run=name, against=base, relocated=int(a.relocated.sum()), against_relocated=int(b.relocated.sum()),
-                same_relocated=bool((a.relocated == b.relocated).all()),
-                only_in_run=[int(i) for i in ids[(a.relocated & ~b.relocated).to_numpy()]],
-                median_horizontal_m=float(np.median(h)), median_depth_m=float(np.median(z)),
-                p99_horizontal_m=float(np.percentile(h, 99)), p99_depth_m=float(np.percentile(z, 99)),
-                largest_horizontal_m=float(h.max()), largest_depth_m=float(z.max()))
-
-
-# What the wrapper's printed inputs do, and what the double-precision build shows
-report["growclust_inputs"] = [pairwise(a, b) for a, b in (
-    ("GrowClust, original", "GrowClust, seis"),
-    ("GrowClust, double-precision original", "GrowClust, seis"),
-    ("GrowClust, original, inputs as the wrapper prints them", "GrowClust, seis"),
-    ("GrowClust, double-precision original, inputs as the wrapper prints them", "GrowClust, seis"),
-    ("GrowClust, seis, inputs rounded as the wrapper prints them",
-     "GrowClust, double-precision original, inputs as the wrapper prints them"),
-    ("GrowClust, original, inputs as the wrapper prints them", "GrowClust, original"))
-    if a in runs and b in runs]
-
 # The tolerance's EXAMPLE: seis against the published single-precision output of GrowClust's
 # EXAMPLE, as seis's test of it runs (when SEIS_SOURCE names the seis checkout): the percentiles
 # over all its events, as the tolerances are stated, and over those it relocates
@@ -389,7 +331,6 @@ report["comparison"] = compare
 by_run = {c["run"]: c for c in compare}
 gc, dd = by_run["GrowClust, original"], by_run["HypoDD, original on seis's ph2dt rows"]
 end = by_run["HypoDD, original with its ph2dt"]
-zero_end = by_run["HypoDD, original with its ph2dt, zero-weight picks removed"]
 
 
 def same_rows(c):
@@ -405,20 +346,14 @@ report["tolerances"] = [
           for q, c, cap in (("p50", "horizontal", 1.5), ("p50", "depth", 1.5), ("p90", "horizontal", 30),
                             ("p90", "depth", 60), ("p99", "horizontal", 75), ("p99", "depth", 600))))] + [
     dict(criterion=f"HypoDD on seis's ph2dt rows: {k}", tolerance=t, observed=v, met=v < cap)
-    for k, t, v, cap in (("largest horizontal", "< 6.7 m", dd["largest_horizontal_m"], 6.7),
-                         ("largest depth", "< 7.8 m", dd["largest_depth_m"], 7.8))] + [
+    for k, t, v, cap in (("largest horizontal", "< 0.75 m", dd["largest_horizontal_m"], 0.75),
+                         ("largest depth", "< 2.05 m", dd["largest_depth_m"], 2.05))] + [
     dict(criterion=f"ph2dt and HypoDD, end to end: {k}", tolerance=t, observed=v, met=v < cap)
-    for k, t, v, cap in (("largest horizontal", "< 6.7 m", end["largest_horizontal_m"], 6.7),
-                         ("largest depth", "< 7.8 m", end["largest_depth_m"], 7.8))] + [
+    for k, t, v, cap in (("largest horizontal", "< 0.75 m", end["largest_horizontal_m"], 0.75),
+                         ("largest depth", "< 2.05 m", end["largest_depth_m"], 2.05))] + [
     dict(criterion=f"ph2dt rows: {k}", tolerance="identical (times to the printed millisecond, weights to 1e-9)",
          observed=v, met=v)
-    for k, v in (("the same rows", same_rows(report["ph2dt"])),
-                 ("the same rows, zero-weight picks removed from the original's input",
-                  same_rows(report["ph2dt_zero_weight_picks_removed"])))] + [
-    dict(criterion=f"ph2dt and HypoDD, zero-weight picks removed from the original's input: {k}", tolerance=t,
-         observed=v, met=v < cap)
-    for k, t, v, cap in (("largest horizontal", "< 6.7 m", zero_end["largest_horizontal_m"], 6.7),
-                         ("largest depth", "< 7.8 m", zero_end["largest_depth_m"], 7.8))]
+    for k, v in [("the same rows", same_rows(report["ph2dt"]))]]
 # The verdicts, from the records above (CONTRIBUTING.md, "Oracles")
 checks = {t["criterion"]: t["met"] for t in report["tolerances"]}
 gc_ok = all(v for k, v in checks.items() if k.startswith("GrowClust"))
@@ -431,28 +366,27 @@ def passed(prefix):
 
 
 rows_ok = checks["ph2dt rows: the same rows"]
-dd_ok = passed("HypoDD on seis's ph2dt rows")
-end_ok = passed("ph2dt and HypoDD, end to end")
-# the defect's evidence: without the zero-weight picks the original writes seis's rows, and the
-# end-to-end relocation is within the tolerance
-zero_ok = (checks["ph2dt rows: the same rows, zero-weight picks removed from the original's input"]
-           and passed("ph2dt and HypoDD, zero-weight picks removed"))
+dd_ok = dd["same_relocated"] and passed("HypoDD on seis's ph2dt rows")
+end_ok = end["same_relocated"] and passed("ph2dt and HypoDD, end to end")
+# the double-precision build of hypoDD on the same rows, under the same caps
+f64 = by_run.get("HypoDD, double-precision original on seis's ph2dt rows")
+dd_f64_ok = bool(f64 and f64["same_relocated"] and f64["same_clusters"] and f64["largest_horizontal_m"] < 0.75
+                 and f64["largest_depth_m"] < 2.05)
 report["verdicts"] = {
     "correlation delays": "none: no original program",
     "GrowClust": "agrees within tolerance" if gc_ok else "differs: documented deviation" if f64_ok else "differs: not explained",
-    # seis's ph2dt drops zero-weight picks the original uses (its documentation says it uses them)
     "ph2dt and HypoDD": "agrees within tolerance" if rows_ok and dd_ok and end_ok
-    else "differs: seis defect" if dd_ok and zero_ok else "differs: not explained"}
+    else "differs: documented deviation" if rows_ok and dd_f64_ok else "differs: not explained"}
 report["builds"] = dict(
-    xcordata="GrowClust's xcordata.txt: dt and rxcor with %.17g (an in-memory copy of the wrapper's "
-             "write_inputs); the runs 'inputs as the wrapper prints them': %.5f and %.4f, bbe14a0's",
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
     upstream="GROWCLUST_UPSTREAM_SRC compiled with gfortran -O3 -mcmodel=medium, and -O0" if UPSTREAM else None,
     double_precision=(STUDY / "build/growclust_f64/flags.txt").read_text().strip() if F64.is_file() else None,
     hypodd="SEIS_BIN_DIR/ph2dt and hypoDD: HypoDD 2.1b, seis's reference build (CMake Release, -O3)",
-    hypodd_O0="HYPODD_O0_BIN_DIR/hypoDD, the same source built with -O0" if O0 else None)
+    hypodd_O0="HYPODD_O0_BIN_DIR/hypoDD, the same source built with -O0" if O0 else None,
+    hypodd_f64="HYPODD_F64_BIN_DIR/hypoDD, the same source built with -O3 -fdefault-real-8 -fdefault-double-8"
+    if HDD_F64 else None)
 save("oracle_relocation", report)
 pd.set_option("display.width", 250)
 print(metrics_table.to_string())
 print(pd.DataFrame(compare).to_string())
-print(json.dumps({k: v for k, v in report.items() if k not in ("comparison", "zero_weight_picks")}, indent=1))
+print(json.dumps({k: v for k, v in report.items() if k != "comparison"}, indent=1))

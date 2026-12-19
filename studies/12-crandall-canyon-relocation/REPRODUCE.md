@@ -2,20 +2,20 @@
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/12-crandall-canyon-relocation/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit bbe14a08591c0b98bf95f18a02dc7ee951f35109; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 12fec0c42d1641ef5de059da12d05f4818e26159; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" "obsplus==0.3.5" matplotlib
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@12fec0c42d1641ef5de059da12d05f4818e26159" "obsplus==0.3.5" matplotlib
    ```
 
 2. Build the original programs the study compares seis with, its oracles: GrowClust, and `ph2dt` and `hypoDD` of HypoDD 2.1b. They are built from the seis sources at the same commit. seis vendors GrowClust with one change, its algorithm parameters read from an optional namelist instead of compiled in; it does not vendor HypoDD, which carries no licence: its `scripts/build_reference.sh` downloads the source from its upstream repository (commit fb40407) and compiles it for local use only; the build changes nothing in the source but its array dimensions (seis's `vendor/README.md`, "Modifications": `cmake/hypodd` only resizes array-dimension parameters). Do not redistribute the binaries. seis's HypoDD is a clean-room implementation, and these scripts only run the binaries. The build output is kept out of view, since compiler messages quote source lines (this needs CMake, Ninja, gfortran and a C compiler):
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src fetch -q origin bbe14a08591c0b98bf95f18a02dc7ee951f35109
-   git -C seis-src checkout bbe14a08591c0b98bf95f18a02dc7ee951f35109
+   git -C seis-src fetch -q origin 12fec0c42d1641ef5de059da12d05f4818e26159
+   git -C seis-src checkout 12fec0c42d1641ef5de059da12d05f4818e26159
    SEIS_HYPODD=ON bash seis-src/scripts/build_reference.sh > /dev/null 2>&1 || echo "the reference build failed"
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    ```
@@ -55,8 +55,6 @@ These are the scripts, data sources and environment record of the case study at 
    ```
 
    It writes `results/`, `fig/` and a new `environment.json`; the oracle steps stop with a message if `SEIS_BIN_DIR` is not set.
-
-   For the original GrowClust, the oracle script writes the differential times and correlation coefficients of `xcordata.txt` with `%.17g`, as seis uses them, where seis's reference wrapper at this commit prints them with `%.5f` and `%.4f`. It does so through an in-memory copy of `seis.test.reference.growclust.core.write_inputs` with those two formats changed, and it asserts that the wrapper is bbe14a0's. The printed input is run as a separate experiment. seis's PR #55 ("GrowClust reference wrapper: write its inputs in full") makes the patch unnecessary for later seis versions.
 
 ## Licences
 

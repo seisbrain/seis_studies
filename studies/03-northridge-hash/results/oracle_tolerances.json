@@ -1,5 +1,5 @@
 {
-  "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
+  "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis 12fec0c): the one-trial limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
   "one_trial": {
     "1": {
       "median rotation, degrees": {
@@ -115,7 +115,7 @@
     }
   },
   "monte_carlo": {
-    "note": "like for like: hash_seis for examples 2 and 3; example 1's like-for-like oracle is hash_driver1, the original as distributed, recorded under 'sample drivers, v1.2, -O3'. The -O0 builds are not compared with seis: at -O0 HASH v1.2's FOCALAMP_MC ignores the S/P ratios after the first event (seis PR #47)",
+    "note": "like for like: hash_seis for examples 2 and 3; example 1's like-for-like oracle is hash_driver1, the original as distributed, recorded under 'sample drivers, v1.2, -O3'. The -O0 builds are not compared with seis: at -O0 HASH v1.2's FOCALAMP_MC ignores the S/P ratios after the first event (seis's vendor/README.md)",
     "sample drivers, v1.2, -O3": {
       "1": {
         "median (median rotation, degrees)": {
@@ -513,138 +513,6 @@
     "rounding_bound": 0.00028527205031181335,
     "tolerance": 0.0008558161509354401,
     "nearest_distinct_mechanisms": 3.7470027081099033e-16
-  },
-  "pr47_flags": {
-    "note": "the v1.2 sample drivers and hash_seis at -O3 with seis PR #47's per-file flags (fmamp_subs.f -fno-automatic, uncert_subs.f -finit-integer=1; build/hash/v1.2/O3-flags) against the builds without them, which the study's comparisons use. The drivers: the same standard output, solutions and acceptable planes, on every run's files with one trial and with 30. hash_seis: the same output file and standard output, byte for byte, on the drivers' geometry in double and in single precision with 30 trials",
-    "checks": [
-      {
-        "program": "hash_seis",
-        "run": "2",
-        "n_trials": 30,
-        "input": "the drivers' geometry",
-        "same_print": true
-      },
-      {
-        "program": "hash_seis",
-        "run": "2",
-        "n_trials": 30,
-        "input": "the drivers' geometry in single precision",
-        "same_print": true
-      },
-      {
-        "program": "hash_seis",
-        "run": "2_all",
-        "n_trials": 30,
-        "input": "the drivers' geometry",
-        "same_print": true
-      },
-      {
-        "program": "hash_seis",
-        "run": "2_all",
-        "n_trials": 30,
-        "input": "the drivers' geometry in single precision",
-        "same_print": true
-      },
-      {
-        "program": "hash_seis",
-        "run": "3",
-        "n_trials": 30,
-        "input": "the drivers' geometry",
-        "same_print": true
-      },
-      {
-        "program": "hash_seis",
-        "run": "3",
-        "n_trials": 30,
-        "input": "the drivers' geometry in single precision",
-        "same_print": true
-      },
-      {
-        "program": "hash_seis",
-        "run": "3_all",
-        "n_trials": 30,
-        "input": "the drivers' geometry",
-        "same_print": true
-      },
-      {
-        "program": "hash_seis",
-        "run": "3_all",
-        "n_trials": 30,
-        "input": "the drivers' geometry in single precision",
-        "same_print": true
-      },
-      {
-        "program": "hash_driver1",
-        "run": "1",
-        "n_trials": 1,
-        "input": "the files",
-        "same_print": true
-      },
-      {
-        "program": "hash_driver1",
-        "run": "1",
-        "n_trials": 30,
-        "input": "the files",
-        "same_print": true
-      },
-      {
-        "program": "hash_driver2",
-        "run": "2",
-        "n_trials": 1,
-        "input": "the files",
-        "same_print": true
-      },
-      {
-        "program": "hash_driver2",
-        "run": "2",
-        "n_trials": 30,
-        "input": "the files",
-        "same_print": true
-      },
-      {
-        "program": "hash_driver3",
-        "run": "3",
-        "n_trials": 1,
-        "input": "the files",
-        "same_print": true
-      },
-      {
-        "program": "hash_driver3",
-        "run": "3",
-        "n_trials": 30,
-        "input": "the files",
-        "same_print": true
-      },
-      {
-        "program": "hash_driver2",
-        "run": "2_all",
-        "n_trials": 1,
-        "input": "the files",
-        "same_print": true
-      },
-      {
-        "program": "hash_driver2",
-        "run": "2_all",
-        "n_trials": 30,
-        "input": "the files",
-        "same_print": true
-      },
-      {
-        "program": "hash_driver3",
-        "run": "3_all",
-        "n_trials": 1,
-        "input": "the files",
-        "same_print": true
-      },
-      {
-        "program": "hash_driver3",
-        "run": "3_all",
-        "n_trials": 30,
-        "input": "the files",
-        "same_print": true
-      }
-    ],
-    "all_same": true
   },
   "drivers_reading": {
     "note": "hash_seis (v1.2's build, -O3) given each sample driver's own first-trial reading in full, against the driver with one trial: the same within the prints (hash_seis prints angles with two decimals, the drivers probabilities and misfits with two); results/oracle_driver_replays.csv",

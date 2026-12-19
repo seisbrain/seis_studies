@@ -24,13 +24,11 @@
 # - build/hash/v1.2/O3-rays: a diagnostic copy of hash_driver3 at -O3 that prints the first trial's
 #   rays and S/P ratios. hash_driver3.f has that print commented out ("view polarity data"); the
 #   copy enables it and adds the station, network and channel, so that the rows can be joined.
-#   The unmodified build stays the oracle, and 41_ checks that the copy prints the same mechanisms;
-# - build/hash/v1.2/O3-flags: the sample drivers and hash_seis at -O3 with the two per-file flags
-#   seis PR #47 added to vendor/hash/CMakeLists.txt after bbe14a0 (fmamp_subs.f -fno-automatic,
-#   uncert_subs.f -finit-integer=1); 41_ checks that they print what the builds without them print.
+#   The unmodified build stays the oracle, and 41_ checks that the copy prints the same mechanisms.
 #
-# The flags are those seis's scripts/build_reference.sh gives hash_seis at bbe14a0 (CMake Release,
-# gfortran), the commit the study ran, without PR #47's per-file flags except in O3-flags.
+# The flags of the -O3 builds are those seis's scripts/build_reference.sh gives hash_seis (CMake Release,
+# gfortran, with the two per-file flags of seis's vendor/hash/CMakeLists.txt: vendor/README.md). The -O0
+# builds and the two experiments on the optimisation level are HASH v1.2 without the per-file flags.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${SEIS_SOURCE:?set SEIS_SOURCE to a seis checkout; the drivers are built from its vendor/hash}"
@@ -71,14 +69,31 @@ edit "$out/src-v1.2-rays/hash_driver3.f" \
   "        print *,'RAY',k,' ',sname(k),' ',snet(k),' ',scomp(k),"
 
 common=(pol_subs.f uncert_subs.f util_subs.f)
-build() {  # build SRC DIR OPTS NAME SUBS...: one program from SRC with the options OPTS into DIR
-  local s=$1 dir=$2 name=$4 opts files
-  read -ra opts <<< "$3"
+compile() {  # compile SRC DIR NAME OPTS FILES...: one program, each file with OPTS and file_flags of it
+  local s=$1 dir=$2 name=$3 opts f extra
+  read -ra opts <<< "$4"
   shift 4
-  files=("$s/$name.f")
-  for f in "$@" "${common[@]}"; do files+=("$s/$f"); done
-  mkdir -p "$dir"
-  "$FC" "${opts[@]}" "${flags[@]}" -o "$dir/$name" "${files[@]}"
+  mkdir -p "$dir/obj-$name"
+  for f in "$@"; do
+    read -ra extra <<< "$(file_flags "$f")"
+    "$FC" "${opts[@]}" "${extra[@]}" "${flags[@]}" -c -o "$dir/obj-$name/${f%.f}.o" "$s/$f"
+  done
+  "$FC" "${flags[@]}" -o "$dir/$name" "$dir/obj-$name"/*.o
+}
+per_file() {  # seis's per-file flags
+  case $1 in
+    fmamp_subs.f) echo -fno-automatic ;;
+    uncert_subs.f) echo -finit-integer=1 ;;
+  esac
+}
+fmamp_O0() { if [ "$1" = fmamp_subs.f ]; then echo -O0; fi; }
+no_flags() { :; }
+build() {  # build SRC DIR OPTS NAME SUBS...: one program from SRC with the options OPTS into DIR
+  local s=$1 dir=$2 opts=$3 name=$4
+  shift 4
+  file_flags() { no_flags; }
+  if [ "$opts" = -O3 ]; then file_flags() { per_file "$1"; }; fi
+  compile "$s" "$dir" "$name" "$opts" "$name.f" "$@" "${common[@]}"
 }
 drivers() {  # drivers SRC DIR OPT: the three sample drivers
   build "$1" "$2" "$3" hash_driver1 fmech_subs.f station_subs.f
@@ -97,29 +112,6 @@ done
 drivers "$out/src-v1.2-rot5" "$out/v1.2-rot5/O3" -O3
 build "$out/src-v1.2" "$out/v1.2/O3-init-zero" "-O3 -finit-local-zero" hash_driver3 fmamp_subs.f vel_subs.f station_subs.f
 build "$out/src-v1.2-rays" "$out/v1.2/O3-rays" -O3 hash_driver3 fmamp_subs.f vel_subs.f station_subs.f
-mixed="$out/v1.2/O3-fmamp-O0"
-mkdir -p "$mixed/obj"
-for f in hash_driver3.f fmamp_subs.f vel_subs.f station_subs.f "${common[@]}"; do
-  opt=-O3
-  [ "$f" = fmamp_subs.f ] && opt=-O0
-  "$FC" "$opt" "${flags[@]}" -c -o "$mixed/obj/${f%.f}.o" "$out/src-v1.2/$f"
-done
-"$FC" "${flags[@]}" -o "$mixed/hash_driver3" "$mixed"/obj/*.o
-pr47() {  # pr47 NAME SUBS...: NAME at -O3 into build/hash/v1.2/O3-flags with seis PR #47's per-file flags
-  local dir="$out/v1.2/O3-flags" name=$1 f extra
-  shift
-  mkdir -p "$dir/obj-$name"
-  for f in "$name.f" "$@" "${common[@]}"; do
-    extra=()
-    [ "$f" = fmamp_subs.f ] && extra=(-fno-automatic)
-    [ "$f" = uncert_subs.f ] && extra=(-finit-integer=1)
-    "$FC" -O3 "${extra[@]}" "${flags[@]}" -c -o "$dir/obj-$name/${f%.f}.o" "$out/src-v1.2/$f"
-  done
-  "$FC" "${flags[@]}" -o "$dir/$name" "$dir/obj-$name"/*.o
-}
-pr47 hash_driver1 fmech_subs.f station_subs.f
-pr47 hash_driver2 fmech_subs.f vel_subs.f station_subs.f
-pr47 hash_driver3 fmamp_subs.f vel_subs.f station_subs.f
-pr47 seis_driver fmech_subs.f fmamp_subs.f vel_subs.f
-mv "$out/v1.2/O3-flags/seis_driver" "$out/v1.2/O3-flags/hash_seis"
+file_flags() { fmamp_O0 "$1"; }
+compile "$out/src-v1.2" "$out/v1.2/O3-fmamp-O0" hash_driver3 -O3 hash_driver3.f fmamp_subs.f vel_subs.f station_subs.f "${common[@]}"
 "$FC" --version | head -1 > "$out/compiler.txt"

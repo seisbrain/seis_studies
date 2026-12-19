@@ -64,7 +64,7 @@ events,raw=hash.io.read_scedc_phase(root/"north2.phase")
 fixed=hash.io.apply_reversals(raw,events,rev)
 flips.append((fixed.polarity!=raw.polarity).sum())
 cat=sio.read_events(root/"north2.phase")
-cat.picks["polarity"]=cat.picks.resource_id.map(fixed.set_index("resource_id").polarity)
+cat=cat.replace(picks=cat.picks.assign(polarity=cat.picks.resource_id.map(fixed.set_index("resource_id").polarity)))
 stations=hash.io.read_stations(root/"scsn.stations")
 # Count conflicting repeated rows separately from the picks actually used.
 with warnings.catch_warnings(record=True) as messages:

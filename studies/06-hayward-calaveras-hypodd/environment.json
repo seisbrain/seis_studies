@@ -2,10 +2,10 @@
   "schema": 1,
   "recorded": "at the end of the run",
   "run_date": "2026-12-19",
-  "run_time_s": 90,
+  "run_time_s": 47,
   "seis": {
     "version": "0.1.0",
-    "commit": "bbe14a08591c0b98bf95f18a02dc7ee951f35109"
+    "commit": "12fec0c42d1641ef5de059da12d05f4818e26159"
   },
   "python": "3.14.0 (CPython)",
   "packages": {
@@ -15,8 +15,8 @@
     "pandas": "3.1.2",
     "xarray": "2026.12.0",
     "pyarrow": "26.0.1",
-    "seisbench": null,
-    "torch": null,
+    "seisbench": "0.13.0",
+    "torch": "2.16.0+cpu",
     "obsplus": "0.3.5",
     "matplotlib": "3.11.2"
   },
@@ -33,5 +33,5 @@
     "os": "Ubuntu 24.04.5 LTS",
     "architecture": "x86_64"
   },
-  "note": "Oracle builds, conda-forge gfortran 15.3: ph2dt and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) by seis's build_reference.sh with SEIS_HYPODD=ON (CMake Release: -O3 -std=legacy -fallow-argument-mismatch -mcmodel=medium), and hypoDD and ph2dt at -O0 (CMake Debug, HYPODD_O0_BIN_DIR), and, as an experiment, hypoDD with -fdefault-real-8 -fdefault-double-8 added (HYPODD_F64_BIN_DIR), which the committed results include. The study itself ran on 2026-12-17 (the page's date); this record is of its end-to-end rerun with the oracle comparisons."
+  "note": "Oracle builds, conda-forge gfortran 15.3: ph2dt and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) by seis's build_reference.sh with SEIS_HYPODD=ON (CMake Release: -O3 -std=legacy -fallow-argument-mismatch -mcmodel=medium), and hypoDD and ph2dt at -O0 (CMake Debug, HYPODD_O0_BIN_DIR), which the committed results include."
 }

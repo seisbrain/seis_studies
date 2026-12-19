@@ -222,7 +222,7 @@ for label, g in table.groupby("comparison", sort=False):
                           same_phases_used=int(g.same_phases_used.sum()))
 report["comparisons"] = summary
 
-# Tolerances: seis's oracle tests of NonLinLoc (tests/oracle_tests/test_nonlinloc.py at bbe14a0)
+# Tolerances: seis's oracle tests of NonLinLoc (tests/oracle_tests/test_nonlinloc.py at 12fec0c)
 o = summary["seis on the original's grids / original here"]
 s = summary["seis / original here (the oracle)"]
 t = report["travel_times"]

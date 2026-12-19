@@ -1,10 +1,10 @@
 # Data sources
 
-The study reads the datasets below from `data/<name>/`. `scripts/00_fetch_data.sh` (the first step of `scripts/run_all.sh`) downloads each one into that folder unless it is there, with a generic user agent. Downloads are data only: they are never committed and never executed, and Python reads them with `-I`. The run itself read copies made on 2026-12-17 by the same scripts or from the same sources.
+The study reads the datasets below from `data/<name>/`. `scripts/00_fetch_data.sh` (the first step of `scripts/run_all.sh`) downloads each one into that folder unless it is there, with a generic user agent. Downloads are data only: they are never committed and never executed, and Python reads them with `-I`. The run itself read copies made on 2026-12-19 by the same scripts.
 
 ## `data/magna-relocation/`: The first 48 hours of the 2020 Mw 5.7 Magna, Utah, sequence
 
-Fetched on 2026-12-17 by `scripts/fetch_magna_relocation.py`. The request summary is in `data/magna-relocation/fetch_log.json`.
+Fetched on 2026-12-19 by `scripts/fetch_magna_relocation.py`. The request summary is in `data/magna-relocation/fetch_log.json`.
 
 - `magna.zip`, unpacked into `pang2020/` (`magna.txt`, 5,739 relocated events, and `README`): the high-resolution catalog of Pang et al. (2020) from the ISC Seismological Dataset Repository (https://download.isc.ac.uk/datarepository/magna.zip, doi:10.31905/9IE6PAF2).
 - USGS ComCat:

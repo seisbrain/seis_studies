@@ -83,7 +83,7 @@ filtered=vertical.filter("bandpass",freqmin=2,freqmax=15,corners=4,zerophase=Fal
 raw=pick.filterpicker(filtered).sort_values("time").reset_index(drop=True)
 cols=["network","station","location","channel","time","phase_hint","uncertainty","strength"]
 raw[cols].to_csv(OUT/"triggers.csv",index=False)
-associations=octo.associate(raw,inv,table,zlim=zlim,n_picks=minimum,n_p_picks=minimum,
+associations=octo.associate(raw,inv,table,depth_range=zlim,n_picks=minimum,n_p_picks=minimum,
     n_s_picks=0,n_p_and_s_picks=0)
 catalog=core.to_catalog(associations)
 located=hypo.locate(catalog,inv,model)
@@ -108,15 +108,15 @@ print(pred.to_string(index=False))
 
 truth=core.to_tables(sio.read_events(root/"event.xml"))
 # Keep the public numeric event key in the study tables.
-for frame in (truth.origins,truth.picks):
-    frame["event_id"]=frame.event_id.str.split("/").str[-1]
+truth_origins,truth_picks=(frame.assign(event_id=frame.event_id.str.split("/").str[-1])
+    for frame in (truth.origins,truth.picks))
 ar=truth.arrivals
-use=ar[ar.origin_id.isin(truth.origins.query("preferred").resource_id)&ar.phase.eq("P")]
-review=truth.picks[truth.picks.resource_id.isin(use.pick_id)]
+use=ar[ar.origin_id.isin(truth_origins.query("preferred").resource_id)&ar.phase.eq("P")]
+review=truth_picks[truth_picks.resource_id.isin(use.pick_id)]
 event_window=np.inf
 save("target",dict(latitude=38.127,longitude=-121.6428333,time="2023-10-18T16:29:14.990Z",depth=8.46,magnitude=4.2,vp_vs=1.73))
 # The analysts' epicentre, from the catalog just read; stop if the query found another event.
-epi=truth.origins.query("preferred").iloc[0]
+epi=truth_origins.query("preferred").iloc[0]
 lat0,lon0=float(epi.latitude),float(epi.longitude)
 if distance(lat0,lon0,38.127,-121.6428333)>1:
     raise SystemExit(f"the catalog's preferred origin ({lat0}, {lon0}) is not the story's M4.2")
@@ -138,7 +138,7 @@ save("settings",dict(zlim=zlim,min_total=minimum,min_p=minimum,min_s=0,min_paire
     stations=spans.station.nunique(),channels=len(spans.drop_duplicates(["network","station","location","channel"])),
     filterpicker=dict(pick.DEFAULTS["filterpicker"])))
 # Only now inspect the reviewed catalog.
-ref=truth.origins.query("preferred").reset_index(drop=True)
+ref=truth_origins.query("preferred").reset_index(drop=True)
 truth_rows=ref[["event_id","time","latitude","longitude","depth","depth_uncertainty"]].copy()
 truth_rows.to_csv(OUT/"reference.csv",index=False)
 verticals=spans[spans.channel.str.endswith("Z")]
@@ -198,7 +198,7 @@ def match_picks(frame,stage,exact=False):
 raw_errors=match_picks(raw,"raw")
 errors_p=match_picks(assigned,"associated")
 exact=match_picks(assigned,"exact",True)
-save("score",dict(traces=len(st),gaps=len(st.get_gaps()),all_catalog_picks=len(truth.picks),
+save("score",dict(traces=len(st),gaps=len(st.get_gaps()),all_catalog_picks=len(truth_picks),
     reference=len(review),exact_available=review.exact_available.sum(),raw=len(raw),raw_matches=len(raw_errors),
     associated=len(assigned),matched=len(errors_p),exact_matches=len(exact),extra_picks=len(assigned)-len(errors_p),
     missed=ref.loc[~ref.index.isin(pairs.keys()),"event_id"].tolist(),
