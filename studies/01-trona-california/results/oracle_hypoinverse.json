@@ -1,0 +1,311 @@
+{
+ "settings": {
+  "trial": "the SCSN origin",
+  "depth": "free",
+  "other settings": "Hypoinverse's defaults in seis"
+ },
+ "crh_layers": {
+  "p": [
+   " 5.50 0.00",
+   " 6.30 5.50",
+   " 6.7016.00",
+   " 7.8032.00"
+  ],
+  "s": [
+   " 3.18 0.00",
+   " 3.64 5.50",
+   " 3.8716.00",
+   " 4.5132.00"
+  ]
+ },
+ "tolerances": [
+  {
+   "criterion": "epicentre_km",
+   "tolerance": "<= 0.1"
+  },
+  {
+   "criterion": "depth_below_model_top_km",
+   "tolerance": "<= 0.1"
+  },
+  {
+   "criterion": "depth_below_sea_level_km",
+   "tolerance": "<= 0.10550000000000001"
+  },
+  {
+   "criterion": "datum_m",
+   "tolerance": "<= 0.5"
+  },
+  {
+   "criterion": "origin_time_s",
+   "tolerance": "<= 0.015"
+  },
+  {
+   "criterion": "rms_s",
+   "tolerance": "<= 0.006"
+  },
+  {
+   "criterion": "erh_km",
+   "tolerance": "0.015 km + 3 %"
+  },
+  {
+   "criterion": "erz_km",
+   "tolerance": "0.015 km + 3 %"
+  },
+  {
+   "criterion": "remark",
+   "tolerance": "equal"
+  },
+  {
+   "criterion": "weighted_p",
+   "tolerance": "<= 2"
+  },
+  {
+   "criterion": "weighted_s",
+   "tolerance": "<= 2"
+  },
+  {
+   "criterion": "gap_deg",
+   "tolerance": "<= 2"
+  },
+  {
+   "criterion": "closest_km",
+   "tolerance": "<= 0.6"
+  },
+  {
+   "criterion": "residual_s",
+   "tolerance": "<= 0.025"
+  },
+  {
+   "criterion": "weight",
+   "tolerance": "<= 0.04"
+  },
+  {
+   "criterion": "distance_km",
+   "tolerance": "<= 0.1"
+  },
+  {
+   "criterion": "azimuth_deg",
+   "tolerance": "<= 2"
+  },
+  {
+   "criterion": "takeoff_deg",
+   "tolerance": "<= 2"
+  }
+ ],
+ "comparisons": {
+  "seis": {
+   "left": 0,
+   "joined": 0,
+   "identical_to_the_print": 92,
+   "events": 2657,
+   "located_by_both": 2657,
+   "only_compared": 0,
+   "only_original": 0,
+   "within": 1586,
+   "diverged": 1013,
+   "outside": 58,
+   "epicentre_m_median": 14.520173171904766,
+   "epicentre_m_p95": 119.51632106728151,
+   "epicentre_m_largest": 1397.7454942267402,
+   "depth_m_median": 17.70968071092284,
+   "depth_m_largest": 5566.490962381811,
+   "time_s_largest": 0.20826073599999995,
+   "rms_s_largest": 0.07297140487286717
+  },
+  "seis on the original's files": {
+   "left": 19,
+   "joined": 18,
+   "identical_to_the_print": 97,
+   "events": 2657,
+   "located_by_both": 2657,
+   "only_compared": 0,
+   "only_original": 0,
+   "within": 1806,
+   "diverged": 792,
+   "outside": 59,
+   "epicentre_m_median": 13.552364537808042,
+   "epicentre_m_p95": 111.74256662307334,
+   "epicentre_m_largest": 1388.0482824763103,
+   "depth_m_median": 14.415231697917989,
+   "depth_m_largest": 2612.424270555165,
+   "time_s_largest": 0.213912,
+   "rms_s_largest": 0.07340323706321714
+  },
+  "seis on the original's files, legacy mode": {
+   "left": 12,
+   "joined": 49,
+   "identical_to_the_print": 931,
+   "events": 2657,
+   "located_by_both": 2657,
+   "only_compared": 0,
+   "only_original": 0,
+   "within": 2051,
+   "diverged": 585,
+   "outside": 21,
+   "epicentre_m_median": 8.497875630459971,
+   "epicentre_m_p95": 56.85803604942465,
+   "epicentre_m_largest": 1059.4212566918816,
+   "depth_m_median": 6.185842655833767,
+   "depth_m_largest": 2707.243052023964,
+   "time_s_largest": 0.165939,
+   "rms_s_largest": 0.03961846846260071
+  },
+  "the original in double precision": {
+   "left": null,
+   "joined": null,
+   "identical_to_the_print": 935,
+   "events": 2657,
+   "located_by_both": 2657,
+   "only_compared": 0,
+   "only_original": 0,
+   "within": 2049,
+   "diverged": 567,
+   "outside": 41,
+   "epicentre_m_median": 0.0,
+   "epicentre_m_p95": 58.444690966803805,
+   "epicentre_m_largest": 1064.9990924391109,
+   "depth_m_median": 10.0,
+   "depth_m_largest": 2710.0,
+   "time_s_largest": 0.17,
+   "rms_s_largest": 0.04000000000000001
+  },
+  "seis on the original's files, legacy mode, against the double-precision original": {
+   "left": 7,
+   "joined": 55,
+   "identical_to_the_print": 2104,
+   "events": 2657,
+   "located_by_both": 2657,
+   "only_compared": 0,
+   "only_original": 0,
+   "within": 2465,
+   "diverged": 182,
+   "outside": 10,
+   "epicentre_m_median": 7.069877485121925,
+   "epicentre_m_p95": 20.814704416827155,
+   "epicentre_m_largest": 1036.401155161832,
+   "depth_m_median": 3.0879437090416104,
+   "depth_m_largest": 1312.0877065510304,
+   "time_s_largest": 0.15463899999999997,
+   "rms_s_largest": 0.03741304612623447
+  }
+ },
+ "explanations": {
+  "within": 1586,
+  "diverged": 1013,
+  "the files' rounding and the deviations legacy mode reverts": 31,
+  "the files' rounding": 18,
+  "the original's precision": 8,
+  "not explained": 1
+ },
+ "original_restarted_from_its_own_solutions": {
+  "solutions": 2657,
+  "moved_beyond_the_tolerances": 551,
+  "of_the_not_explained": 0
+ },
+ "double_precision_original_moves": 608,
+ "not_explained": [
+  {
+   "comcat_id": "ci41144096",
+   "beyond": "depth_below_model_top_km depth_below_sea_level_km origin_time_s erh_km erz_km residual_s takeoff_deg",
+   "epicentre_km": 0.011355305493933205,
+   "depth_below_model_top_km": 0.12545399999999973,
+   "origin_time_s": 0.015839103999999993,
+   "rms_s": 0.0009609905373648697,
+   "gap_deg": 0.25607568759972565,
+   "original_restart_moves": false
+  }
+ ],
+ "page": {
+  "seis": {
+   "n": 2657,
+   "dh_km": {
+    "0.05": 0.102,
+    "0.25": 0.249,
+    "0.5": 0.401,
+    "0.75": 0.603,
+    "0.95": 1.014
+   },
+   "dz_km": {
+    "0.05": -1.76,
+    "0.25": -0.584,
+    "0.5": -0.014,
+    "0.75": 0.721,
+    "0.95": 2.848
+   },
+   "dt_s": {
+    "0.05": -0.038,
+    "0.25": 0.045,
+    "0.5": 0.088,
+    "0.75": 0.126,
+    "0.95": 0.197
+   },
+   "rms_hypo": {
+    "0.05": 0.093,
+    "0.25": 0.117,
+    "0.5": 0.132,
+    "0.75": 0.147,
+    "0.95": 0.175
+   },
+   "depth_hypo_km": {
+    "0.05": 2.101,
+    "0.25": 3.76,
+    "0.5": 6.149,
+    "0.75": 8.69,
+    "0.95": 11.715
+   },
+   "frac_dh_lt_1km": 0.9473089951072639,
+   "frac_absdz_lt_1km": 0.6797139631162966,
+   "erh_median_m": 233.18873480892094,
+   "erz_median_m": 587.2791782939513,
+   "datum_median_m": 864.64,
+   "depth_3.6_to_4.6_km": 491
+  },
+  "original": {
+   "n": 2657,
+   "dh_km": {
+    "0.05": 0.097,
+    "0.25": 0.247,
+    "0.5": 0.396,
+    "0.75": 0.596,
+    "0.95": 1.026
+   },
+   "dz_km": {
+    "0.05": -1.764,
+    "0.25": -0.57,
+    "0.5": 0.0,
+    "0.75": 0.72,
+    "0.95": 2.85
+   },
+   "dt_s": {
+    "0.05": -0.03,
+    "0.25": 0.05,
+    "0.5": 0.09,
+    "0.75": 0.13,
+    "0.95": 0.2
+   },
+   "rms_hypo": {
+    "0.05": 0.09,
+    "0.25": 0.12,
+    "0.5": 0.13,
+    "0.75": 0.15,
+    "0.95": 0.18
+   },
+   "depth_hypo_km": {
+    "0.05": 2.16,
+    "0.25": 3.76,
+    "0.5": 6.15,
+    "0.75": 8.68,
+    "0.95": 11.704
+   },
+   "frac_dh_lt_1km": 0.9476853594279262,
+   "frac_absdz_lt_1km": 0.6751975912683478,
+   "erh_median_m": 230.0,
+   "erz_median_m": 590.0,
+   "datum_median_m": 865.0,
+   "depth_3.6_to_4.6_km": 494
+  }
+ },
+ "verdicts": {
+  "hypoinverse": "differs: not explained"
+ }
+}

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "recorded": "at the end of the run",
-  "run_date": "2026-12-17",
-  "run_time_s": 3203,
+  "recorded": "after the run",
+  "run_date": "2026-12-19",
+  "run_time_s": 8886,
   "seis": {
     "version": "0.1.0",
     "commit": "bbe14a08591c0b98bf95f18a02dc7ee951f35109"
@@ -20,7 +20,15 @@
     "obsplus": "0.3.5",
     "matplotlib": "3.11.2"
   },
-  "programs": {},
+  "programs": {
+    "Hypoinverse": "1.41",
+    "NonLinLoc": "7.1.07",
+    "GrowClust": "53226cf",
+    "HypoDD": "2.1b",
+    "HASH": "1.2",
+    "SourceSpec": "1.8",
+    "ObsPy": "1.5.2"
+  },
   "machine": {
     "cpu": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
     "cpu_count": 16,
@@ -30,5 +38,6 @@
     ],
     "os": "Ubuntu 24.04.5 LTS",
     "architecture": "x86_64"
-  }
+  },
+  "note": "Oracle builds, conda-forge gcc and gfortran 15.3, by seis's build_reference.sh with SEIS_HYPODD=ON: hyp2000 of Hypoinverse 1.41 (CMake Release, -O3 -std=legacy -fallow-argument-mismatch), NonLinLoc 7.1.07 (upstream commit 3eb0c1e, unmodified; -O3 -DNDEBUG), GrowClust as seis vendors it (upstream commit 53226cf; -O3 -mcmodel=medium) and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions). HASH v1.2: hash_seis, rebuilt by scripts/43_build_hash.sh from seis's vendored sources with seis's Release flags and the per-file flags of seis#47 (-fno-automatic for fmamp_subs.f, -finit-integer=1 for uncert_subs.f). Experiments, not oracles: hyp2000 with -freal-4-real-8 (scripts/39_build_hyp2000_double.sh), GrowClust with -fdefault-real-8 -fdefault-double-8 (scripts/47_build_growclust_f64.sh), and hypoDD with -fdefault-real-8 -fdefault-double-8 added (HYPODD_F64_BIN_DIR); seis on the files the wrapper wrote for hypoDD. The relocation oracle writes GrowClust's input files in full (%.17g: positions, elevations, velocity model, differential times and coefficients) through an in-memory copy of seis.test.reference.growclust.core.write_inputs (bbe14a0's rounds them; asserted; seis#55 writes them in full since). SourceSpec 1.8 (with six) was installed without its dependencies. The study itself ran on 2026-12-17 (the page's date); this record is of its end-to-end rerun with the oracle comparisons."
 }
