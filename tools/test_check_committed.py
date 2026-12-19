@@ -117,6 +117,102 @@ class TestCheckCommitted(unittest.TestCase):
         self.write("results/summary.json", json.dumps(s))
         self.assertFails("beyond the values at --timed paths", "summary.json:*.seconds", "summary.json:runs.*.seconds")
 
+    def test_timed_csv_columns_are_left_out_and_the_rest_compared(self):
+        self.write("results/timing.csv", "path,total_median,total_max,seconds\nseis,1.0,2.0,3.0\n")
+        self.git("add", "results/timing.csv")
+        self.git("-c", "commit.gpgsign=false", "commit", "-qm", "timing")
+        self.write("results/timing.csv", "path,total_median,total_max,seconds\nseis,1.5,2.5,3.5\n")
+        self.assertFails("results/timing.csv differs from HEAD")
+        self.assertFails("beyond the values at --timed paths", "timing.csv:total_*")
+        self.assertPasses("timing.csv:total_*", "timing.csv:seconds")
+        self.write("results/timing.csv", "path,total_median,total_max,seconds\nObsPy,1.5,2.5,3.5\n")
+        self.assertFails("beyond the values at --timed paths", "timing.csv:total_*", "timing.csv:seconds")
+        self.assertFails("matches nothing", "timing.csv:total_*", "timing.csv:second")
+
+    def test_a_timed_csv_is_still_checked_for_its_header_widths_and_quoting(self):
+        self.write("results/timing.csv", "path,total_median,total_max\nseis,1.0,2.0\n")
+        self.git("add", "results/timing.csv")
+        self.git("-c", "commit.gpgsign=false", "commit", "-qm", "timing")
+        self.assertPasses("timing.csv:total_*", "timing.csv:total_max")  # overlapping paths
+        for text in ("path,total_median,total_min\nseis,1.0,2.0\n", "path,total_median\nseis,1.0\n",
+                     "path,total_median,total_max\nseis,1.0\n", "path,total_median,total_max\nseis,1.0,2.0,3.0\n"):
+            self.write("results/timing.csv", text)
+            self.assertFails("in its header or in the width of a row", "timing.csv:total_*")
+        self.write("results/timing.csv", 'path,total_median,total_max\n"sei"s,1.0,2.0\n')
+        self.assertFails("is not a well-formed CSV file", "timing.csv:total_*")
+
+    def test_timed_csv_columns_must_hold_numbers_and_leave_a_column(self):
+        self.write("results/timing.csv", "path,total_median\nseis,1.0\n")
+        self.write("results/runs.csv", "repeat,total\n1,1.0\n")
+        self.git("add", "results")
+        self.git("-c", "commit.gpgsign=false", "commit", "-qm", "timing")
+        self.write("results/timing.csv", "path,total_median\nSEIS,1.5\n")
+        self.assertFails("leave no column", "timing.csv:*")
+        self.assertFails("that is not a finite number", "timing.csv:pa*")  # the path column is not a time
+        for value in ("", "nan", "inf"):
+            self.write("results/timing.csv", f"path,total_median\nseis,{value}\n")
+            self.assertFails("that is not a finite number", "timing.csv:total_*")
+        self.write("results/timing.csv", "path,total_median\nseis,1.5\n")
+        self.assertPasses("timing.csv:total_*")
+        self.assertFails("leave no column", "runs.csv:*")
+
+    def test_json_is_compared_with_its_types(self):
+        for key, value in (("events", 5.0), ("events", True), ("flag", True)):
+            s = json.loads(json.dumps(SUMMARY))
+            s["UUSS"]["seconds"], s["UUSS"][key] = 1.0, value
+            if key == "flag":  # 1 equals True in Python: commit 1, then write true
+                s["UUSS"]["flag"] = 1
+                self.write("results/summary.json", json.dumps(s))
+                self.git("add", "results")
+                self.git("-c", "commit.gpgsign=false", "commit", "-qm", "flag")
+                s["UUSS"]["flag"] = True
+            self.write("results/summary.json", json.dumps(s))
+            self.assertFails("beyond the values at --timed paths", "summary.json:*.seconds", "summary.json:runs.*.seconds")
+        s = json.loads(json.dumps(SUMMARY))
+        s["UUSS"]["seconds"], s["UUSS"]["extra"] = 1.0, float("nan")
+        self.git("add", "results")
+        self.write("results/summary.json", json.dumps(s))
+        self.git("add", "results")
+        self.git("-c", "commit.gpgsign=false", "commit", "-qm", "nan")
+        s["UUSS"]["seconds"] = 2.0
+        self.write("results/summary.json", json.dumps(s))
+        self.assertPasses("summary.json:UUSS.seconds")  # NaN equals NaN
+
+    def test_timed_json_values_must_stay_in_place_and_of_their_type(self):
+        for change in ("drop", None, True, {}, "failed", float("nan")):
+            s = json.loads(json.dumps(SUMMARY))
+            if change == "drop":
+                del s["UUSS"]["seconds"]
+            else:
+                s["UUSS"]["seconds"] = change
+            self.write("results/summary.json", json.dumps(s))
+            self.assertFails("matches other places or types", "summary.json:*.seconds")
+        s = json.loads(json.dumps(SUMMARY))
+        s["runs"].append({"seconds": 3.0})
+        self.write("results/summary.json", json.dumps(s))
+        self.assertFails("matches other places or types", "summary.json:runs.*.seconds")
+        s = json.loads(json.dumps(SUMMARY))
+        s["UUSS"]["seconds"], s["origin"]["seconds"] = 13, " 8.5"  # an int for a float is the same type
+        self.write("results/summary.json", json.dumps(s))
+        self.assertPasses("summary.json:*.seconds")
+
+    def test_a_timed_json_path_must_name_values_not_objects_or_lists(self):
+        s = json.loads(json.dumps(SUMMARY))
+        s["UUSS"] = {"z": 1}
+        s["runs"][1] = {"z": 1}
+        self.write("results/summary.json", json.dumps(s))
+        self.assertFails("matches an object or a list", "summary.json:UUSS")
+        self.assertFails("matches an object or a list", "summary.json:runs.*")
+        s = json.loads(json.dumps(SUMMARY))
+        s["origin"]["seconds"] = "anything at all"  # a timed string may change to any string
+        self.write("results/summary.json", json.dumps(s))
+        self.assertPasses("summary.json:origin.seconds")
+
+    def test_a_timed_file_must_be_json_or_csv(self):
+        r = self.check("timing.tsv:total")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("or a CSV file and a column", r.stderr)
+
     def test_a_timed_path_that_matches_nothing_fails(self):
         self.assertFails("matches nothing", "summary.json:UUSS.second")
 

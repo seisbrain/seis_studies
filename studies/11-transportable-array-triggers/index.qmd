@@ -4,7 +4,7 @@ finding: "seis matches ObsPy's triggers exactly, runs the whole chain 22 times f
 subtitle: "obsplus `ta_test`: M11A and M14A, VH channels, 15–25 February 2007"
 description: "Response removal, filtering and recursive STA/LTA triggers on ten days of long-period records, compared sample by sample and timed against ObsPy, with a circular-shift test of coincident onsets."
 region: "Western United States (USArray Transportable Array)"
-programs: [response removal, STA/LTA triggers]
+programs: [response removal, STA/LTA triggers, ObsPy]
 ---
 
 ::: {.callout-note appearance="simple"}
@@ -23,6 +23,14 @@ A regional monitoring scientist evaluating long-period triggers and processing c
 - **Speed.** With one worker, the median total time is 0.056 s for seis and 1.25 s for ObsPy, 22 times longer; response removal accounts for most of the difference. The timings come from one run on a shared workstation ([`environment.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/environment.json)).
 - **Coincidence.** 38 onsets pair across the stations within ±80 s, 3.81 pairs per day of shared live time, against a 95th percentile of 0.80 per day for 199 circular shifts. The coincidences are above chance; two stations cannot say where they come from.
 - **Acceptance.** 10 of 10 limits met.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ObsPy 1.5.2 — agrees within tolerance
+
+ObsPy ran each stage on seis's own output from the stage before: four of the five stages are identical to the bit on every channel, and response removal agrees within 9.3 × 10⁻¹⁶ of the peak, against the 10⁻⁹ that seis's tests allow. The triggers are identical: all 322 on and off pairs. The waveforms are not all identical because seis evaluates the instrument response and the FFTs with its own code. Its response spectra differ from evalresp's, as ObsPy calls it, by at most 3.9 × 10⁻¹⁵ of their peak. The stage-by-stage table is in the Results' oracle note.
+
+ObsPy is the reference here, not an original program in seis's sense. seis's response removal, filter and STA/LTA trigger are ports of ObsPy's (and of evalresp as ObsPy calls it), and seis's tests compare them with ObsPy. The study compared the two whole chains, each on its own output; the oracle compares each stage on identical input, so a difference cannot hide behind one from an earlier stage ([`scripts/40_oracle_obspy.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/scripts/40_oracle_obspy.py), [`results/oracle_comparison.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_comparison.json)). The speed has no oracle (see Timing), and the coincidence count is identical on ObsPy's onsets (see Coincidence).
+:::
 
 ## 1. Data
 
@@ -47,6 +55,26 @@ obsplus's `ta_test` dataset: the VHE, VHN and VHZ channels of USArray Transporta
 
 : Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/acceptance.json); differences per channel in [`results/agreement.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/agreement.csv), triggers in [`results/triggers.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/triggers.csv)).
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ObsPy 1.5.2 — agrees within tolerance
+
+Each stage run by ObsPy 1.5.2 on exactly what seis's stage received: 4 of 5 stages identical on every sample, and the response removal within 9.3 × 10⁻¹⁶ of the peak, against seis's tolerance of 10⁻⁹ ([`results/oracle_stages.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_stages.csv)). The tolerances are those of seis's differential tests of each port against ObsPy, relative to ObsPy's largest absolute value ([`seis-waveform`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-waveform/PORTING.md) and [`seis-response`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-response/PORTING.md) PORTING.md, "Tolerances"; `tests/pick/test_pick_reference.py`).
+
+| Stage | ObsPy's input | Identical samples | Largest difference / ObsPy's peak | seis's tolerance |
+|---|---|---|---|---|
+| Mean removal, 1 % cosine taper | the counts | 518,400 of 518,400 | 0 | 10⁻¹⁵ |
+| Response removal to velocity | seis's tapered counts | 15,438 of 518,400 | 9.3 × 10⁻¹⁶ (M11A VHE) | 10⁻⁹ |
+| Four-pole zero-phase bandpass | seis's velocity | 518,400 of 518,400 | 0 | 10⁻¹¹ |
+| Recursive STA/LTA, 60/600 s | seis's filtered VHZ | 172,800 of 172,800 | 0 | 10⁻⁹ |
+| Trigger, on 3.5, off 1.5 | seis's characteristic function | 322 of 322 on/off pairs | 0 samples | exact |
+
+: Stage by stage, six channels (two for the STA/LTA and trigger). ObsPy's functions are `Stream.detrend` and `taper`, `remove_response`, `filter`, `recursive_sta_lta` and `trigger_onset`; seis's trigger table is converted back to sample numbers as in `01_monitor.py`.
+
+The response removal is the only stage that is not identical. 3 % of its samples are equal to the bit, and the largest difference is about four times the rounding unit of a double (2.2 × 10⁻¹⁶) relative to the peak. seis evaluates the responses (poles and zeros, gains and FIR stages) and the FFTs with its own code. On the frequencies of ObsPy's FFT for these traces, 86,401 per channel, seis's response spectra differ from evalresp's, as ObsPy calls it, by at most 3.9 × 10⁻¹⁵ of their peak (tolerance 10⁻¹⁰, that of seis-response's tests); 1,956 of 518,406 values are identical ([`results/oracle_response_spectra.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_response_spectra.csv)). seis's tests allow 10⁻¹⁰ for the spectra and measure up to 6.8 × 10⁻¹⁴ for FIR stages.
+
+End to end, ObsPy's own chain, as the study ran it, gives the differences in the acceptance table above: 9.3 × 10⁻¹⁶ in velocity, 1.7 × 10⁻¹⁵ after filtering and 1.1 × 10⁻¹³ in the characteristic function, with identical triggers ([`results/oracle_end_to_end.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_end_to_end.csv)). The filter and the STA/LTA add no difference of their own (both identical in the stage table), so these are the response removal's rounding carried through. No trigger moved: the closest any sample of the characteristic function comes to a threshold is 6.6 × 10⁻⁶ (`margin` in `oracle_comparison.json`), and the two functions differ by at most 1.1 × 10⁻¹³ of their peak of about 9.
+:::
+
 ### Timing
 
 After one warm-up, seven pairs of runs alternate the order, with one worker, fresh copies and loading outside the timer ([`results/runs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/runs.csv)). seis's trigger call computes the characteristic function again and returns a pick table, while ObsPy's works on the function array, so detection is slower in seis.
@@ -61,15 +89,33 @@ After one warm-up, seven pairs of runs alternate the order, with one worker, fre
 
 : Wall-clock times ([`results/timing.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/timing.csv)).
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — timings are measurements of this run
+
+A wall-clock time is a measurement of one run on one shared machine, not a result a program can reproduce. The ObsPy column is ObsPy 1.5.2, timed on the same counts with the same settings, so the table already compares the two. The outputs of both timed paths are compared above.
+:::
+
 ### Coincidence
 
 Onsets within 600 s (one LTA) of a span edge are left out. On the shared coverage, the closest unused onsets within ±80 s are paired: 38 pairs, 21 % of the 181 M11A onsets and 27 % of the 140 M14A onsets on shared coverage, with a median lag (M14A minus M11A) of +20 s ([`results/pairs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/pairs.csv)). The reference distribution shifts M14A's onsets and its coverage together by 199 evenly spaced fractions of the common duration, each count divided by its own shared live time ([`results/shifts.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/shifts.csv), [`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/summary.json)).
 
 ![Rate of coincident onsets for each circular shift of M14A against M11A, with the observed rate marked.](fig/shifts.png){#fig-shifts fig-alt="The observed rate of 3.81 pairs per day lies far above the shifted 95th percentile of 0.80."}
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ObsPy 1.5.2 — identical
+
+The coincidence count, recomputed on ObsPy's own onsets by `01_monitor.py`'s rule, is identical: the same 181 and 140 onsets on shared coverage, the same 38 pairs at the same times, and the same pair counts for all 199 shifts. So the rate is again 3.81 pairs per day and the 95th percentile again 0.80 per day ([`results/oracle_comparison.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_comparison.json), `coincidence`). The pairing and the shifts are the study's code, not seis's. The oracle checks that ObsPy's triggers lead to the same result, which follows from the identical triggers.
+:::
+
 ## 3. Interpretation
 
 For this processing chain, seis gives ObsPy's results through its own API: the waveforms agree to rounding and the triggers sample for sample. The time saved is in response removal; detection is about nine times slower in seis, because its trigger call recomputes the characteristic function and builds a pick table. The coincident onsets occur 4.7 times more often than the 95th percentile of the 199 circular shifts (0.80 per day) and 7.9 times more often than their mean (0.48 per day, [`results/shifts.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/shifts.csv)), so most pairs are likely shared signals rather than local noise; with two stations and no catalog for these days, what those signals are is not stated.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ObsPy 1.5.2 — identical
+
+The ratios come from the pair counts of the 199 shifts, which ObsPy's onsets reproduce one for one: 4.7 and 7.9 times in both (see the Coincidence oracle note). The time saved has no oracle (see Timing).
+:::
 
 ## References
 
