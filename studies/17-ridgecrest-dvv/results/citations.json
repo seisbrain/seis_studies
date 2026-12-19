@@ -23,21 +23,21 @@
         "seis": [
           "scripts/01_correlations.py:11",
           "scripts/02_measure.py:10",
-          "scripts/40_oracle_dvv.py:27"
+          "scripts/40_oracle_dvv.py:31"
         ],
         "seis.read_inventory": [
           "scripts/01_correlations.py:16",
-          "scripts/40_oracle_dvv.py:46"
+          "scripts/40_oracle_dvv.py:49"
         ],
         "seis.read": [
           "scripts/01_correlations.py:22",
-          "scripts/40_oracle_dvv.py:75"
+          "scripts/40_oracle_dvv.py:78"
         ],
         "seis.Stream": [
           "scripts/01_correlations.py:28",
           "scripts/02_measure.py:36",
-          "scripts/40_oracle_dvv.py:79",
-          "scripts/40_oracle_dvv.py:135"
+          "scripts/40_oracle_dvv.py:82",
+          "scripts/40_oracle_dvv.py:138"
         ],
         "seis.io": [
           "scripts/02_measure.py:11"
@@ -47,20 +47,20 @@
         ],
         "seis.waveform": [
           "scripts/02_measure.py:13",
-          "scripts/40_oracle_dvv.py:29",
-          "scripts/40_oracle_dvv.py:194"
+          "scripts/40_oracle_dvv.py:33",
+          "scripts/40_oracle_dvv.py:332"
         ],
         "seis.waveform.stretching": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ],
         "seis.waveform.wcc": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ],
         "seis.waveform.mwcs": [
           "scripts/02_measure.py:22",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ],
         "seis.io.read_events": [
           "scripts/02_measure.py:90"
@@ -70,35 +70,28 @@
         ],
         "seis.Trace": [
           "scripts/02_measure.py:27",
-          "scripts/40_oracle_dvv.py:124"
+          "scripts/40_oracle_dvv.py:127"
         ],
         "seis.test.reference.dvv": [
-          "scripts/40_oracle_dvv.py:28"
-        ],
-        "seis.examples": [
-          "scripts/40_oracle_dvv.py:30"
+          "scripts/40_oracle_dvv.py:32"
         ],
         "seis.test.reference.dvv.have_seisdvv": [
-          "scripts/40_oracle_dvv.py:36"
+          "scripts/40_oracle_dvv.py:39"
         ],
         "seis.test.reference.dvv.segments": [
-          "scripts/40_oracle_dvv.py:184"
+          "scripts/40_oracle_dvv.py:322"
         ],
-        "seis.examples.make_dvv_pair": [
-          "scripts/40_oracle_dvv.py:438"
-        ],
-        "seis.test.reference.dvv.run": [
-          "scripts/40_oracle_dvv.py:445",
-          "scripts/40_oracle_dvv.py:154"
-        ],
-        "seis.waveform.mwcs_arrays": [
-          "scripts/40_oracle_dvv.py:448"
+        "seis.waveform.wcc_arrays": [
+          "scripts/40_oracle_dvv.py:342"
         ],
         "seis.test.reference.dvv.SEISDVV_COMMIT": [
-          "scripts/40_oracle_dvv.py:470"
+          "scripts/40_oracle_dvv.py:749"
         ],
         "seis.test.reference.dvv.SEISNOISE_COMMIT": [
-          "scripts/40_oracle_dvv.py:471"
+          "scripts/40_oracle_dvv.py:750"
+        ],
+        "seis.test.reference.dvv.run": [
+          "scripts/40_oracle_dvv.py:157"
         ]
       }
     },
@@ -119,33 +112,33 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_correlations.py:16",
-          "scripts/40_oracle_dvv.py:46"
+          "scripts/40_oracle_dvv.py:49"
         ],
         "seis.read": [
           "scripts/01_correlations.py:22",
-          "scripts/40_oracle_dvv.py:75"
+          "scripts/40_oracle_dvv.py:78"
         ],
         "seis.Stream": [
           "scripts/01_correlations.py:28",
           "scripts/02_measure.py:36",
-          "scripts/40_oracle_dvv.py:79",
-          "scripts/40_oracle_dvv.py:135"
+          "scripts/40_oracle_dvv.py:82",
+          "scripts/40_oracle_dvv.py:138"
         ],
         "seis.Trace": [
           "scripts/02_measure.py:27",
-          "scripts/40_oracle_dvv.py:124"
+          "scripts/40_oracle_dvv.py:127"
         ],
         "obspy": [
-          "scripts/40_oracle_dvv.py:24"
+          "scripts/40_oracle_dvv.py:28"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracle_dvv.py:47"
+          "scripts/40_oracle_dvv.py:50"
         ],
         "obspy.read": [
-          "scripts/40_oracle_dvv.py:80"
+          "scripts/40_oracle_dvv.py:83"
         ],
         "obspy.Stream": [
-          "scripts/40_oracle_dvv.py:82"
+          "scripts/40_oracle_dvv.py:85"
         ],
         "obspy.Catalog": [
           "scripts/fetch_ridgecrest_dvv.py:16",
@@ -183,33 +176,33 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_correlations.py:16",
-          "scripts/40_oracle_dvv.py:46"
+          "scripts/40_oracle_dvv.py:49"
         ],
         "seis.read": [
           "scripts/01_correlations.py:22",
-          "scripts/40_oracle_dvv.py:75"
+          "scripts/40_oracle_dvv.py:78"
         ],
         "seis.Stream": [
           "scripts/01_correlations.py:28",
           "scripts/02_measure.py:36",
-          "scripts/40_oracle_dvv.py:79",
-          "scripts/40_oracle_dvv.py:135"
+          "scripts/40_oracle_dvv.py:82",
+          "scripts/40_oracle_dvv.py:138"
         ],
         "seis.Trace": [
           "scripts/02_measure.py:27",
-          "scripts/40_oracle_dvv.py:124"
+          "scripts/40_oracle_dvv.py:127"
         ],
         "obspy": [
-          "scripts/40_oracle_dvv.py:24"
+          "scripts/40_oracle_dvv.py:28"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracle_dvv.py:47"
+          "scripts/40_oracle_dvv.py:50"
         ],
         "obspy.read": [
-          "scripts/40_oracle_dvv.py:80"
+          "scripts/40_oracle_dvv.py:83"
         ],
         "obspy.Stream": [
-          "scripts/40_oracle_dvv.py:82"
+          "scripts/40_oracle_dvv.py:85"
         ],
         "obspy.Catalog": [
           "scripts/fetch_ridgecrest_dvv.py:16",
@@ -247,33 +240,33 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_correlations.py:16",
-          "scripts/40_oracle_dvv.py:46"
+          "scripts/40_oracle_dvv.py:49"
         ],
         "seis.read": [
           "scripts/01_correlations.py:22",
-          "scripts/40_oracle_dvv.py:75"
+          "scripts/40_oracle_dvv.py:78"
         ],
         "seis.Stream": [
           "scripts/01_correlations.py:28",
           "scripts/02_measure.py:36",
-          "scripts/40_oracle_dvv.py:79",
-          "scripts/40_oracle_dvv.py:135"
+          "scripts/40_oracle_dvv.py:82",
+          "scripts/40_oracle_dvv.py:138"
         ],
         "seis.Trace": [
           "scripts/02_measure.py:27",
-          "scripts/40_oracle_dvv.py:124"
+          "scripts/40_oracle_dvv.py:127"
         ],
         "obspy": [
-          "scripts/40_oracle_dvv.py:24"
+          "scripts/40_oracle_dvv.py:28"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracle_dvv.py:47"
+          "scripts/40_oracle_dvv.py:50"
         ],
         "obspy.read": [
-          "scripts/40_oracle_dvv.py:80"
+          "scripts/40_oracle_dvv.py:83"
         ],
         "obspy.Stream": [
-          "scripts/40_oracle_dvv.py:82"
+          "scripts/40_oracle_dvv.py:85"
         ],
         "obspy.Catalog": [
           "scripts/fetch_ridgecrest_dvv.py:16",
@@ -310,37 +303,37 @@
       "uses": {
         "seis.read": [
           "scripts/01_correlations.py:22",
-          "scripts/40_oracle_dvv.py:75"
+          "scripts/40_oracle_dvv.py:78"
         ],
         "seis.Stream": [
           "scripts/01_correlations.py:28",
           "scripts/02_measure.py:36",
-          "scripts/40_oracle_dvv.py:79",
-          "scripts/40_oracle_dvv.py:135"
+          "scripts/40_oracle_dvv.py:82",
+          "scripts/40_oracle_dvv.py:138"
         ],
         "seis.waveform": [
           "scripts/02_measure.py:13",
-          "scripts/40_oracle_dvv.py:29",
-          "scripts/40_oracle_dvv.py:194"
+          "scripts/40_oracle_dvv.py:33",
+          "scripts/40_oracle_dvv.py:332"
         ],
         "seis.waveform.stretching": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ],
         "seis.waveform.wcc": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ],
         "seis.waveform.mwcs": [
           "scripts/02_measure.py:22",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ],
         "seis.Trace": [
           "scripts/02_measure.py:27",
-          "scripts/40_oracle_dvv.py:124"
+          "scripts/40_oracle_dvv.py:127"
         ],
-        "seis.waveform.mwcs_arrays": [
-          "scripts/40_oracle_dvv.py:448"
+        "seis.waveform.wcc_arrays": [
+          "scripts/40_oracle_dvv.py:342"
         ]
       }
     },
@@ -361,18 +354,18 @@
       "uses": {
         "seis.waveform.stretching": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ],
         "seis.waveform.wcc": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ],
         "seis.waveform.mwcs": [
           "scripts/02_measure.py:22",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ],
-        "seis.waveform.mwcs_arrays": [
-          "scripts/40_oracle_dvv.py:448"
+        "seis.waveform.wcc_arrays": [
+          "scripts/40_oracle_dvv.py:342"
         ]
       }
     },
@@ -393,7 +386,7 @@
       "uses": {
         "seis.waveform.stretching": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ]
       }
     },
@@ -414,7 +407,7 @@
       "uses": {
         "seis.waveform.stretching": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ]
       }
     },
@@ -435,7 +428,7 @@
       "uses": {
         "seis.waveform.stretching": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
         ]
       }
     },
@@ -456,7 +449,10 @@
       "uses": {
         "seis.waveform.wcc": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
+        ],
+        "seis.waveform.wcc_arrays": [
+          "scripts/40_oracle_dvv.py:342"
         ]
       }
     },
@@ -477,7 +473,10 @@
       "uses": {
         "seis.waveform.wcc": [
           "scripts/02_measure.py:21",
-          "scripts/40_oracle_dvv.py:113"
+          "scripts/40_oracle_dvv.py:116"
+        ],
+        "seis.waveform.wcc_arrays": [
+          "scripts/40_oracle_dvv.py:342"
         ]
       }
     },
@@ -498,10 +497,7 @@
       "uses": {
         "seis.waveform.mwcs": [
           "scripts/02_measure.py:22",
-          "scripts/40_oracle_dvv.py:113"
-        ],
-        "seis.waveform.mwcs_arrays": [
-          "scripts/40_oracle_dvv.py:448"
+          "scripts/40_oracle_dvv.py:116"
         ]
       }
     },
@@ -522,10 +518,7 @@
       "uses": {
         "seis.waveform.mwcs": [
           "scripts/02_measure.py:22",
-          "scripts/40_oracle_dvv.py:113"
-        ],
-        "seis.waveform.mwcs_arrays": [
-          "scripts/40_oracle_dvv.py:448"
+          "scripts/40_oracle_dvv.py:116"
         ]
       }
     },
@@ -546,10 +539,7 @@
       "uses": {
         "seis.waveform.mwcs": [
           "scripts/02_measure.py:22",
-          "scripts/40_oracle_dvv.py:113"
-        ],
-        "seis.waveform.mwcs_arrays": [
-          "scripts/40_oracle_dvv.py:448"
+          "scripts/40_oracle_dvv.py:116"
         ]
       }
     }
