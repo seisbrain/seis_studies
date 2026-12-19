@@ -288,7 +288,9 @@ As run, seis misses three of them, through bugs of HASH v1.2 that it fixes by de
 - *Probabilities.* Seis's are 0.014, 0.013 and 0.012 lower on average (three standard errors are 0.0027–0.0036).
 - *Grades.* A mean 75.5, 53.3 and 22.3 disagree (limits 64.3, 51.0 and 24.7).
 
-With the bugs restored (`legacy_hash_v12=True`), both programs solve the same 734, 737 and 387 events, and every limit is met. GAPTEXT
+With the bugs restored (`legacy_hash_v12=True`), both programs solve the same 734, 737 and 387 events, and every limit is met.
+
+One azimuthal gap differs for another reason: the file written for the original holds azimuths to 0.001°. With the waveform polarities, the gap of ci41004319 is 64.9994° in seis and 65.000° in the file, and HASH counts it in whole degrees. The gaps are therefore compared on the file's azimuths, where those of all events agree; on seis's own azimuths, all but this one do. The rounding changes no mechanism by more than 0.01° and no grade.
 
 The section's numbers from the original, as ranges over the four realizations (seis's as run in brackets):
 
@@ -347,7 +349,7 @@ Source: [`results/oracle_polarity.json`](https://github.com/seisbrain/seis_studi
 
 SourceSpec 1.8 ran in process on seis's input of each stage, and ObsPy 1.5.2 checked the records. The magnitudes are the same: SourceSpec's average of seis's channel magnitudes, which its formula gives too, is within 8.9e-16 of seis's for all 1,003 events (628 identical; tolerance 1e-9).
 
-Both programs fit 13,161 of seis's 13,327 good spectra, 9,181 of them alike within Mw 0.001, fc 0.5 % and t* 5e-4 s. The others differ by up to 0.123 in Mw, 381 % in fc and 0.089 s in t*. They search differently ([`PORTING.md`](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-source/PORTING.md), difference 7), and in all of these others seis's misfit is the smaller or equal one. Over all 17,012 spectra, also those that only one of them fits, SourceSpec's misfit is smaller by more than the tolerance (a relative 1e-6) in 10, by at most 0.40 % (CLC, ci41134935), which is not explained: [seis#85](https://github.com/seisbrain/seis/issues/85). That issue also has three smaller differences beyond tolerance: one noise spectrum (by 1.02e-9 against 1e-9), 12 combined spectra that neither program fits, and 9 event stress drops (by 1.2e-10 against 1e-12).
+Both programs fit 13,161 of seis's 13,327 good spectra, 9,181 of them alike within Mw 0.001, fc 0.5 % and t* 5e-4 s. The others differ by up to 0.123 in Mw, 381 % in fc and 0.089 s in t*. They search differently ([`PORTING.md`](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-source/PORTING.md), difference 7), and in all of these others seis's misfit is the smaller or equal one. Over all 17,012 spectra, also those that only one of them fits, SourceSpec's misfit is smaller by more than the tolerance (a relative 1e-6) in 10, by at most 0.40 % (CLC, ci41134935), which is not explained: [seis#85](https://github.com/seisbrain/seis/issues/85). That issue also has three smaller differences beyond tolerance: one noise spectrum (1.02e-9, tolerance 1e-9), 12 combined spectra that neither program fits, and 9 event stress drops (up to 1.1e-10, tolerance 1e-12).
 
 The section's numbers from SourceSpec's own fits of the spectra that both fit (seis's, over all its fits, in brackets):
 
