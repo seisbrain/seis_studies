@@ -24,6 +24,14 @@ object or list: name the values inside. A timed string, like a timed number, may
 any other string. That file
 is then compared with HEAD without the values at those paths, and only there, with JSON's types
 (5 is not 5.0); a PATH that matches nothing in the committed file is an error.
+
+A seis step that gives each record a new random identifier (a uuid4), or stamps it with the
+wall-clock time, makes those values differ on every run too. List each such column of a CSV file
+under results/ with --random FILE:COLUMN (* for any characters, as for --timed). Only the uuid or the
+time in each value may change (2026-12-17 18:13:00.146307, with a space or a T), and each value must
+hold one; the text around it is compared. They must also keep their links: across every file listed
+for a column of that name, each value of HEAD becomes one value in this run, no two values of HEAD
+become the same one, and an empty cell stays empty.
 """
 
 import argparse
@@ -33,9 +41,15 @@ import fnmatch
 import io
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
+
+
+# What a --random value may change: a uuid, or a time of day on a date.
+CHANGING = re.compile(r"(?P<uuid>\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b)"
+                      r"|(?P<time>\b\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?)")
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
@@ -48,6 +62,13 @@ def _timed(text: str) -> tuple[str, list[str]]:
         raise argparse.ArgumentTypeError("expected FILE:PATH (a JSON file under results/ and keys joined by dots, "
                                          f"or a CSV file and a column), got {text!r}")
     return name, path.split(".")
+
+
+def _random(text: str) -> tuple[str, list[str]]:
+    name, path = _timed(text)
+    if not name.endswith(".csv"):
+        raise argparse.ArgumentTypeError(f"--random takes a CSV file and a column, got {text!r}")
+    return name, path
 
 
 def drop(value, path: list[str]) -> int:
@@ -108,6 +129,12 @@ def number(text: str) -> bool:
         return False
 
 
+def fixed(text: str) -> str | None:
+    """A --random value without its uuid or time, or None if it holds neither (empty: empty)."""
+    rest, found = CHANGING.subn(lambda m: f"<{m.lastgroup}>", text)
+    return rest if found or not text else None
+
+
 def same(a, b) -> bool:
     """Equal JSON values of the same types (5 is not 5.0, 1 is not true); NaN equals NaN."""
     if type(a) is not type(b):
@@ -119,7 +146,7 @@ def same(a, b) -> bool:
     return (a != a and b != b) or a == b
 
 
-def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
+def problems(timed: list[tuple[str, list[str]]], random: list[tuple[str, list[str]]] = ()) -> list[str]:
     """What keeps this run from being the committed one (empty if nothing)."""
     if git("rev-parse", "--git-dir").returncode:
         return ["CHECK_COMMITTED=1 needs a git checkout"]
@@ -129,7 +156,8 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
     out = []
     untracked = git("ls-files", "--others", "--exclude-standard", "--", "results/", "fig/").stdout.split()
     out += [f"{name} is not committed" for name in untracked]
-    names = sorted({name for name, _ in timed})
+    names = sorted({name for name, _ in [*timed, *random]})
+    links: dict[str, tuple[dict, dict]] = {}  # per --random column name: HEAD's value to this run's, and back
     exclude = [f":(exclude)results/{name}" for name in names]
     diff = git("diff", "--name-status", "HEAD", "--", "results/", "fig/*.csv", *exclude)
     if diff.returncode:
@@ -137,6 +165,7 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
     out += [f"{line.split(None, 1)[1]} differs from HEAD ({line.split(None, 1)[0]})" for line in diff.stdout.splitlines()]
     for name in names:
         paths = [p for n, p in timed if n == name]
+        shuffled = [p for n, p in random if n == name]
         committed = git("show", f"HEAD:./results/{name}")
         here = Path("results", name)
         if committed.returncode or not here.exists():
@@ -155,12 +184,32 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
             header = a[0] if a else []
             timed_columns = {i for i, column in enumerate(header) for path in paths
                              if fnmatch.fnmatchcase(column, ".".join(path))}
-            if header and len(timed_columns) == len(header):
-                out.append(f"--timed paths leave no column of results/{name} to compare")
+            random_columns = {i for i, column in enumerate(header) for path in shuffled
+                              if fnmatch.fnmatchcase(column, ".".join(path))}
+            if header and len(timed_columns | random_columns) == len(header):
+                out.append(f"the --timed and --random paths leave no column of results/{name} to compare")
                 continue
             if not all(number(row[i]) for t in (a, b) for row in t[1:] for i in timed_columns):
                 out.append(f"results/{name} has a value in a --timed column that is not a finite number")
                 continue
+            if len(a) != len(b):
+                out.append(f"results/{name} differs from HEAD in its number of rows")
+                continue
+            for i in sorted(random_columns):
+                cells = [(x[i], y[i]) for x, y in zip(a[1:], b[1:])]
+                if any(fixed(was) is None or fixed(was) != fixed(now) for was, now in cells if was and now):
+                    out.append(f"results/{name}: the --random column {header[i]} has a value without a uuid or a "
+                               "time, or one that differs from HEAD's beyond them")
+                    continue
+                forward, backward = links.setdefault(header[i], ({}, {}))
+                for was, now in cells:
+                    if (was == "") != (now == "") or forward.setdefault(was, now) != now \
+                            or backward.setdefault(now, was) != was:
+                        out.append(f"results/{name}: the --random column {header[i]} does not keep its links "
+                                   "(a value of HEAD became two in this run, two became one, or an empty cell "
+                                   "changed)")
+                        break
+            paths = paths + shuffled
             remove = drop_columns
         else:
             a, b = json.loads(committed.stdout), json.loads(here.read_text())
@@ -175,12 +224,15 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
             remove = drop
         for path in paths:  # each on the committed file as it is, so that paths may overlap
             if not remove(copy.deepcopy(a), path):
-                out.append(f"--timed {name}:{'.'.join(path)} matches nothing in the committed results/{name}")
+                flag = "--random" if path in shuffled else "--timed"
+                out.append(f"{flag} {name}:{'.'.join(path)} matches nothing in the committed results/{name}")
         for path in paths:
             remove(a, path)
             remove(b, path)
         if not same(a, b):
-            out.append(f"results/{name} differs from HEAD beyond the values at --timed paths")
+            given = (("--timed", any(n == name for n, _ in timed)), ("--random", bool(shuffled)))
+            flags = " and ".join(f for f, listed in given if listed)
+            out.append(f"results/{name} differs from HEAD beyond the values at {flags} paths")
     return out
 
 
@@ -188,7 +240,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--timed", action="append", type=_timed, default=[], metavar="FILE:PATH",
                         help="wall-clock values in a JSON or CSV file under results/, left out of the comparison")
-    found = problems(parser.parse_args(argv).timed)
+    parser.add_argument("--random", action="append", type=_random, default=[], metavar="FILE:COLUMN",
+                        help="a CSV column of random identifiers or creation times: left out, its links kept")
+    args = parser.parse_args(argv)
+    found = problems(args.timed, args.random)
     for line in found:
         print(line, file=sys.stderr)
     if found:
