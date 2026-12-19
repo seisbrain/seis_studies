@@ -1,0 +1,846 @@
+{
+ "delays": {
+  "accepted": 9672,
+  "checked": 9645,
+  "by_status": {
+   "checked": 9645,
+   "different sampling rates": 27
+  },
+  "by_phase": {
+   "P": 9301,
+   "S": 344
+  },
+  "by_refinement": {
+   "cosine": 9645
+  },
+  "largest_lag_difference_s": 4.440892098500626e-16,
+  "largest_cc_difference": 1.6653345369377348e-15,
+  "within_the_tolerance": 9645,
+  "largest_whole_sample_error": 0.49992765602547007,
+  "whole_sample_within_half_a_sample": 9645,
+  "tolerance": "lag and cc within 1e-9 (s) of seis's, refined by the rule of seis's docs, for every accepted lag measured at one sampling rate",
+  "check": "passed"
+ },
+ "families": {
+  "windows": 71,
+  "pairs": 2485,
+  "measured_pairs": 2338,
+  "same_pairs_measured": 2485,
+  "by_refinement": {
+   "cosine": 2338
+  },
+  "largest_lag_difference_s": 9.749145934989656e-16,
+  "largest_cc_difference": 2.3314683517128287e-15,
+  "largest_whole_sample_cc_below_seis": 0.024658403580686716,
+  "scipy_linkage_largest_difference": 0.0,
+  "scipy_same_clusters": true,
+  "obspy_same_clusters": true,
+  "largest_family": 31,
+  "obspy_largest_family": 31,
+  "tolerance": "the same pairs measured, lags and cc within 1e-9 (s); SciPy's dendrogram within 1e-12 and the same clusters, from seis's cc and from those here",
+  "check": "passed"
+ },
+ "page": {
+  "GrowClust, seis": {
+   "relocated": 62,
+   "above_input_top": 10,
+   "most_above_m": 858.7264359351129,
+   "shift_km_median": 0.688313254985343,
+   "depth_change_m_median": 87.30708734580003,
+   "little_america_n": 41,
+   "little_america_iqr_km_before": [
+    0.7501245627924567,
+    0.8287136360324272
+   ],
+   "little_america_iqr_km_after": [
+    0.4400384960870509,
+    0.8356844638677599
+   ],
+   "little_america_longitude_median": -109.87668114838264,
+   "little_america_north_south_p5_p95_km": 2.6687974375143027,
+   "little_america_in_both": 41,
+   "little_america_east_of_hypodd_km_median": 0.7951832484816865
+  },
+  "HypoDD, seis": {
+   "relocated": 72,
+   "above_input_top": 0,
+   "most_above_m": 0.0,
+   "shift_km_median": 0.6894428721832384,
+   "depth_change_m_median": 17.566527073059547,
+   "little_america_n": 43,
+   "little_america_iqr_km_before": [
+    0.759867592337736,
+    0.8461855163763206
+   ],
+   "little_america_iqr_km_after": [
+    0.45867623632232224,
+    0.8553976081298966
+   ],
+   "little_america_longitude_median": -109.8863911387585,
+   "little_america_north_south_p5_p95_km": 2.451867653034807
+  },
+  "GrowClust, original": {
+   "relocated": 62,
+   "above_input_top": 11,
+   "most_above_m": 906.0,
+   "shift_km_median": 0.6861173180948872,
+   "depth_change_m_median": 115.0,
+   "little_america_n": 41,
+   "little_america_iqr_km_before": [
+    0.7501245627924567,
+    0.8287136360324272
+   ],
+   "little_america_iqr_km_after": [
+    0.43903943779328003,
+    0.8361863999999475
+   ],
+   "little_america_longitude_median": -109.87683,
+   "little_america_north_south_p5_p95_km": 2.6620082999995636,
+   "little_america_in_both": 41,
+   "little_america_east_of_hypodd_km_median": 0.7872775373156689
+  },
+  "GrowClust, seis on the original's rounded model": {
+   "relocated": 62,
+   "above_input_top": 9,
+   "most_above_m": 775.6652867003409,
+   "shift_km_median": 0.6649251997150374,
+   "depth_change_m_median": 70.26165601874936,
+   "little_america_n": 41,
+   "little_america_iqr_km_before": [
+    0.7501245627924567,
+    0.8287136360324272
+   ],
+   "little_america_iqr_km_after": [
+    0.4382469199846266,
+    0.8373209353696067
+   ],
+   "little_america_longitude_median": -109.8774016268306,
+   "little_america_north_south_p5_p95_km": 2.680459112739956
+  },
+  "GrowClust, original, inputs as the wrapper prints them": {
+   "relocated": 62,
+   "above_input_top": 11,
+   "most_above_m": 826.0,
+   "shift_km_median": 0.6881680624365221,
+   "depth_change_m_median": 81.5,
+   "little_america_n": 41,
+   "little_america_iqr_km_before": [
+    0.7501245627924567,
+    0.8287136360324272
+   ],
+   "little_america_iqr_km_after": [
+    0.44652306457385915,
+    0.8484178499998798
+   ],
+   "little_america_longitude_median": -109.87686,
+   "little_america_north_south_p5_p95_km": 2.677575600000554
+  },
+  "GrowClust, double-precision original": {
+   "relocated": 62,
+   "above_input_top": 9,
+   "most_above_m": 776.0,
+   "shift_km_median": 0.665035820276181,
+   "depth_change_m_median": 70.58333333333337,
+   "little_america_n": 41,
+   "little_america_iqr_km_before": [
+    0.7501245627924567,
+    0.8287136360324272
+   ],
+   "little_america_iqr_km_after": [
+    0.4382079237062859,
+    0.8372983500003004
+   ],
+   "little_america_longitude_median": -109.8774,
+   "little_america_north_south_p5_p95_km": 2.67979949999968
+  },
+  "HypoDD, original": {
+   "relocated": 72,
+   "above_input_top": 0,
+   "most_above_m": 0.0,
+   "shift_km_median": 0.6892087934131889,
+   "depth_change_m_median": 17.583333333333485,
+   "little_america_n": 43,
+   "little_america_iqr_km_before": [
+    0.759867592337736,
+    0.8461855163763206
+   ],
+   "little_america_iqr_km_after": [
+    0.45679226354504276,
+    0.8553675375001104
+   ],
+   "little_america_longitude_median": -109.886385,
+   "little_america_north_south_p5_p95_km": 2.4514605675001273
+  },
+  "HypoDD, original, one iteration": {
+   "relocated": 79,
+   "above_input_top": 0,
+   "most_above_m": 0.0,
+   "shift_km_median": 0.21697242929095084,
+   "depth_change_m_median": -6.500000000000227,
+   "little_america_n": 43,
+   "little_america_iqr_km_before": [
+    0.759867592337736,
+    0.8461855163763206
+   ],
+   "little_america_iqr_km_after": [
+    0.6838371849264941,
+    0.8210082824999487
+   ],
+   "little_america_longitude_median": -109.881689,
+   "little_america_north_south_p5_p95_km": 2.407760932499767
+  },
+  "HypoDD, seis, one iteration": {
+   "relocated": 79,
+   "above_input_top": 0,
+   "most_above_m": 0.0,
+   "shift_km_median": 0.21746394391158522,
+   "depth_change_m_median": -6.501071805348374,
+   "little_america_n": 43,
+   "little_america_iqr_km_before": [
+    0.759867592337736,
+    0.8461855163763206
+   ],
+   "little_america_iqr_km_after": [
+    0.6840162870066262,
+    0.8214646464561346
+   ],
+   "little_america_longitude_median": -109.88169358282428,
+   "little_america_north_south_p5_p95_km": 2.407684696137447
+  },
+  "HypoDD, double-precision original": {
+   "relocated": 72,
+   "above_input_top": 0,
+   "most_above_m": 0.0,
+   "shift_km_median": 0.6889101780944404,
+   "depth_change_m_median": 17.583333333333485,
+   "little_america_n": 43,
+   "little_america_iqr_km_before": [
+    0.759867592337736,
+    0.8461855163763206
+   ],
+   "little_america_iqr_km_after": [
+    0.45708329347584353,
+    0.8554787325002247
+   ],
+   "little_america_longitude_median": -109.886388,
+   "little_america_north_south_p5_p95_km": 2.4516607184996215
+  },
+  "HypoDD, seis on the original's files": {
+   "relocated": 72,
+   "above_input_top": 0,
+   "most_above_m": 0.0,
+   "shift_km_median": 0.6883523829865814,
+   "depth_change_m_median": 17.621430669740676,
+   "little_america_n": 43,
+   "little_america_iqr_km_before": [
+    0.759867592337736,
+    0.8461855163763206
+   ],
+   "little_america_iqr_km_after": [
+    0.45897258939656016,
+    0.8553863389088825
+   ],
+   "little_america_longitude_median": -109.88638829791438,
+   "little_america_north_south_p5_p95_km": 2.451986384940373
+  },
+  "HypoDD, seis on the original's files, one iteration": {
+   "relocated": 79,
+   "above_input_top": 0,
+   "most_above_m": 0.0,
+   "shift_km_median": 0.21656507790711074,
+   "depth_change_m_median": -6.0248988053460835,
+   "little_america_n": 43,
+   "little_america_iqr_km_before": [
+    0.759867592337736,
+    0.8461855163763206
+   ],
+   "little_america_iqr_km_after": [
+    0.684130133530827,
+    0.8211352347124325
+   ],
+   "little_america_longitude_median": -109.88168533967945,
+   "little_america_north_south_p5_p95_km": 2.4077884307012503
+  },
+  "HypoDD, double-precision original, one iteration": {
+   "relocated": 79,
+   "above_input_top": 0,
+   "most_above_m": 0.0,
+   "shift_km_median": 0.21689404808180185,
+   "depth_change_m_median": -6.500000000000227,
+   "little_america_n": 43,
+   "little_america_iqr_km_before": [
+    0.759867592337736,
+    0.8461855163763206
+   ],
+   "little_america_iqr_km_after": [
+    0.6839203363349569,
+    0.8211750750003173
+   ],
+   "little_america_longitude_median": -109.881689,
+   "little_america_north_south_p5_p95_km": 2.407861008000146
+  }
+ },
+ "comparison": [
+  {
+   "run": "GrowClust, original",
+   "against": "GrowClust, seis",
+   "identical_to_the_print": [
+    "uu60376107",
+    "uu60407507"
+   ],
+   "relocated": 62,
+   "against_relocated": 62,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 10.924258419964685,
+   "all_events_p90_horizontal_m": 50.204266121048875,
+   "all_events_p99_horizontal_m": 185.85892396856315,
+   "all_events_p50_depth_m": 15.530262217111158,
+   "all_events_p90_depth_m": 265.9569286240012,
+   "all_events_p99_depth_m": 897.9182089917788,
+   "median_horizontal_m": 13.98893355609422,
+   "largest_horizontal_m": 360.22480049029156,
+   "median_depth_m": 30.33061686950819,
+   "largest_depth_m": 1316.0095487450574,
+   "largest_horizontal_at": "uu80124621",
+   "largest_depth_at": "uu60377067"
+  },
+  {
+   "run": "GrowClust, double-precision original",
+   "against": "GrowClust, seis",
+   "identical_to_the_print": [
+    "uu60023184",
+    "uu60313957",
+    "uu60313967",
+    "uu60376107",
+    "uu60377067",
+    "uu60397997",
+    "uu60398002",
+    "uu60407507",
+    "uu60424377",
+    "uu60481287",
+    "uu60481932",
+    "uu60487007",
+    "uu60503837",
+    "uu60505122",
+    "uu80004783",
+    "uu80111481",
+    "uu80117521",
+    "uu80124621",
+    "uu80159526",
+    "uu80166816"
+   ],
+   "relocated": 62,
+   "against_relocated": 62,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 5.920300731961788,
+   "all_events_p90_horizontal_m": 156.5959214611636,
+   "all_events_p99_horizontal_m": 741.4249171691116,
+   "all_events_p50_depth_m": 2.007321697978796,
+   "all_events_p90_depth_m": 82.81383983511478,
+   "all_events_p99_depth_m": 446.1812944942111,
+   "median_horizontal_m": 60.06970790885683,
+   "largest_horizontal_m": 782.4149479991347,
+   "median_depth_m": 17.33061686950819,
+   "largest_depth_m": 645.4787095133447,
+   "largest_horizontal_at": "uu80086846",
+   "largest_depth_at": "uu80086846"
+  },
+  {
+   "run": "GrowClust, seis on the original's rounded model",
+   "against": "GrowClust, seis",
+   "identical_to_the_print": [
+    "uu60023184",
+    "uu60313957",
+    "uu60313967",
+    "uu60376107",
+    "uu60377067",
+    "uu60397997",
+    "uu60398002",
+    "uu60407507",
+    "uu60424377",
+    "uu60481287",
+    "uu60481932",
+    "uu60487007",
+    "uu60503837",
+    "uu60505122",
+    "uu80004783",
+    "uu80111481",
+    "uu80117521",
+    "uu80124621",
+    "uu80159526",
+    "uu80166816"
+   ],
+   "relocated": 62,
+   "against_relocated": 62,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 6.138381163278609,
+   "all_events_p90_horizontal_m": 156.84049090264824,
+   "all_events_p99_horizontal_m": 741.4086407406546,
+   "all_events_p50_depth_m": 2.2946970889977365,
+   "all_events_p90_depth_m": 83.06114923477162,
+   "all_events_p99_depth_m": 445.8118460781098,
+   "median_horizontal_m": 59.696903782014374,
+   "largest_horizontal_m": 782.9861621816209,
+   "median_depth_m": 17.336440452667482,
+   "largest_depth_m": 645.4022990637136,
+   "largest_horizontal_at": "uu80086846",
+   "largest_depth_at": "uu80086846"
+  },
+  {
+   "run": "GrowClust, original",
+   "against": "GrowClust, seis on the original's rounded model",
+   "identical_to_the_print": [
+    "uu60376107",
+    "uu60407197",
+    "uu60407507",
+    "uu80129436",
+    "uu80132641"
+   ],
+   "relocated": 62,
+   "against_relocated": 62,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 49.34866852578921,
+   "all_events_p90_horizontal_m": 142.26745483813028,
+   "all_events_p99_horizontal_m": 729.2559848421212,
+   "all_events_p50_depth_m": 18.649057707490556,
+   "all_events_p90_depth_m": 288.7520194242893,
+   "all_events_p99_depth_m": 897.9182089917788,
+   "median_horizontal_m": 58.93400251000351,
+   "largest_horizontal_m": 764.1019734601282,
+   "median_depth_m": 64.7064446513051,
+   "largest_depth_m": 1316.0095487450574,
+   "largest_horizontal_at": "uu80086846",
+   "largest_depth_at": "uu60377067"
+  },
+  {
+   "run": "GrowClust, double-precision original",
+   "against": "GrowClust, seis on the original's rounded model",
+   "identical_to_the_print": [
+    "uu60023184",
+    "uu60313957",
+    "uu60313967",
+    "uu60376107",
+    "uu60377067",
+    "uu60397997",
+    "uu60398002",
+    "uu60407197",
+    "uu60407507",
+    "uu60422612",
+    "uu60424377",
+    "uu60481287",
+    "uu60481932",
+    "uu60487007",
+    "uu60503837",
+    "uu60505122",
+    "uu80004783",
+    "uu80075061",
+    "uu80086846",
+    "uu80097306",
+    "uu80097596",
+    "uu80098561",
+    "uu80099071",
+    "uu80099346",
+    "uu80099811",
+    "uu80100101",
+    "uu80100726",
+    "uu80101906",
+    "uu80102416",
+    "uu80103281",
+    "uu80106201",
+    "uu80111481",
+    "uu80113576",
+    "uu80117521",
+    "uu80124621",
+    "uu80129436",
+    "uu80132641",
+    "uu80141631",
+    "uu80142421",
+    "uu80142961",
+    "uu80143376",
+    "uu80143896",
+    "uu80145026",
+    "uu80145291",
+    "uu80145401",
+    "uu80146416",
+    "uu80146951",
+    "uu80148271",
+    "uu80149666",
+    "uu80150926",
+    "uu80153696",
+    "uu80156956",
+    "uu80157966",
+    "uu80158331",
+    "uu80159526",
+    "uu80161371",
+    "uu80162111",
+    "uu80163296",
+    "uu80164356",
+    "uu80166816",
+    "uu80166951",
+    "uu80167541"
+   ],
+   "relocated": 62,
+   "against_relocated": 62,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.3129183310353862,
+   "all_events_p90_horizontal_m": 0.5473001599438417,
+   "all_events_p99_horizontal_m": 0.6036557671344887,
+   "all_events_p50_depth_m": 0.13370254191204367,
+   "all_events_p90_depth_m": 0.434837448184453,
+   "all_events_p99_depth_m": 0.4802729781696144,
+   "median_horizontal_m": 0.3972533946090062,
+   "largest_horizontal_m": 0.6335609008937908,
+   "median_depth_m": 0.2091308221864665,
+   "largest_depth_m": 0.48774487691252943,
+   "largest_horizontal_at": "uu60023184",
+   "largest_depth_at": "uu80166816"
+  },
+  {
+   "run": "GrowClust, original, inputs as the wrapper prints them",
+   "against": "GrowClust, original",
+   "identical_to_the_print": [
+    "uu60313957",
+    "uu60313967",
+    "uu60376107",
+    "uu60407197",
+    "uu60407507",
+    "uu60481287",
+    "uu60481932",
+    "uu60487007",
+    "uu80129436",
+    "uu80132641"
+   ],
+   "relocated": 62,
+   "against_relocated": 62,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 19.436080828618316,
+   "all_events_p90_horizontal_m": 44.80652402617767,
+   "all_events_p99_horizontal_m": 488.2994500307854,
+   "all_events_p50_depth_m": 36.0,
+   "all_events_p90_depth_m": 81.0,
+   "all_events_p99_depth_m": 817.2,
+   "median_horizontal_m": 21.33053491864102,
+   "largest_horizontal_m": 488.2994500313867,
+   "median_depth_m": 38.49999999999994,
+   "largest_depth_m": 818.0,
+   "largest_horizontal_at": "uu60422612",
+   "largest_depth_at": "uu60422612"
+  },
+  {
+   "run": "HypoDD, original",
+   "against": "HypoDD, seis",
+   "identical_to_the_print": [],
+   "relocated": 72,
+   "against_relocated": 72,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.7594899120892048,
+   "all_events_p90_horizontal_m": 5.634660820559479,
+   "all_events_p99_horizontal_m": 10.52241309851255,
+   "all_events_p50_depth_m": 0.50679774925743,
+   "all_events_p90_depth_m": 1.3799177811592926,
+   "all_events_p99_depth_m": 4.533525497110578,
+   "median_horizontal_m": 0.8521890477018623,
+   "largest_horizontal_m": 12.796397136326842,
+   "median_depth_m": 0.5275325515509621,
+   "largest_depth_m": 4.73589025111346,
+   "largest_horizontal_at": "uu60017619",
+   "largest_depth_at": "uu60313967"
+  },
+  {
+   "run": "HypoDD, double-precision original",
+   "against": "HypoDD, seis",
+   "identical_to_the_print": [],
+   "relocated": 72,
+   "against_relocated": 72,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.5655637758881104,
+   "all_events_p90_horizontal_m": 5.740657323857146,
+   "all_events_p99_horizontal_m": 9.990716053591363,
+   "all_events_p50_depth_m": 0.47104360133926093,
+   "all_events_p90_depth_m": 1.3126559922422985,
+   "all_events_p99_depth_m": 4.533525497110578,
+   "median_horizontal_m": 0.6286613073573935,
+   "largest_horizontal_m": 12.17739887105993,
+   "median_depth_m": 0.5237898812401909,
+   "largest_depth_m": 4.73589025111346,
+   "largest_horizontal_at": "uu60017619",
+   "largest_depth_at": "uu60313967"
+  },
+  {
+   "run": "HypoDD, double-precision original",
+   "against": "HypoDD, original",
+   "identical_to_the_print": [
+    "uu80164356"
+   ],
+   "relocated": 72,
+   "against_relocated": 72,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.2776939666571489,
+   "all_events_p90_horizontal_m": 0.668385287272976,
+   "all_events_p99_horizontal_m": 1.1293640622622938,
+   "all_events_p50_depth_m": 0.0,
+   "all_events_p90_depth_m": 0.0,
+   "all_events_p99_depth_m": 1.0,
+   "median_horizontal_m": 0.33260563444281743,
+   "largest_horizontal_m": 1.5785190100050375,
+   "median_depth_m": 0.0,
+   "largest_depth_m": 1.0,
+   "largest_horizontal_at": "uu60023184",
+   "largest_depth_at": "uu60407197"
+  },
+  {
+   "run": "HypoDD, seis on the original's files",
+   "against": "HypoDD, seis",
+   "identical_to_the_print": [],
+   "relocated": 72,
+   "against_relocated": 72,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.40345151308243987,
+   "all_events_p90_horizontal_m": 3.9513143860857727,
+   "all_events_p99_horizontal_m": 6.328765803855307,
+   "all_events_p50_depth_m": 0.46411067518783966,
+   "all_events_p90_depth_m": 0.6692968771676533,
+   "all_events_p99_depth_m": 1.9413642756954337,
+   "median_horizontal_m": 0.4270282541717381,
+   "largest_horizontal_m": 6.6823457866768505,
+   "median_depth_m": 0.4742051265494638,
+   "largest_depth_m": 4.852749761095993,
+   "largest_horizontal_at": "uu60017619",
+   "largest_depth_at": "uu60313967"
+  },
+  {
+   "run": "HypoDD, original",
+   "against": "HypoDD, seis on the original's files",
+   "identical_to_the_print": [
+    "uu80100726"
+   ],
+   "relocated": 72,
+   "against_relocated": 72,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.42032816755162894,
+   "all_events_p90_horizontal_m": 4.6035567124190315,
+   "all_events_p99_horizontal_m": 10.205853433802496,
+   "all_events_p50_depth_m": 0.16839937601139354,
+   "all_events_p90_depth_m": 1.6349239844964814,
+   "all_events_p99_depth_m": 2.8339880473190586,
+   "median_horizontal_m": 0.4605427151536129,
+   "largest_horizontal_m": 11.436341206313807,
+   "median_depth_m": 0.22090137160932954,
+   "largest_depth_m": 4.299316618458306,
+   "largest_horizontal_at": "uu60023184",
+   "largest_depth_at": "uu80105346"
+  },
+  {
+   "run": "HypoDD, double-precision original",
+   "against": "HypoDD, seis on the original's files",
+   "identical_to_the_print": [
+    "uu80097306"
+   ],
+   "relocated": 72,
+   "against_relocated": 72,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.24136535327219633,
+   "all_events_p90_horizontal_m": 4.053422761469521,
+   "all_events_p99_horizontal_m": 9.337175534360256,
+   "all_events_p50_depth_m": 0.17379747806876367,
+   "all_events_p90_depth_m": 1.5383442385773378,
+   "all_events_p99_depth_m": 2.8339880473190586,
+   "median_horizontal_m": 0.3345320710195745,
+   "largest_horizontal_m": 9.87738533854062,
+   "median_depth_m": 0.24517024722035785,
+   "largest_depth_m": 4.299316618458306,
+   "largest_horizontal_at": "uu60023184",
+   "largest_depth_at": "uu80105346"
+  },
+  {
+   "run": "HypoDD, original, one iteration",
+   "against": "HypoDD, seis, one iteration",
+   "identical_to_the_print": [],
+   "relocated": 79,
+   "against_relocated": 79,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.8495599113183756,
+   "all_events_p90_horizontal_m": 3.3674142794720545,
+   "all_events_p99_horizontal_m": 6.1878841249828165,
+   "all_events_p50_depth_m": 0.4604334965874841,
+   "all_events_p90_depth_m": 0.9037711749617756,
+   "all_events_p99_depth_m": 1.6196302181409923,
+   "median_horizontal_m": 0.8631781096705305,
+   "largest_horizontal_m": 6.65877583509562,
+   "median_depth_m": 0.47045926518580927,
+   "largest_depth_m": 1.7124403186662676,
+   "largest_horizontal_at": "uu60355392",
+   "largest_depth_at": "uu60313977"
+  },
+  {
+   "run": "HypoDD, double-precision original, one iteration",
+   "against": "HypoDD, original, one iteration",
+   "identical_to_the_print": [
+    "uu60377067",
+    "uu80103796"
+   ],
+   "relocated": 79,
+   "against_relocated": 79,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.20005238078046378,
+   "all_events_p90_horizontal_m": 0.3341926440773634,
+   "all_events_p99_horizontal_m": 0.4186796130050724,
+   "all_events_p50_depth_m": 0.0,
+   "all_events_p90_depth_m": 0.0,
+   "all_events_p99_depth_m": 0.0,
+   "median_horizontal_m": 0.20005238176319365,
+   "largest_horizontal_m": 0.4303698957640236,
+   "median_depth_m": 0.0,
+   "largest_depth_m": 0.0,
+   "largest_horizontal_at": "uu60481932",
+   "largest_depth_at": "uu60017559"
+  },
+  {
+   "run": "HypoDD, double-precision original, one iteration",
+   "against": "HypoDD, seis on the original's files, one iteration",
+   "identical_to_the_print": [
+    "uu80097596",
+    "uu80098561",
+    "uu80103281",
+    "uu80143896",
+    "uu80148271",
+    "uu80164356"
+   ],
+   "relocated": 79,
+   "against_relocated": 79,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.2990387670913742,
+   "all_events_p90_horizontal_m": 1.0966336194432467,
+   "all_events_p99_horizontal_m": 2.138425482996616,
+   "all_events_p50_depth_m": 0.26044910935706866,
+   "all_events_p90_depth_m": 0.5302548583197222,
+   "all_events_p99_depth_m": 1.0779450134137758,
+   "median_horizontal_m": 0.3010292965116281,
+   "largest_horizontal_m": 3.4622887319566265,
+   "median_depth_m": 0.27327051659358403,
+   "largest_depth_m": 1.7854534493826577,
+   "largest_horizontal_at": "uu60313977",
+   "largest_depth_at": "uu60355392"
+  }
+ ],
+ "tolerances": [
+  {
+   "criterion": "GrowClust: same events relocated",
+   "tolerance": "mismatch <= 0.5 %",
+   "observed": true,
+   "met": true
+  },
+  {
+   "criterion": "GrowClust: p50 horizontal, all events",
+   "tolerance": "<= 1.5 m",
+   "observed": 10.924258419964685,
+   "met": false
+  },
+  {
+   "criterion": "GrowClust: p50 depth, all events",
+   "tolerance": "<= 1.5 m",
+   "observed": 15.530262217111158,
+   "met": false
+  },
+  {
+   "criterion": "GrowClust: p90 horizontal, all events",
+   "tolerance": "<= 30 m",
+   "observed": 50.204266121048875,
+   "met": false
+  },
+  {
+   "criterion": "GrowClust: p90 depth, all events",
+   "tolerance": "<= 60 m",
+   "observed": 265.9569286240012,
+   "met": false
+  },
+  {
+   "criterion": "GrowClust: p99 horizontal, all events",
+   "tolerance": "<= 75 m",
+   "observed": 185.85892396856315,
+   "met": false
+  },
+  {
+   "criterion": "GrowClust: p99 depth, all events",
+   "tolerance": "<= 600 m",
+   "observed": 897.9182089917788,
+   "met": false
+  },
+  {
+   "criterion": "HypoDD: same events relocated",
+   "tolerance": "all",
+   "observed": true,
+   "met": true
+  },
+  {
+   "criterion": "HypoDD: largest horizontal",
+   "tolerance": "< 6.7 m",
+   "observed": 12.796397136326842,
+   "met": false
+  },
+  {
+   "criterion": "HypoDD: largest depth",
+   "tolerance": "< 7.8 m",
+   "observed": 4.73589025111346,
+   "met": true
+  }
+ ],
+ "verdicts": {
+  "correlation delays": "none: no original program",
+  "families": "none: no original program",
+  "growclust": "differs: documented deviation",
+  "hypodd": "differs: not explained"
+ },
+ "builds": {
+  "xcordata": "GrowClust's xcordata.txt: dt and rxcor with %.17g (an in-memory copy of the wrapper's write_inputs with those two formats changed; seis#55 writes them in full since); the run 'inputs as the wrapper prints them': %.5f and %.4f, bbe14a0's",
+  "growclust": "SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
+  "double_precision": "-O3 -fdefault-real-8 -fdefault-double-8 -mcmodel=medium",
+  "hypodd": "SEIS_BIN_DIR/hypoDD: HypoDD 2.1b, seis's reference build (CMake Release, -O3), run as a black box",
+  "hypodd_double_precision": "HYPODD_F64_BIN_DIR/hypoDD, the same source built with -O3 -fdefault-real-8 -fdefault-double-8"
+ }
+}
