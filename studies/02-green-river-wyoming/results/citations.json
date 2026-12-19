@@ -18,6 +18,7 @@
     "scripts/18_report_checks.py",
     "scripts/19_figures.py",
     "scripts/20_acceptance.py",
+    "scripts/40_oracle_hypoinverse.py",
     "scripts/common.py",
     "scripts/plotstyle.py",
     "scripts/repro/b_clipped_spectra.py",
@@ -54,6 +55,7 @@
           "scripts/14_relocation.py:29",
           "scripts/15_polarity_mechanisms.py:28",
           "scripts/16_source_collapses.py:26",
+          "scripts/40_oracle_hypoinverse.py:51",
           "scripts/repro/b_nll_delays_station_code.py:13",
           "scripts/repro/b_station_epoch_fallback.py:15",
           "scripts/repro/f_hash_implosion.py:9"
@@ -67,6 +69,7 @@
         ],
         "seis.locate.hypoinverse": [
           "scripts/07_hypoinverse.py:17",
+          "scripts/40_oracle_hypoinverse.py:50",
           "scripts/repro/b_station_epoch_fallback.py:14",
           "scripts/repro/f_hash_implosion.py:7"
         ],
@@ -74,15 +77,18 @@
           "scripts/07_hypoinverse.py:28",
           "scripts/12_phasenet.py:33",
           "scripts/13_source.py:33",
-          "scripts/16_source_collapses.py:34"
+          "scripts/16_source_collapses.py:34",
+          "scripts/40_oracle_hypoinverse.py:85"
         ],
         "seis.locate.hypoinverse.locate": [
           "scripts/07_hypoinverse.py:51",
+          "scripts/40_oracle_hypoinverse.py:108",
           "scripts/repro/b_station_epoch_fallback.py:54",
           "scripts/repro/f_hash_implosion.py:12"
         ],
         "seis.locate.hypoinverse.origin_table": [
-          "scripts/07_hypoinverse.py:62"
+          "scripts/07_hypoinverse.py:62",
+          "scripts/40_oracle_hypoinverse.py:103"
         ],
         "seis.core.to_tables": [
           "scripts/07_hypoinverse.py:70",
@@ -91,6 +97,8 @@
           "scripts/14_relocation.py:122",
           "scripts/15_polarity_mechanisms.py:133",
           "scripts/15_polarity_mechanisms.py:179",
+          "scripts/40_oracle_hypoinverse.py:114",
+          "scripts/40_oracle_hypoinverse.py:279",
           "scripts/repro/b_nll_delays_station_code.py:27",
           "scripts/repro/b_station_epoch_fallback.py:18",
           "scripts/repro/f_hash_implosion.py:23"
@@ -206,6 +214,8 @@
           "scripts/14_relocation.py:55",
           "scripts/15_polarity_mechanisms.py:60",
           "scripts/16_source_collapses.py:44",
+          "scripts/40_oracle_hypoinverse.py:52",
+          "scripts/40_oracle_hypoinverse.py:179",
           "scripts/repro/b_station_epoch_fallback.py:51"
         ],
         "seis.waveform.Stream": [
@@ -297,6 +307,35 @@
           "scripts/20_acceptance.py:104",
           "scripts/20_acceptance.py:125"
         ],
+        "seis.locate.hypoinverse.DEFAULTS": [
+          "scripts/40_oracle_hypoinverse.py:53"
+        ],
+        "seis.locate.hypoinverse._catalog": [
+          "scripts/40_oracle_hypoinverse.py:53"
+        ],
+        "seis.test.reference.hypoinverse.locate": [
+          "scripts/40_oracle_hypoinverse.py:54",
+          "scripts/40_oracle_hypoinverse.py:206"
+        ],
+        "seis.locate.hypoinverse._catalog.collect": [
+          "scripts/40_oracle_hypoinverse.py:165"
+        ],
+        "seis.locate.hypoinverse.DEFAULTS.value": [
+          "scripts/40_oracle_hypoinverse.py:165"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/40_oracle_hypoinverse.py:185"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/40_oracle_hypoinverse.py:186",
+          "scripts/40_oracle_hypoinverse.py:187"
+        ],
+        "seis.locate.hypoinverse.io.read_stations": [
+          "scripts/40_oracle_hypoinverse.py:188"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/40_oracle_hypoinverse.py:190"
+        ],
         "seis.core.velocity": [
           "scripts/common.py:77"
         ],
@@ -348,16 +387,44 @@
       "uses": {
         "seis.locate.hypoinverse": [
           "scripts/07_hypoinverse.py:17",
+          "scripts/40_oracle_hypoinverse.py:50",
           "scripts/repro/b_station_epoch_fallback.py:14",
           "scripts/repro/f_hash_implosion.py:7"
         ],
         "seis.locate.hypoinverse.locate": [
           "scripts/07_hypoinverse.py:51",
+          "scripts/40_oracle_hypoinverse.py:108",
           "scripts/repro/b_station_epoch_fallback.py:54",
           "scripts/repro/f_hash_implosion.py:12"
         ],
         "seis.locate.hypoinverse.origin_table": [
-          "scripts/07_hypoinverse.py:62"
+          "scripts/07_hypoinverse.py:62",
+          "scripts/40_oracle_hypoinverse.py:103"
+        ],
+        "seis.locate.hypoinverse.DEFAULTS": [
+          "scripts/40_oracle_hypoinverse.py:53"
+        ],
+        "seis.locate.hypoinverse._catalog": [
+          "scripts/40_oracle_hypoinverse.py:53"
+        ],
+        "seis.locate.hypoinverse._catalog.collect": [
+          "scripts/40_oracle_hypoinverse.py:165"
+        ],
+        "seis.locate.hypoinverse.DEFAULTS.value": [
+          "scripts/40_oracle_hypoinverse.py:165"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/40_oracle_hypoinverse.py:185"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/40_oracle_hypoinverse.py:186",
+          "scripts/40_oracle_hypoinverse.py:187"
+        ],
+        "seis.locate.hypoinverse.io.read_stations": [
+          "scripts/40_oracle_hypoinverse.py:188"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/40_oracle_hypoinverse.py:190"
         ]
       }
     },
@@ -826,6 +893,12 @@
           "scripts/common.py:96",
           "scripts/common.py:102"
         ],
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/40_oracle_hypoinverse.py:49",
+          "scripts/40_oracle_hypoinverse.py:251",
+          "scripts/40_oracle_hypoinverse.py:307",
+          "scripts/40_oracle_hypoinverse.py:432"
+        ],
         "seis.read": [
           "scripts/common.py:125",
           "scripts/repro/b_eh_peaks.py:14"
@@ -882,6 +955,12 @@
           "scripts/common.py:96",
           "scripts/common.py:102"
         ],
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/40_oracle_hypoinverse.py:49",
+          "scripts/40_oracle_hypoinverse.py:251",
+          "scripts/40_oracle_hypoinverse.py:307",
+          "scripts/40_oracle_hypoinverse.py:432"
+        ],
         "seis.read": [
           "scripts/common.py:125",
           "scripts/repro/b_eh_peaks.py:14"
@@ -937,6 +1016,12 @@
           "scripts/16_source_collapses.py:30",
           "scripts/common.py:96",
           "scripts/common.py:102"
+        ],
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/40_oracle_hypoinverse.py:49",
+          "scripts/40_oracle_hypoinverse.py:251",
+          "scripts/40_oracle_hypoinverse.py:307",
+          "scripts/40_oracle_hypoinverse.py:432"
         ],
         "seis.read": [
           "scripts/common.py:125",
