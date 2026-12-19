@@ -56,21 +56,28 @@ WEIGHT_TOLERANCE = dict(default=0.04, legacy=0.02)
 # the RMS, which is at least 0.16 s. A reading there moves every weight of its event, which are
 # normalized together, so the exception holds for the events with a reading on the taper.
 RESIDUAL_TAPER = (1.5, 3.0, 0.16)
+# The oracle test's limits beyond HYPO_TOLERANCE: the azimuthal gap in legacy mode (whole degrees in both),
+# and the share of the arrivals whose ray may change between up and down at about the same time.
+LEGACY_GAP, FLIPS = 1.0, 0.02
 # Hypoinverse reads pick times to 0.01 s from the phase cards the wrapper writes, so a location on
-# seis's own pick times is compared on another input; the verdict is the one on the card times.
+# seis's own pick times is compared on another input; the verdict is the one on every input as read.
 SEIS_TIMES = ("seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same "
-              "input, so no verdict; the stage's verdict is that on the card times")
+              "input, so no verdict; the stage's verdict is that on every input as Hypoinverse read it")
 
 
 def location_verdict(summary, legacy=False):
-    """The verdict of a location comparison on the card times, the input both programs then have: the
-    tolerances of seis's Python oracle test (HYPO_TOLERANCE), except that in an event with a reading on
-    the residual taper the weights may differ by as much as seis-hypoinverse's own differential tests
-    allow there (WEIGHT_TOLERANCE)."""
+    """The verdict of a location comparison (that of the stage is on every input as hyp2000 read it,
+    `files_verdict`): the limits of seis's Python oracle test (HYPO_TOLERANCE, LEGACY_GAP, FLIPS), except
+    that in an event with a reading on the residual taper the weights may differ by as much as
+    seis-hypoinverse's own differential tests allow there (WEIGHT_TOLERANCE)."""
     taper = WEIGHT_TOLERANCE["legacy" if legacy else "default"]
     excused = (summary["worst"]["weight"] <= taper
                and summary["weight_off_taper"] <= HYPO_TOLERANCE["weight"])
     failed = [k for k, ok in summary["within"].items() if not ok and not (k == "weight" and excused)]
+    if legacy and summary["worst"]["gap"] > LEGACY_GAP and "gap" not in failed:
+        failed.append("gap")
+    if summary["flips"] > FLIPS * summary["arrivals"]:
+        failed.append("up and down rays")
     return ("agrees within tolerance" if not failed
             else "differs: not explained (outside the oracle test's tolerances in " + ", ".join(failed) + ")")
 
@@ -427,19 +434,25 @@ def apart(ours, theirs):
                 rms=abs(float(ours["rms"][0]) - theirs.rms))
 
 
+ORIGIN = ("horizontal", "depth", "time", "rms")  # an origin's quantities in HYPO_TOLERANCE
+
+
 def one_event(workdir):
-    """hyp2000's origin and stop iteration in `workdir` (one event), and seis's legacy mode on the same
-    files as it stops by itself and ended at hyp2000's iteration (`stopped_at`), each against it."""
+    """hyp2000's origin and stop iteration in `workdir` (one event), and seis's two modes on the same
+    files, each against it (`apart`). Legacy mode also ended at hyp2000's iteration (`stopped_at`): that
+    shows how far apart the two are at the same iteration, not why they stop at different ones."""
     (theirs,) = ref_formats.read_archive(Path(workdir) / "seis.arc")
     (stop,) = stop_iterations(workdir)
     read = file_inputs(workdir)
-    ours = hypo_core.locate_arrays(**read, legacy_hypoinverse141=True)
+    row = dict(oracle_iterations=stop, oracle_rms=theirs.rms, oracle_model_depth=theirs.depth_km * 1000)
+    for mode in ("default", "legacy"):
+        ours = hypo_core.locate_arrays(**read, legacy_hypoinverse141=mode == "legacy")
+        row |= {f"{mode}_iterations": int(ours["iterations"][0]), f"{mode}_rms": float(ours["rms"][0]),
+                f"{mode}_model_depth": float(ours["model_depth"][0]),
+                **{f"{mode}_{k}_apart": v for k, v in apart(ours, theirs).items()}}
     there = stopped_at(read, stop, legacy_hypoinverse141=True)
-    return dict(oracle_iterations=stop, oracle_rms=theirs.rms, oracle_model_depth=theirs.depth_km * 1000,
-                seis_iterations=int(ours["iterations"][0]), seis_rms=float(ours["rms"][0]),
-                seis_model_depth=float(ours["model_depth"][0]), **apart(ours, theirs),
-                **{f"{k}_at_oracle_stop": np.nan if there is None else v
-                   for k, v in apart(ours if there is None else there, theirs).items()})
+    at_stop = dict.fromkeys(ORIGIN, np.nan) if there is None else apart(there, theirs)
+    return row | {f"legacy_{k}_apart_at_oracle_stop": v for k, v in at_stop.items()}
 
 
 def header_trials(workdir, event):
@@ -473,31 +486,44 @@ def header_trials(workdir, event):
 
 def summarize_trials(trials):
     """`header_trials` in summary: at how many of the trials each program stops at which iteration and
-    RMS, over what depths, and at how many their origins agree within the oracle test's tolerances."""
-    def within(suffix=""):
-        return np.logical_and.reduce([trials[k + suffix] <= HYPO_TOLERANCE[k] for k in ("horizontal", "depth", "time", "rms")])
+    RMS, over what depths, and at how many each mode's origin is within the oracle test's tolerances of
+    hyp2000's. Both read the same files, so a trial where legacy mode, which reverts the documented
+    deviations, is beyond them is not explained. `legacy_ended_at_the_oracles_iteration` describes
+    those runs with the thresholds of seis's stop test chosen to end them where hyp2000 did: it does not
+    say why they stop elsewhere by themselves, and no verdict rests on it."""
+    def within(mode, suffix=""):
+        return np.logical_and.reduce([(trials[f"{mode}_{k}_apart{suffix}"] <= HYPO_TOLERANCE[k]).to_numpy()
+                                      for k in ORIGIN])
 
-    by_itself, there = within(), within("_at_oracle_stop")
-    same = (trials.seis_iterations == trials.oracle_iterations).to_numpy()
-    out = dict(trials=len(trials), legacy_within_tolerances=int(by_itself.sum()), same_stop_iteration=int(same.sum()),
-               outside_with_another_stop=int((~by_itself & ~same).sum()),
-               stopped_at_the_oracles_iteration=int(trials.horizontal_at_oracle_stop.notna().sum()),
-               within_tolerances_there=int(there.sum()),
-               outside_then_within_there=int((~by_itself & there).sum()),
-               outside_not_stopped_there=int((~by_itself & trials.horizontal_at_oracle_stop.isna()).sum()),
-               largest_there={k: float(trials[f"{k}_at_oracle_stop"].max()) for k in ("horizontal", "depth", "time", "rms")})
-    for who in ("oracle", "seis"):
-        out[who] = dict(iterations={str(k): int(n) for k, n in trials[f"{who}_iterations"].value_counts().sort_index().items()},
-                        rms={f"{k:.2f}": int(n) for k, n in trials[f"{who}_rms"].round(2).value_counts().sort_index().items()},
-                        model_depth_km=[float(trials[f"{who}_model_depth"].min() / 1000),
-                                        float(trials[f"{who}_model_depth"].max() / 1000)])
+    def counts(values):
+        return {str(k): int(n) for k, n in values.value_counts().sort_index().items()}
+
+    ok = {mode: within(mode) for mode in ("default", "legacy")}
+    out = dict(trials=len(trials))
+    for mode in ok:
+        same = (trials[f"{mode}_iterations"] == trials.oracle_iterations).to_numpy()
+        out[mode] = dict(
+            within_tolerances=int(ok[mode].sum()), same_stop_iteration=int(same.sum()),
+            outside_with_another_stop=int((~ok[mode] & ~same).sum()),
+            largest={k: float(trials[f"{mode}_{k}_apart"].max()) for k in ORIGIN})
+    out["default_outside_where_legacy_is_within"] = int((~ok["default"] & ok["legacy"]).sum())
+    there, reached = within("legacy", "_at_oracle_stop"), trials.legacy_horizontal_apart_at_oracle_stop.notna().to_numpy()
+    out["legacy_ended_at_the_oracles_iteration"] = dict(
+        reached=int(reached.sum()), within_tolerances=int(there.sum()),
+        outside_by_itself_then_within=int((~ok["legacy"] & there).sum()),
+        outside_by_itself_not_reached=int((~ok["legacy"] & ~reached).sum()),
+        largest={k: float(trials[f"legacy_{k}_apart_at_oracle_stop"].max()) for k in ORIGIN})
+    out["stops"] = {who: dict(iterations=counts(trials[f"{who}_iterations"]),
+                              rms=counts(trials[f"{who}_rms"].map("{:.2f}".format)),
+                              model_depth_km=[float(trials[f"{who}_model_depth"].min() / 1000),
+                                              float(trials[f"{who}_model_depth"].max() / 1000)])
+                    for who in ("oracle", "default", "legacy")}
     out["verdict"] = (
-        "agrees within tolerance" if by_itself.all() else
-        "differs: documented deviation (seis-hypoinverse PORTING.md at 31a10004, 'Reference inputs and the stop test': "
-        "legacy mode stops at another iteration at some trials, and ended at hyp2000's it is within the tolerances at all)"
-        if there.all() else
-        f"differs: not explained ({int((~by_itself).sum())} of {len(trials)} trials beyond the tolerances; "
-        f"{int((~by_itself & there).sum())} of them within when ended at hyp2000's iteration)")
+        "agrees within tolerance" if ok["default"].all() and ok["legacy"].all() else
+        "differs: documented deviation (the default mode is beyond the tolerances at some trials, and legacy mode, "
+        "which reverts the deviations PORTING.md lists for it, at none)" if ok["legacy"].all() else
+        f"differs: not explained (legacy mode is beyond the tolerances at {int((~ok['legacy']).sum())} of the "
+        f"{len(trials)}, on files both programs read, and the default mode at {int((~ok['default']).sum())})")
     return out
 
 

@@ -146,7 +146,7 @@
       ],
       "weight_tolerance_differential_tests": 0.04,
       "weights_within_differential_tests": true,
-      "input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on the card times"
+      "input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on every input as Hypoinverse read it"
     },
     "legacy": {
       "worst": {
@@ -240,7 +240,7 @@
       ],
       "weight_tolerance_differential_tests": 0.02,
       "weights_within_differential_tests": false,
-      "input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on the card times"
+      "input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on every input as Hypoinverse read it"
     },
     "cards": {
       "worst": {
@@ -1082,50 +1082,86 @@
     },
     "header_trials": {
       "trials": 81,
-      "legacy_within_tolerances": 72,
-      "same_stop_iteration": 72,
-      "outside_with_another_stop": 9,
-      "stopped_at_the_oracles_iteration": 81,
-      "within_tolerances_there": 81,
-      "outside_then_within_there": 9,
-      "outside_not_stopped_there": 0,
-      "largest_there": {
-        "horizontal": 29.641010994641462,
-        "depth": 2.3503926534820607,
-        "time": 0.004486560821533203,
-        "rms": 0.003377962678776436
+      "default": {
+        "within_tolerances": 33,
+        "same_stop_iteration": 30,
+        "outside_with_another_stop": 48,
+        "largest": {
+          "horizontal": 150.30848715637399,
+          "depth": 31.738093092151132,
+          "time": 0.1391429901123047,
+          "rms": 0.04020432515990574
+        }
       },
-      "oracle": {
-        "iterations": {
-          "5": 48,
-          "7": 30,
-          "8": 3
-        },
-        "rms": {
-          "0.25": 33,
-          "0.29": 48
-        },
-        "model_depth_km": [
-          1.35,
-          1.39
-        ]
+      "legacy": {
+        "within_tolerances": 72,
+        "same_stop_iteration": 72,
+        "outside_with_another_stop": 9,
+        "largest": {
+          "horizontal": 158.578996782719,
+          "depth": 32.36574956858206,
+          "time": 0.13668227195739746,
+          "rms": 0.039841380464194165
+        }
       },
-      "seis": {
-        "iterations": {
-          "5": 45,
-          "7": 30,
-          "8": 6
-        },
-        "rms": {
-          "0.25": 36,
-          "0.29": 45
-        },
-        "model_depth_km": [
-          1.35125,
-          1.385365749568582
-        ]
+      "default_outside_where_legacy_is_within": 42,
+      "legacy_ended_at_the_oracles_iteration": {
+        "reached": 81,
+        "within_tolerances": 81,
+        "outside_by_itself_then_within": 9,
+        "outside_by_itself_not_reached": 0,
+        "largest": {
+          "horizontal": 29.641010994641462,
+          "depth": 2.3503926534820607,
+          "time": 0.004486560821533203,
+          "rms": 0.003377962678776436
+        }
       },
-      "verdict": "differs: documented deviation (seis-hypoinverse PORTING.md at 31a10004, 'Reference inputs and the stop test': legacy mode stops at another iteration at some trials, and ended at hyp2000's it is within the tolerances at all)"
+      "stops": {
+        "oracle": {
+          "iterations": {
+            "5": 48,
+            "7": 30,
+            "8": 3
+          },
+          "rms": {
+            "0.25": 33,
+            "0.29": 48
+          },
+          "model_depth_km": [
+            1.35,
+            1.39
+          ]
+        },
+        "default": {
+          "iterations": {
+            "7": 81
+          },
+          "rms": {
+            "0.25": 81
+          },
+          "model_depth_km": [
+            1.3825302086217277,
+            1.3851380930921513
+          ]
+        },
+        "legacy": {
+          "iterations": {
+            "5": 45,
+            "7": 30,
+            "8": 6
+          },
+          "rms": {
+            "0.25": 36,
+            "0.29": 45
+          },
+          "model_depth_km": [
+            1.35125,
+            1.385365749568582
+          ]
+        }
+      },
+      "verdict": "differs: not explained (legacy mode is beyond the tolerances at 9 of the 81, on files both programs read, and the default mode at 48)"
     }
   },
   "end_to_end": {
@@ -1714,8 +1750,351 @@
       "origins_as_printed": 1,
       "arrivals": 43
     },
-    "legacy_chain_location_input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on the card times",
-    "legacy_chain_verdict": "agrees within tolerance",
+    "legacy_chain_location_input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on every input as Hypoinverse read it",
+    "legacy_chain_on_files": {
+      "oracle_iterations": [
+        8,
+        5,
+        5,
+        5,
+        5,
+        6
+      ],
+      "card times, default": {
+        "worst": {
+          "horizontal": 30.09835237164909,
+          "depth": 48.966238912416884,
+          "time": 0.008287,
+          "rms": 0.005031510552589782,
+          "gap": 1.6070415407958762,
+          "error": 0.0,
+          "residual": 0.010448879999906818,
+          "weight": 0.010719023653411375,
+          "distance": 60.914782872205684,
+          "azimuth": 1.02437744641324,
+          "takeoff": 1.0921764231783584
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": false,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.004042553191489384,
+        "origins_as_printed": 1,
+        "arrivals": 43,
+        "iterations": [
+          8,
+          5,
+          5,
+          5,
+          5,
+          6
+        ]
+      },
+      "card times, legacy": {
+        "worst": {
+          "horizontal": 91.3965273320556,
+          "depth": 17.750874807188666,
+          "time": 0.009705,
+          "rms": 0.004625663485730583,
+          "gap": 0.0,
+          "error": 0.0,
+          "residual": 0.012974256428028935,
+          "weight": 0.007233427180244334,
+          "distance": 107.56690373850877,
+          "azimuth": 1.0,
+          "takeoff": 1.145529195158531
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": false,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": true,
+          "distance": false,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.004042553191489384,
+        "origins_as_printed": 1,
+        "arrivals": 43,
+        "iterations": [
+          7,
+          5,
+          5,
+          5,
+          5,
+          6
+        ]
+      },
+      "card times and header trial, default": {
+        "worst": {
+          "horizontal": 30.085623412106443,
+          "depth": 50.97484076297769,
+          "time": 0.00815,
+          "rms": 0.005019984170225977,
+          "gap": 1.6070410623520104,
+          "error": 0.0,
+          "residual": 0.010439040545252215,
+          "weight": 0.010701321500774075,
+          "distance": 60.913899073229906,
+          "azimuth": 1.024351548601544,
+          "takeoff": 1.0937213625826416
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": false,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.004042553191489384,
+        "origins_as_printed": 1,
+        "arrivals": 43,
+        "iterations": [
+          8,
+          5,
+          5,
+          5,
+          5,
+          6
+        ]
+      },
+      "card times and header trial, legacy": {
+        "worst": {
+          "horizontal": 27.761269480214132,
+          "depth": 5.042272917061268,
+          "time": 0.004934,
+          "rms": 0.004384960430165466,
+          "gap": 1.0,
+          "error": 0.0,
+          "residual": 0.010896821984615529,
+          "weight": 0.007279407137406713,
+          "distance": 50.790251245126505,
+          "azimuth": 1.0,
+          "takeoff": 0.9938278581188769
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": true,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.004042553191489384,
+        "origins_as_printed": 5,
+        "arrivals": 43,
+        "iterations": [
+          8,
+          5,
+          5,
+          5,
+          5,
+          6
+        ]
+      },
+      "every input as read, default": {
+        "worst": {
+          "horizontal": 30.085623412106443,
+          "depth": 50.97484076297769,
+          "time": 0.00815,
+          "rms": 0.005019984170225977,
+          "gap": 1.6070410623520104,
+          "error": 0.0,
+          "residual": 0.010439040545252215,
+          "weight": 0.010701321500774075,
+          "distance": 60.913899073229906,
+          "azimuth": 1.024351548601544,
+          "takeoff": 1.0937213625826416
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": false,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.004042553191489384,
+        "origins_as_printed": 1,
+        "arrivals": 43,
+        "iterations": [
+          8,
+          5,
+          5,
+          5,
+          5,
+          6
+        ]
+      },
+      "every input as read, legacy": {
+        "worst": {
+          "horizontal": 27.761269480214132,
+          "depth": 5.042272917061268,
+          "time": 0.004934,
+          "rms": 0.004384960430165466,
+          "gap": 1.0,
+          "error": 0.0,
+          "residual": 0.010896821984615529,
+          "weight": 0.007279407137406713,
+          "distance": 50.790251245126505,
+          "azimuth": 1.0,
+          "takeoff": 0.9938278581188769
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": true,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.004042553191489384,
+        "origins_as_printed": 5,
+        "arrivals": 43,
+        "iterations": [
+          8,
+          5,
+          5,
+          5,
+          5,
+          6
+        ]
+      }
+    },
+    "legacy_chain_verdict": {
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "within_tolerances_on": {
+        "card times": true,
+        "card times and header trial": true,
+        "every input as read": true
+      }
+    },
+    "legacy_chain_legacy_mode_verdict": {
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "within_tolerances_on": {
+        "card times": false,
+        "card times and header trial": true,
+        "every input as read": true
+      }
+    },
     "same_events_found": true,
     "same_matched_picks": true,
     "missed_by_oracles_found_by_seis": [
@@ -1826,5 +2205,6 @@
       "trial_depth": 5000.0
     }
   },
-  "verdict": "differs: documented deviation (picks, header_trials)"
+  "verdict": "differs: documented deviation (picks)",
+  "moved_inputs_verdict": "differs: not explained (header_trials)"
 }

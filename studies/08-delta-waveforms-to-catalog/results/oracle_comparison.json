@@ -138,7 +138,7 @@
       "weight_off_taper": 0.0,
       "origins_as_printed": 0,
       "arrivals": 11,
-      "input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on the card times"
+      "input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on every input as Hypoinverse read it"
     },
     "legacy": {
       "worst": {
@@ -184,7 +184,7 @@
       "weight_off_taper": 0.0,
       "origins_as_printed": 0,
       "arrivals": 11,
-      "input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on the card times"
+      "input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on every input as Hypoinverse read it"
     },
     "cards": {
       "worst": {
@@ -1499,83 +1499,217 @@
           21
         ]
       },
-      "legacy_on_two_decimals": {
+      "seis_on_two_decimals": {
         "oracle_iterations": 19,
         "oracle_rms": 0.08,
         "oracle_model_depth": 30670.0,
-        "seis_iterations": 19,
-        "seis_rms": 0.08453524752936954,
-        "seis_model_depth": 30673.885798700896,
-        "horizontal": 3.0505477074970804,
-        "depth": 2.1142012991040247,
-        "time": 0.004981279373168945,
-        "rms": 0.0045352475293695405,
-        "horizontal_at_oracle_stop": 3.0505477074970804,
-        "depth_at_oracle_stop": 2.1142012991040247,
-        "time_at_oracle_stop": 0.004981279373168945,
-        "rms_at_oracle_stop": 0.0045352475293695405
+        "default_iterations": 21,
+        "default_rms": 0.08152582508896274,
+        "default_model_depth": 30836.321745337194,
+        "default_horizontal_apart": 4.830583581049288,
+        "default_depth_apart": 160.52174533719153,
+        "default_time_apart": 0.023421287536621094,
+        "default_rms_apart": 0.0015258250889627345,
+        "legacy_iterations": 19,
+        "legacy_rms": 0.08453524752936954,
+        "legacy_model_depth": 30673.885798700896,
+        "legacy_horizontal_apart": 3.0505477074970804,
+        "legacy_depth_apart": 2.1142012991040247,
+        "legacy_time_apart": 0.004981279373168945,
+        "legacy_rms_apart": 0.0045352475293695405,
+        "legacy_horizontal_apart_at_oracle_stop": 3.0505477074970804,
+        "legacy_depth_apart_at_oracle_stop": 2.1142012991040247,
+        "legacy_time_apart_at_oracle_stop": 0.004981279373168945,
+        "legacy_rms_apart_at_oracle_stop": 0.0045352475293695405
       },
-      "legacy_on_three_decimals": {
+      "seis_on_three_decimals": {
         "oracle_iterations": 21,
         "oracle_rms": 0.08,
         "oracle_model_depth": 30820.0,
-        "seis_iterations": 20,
-        "seis_rms": 0.08284777262655915,
-        "seis_model_depth": 30704.254461456585,
-        "horizontal": 2.6602655381682236,
-        "depth": 121.74553854341502,
-        "time": 0.008359432220458984,
-        "rms": 0.00284777262655915,
-        "horizontal_at_oracle_stop": 7.227717717145024,
-        "depth_at_oracle_stop": 79.34391230281472,
-        "time_at_oracle_stop": 0.004583835601806641,
-        "rms_at_oracle_stop": 0.0006827138616852108
+        "default_iterations": 21,
+        "default_rms": 0.08150507385592216,
+        "default_model_depth": 30846.546828448576,
+        "default_horizontal_apart": 4.4242989644088135,
+        "default_depth_apart": 20.746828448576707,
+        "default_time_apart": 0.005030155181884766,
+        "default_rms_apart": 0.0015050738559221621,
+        "legacy_iterations": 20,
+        "legacy_rms": 0.08284777262655915,
+        "legacy_model_depth": 30704.254461456585,
+        "legacy_horizontal_apart": 2.6602655381682236,
+        "legacy_depth_apart": 121.74553854341502,
+        "legacy_time_apart": 0.008359432220458984,
+        "legacy_rms_apart": 0.00284777262655915,
+        "legacy_horizontal_apart_at_oracle_stop": 7.227717717145024,
+        "legacy_depth_apart_at_oracle_stop": 79.34391230281472,
+        "legacy_time_apart_at_oracle_stop": 0.004583835601806641,
+        "legacy_rms_apart_at_oracle_stop": 0.0006827138616852108
       }
     },
     "header_trials": {
-      "trials": 81,
-      "legacy_within_tolerances": 69,
-      "same_stop_iteration": 56,
-      "outside_with_another_stop": 12,
-      "stopped_at_the_oracles_iteration": 73,
-      "within_tolerances_there": 68,
-      "outside_then_within_there": 6,
-      "outside_not_stopped_there": 4,
-      "largest_there": {
-        "horizontal": 19.137563422993868,
-        "depth": 124.1758655835074,
-        "time": 0.004987955093383789,
-        "rms": 0.004536020502551072
+      "seis's picks": {
+        "trials": 81,
+        "default": {
+          "within_tolerances": 56,
+          "same_stop_iteration": 46,
+          "outside_with_another_stop": 0,
+          "largest": {
+            "horizontal": 52.70444417873228,
+            "depth": 190.93890232440754,
+            "time": 0.008090972900390625,
+            "rms": 0.0023483811586079983
+          }
+        },
+        "legacy": {
+          "within_tolerances": 70,
+          "same_stop_iteration": 60,
+          "outside_with_another_stop": 11,
+          "largest": {
+            "horizontal": 34.85528933073152,
+            "depth": 169.1827188182724,
+            "time": 0.0068895816802978516,
+            "rms": 0.004216012189720564
+          }
+        },
+        "default_outside_where_legacy_is_within": 20,
+        "legacy_ended_at_the_oracles_iteration": {
+          "reached": 81,
+          "within_tolerances": 72,
+          "outside_by_itself_then_within": 7,
+          "outside_by_itself_not_reached": 0,
+          "largest": {
+            "horizontal": 51.41950234536173,
+            "depth": 185.99692853678062,
+            "time": 0.010118246078491211,
+            "rms": 0.004307933107754264
+          }
+        },
+        "stops": {
+          "oracle": {
+            "iterations": {
+              "11": 46,
+              "12": 30,
+              "13": 5
+            },
+            "rms": {
+              "0.08": 81
+            },
+            "model_depth_km": [
+              30.55,
+              30.79
+            ]
+          },
+          "default": {
+            "iterations": {
+              "11": 81
+            },
+            "rms": {
+              "0.08": 81
+            },
+            "model_depth_km": [
+              30.5948341514309,
+              30.59526495787761
+            ]
+          },
+          "legacy": {
+            "iterations": {
+              "11": 42,
+              "12": 27,
+              "13": 9,
+              "14": 3
+            },
+            "rms": {
+              "0.08": 81
+            },
+            "model_depth_km": [
+              30.48945239275927,
+              30.668560891376302
+            ]
+          }
+        },
+        "verdict": "differs: not explained (legacy mode is beyond the tolerances at 11 of the 81, on files both programs read, and the default mode at 25)"
       },
-      "oracle": {
-        "iterations": {
-          "19": 11,
-          "20": 40,
-          "21": 30
+      "the originals' picks": {
+        "trials": 81,
+        "default": {
+          "within_tolerances": 59,
+          "same_stop_iteration": 30,
+          "outside_with_another_stop": 22,
+          "largest": {
+            "horizontal": 21.770075503000744,
+            "depth": 170.5420840818806,
+            "time": 0.023421287536621094,
+            "rms": 0.0015268435687689902
+          }
         },
-        "rms": {
-          "0.08": 81
+        "legacy": {
+          "within_tolerances": 69,
+          "same_stop_iteration": 56,
+          "outside_with_another_stop": 12,
+          "largest": {
+            "horizontal": 25.19607641196849,
+            "depth": 213.97933594483402,
+            "time": 0.014552116394042969,
+            "rms": 0.004536020502551072
+          }
         },
-        "model_depth_km": [
-          30.66,
-          30.9
-        ]
-      },
-      "seis": {
-        "iterations": {
-          "19": 18,
-          "20": 36,
-          "21": 27
+        "default_outside_where_legacy_is_within": 17,
+        "legacy_ended_at_the_oracles_iteration": {
+          "reached": 73,
+          "within_tolerances": 68,
+          "outside_by_itself_then_within": 6,
+          "outside_by_itself_not_reached": 4,
+          "largest": {
+            "horizontal": 19.137563422993868,
+            "depth": 124.1758655835074,
+            "time": 0.004987955093383789,
+            "rms": 0.004536020502551072
+          }
         },
-        "rms": {
-          "0.08": 81
+        "stops": {
+          "oracle": {
+            "iterations": {
+              "19": 11,
+              "20": 40,
+              "21": 30
+            },
+            "rms": {
+              "0.08": 81
+            },
+            "model_depth_km": [
+              30.66,
+              30.9
+            ]
+          },
+          "default": {
+            "iterations": {
+              "21": 81
+            },
+            "rms": {
+              "0.08": 81
+            },
+            "model_depth_km": [
+              30.836175230537915,
+              30.83646546588612
+            ]
+          },
+          "legacy": {
+            "iterations": {
+              "19": 18,
+              "20": 36,
+              "21": 27
+            },
+            "rms": {
+              "0.08": 81
+            },
+            "model_depth_km": [
+              30.654043843506077,
+              30.870907028200307
+            ]
+          }
         },
-        "model_depth_km": [
-          30.654043843506077,
-          30.870907028200307
-        ]
-      },
-      "verdict": "differs: not explained (12 of 81 trials beyond the tolerances; 6 of them within when ended at hyp2000's iteration)"
+        "verdict": "differs: not explained (legacy mode is beyond the tolerances at 12 of the 81, on files both programs read, and the default mode at 22)"
+      }
     },
     "legacy_chain_depth_uncertainty_km": 3.2,
     "hypoinverse_same_origin_on_both_chains": true,
@@ -1597,7 +1731,7 @@
         "every input as read": true
       }
     },
-    "legacy_chain_location_input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on the card times"
+    "legacy_chain_location_input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on every input as Hypoinverse read it"
   },
   "settings": {
     "response": {
@@ -1704,5 +1838,5 @@
     }
   },
   "verdict": "differs: documented deviation (picks, model_layers, end_to_end)",
-  "moved_inputs_verdict": "differs: not explained (header_trials)"
+  "moved_inputs_verdict": "differs: not explained (header trials, seis's picks, header trials, the originals' picks, three_decimals)"
 }

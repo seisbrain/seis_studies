@@ -244,8 +244,8 @@ chain_on_files = on_files(legacy_catalog, legacy_chain_oracle, chain_files) | di
 # The original's own sensitivity on this catalog. To its model: the CRH files with three decimals, as
 # seis's reference wrapper writes them since seis#57 (31a10004; written here in its place, for this
 # study's hyp2000); every other run here has the two it writes at this study's seis commit. And to its
-# trial: the 81 header trials within one unit of the one it read, with seis's legacy mode on the same
-# files.
+# trial, on both catalogs: the 81 header trials within one unit of the one it read, with both of
+# seis's modes on the same files.
 fine_files = work / "hyp2000-three-decimals"
 fine_files.mkdir()
 co.hypoinverse_three_decimals(legacy_catalog, inv, model20, workdir=fine_files)
@@ -255,9 +255,10 @@ decimals = dict(
                                      iterations=co.stop_iterations(chain_files)),
     three_decimals_wrapper_since_31a10004=dict(model_depth_km=co.archive_model_depths(fine_files),
                                                iterations=co.stop_iterations(fine_files)),
-    legacy_on_two_decimals=co.one_event(chain_files), legacy_on_three_decimals=co.one_event(fine_files))
-trials = co.header_trials(chain_files, 0)
-trials.to_csv(OUT / "oracle_header_trials.csv", index=False)
+    seis_on_two_decimals=co.one_event(chain_files), seis_on_three_decimals=co.one_event(fine_files))
+trials = {"seis's picks": co.header_trials(stage_files, 0), "the originals' picks": co.header_trials(chain_files, 0)}
+pd.concat([rows.assign(picks=picks_) for picks_, rows in trials.items()]).to_csv(
+    OUT / "oracle_header_trials.csv", index=False)
 _, legacy_chain_summary = co.compare_locations(legacy_located, legacy_chain_oracle)
 _, legacy_chain_cards_summary = co.compare_locations(hypo.locate(co.on_cards(legacy_catalog), inv, model20),
                                                      legacy_chain_oracle)
@@ -306,7 +307,7 @@ end_to_end = dict(seis=scores(located, seis_assigned), seis_20_layers=scores(sei
                   legacy_chain_location_legacy_mode_cards=legacy_chain_legacy_cards_summary,
                   legacy_chain_card_precision_spread=card_spread,
                   legacy_chain_on_files=chain_on_files, crh_decimals=decimals,
-                  header_trials=co.summarize_trials(trials),
+                  header_trials={picks_: co.summarize_trials(rows) for picks_, rows in trials.items()},
                   legacy_chain_depth_uncertainty_km=float(legacy_chain_oracle[0].preferred_origin().depth_errors.uncertainty) / 1000,
                   hypoinverse_same_origin_on_both_chains=all(chains_same_origin))
 
@@ -354,7 +355,8 @@ summary = dict(
 )
 summary["verdict"] = co.worst_verdict(
     response=summary["response"]["verdict"], bandpass=summary["bandpass"]["verdict"],
-    picks=summary["filterpicker"]["verdict"], association=summary["octo"]["verdict"],
+    picks=summary["filterpicker"]["verdict"], picks_legacy=summary["filterpicker"]["legacy_verdict"],
+    association=summary["octo"]["verdict"],
     location=summary["hypoinverse"]["cards"]["verdict"], location_legacy=summary["hypoinverse"]["cards_legacy"]["verdict"],
     model_layers=summary["hypoinverse"]["verdict_21_layers"],
     end_to_end=summary["end_to_end"]["legacy_chain_verdict"]["verdict"],
@@ -362,8 +364,8 @@ summary["verdict"] = co.worst_verdict(
 # An experiment on inputs the study does not have, with a verdict of its own: both programs from the
 # moved header trials and on the crust files with three decimals.
 summary["moved_inputs_verdict"] = co.worst_verdict(
-    header_trials=end_to_end["header_trials"]["verdict"],
-    three_decimals=co.summarize_trials(pd.DataFrame([decimals["legacy_on_three_decimals"]]))["verdict"])
+    **{f"header trials, {picks_}": x["verdict"] for picks_, x in end_to_end["header_trials"].items()},
+    three_decimals=co.summarize_trials(pd.DataFrame([decimals["seis_on_three_decimals"]]))["verdict"])
 save("oracle_comparison", summary)
 shutil.rmtree(work)
 print(json.dumps(summary, indent=1, default=str)[:4000])
