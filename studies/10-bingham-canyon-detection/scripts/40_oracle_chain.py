@@ -285,7 +285,9 @@ end_to_end = dict(seis=scores(located, associations), oracles=scores(e2e_located
                   oracle_picks=len(e2e_picks), oracle_events=len(e2e_catalog),
                   legacy_picks_equal_oracle_chain_picks=bool(same_picks),
                   legacy_chain_events_equal_oracle_chain_events=event_sets(legacy_events) == event_sets(e2e_events),
-                  legacy_chain_location=legacy_chain_summary, legacy_chain_location_cards=legacy_chain_cards_summary)
+                  legacy_chain_location=legacy_chain_summary, legacy_chain_location_cards=legacy_chain_cards_summary,
+                  legacy_chain_location_input=co.SEIS_TIMES,
+                  legacy_chain_verdict=co.location_verdict(legacy_chain_cards_summary))
 e = end_to_end
 e["same_events_found"] = e["oracles"]["found"] == e["seis_legacy_picks"]["found"]
 e["same_matched_picks"] = e["oracles"]["matched_pick_list"] == e["seis_legacy_picks"]["matched_pick_list"]

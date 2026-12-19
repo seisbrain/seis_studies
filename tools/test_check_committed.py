@@ -148,17 +148,24 @@ class TestCheckCommitted(unittest.TestCase):
         self.git("-c", "commit.gpgsign=false", "commit", "-qm", "timing")
         self.write("results/timing.csv", "path,total_median\nSEIS,1.5\n")
         self.assertFails("leave no column", "timing.csv:*")
-        self.assertFails("that is not a number", "timing.csv:pa*")  # the path column is not a time
-        self.write("results/timing.csv", "path,total_median\nseis,\n")
-        self.assertFails("that is not a number", "timing.csv:total_*")
+        self.assertFails("that is not a finite number", "timing.csv:pa*")  # the path column is not a time
+        for value in ("", "nan", "inf"):
+            self.write("results/timing.csv", f"path,total_median\nseis,{value}\n")
+            self.assertFails("that is not a finite number", "timing.csv:total_*")
         self.write("results/timing.csv", "path,total_median\nseis,1.5\n")
         self.assertPasses("timing.csv:total_*")
         self.assertFails("leave no column", "runs.csv:*")
 
     def test_json_is_compared_with_its_types(self):
-        for value in (5.0, True):
+        for key, value in (("events", 5.0), ("events", True), ("flag", True)):
             s = json.loads(json.dumps(SUMMARY))
-            s["UUSS"]["seconds"], s["UUSS"]["events"] = 1.0, value
+            s["UUSS"]["seconds"], s["UUSS"][key] = 1.0, value
+            if key == "flag":  # 1 equals True in Python: commit 1, then write true
+                s["UUSS"]["flag"] = 1
+                self.write("results/summary.json", json.dumps(s))
+                self.git("add", "results")
+                self.git("-c", "commit.gpgsign=false", "commit", "-qm", "flag")
+                s["UUSS"]["flag"] = True
             self.write("results/summary.json", json.dumps(s))
             self.assertFails("beyond the values at --timed paths", "summary.json:*.seconds", "summary.json:runs.*.seconds")
         s = json.loads(json.dumps(SUMMARY))
@@ -170,6 +177,24 @@ class TestCheckCommitted(unittest.TestCase):
         s["UUSS"]["seconds"] = 2.0
         self.write("results/summary.json", json.dumps(s))
         self.assertPasses("summary.json:UUSS.seconds")  # NaN equals NaN
+
+    def test_timed_json_values_must_stay_in_place_and_of_their_type(self):
+        for change in ("drop", None, True, {}, "failed", float("nan")):
+            s = json.loads(json.dumps(SUMMARY))
+            if change == "drop":
+                del s["UUSS"]["seconds"]
+            else:
+                s["UUSS"]["seconds"] = change
+            self.write("results/summary.json", json.dumps(s))
+            self.assertFails("matches other places or types", "summary.json:*.seconds")
+        s = json.loads(json.dumps(SUMMARY))
+        s["runs"].append({"seconds": 3.0})
+        self.write("results/summary.json", json.dumps(s))
+        self.assertFails("matches other places or types", "summary.json:runs.*.seconds")
+        s = json.loads(json.dumps(SUMMARY))
+        s["UUSS"]["seconds"], s["origin"]["seconds"] = 13, " 8.5"  # an int for a float is the same type
+        self.write("results/summary.json", json.dumps(s))
+        self.assertPasses("summary.json:*.seconds")
 
     def test_a_timed_file_must_be_json_or_csv(self):
         r = self.check("timing.tsv:total")

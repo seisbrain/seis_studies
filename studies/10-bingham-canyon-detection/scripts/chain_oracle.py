@@ -44,6 +44,10 @@ HYPO_TOLERANCE = dict(horizontal=50.0, depth=100.0, time=0.015, rms=0.011, gap=2
 # "Tolerances"): "archive precision 0.01; weights on the residual taper change by up to about 5 per
 # 0.01 s of residual, after normalization" (default mode; 0.02 in legacy mode).
 WEIGHT_TOLERANCE = dict(default=0.04, legacy=0.02)
+# seis's default residual_weighting (Hypoinverse's RMS command): weights taper from 1.5 to 3 times
+# the RMS, which is at least 0.16 s. A reading there moves every weight of its event, which are
+# normalized together, so the exception holds for the events with a reading on the taper.
+RESIDUAL_TAPER = (1.5, 3.0, 0.16)
 # Hypoinverse reads pick times to 0.01 s from the phase cards the wrapper writes, so a location on
 # seis's own pick times is compared on another input; the verdict is the one on the card times.
 SEIS_TIMES = ("seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same "
@@ -52,12 +56,13 @@ SEIS_TIMES = ("seis's own pick times, which Hypoinverse reads to 0.01 s from its
 
 def location_verdict(summary, legacy=False):
     """The verdict of a location comparison on the card times, the input both programs then have: the
-    tolerances of seis's Python oracle test (HYPO_TOLERANCE), except that the weights may differ by as
-    much as seis-hypoinverse's own differential tests allow (WEIGHT_TOLERANCE), which are set for
-    readings on the residual taper."""
+    tolerances of seis's Python oracle test (HYPO_TOLERANCE), except that in an event with a reading on
+    the residual taper the weights may differ by as much as seis-hypoinverse's own differential tests
+    allow there (WEIGHT_TOLERANCE)."""
     taper = WEIGHT_TOLERANCE["legacy" if legacy else "default"]
-    failed = [k for k, ok in summary["within"].items()
-              if not ok and not (k == "weight" and summary["worst"]["weight"] <= taper)]
+    excused = (summary["worst"]["weight"] <= taper
+               and summary["weight_off_taper"] <= HYPO_TOLERANCE["weight"])
+    failed = [k for k, ok in summary["within"].items() if not ok and not (k == "weight" and excused)]
     return ("agrees within tolerance" if not failed
             else "differs: not explained (outside the oracle test's tolerances in " + ", ".join(failed) + ")")
 
@@ -352,7 +357,8 @@ def compare_locations(ours, theirs):
     """`compare` of seis's oracle test (test_hypoinverse.py): the largest differences of each
     quantity over the events both located, and the arrivals compared; per event a row."""
     worst = dict.fromkeys(HYPO_TOLERANCE, 0.0)
-    rows, flips, compared = [], 0, 0
+    rows, flips, compared, off_taper = [], 0, 0, 0.0
+    start, end, floor = RESIDUAL_TAPER
     for a, b in zip(ours, theirs, strict=True):
         o, r = a.preferred_origin(), b.preferred_origin()
         located = [x is not None and x.method_id is not None and x.method_id.id.endswith("hypoinverse")
@@ -393,11 +399,16 @@ def compare_locations(ours, theirs):
         for k, v in diff.items():
             assert math.isfinite(v), k
             worst[k] = max(worst[k], v)
-        row.update(diff, seis_latitude=o.latitude, seis_longitude=o.longitude, seis_depth=o.depth,
+        on_taper = any(start <= abs(x.time_residual) / max(q.quality.standard_error, floor) <= end
+                       for q in (o, r) for x in q.arrivals)
+        if not on_taper:
+            off_taper = max(off_taper, diff["weight"])
+        row.update(diff, on_residual_taper=on_taper, seis_latitude=o.latitude, seis_longitude=o.longitude, seis_depth=o.depth,
                    seis_time=str(o.time), oracle_latitude=r.latitude, oracle_longitude=r.longitude,
                    oracle_depth=r.depth, oracle_time=str(r.time), seis_rms=o.quality.standard_error,
                    oracle_rms=r.quality.standard_error, arrivals=len(r.arrivals))
         rows.append(row)
     within = {k: bool(worst[k] <= HYPO_TOLERANCE[k]) for k in HYPO_TOLERANCE}
     return pd.DataFrame(rows), dict(worst=worst, tolerance=HYPO_TOLERANCE, within=within, flips=flips,
+                                    weight_off_taper=off_taper,
                                     arrivals=compared)

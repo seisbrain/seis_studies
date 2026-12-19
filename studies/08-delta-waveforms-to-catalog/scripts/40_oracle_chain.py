@@ -146,8 +146,11 @@ cards = co.on_cards(catalog)
 moved = [abs(a.time - b.time) for e, f in zip(catalog, cards) for a, b in zip(e.picks, f.picks)]
 cards20 = hypo.locate(cards, inv, model20)
 cards_rows, cards_summary = co.compare_locations(cards20, oracle_located)
-hypo_rows.to_csv(OUT / "oracle_locations.csv", index=False)
-co.arrivals_table(seis20, oracle_located).assign(mode="default").to_csv(OUT / "oracle_arrivals.csv", index=False)
+pd.concat([hypo_rows.assign(input="seis's pick times"), cards_rows.assign(input="card times")]).to_csv(
+    OUT / "oracle_locations.csv", index=False)
+pd.concat([co.arrivals_table(seis20, oracle_located).assign(mode="default"),
+           co.arrivals_table(cards20, oracle_located).assign(mode="default, card times")]).to_csv(
+    OUT / "oracle_arrivals.csv", index=False)
 
 # --- End to end: ObsPy -> filterpicker 1.1.0 -> PyOcto -> Hypoinverse ----------------------------
 e2e_vertical = obspy.Stream(verticals(theirs))
@@ -283,7 +286,10 @@ summary = dict(
                      largest_move=float(max(moved)),
                      seis_21_vs_20_layers=layer_summary,
                      verdict_21_layers="differs: documented deviation (seis-hypoinverse PORTING.md, No fixed array limits)"),
-    end_to_end=dict(end_to_end, legacy_chain_verdict=co.location_verdict(end_to_end["legacy_chain_location_cards"])),
+    end_to_end=dict(end_to_end, legacy_chain_verdict=co.location_verdict(end_to_end["legacy_chain_location_cards"]),
+                    legacy_chain_legacy_mode_verdict=co.location_verdict(
+                        end_to_end["legacy_chain_location_legacy_mode_cards"], legacy=True),
+                    legacy_chain_location_input=co.SEIS_TIMES),
     settings=dict(response=response, taper=dict(max_percentage=0.05, type="hann", max_length=1), band=band,
                   filterpicker=dict(pick.DEFAULTS["filterpicker"]), association=association,
                   pyocto_model="seis's travel-time table of the model (plfd eikonal, 1000 m), as a PyOcto "

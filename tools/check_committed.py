@@ -17,10 +17,11 @@ A seis step that records wall-clock times makes them differ on every run. List e
 with --timed FILE:PATH: FILE is a JSON file under results/, PATH the keys from its top level,
 joined by dots, where * stands for every key of an object or every item of a list (for example
 summary.json:*.seconds). For a CSV file under results/, PATH is a column name instead, where *
-stands for any characters (for example timing.csv:total_*); such a column must hold numbers in
-both files, and at least one column must be left to compare. That file is then compared with HEAD
-without the values at those paths, and only there, with JSON's types (5 is not 5.0); a PATH that
-matches nothing in the committed file is an error.
+stands for any characters (for example timing.csv:total_*); such a column must hold finite
+numbers in both files, and at least one column must be left to compare. In a JSON file a PATH must
+match the same places in both files, with values of the same type (finite, if numbers). That file
+is then compared with HEAD without the values at those paths, and only there, with JSON's types
+(5 is not 5.0); a PATH that matches nothing in the committed file is an error.
 """
 
 import argparse
@@ -29,6 +30,7 @@ import csv
 import fnmatch
 import io
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -76,12 +78,32 @@ def drop_columns(rows: list[list[str]], path: list[str]) -> int:
     return removed
 
 
+def leaves(value, path: list[str], at: tuple = ()) -> dict:
+    """The values at `path` in `value`, by their places (tuples of keys and indices)."""
+    if not path:
+        return {at: value}
+    key, rest = path[0], path[1:]
+    if isinstance(value, dict):
+        keys = list(value) if key == "*" else [key] if key in value else []
+    elif isinstance(value, list):
+        keys = range(len(value)) if key == "*" else [int(key)] if key.isdigit() and int(key) < len(value) else []
+    else:
+        return {}
+    return {place: v for k in keys for place, v in leaves(value[k], rest, (*at, k)).items()}
+
+
+def kind(value) -> str:
+    """A JSON value's type, numbers as one ("number"), or "bad" for a number that is not finite."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return "number" if math.isfinite(value) else "bad"
+    return type(value).__name__
+
+
 def number(text: str) -> bool:
     try:
-        float(text)
+        return math.isfinite(float(text))
     except ValueError:
         return False
-    return True
 
 
 def same(a, b) -> bool:
@@ -135,11 +157,16 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
                 out.append(f"--timed paths leave no column of results/{name} to compare")
                 continue
             if not all(number(row[i]) for t in (a, b) for row in t[1:] for i in timed_columns):
-                out.append(f"results/{name} has a value in a --timed column that is not a number")
+                out.append(f"results/{name} has a value in a --timed column that is not a finite number")
                 continue
             remove = drop_columns
         else:
             a, b = json.loads(committed.stdout), json.loads(here.read_text())
+            for path in paths:
+                was, now = leaves(a, path), leaves(b, path)
+                if was.keys() != now.keys() or any(kind(was[k]) != kind(now[k]) or kind(was[k]) == "bad" for k in was):
+                    out.append(f"--timed {name}:{'.'.join(path)} matches other places or types in this run than "
+                               "in HEAD, or a number that is not finite")
             remove = drop
         for path in paths:  # each on the committed file as it is, so that paths may overlap
             if not remove(copy.deepcopy(a), path):

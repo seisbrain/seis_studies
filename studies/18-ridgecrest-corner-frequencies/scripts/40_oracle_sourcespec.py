@@ -517,7 +517,8 @@ def end_to_end(phase, run):
                 event_fc_ratio_sourcespec_over_seis=[float(x) for x in ev.sourcespec_fc / ev.seis_fc],
                 event_mw_difference=[float(x) for x in ev.sourcespec_mw - ev.seis_mw],
                 verdict="differs: documented deviation (seis-source differences "
-                        + ", ".join(["1", "2", "7", "27 (the distance to the sensor)"]
+                        + ", ".join((["1 (the FFT of an even window)"] if e.even_window.any() else [])
+                                    + ["2", "7", "27 (the distance to the sensor)"]
                                     + (["28 (the window's samples)"]
                                        if (e.seis_window_samples != e.sourcespec_window_samples).any() else [])
                                     + (["26 (SourceSpec's clipping check)"]

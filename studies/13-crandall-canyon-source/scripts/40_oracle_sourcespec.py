@@ -668,6 +668,7 @@ summary["verdicts"].update(
     energy="differs: documented deviation (difference 11, the integration)"
     if summary["energy"]["trapezoid"] <= 1e-9 else "differs",
     end_to_end="differs: documented deviation (differences 2 and 7, and 26 on the original files; and an input "
-               "difference of these runs, SourceSpec's own processing of the records: its default 0.05-19 Hz causal "
-               "band-pass of seis's velocity, and from the original files its response removal and band-pass)")
+               "difference of these runs, SourceSpec's own processing of the records: on seis's velocity the causal "
+               "0.05-19 Hz band-pass that the study's SourceSpec run sets, and from the original files its "
+               "response removal and band-pass)")
 save("oracle_comparison", summary)
