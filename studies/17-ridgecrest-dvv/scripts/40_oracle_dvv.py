@@ -186,12 +186,17 @@ def line_dvv(window_lag, delay):
 SWITCH_TOLERANCE = 1e-9  # s: the copies must give the programs' own delays to this
 
 
+LINE_RESIDUAL = 1e-10  # fit.rs: a window that is a line to this, relative to its largest value, is zero
+
+
 def detrended(x):
-    """fit.rs `detrend`: each row less its least-squares line."""
+    """fit.rs `detrend`: each row less its least-squares line, and zero if that leaves only rounding."""
     n = x.shape[-1]
     t = np.arange(n) - (n - 1) / 2
     y = x - x.mean(axis=-1, keepdims=True)
-    return y - (y @ t / (t @ t))[..., None] * t
+    y = y - (y @ t / (t @ t))[..., None] * t
+    line = np.abs(y).max(axis=-1) <= LINE_RESIDUAL * np.abs(x).max(axis=-1)
+    return np.where(line[..., None], 0.0, y)
 
 
 def tapered(x, fraction, seisnoise):
@@ -243,7 +248,9 @@ def mwcs_chain(reference, current, *, seisnoise_taper=False, from_zero=False):
     phase[..., 1:] -= 2 * np.pi * turns
     phase = phase[..., lo - first:]
     magnitude = np.abs(cross[..., lo:hi + 1])
-    coherence = np.minimum(magnitude / (np.sqrt(pr[..., lo:]) * np.sqrt(pc[..., lo:])), 1.0)
+    dr, dc = np.sqrt(pr[..., lo:]), np.sqrt(pc[..., lo:])
+    with np.errstate(divide="ignore", invalid="ignore"):  # mwcs.rs: coherence 0 where a power is 0
+        coherence = np.where((dr > 0) & (dc > 0), np.minimum(magnitude / (dr * dc), 1.0), 0.0)
     c = np.minimum(coherence, 0.99)
     weight = np.sqrt(1 / (1 / c**2 - 1) * np.sqrt(magnitude))
     omega = 2 * np.pi * freq[in_band]
@@ -251,8 +258,10 @@ def mwcs_chain(reference, current, *, seisnoise_taper=False, from_zero=False):
     delay = (weight * omega * phase).sum(-1) / swv2
     misfit = ((phase - delay[..., None] * omega) ** 2).sum(-1) / (len(omega) - 1)
     error = np.sqrt(misfit * (weight**2 * omega**2).sum(-1) / swv2**2)
+    # The whole cycles the unwrapping across the band takes off at each step from its lowest bin.
+    steps = np.floor((np.diff(raw[..., lo:hi + 1], axis=-1) + np.pi) / (2 * np.pi))
     return dict(delay=delay, error=error, coherence=coherence.mean(-1), phase=phase, weight=weight,
-                omega=omega, magnitude=magnitude, bin_coherence=coherence)
+                omega=omega, magnitude=magnitude, bin_coherence=coherence, steps=steps)
 
 
 def interpolated(ym, y0, yp):
@@ -347,7 +356,7 @@ for (station, pair, method, dates, stacks), out in seisdvv_run(daily["seis"]):
         w, omega = taper_chain["weight"], taper_chain["omega"]
         shift = 2 * np.pi * cycles * (w * omega).sum(-1) / (w * omega**2).sum(-1)
         # A near tie: the taper turns the band-unwrapped phase of some frequency by more than pi; a
-        # flip when every frequency from there up is then a whole cycle off.
+        # flip when it changes a step of the unwrapping across the band.
         turned = taper_chain["phase"] - seis_chain["phase"]
     for k, date in enumerate(dates):
         mine = fits.loc[(station, pair, method, date)]
@@ -430,7 +439,7 @@ for (station, pair, method, dates, stacks), out in seisdvv_run(daily["seis"]):
                     cycles=int(cycles[k, j]), cycle_shift=float(shift[k, j]),
                     error_without_cycle=float(taper_chain["error"][k, j]) if cycles[k, j] else np.nan,
                     near_tie=bool(big.any()),
-                    flip=bool(np.all(np.round(turned[k, j, q:] / (2 * np.pi)) != 0)) if big.any() else np.nan,
+                    flip=bool((taper_chain["steps"][k, j] != seis_chain["steps"][k, j]).any()) if big.any() else np.nan,
                     tie_magnitude=float(seis_chain["magnitude"][k, j, q] / seis_chain["magnitude"][k, j].max()) if big.any() else np.nan,
                     tie_coherence=float(seis_chain["bin_coherence"][k, j, q]) if big.any() else np.nan))
         rows.append(row)
@@ -522,8 +531,9 @@ def mwcs_drop(column):
 
 
 # From seis's MWCS drop to SeisDvv's, one thing at a time: without seis's window selection
-# (difference 1), SeisDvv's delays apart from the windows about a cycle off (the windows in
-# between), at those windows too (difference 13 and near ties), SeisDvv's errors as weights with
+# (difference 1), SeisDvv's delays at every window but those about a cycle off (those that agree
+# to 1e-5 s and those in between), at those windows too (difference 13 and near ties), SeisDvv's
+# errors as weights with
 # those of its cycle windows from their phase without the cycle, and SeisDvv's own errors (its own
 # line, which `refit_seisdvv` reproduces).
 mwcs_mix = dict(seis=mwcs_drop("dvv"), seis_without_selection=mwcs_drop("experiment_dvv"),
@@ -533,9 +543,11 @@ mwcs_mix = dict(seis=mwcs_drop("dvv"), seis_without_selection=mwcs_drop("experim
                 seisdvv=mwcs_drop("seisdvv_dvv"))
 # The WCC drop, crossed: seis's fits (with its search bound and searching every lag, as SeisDvv
 # does) and SeisDvv's, each with seis's and SeisDvv's stretching coefficients as weights. SeisDvv
-# has a coefficient where seis has none (the grid's ends, PORTING.md difference 7).
+# has a coefficient where seis has none (the grid's ends, PORTING.md difference 7). And SeisDvv's
+# fits with seis's taper's peaks at the two windows whose peaks SeisNoise's taper reverses.
 wcc_mix = {f"{fit} fits, {w} weights": method_drop("wcc", column, w)
-           for fit, column in (("seis", "dvv"), ("seis every lag", "experiment_dvv"), ("SeisDvv", "seisdvv_dvv"))
+           for fit, column in (("seis", "dvv"), ("seis every lag", "experiment_dvv"), ("SeisDvv", "seisdvv_dvv"),
+                               ("SeisDvv with seis's taper's peaks", "refit_seisdvv_seis_taper_peaks"))
            for w in ("seis", "seisdvv")}
 # The same code with seis's fits and weights gives the study's drops.
 for method, mix in (("wcc", wcc_mix["seis fits, seis weights"]), ("mwcs", mwcs_mix["seis"])):
@@ -626,6 +638,10 @@ for method, g in dvv.groupby("method"):
 # The switch experiment over every window: the copies give each program's own delays, and the
 # difference of each window splits into the part of each switch.
 mw, ww = mwcs_windows, wcc_windows
+# Every window compared: no residual may be missing, so that no maximum below skips one.
+assert np.isfinite(mw[["numpy_residual", "numpy_error_residual", "oracle_residual", "oracle_error_residual",
+                       "taper_part", "unwrap_part", "cycle_shift"]].to_numpy()).all()
+assert np.isfinite(ww[["numpy_residual", "oracle_residual"]].to_numpy()).all()
 cyc, tie = mw.cycles != 0, mw.near_tie
 alone = ~cyc & ~tie
 over_error = mw.taper_part.abs() / mw.delay_error
@@ -644,6 +660,9 @@ switch = dict(
         switched_vs_seisdvv=float(mw.oracle_residual.abs().max()),
         switched_vs_seisdvv_error_relative=float(mw.oracle_error_residual.abs().max()),
         cycle_shift_worst=float((mw.unwrap_part - mw.cycle_shift).abs().max()),
+        # SeisDvv's delay less seis's, less the two parts, at full precision (the window table is
+        # written to nine digits)
+        decomposition_worst=float((mw.seisdvv_delay - mw.delay - mw.taper_part - mw.unwrap_part).abs().max()),
         cycle=dict(windows=int(cyc.sum()), plus_one=int((mw.cycles == 1).sum()), minus_one=int((mw.cycles == -1).sum()),
                    more=int((mw.cycles.abs() > 1).sum()), fits=int(mw[cyc].groupby(["station", "pair", "date"]).ngroups),
                    smallest=float(mw.unwrap_part[cyc].abs().min()), largest=float(mw.unwrap_part[cyc].abs().max()),
@@ -685,19 +704,36 @@ def worst(**named):
     return RANK[low] + (f" ({', '.join(k for k, r in rank.items() if r == low)})" if low else "")
 
 
+# Every fit's windows are in the window tables (the WCC windows are MWCS's, 26 per fit).
+fit_keys = ["station", "pair", "date"]
+mwcs_complete = mw.groupby(fit_keys).size().sort_index().equals(
+    mwcs_fits.set_index(fit_keys).windows.astype("int64").sort_index())
+wcc_complete = (ww.groupby(fit_keys).size().sort_index().equals(mw.groupby(fit_keys).size().sort_index())
+                and ww.groupby(fit_keys).ngroups == len(wcc_fits))
 wcc_explained = (switch["wcc"]["numpy_vs_seis"] <= SWITCH_TOLERANCE
                  and switch["wcc"]["switched_vs_seisdvv"] <= SWITCH_TOLERANCE
+                 and wcc_complete
                  and switch["wcc"]["experiment_within_with_seis_taper_peaks"] == len(wcc_fits))
-mwcs_explained = (switch["mwcs"]["numpy_vs_seis"] <= SWITCH_TOLERANCE
-                  and switch["mwcs"]["switched_vs_seisdvv"] <= SWITCH_TOLERANCE)
+mwcs_explained = (all(switch["mwcs"][k] <= SWITCH_TOLERANCE for k in (
+                      "numpy_vs_seis", "numpy_vs_seis_error_relative", "switched_vs_seisdvv",
+                      "switched_vs_seisdvv_error_relative", "decomposition_worst"))
+                  and switch["mwcs"]["cycle_shift_worst"] <= 1e-12
+                  and mwcs_complete)
+# The stretching fits seis does not measure must be those its PORTING.md difference 7 gives no value
+# (status 4, the grid's end; 5, no positive coefficient).
+st = per_method["stretching"]
+stretching_explained = (st["seis_cc_not_lower"] == st["cc_compared"] == st["compared"] == st["seis_finite"]
+                        and set(st["status"]) <= {"0", "4", "5"}
+                        and st["fits"] - st["seis_finite"] == st["status"].get("4", 0) + st["status"].get("5", 0))
+response_ok = float(response_rows.relative.max()) <= 1e-9
 verdicts = dict(
-    response="agrees within tolerance",
-    hours="identical",
-    correlations="identical",
+    response=("identical" if (response_rows.identical == response_rows.samples).all() else
+              "agrees within tolerance" if response_ok else "differs: not explained"),
+    hours="identical" if (hours.used == hours.obspy_used).all() else "differs: not explained",
+    correlations="identical" if float(correlation_rows.worst.max()) == 0 else "differs: not explained",
     stretching=("differs: documented deviation (the refinement between grid points, difference 7; seis's "
-                "coefficient not lower)" if per_method["stretching"]["seis_cc_not_lower"]
-                == per_method["stretching"]["cc_compared"] == per_method["stretching"]["compared"]
-                else "differs: not explained (fits where seis's coefficient is lower)"),
+                "coefficient not lower)" if stretching_explained
+                else "differs: not explained (fits where seis's coefficient is lower, or unexplained gaps)"),
     wcc=("differs: documented deviation (seis's search bound, difference 14, sub-sample delays, 6, and "
          "SeisNoise's taper, 5, which reverses two near-equal peaks; every window reproduced by switching them)"
          if wcc_explained else "differs: not explained (windows the switches do not reproduce)"),
@@ -706,8 +742,8 @@ verdicts = dict(
           if mwcs_explained else "differs: not explained (windows the switches do not reproduce)"),
 )
 verdicts["dvv"] = worst(stretching=verdicts["stretching"], wcc=verdicts["wcc"], mwcs=verdicts["mwcs"])
-verdicts["end_to_end"] = worst(response=verdicts["response"], correlations=verdicts["correlations"],
-                               dvv=verdicts["dvv"])
+verdicts["end_to_end"] = worst(response=verdicts["response"], hours=verdicts["hours"],
+                               correlations=verdicts["correlations"], dvv=verdicts["dvv"])
 verdicts["summary"] = worst(**{k: v for k, v in verdicts.items() if k not in ("dvv", "end_to_end")})
 summary = dict(
     oracles=dict(response="ObsPy 1.5.2", dvv=f"SeisDvv.jl {seisdvv.SEISDVV_COMMIT} with SeisNoise.jl "
