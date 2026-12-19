@@ -20,7 +20,11 @@
 #   scripts/build_reference.sh builds it, at -O3 and -O0;
 # - build/hash/v1.2/O3-fmamp-O0 and O3-init-zero: hash_driver3 at -O3 with fmamp_subs.f alone
 #   at -O0, and at -O3 with local variables set to zero (-finit-local-zero), two experiments on
-#   example 3's dependence on the optimisation level.
+#   example 3's dependence on the optimisation level;
+# - build/hash/v1.2/O3-rays: a diagnostic copy of hash_driver3 at -O3 that prints the first trial's
+#   rays and S/P ratios. hash_driver3.f has that print commented out ("view polarity data"); the
+#   copy enables it and adds the station, network and channel, so that the rows can be joined.
+#   The unmodified build stays the oracle, and 41_ checks that the copy prints the same mechanisms.
 #
 # The flags are those seis's scripts/build_reference.sh gives hash_seis (CMake Release, gfortran).
 set -euo pipefail
@@ -56,6 +60,11 @@ sources "$out/src-v1.2-rot5"
 cp "$out/src-v1.2/vel.inc" "$out/src-v1.2/param.inc" "$out/src-v1.2-rot5/"
 edit "$out/src-v1.2-rot5/rot.inc" 's/\n      parameter \(dang0=2\.0,ncoor=472410\)/\n      parameter (dang0=5.0,ncoor=31032)/' \
   "      parameter (dang0=5.0,ncoor=31032)"
+mkdir -p "$out/src-v1.2-rays"
+cp "$out/src-v1.2"/*.f "$out/src-v1.2"/*.inc "$out/src-v1.2-rays/"
+edit "$out/src-v1.2-rays/hash_driver3.f" \
+  's/\nc      do k=1,npol\nc        print \*,k,p_azi_mc\(k,1\),p_the_mc\(k,1\),p_pol\(k\),sp_ratio\(k\)\nc      end do\n/\n      do k=1,npol\n        print *,\x27RAY\x27,k,\x27 \x27,sname(k),\x27 \x27,snet(k),\x27 \x27,scomp(k),\n     &    p_azi_mc(k,1),p_the_mc(k,1),p_pol(k),sp_ratio(k)\n      end do\n/' \
+  "        print *,'RAY',k,' ',sname(k),' ',snet(k),' ',scomp(k),"
 
 common=(pol_subs.f uncert_subs.f util_subs.f)
 build() {  # build SRC DIR OPTS NAME SUBS...: one program from SRC with the options OPTS into DIR
@@ -83,6 +92,7 @@ for opt in O3 O0; do
 done
 drivers "$out/src-v1.2-rot5" "$out/v1.2-rot5/O3" -O3
 build "$out/src-v1.2" "$out/v1.2/O3-init-zero" "-O3 -finit-local-zero" hash_driver3 fmamp_subs.f vel_subs.f station_subs.f
+build "$out/src-v1.2-rays" "$out/v1.2/O3-rays" -O3 hash_driver3 fmamp_subs.f vel_subs.f station_subs.f
 mixed="$out/v1.2/O3-fmamp-O0"
 mkdir -p "$mixed/obj"
 for f in hash_driver3.f fmamp_subs.f vel_subs.f station_subs.f "${common[@]}"; do

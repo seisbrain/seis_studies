@@ -22,12 +22,16 @@ The comparisons:
    build's (PORTING.md, deviation 11). Example 1 goes to hash_driver1, which reads the same
    measured rays (no tables, no model).
 3. The causes between the two, with one trial (nothing random but the subsets of events with more
-   than 500 acceptable mechanisms): the tables, the model, the drivers' rays and the optimisation
-   level.
+   than 500 acceptable mechanisms): the tables, the model, the drivers' reading of the files and the
+   optimisation level. The drivers' reading is replayed: hash_driver2 prints its first trial's rays,
+   and a diagnostic copy of hash_driver3 (build/hash/v1.2/O3-rays) its rays and S/P ratios.
+
+The sample drivers' angles are those they print in full on their standard output, except against the
+bundled outputs and between builds, where both sides are their mechanism files (whole degrees).
 
 The -O0 builds are compared with -O3 and with the bundled outputs, never with seis: at -O0 (gfortran
 15.3, x86-64) HASH v1.2's FOCALAMP_MC reads a stale step of its S/P tables after its first call and
-ignores the S/P ratios of every later event (seis PR #47, open).
+ignores the S/P ratios of every later event (seis PR #47).
 
 The 30-trial runs are compared in eight random realizations of each side: the original's single
 random stream moved on by reordering the events, seis's seeds 0 to 7.
@@ -51,6 +55,7 @@ from scipy.optimize import linear_sum_assignment
 import seis.io as sio
 import seis.source.hash as hash
 from seis import source
+from seis.core.geo import gps2dist_azimuth
 from seis.core.tables import EventTables
 from seis.source.hash import DEFAULTS
 from seis.source.hash._catalog import collect
@@ -215,13 +220,34 @@ def oracle_catalog(run):
         return from_catalog(original(cat, stations, use, **opts, **kwargs))
 
 
-def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=None):
+FIELDS = {"azimuth": 0, "takeoff_hash": 1, "distance": 4, "log_sp": 7}  # of an observation line of hash.inp
+
+
+def in_full(path, rays):
+    """Rewrite the observation lines of write_input's file `path` with the values of `rays` (one row
+    per observation, in order) written in full instead of with write_input's 3 (angles), 4 (km) and 5
+    (log10 S/P) decimals. hash_seis reads them list-directed, into single precision."""
+    lines, j = Path(path).read_text().splitlines(), 0
+    for i, line in enumerate(lines):
+        x = line.split()
+        if len(x) == 8:  # an observation; an event's line has 7 fields
+            for k, f in FIELDS.items():
+                if k in rays:
+                    x[f] = repr(float(rays[k].iat[j] / (1000.0 if k == "distance" else 1.0)))
+            lines[i], j = " ".join(x), j + 1
+    assert j == len(rays)
+    Path(path).write_text("\n".join(lines) + "\n")
+
+
+def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=None, exact=False):
     """hash_seis (`binary`) on the observations seis received for `run`, events cyclically shifted by
     `shift`, as seis.test.reference.hash runs it (its _run, written out to choose the program and
     the model files and to keep what it prints): the layered models seis was given, or with
-    `profile` the model files themselves; with `rays` (azimuth and HASH takeoff per observation),
-    those rays and no model. Returns the preferred solutions, the acceptable planes, the first
-    trial's rays and the inputs."""
+    `profile` the model files themselves. `rays` (one row per observation) replaces any of the
+    observations' azimuth, distance (m), takeoff angle (takeoff_hash, from the upward vertical; then no
+    model is used) and log10 S/P ratio (log_sp), written with write_input's decimals or, with `exact`,
+    in full. Returns the preferred solutions, the acceptable planes, the first trial's rays and the
+    inputs."""
     use, kwargs = catalog_kwargs(run)
     sp = kwargs.get("sp_ratios")
     order = np.roll(np.arange(len(cat.events)), -shift)
@@ -229,17 +255,24 @@ def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=N
         warnings.simplefilter("ignore")
         inputs = collect(reordered(order), stations, True, sp_ratios=sp,
                          takeoff_uncertainty=DEFAULTS["takeoff_uncertainty"], bottom=100000.0)
+    given = rays is not None and "takeoff_hash" in rays
     if rays is not None:
+        assert shift == 0 and len(rays) == len(inputs.observations)
         obs = inputs.observations.copy()
-        obs["azimuth"] = rays.azimuth.to_numpy()
-        obs["takeoff"] = 180 - rays.takeoff_hash.to_numpy()  # HASH measures from the upward vertical
+        for k in ("azimuth", "distance", "log_sp"):
+            if k in rays:
+                obs[k] = rays[k].to_numpy()
+        if given:
+            obs["takeoff"] = 180 - rays.takeoff_hash.to_numpy()  # HASH measures from the upward vertical
         inputs = dataclasses.replace(inputs, observations=obs)
     with tempfile.TemporaryDirectory() as wd:
         write_input(Path(wd, "hash.inp"), inputs, azimuth_uncertainty=DEFAULTS["azimuth_uncertainty"],
                     depth_uncertainty=DEFAULTS["depth_uncertainty"])
+        if exact:
+            in_full(Path(wd, "hash.inp"), rays)
         files = []
         for k, (model, name) in enumerate(zip(use, model_files(run))):
-            if rays is not None:
+            if given:
                 break
             files.append(f"vz{k + 1}.txt")
             if profile:
@@ -301,7 +334,14 @@ def run_driver(n, control, shift=0, bindir=V12["O3"]):
 
 
 def driver(n, control, shift=0, bindir=V12["O3"]):
+    """A sample driver's preferred solutions as its mechanism file prints them (whole degrees)."""
     return preferred(run_driver(n, control, shift, bindir)[0])
+
+
+def driver_full(n, control, shift=0, bindir=V12["O3"]):
+    """A sample driver's preferred solutions with the angles of its standard output (in full)."""
+    rows, _, log = run_driver(n, control, shift, bindir)
+    return preferred(exact_angles(rows, log))
 
 
 def read_out(text, sp):
@@ -332,18 +372,43 @@ def read_planes(text):
     return {k: pd.DataFrame(v, columns=["strike", "dip", "rake"]) for k, v in sets.items()}
 
 
-def driver_rays(stdout):
-    """The first trial's rays hash_driver2 prints for each event: per observation its station,
-    azimuth, takeoff angle (from the upward vertical) and polarity, then the event's ID."""
+def exact_angles(rows, stdout):
+    """A sample driver's solutions (read_out's rows, in the driver's order) with the angles it prints
+    in full on its standard output ("cid = <event> <solution> mech = <strike> <dip> <rake>", single
+    precision) instead of the whole degrees (NINT) of its mechanism file."""
+    mech = {(m[1], int(m[2])): [float(v) for v in m.group(3, 4, 5)]
+            for m in re.finditer(r"cid =\s+(\d+)\s+(\d+)\s+mech =\s+(\S+)\s+(\S+)\s+(\S+)", stdout)}
+    out, seen = [], {}
+    for r in rows:
+        seen[r["event_id"]] = seen.get(r["event_id"], 0) + 1
+        sdr = mech.pop((r["event_id"], seen[r["event_id"]]))
+        assert all(abs(v - r[k]) <= .5 for v, k in zip(sdr, angles)), r["event_id"]  # the file's NINT
+        out.append(dict(r, **dict(zip(angles, sdr))))
+    assert not mech
+    return out
+
+
+def driver_reading(stdout):
+    """The first trial's observations a sample driver prints for each event, in its order (those it
+    uses, polarities first): hash_driver2 "k station azimuth takeoff polarity", then "cid = <event>
+    npol = <n>"; the diagnostic hash_driver3 (40_build_hash_drivers.sh, O3-rays) "RAY k station
+    network channel azimuth takeoff polarity log10-S/P" (0 for a polarity), then "<event> <npol>
+    <polarities> <S/P ratios>". Takeoff angles from the upward vertical."""
     out, cur = {}, []
     for line in stdout.splitlines():
+        x = line.split()
+        if x[:1] == ["RAY"]:
+            cur.append(dict(station=x[2], network=x[3], channel=x[4], azimuth=float(x[5]),
+                            takeoff_hash=float(x[6]), polarity=int(x[7]), log_sp=float(x[8])))
+            continue
         m = re.match(r"\s*(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(-?\d+)\s*$", line)
         if m:
             cur.append(dict(station=m[2], azimuth=float(m[3]), takeoff_hash=float(m[4]), polarity=int(m[5])))
             continue
-        m = re.match(r"\s*cid =\s+(\d+)\s+npol =\s+(\d+)", line)
+        m = (re.match(r"\s*cid =\s+(\d+)\s+npol =\s+(\d+)\s*$", line)
+             or re.match(r"\s*(\d+)\s+(\d+)\s+\d+\s+\d+\s*$", line))
         if m:
-            assert len(cur) == int(m[2])
+            assert len(cur) == int(m[2]), m[1]
             out[m[1]] = pd.DataFrame(cur)
             cur = []
     return out
@@ -446,20 +511,23 @@ seis_reals = {run: [as_run[run]] + [seis_run(run, seed=k) for k in range(1, REAL
 assert events.depth.max() < V12_GRID["max_depth"]
 
 # --- 2. The original as distributed: HASH v1.2's sample drivers on the story's files ----------
-originals, first_rows, outside = {}, {}, {}
+# originals: as the mechanism files print them (whole degrees), compared with the bundled outputs and
+# between builds; originals_full: the angles of the drivers' standard output, compared with seis.
+originals, originals_full, first_rows, outside = {}, {}, {}, {}
 for run in FILE_RUNS:
     n, c = file_control(run)
     for build in V12:
-        reals = []
+        reals, reals_full = [], []
         # -O0: one realization, compared with -O3 and the bundled outputs only (section 3)
         for k in SHIFTS if build == "O3" else SHIFTS[:1]:
             rows, _, log = run_driver(n, c, shift=k, bindir=V12[build])
             reals.append(preferred(rows))
+            reals_full.append(preferred(exact_angles(rows, log)))
             if k == 0:
                 first_rows[run, build] = rows
                 # GET_TTS answers 999 for a trial depth outside the table, which hash_driver2 and 3 do not clamp
                 outside[run, build] = log.count("outside of velocity table depth range")
-        originals[run, build] = reals
+        originals[run, build], originals_full[run, build] = reals, reals_full
 # rot.inc: the build with a 5-degree smallest spacing prints the same, field for field
 rot5 = {run: int(same_printed(preferred(run_driver(*file_control(run), bindir=BUILD / "v1.2-rot5" / "O3")[0]),
                               originals[run, "O3"][0]).sum()) for run in FILE_RUNS}
@@ -469,7 +537,7 @@ assert all(v == 24 for v in rot5.values()), rot5
 like = {}
 for run in RUNS:
     if run == "1":
-        like[run] = originals["1", "O3"]  # hash_driver1: the same measured rays
+        like[run] = originals_full["1", "O3"]  # hash_driver1: the same measured rays
         continue
     like[run] = [hash_seis(run, shift=k)[0] for k in SHIFTS]
     both = oracle_catalog(run).merge(like[run][0], on="event_id", suffixes=("", "_d"))  # as seis's tests run it
@@ -491,7 +559,7 @@ for run in RUNS:
             df = df.merge(x[KEEP].rename(columns={k: f"{k}_{tag}" for k in KEEP[1:]}), on="event_id", how="left")
             df[f"{tag}_bundled"] = df.event_id.map(rotations(x, ref))
             if build == "O3":  # -O0 is not compared with seis (section 3)
-                df[f"seis_{tag}"] = df.event_id.map(rotations(s, x))
+                df[f"seis_{tag}"] = df.event_id.map(rotations(s, originals_full[run, build][0]))
     df.to_csv(OUT / f"oracle_example{run}.csv", index=False)
     med, tail = (10, 25) if run == "1" else (15, 35)
     summary.append(dict(
@@ -516,7 +584,7 @@ for run in FILE_RUNS:
     for build in V12:
         o = originals[run, build][0]
         m = o.merge(s, on="event_id", suffixes=("", "_seis"))
-        rb, rs = rotations(o, ref), rotations(s, o)
+        rb, rs = rotations(o, ref), rotations(s, originals_full[run, build][0])
         # -O0 is compared with the bundled output and with -O3, not with seis (section 3)
         vs_seis = dict(
             same_polarity_counts=int((m.n == m.n_seis).sum()), same_ratio_counts=int((m.ratios == m.ratios_seis).sum()),
@@ -636,7 +704,7 @@ for run in RUNS:
         continue  # identical to 3 on both sides (no event has a gap beyond the limits)
     if run != "1":
         monte_carlo(run, LIKE, like[run], seis_reals[run])
-    monte_carlo(run, ORIG, originals[run, "O3"], seis_reals[run])
+    monte_carlo(run, ORIG, originals_full[run, "O3"], seis_reals[run])
 pd.DataFrame(noise).to_csv(OUT / "oracle_noise.csv", index=False)
 pd.DataFrame(grades).to_csv(OUT / "oracle_grades.csv", index=False)
 
@@ -644,21 +712,17 @@ pd.DataFrame(grades).to_csv(OUT / "oracle_grades.csv", index=False)
 single, single_oracle = [], {}
 for run in ("1", "2", "3"):
     s = seis_run(run, n_trials=1)
-    o = driver(1, control(1, n_trials=1)) if run == "1" else hash_seis(run, n_trials=1)[0]
+    o = driver_full(1, control(1, n_trials=1)) if run == "1" else hash_seis(run, n_trials=1)[0]
     single_oracle[run] = o
     df = joined(s, o, "oracle")
     df["rotation"] = df.event_id.map(rotations(s, o))
     df.insert(0, "run", run)
-    df["printed_alike"] = pd.Series(pd.NA, index=df.index, dtype="boolean")
-    if run == "1":
-        df["printed_alike"] = df.event_id.map(printed_alike(s, o)).astype("boolean")
     single.append(df)
 single = pd.concat(single, ignore_index=True)
 single.to_csv(OUT / "oracle_single_trial.csv", index=False)
 pd.DataFrame([dict(
     run=run, events=len(g), same_polarity_counts=(g.n == g.n_oracle).sum(),
     same_ratio_counts=(g.ratios == g.ratios_oracle).sum(), same_grades=(g.grade == g.grade_oracle).sum(),
-    printed_identical=g.printed_alike.sum() if run == "1" else np.nan,
     median_rotation=g.rotation.median(), largest_rotation=g.rotation.max(),
     above_0_1=(g.rotation > .1).sum(), above_1=(g.rotation > 1).sum(),
     largest_probability_difference=(g.probability - g.probability_oracle).abs().max(),
@@ -669,15 +733,12 @@ pd.DataFrame([dict(
     for run, g in single.groupby("run", sort=False)]).to_csv(OUT / "oracle_single_trial_summary.csv", index=False)
 
 # --- 6. One trial, the causes: from what seis was given to the original's own reading ---------
-# Each step changes one thing; for example 3 the programs of the original run at -O3 and at -O0.
+# Each step changes one thing. The sample drivers' mechanisms are those of their standard output (in full).
 causes = []
 
 
-def cause(step, run, build, x, y, printed=False):
-    """One step: x against y; with `printed`, x is a sample driver's output (whole degrees), and the
-    events whose y rounds to it (on either nodal plane) are counted too."""
-    causes.append(dict(step=step, run=run, build=build, **stats(x, y),
-                       identical_as_printed=int(printed_alike(y, x).sum()) if printed else np.nan))
+def cause(step, run, build, x, y):
+    causes.append(dict(step=step, run=run, build=build, **stats(x, y)))
 
 
 exe = {"O3": V12["O3"] / "hash_seis"}
@@ -691,7 +752,7 @@ for run in ("2", "3"):
         tables_seis = hash_seis(run, REFERENCE, n_trials=1)[0]
         tables_v12 = hash_seis(run, exe[build], n_trials=1)[0]
         profile = hash_seis(run, exe[build], n_trials=1, profile=True)[0]
-        own = driver(n, c1, bindir=V12[build])
+        own = driver_full(n, c1, bindir=V12[build])
         cause("seis against hash_seis: seis's tables, the layers (as the study ran seis)", run, build,
               seis_default, tables_seis)
         cause("the tables: hash_seis with v1.2's against seis's, the layers", run, build, tables_v12, tables_seis)
@@ -700,38 +761,183 @@ for run in ("2", "3"):
               tables_v12)
         cause("seis against hash_seis: v1.2's tables, the vz file", run, build, seis_profile, profile)
         cause("the drivers' reading: the sample driver against hash_seis, v1.2's tables, the vz file", run, build,
-              own, profile, printed=True)
-        cause("everything: the sample driver against seis as the study ran it", run, build, own, seis_default,
-              printed=True)
-
-# The drivers' reading, example 2: hash_driver2's own first-trial rays, given to hash_seis with the
-# study's observations (polarities and onsets), against hash_driver2 itself; then the rays compared
-# with the ones hash_seis traces in the same file and tables from the study's geometry.
-n, c1 = file_control("2", n_trials=1)
-rows2, planes2, log2 = run_driver(n, c1)
-own2, rays2 = preferred(rows2), driver_rays(log2)
-_, _, obs_profile, inputs2 = hash_seis("2", exe["O3"], n_trials=1, profile=True)
-ids2 = inputs2.events.event_id.to_numpy()
-obs2 = inputs2.observations
-rays_all = pd.DataFrame(dict(azimuth=obs2.azimuth.to_numpy(), takeoff_hash=90.0))  # unused: beyond max_distance
-mine = []
-for k, e in enumerate(ids2):
-    # the driver lists the observations it uses, as hash_seis does (both leave out those beyond max_distance)
-    d, lo = rays2[e], inputs2.offsets[k]
-    t = obs_profile[obs_profile.event_index == k].sort_values("observation")
-    at = lo + t.observation.to_numpy()
-    assert len(d) == len(t) and (d.polarity.to_numpy() == obs2.polarity.to_numpy()[at]).all(), e  # in order
-    rays_all.loc[at, ["azimuth", "takeoff_hash"]] = d[["azimuth", "takeoff_hash"]].to_numpy()
-    mine.append(d.assign(event_id=e, observation=t.observation.to_numpy(), azimuth_seis=t.azimuth.to_numpy(),
-                         takeoff_seis=t.takeoff_hash.to_numpy()))
-mine = pd.concat(mine, ignore_index=True)
-given, planes_given, _, _ = hash_seis("2", exe["O3"], n_trials=1, rays=rays_all)
-az = (mine.azimuth - mine.azimuth_seis + 180) % 360 - 180
-mine["azimuth_difference"], mine["takeoff_difference"] = az.abs(), (mine.takeoff_hash - mine.takeoff_seis).abs()
-mine.to_csv(OUT / "oracle_driver_rays.csv", index=False)
-cause("the drivers' rays: the sample driver against hash_seis given the driver's rays", "2", "O3", own2, given,
-      printed=True)
+              own, profile)
+        cause("everything: the sample driver against seis as the study ran it", run, build, own, seis_default)
 pd.DataFrame(causes).to_csv(OUT / "oracle_causes.csv", index=False)
+
+# --- 6b. The drivers' reading, replayed: each driver's own first trial -------------------------
+# hash_driver2 prints its first trial's rays; the diagnostic copy of hash_driver3 (O3-rays) its rays and
+# S/P ratios. Joined with the observations the study gave seis (by event, in order: both list the ones
+# they use, polarities first), they replace the study's in hash_seis (v1.2's build, no model), written
+# in full or with write_input's decimals, and in seis; then one input at a time; then the drivers'
+# geometry is computed from the files and traced by hash_seis in the vz file.
+RAYS3 = BUILD / "v1.2" / "O3-rays"
+DEGRAD = 180 / 3.1415927  # the drivers' degrad
+by_code = dict(tuple(stations.groupby("station")))
+corrections_read = {}  # (station, channel) -> GET_COR's value: its FORMAT reads columns 13-19
+for line in (root / "north3.statcor").read_text().splitlines():
+    corrections_read[line[:4].strip(), line[6:9]] = (float(line[13:20]), float(line[12:19]))
+
+
+def flat_earth(lat, lon, slat, slon):
+    """The sample drivers' distance (m) and azimuth (hash_driver2.f, hash_driver3.f): 111.2 km per
+    degree, the longitude difference scaled by the cosine of the event's latitude."""
+    dx = (slon - lon) * 111.2 * np.cos(lat / DEGRAD)
+    dy = (slat - lat) * 111.2
+    return np.hypot(dx, dy) * 1000, (90 - np.arctan2(dy, dx) * DEGRAD) % 360
+
+
+def angle_difference(a, b):
+    return np.abs((np.asarray(a, float) - np.asarray(b, float) + 180) % 360 - 180)
+
+
+def station_rows(j):
+    """For each observation of j: the row of scsn.stations with its code whose flat-earth azimuth is the
+    driver's (and how far off, across the ray, in m), and how far (m) it is from the row seis used (the
+    one whose WGS84 geodesic gives the study's distance and azimuth)."""
+    out = []
+    for r in j.itertuples():
+        c = by_code[r.station]
+        lat, lon = c.latitude.to_numpy(), c.longitude.to_numpy()
+        fd, fa = flat_earth(r.latitude, r.longitude, lat, lon)
+        i = int(angle_difference(fa, r.azimuth).argmin())
+        gd, ga, _ = gps2dist_azimuth(np.full(len(c), r.latitude), np.full(len(c), r.longitude), lat, lon)
+        mine = np.flatnonzero((angle_difference(ga, r.azimuth_seis) < 1e-6) & (np.abs(gd - r.distance_seis) < 1e-3))
+        assert len(mine), (r.event_id, r.station)
+        k = mine[0]
+        offset = gps2dist_azimuth(lat[mine], lon[mine], np.full(len(mine), lat[i]), np.full(len(mine), lon[i]))[0]
+        out.append(dict(flat_distance=fd[i], flat_azimuth=fa[i],
+                        row_residual=np.radians(angle_difference(fa[i], r.azimuth)) * fd[i],
+                        station_offset=float(offset.min()), flat_distance_seis_row=fd[k], flat_azimuth_seis_row=fa[k]))
+    return pd.DataFrame(out, index=j.index)
+
+
+# Within the prints: hash_seis prints angles with two decimals, which moves a mechanism by at most 0.015
+# degrees (three rotations of up to 0.005); the drivers print the probability and misfit with two decimals
+# (0.005) and hash_seis with four (0.00005). The drivers' angles are single precision in full.
+WITHIN_PRINT = dict(rotation=0.015, probability=0.00505, misfit=0.00505)
+
+
+def against(label, run, x, own, rounded=None, **extra):
+    """One replay: x against the driver's own one-trial solutions (`sampled`: the events of the run with
+    more than 500 acceptable mechanisms in seis, which HASH samples at random); with `rounded`, also
+    each event's rotation from that replay's mechanism."""
+    m = x.merge(own, on="event_id", suffixes=("", "_driver"))
+    assert len(m) == 24, label
+    rot = rotations(x, own)
+    replay_events.append(pd.DataFrame(dict(
+        run=run, replay=label, event_id=rot.index, rotation=rot.to_numpy(), sampled=rot.index.isin(sampled),
+        rotation_from_rounded=np.nan if rounded is None else rotations(x, rounded).loc[rot.index].to_numpy())))
+    dp, dm = (m.probability - m.probability_driver).abs().max(), (m.misfit - m.misfit_driver).abs().max()
+    same = int(((m.grade == m.grade_driver) & (m.n == m.n_driver) & (m.ratios == m.ratios_driver)).sum())
+    replays.append(dict(run=run, replay=label, **stats(x, own), above_0_01=int((rot > .01).sum()),
+                        same_grades_and_counts=same, largest_probability_difference=float(dp),
+                        largest_misfit_difference=float(dm), largest_rotation_not_sampled=float(
+                            rot[~rot.index.isin(sampled)].max()),
+                        within_print=bool(rot.max() <= WITHIN_PRINT["rotation"] and dp <= WITHIN_PRINT["probability"]
+                                          and dm <= WITHIN_PRINT["misfit"] and same == 24), **extra))
+
+
+reading_tables, replays, replay_events, replay_sets = [], [], [], {}
+for run in ("2", "3"):
+    n, c1 = file_control(run, n_trials=1)
+    rows, planes_driver, log = run_driver(n, c1, bindir=RAYS3 if run == "3" else V12["O3"])
+    own = preferred(exact_angles(rows, log))
+    if run == "3":  # the diagnostic copy prints what the unmodified driver prints, with one trial and thirty
+        assert same_printed(preferred(rows), driver(n, c1)).all()
+        assert same_printed(driver(*file_control(run), bindir=RAYS3), originals[run, "O3"][0]).all()
+    reading = driver_reading(log)
+    _, _, traced, inputs = hash_seis(run, exe["O3"], n_trials=1, profile=True)
+    obs, ev = inputs.observations, inputs.events
+    parts = []
+    for k, e in enumerate(ev.event_id):
+        d = reading[e]
+        t = traced[traced.event_index == k].sort_values("observation")
+        at = inputs.offsets[k] + t.observation.to_numpy()
+        assert len(d) == len(t) and (d.polarity.to_numpy() == obs.polarity.to_numpy()[at]).all(), (run, e)
+        parts.append(d.assign(event_id=e, observation=t.observation.to_numpy(), position=at,
+                              latitude=ev.latitude.iat[k], longitude=ev.longitude.iat[k],
+                              takeoff_seis=t.takeoff_hash.to_numpy()))
+    j = pd.concat(parts, ignore_index=True)
+    if "log_sp" not in j:
+        j["log_sp"] = 0.0
+    j["azimuth_seis"] = obs.azimuth.to_numpy()[j.position]
+    j["distance_seis"] = obs.distance.to_numpy()[j.position]
+    j["log_sp_seis"] = obs.log_sp.to_numpy()[j.position]
+    j = j.join(station_rows(j))
+    j["azimuth_difference"] = angle_difference(j.azimuth, j.azimuth_seis)
+    j["takeoff_difference"] = (j.takeoff_hash - j.takeoff_seis).abs()
+    j["log_sp_difference"] = j.log_sp - j.log_sp_seis
+    if run == "3":  # the S/P ratios against the correction GET_COR reads (its FORMAT drops the 4th decimal)
+        sp = j[j.polarity == 0].merge(a[["event_id", "station", "observed_channel", "channel", "correction"]],
+                                      left_on=["event_id", "station", "channel"],
+                                      right_on=["event_id", "station", "observed_channel"],
+                                      suffixes=("", "_corrections"), validate="1:1")
+        assert len(sp) == (j.polarity == 0).sum()
+        read = np.array([corrections_read[x, c] for x, c in zip(sp.station, sp.channel_corrections)])
+        assert np.array_equal(read[:, 0], sp.correction.to_numpy())  # the study's: the file's four decimals
+        j.loc[j.polarity == 0, "correction_read_difference"] = (read[:, 0] - read[:, 1])
+    reading_tables.append(j.drop(columns=["position", "latitude", "longitude"]).assign(run=run))
+
+    def values(**cols):
+        """One row per observation: the study's values, with `cols` (arrays over j's rows) at j's."""
+        r = pd.DataFrame(dict(azimuth=obs.azimuth.to_numpy(), distance=obs.distance.to_numpy(),
+                              log_sp=obs.log_sp.to_numpy()))
+        if "takeoff_hash" in cols:
+            r["takeoff_hash"] = 90.0  # observations hash_seis leaves out (beyond max_distance, emergent)
+        for k, v in cols.items():
+            r.loc[j.position.to_numpy(), k] = np.asarray(v, float)
+        return r
+
+    # seis first, for the events it samples (more than 500 acceptable mechanisms)
+    reading_cols = dict(azimuth=j.azimuth, takeoff_hash=j.takeoff_hash, log_sp=j.log_sp)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        arrays = hash.focal_mechanism_inputs(cat, stations, catalog_kwargs(run)[0], sp_ratios=catalog_kwargs(run)[1].get(
+            "sp_ratios"), max_distance=catalog_kwargs(run)[1]["max_distance"])
+    v = values(**reading_cols)
+    given_arrays = dict(arrays, azimuth=v.azimuth.to_numpy(), takeoff=180 - v.takeoff_hash.to_numpy(),
+                        log_sp_ratio=v.log_sp.to_numpy(), azimuth_sigma=np.zeros(len(v)),
+                        takeoff_sigma=np.zeros(len(v)))
+    for k in ("tables", "depth", "depth_sigma"):
+        given_arrays.pop(k)
+    r = hash.focal_mechanisms_arrays(**given_arrays, **dict(options, n_trials=1, seed=0), max_output=500,
+                                     max_distance=catalog_kwargs(run)[1]["max_distance"],
+                                     min_observations=catalog_kwargs(run)[1].get("min_observations", 8))
+    seis_given = arrays_rows(r, arrays["event_id"])
+    sampled = set(np.asarray(arrays["event_id"])[r["n_acceptable"] > 500])
+    full, planes_full, _, _ = hash_seis(run, exe["O3"], n_trials=1, rays=values(**reading_cols), exact=True)
+    against("hash_seis given the driver's reading, in full", run, full, own)
+    rounded, planes_rounded, _, _ = hash_seis(run, exe["O3"], n_trials=1, rays=values(**reading_cols))
+    against("hash_seis given the driver's reading, with write_input's decimals", run, rounded, own)
+    against("seis given the driver's reading", run, seis_given, own, sampled_events=len(sampled),
+            seis_against_hash_seis_median=float(rotations(seis_given, full).median()),
+            seis_against_hash_seis_largest=float(rotations(seis_given, full).max()))
+    if run == "2":
+        replay_sets.update(driver=planes_driver, full=planes_full, rounded=planes_rounded, ids=ev.event_id.to_numpy(),
+                           own=own, given_full=full, given_rounded=rounded)
+    if run == "3":
+        x = hash_seis(run, exe["O3"], n_trials=1, rays=values(azimuth=j.azimuth, takeoff_hash=j.takeoff_hash),
+                      exact=True)[0]
+        against("hash_seis given the driver's rays, the study's S/P ratios", run, x, own)
+        x = hash_seis(run, exe["O3"], n_trials=1, profile=True, rays=values(log_sp=j.log_sp), exact=True)[0]
+        against("hash_seis given the driver's S/P ratios, its own rays (the vz file)", run, x, own)
+    # the drivers' geometry, from the files: flat earth from the station row the driver used, traced by
+    # hash_seis in the vz file (with the driver's S/P ratios); then from the rows seis used
+    flat_rows = dict(azimuth=j.flat_azimuth, distance=j.flat_distance, log_sp=j.log_sp)
+    x, _, traced_flat, _ = hash_seis(run, exe["O3"], n_trials=1, profile=True, rays=values(**flat_rows), exact=True)
+    t = traced_flat.assign(position=inputs.offsets[traced_flat.event_index.to_numpy()] + traced_flat.observation)
+    t = t.set_index("position").loc[j.position]
+    reading_tables[-1]["takeoff_flat"] = t.takeoff_hash.to_numpy()
+    against("hash_seis on the drivers' geometry: flat earth, the driver's station rows, the vz file", run, x, own,
+            rounded=rounded, largest_takeoff_difference=float(np.abs(t.takeoff_hash.to_numpy() - j.takeoff_hash.to_numpy()).max()))
+    x = hash_seis(run, exe["O3"], n_trials=1, profile=True, exact=True,
+                  rays=values(azimuth=j.flat_azimuth_seis_row, distance=j.flat_distance_seis_row, log_sp=j.log_sp))[0]
+    against("hash_seis on flat earth from seis's station rows, the vz file", run, x, own, rounded=rounded)
+reading_tables = pd.concat(reading_tables, ignore_index=True)
+pd.concat(replay_events, ignore_index=True).to_csv(OUT / "oracle_driver_replay_events.csv", index=False)
+reading_tables.to_csv(OUT / "oracle_driver_rays.csv", index=False)
+pd.DataFrame(replays).to_csv(OUT / "oracle_driver_replays.csv", index=False)
 PRINT_STEP = 0.005  # both originals print the planes' angles with two decimals: rounding moves each by this
 
 
@@ -785,8 +991,9 @@ r1 = hash.focal_mechanisms_arrays(
     np.r_[0, counts.cumsum()], takeoff=p.takeoff.to_numpy(),
     azimuth_sigma=p.azimuth_uncertainty.fillna(0).to_numpy(), takeoff_sigma=p.takeoff_uncertainty.fillna(0).to_numpy(),
     event_id=events1.event_id.to_numpy(), max_output=500, max_distance=120000, **dict(options, n_trials=1, seed=0))
-rows, planes1, _ = run_driver(1, control(1, n_trials=1))
-assert np.array_equal(preferred(rows)[angles].to_numpy(), single_oracle["1"][angles].to_numpy())  # section 5's run
+rows, planes1, log1 = run_driver(1, control(1, n_trials=1))
+assert np.array_equal(preferred(exact_angles(rows, log1))[angles].to_numpy(),
+                      single_oracle["1"][angles].to_numpy())  # section 5's run
 acc1 = pd.DataFrame({k: r1[f"acceptable_{k}"] for k in ("event", "strike", "dip", "rake")})
 sets_in["1"] = [(e, acc1[acc1.event == k], r1["n_acceptable"][k], planes1[str(e)], np.nan, "hash_driver1")
                 for k, e in enumerate(events1.event_id)]
@@ -830,23 +1037,25 @@ for run, items in sets_in.items():
             largest_takeoff_difference=rays_in[run].loc[k] if run in rays_in else np.nan,
             rotation=single_run.loc[event_id, "rotation"],
             probability_difference=abs(single_run.loc[event_id, "probability"]
-                                       - single_run.loc[event_id, "probability_oracle"]),
-            printed_alike=single_run.loc[event_id, "printed_alike"]))
+                                       - single_run.loc[event_id, "probability_oracle"])))
 inside = pd.DataFrame(inside)
 inside.to_csv(OUT / "oracle_single_trial_sets.csv", index=False)
 
-# hash_driver2's own sets against hash_seis's on hash_driver2's rays (both printed: two bounds)
-given_alike = printed_alike(given, own2)
-given_rotation = rotations(own2, given)
+# hash_driver2's own sets against hash_seis's given its reading, in full and with write_input's decimals
+# (both printed: two bounds)
 ray_events = []
-for k, e in enumerate(ids2):
-    sd, sg = tensors(planes2[str(e)]), tensors(planes_given[planes_given.event_index == k])
-    ray_events.append(dict(event_id=e, acceptable_driver=len(sd), acceptable_given=len(sg), common=matched(sd, sg, tol),
-                           largest_azimuth_difference=mine.azimuth_difference[mine.event_id == e].max(),
-                           largest_takeoff_difference=mine.takeoff_difference[mine.event_id == e].max(),
-                           rotation_given=given_rotation.loc[e], printed_alike=bool(given_alike.loc[e]),
-                           same_grade=bool((own2.set_index("event_id").grade.loc[e]
-                                            == given.set_index("event_id").grade.loc[e]))))
+rr = reading_tables[reading_tables.run == "2"]
+rot_full = rotations(replay_sets["given_full"], replay_sets["own"])
+rot_rounded = rotations(replay_sets["given_rounded"], replay_sets["own"])
+for k, e in enumerate(replay_sets["ids"]):
+    sd = tensors(replay_sets["driver"][str(e)])
+    sf = tensors(replay_sets["full"][replay_sets["full"].event_index == k])
+    sr = tensors(replay_sets["rounded"][replay_sets["rounded"].event_index == k])
+    ray_events.append(dict(event_id=e, acceptable_driver=len(sd), acceptable_full=len(sf), common_full=matched(sd, sf, tol),
+                           acceptable_rounded=len(sr), common_rounded=matched(sd, sr, tol),
+                           rotation_full=rot_full.loc[e], rotation_rounded=rot_rounded.loc[e],
+                           largest_azimuth_difference=rr.azimuth_difference[rr.event_id == e].max(),
+                           largest_takeoff_difference=rr.takeoff_difference[rr.event_id == e].max()))
 ray_events = pd.DataFrame(ray_events)
 ray_events.to_csv(OUT / "oracle_driver_rays_events.csv", index=False)
 
@@ -855,7 +1064,8 @@ compiler = []
 for run in FILE_RUNS:
     x, y = originals[run, "O3"][0], originals[run, "O0"][0]
     compiler.append(dict(run=run, program=f"hash_driver{run[0]}, v1.2", trials=30, against="-O3",
-                         identical_printed_fields=int(same_printed(y, x).sum()), **stats(y, x)))
+                         identical_printed_fields=int(same_printed(y, x).sum()),
+                         **stats(originals_full[run, "O0"][0], originals_full[run, "O3"][0])))
 for run in like_O0:
     compiler.append(dict(run=run, program="hash_seis, seis's tables", trials=30, against="-O3",
                          identical_printed_fields=np.nan, **stats(like_O0[run], like[run][0])))
@@ -865,11 +1075,12 @@ for run in ("2", "3"):
                          **stats(hash_seis(run, SEIS_TABLES_O0, n_trials=1)[0], single_oracle[run])))
 for run in ("3", "3_all"):
     for build in ("O3-fmamp-O0", "O3-init-zero"):
-        z = driver(*file_control(run), bindir=BUILD / "v1.2" / build)
-        for against in ("O3", "O0"):
-            compiler.append(dict(run=run, program=f"hash_driver3, v1.2, {build}", trials=30, against=f"-{against}",
-                                 identical_printed_fields=int(same_printed(z, originals[run, against][0]).sum()),
-                                 **stats(z, originals[run, against][0])))
+        rows, _, log = run_driver(*file_control(run), bindir=BUILD / "v1.2" / build)
+        z, zf = preferred(rows), preferred(exact_angles(rows, log))
+        for o in ("O3", "O0"):
+            compiler.append(dict(run=run, program=f"hash_driver3, v1.2, {build}", trials=30, against=f"-{o}",
+                                 identical_printed_fields=int(same_printed(z, originals[run, o][0]).sum()),
+                                 **stats(zf, originals_full[run, o][0])))
 pd.DataFrame(compiler).to_csv(OUT / "oracle_compiler.csv", index=False)
 
 # --- The tolerances, observed values and verdicts --------------------------------------------
@@ -896,15 +1107,7 @@ for run, g in single.groupby("run", sort=False):
         "same grades, polarity and S/P counts": dict(tolerance="all", observed=int(counts_same.sum()),
                                                      met=bool(counts_same.all()))}
     if run == "1":
-        # hash_driver1 prints whole degrees and probabilities to 0.01: rounding alone moves a mechanism by up to
-        # about a degree, so the rotation limits do not apply, and it is compared as printed instead
-        why = "not applicable: hash_driver1 prints whole degrees"
-        for k in ("median rotation, degrees", "events above 0.1 degree", "events above 0.1 degree, not sampled"):
-            entry[k].update(met=None, applicable=False, reason=why)
-        alike = g.printed_alike.to_numpy(dtype=bool)
-        entry["identical as printed (whole degrees, either plane), not sampled"] = dict(
-            tolerance="all", observed=f"{int(alike[unsampled].sum())} of {int(unsampled.sum())}",
-            met=bool(alike[unsampled].all()))
+        # hash_driver1's angles are those of its standard output, in full; its probabilities have two decimals
         entry["largest probability difference, not sampled"].update(
             tolerance=.005, reason="the rounding of the printed probability (0.01)",
             met=bool(gp[unsampled].max() <= .005 + 1e-12))
@@ -918,7 +1121,19 @@ save("oracle_tolerances", {
                             "The -O0 builds are not compared with seis: at -O0 HASH v1.2's FOCALAMP_MC ignores the "
                             "S/P ratios after the first event (seis PR #47)", **mc_limits},
     "acceptable_sets": dict(print_step_degrees=PRINT_STEP, rounding_bound=tol / 3, tolerance=tol,
-                            nearest_distinct_mechanisms=closest)})
+                            nearest_distinct_mechanisms=closest),
+    "drivers_reading": {
+        "note": "hash_seis (v1.2's build, -O3) given each sample driver's own first-trial reading in full, against "
+                "the driver with one trial: the same within the prints (hash_seis prints angles with two decimals, "
+                "the drivers probabilities and misfits with two); results/oracle_driver_replays.csv",
+        **{run: {k: dict(tolerance=WITHIN_PRINT[t], observed=float(r[o]), met=bool(r[o] <= WITHIN_PRINT[t]))
+                 for k, t, o in (("largest rotation, degrees", "rotation", "largest_rotation"),
+                                 ("largest probability difference", "probability", "largest_probability_difference"),
+                                 ("largest misfit difference", "misfit", "largest_misfit_difference"))}
+                | {"same grades, polarity and S/P counts": dict(tolerance=24, observed=int(r.same_grades_and_counts),
+                                                                met=bool(r.same_grades_and_counts == 24))}
+            for run, r in pd.DataFrame(replays).query("replay == \"hash_seis given the driver's reading, in full\"")
+                                                .set_index("run").iterrows()}}})
 save("oracle_inputs", dict(
     realizations=REALIZATIONS, shifts=SHIFTS, seeds=list(range(REALIZATIONS)),
     compiler=(BUILD / "compiler.txt").read_text().strip(),
