@@ -8,7 +8,7 @@ These are the scripts, data sources and environment record of the case study at 
    python3.14 -m venv .venv
    . .venv/bin/activate
    pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
-   pip install "seis[io,seisbench] @ git+https://github.com/seisbrain/seis@12fec0c42d1641ef5de059da12d05f4818e26159" "seisbench==0.13.0" "pyocto==0.2.2" "sourcespec==1.8" matplotlib
+   pip install "seis[io,seisbench] @ git+https://github.com/seisbrain/seis@12fec0c42d1641ef5de059da12d05f4818e26159" "seisbench==0.13.0" "pyocto==0.2.2" "sourcespec==1.8" obspy==1.5.2 matplotlib
    ```
 
    SeisBench is the oracle of the picks, PyOcto 0.2.2, the version seis's Octo ports, the oracle of the association, ObsPy (installed with seis) the oracle of the response removal and the Wood–Anderson records, and SourceSpec 1.8 the oracle of the local magnitudes and the moment magnitude. seis's cross-correlation delays have no original program; `scripts/46_oracle_delays.py` checks every delay the relocation uses against ObsPy's `correlate_template`.
