@@ -21,7 +21,8 @@ The comparisons:
    statistics and limits of seis's Monte-Carlo test diff_mc.rs; and each side's numbers against the
    SCSN catalog, as the study reports them.
 3. One trial (nothing random but the random subsets of events with more than 500 acceptable
-   mechanisms): seis's one-trial test limits (tests/oracle_tests/test_hash.py).
+   mechanisms): seis's one-trial test limits (tests/oracle_tests/test_hash.py), and on the sampled
+   events eight realizations of each side against the original's own spread.
 """
 
 from pathlib import Path
@@ -108,9 +109,9 @@ def rows(result):
         out.append(dict(event_id=f.event_id.split("=")[-1], grade=f.quality, n=f.station_polarity_count,
                         misfit=f.misfit, probability=f.probability, strike=f.strike_1, dip=f.dip_1, rake=f.rake_1,
                         rms_angle=int(rms[1]) if rms else np.nan, aux_rms_angle=int(aux[1]) if aux else np.nan,
-                        n_acceptable=int(n_acc[1]) if n_acc else np.nan))
+                        n_acceptable=int(n_acc[1]) if n_acc else np.nan, gap=f.azimuthal_gap))
     return pd.DataFrame(out, columns=["event_id", "grade", "n", "misfit", "probability", "strike", "dip", "rake",
-                                      "rms_angle", "aux_rms_angle", "n_acceptable"])
+                                      "rms_angle", "aux_rms_angle", "n_acceptable", "gap"])
 
 
 def seis_run(run, n_trials=30, seed=0, legacy=False):
@@ -146,9 +147,11 @@ for run in RUNS:
 
 # --- 2. Thirty trials: eight realizations of each side ------------------------------------------
 # diff_mc.rs's statistics (seis's PORTING.md for HASH, "Differential tests and tolerances"): its median
-# (the upper middle value), the uncertainty as the mean of the two planes' RMS angles (whole degrees on
-# both sides, as hash_seis prints them and the catalog records them), the standard error of the bias;
-# each statistic per pair of realizations, averaged over the pairs. Events solved by one side only
+# (the upper middle value), the uncertainty as the mean of the two planes' RMS angles, the standard
+# error of the bias; each statistic per pair of realizations, averaged over the pairs. Adapted:
+# the RMS angles are in whole degrees on both sides, as both catalogs record them (diff_mc.rs takes
+# them unrounded), and diff_mc.rs's two realizations a side become eight (the bias's standard error
+# from the spread of each side's realizations about its first). Events solved by one side only
 # count as failure disagreements.
 seis_reals = {run: [as_run[run]] + [seis_run(run, seed=k) for k in range(1, REALIZATIONS)] for run in RUNS}
 legacy_reals = {run: [seis_run(run, seed=k, legacy=True) for k in range(REALIZATIONS)] for run in RUNS}
@@ -167,7 +170,7 @@ def uncertainty(r):
 def pair_stats(x, y):
     m = x.assign(var=uncertainty(x)).merge(y.assign(var=uncertainty(y)), on="event_id")
     rot = rotations(x, y)
-    return dict(median=upper_median(rot), mean=float(rot.mean()),
+    return dict(median=upper_median(rot), mean=float(rot.mean()), largest=float(rot.max()),
                 probability=float((m.probability_x - m.probability_y).abs().mean()),
                 uncertainty=float((m.var_x - m.var_y).abs().mean()), grades=int((m.grade_x != m.grade_y).sum()),
                 failures=len(set(x.event_id) ^ set(y.event_id)))
@@ -200,8 +203,9 @@ def monte_carlo(run, side, s, o):
     means = {}
     for kind, pp in pairs.items():
         stt = [pair_stats(x, y) for x, y in pp]
-        means[kind] = {k: float(np.mean([x[k] for x in stt])) for k in stt[0]}
-        noise.append(dict(run=run, seis=side, pair=kind, pairs=len(pp), **{f"mean_{k}": v for k, v in means[kind].items()}))
+        means[kind] = {k: float(np.mean([x[k] for x in stt])) for k in stt[0] if k != "largest"}
+        noise.append(dict(run=run, seis=side, pair=kind, pairs=len(pp), **{f"mean_{k}": v for k, v in means[kind].items()},
+                          largest_rotation=max(x["largest"] for x in stt)))
     so, oo = means["seis-oracle"], means["oracle-oracle"]
     limits = {f"{k} ({what})": (1.25 * oo[k] + add, so[k]) for k, what, add in (
         ("median", "median rotation, degrees", 1), ("mean", "mean rotation, degrees", 1),
@@ -214,7 +218,11 @@ def monte_carlo(run, side, s, o):
         b, se, n = bias(s, o, k)
         out[f"{k} bias"] = dict(tolerance=f"within 3 standard errors ({3 * se:.4f})", observed=b, events=n,
                                 met=bool(abs(b) <= 3 * se))
-    out["all met"] = all(v["met"] for v in out.values())
+    common = out["probability bias"]["events"]
+    out["events"] = dict(tolerance="at least 10", observed=common, met=common >= 10,
+                         reason="diff_mc.rs asserts at least 10 events solved in every realization before its "
+                                "limits; with fewer, the limits are reported but decide nothing")
+    out["all met"] = all(v["met"] for v in out.values() if isinstance(v, dict))
     mc_limits.setdefault(side, {})[run] = out
 
 
@@ -244,6 +252,8 @@ for run in RUNS:
     m = s.merge(o, on="event_id", suffixes=("", "_oracle"), how="outer")
     m["rotation"] = m.event_id.map(rotations(s, o))
     m["rotation_legacy"] = m.event_id.map(rotations(lg, o))
+    m["rotation_scsn"] = m.event_id.map(rotations(ref, s))
+    m["rotation_scsn_oracle"] = m.event_id.map(rotations(ref, o))
     m.insert(0, "run", run)
     pairs.append(m)
 pd.concat(pairs, ignore_index=True).to_csv(OUT / "oracle_mechanisms.csv", index=False)
@@ -270,6 +280,8 @@ for run in RUNS:
         rot, gp = both.rotation.to_numpy(), (both.probability - both.probability_oracle).abs().to_numpy()
         unsampled = ~sampled.to_numpy()
         same = ((both.grade == both.grade_oracle) & (both.n == both.n_oracle)).to_numpy()
+        # gaps: the original truncates them to whole degrees, seis as run does not (deviation 3)
+        same_gap = (both.gap == both.gap_oracle) if legacy else (np.floor(both.gap) == both.gap_oracle)
         single.append(both.drop(columns="_merge").assign(run=run, seis=side, sampled=sampled))
         one_trial.setdefault(side, {})[run] = {
             "solved by both": dict(tolerance="all", observed=f"{len(both)} of {len(m)}", met=bool(len(both) == len(m))),
@@ -284,14 +296,60 @@ for run in RUNS:
             "largest probability difference, not sampled": dict(
                 tolerance=.01, observed=largest(gp[unsampled]), met=at_most(gp[unsampled], .01)),
             "same grades and polarity counts": dict(tolerance="all", observed=int(same.sum()), met=bool(same.all())),
+            "same azimuthal gaps": dict(tolerance="all", observed=int(same_gap.sum()), met=bool(same_gap.all()),
+                                        reason="as run, seis's gap rounded down: the original truncates (deviation 3)"),
             "largest misfit difference": dict(tolerance=None, observed=float((both.misfit - both.misfit_oracle).abs().max()),
                                               met=None, reason="no limit: seis's one-trial test compares grades"),
             "sampled events": len(both[sampled]), "largest rotation, not sampled": largest(rot[unsampled])}
 pd.concat(single, ignore_index=True).to_csv(OUT / "oracle_single_trial.csv", index=False)
+
+# One trial, eight realizations of each side (seis with legacy_hash_v12=True): on the events HASH
+# samples, nothing but the random subsets differs, so they are compared with the original's own
+# spread, by diff_mc.rs's scatter rules (1.25 times the original against itself, plus 1 degree, 0.01).
+single_noise, one_trial_sampled = [], {}
+for run in RUNS:
+    o = [oracle_run(run, n_trials=1, shift=k) for k in SHIFTS]
+    sr = [seis_run(run, n_trials=1, seed=k, legacy=True) for k in range(REALIZATIONS)]
+    sampled_ids = set(sr[0].event_id[sr[0].n_acceptable > 500])
+    if not sampled_ids:
+        continue
+
+    def sampled_stats(x, y):
+        rot = rotations(x, y)
+        rot = rot[rot.index.isin(sampled_ids)]
+        m = x.merge(y, on="event_id")
+        m = m[m.event_id.isin(sampled_ids)]
+        return dict(median=float(rot.median()), mean=float(rot.mean()), largest=float(rot.max()),
+                    probability=float((m.probability_x - m.probability_y).abs().mean()))
+
+    means = {}
+    for kind, pp in (("oracle-oracle", [(o[0], o[k]) for k in range(1, REALIZATIONS)]),
+                     ("seis-oracle", [(sr[k], o[k]) for k in range(REALIZATIONS)])):
+        st = [sampled_stats(x, y) for x, y in pp]
+        means[kind] = {k: float(np.mean([x[k] for x in st])) for k in ("median", "mean", "probability")}
+        means[kind]["largest"] = float(max(x["largest"] for x in st))
+        single_noise.append(dict(run=run, pair=kind, pairs=len(pp), sampled_events=len(sampled_ids), **means[kind]))
+    so, oo = means["seis-oracle"], means["oracle-oracle"]
+    one_trial_sampled[run] = {
+        "sampled events": len(sampled_ids),
+        **{f"{k} ({what})": dict(tolerance=1.25 * oo[k] + add, observed=so[k], met=bool(so[k] <= 1.25 * oo[k] + add))
+           for k, what, add in (("median", "mean of the median rotations, degrees", 1),
+                                ("mean", "mean of the mean rotations, degrees", 1),
+                                ("probability", "mean absolute probability difference", .01))},
+        "largest rotation, seis against the original": so["largest"],
+        "largest rotation, the original against itself": oo["largest"],
+        "events": dict(tolerance="at least 10", observed=len(sampled_ids), met=len(sampled_ids) >= 10,
+                       reason="as diff_mc.rs asks of its events; with fewer, the limits are reported but decide "
+                              "nothing")}
+pd.DataFrame(single_noise).to_csv(OUT / "oracle_single_trial_noise.csv", index=False)
 save("oracle_tolerances", {
     "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial "
               "limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
     "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at bbe14a0, -O3), as "
               "seis.test.reference.hash.focal_mechanisms runs it",
     "monte_carlo": mc_limits, "one_trial": one_trial,
+    "one_trial_sampled": dict(
+        note="one trial, eight realizations of each side (seis with legacy_hash_v12=True), the events with more "
+             "than 500 acceptable mechanisms, which HASH samples at random; diff_mc.rs's scatter rules",
+        runs=one_trial_sampled),
     "realizations": dict(count=REALIZATIONS, oracle_event_shifts=SHIFTS, seis_seeds=list(range(REALIZATIONS)))})
