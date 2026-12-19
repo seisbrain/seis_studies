@@ -1,32 +1,32 @@
 {
   "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
-  "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at bbe14a0, -O3, without the per-file flags seis PR #47 added later; with them its output was byte-identical on the 85 calls of comparisons 2 and 3, REPRODUCE.md), as seis.test.reference.hash.focal_mechanisms runs it",
+  "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at bbe14a0, -O3, without the per-file flags seis PR #47 added later; with them its output was byte-identical on all 33 calls of this script, REPRODUCE.md), as seis.test.reference.hash.focal_mechanisms runs it",
   "monte_carlo": {
     "as run (legacy_hash_v12=False)": {
       "control": {
         "median (median rotation, degrees)": {
-          "tolerance": 2.45273238663467,
-          "observed": 1.254662530674837,
+          "tolerance": 2.612434659173677,
+          "observed": 1.1929079765540425,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 6.308880168510564,
-          "observed": 4.076549694847007,
+          "tolerance": 4.978816914979582,
+          "observed": 3.540206972728006,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.03238996138996139,
-          "observed": 0.020886274187203645,
+          "tolerance": 0.030384169884169886,
+          "observed": 0.020705839409055946,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 1.252895752895753,
-          "observed": 0.5625,
+          "tolerance": 1.3132239382239381,
+          "observed": 0.679054054054054,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 4.285714285714286,
-          "observed": 12.375,
+          "tolerance": 5.0,
+          "observed": 12.625,
           "met": false
         },
         "failure disagreements": {
@@ -35,14 +35,14 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0059)",
-          "observed": -0.009334978528655549,
+          "tolerance": "within 3 standard errors (0.0052)",
+          "observed": -0.012596465015142042,
           "events": 37,
           "met": false
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.1837)",
-          "observed": 0.0625,
+          "tolerance": "within 3 standard errors (0.1907)",
+          "observed": 0.15878378378378377,
           "events": 37,
           "met": true
         },
@@ -56,28 +56,28 @@
       },
       "automatic": {
         "median (median rotation, degrees)": {
-          "tolerance": 37.817206906265014,
-          "observed": 33.198754956538394,
+          "tolerance": 54.612184182214946,
+          "observed": 30.7881901073373,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 38.533505075252435,
-          "observed": 33.21888418754202,
+          "tolerance": 50.07599490006085,
+          "observed": 32.40638347870798,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.057857142857142864,
-          "observed": 0.03293750000000001,
+          "tolerance": 0.04732142857142858,
+          "observed": 0.030437499999999992,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 2.2857142857142856,
-          "observed": 1.4296875,
+          "tolerance": 2.3861607142857144,
+          "observed": 1.40625,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 2.2857142857142856,
-          "observed": 0.25,
+          "tolerance": 2.0,
+          "observed": 0.0,
           "met": true
         },
         "failure disagreements": {
@@ -86,14 +86,14 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0160)",
-          "observed": -0.017124999999999994,
+          "tolerance": "within 3 standard errors (0.0127)",
+          "observed": -0.023187499999999972,
           "events": 8,
           "met": false
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.6519)",
-          "observed": -0.0390625,
+          "tolerance": "within 3 standard errors (0.6485)",
+          "observed": 0.046875,
           "events": 8,
           "met": true
         },
@@ -107,28 +107,28 @@
       },
       "automatic_after_warning": {
         "median (median rotation, degrees)": {
-          "tolerance": 2.3842938827060873,
-          "observed": 0.926758278088013,
+          "tolerance": 2.296436813547217,
+          "observed": 0.8646979778320871,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 3.5556021719149964,
-          "observed": 2.0711452974336098,
+          "tolerance": 3.4382209665551664,
+          "observed": 2.06528848124724,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.03166119691119691,
-          "observed": 0.01594030664474645,
+          "tolerance": 0.030553088803088803,
+          "observed": 0.016051402284755833,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 1.1877413127413128,
-          "observed": 0.5084459459459459,
+          "tolerance": 1.1660231660231661,
+          "observed": 0.4864864864864865,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 3.2857142857142856,
-          "observed": 25.375,
+          "tolerance": 2.857142857142857,
+          "observed": 24.75,
           "met": false
         },
         "failure disagreements": {
@@ -137,14 +137,14 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0052)",
-          "observed": -0.008419408753502321,
+          "tolerance": "within 3 standard errors (0.0051)",
+          "observed": -0.007741030375123939,
           "events": 37,
           "met": false
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.1467)",
-          "observed": 0.04560810810810811,
+          "tolerance": "within 3 standard errors (0.1464)",
+          "observed": 0.11148648648648649,
           "events": 37,
           "met": true
         },
@@ -158,28 +158,28 @@
       },
       "restricted": {
         "median (median rotation, degrees)": {
-          "tolerance": 37.817206906265014,
-          "observed": 33.198754956538394,
+          "tolerance": 54.612184182214946,
+          "observed": 30.7881901073373,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 38.533505075252435,
-          "observed": 33.21888418754202,
+          "tolerance": 50.07599490006085,
+          "observed": 32.40638347870798,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.057857142857142864,
-          "observed": 0.03293750000000001,
+          "tolerance": 0.04732142857142858,
+          "observed": 0.030437499999999992,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 2.2857142857142856,
-          "observed": 1.4296875,
+          "tolerance": 2.3861607142857144,
+          "observed": 1.40625,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 2.2857142857142856,
-          "observed": 0.25,
+          "tolerance": 2.0,
+          "observed": 0.0,
           "met": true
         },
         "failure disagreements": {
@@ -188,14 +188,14 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0160)",
-          "observed": -0.017124999999999994,
+          "tolerance": "within 3 standard errors (0.0127)",
+          "observed": -0.023187499999999972,
           "events": 8,
           "met": false
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.6519)",
-          "observed": -0.0390625,
+          "tolerance": "within 3 standard errors (0.6485)",
+          "observed": 0.046875,
           "events": 8,
           "met": true
         },
@@ -209,28 +209,28 @@
       },
       "restricted_after_warning": {
         "median (median rotation, degrees)": {
-          "tolerance": 2.9220509018653735,
-          "observed": 1.2914937382239824,
+          "tolerance": 2.7380982121716833,
+          "observed": 1.2326857797442061,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 5.366349080278773,
-          "observed": 3.739794669944583,
+          "tolerance": 5.168926083494836,
+          "observed": 3.535682515107478,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.03624758687258687,
-          "observed": 0.021697964249359953,
+          "tolerance": 0.02919111969111969,
+          "observed": 0.018993074958786455,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 1.3518339768339769,
+          "tolerance": 1.3035714285714286,
           "observed": 0.6368243243243243,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 4.714285714285714,
-          "observed": 12.75,
+          "tolerance": 4.285714285714286,
+          "observed": 12.5,
           "met": false
         },
         "failure disagreements": {
@@ -239,14 +239,14 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0056)",
-          "observed": -0.006321032257944464,
+          "tolerance": "within 3 standard errors (0.0045)",
+          "observed": -0.010755829555241769,
           "events": 37,
           "met": false
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.1768)",
-          "observed": 0.048986486486486486,
+          "tolerance": "within 3 standard errors (0.1643)",
+          "observed": 0.15371621621621623,
           "events": 37,
           "met": true
         },
@@ -262,28 +262,28 @@
     "legacy_hash_v12=True": {
       "control": {
         "median (median rotation, degrees)": {
-          "tolerance": 2.45273238663467,
-          "observed": 1.2044677041067973,
+          "tolerance": 2.612434659173677,
+          "observed": 1.1358736203785018,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 6.308880168510564,
-          "observed": 3.9413619490461174,
+          "tolerance": 4.978816914979582,
+          "observed": 3.553017853028293,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.03238996138996139,
-          "observed": 0.017913929677660728,
+          "tolerance": 0.030384169884169886,
+          "observed": 0.01768234298193936,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 1.252895752895753,
-          "observed": 0.5608108108108107,
+          "tolerance": 1.3132239382239381,
+          "observed": 0.6841216216216217,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 4.285714285714286,
-          "observed": 3.0,
+          "tolerance": 5.0,
+          "observed": 3.5,
           "met": true
         },
         "failure disagreements": {
@@ -292,14 +292,14 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0058)",
-          "observed": -2.055067822687612e-05,
+          "tolerance": "within 3 standard errors (0.0051)",
+          "observed": -0.0032820371647133695,
           "events": 37,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.1816)",
-          "observed": -0.010135135135135136,
+          "tolerance": "within 3 standard errors (0.1887)",
+          "observed": 0.08614864864864864,
           "events": 37,
           "met": true
         },
@@ -313,28 +313,28 @@
       },
       "automatic": {
         "median (median rotation, degrees)": {
-          "tolerance": 37.817206906265014,
-          "observed": 33.535852699637054,
+          "tolerance": 54.612184182214946,
+          "observed": 30.316000164717124,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 38.533505075252435,
-          "observed": 33.210479035765694,
+          "tolerance": 50.07599490006085,
+          "observed": 32.307311813697396,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.057857142857142864,
-          "observed": 0.031093749999999996,
+          "tolerance": 0.04732142857142858,
+          "observed": 0.027968749999999994,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 2.2857142857142856,
-          "observed": 1.4765625,
+          "tolerance": 2.3861607142857144,
+          "observed": 1.375,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 2.2857142857142856,
-          "observed": 0.25,
+          "tolerance": 2.0,
+          "observed": 0.0,
           "met": true
         },
         "failure disagreements": {
@@ -343,14 +343,14 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0167)",
-          "observed": -0.00415625,
+          "tolerance": "within 3 standard errors (0.0135)",
+          "observed": -0.010218749999999978,
           "events": 8,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.6529)",
-          "observed": -0.0703125,
+          "tolerance": "within 3 standard errors (0.6495)",
+          "observed": 0.015625,
           "events": 8,
           "met": true
         },
@@ -364,28 +364,28 @@
       },
       "automatic_after_warning": {
         "median (median rotation, degrees)": {
-          "tolerance": 2.3842938827060873,
-          "observed": 0.880715984824216,
+          "tolerance": 2.296436813547217,
+          "observed": 0.8847411857053332,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 3.5556021719149964,
-          "observed": 2.034957887605926,
+          "tolerance": 3.4382209665551664,
+          "observed": 2.014126662657713,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.03166119691119691,
-          "observed": 0.013721491289024005,
+          "tolerance": 0.030553088803088803,
+          "observed": 0.013759432983092797,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 1.1877413127413128,
-          "observed": 0.5118243243243243,
+          "tolerance": 1.1660231660231661,
+          "observed": 0.4966216216216216,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 3.2857142857142856,
-          "observed": 1.75,
+          "tolerance": 2.857142857142857,
+          "observed": 1.375,
           "met": true
         },
         "failure disagreements": {
@@ -394,14 +394,14 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0051)",
-          "observed": -0.0014416663610365796,
+          "tolerance": "within 3 standard errors (0.0050)",
+          "observed": -0.000763287982658198,
           "events": 37,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.1458)",
-          "observed": 0.018581081081081082,
+          "tolerance": "within 3 standard errors (0.1455)",
+          "observed": 0.08445945945945946,
           "events": 37,
           "met": true
         },
@@ -415,28 +415,28 @@
       },
       "restricted": {
         "median (median rotation, degrees)": {
-          "tolerance": 37.817206906265014,
-          "observed": 33.535852699637054,
+          "tolerance": 54.612184182214946,
+          "observed": 30.316000164717124,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 38.533505075252435,
-          "observed": 33.210479035765694,
+          "tolerance": 50.07599490006085,
+          "observed": 32.307311813697396,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.057857142857142864,
-          "observed": 0.031093749999999996,
+          "tolerance": 0.04732142857142858,
+          "observed": 0.027968749999999994,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 2.2857142857142856,
-          "observed": 1.4765625,
+          "tolerance": 2.3861607142857144,
+          "observed": 1.375,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 2.2857142857142856,
-          "observed": 0.25,
+          "tolerance": 2.0,
+          "observed": 0.0,
           "met": true
         },
         "failure disagreements": {
@@ -445,14 +445,14 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0167)",
-          "observed": -0.00415625,
+          "tolerance": "within 3 standard errors (0.0135)",
+          "observed": -0.010218749999999978,
           "events": 8,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.6529)",
-          "observed": -0.0703125,
+          "tolerance": "within 3 standard errors (0.6495)",
+          "observed": 0.015625,
           "events": 8,
           "met": true
         },
@@ -466,28 +466,28 @@
       },
       "restricted_after_warning": {
         "median (median rotation, degrees)": {
-          "tolerance": 2.9220509018653735,
-          "observed": 1.1848843584798032,
+          "tolerance": 2.7380982121716833,
+          "observed": 1.176238764622945,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 5.366349080278773,
-          "observed": 3.5514479961648298,
+          "tolerance": 5.168926083494836,
+          "observed": 3.3798385942784606,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.03624758687258687,
-          "observed": 0.019929132154586075,
+          "tolerance": 0.02919111969111969,
+          "observed": 0.015692935195983693,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 1.3518339768339769,
-          "observed": 0.6047297297297297,
+          "tolerance": 1.3035714285714286,
+          "observed": 0.6148648648648649,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 4.714285714285714,
-          "observed": 2.375,
+          "tolerance": 4.285714285714286,
+          "observed": 2.875,
           "met": true
         },
         "failure disagreements": {
@@ -496,14 +496,14 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0055)",
-          "observed": 0.003035371313636543,
+          "tolerance": "within 3 standard errors (0.0044)",
+          "observed": -0.0013994259836607617,
           "events": 37,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.1739)",
-          "observed": -0.010135135135135136,
+          "tolerance": "within 3 standard errors (0.1612)",
+          "observed": 0.0945945945945946,
           "events": 37,
           "met": true
         },
@@ -525,6 +525,12 @@
           "observed": "37 of 37",
           "met": true
         },
+        "events solved by the original": {
+          "tolerance": "at least 20",
+          "observed": 37,
+          "met": true,
+          "reason": "test_hash.py asserts at least 20 before its limits; with fewer, they are reported but decide nothing"
+        },
         "median rotation, degrees": {
           "tolerance": "below 0.02",
           "observed": 0.3406132870179342,
@@ -540,20 +546,32 @@
           "observed": 6,
           "met": false
         },
-        "events above 5 degrees": {
+        "events at 5 degrees or more": {
           "tolerance": 0,
           "observed": 4,
           "met": false
         },
-        "largest probability difference, sampled": {
+        "largest probability difference as printed, sampled": {
           "tolerance": 0.04,
-          "observed": 0.05799999999999994,
+          "observed": 0.06,
           "met": false
         },
-        "largest probability difference, not sampled": {
+        "largest probability difference as printed, not sampled": {
           "tolerance": 0.01,
+          "observed": 0.01,
+          "met": false
+        },
+        "largest probability difference, sampled": {
+          "tolerance": null,
+          "observed": 0.05799999999999994,
+          "met": null,
+          "reason": "unprinted; test_hash.py compares them as printed"
+        },
+        "largest probability difference, not sampled": {
+          "tolerance": null,
           "observed": 0.00869542483660124,
-          "met": true
+          "met": null,
+          "reason": "unprinted"
         },
         "same grades and polarity counts": {
           "tolerance": "all",
@@ -581,6 +599,12 @@
           "observed": "8 of 8",
           "met": true
         },
+        "events solved by the original": {
+          "tolerance": "at least 20",
+          "observed": 8,
+          "met": false,
+          "reason": "test_hash.py asserts at least 20 before its limits; with fewer, they are reported but decide nothing"
+        },
         "median rotation, degrees": {
           "tolerance": "below 0.02",
           "observed": 15.305235304480753,
@@ -596,20 +620,32 @@
           "observed": 0,
           "met": true
         },
-        "events above 5 degrees": {
+        "events at 5 degrees or more": {
           "tolerance": 0,
           "observed": 7,
           "met": false
         },
-        "largest probability difference, sampled": {
+        "largest probability difference as printed, sampled": {
           "tolerance": 0.04,
-          "observed": 0.08200000000000002,
+          "observed": 0.09,
           "met": false
         },
-        "largest probability difference, not sampled": {
+        "largest probability difference as printed, not sampled": {
           "tolerance": 0.01,
           "observed": null,
           "met": true
+        },
+        "largest probability difference, sampled": {
+          "tolerance": null,
+          "observed": 0.08200000000000002,
+          "met": null,
+          "reason": "unprinted; test_hash.py compares them as printed"
+        },
+        "largest probability difference, not sampled": {
+          "tolerance": null,
+          "observed": null,
+          "met": null,
+          "reason": "unprinted"
         },
         "same grades and polarity counts": {
           "tolerance": "all",
@@ -637,6 +673,12 @@
           "observed": "37 of 37",
           "met": true
         },
+        "events solved by the original": {
+          "tolerance": "at least 20",
+          "observed": 37,
+          "met": true,
+          "reason": "test_hash.py asserts at least 20 before its limits; with fewer, they are reported but decide nothing"
+        },
         "median rotation, degrees": {
           "tolerance": "below 0.02",
           "observed": 0.22308019767516962,
@@ -652,20 +694,32 @@
           "observed": 4,
           "met": true
         },
-        "events above 5 degrees": {
+        "events at 5 degrees or more": {
           "tolerance": 0,
           "observed": 1,
           "met": false
         },
-        "largest probability difference, sampled": {
+        "largest probability difference as printed, sampled": {
           "tolerance": 0.04,
-          "observed": 0.061999999999999944,
+          "observed": 0.06,
           "met": false
         },
-        "largest probability difference, not sampled": {
+        "largest probability difference as printed, not sampled": {
           "tolerance": 0.01,
-          "observed": 0.025940259740259708,
+          "observed": 0.03,
           "met": false
+        },
+        "largest probability difference, sampled": {
+          "tolerance": null,
+          "observed": 0.061999999999999944,
+          "met": null,
+          "reason": "unprinted; test_hash.py compares them as printed"
+        },
+        "largest probability difference, not sampled": {
+          "tolerance": null,
+          "observed": 0.025940259740259708,
+          "met": null,
+          "reason": "unprinted"
         },
         "same grades and polarity counts": {
           "tolerance": "all",
@@ -693,6 +747,12 @@
           "observed": "8 of 8",
           "met": true
         },
+        "events solved by the original": {
+          "tolerance": "at least 20",
+          "observed": 8,
+          "met": false,
+          "reason": "test_hash.py asserts at least 20 before its limits; with fewer, they are reported but decide nothing"
+        },
         "median rotation, degrees": {
           "tolerance": "below 0.02",
           "observed": 15.305235304480753,
@@ -708,20 +768,32 @@
           "observed": 0,
           "met": true
         },
-        "events above 5 degrees": {
+        "events at 5 degrees or more": {
           "tolerance": 0,
           "observed": 7,
           "met": false
         },
-        "largest probability difference, sampled": {
+        "largest probability difference as printed, sampled": {
           "tolerance": 0.04,
-          "observed": 0.08200000000000002,
+          "observed": 0.09,
           "met": false
         },
-        "largest probability difference, not sampled": {
+        "largest probability difference as printed, not sampled": {
           "tolerance": 0.01,
           "observed": null,
           "met": true
+        },
+        "largest probability difference, sampled": {
+          "tolerance": null,
+          "observed": 0.08200000000000002,
+          "met": null,
+          "reason": "unprinted; test_hash.py compares them as printed"
+        },
+        "largest probability difference, not sampled": {
+          "tolerance": null,
+          "observed": null,
+          "met": null,
+          "reason": "unprinted"
         },
         "same grades and polarity counts": {
           "tolerance": "all",
@@ -749,6 +821,12 @@
           "observed": "37 of 37",
           "met": true
         },
+        "events solved by the original": {
+          "tolerance": "at least 20",
+          "observed": 37,
+          "met": true,
+          "reason": "test_hash.py asserts at least 20 before its limits; with fewer, they are reported but decide nothing"
+        },
         "median rotation, degrees": {
           "tolerance": "below 0.02",
           "observed": 0.6593251338376511,
@@ -764,20 +842,32 @@
           "observed": 6,
           "met": false
         },
-        "events above 5 degrees": {
+        "events at 5 degrees or more": {
           "tolerance": 0,
           "observed": 5,
           "met": false
         },
-        "largest probability difference, sampled": {
+        "largest probability difference as printed, sampled": {
           "tolerance": 0.04,
-          "observed": 0.09800000000000003,
+          "observed": 0.1,
           "met": false
         },
-        "largest probability difference, not sampled": {
+        "largest probability difference as printed, not sampled": {
           "tolerance": 0.01,
-          "observed": 0.025940259740259708,
+          "observed": 0.03,
           "met": false
+        },
+        "largest probability difference, sampled": {
+          "tolerance": null,
+          "observed": 0.09800000000000003,
+          "met": null,
+          "reason": "unprinted; test_hash.py compares them as printed"
+        },
+        "largest probability difference, not sampled": {
+          "tolerance": null,
+          "observed": 0.025940259740259708,
+          "met": null,
+          "reason": "unprinted"
         },
         "same grades and polarity counts": {
           "tolerance": "all",
@@ -807,6 +897,12 @@
           "observed": "37 of 37",
           "met": true
         },
+        "events solved by the original": {
+          "tolerance": "at least 20",
+          "observed": 37,
+          "met": true,
+          "reason": "test_hash.py asserts at least 20 before its limits; with fewer, they are reported but decide nothing"
+        },
         "median rotation, degrees": {
           "tolerance": "below 0.02",
           "observed": 0.28706139037926115,
@@ -822,20 +918,32 @@
           "observed": 0,
           "met": true
         },
-        "events above 5 degrees": {
+        "events at 5 degrees or more": {
           "tolerance": 0,
           "observed": 4,
           "met": false
         },
-        "largest probability difference, sampled": {
+        "largest probability difference as printed, sampled": {
           "tolerance": 0.04,
-          "observed": 0.06999999999999995,
+          "observed": 0.07,
           "met": false
         },
-        "largest probability difference, not sampled": {
+        "largest probability difference as printed, not sampled": {
           "tolerance": 0.01,
-          "observed": 4.9214659685881124e-05,
+          "observed": 0.0,
           "met": true
+        },
+        "largest probability difference, sampled": {
+          "tolerance": null,
+          "observed": 0.06999999999999995,
+          "met": null,
+          "reason": "unprinted; test_hash.py compares them as printed"
+        },
+        "largest probability difference, not sampled": {
+          "tolerance": null,
+          "observed": 4.9214659685881124e-05,
+          "met": null,
+          "reason": "unprinted"
         },
         "same grades and polarity counts": {
           "tolerance": "all",
@@ -863,6 +971,12 @@
           "observed": "8 of 8",
           "met": true
         },
+        "events solved by the original": {
+          "tolerance": "at least 20",
+          "observed": 8,
+          "met": false,
+          "reason": "test_hash.py asserts at least 20 before its limits; with fewer, they are reported but decide nothing"
+        },
         "median rotation, degrees": {
           "tolerance": "below 0.02",
           "observed": 16.85746316049817,
@@ -878,20 +992,32 @@
           "observed": 0,
           "met": true
         },
-        "events above 5 degrees": {
+        "events at 5 degrees or more": {
           "tolerance": 0,
           "observed": 7,
           "met": false
         },
-        "largest probability difference, sampled": {
+        "largest probability difference as printed, sampled": {
           "tolerance": 0.04,
-          "observed": 0.045999999999999985,
+          "observed": 0.05,
           "met": false
         },
-        "largest probability difference, not sampled": {
+        "largest probability difference as printed, not sampled": {
           "tolerance": 0.01,
           "observed": null,
           "met": true
+        },
+        "largest probability difference, sampled": {
+          "tolerance": null,
+          "observed": 0.045999999999999985,
+          "met": null,
+          "reason": "unprinted; test_hash.py compares them as printed"
+        },
+        "largest probability difference, not sampled": {
+          "tolerance": null,
+          "observed": null,
+          "met": null,
+          "reason": "unprinted"
         },
         "same grades and polarity counts": {
           "tolerance": "all",
@@ -919,6 +1045,12 @@
           "observed": "37 of 37",
           "met": true
         },
+        "events solved by the original": {
+          "tolerance": "at least 20",
+          "observed": 37,
+          "met": true,
+          "reason": "test_hash.py asserts at least 20 before its limits; with fewer, they are reported but decide nothing"
+        },
         "median rotation, degrees": {
           "tolerance": "below 0.02",
           "observed": 0.005290277494535662,
@@ -934,20 +1066,32 @@
           "observed": 0,
           "met": true
         },
-        "events above 5 degrees": {
+        "events at 5 degrees or more": {
           "tolerance": 0,
           "observed": 1,
           "met": false
         },
-        "largest probability difference, sampled": {
+        "largest probability difference as printed, sampled": {
           "tolerance": 0.04,
-          "observed": 0.041999999999999926,
+          "observed": 0.04,
           "met": false
         },
-        "largest probability difference, not sampled": {
+        "largest probability difference as printed, not sampled": {
           "tolerance": 0.01,
-          "observed": 4.7826086956526126e-05,
+          "observed": 0.0,
           "met": true
+        },
+        "largest probability difference, sampled": {
+          "tolerance": null,
+          "observed": 0.041999999999999926,
+          "met": null,
+          "reason": "unprinted; test_hash.py compares them as printed"
+        },
+        "largest probability difference, not sampled": {
+          "tolerance": null,
+          "observed": 4.7826086956526126e-05,
+          "met": null,
+          "reason": "unprinted"
         },
         "same grades and polarity counts": {
           "tolerance": "all",
@@ -975,6 +1119,12 @@
           "observed": "8 of 8",
           "met": true
         },
+        "events solved by the original": {
+          "tolerance": "at least 20",
+          "observed": 8,
+          "met": false,
+          "reason": "test_hash.py asserts at least 20 before its limits; with fewer, they are reported but decide nothing"
+        },
         "median rotation, degrees": {
           "tolerance": "below 0.02",
           "observed": 16.85746316049817,
@@ -990,20 +1140,32 @@
           "observed": 0,
           "met": true
         },
-        "events above 5 degrees": {
+        "events at 5 degrees or more": {
           "tolerance": 0,
           "observed": 7,
           "met": false
         },
-        "largest probability difference, sampled": {
+        "largest probability difference as printed, sampled": {
           "tolerance": 0.04,
-          "observed": 0.045999999999999985,
+          "observed": 0.05,
           "met": false
         },
-        "largest probability difference, not sampled": {
+        "largest probability difference as printed, not sampled": {
           "tolerance": 0.01,
           "observed": null,
           "met": true
+        },
+        "largest probability difference, sampled": {
+          "tolerance": null,
+          "observed": 0.045999999999999985,
+          "met": null,
+          "reason": "unprinted; test_hash.py compares them as printed"
+        },
+        "largest probability difference, not sampled": {
+          "tolerance": null,
+          "observed": null,
+          "met": null,
+          "reason": "unprinted"
         },
         "same grades and polarity counts": {
           "tolerance": "all",
@@ -1031,6 +1193,12 @@
           "observed": "37 of 37",
           "met": true
         },
+        "events solved by the original": {
+          "tolerance": "at least 20",
+          "observed": 37,
+          "met": true,
+          "reason": "test_hash.py asserts at least 20 before its limits; with fewer, they are reported but decide nothing"
+        },
         "median rotation, degrees": {
           "tolerance": "below 0.02",
           "observed": 0.5049544070208846,
@@ -1046,20 +1214,32 @@
           "observed": 0,
           "met": true
         },
-        "events above 5 degrees": {
+        "events at 5 degrees or more": {
           "tolerance": 0,
           "observed": 5,
           "met": false
         },
-        "largest probability difference, sampled": {
+        "largest probability difference as printed, sampled": {
           "tolerance": 0.04,
-          "observed": 0.12799999999999995,
+          "observed": 0.13,
           "met": false
         },
-        "largest probability difference, not sampled": {
+        "largest probability difference as printed, not sampled": {
           "tolerance": 0.01,
-          "observed": 4.9214659685881124e-05,
+          "observed": 0.0,
           "met": true
+        },
+        "largest probability difference, sampled": {
+          "tolerance": null,
+          "observed": 0.12799999999999995,
+          "met": null,
+          "reason": "unprinted; test_hash.py compares them as printed"
+        },
+        "largest probability difference, not sampled": {
+          "tolerance": null,
+          "observed": 4.9214659685881124e-05,
+          "met": null,
+          "reason": "unprinted"
         },
         "same grades and polarity counts": {
           "tolerance": "all",
@@ -1088,30 +1268,24 @@
     "runs": {
       "control": {
         "sampled events": 19,
-        "the original's realizations identical on a sampled event": 19,
-        "the original's realizations the same as its first": 1,
-        "median, without them": {
-          "tolerance": 2.7938580840992326,
-          "observed": 1.4396515914680879,
-          "met": true
-        },
+        "the original's realizations identical on a sampled event": 0,
         "median (mean of the median rotations, degrees)": {
-          "tolerance": 2.5375926435136282,
-          "observed": 1.4396515914680879,
+          "tolerance": 2.656994988092166,
+          "observed": 1.4238486948779552,
           "met": true
         },
         "mean (mean of the mean rotations, degrees)": {
-          "tolerance": 7.679422777147643,
-          "observed": 5.837351678285009,
+          "tolerance": 4.48673528978916,
+          "observed": 4.323095316462966,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.027857142857142858,
-          "observed": 0.015065789473684206,
+          "tolerance": 0.030112781954887216,
+          "observed": 0.01946052631578947,
           "met": true
         },
-        "largest rotation, seis against the original": 81.02106278819204,
-        "largest rotation, the original against itself": 84.32584285329094,
+        "largest rotation, seis against the original": 70.47060567889034,
+        "largest rotation, the original against itself": 37.728679293571,
         "events": {
           "tolerance": "at least 10",
           "observed": 19,
@@ -1121,30 +1295,24 @@
       },
       "automatic": {
         "sampled events": 8,
-        "the original's realizations identical on a sampled event": 16,
-        "the original's realizations the same as its first": 1,
-        "median, without them": {
-          "tolerance": 29.112867151380364,
-          "observed": 27.1274983435333,
+        "the original's realizations identical on a sampled event": 0,
+        "median (mean of the median rotations, degrees)": {
+          "tolerance": 30.66474464896769,
+          "observed": 24.28985532263149,
           "met": true
         },
-        "median (mean of the median rotations, degrees)": {
-          "tolerance": 25.09674327261174,
-          "observed": 27.1274983435333,
-          "met": false
-        },
         "mean (mean of the mean rotations, degrees)": {
-          "tolerance": 33.20258410188195,
-          "observed": 30.396504985326438,
+          "tolerance": 37.1673970702773,
+          "observed": 29.828561913405338,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.039464285714285716,
-          "observed": 0.028374999999999997,
+          "tolerance": 0.041875,
+          "observed": 0.025937499999999995,
           "met": true
         },
-        "largest rotation, seis against the original": 78.19257220392024,
-        "largest rotation, the original against itself": 90.2970447096285,
+        "largest rotation, seis against the original": 79.96964889764551,
+        "largest rotation, the original against itself": 90.99668189993842,
         "events": {
           "tolerance": "at least 10",
           "observed": 8,
@@ -1154,30 +1322,24 @@
       },
       "automatic_after_warning": {
         "sampled events": 15,
-        "the original's realizations identical on a sampled event": 15,
-        "the original's realizations the same as its first": 0,
-        "median, without them": {
-          "tolerance": 2.7669576402812015,
-          "observed": 1.4280050499388108,
-          "met": true
-        },
+        "the original's realizations identical on a sampled event": 0,
         "median (mean of the median rotations, degrees)": {
-          "tolerance": 2.7669576402812015,
-          "observed": 1.4280050499388108,
+          "tolerance": 2.662719624238795,
+          "observed": 1.3950285128013555,
           "met": true
         },
         "mean (mean of the mean rotations, degrees)": {
-          "tolerance": 4.115007521935663,
-          "observed": 2.370169967733445,
+          "tolerance": 4.023492579011883,
+          "observed": 2.228776310637148,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.02838095238095238,
-          "observed": 0.013949999999999997,
+          "tolerance": 0.0319047619047619,
+          "observed": 0.015216666666666661,
           "met": true
         },
-        "largest rotation, seis against the original": 15.044196110013278,
-        "largest rotation, the original against itself": 15.996409544845234,
+        "largest rotation, seis against the original": 15.739269956686885,
+        "largest rotation, the original against itself": 16.888288687835114,
         "events": {
           "tolerance": "at least 10",
           "observed": 15,
@@ -1187,30 +1349,24 @@
       },
       "restricted": {
         "sampled events": 8,
-        "the original's realizations identical on a sampled event": 16,
-        "the original's realizations the same as its first": 1,
-        "median, without them": {
-          "tolerance": 29.112867151380364,
-          "observed": 27.1274983435333,
+        "the original's realizations identical on a sampled event": 0,
+        "median (mean of the median rotations, degrees)": {
+          "tolerance": 30.66474464896769,
+          "observed": 24.28985532263149,
           "met": true
         },
-        "median (mean of the median rotations, degrees)": {
-          "tolerance": 25.09674327261174,
-          "observed": 27.1274983435333,
-          "met": false
-        },
         "mean (mean of the mean rotations, degrees)": {
-          "tolerance": 33.20258410188195,
-          "observed": 30.396504985326438,
+          "tolerance": 37.1673970702773,
+          "observed": 29.828561913405338,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.039464285714285716,
-          "observed": 0.028374999999999997,
+          "tolerance": 0.041875,
+          "observed": 0.025937499999999995,
           "met": true
         },
-        "largest rotation, seis against the original": 78.19257220392024,
-        "largest rotation, the original against itself": 90.2970447096285,
+        "largest rotation, seis against the original": 79.96964889764551,
+        "largest rotation, the original against itself": 90.99668189993842,
         "events": {
           "tolerance": "at least 10",
           "observed": 8,
@@ -1221,29 +1377,23 @@
       "restricted_after_warning": {
         "sampled events": 21,
         "the original's realizations identical on a sampled event": 0,
-        "the original's realizations the same as its first": 0,
-        "median, without them": {
-          "tolerance": 3.1815883885704093,
-          "observed": 1.6103861068171956,
-          "met": true
-        },
         "median (mean of the median rotations, degrees)": {
-          "tolerance": 3.1815883885704093,
-          "observed": 1.6103861068171956,
+          "tolerance": 2.79977676958766,
+          "observed": 1.6754991882851766,
           "met": true
         },
         "mean (mean of the mean rotations, degrees)": {
-          "tolerance": 7.227158956951552,
-          "observed": 5.4908099716548975,
+          "tolerance": 6.6313542063431505,
+          "observed": 4.521067727297915,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.03974489795918368,
-          "observed": 0.020095238095238093,
+          "tolerance": 0.034421768707483,
+          "observed": 0.02029761904761905,
           "met": true
         },
-        "largest rotation, seis against the original": 75.41399876595719,
-        "largest rotation, the original against itself": 76.03605203449312,
+        "largest rotation, seis against the original": 73.63830553704305,
+        "largest rotation, the original against itself": 71.3620582643112,
         "events": {
           "tolerance": "at least 10",
           "observed": 21,
@@ -1255,16 +1405,6 @@
   },
   "realizations": {
     "count": 8,
-    "oracle_event_shifts": [
-      0,
-      5,
-      10,
-      15,
-      20,
-      25,
-      30,
-      35
-    ],
     "seis_seeds": [
       0,
       1,
@@ -1274,10 +1414,11 @@
       5,
       6,
       7
-    ]
+    ],
+    "oracle": "one run of hash_seis on the run's events written eight times in a row: both random streams run on, none restarts, and RAN_NORM (period 120,050 draws) is used once at most"
   },
   "default_runs_per_event": {
-    "note": "the two default runs, 32 realizations of each side (the original: one hash_seis run of the 37 events written 32 times in a row, both random streams running on; seis: seeds 0 to 31); deciding: 30 trials, legacy_hash_v12=True, decided where the tensors' and the rotation angles' tests agree; per-event p-values adjusted by Holm's method",
+    "note": "the two default runs, 32 realizations of each side (the original: one hash_seis run of the 37 events and then 31 copies of the 8 with at least 8 observations, both random streams running on, RAN_NORM within one period; seis: seeds 0 to 31); deciding: 30 trials, legacy_hash_v12=True; outcome: differs if both tests give p < 0.01, within the original's variation if neither does and every event meets diff_mc.rs's scatter rule, undecided otherwise; per-event p-values (rotation angles) adjusted by Holm's method",
     "runs": {
       "automatic": {
         "30 trials, legacy_hash_v12=True": {
@@ -1286,17 +1427,20 @@
           "identical_original_pairs": 0,
           "test": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0177,
+            "observed": 0.07256,
             "met": true,
-            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
+            "monte_carlo_standard_error": 0.0008203396818220704,
+            "reason": "permutation test of the summed energy statistic of the rotation angles between mechanisms, 99,999 relabellings of whole runs; fixed before the first version ran"
           },
-          "test_with_rotation_angles": {
+          "test_with_moment_tensors": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0089,
-            "met": false,
-            "reason": "the same test on the rotation angles between the mechanisms"
+            "observed": 0.10424,
+            "met": true,
+            "monte_carlo_standard_error": 0.0009663071776074185,
+            "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
-          "decides": false,
+          "events_within_scatter_limit": "8 of 8",
+          "outcome": "within the original's variation",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 1
         },
@@ -1306,17 +1450,20 @@
           "identical_original_pairs": 0,
           "test": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0235,
+            "observed": 0.07158,
             "met": true,
-            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
+            "monte_carlo_standard_error": 0.0008152114337377863,
+            "reason": "permutation test of the summed energy statistic of the rotation angles between mechanisms, 99,999 relabellings of whole runs; fixed before the first version ran"
           },
-          "test_with_rotation_angles": {
+          "test_with_moment_tensors": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0139,
+            "observed": 0.10045,
             "met": true,
-            "reason": "the same test on the rotation angles between the mechanisms"
+            "monte_carlo_standard_error": 0.0009505824588483162,
+            "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
-          "decides": true,
+          "events_within_scatter_limit": "8 of 8",
+          "outcome": "within the original's variation",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 1
         },
@@ -1326,17 +1473,20 @@
           "identical_original_pairs": 0,
           "test": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0949,
+            "observed": 0.09489,
             "met": true,
-            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
+            "monte_carlo_standard_error": 0.0009267510278789427,
+            "reason": "permutation test of the summed energy statistic of the rotation angles between mechanisms, 99,999 relabellings of whole runs; fixed before the first version ran"
           },
-          "test_with_rotation_angles": {
+          "test_with_moment_tensors": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0946,
+            "observed": 0.09584,
             "met": true,
-            "reason": "the same test on the rotation angles between the mechanisms"
+            "monte_carlo_standard_error": 0.0009308896871037381,
+            "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
-          "decides": true,
+          "events_within_scatter_limit": "8 of 8",
+          "outcome": "within the original's variation",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 0
         }
@@ -1348,17 +1498,20 @@
           "identical_original_pairs": 0,
           "test": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0177,
+            "observed": 0.07256,
             "met": true,
-            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
+            "monte_carlo_standard_error": 0.0008203396818220704,
+            "reason": "permutation test of the summed energy statistic of the rotation angles between mechanisms, 99,999 relabellings of whole runs; fixed before the first version ran"
           },
-          "test_with_rotation_angles": {
+          "test_with_moment_tensors": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0089,
-            "met": false,
-            "reason": "the same test on the rotation angles between the mechanisms"
+            "observed": 0.10424,
+            "met": true,
+            "monte_carlo_standard_error": 0.0009663071776074185,
+            "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
-          "decides": false,
+          "events_within_scatter_limit": "8 of 8",
+          "outcome": "within the original's variation",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 1
         },
@@ -1368,17 +1521,20 @@
           "identical_original_pairs": 0,
           "test": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0235,
+            "observed": 0.07158,
             "met": true,
-            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
+            "monte_carlo_standard_error": 0.0008152114337377863,
+            "reason": "permutation test of the summed energy statistic of the rotation angles between mechanisms, 99,999 relabellings of whole runs; fixed before the first version ran"
           },
-          "test_with_rotation_angles": {
+          "test_with_moment_tensors": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0139,
+            "observed": 0.10045,
             "met": true,
-            "reason": "the same test on the rotation angles between the mechanisms"
+            "monte_carlo_standard_error": 0.0009505824588483162,
+            "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
-          "decides": true,
+          "events_within_scatter_limit": "8 of 8",
+          "outcome": "within the original's variation",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 1
         },
@@ -1388,17 +1544,20 @@
           "identical_original_pairs": 0,
           "test": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0949,
+            "observed": 0.09489,
             "met": true,
-            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
+            "monte_carlo_standard_error": 0.0009267510278789427,
+            "reason": "permutation test of the summed energy statistic of the rotation angles between mechanisms, 99,999 relabellings of whole runs; fixed before the first version ran"
           },
-          "test_with_rotation_angles": {
+          "test_with_moment_tensors": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0946,
+            "observed": 0.09584,
             "met": true,
-            "reason": "the same test on the rotation angles between the mechanisms"
+            "monte_carlo_standard_error": 0.0009308896871037381,
+            "reason": "the same test on the Euclidean distances of the unit moment tensors; added after a review, as a check"
           },
-          "decides": true,
+          "events_within_scatter_limit": "8 of 8",
+          "outcome": "within the original's variation",
           "events_below_alpha_holm": 0,
           "events_below_alpha_unadjusted": 0
         }
