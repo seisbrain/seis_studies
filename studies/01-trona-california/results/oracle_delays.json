@@ -1,0 +1,48 @@
+{
+ "delays": {
+  "threshold": {
+   "P": 0.7528849812039011,
+   "S": 0.6806857492965095
+  },
+  "accepted": 102809,
+  "checked": 102809,
+  "by_status": {
+   "checked": 102809
+  },
+  "by_phase": {
+   "P": 65239,
+   "S": 37570
+  },
+  "by_refinement": {
+   "cosine": 102809
+  },
+  "largest_lag_difference_s": 2.3592239273284576e-16,
+  "largest_cc_difference": 2.3314683517128287e-15,
+  "within_the_tolerance": 102809,
+  "largest_whole_sample_error": 0.49999132276118685,
+  "tolerance": "lag and cc within 1e-9 (s) of seis's, refined by the rule of seis's docs, for every accepted delay measured at one sampling rate",
+  "check": "passed"
+ },
+ "families": {
+  "windows": 47,
+  "pairs": 1081,
+  "measured_pairs": 1047,
+  "clusters": 11,
+  "largest": 22,
+  "same_pairs_measured": 1081,
+  "by_refinement": {
+   "cosine": 1047
+  },
+  "largest_lag_difference_s": 1.3877787807814457e-16,
+  "largest_cc_difference": 1.3322676295501878e-15,
+  "scipy_linkage_largest_difference": 0.0,
+  "scipy_same_clusters": true,
+  "obspy_same_clusters": true,
+  "tolerance": "the same pairs measured, lags and cc within 1e-9 (s); SciPy's dendrogram within 1e-12 and the same clusters, from seis's cc and from those here",
+  "check": "passed"
+ },
+ "verdicts": {
+  "delays": "none: no original program; independent check passed",
+  "families": "none: no original program; independent check passed"
+ }
+}
