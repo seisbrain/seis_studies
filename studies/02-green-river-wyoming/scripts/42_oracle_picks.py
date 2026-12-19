@@ -223,7 +223,8 @@ for ev, g in picks[picks.event_id.isin(keep_ev) & (picks.phase_hint == "P")].gro
     if st is None:
         continue
     seis_st = st.select(channel="??Z").split().detrend("linear").taper(0.05, max_length=1.0).filter("highpass", freq=1.0)
-    ob_st = preprocess_obspy(obspy.read(mseed(cid[ev])))
+    # without network XH, as read_event_stream (data/SOURCE.md)
+    ob_st = preprocess_obspy(obspy.Stream([tr for tr in obspy.read(mseed(cid[ev])) if tr.stats.network != "XH"]))
     assert len(seis_st) == len(ob_st)
     for a_tr, b_tr in zip(seis_st, ob_st, strict=True):
         assert a_tr.id == b_tr.id and a_tr.stats.starttime == b_tr.stats.starttime and len(a_tr.data) == len(b_tr.data)

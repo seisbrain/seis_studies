@@ -23,8 +23,7 @@ displacement-to-moment coefficient by `ssp_build_spectra._displacement_to_moment
 sets it (`stats.rho_station`, `stats.v_station`). `fits` also keeps SourceSpec's own station
 parameters (`_spec_inversion`'s output), for SourceSpec's averages of its own fits, and the
 optimum it refuses at an fc bound (with its misfit). `spectra` can also run SourceSpec's chain on
-seis's FFT of every sample at seis's own frequencies (`seis_frequencies`), the experiment that
-isolates difference 1 and a tie of the band's ends (`band_differs`).
+seis's FFT of every sample (`every_sample`), the experiment that isolates difference 1.
 
 SciPy 1.14 removed `scipy.integrate.cumtrapz`, which `ssp_build_spectra` imports; it is supplied
 under that name for the import only, as seis's tests do (the functions used never call it).
@@ -108,7 +107,7 @@ def row_medium(cfg, r, events, receivers, phase):
 
 def smooth_on(freq, data, width, grid):
     """SourceSpec's `_smooth_spectrum` (ssp_build_spectra.py) as written, with the log grid of its
-    last step given: seis samples every spectrum on one grid from `freq_min` (PORTING.md,
+    last step given: seis samples every spectrum on one grid from `freqmin` (PORTING.md,
     difference 2), SourceSpec on a grid from the spectrum's first frequency. Returns the smoothed
     values on `freq` and on `grid`; `check_smoothing` shows that with SourceSpec's own grid they are
     SourceSpec's, to the bit."""
@@ -139,44 +138,14 @@ def _every_sample_fft(signal, delta):
     return fft, freq
 
 
-def _seis_frequency_fft(signal, delta):
-    """`_every_sample_fft` with seis's own frequencies, `k / (N Δt)` (seis-source spectrum.rs,
-    `amplitude`), where numpy's `rfftfreq` computes `k · (1 / (N Δt))`: the two differ in the last
-    bit, which decides `Spectrum.slice(nearest_sample=True)` when `freq_min` or `freq_max` lies
-    exactly halfway between two frequencies of the window (`band_differs`)."""
-    fft, _ = _every_sample_fft(signal, delta)
-    return fft, np.arange(len(fft)) / (len(signal) * delta)
-
-
-def _band(freq, fmin, fmax):
-    keep = (freq >= fmin) & (freq <= fmax)
-    keep[np.abs(freq - fmin).argmin()] = True
-    keep[np.abs(freq - fmax).argmin()] = True
-    return keep
-
-
-def band_differs(n, rate, fmin, fmax):
-    """Whether SourceSpec's band (`Spectrum.slice` with its nearest frequencies to both ends, on
-    numpy's frequencies) and seis's (the same rule on its frequencies `k / (N Δt)`) of a window of
-    `n` samples keep different frequencies: a tie at `fmin` or `fmax` broken either way."""
-    delta = 1 / rate
-    m = n // 2 + 1 - (1 if n % 2 == 0 else 0)  # seis drops an even window's Nyquist frequency
-    theirs = np.fft.rfftfreq(n, d=delta)[:m]
-    ours = np.arange(m) / (n * delta)
-    return bool((_band(theirs, fmin, fmax) != _band(ours, fmin, fmax)).any())
-
-
-def window_spectrum(x, rate, first, n, fmin, fmax, taper, nint=1, every_sample=False, seis_frequencies=False):
+def window_spectrum(x, rate, first, n, fmin, fmax, taper, nint=1, every_sample=False):
     """SourceSpec's spectrum of `n` samples of `x` from `first` (seis's window), before smoothing:
     its cosine taper, `Spectrum` (FFT), `slice` and frequency integration, as seis's test does.
-    With `every_sample`, the experiment of difference 1: its FFT as seis's (`_every_sample_fft`);
-    with `seis_frequencies` too, on seis's frequencies (`_seis_frequency_fft`)."""
+    With `every_sample`, the experiment of difference 1: its FFT as seis's (`_every_sample_fft`)."""
     sig = np.array(x[first:first + n], dtype=np.float64)
     assert first >= 0 and len(sig) == n, "a window outside its trace"
     ssp_util.cosine_taper(sig, width=taper)
-    fft = _seis_frequency_fft if seis_frequencies else _every_sample_fft
-    assert every_sample or not seis_frequencies, "seis's frequencies are those of every sample"
-    with mock.patch.object(spectrum_module, "signal_fft", fft) if every_sample else nullcontext():
+    with mock.patch.object(spectrum_module, "signal_fft", _every_sample_fft) if every_sample else nullcontext():
         spec = Spectrum(obspy_trace=Trace(sig, header={"delta": 1 / rate}))
     spec = spec.slice(fmin, fmax)
     for _ in range(nint):
@@ -207,8 +176,7 @@ def sample(seconds, rate):
     return int(r + 1 if x - r >= 0.5 else r) if x >= 0 else -sample(-seconds, rate)
 
 
-def spectra(spec, stream, *, freq_min, freq_max, taper, smooth_width, nint=1, every_sample=False,
-            seis_frequencies=False):
+def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, every_sample=False):
     """SourceSpec's spectra and weights of every window of seis's `spec` dataset, cut from the
     traces of `stream` (the stream seis's `spectra` was given). Returns per-spectrum and per-group
     tables: SourceSpec's values on seis's grid beside seis's, and the SourceSpec `Spectrum` objects
@@ -229,7 +197,7 @@ def spectra(spec, stream, *, freq_min, freq_max, taper, smooth_width, nint=1, ev
         x = np.asarray(tr.data, dtype=np.float64)
         out = {}
         for name, at in (("signal", first), ("noise", noise_first)):
-            s = window_spectrum(x, rate, at, n, freq_min, freq_max, taper, nint, every_sample, seis_frequencies)
+            s = window_spectrum(x, rate, at, n, freqmin, freqmax, taper, nint, every_sample)
             checks.append(check_smoothing(s, smooth_width))
             linear, on_grid = smooth_on(s.freq, s.data, smooth_width, grid)
             df = s.freq[1] - s.freq[0]
@@ -240,7 +208,6 @@ def spectra(spec, stream, *, freq_min, freq_max, taper, smooth_width, nint=1, ev
         for name in ("signal", "noise"):
             ours, theirs = spec[name].values[k], out[name][2]
             rows.append(dict(event_id=key[0], **sel, kind=name, n_samples=n, sampling_rate=rate,
-                             band_differs=band_differs(n, rate, freq_min, freq_max),
                              **_compare(ours, theirs, grid=grid)))
     # The combined spectra ("H") and their weights.
     for k in np.flatnonzero(combined):

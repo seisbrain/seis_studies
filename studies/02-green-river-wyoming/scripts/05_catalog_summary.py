@@ -55,9 +55,7 @@ summary["detail_window"] = {
 }
 
 
-# Magnitudes as integer tenths, so that bin edges are exact. (Corrected and
-# rerun after the first run, whose floating-point bins gave Mc 3.15 and left
-# out the magnitudes of exactly 3.1; see the note on the study page.)
+# Magnitudes as integer tenths, so that bin edges are exact.
 def mc_maxc(tenths):
     """Maximum curvature: the most frequent magnitude, in tenths."""
     values, counts = np.unique(tenths, return_counts=True)

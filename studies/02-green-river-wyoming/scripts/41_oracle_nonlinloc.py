@@ -16,14 +16,6 @@ Compared with the original:
 - seis as the study ran it (its own travel-time grids): maximum-likelihood hypocentres, origin
   times, RMS and phases, event by event;
 - seis's locator on Grid2Time's grids, the like-for-like check of the locator;
-- both again with only the arrivals' order changed. NLLoc sorts the arrivals it locates by time
-  with the delays subtracted (NLLoc1.c, SortArrivalsTime after SortArrivalsIgnore), seis at
-  bbe14a0 by the pick times, and EDT_OT_WT's origin-time variance weights each arrival by its
-  pairs with the later ones (NLLocLib.c, CalcSolutionQuality_EDT), so the order changes the
-  likelihood. seis therefore also locates picks at t - d + 1 s with a delay of 1 s everywhere: the
-  corrected times t - d are the same and so is the code that applies the delays, but the picks sort
-  as the corrected times do, NLLoc's order. The control, t + 1 s with delays d + 1 s, keeps
-  seis's order and changes the arithmetic alone;
 - seis's travel times against Grid2Time's at each pick's station, from the original's hypocentre;
 - the page's numbers from each program, the pdf statistics from each program's scatter samples.
   The samples are random, from different generators (PORTING.md, deviation 13), so both programs
@@ -241,28 +233,6 @@ def nlloc(tmp, name, call, gridwork, seed=None):
     return out
 
 
-def reordered(call, corrected_order):
-    """``call`` with other picks and delays that give the same corrected times: the picks with their
-    own delay d (the first of their label and phase, as NLLoc matches them) subtracted and 1 s added,
-    and 1 s as every delay, so that they sort as the corrected times; or (``corrected_order`` False)
-    1 s added to the picks and to every delay, so that they sort as they did."""
-    args, kwargs = call
-    assert set(args[1]) <= {"P", "S"} and kwargs.get("phase_ids") is None
-    keys = list(zip(args[0], args[1]))
-    first = dict.fromkeys(keys, 0.0)
-    for label, ph, d in reversed(kwargs.get("delays") or []):
-        first[(label, ph)] = float(d)
-    own = np.array([first[k] for k in keys])
-    time = np.asarray(args[2], float) + 1.0 - (own if corrected_order else 0.0)
-    delays = [(*k, 1.0 if corrected_order else d + 1.0) for k, d in first.items()]
-    return (*args[:2], time, *args[3:]), dict(kwargs, delays=delays)
-
-
-def corrected_times(call):
-    """Each pick's time with its delay subtracted."""
-    return np.asarray(reordered(call, True)[0][2]) - 1.0
-
-
 def seis_arrays(call, grids_, seed=None):
     """seis's locator on a call's arrays, with ``grids_`` (and another seed)."""
     args, kwargs = call
@@ -300,8 +270,7 @@ def located_seis(out):
 
 
 THEIRS = "seis on the original's grids"
-ORDERED, SHIFTED = ", in the corrected times' order", ", the picks and delays 1 s later"
-COMPARISONS = tuple(f"{a}{b}" for b in ("", ORDERED, SHIFTED) for a in ("seis", THEIRS))
+COMPARISONS = ("seis", THEIRS)
 reports = {}
 with tempfile.TemporaryDirectory() as tmp:
     gridwork = grids_folder(tmp)
@@ -312,9 +281,8 @@ with tempfile.TemporaryDirectory() as tmp:
         hyps[name] = nlloc(tmp, name, call, gridwork)
         n_events = len(call[0][4]) - 1
         tabs[(name, "original")] = located_original(hyps[name], n_events)
-        for suffix, variant in (("", call), (ORDERED, reordered(call, True)), (SHIFTED, reordered(call, False))):
-            tabs[(name, f"seis{suffix}")] = located_seis(seis_arrays(variant, grids))
-            tabs[(name, f"{THEIRS}{suffix}")] = located_seis(seis_arrays(variant, original_grids))
+        tabs[(name, "seis")] = located_seis(seis_arrays(call, grids))
+        tabs[(name, THEIRS)] = located_seis(seis_arrays(call, original_grids))
     # the pdf samples with other seeds: each program's own random draws
     pdf_runs = {("seis", None): arrays}
     for seed in SEEDS:
@@ -459,13 +427,13 @@ def stats(g):
 comparisons = {f"{c}, {m}": stats(g) for (c, m), g in per_event.groupby(["call", "comparison"])}
 
 
-def criteria(suffix=""):
-    """seis's oracle-test tolerances for NonLinLoc (tests/oracle_tests/test_nonlinloc.py at bbe14a0,
-    as studies 07 and 09 use them), on the comparisons of ``suffix``."""
-    theirs = per_event[per_event.comparison == f"{THEIRS}{suffix}"]
-    own = per_event[per_event.comparison == f"seis{suffix}"]
+def criteria():
+    """seis's oracle-test tolerances for NonLinLoc (tests/oracle_tests/test_nonlinloc.py, as studies 07
+    and 09 use them)."""
+    theirs = per_event[per_event.comparison == THEIRS]
+    own = per_event[per_event.comparison == "seis"]
     tb, ob = theirs[theirs.located_by == "both"], own[own.located_by == "both"]
-    a, b = f"seis on the original's grids{suffix}", f"seis's own grids{suffix}"
+    a, b = THEIRS, "seis's own grids"
     hyp_t = float(max(tb.horizontal_m.abs().max(), tb.depth_m.abs().max()))
     crit = [
         (f"{a}: the same events located", "the same", int((theirs.located_by != "both").sum()),
@@ -477,51 +445,15 @@ def criteria(suffix=""):
         (f"{b}: the same events located", "the same", int((own.located_by != "both").sum()),
          bool((own.located_by == "both").all())),
         (f"{b}: epicentre", "within 0.085 m", float(ob.horizontal_m.abs().max()), bool(ob.horizontal_m.abs().max() <= 0.085)),
-        (f"{b}: depth", "within 24.2 m", float(ob.depth_m.abs().max()), bool(ob.depth_m.abs().max() <= 24.15)),
-        (f"{b}: origin time", "within 5.3 ms", float(ob.time_s.abs().max()), bool(ob.time_s.abs().max() <= 5.325e-3)),
-        (f"{b}: RMS", "within 1.8 ms", float(ob.rms_s.abs().max()), bool(ob.rms_s.abs().max() <= 1.845e-3)),
+        (f"{b}: depth", "within 24.15 m", float(ob.depth_m.abs().max()), bool(ob.depth_m.abs().max() <= 24.15)),
+        (f"{b}: origin time", "within 5.325 ms", float(ob.time_s.abs().max()), bool(ob.time_s.abs().max() <= 5.325e-3)),
+        (f"{b}: RMS", "within 1.845 ms", float(ob.rms_s.abs().max()), bool(ob.rms_s.abs().max() <= 1.845e-3)),
     ]
     return [dict(criterion=a, tolerance=b, observed=v, met=ok) for a, b, v, ok in crit]
 
 
 tolerances = criteria()
 met = {t["criterion"]: t["met"] for t in tolerances}
-# the same with the arrivals in the original's order, and with the arithmetic changed alone
-tolerances_corrected_order = criteria(ORDERED)
-met_ordered = all(t["met"] for t in tolerances_corrected_order)
-
-
-def arrival_order():
-    """The events whose arrivals the delays reorder, those that differ from the original on either
-    grids with their used arrivals in both orders, and how far each change moves seis's solutions."""
-    call = calls["terms"]
-    (label, phase, time, _, offsets), corrected = call[0][:5], corrected_times(call)
-    differ = per_event[(per_event.call == "terms") & per_event.comparison.isin(("seis", THEIRS))
-                       & ~((per_event.horizontal_m.abs() <= 1) & (per_event.depth_m.abs() <= (
-                           per_event.comparison.map({"seis": 24.15, THEIRS: 1.0}))))].event_id
-    moved, events = 0, {}
-    for k, eid in enumerate(EVENT_IDS):
-        lo, hi = offsets[k], offsets[k + 1]
-        by_pick, by_corrected = (lo + np.argsort(np.asarray(t[lo:hi], float), kind="stable") for t in (time, corrected))
-        moved += not np.array_equal(by_pick, by_corrected)
-        if eid in set(differ):
-            events[cid[eid]] = dict(
-                by_pick_time=[f"{label[j]} {phase[j]}" for j in by_pick],
-                by_corrected_time=[f"{label[j]} {phase[j]}" for j in by_corrected],
-                differences_m={c: [float(g.horizontal_m.iloc[0]), float(g.depth_m.iloc[0])] for c, g in
-                               per_event[(per_event.call == "terms") & (per_event.event_id == eid)].groupby("comparison")})
-    base = {a: tabs[("terms", a)] for a in ("seis", THEIRS)}
-    shift = {}
-    for a, tab in base.items():
-        other = tabs[("terms", f"{a}{SHIFTED}")]
-        assert tab.index.equals(other.index)
-        shift[a] = float(np.abs(tab[["x", "y", "depth"]].to_numpy(float) - other[["x", "y", "depth"]].to_numpy(float)).max())
-    return dict(events_reordered_by_the_delays=moved, events_that_differ=events,
-                largest_move_m_with_the_arithmetic_changed_alone=shift)
-
-
-order = arrival_order()
-
 
 # the pdf statistics: each program's spread over the five seeds, and whether the two overlap
 def spread(prog, col):
@@ -534,13 +466,7 @@ pdf_spread = {col: {prog: spread(prog, col) for prog in ("seis", "original")} fo
 overlap = {col: bool(r["seis"][0] <= r["original"][1] and r["original"][0] <= r["seis"][1]) for col, r in pdf_spread.items()}
 report = dict(
     control=control_text, delays=len(params_of(calls["terms"]).get("delays") or []), stations=len(STATIONS),
-    comparisons=comparisons, tolerances=tolerances, tolerances_in_the_corrected_order=tolerances_corrected_order,
-    tolerances_with_the_arithmetic_changed_alone=criteria(SHIFTED),
-    arrival_order=dict(
-        **order,
-        note="NLLoc sorts the arrivals it locates by time with the delays subtracted (NLLoc1.c), seis at "
-             "bbe14a0 by pick time; EDT_OT_WT weights each arrival's origin time by its pairs with the later "
-             "arrivals (NLLocLib.c, CalcSolutionQuality_EDT), so the order changes the likelihood"),
+    comparisons=comparisons, tolerances=tolerances,
     pick_times=dict(picks=len(pt), largest_s=float((pt.seis_s - pt.original_s).abs().max()),
                     median_abs_s=float((pt.seis_s - pt.original_s).abs().median()),
                     mean_s=float((pt.seis_s - pt.original_s).mean())),
@@ -552,10 +478,8 @@ report = dict(
 report["verdicts"] = {
     # a documented deviation (PORTING.md, "Eikonal solver" and the Podvin-Lecomte differences 1-4:
     # seis's own travel-time solver) where seis's locator on the original's grids meets every tolerance
-    # a seis defect where seis meets every tolerance once its arrivals are in the original's order
     "nonlinloc": "agrees within tolerance" if all(met.values()) else "differs: documented deviation"
-    if all(v for k, v in met.items() if "original's grids" in k) else "differs: seis defect"
-    if met_ordered else "differs: not explained",
+    if all(v for k, v in met.items() if "original's grids" in k) else "differs: not explained",
     # the samples are random, from different generators (deviation 13)
     "nonlinloc_pdf": "agrees within random variation" if all(overlap.values()) else "differs: not explained",
 }
@@ -563,5 +487,4 @@ save("oracle_nonlinloc", report)
 pd.set_option("display.width", 250)
 print(pd.DataFrame(comparisons).T.to_string())
 print(pdf.to_string())
-print(json.dumps({k: report[k] for k in ("tolerances", "tolerances_in_the_corrected_order", "arrival_order", "pick_times",
-                                         "grids", "summary", "pdf_overlap", "verdicts")}, indent=1))
+print(json.dumps({k: report[k] for k in ("tolerances", "pick_times", "grids", "summary", "pdf_overlap", "verdicts")}, indent=1))

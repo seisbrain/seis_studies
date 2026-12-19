@@ -122,7 +122,9 @@ def read_event_stream(comcat_id):
     f = DATA / "waveforms" / f"{comcat_id}.mseed"
     if not f.exists() or f.stat().st_size == 0:
         return None
-    return seis.read(str(f))
+    # network XH's records of 1995 are left out: the archive holds their decimals (float32) as
+    # integers, values near +/-1e9 that are no counts (data/SOURCE.md)
+    return seis.Stream([tr for tr in seis.read(str(f)) if tr.stats.network != "XH"])
 
 
 def plot_data(name, **values):

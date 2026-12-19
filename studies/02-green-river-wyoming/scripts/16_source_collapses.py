@@ -85,6 +85,16 @@ for c in ("uu50109970", "uu50194715"):
             for tr, bad in zip(raw, flags.clipped)
             if tr.stats.channel.startswith("EH")
         }
+        # each raw EH channel's extremes (counts) and its samples within 2 % of its peak
+        row["eh_peaks"] = {
+            tr.id: [
+                int(np.min(tr.data)),
+                int(np.max(tr.data)),
+                int((np.abs(tr.data) >= 0.98 * np.abs(tr.data).max()).sum()),
+            ]
+            for tr in raw
+            if tr.stats.channel.startswith("EH")
+        }
         row["flagged_eh"] = sum(row["eh_flags"].values())
         row["flagged_near_peak"] = sum(
             row["eh_flags"][key] for key, n in clipped.items() if n > 20
@@ -96,7 +106,7 @@ for c in ("uu50109970", "uu50194715"):
         ):
             v = vel if sel == "all" else vel.select(channel="BH?")
             sp = source.spectra(
-                one, v, phase=ph, window_length=wl, freq_min=0.1, freq_max=8.0
+                one, v, phase=ph, window_length=wl, freqmin=0.1, freqmax=8.0
             )
             for spread in ("r_power_n", "boatwright"):
                 fits = source.fit_spectra(
@@ -104,7 +114,7 @@ for c in ("uu50109970", "uu50194715"):
                 )
                 p = source.source_parameters(fits)
                 row[f"{ph}_{spread}_{sel}"] = {
-                    "stations": sorted(set(fits.station)) if sel != "all" else None,
+                    "stations": sorted(set(fits.station)),
                     "spectra": int(sp.combined.sum()),
                     "fits_ok": int((fits.status == 0).sum()),
                     **(
@@ -121,6 +131,8 @@ for c in ("uu50109970", "uu50194715"):
         m = ml.magnitudes[ml.magnitudes.method_id.astype(str).str.contains("seis")]
         row["ml_seis"] = float(m.mag.iloc[0]) if len(m) else None
         row["ml_seis_stations"] = int(m.station_count.iloc[0]) if len(m) else None
+        new = ml.amplitudes[~ml.amplitudes.resource_id.isin(one.amplitudes.resource_id)]
+        row["ml_seis_channels"] = sorted(f"{a.station}.{a.channel}" for a in new.itertuples())
     caught += [(x.category.__name__, str(x.message)[:200]) for x in w]
     out[c] = row
 out["tdmt_2000_mw"] = round(2 / 3 * (np.log10(3.238e15) - 9.1), 2)
