@@ -14,6 +14,7 @@ These are the scripts, data sources and environment record of the case study at 
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
+   git -C seis-src fetch -q origin FULL
    git -C seis-src checkout FULL
    SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"

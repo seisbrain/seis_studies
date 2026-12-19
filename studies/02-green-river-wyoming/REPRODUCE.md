@@ -24,6 +24,7 @@ The study ran on seis 0.1.0 at commit bbe14a08591c0b98bf95f18a02dc7ee951f35109. 
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
+   git -C seis-src fetch -q origin bbe14a08591c0b98bf95f18a02dc7ee951f35109
    git -C seis-src checkout bbe14a08591c0b98bf95f18a02dc7ee951f35109
    SEIS_HYPODD=ON bash seis-src/scripts/build_reference.sh > /dev/null 2>&1 || echo "the reference build failed"
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"
