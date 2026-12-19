@@ -20,7 +20,10 @@
     "obsplus": "0.3.5",
     "matplotlib": "3.11.2"
   },
-  "programs": {},
+  "programs": {
+    "PyOcto": "0.2.2",
+    "Hypoinverse": "1.41"
+  },
   "machine": {
     "cpu": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
     "cpu_count": 16,
@@ -30,5 +33,6 @@
     ],
     "os": "Ubuntu 24.04.5 LTS",
     "architecture": "x86_64"
-  }
+  },
+  "note": "SeisBench, the oracle of the picks, is the package in packages. Hypoinverse 1.41: hyp2000 rebuilt from seis's vendored sources with NLYR=64 in common.inc (the original holds 20 layers, the study's model has 61), otherwise as seis's scripts/build_reference.sh builds it."
 }

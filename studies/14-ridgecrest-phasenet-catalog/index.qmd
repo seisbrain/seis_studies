@@ -4,7 +4,7 @@ finding: "PhaseNet, Octo and Hypoinverse find 31 of 32 network events in a busy 
 subtitle: "2019-07-08 00:00–01:00 UTC, two days after the M7.1 Ridgecrest mainshock"
 description: "One hour of raw records at 16 stations, picked with SeisBench's PhaseNet, associated with Octo and located with Hypoinverse, scored against the SCSN analysts and the published GaMMA catalog."
 region: "Ridgecrest, California, USA"
-programs: [PhaseNet (SeisBench), Octo, Hypoinverse]
+programs: [PhaseNet (SeisBench), Octo, PyOcto, Hypoinverse]
 ---
 
 ::: {.callout-note appearance="simple"}
@@ -25,6 +25,24 @@ An aftershock analyst at a regional network wants to know whether a pretrained d
 - **Early aftershocks.** Both SCSN events of 00:00–00:06 were found; the catalog has 21 events in those six minutes, GaMMA 24.
 - **Acceptance.** 9 of 10 limits met by the story's protocol; the miss is the published-pick recall, 79.996 % against 80 %. With the combined 2 s and 10 km requirement, both event-recall limits are missed too.
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: SeisBench 0.13.0 — identical
+
+The picks: SeisBench itself, on the same records, weights and arguments, gives the same 4,415 picks as seis, identical in station, phase, time (to the nanosecond) and probability ([`results/oracle_seisbench.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/oracle_seisbench.json)). `seis.pick.seisbench.pick` hands SeisBench's `classify` an ObsPy copy of seis's stream; the oracle is `PhaseNet.from_pretrained("original", version_str="2").classify(obspy.read(records), strict=False, P_threshold=0.3, S_threshold=0.3)`, the records read by ObsPy ([`scripts/40_oracle_seisbench.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/scripts/40_oracle_seisbench.py)). So every pick score is the same with SeisBench alone.
+:::
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: PyOcto 0.2.2 — agrees within tolerance
+
+The associations: PyOcto 0.2.2, which seis's Octo ports, on the same picks, stations and settings finds 201 events, as seis does; 197 have the same picks, and their origins are identical in time and place, with arrival residuals within 1.8e-12 s ([`results/oracle_association.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/oracle_association.json)). seis's differential tests allow the event count to differ by 1 % and 5 % of the events to have other picks ([`PORTING.md`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-octo/PORTING.md) of seis's Octo, "Differential tests and tolerances"). They are not identical because seis fixes a bug in PyOcto's cache of tried pick groups (deviation 1), which regroups a few events: with `legacy_pyocto=True`, which restores it, all 201 events have the same picks.
+:::
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: Hypoinverse 1.41 — differs: not explained
+
+The summary's catalog from the original programs in a chain (SeisBench's picks, PyOcto's associations, the original Hypoinverse 1.41's locations): the same 173 events in the hour, 31 of 32 SCSN and 149 of 189 GaMMA events matched by time, 27 and 110 also within 10 km and 2 s, both early SCSN events, and every acceptance verdict the same; against SCSN the medians are 1.24 km, 1.78 km and 0.13 s, against seis's 1.29 km, 1.92 km and 0.14 s, and 21 events lie above sea level (seis 20) ([`results/oracle_chain.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/oracle_chain.json)). They are not identical because the locations are not: on the same 201 events, seis's Hypoinverse is within the port's tolerances of the original for 95 (medians 47 m, 52 m and 8.7 ms; largest 10.6 km, 17.5 km and 0.82 s). Part of that is the original's input format, which rounds picks and trials; on exactly the inputs the original read, and with `legacy_hypoinverse141=True`, 119 are within. The cause of the remaining tail was not found; section 2's note shows that the original itself moves by as much when its trial moves by less than its own print.
+:::
+
 ## 1. Data
 
 From SCEDC: continuous records from 23:55 to 01:05 UTC at the 16 stations of the OSF station list that returned data (Q0072, an HN-only site, returned none): three-component HH at 13 stations, a single EHZ at WNM, WRV2 and WVP2, 43 traces at 100 Hz, with one 0.45 s gap on WRC2 HHZ ([`results/waveforms.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/waveforms.json)). The station metadata, and the SCSN events of the hour with their analyst picks (manual and automatic). From the OSF project of Zhu et al. (2022): the station list, the GaMMA catalog and the 11,863 published PhaseNet picks of the window. The paper used 23 stations; the OSF list has 17.
@@ -41,6 +59,12 @@ From SCEDC: continuous records from 23:55 to 01:05 UTC at the 16 stations of the
 | OSF PhaseNet | S | 2,373 | 1,940 (81.8 %) | 0.012 s |
 
 : Picks against the analysts and the published PhaseNet picks ([`results/pick_scores.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/pick_scores.csv)).
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: SeisBench 0.13.0 — identical
+
+The pick table from SeisBench alone: the same 4,415 picks, identical in station, phase, time and probability (the summary's note), so the same matches and differences in every row ([`results/oracle_picks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/oracle_picks.csv)).
+:::
 
 **Association and location** ([`scripts/02_catalog.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/scripts/02_catalog.py)). Octo searched 0–30 km with the paper's homogeneous model (Vp 6,000 m/s, Vp/Vs 1.73) and required 8 picks, 4 P stations, 2 S stations and 2 stations with both phases. Hypoinverse relocated all 201 associations of the padded window with the southern California profile of HASH's `vz.socal`, each 1 km sample becoming a constant-velocity layer. Association took 0.20 s and location 0.09 s (in the rerun that added the coverage below); the whole study ran in 12 s. Origins were matched one-to-one by smallest origin-time difference within 5 s ([`results/catalog.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/catalog.csv), [`results/SCSN_matches.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/SCSN_matches.csv), [`results/GaMMA_matches.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/GaMMA_matches.csv)).
 
@@ -63,9 +87,44 @@ From SCEDC: continuous records from 23:55 to 01:05 UTC at the 16 stations of the
 
 ![Cumulative number of origins through the hour: seis (PhaseNet, Octo, Hypoinverse), GaMMA and SCSN within 50 km.](fig/activity.png){#fig-activity fig-alt="The seis curve follows GaMMA through bursts of activity and finishes at 173 events, compared with 189 GaMMA and 32 SCSN events."}
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: PyOcto 0.2.2 — agrees within tolerance
+
+Octo's associations against PyOcto 0.2.2's on the same picks: 201 events each, 197 with the same picks, origins identical in time and place and residuals within 1.8e-12 s, against the port's limits of 1 % in the event count, 95 % of the events with the same picks and 1e-6 s and km for those ([`PORTING.md`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-octo/PORTING.md)). They are not identical because of deviation 1, the fixed cache of tried pick groups: with `legacy_pyocto=True` all 201 events have the same picks.
+
+PyOcto gets what Octo got ([`scripts/42_oracle_catalog.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/scripts/42_oracle_catalog.py)): `results/picks.csv` with times in seconds since the first pick, as Octo counts them; the inventory's stations under seis's ids (NET.STA.LOC), at their elevation less burial depth; PyOcto's own projection centred on them; seis's search volume (the stations' extent and 20 km, depth 0–30 km); the homogeneous model with seis's default tolerance of 2 s; the study's minimum pick counts; and the `time_before` seis computes, 41.9 s. Given times in seconds since 1970 instead, which a float resolves to 2.4e-7 s, PyOcto's origin times move by up to 5.3e-7 s and its residuals by 8.0e-7 s, still within the limits.
+:::
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: Hypoinverse 1.41 — differs: not explained
+
+The locations of the 201 associations: seis within the port's tolerances of the original Hypoinverse 1.41 for 95 (0.1 km, 0.1 km in depth, 15 ms, an RMS within 6 ms and the weighted counts within 2), with medians of 47 m, 52 m and 8.7 ms and largest differences of 10.6 km, 17.5 km and 0.82 s ([`results/oracle_location.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/oracle_location.json); per event: [`results/oracle_locations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/oracle_locations.csv)). The acceptance table from the chain of originals has the same verdict on every row (the summary's note; [`results/oracle_chain.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/oracle_chain.json)), and the figure below shows its origins through the hour. Why the tail is not identical was not found.
+
+| seis | Inputs | Within the tolerances, of 201 | Median epicentre, depth, time | Largest epicentre, depth |
+|---|---|---|---|---|
+| as run | as the study gave seis | 95 | 47 m, 52 m, 8.7 ms | 10.6 km, 17.5 km |
+| `legacy_hypoinverse141=True` | as the study gave seis | 88 | 45 m, 56 m, 7.6 ms | 11.0 km, 17.5 km |
+| as run | the original's files | 114 | 35 m, 40 m, 8.3 ms | 11.0 km, 17.6 km |
+| `legacy_hypoinverse141=True` | the original's files | 119 | 17 m, 20 m, 4.2 ms | 11.0 km, 13.0 km |
+
+: seis against the original; with `legacy_hypoinverse141=True` the port's tighter limits for that mode (50 m, 10 ms, counts within 1).
+
+The original is hyp2000 built from seis's sources, run by seis's reference wrapper on seis's Octo events, the inventory and the model, with `use_catalog_trial=True`. The study's model has 61 layers, and Hypoinverse 1.41 holds 20 (`NLYR` in `common.inc`; seis has no such limit, [`PORTING.md`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-hypoinverse/PORTING.md)), so the oracle is hyp2000 rebuilt with `NLYR=64` and nothing else changed ([`scripts/41_build_hyp2000.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/scripts/41_build_hyp2000.sh)): on the model cut to its top 20 layers, that build, the unchanged sources built the same way and seis's own build write byte-identical archives. The wrapper writes the model with 0.01 km/s, the picks to 0.01 s and the trials to 0.01′ and 0.01 s; "the original's files" gives seis exactly what the original read.
+
+How well the original reproduces itself, on the same events and the legacy limits: moving its trial epicentres by one unit of their print (0.01′, 15 to 18 m) north, south, east or west, it stays within the limits of its own first run for 114, 104, 117 and 116 events, and restarted from its own solutions for 89; seis on those moved inputs stays within them of itself for 130 to 133. Of the 82 events where seis on the original's files is outside the limits, 48 are within the largest move the original itself made in those five runs; 34 are not, and for them the cause was not found. Neither program fits its readings better: of the 82, seis's RMS is lower for 28, higher for 21 and the same within the original's print for 33. On the model cut to the 20 layers the unchanged original holds, 125 of 201 are within the limits, so the rebuild is not the cause ([`results/oracle_location_spread.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/oracle_location_spread.csv)).
+
+![Cumulative number of origins through the hour, with the original programs' catalog (SeisBench, PyOcto, Hypoinverse 1.41) dashed.](fig/oracle_activity.png){#fig-oracle-activity fig-alt="The original programs' curve lies on top of seis's through the hour; both finish at 173 events."}
+:::
+
 ## 3. Interpretation
 
 With 16 stations instead of the paper's 23, PhaseNet with Octo and Hypoinverse finds 31 of the network's 32 events of the hour by origin time, but only 27 also within 10 km and 2 s, short of the story's 0.85; it locates 157 events within 50 km, 4.9 times the network's 32, against GaMMA's 174 within 50 km (189 in all). The matched network events lie a median 1.29 km away horizontally and 1.92 km in depth, but the depth differences have a long tail (75th percentile 5.95 km), and 20 of the 173 events are placed above sea level ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/summary.json): `quartiles`, `above_sea_level`). The depths are the weakest part of the catalog. The pick comparison with the published PhaseNet picks misses its limit by one pick in 4,679; the published picks come from the same weights, so the fifth that does not match within 0.5 s comes from differences in processing (windowing, stacking, thresholds) that this study did not separate. The S picks at single-component stations are a caveat for anyone using them: SeisBench reports them, but there is no horizontal record behind them.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: Hypoinverse 1.41 — differs: not explained
+
+The interpretation from the chain of original programs: 157 events within 50 km, as seis; 21 above sea level (seis 20); 31 and 27 SCSN matches, as seis, at a median 1.24 km horizontally and 1.78 km in depth, and a 75th percentile of the depth differences of 7.59 km against seis's 5.95 km ([`results/oracle_chain.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/14-ridgecrest-phasenet-catalog/results/oracle_chain.json)). So the depths are the weakest part of the original's catalog as well, with a longer tail. The location tail is not identical, and its cause was not found (section 2's note); in the five runs that test the original against itself there, it moves by up to 17.5 km in depth. The picks are SeisBench's own (identical), so the fifth of the published picks that does not match is not in seis's wrapper.
+:::
 
 ## References
 
