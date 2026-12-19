@@ -2,12 +2,12 @@
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/11-transportable-array-triggers/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit bbe14a08591c0b98bf95f18a02dc7ee951f35109; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 12fec0c42d1641ef5de059da12d05f4818e26159; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" "obsplus==0.3.5" matplotlib
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@12fec0c42d1641ef5de059da12d05f4818e26159" "obsplus==0.3.5" matplotlib
    ```
 
    The oracle the study compares seis with is ObsPy itself (1.5.2, installed with seis): `scripts/40_oracle_obspy.py` runs each of ObsPy's processing steps on seis's output from the step before.

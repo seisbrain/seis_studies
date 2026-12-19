@@ -2,12 +2,12 @@
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/17-ridgecrest-dvv/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit bbe14a08591c0b98bf95f18a02dc7ee951f35109; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 12fec0c42d1641ef5de059da12d05f4818e26159; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@bbe14a08591c0b98bf95f18a02dc7ee951f35109" matplotlib
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@12fec0c42d1641ef5de059da12d05f4818e26159" matplotlib
    ```
 
    The oracle script `scripts/40_oracle_dvv.py` compares seis with ObsPy 1.5.2 (installed with seis) and with SeisDvv.jl, the original of seis's dv/v methods, run through Julia 1.10 as seis's oracle tests run it. Make the pinned Julia project once with the setup script of a seis checkout at the same commit (it downloads several GB), and point the script at it and at Julia:
