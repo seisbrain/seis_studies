@@ -12,10 +12,10 @@
     {
       "key": "seis",
       "type": "software",
-      "text": "Chambers, D. (2026). seis: Seismic Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
       "fields": {
         "author": "Chambers, Derrick",
-        "title": "{seis}: Seismic Environment of Integrated Software",
+        "title": "{seis}: Seismology Environment of Integrated Software",
         "year": "2026",
         "url": "https://github.com/seisbrain/seis",
         "version": "0.1.0"
@@ -23,56 +23,56 @@
       "uses": {
         "seis": [
           "scripts/01_relocate.py:14",
-          "scripts/41_oracle_relocation.py:43",
+          "scripts/41_oracle_relocation.py:41",
           "scripts/42_oracle_delays.py:24"
         ],
         "seis.locate": [
           "scripts/01_relocate.py:15",
-          "scripts/41_oracle_relocation.py:44"
+          "scripts/41_oracle_relocation.py:42"
         ],
         "seis.io": [
           "scripts/01_relocate.py:16",
-          "scripts/41_oracle_relocation.py:45",
+          "scripts/41_oracle_relocation.py:43",
           "scripts/42_oracle_delays.py:25"
         ],
         "seis.waveform": [
           "scripts/01_relocate.py:17",
-          "scripts/41_oracle_relocation.py:46",
+          "scripts/41_oracle_relocation.py:44",
           "scripts/42_oracle_delays.py:26"
         ],
         "seis.locate.growclust": [
           "scripts/01_relocate.py:18",
-          "scripts/41_oracle_relocation.py:47"
+          "scripts/41_oracle_relocation.py:45"
         ],
         "seis.locate.hypodd": [
           "scripts/01_relocate.py:19",
-          "scripts/41_oracle_relocation.py:49"
+          "scripts/41_oracle_relocation.py:47"
         ],
         "seis.core.velocity": [
           "scripts/01_relocate.py:20",
-          "scripts/41_oracle_relocation.py:50"
+          "scripts/41_oracle_relocation.py:48"
         ],
         "seis.io.read_events": [
           "scripts/01_relocate.py:47",
-          "scripts/41_oracle_relocation.py:73",
+          "scripts/41_oracle_relocation.py:70",
           "scripts/42_oracle_delays.py:35"
         ],
         "seis.read_inventory": [
           "scripts/01_relocate.py:48",
-          "scripts/41_oracle_relocation.py:74"
+          "scripts/41_oracle_relocation.py:71"
         ],
         "seis.read": [
           "scripts/01_relocate.py:49",
-          "scripts/41_oracle_relocation.py:80",
+          "scripts/41_oracle_relocation.py:77",
           "scripts/42_oracle_delays.py:38"
         ],
         "seis.core.velocity.layered_model": [
           "scripts/01_relocate.py:51",
-          "scripts/41_oracle_relocation.py:76"
+          "scripts/41_oracle_relocation.py:73"
         ],
         "seis.locate.catalog_differential_times": [
           "scripts/01_relocate.py:54",
-          "scripts/41_oracle_relocation.py:79"
+          "scripts/41_oracle_relocation.py:76"
         ],
         "seis.Stream": [
           "scripts/01_relocate.py:84",
@@ -86,90 +86,76 @@
         ],
         "seis.waveform.correlation_differential_times": [
           "scripts/01_relocate.py:106",
-          "scripts/41_oracle_relocation.py:82",
+          "scripts/41_oracle_relocation.py:79",
           "scripts/42_oracle_delays.py:40"
         ],
         "seis.locate.hypodd.ph2dt_differential_times": [
           "scripts/01_relocate.py:116",
-          "scripts/41_oracle_relocation.py:85"
+          "scripts/41_oracle_relocation.py:82"
         ],
         "seis.locate.growclust.relocate": [
           "scripts/01_relocate.py:121",
-          "scripts/41_oracle_relocation.py:107"
+          "scripts/41_oracle_relocation.py:104"
         ],
         "seis.locate.hypodd.relocate": [
           "scripts/01_relocate.py:130",
-          "scripts/41_oracle_relocation.py:108"
+          "scripts/41_oracle_relocation.py:105"
         ],
         "seis.locate.growclust.io": [
-          "scripts/41_oracle_relocation.py:48"
+          "scripts/41_oracle_relocation.py:46"
         ],
         "seis.core.to_obspy": [
-          "scripts/41_oracle_relocation.py:50",
-          "scripts/41_oracle_relocation.py:88",
+          "scripts/41_oracle_relocation.py:48",
+          "scripts/41_oracle_relocation.py:85",
           "scripts/42_oracle_delays.py:27",
           "scripts/42_oracle_delays.py:44"
         ],
         "seis.core._relative.event_numbers": [
-          "scripts/41_oracle_relocation.py:51",
-          "scripts/41_oracle_relocation.py:89"
+          "scripts/41_oracle_relocation.py:49",
+          "scripts/41_oracle_relocation.py:86"
         ],
         "seis.test.reference.growclust": [
-          "scripts/41_oracle_relocation.py:52"
-        ],
-        "seis.test.reference.growclust.core": [
-          "scripts/41_oracle_relocation.py:53",
-          "scripts/41_oracle_relocation.py:175",
-          "scripts/41_oracle_relocation.py:180"
+          "scripts/41_oracle_relocation.py:50"
         ],
         "seis.test.reference.hypodd": [
-          "scripts/41_oracle_relocation.py:54"
+          "scripts/41_oracle_relocation.py:51"
         ],
         "seis.test.reference.growclust.core.read_catalog": [
-          "scripts/41_oracle_relocation.py:55",
-          "scripts/41_oracle_relocation.py:128"
+          "scripts/41_oracle_relocation.py:52",
+          "scripts/41_oracle_relocation.py:125"
         ],
         "seis.test.reference.hypodd.core._read_reloc": [
-          "scripts/41_oracle_relocation.py:56",
-          "scripts/41_oracle_relocation.py:137"
-        ],
-        "seis.test.reference.growclust.core.write_inputs": [
-          "scripts/41_oracle_relocation.py:161",
-          "scripts/41_oracle_relocation.py:162",
-          "scripts/41_oracle_relocation.py:175",
-          "scripts/41_oracle_relocation.py:180"
-        ],
-        "seis.test.reference.growclust.core.__dict__": [
-          "scripts/41_oracle_relocation.py:164"
+          "scripts/41_oracle_relocation.py:53",
+          "scripts/41_oracle_relocation.py:134"
         ],
         "seis.io.read_velocity_model": [
-          "scripts/41_oracle_relocation.py:248",
-          "scripts/41_oracle_relocation.py:366"
+          "scripts/41_oracle_relocation.py:221",
+          "scripts/41_oracle_relocation.py:308"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/41_oracle_relocation.py:364",
-          "scripts/41_oracle_relocation.py:185"
+          "scripts/41_oracle_relocation.py:306",
+          "scripts/41_oracle_relocation.py:167"
         ],
         "seis.locate.growclust.io.read_evlist_inputs": [
-          "scripts/41_oracle_relocation.py:365"
+          "scripts/41_oracle_relocation.py:307"
         ],
         "seis.locate.growclust.io.read_stlist_inputs": [
-          "scripts/41_oracle_relocation.py:365"
+          "scripts/41_oracle_relocation.py:307"
         ],
         "seis.locate.growclust.io.read_xcordat_inputs": [
-          "scripts/41_oracle_relocation.py:367"
+          "scripts/41_oracle_relocation.py:309"
         ],
         "seis.locate.growclust.io.read_catalog": [
-          "scripts/41_oracle_relocation.py:371"
+          "scripts/41_oracle_relocation.py:313"
         ],
         "seis.test.reference.growclust.relocate": [
-          "scripts/41_oracle_relocation.py:177"
+          "scripts/41_oracle_relocation.py:160"
         ],
         "seis.locate.events_table": [
-          "scripts/41_oracle_relocation.py:185"
+          "scripts/41_oracle_relocation.py:167"
         ],
         "seis.test.reference.hypodd.relocate": [
-          "scripts/41_oracle_relocation.py:195"
+          "scripts/41_oracle_relocation.py:177"
         ]
       }
     },
@@ -189,12 +175,12 @@
       "uses": {
         "seis.waveform": [
           "scripts/01_relocate.py:17",
-          "scripts/41_oracle_relocation.py:46",
+          "scripts/41_oracle_relocation.py:44",
           "scripts/42_oracle_delays.py:26"
         ],
         "seis.read": [
           "scripts/01_relocate.py:49",
-          "scripts/41_oracle_relocation.py:80",
+          "scripts/41_oracle_relocation.py:77",
           "scripts/42_oracle_delays.py:38"
         ],
         "seis.Stream": [
@@ -209,7 +195,7 @@
         ],
         "seis.waveform.correlation_differential_times": [
           "scripts/01_relocate.py:106",
-          "scripts/41_oracle_relocation.py:82",
+          "scripts/41_oracle_relocation.py:79",
           "scripts/42_oracle_delays.py:40"
         ]
       }
@@ -231,30 +217,30 @@
       "uses": {
         "seis.locate.growclust": [
           "scripts/01_relocate.py:18",
-          "scripts/41_oracle_relocation.py:47"
+          "scripts/41_oracle_relocation.py:45"
         ],
         "seis.locate.growclust.relocate": [
           "scripts/01_relocate.py:121",
-          "scripts/41_oracle_relocation.py:107"
+          "scripts/41_oracle_relocation.py:104"
         ],
         "seis.locate.growclust.io": [
-          "scripts/41_oracle_relocation.py:48"
+          "scripts/41_oracle_relocation.py:46"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/41_oracle_relocation.py:364",
-          "scripts/41_oracle_relocation.py:185"
+          "scripts/41_oracle_relocation.py:306",
+          "scripts/41_oracle_relocation.py:167"
         ],
         "seis.locate.growclust.io.read_evlist_inputs": [
-          "scripts/41_oracle_relocation.py:365"
+          "scripts/41_oracle_relocation.py:307"
         ],
         "seis.locate.growclust.io.read_stlist_inputs": [
-          "scripts/41_oracle_relocation.py:365"
+          "scripts/41_oracle_relocation.py:307"
         ],
         "seis.locate.growclust.io.read_xcordat_inputs": [
-          "scripts/41_oracle_relocation.py:367"
+          "scripts/41_oracle_relocation.py:309"
         ],
         "seis.locate.growclust.io.read_catalog": [
-          "scripts/41_oracle_relocation.py:371"
+          "scripts/41_oracle_relocation.py:313"
         ]
       }
     },
@@ -275,30 +261,30 @@
       "uses": {
         "seis.locate.growclust": [
           "scripts/01_relocate.py:18",
-          "scripts/41_oracle_relocation.py:47"
+          "scripts/41_oracle_relocation.py:45"
         ],
         "seis.locate.growclust.relocate": [
           "scripts/01_relocate.py:121",
-          "scripts/41_oracle_relocation.py:107"
+          "scripts/41_oracle_relocation.py:104"
         ],
         "seis.locate.growclust.io": [
-          "scripts/41_oracle_relocation.py:48"
+          "scripts/41_oracle_relocation.py:46"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/41_oracle_relocation.py:364",
-          "scripts/41_oracle_relocation.py:185"
+          "scripts/41_oracle_relocation.py:306",
+          "scripts/41_oracle_relocation.py:167"
         ],
         "seis.locate.growclust.io.read_evlist_inputs": [
-          "scripts/41_oracle_relocation.py:365"
+          "scripts/41_oracle_relocation.py:307"
         ],
         "seis.locate.growclust.io.read_stlist_inputs": [
-          "scripts/41_oracle_relocation.py:365"
+          "scripts/41_oracle_relocation.py:307"
         ],
         "seis.locate.growclust.io.read_xcordat_inputs": [
-          "scripts/41_oracle_relocation.py:367"
+          "scripts/41_oracle_relocation.py:309"
         ],
         "seis.locate.growclust.io.read_catalog": [
-          "scripts/41_oracle_relocation.py:371"
+          "scripts/41_oracle_relocation.py:313"
         ]
       }
     },
@@ -319,15 +305,15 @@
       "uses": {
         "seis.locate.hypodd": [
           "scripts/01_relocate.py:19",
-          "scripts/41_oracle_relocation.py:49"
+          "scripts/41_oracle_relocation.py:47"
         ],
         "seis.locate.hypodd.ph2dt_differential_times": [
           "scripts/01_relocate.py:116",
-          "scripts/41_oracle_relocation.py:85"
+          "scripts/41_oracle_relocation.py:82"
         ],
         "seis.locate.hypodd.relocate": [
           "scripts/01_relocate.py:130",
-          "scripts/41_oracle_relocation.py:108"
+          "scripts/41_oracle_relocation.py:105"
         ]
       }
     },
@@ -347,15 +333,15 @@
       "uses": {
         "seis.locate.hypodd": [
           "scripts/01_relocate.py:19",
-          "scripts/41_oracle_relocation.py:49"
+          "scripts/41_oracle_relocation.py:47"
         ],
         "seis.locate.hypodd.ph2dt_differential_times": [
           "scripts/01_relocate.py:116",
-          "scripts/41_oracle_relocation.py:85"
+          "scripts/41_oracle_relocation.py:82"
         ],
         "seis.locate.hypodd.relocate": [
           "scripts/01_relocate.py:130",
-          "scripts/41_oracle_relocation.py:108"
+          "scripts/41_oracle_relocation.py:105"
         ]
       }
     },
@@ -376,11 +362,11 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_relocate.py:48",
-          "scripts/41_oracle_relocation.py:74"
+          "scripts/41_oracle_relocation.py:71"
         ],
         "seis.read": [
           "scripts/01_relocate.py:49",
-          "scripts/41_oracle_relocation.py:80",
+          "scripts/41_oracle_relocation.py:77",
           "scripts/42_oracle_delays.py:38"
         ],
         "seis.Stream": [
@@ -435,11 +421,11 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_relocate.py:48",
-          "scripts/41_oracle_relocation.py:74"
+          "scripts/41_oracle_relocation.py:71"
         ],
         "seis.read": [
           "scripts/01_relocate.py:49",
-          "scripts/41_oracle_relocation.py:80",
+          "scripts/41_oracle_relocation.py:77",
           "scripts/42_oracle_delays.py:38"
         ],
         "seis.Stream": [
@@ -494,11 +480,11 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_relocate.py:48",
-          "scripts/41_oracle_relocation.py:74"
+          "scripts/41_oracle_relocation.py:71"
         ],
         "seis.read": [
           "scripts/01_relocate.py:49",
-          "scripts/41_oracle_relocation.py:80",
+          "scripts/41_oracle_relocation.py:77",
           "scripts/42_oracle_delays.py:38"
         ],
         "seis.Stream": [
@@ -574,7 +560,7 @@
         ],
         "seis.waveform.correlation_differential_times": [
           "scripts/01_relocate.py:106",
-          "scripts/41_oracle_relocation.py:82",
+          "scripts/41_oracle_relocation.py:79",
           "scripts/42_oracle_delays.py:40"
         ]
       }
@@ -599,7 +585,7 @@
         ],
         "seis.waveform.correlation_differential_times": [
           "scripts/01_relocate.py:106",
-          "scripts/41_oracle_relocation.py:82",
+          "scripts/41_oracle_relocation.py:79",
           "scripts/42_oracle_delays.py:40"
         ]
       }
@@ -621,7 +607,7 @@
       "uses": {
         "seis.locate.hypodd.relocate": [
           "scripts/01_relocate.py:130",
-          "scripts/41_oracle_relocation.py:108"
+          "scripts/41_oracle_relocation.py:105"
         ]
       }
     }

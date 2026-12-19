@@ -73,7 +73,7 @@ minimum=4
 zlim=(-3000,20000)
 vp=np.array([3400,5900,6400,7500,7900])
 model=velocity.layered_model(np.array([0,1400,15500,25400,42000])-1500,vp,vp/1.74)
-table=octo.station_tables(model,inv,xdist=200000,zlim=zlim)
+table=octo.station_tables(model,inv,xdist=200000,depth_range=zlim)
 # Resolve epochs at both ends of each contiguous span.
 coverage=[]
 for tr in st:
@@ -100,7 +100,7 @@ filtered=vertical.filter("bandpass",freqmin=2,freqmax=15,corners=4,zerophase=Fal
 raw=pick.filterpicker(filtered).sort_values("time").reset_index(drop=True)
 cols=["network","station","location","channel","time","phase_hint","uncertainty","strength"]
 raw[cols].to_csv(OUT/"triggers.csv",index=False)
-associations=octo.associate(raw,inv,table,zlim=zlim,n_picks=minimum,n_p_picks=minimum,
+associations=octo.associate(raw,inv,table,depth_range=zlim,n_picks=minimum,n_p_picks=minimum,
     n_s_picks=0,n_p_and_s_picks=0)
 catalog=core.to_catalog(associations)
 located=hypo.locate(catalog,inv,model)
@@ -123,7 +123,7 @@ assigned.to_csv(OUT/"assigned.csv",index=False)
 print(pred.to_string(index=False))
 
 truth=core.to_tables(ds.event_client.get_events())
-review=truth.picks.query("phase_hint=='P' and evaluation_status=='reviewed'")
+review=truth.picks.query("phase_hint=='P' and evaluation_status=='reviewed'").sort_values(["time","station","channel"])
 event_window=2
 
 core.channel_table(inv).to_csv(OUT/"stations.csv",index=False)
@@ -133,7 +133,7 @@ save("settings",dict(zlim=zlim,min_total=minimum,min_p=minimum,min_s=0,min_paire
     stations=spans.station.nunique(),channels=len(spans.drop_duplicates(["network","station","location","channel"])),
     filterpicker=dict(pick.DEFAULTS["filterpicker"])))
 # Only now inspect the reviewed catalog.
-ref=truth.origins.query("preferred").reset_index(drop=True)
+ref=truth.origins.query("preferred").sort_values("time").reset_index(drop=True)
 truth_rows=ref[["event_id","time","latitude","longitude","depth","depth_uncertainty"]].copy()
 truth_rows.to_csv(OUT/"reference.csv",index=False)
 verticals=spans[spans.channel.str.endswith("Z")]

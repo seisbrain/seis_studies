@@ -16,29 +16,19 @@ seis's own oracle tests use), which write the programs' input files and read the
   precision (an experiment, not the oracle), that build runs too.
 - HypoDD 2.1b: the binaries are black boxes (its source is not read). When HYPODD_O0_BIN_DIR names
   an unoptimised build, every run is repeated with it; when HYPODD_F64_BIN_DIR names a build with
-  every real in double precision (compiler flags only, an experiment), so is every run. Each HypoDD
-  run is also repeated with seis on the files the wrapper wrote (hdd.io.read_inputs).
+  every real in double precision (compiler flags only, an experiment), so is every run.
 
-The original GrowClust gets the differential times and coefficients in full (the wrapper prints
-them to 5 and 4 decimals). More experiments locate the differences: for GrowClust's two
-collapse-kept runs with the delays, seis on the original's fine model and the originals given the
-times as the wrapper prints them; the
-smallest vshiftmax at which GrowClust's merges happen, per program; both HypoDD programs with every
-starting depth moved by a few metres; both restarted from either program's positions after the
-first iteration set; and both without the events the original's log reports as air quakes in the
-first iteration.
+Two more experiments for GrowClust: for its two collapse-kept runs with the delays, seis on the
+original's fine model; and the smallest vshiftmax at which its merges happen, per program.
 
 Writes results/oracle_events.csv (per test, mode, run and event), oracle_tests.csv (the
 collapse's snapshot per test, as results/controls.csv), oracle_comparison.csv, oracle_geometry.csv
-and oracle_changes.csv (the tables of the page), oracle_thresholds.csv, oracle_depth_shifts.csv,
-oracle_restarts.csv, oracle_without_airquakes.csv, oracle_growclust_inputs.csv and
-oracle_relocation.json.
+and oracle_changes.csv (the tables of the page), oracle_thresholds.csv, oracle_growclust_inputs.csv
+and oracle_relocation.json.
 """
 
 from pathlib import Path
 from itertools import combinations
-import inspect
-import re
 import json
 import os
 import shutil
@@ -58,7 +48,6 @@ import seis.waveform as wf
 import seis.locate.growclust as grow
 import seis.locate.hypodd as hdd
 from seis.test.reference import growclust as ref_grow
-from seis.test.reference.growclust import core as ref_grow_core
 from seis.test.reference import hypodd as ref_hdd
 from seis.test.reference.growclust.core import read_catalog
 from seis.test.reference.hypodd.core import _read_reloc
@@ -157,33 +146,17 @@ def seis_run(program, times, opts):
         cluster=lambda x: x.cluster.where(x.relocated))
 
 
-# The wrapper prints the differential times to 5 decimals and the coefficients to 4 in
-# xcordata.txt, where seis uses them in full. The oracle runs get them in full (%.17g): the
-# wrapper's own writer with those two formats changed, in memory. The printed input is an
-# experiment (oracle_growclust_inputs.csv).
-WRAPPER_WRITE = ref_grow_core.write_inputs
-_source = inspect.getsource(WRAPPER_WRITE)
-assert _source.count("{row.dt:.5f}") == 1 and _source.count("{row.rxcor:.4f}") == 1, "the wrapper's formats"
-_namespace = dict(ref_grow_core.__dict__)
-exec(compile(_source.replace("{row.dt:.5f}", "{row.dt:.17g}").replace("{row.rxcor:.4f}", "{row.rxcor:.17g}"),
-             "write_inputs_full_precision", "exec"), _namespace)
-FULL_WRITE = _namespace["write_inputs"]
-
-
-def growclust_original(times, opts, work, binary=None, full=True):
-    """The original GrowClust through seis's wrapper; with ``binary``, that program instead;
-    ``full``: the differential times and coefficients in full, else as the wrapper prints them."""
+def growclust_original(times, opts, work, binary=None):
+    """The original GrowClust through seis's wrapper; with ``binary``, that program instead."""
     o = grow_options | opts
     if binary is not None:
         os.environ["SEIS_BIN_DIR"] = str(binary)
-    ref_grow_core.write_inputs = FULL_WRITE if full else WRAPPER_WRITE
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             ref_grow.relocate(cat, inv, model, differential_times=times, workdir=work, **o)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
-        ref_grow_core.write_inputs = WRAPPER_WRITE
     out = read_catalog(work / "out.growclust_cat")
     out = out[out.evid.between(1, len(cat))]
     return pd.DataFrame(dict(event_id=[by_number[i] for i in out.evid], relocated=out.n_branch.gt(1).to_numpy(),
@@ -211,17 +184,6 @@ def hypodd_original(times, opts, work):
                          latitude=r.latitude if moved else np.nan, longitude=r.longitude if moved else np.nan,
                          depth=r.depth * 1000 - 3100 if moved else np.nan))
     return pd.DataFrame(rows)
-
-
-def seis_on_files(work):
-    """seis on the files the wrapper wrote for hypoDD (times and weights as printed there):
-    hdd.io.read_inputs keeps their frame, whose surface is the 3.1 km datum."""
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        r = hdd.relocate_tables(**hdd.io.read_inputs(work / "hypoDD.inp"))
-    r = r.assign(event_id=r.event_id.astype(int).map(by_number), depth=r.depth - 3100)
-    return r[["event_id", "relocated", "cluster", "latitude", "longitude", "depth"]].assign(
-        cluster=lambda x: x.cluster.where(x.relocated))
 
 
 def snapshot(result, program):
@@ -350,8 +312,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 o3, o0 = (f.read_bytes() if f.exists() else None for f in (work / "hypoDD.reloc", work / "O0" / "hypoDD.reloc"))
                 report["hypodd_O0"][f"{mode}, {test}"] = o3 == o0
             if program == "HypoDD":
-                # the experiments: seis on the original's input files, and hypoDD in double precision
-                runs["seis on the original's files"] = seis_on_files(work)
+                # the experiment: hypoDD in double precision
                 if HDD_F64 is not None:
                     os.environ["SEIS_BIN_DIR"] = str(HDD_F64)
                     (work / "f64").mkdir()
@@ -367,7 +328,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # from seis's in both builds of the original. (1) seis on the fine model the original writes and
     # traces its rays in (vzfine.txt, interfaces at whole metres; seis's GrowClust PORTING.md,
     # deviation 2), read with the original's datum (the mean elevation of its station list). (2) The
-    # originals given the differential times and coefficients as the wrapper prints them.
+    # original in double precision.
     if f64_bin is not None:
         def against(a, b):
             a, b = a.set_index("event_id").loc[b.event_id], b.set_index("event_id")
@@ -396,16 +357,10 @@ with tempfile.TemporaryDirectory() as tmp:
                 cluster=lambda x: x.cluster.where(x.relocated))
             runs = {"seis": seis_run("GrowClust", times, opts), "original": single,
                     "double-precision original": growclust_original(times, opts, Path(tempfile.mkdtemp(dir=tmp)), f64_bin),
-                    "seis on the original's fine model": on_fine,
-                    "original, inputs as the wrapper prints them": growclust_original(
-                        times, opts, Path(tempfile.mkdtemp(dir=tmp)), full=False),
-                    "double-precision original, inputs as the wrapper prints them": growclust_original(
-                        times, opts, Path(tempfile.mkdtemp(dir=tmp)), f64_bin, full=False)}
+                    "seis on the original's fine model": on_fine}
             for run, base in (("double-precision original", "seis"), ("original", "seis"),
                               ("original", "double-precision original"),
-                              ("seis on the original's fine model", "double-precision original"),
-                              ("original, inputs as the wrapper prints them", "seis"),
-                              ("double-precision original, inputs as the wrapper prints them", "double-precision original")):
+                              ("seis on the original's fine model", "double-precision original")):
                 deviation2.append(dict(mode=mode, test=test, run=run, against=base, **against(runs[run], runs[base])))
         pd.DataFrame(deviation2).to_csv(OUT / "oracle_growclust_inputs.csv", index=False)
 
@@ -439,156 +394,6 @@ with tempfile.TemporaryDirectory() as tmp:
     thresholds = pd.DataFrame(thresholds)
     thresholds.to_csv(OUT / "oracle_thresholds.csv", index=False)
 
-    # HypoDD: every starting depth moved by the same few metres, in both programs
-    shifted = []
-    for mode, test, opts in (("catalog", "primary", dict(remove_airquakes=True)),
-                             ("combined", "collapse kept", dict(remove_airquakes=False))):
-        times = inputs[mode]
-        for shift in (-10, -5, -2, -1, 0, 1, 2, 5, 10):
-            c = cat.copy()
-            for e in c.events:
-                o = e.preferred_origin()
-                o.depth = o.depth + shift
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                a = hdd.relocate_tables(c, inv, model, differential_times=times, **(dd_options | opts))
-            w = Path(tempfile.mkdtemp(dir=tmp))
-            kinds = times.kind if "kind" in times else pd.Series("ct", index=times.index)
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                ref_hdd.relocate(c, inv, model, catalog_dt=times[kinds.eq("ct")],
-                                 cross_dt=times[kinds.eq("cc")] if kinds.eq("cc").any() else None, workdir=w,
-                                 **(dd_options | opts))
-            f = w / "hypoDD.reloc"
-            rel = _read_reloc(f) if f.exists() and f.stat().st_size else pd.DataFrame(columns=["number", "depth"])
-            a = a.set_index("event_id")
-            for run, n, collapse, depths in (
-                    ("seis", int(a.relocated.sum()), bool(a.relocated[COLLAPSE]), a.depth[a.relocated]),
-                    ("original", len(rel), numbers[COLLAPSE] in set(rel.number), rel.depth * 1000 - 3100)):
-                shifted.append(dict(mode=mode, test=test, shift_m=shift, run=run, relocated=n, collapse_relocated=collapse,
-                                    median_depth_m=float(np.median(depths)) if len(depths) else None))
-    shifted = pd.DataFrame(shifted)
-    shifted.to_csv(OUT / "oracle_depth_shifts.csv", index=False)
-
-    # HypoDD, catalog, primary: both programs restarted from each program's positions after the
-    # four iterations of the first set (the three events left; catalog origin times), for the
-    # four iterations of the second set
-    first, second = [(4, *schedule[0][1:])], [(4, *schedule[1][1:])]
-    times = inputs["catalog"]
-    w = Path(tempfile.mkdtemp(dir=tmp))
-    states = {"original": hypodd_original(times, dict(iterations=first), w).set_index("event_id"),
-              "seis": seis_run("HypoDD", times, dict(iterations=first)).set_index("event_id")}
-    restarts = []
-    for state, positions in states.items():
-        kept = list(positions.index[positions.relocated])
-        c = cat.copy()
-        c.events = [e for e in c.events if str(e.resource_id) in kept]
-        for e in c.events:
-            o, r = e.preferred_origin(), positions.loc[str(e.resource_id)]
-            o.latitude, o.longitude, o.depth = float(r.latitude), float(r.longitude), float(r.depth)
-        dt = times[times.event_id_1.isin(kept) & times.event_id_2.isin(kept)]
-        back = {v: k for k, v in event_numbers(c).items()}
-        w = Path(tempfile.mkdtemp(dir=tmp))
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            a = hdd.relocate_tables(c, inv, model, differential_times=dt, **(dd_options | dict(iterations=second)))
-            ref_hdd.relocate(c, inv, model, catalog_dt=dt, workdir=w, **(dd_options | dict(iterations=second)))
-        f = w / "hypoDD.reloc"
-        rel = _read_reloc(f) if f.exists() and f.stat().st_size else pd.DataFrame(columns=["number", "depth"])
-        theirs = {back[int(n)]: d * 1000 - 3100 for n, d in zip(rel.number, rel.depth)}
-        a = a.set_index("event_id")
-        for eid in kept:
-            restarts.append(dict(state=state, event_id=eid, seis_relocated=bool(a.relocated[eid]),
-                                 seis_depth_m=float(a.depth[eid]) if a.relocated[eid] else None,
-                                 original_relocated=eid in theirs, original_depth_m=theirs.get(eid)))
-    restarts = pd.DataFrame(restarts)
-    restarts.to_csv(OUT / "oracle_restarts.csv", index=False)
-
-    # HypoDD, SVD as specified, without the events the original's log reports as air quakes in
-    # the first iteration: both programs cut after each iteration; after the first, also the
-    # double-precision build, seis on the original's files, and LSQR
-    def airquakes(key):
-        return sorted({int(line.split()[-1]) for line in WARNINGS[key] if "negative depth" in line})
-
-    first = airquakes("catalog, schedule through 1")
-    assert first == airquakes("combined, schedule through 1"), "the same air quakes with both data sets"
-    gone = {by_number[n] for n in first}
-    c = cat.copy()
-    c.events = [e for e in c.events if str(e.resource_id) not in gone]
-    back = {v: k for k, v in event_numbers(c).items()}
-
-    def original_on(dt, opts, w, binary=None):
-        kinds = dt.kind if "kind" in dt else pd.Series("ct", index=dt.index)
-        os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
-        try:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                ref_hdd.relocate(c, inv, model, catalog_dt=dt[kinds.eq("ct")],
-                                 cross_dt=dt[kinds.eq("cc")] if kinds.eq("cc").any() else None, workdir=w, **opts)
-        finally:
-            os.environ["SEIS_BIN_DIR"] = str(BIN)
-        f = w / "hypoDD.reloc"
-        rel = _read_reloc(f) if f.exists() and f.stat().st_size else pd.DataFrame(columns=["number", "latitude", "longitude", "depth"])
-        log = (w / "hypoDD.log").read_text(errors="replace")
-        return (rel.assign(event_id=[back[int(n)] for n in rel.number], depth=rel.depth * 1000 - 3100).set_index("event_id"),
-                sorted({line.strip() for line in log.splitlines() if "warning" in line.lower()}), log)
-
-    def system(log):
-        """The size of the first iteration's system and its added mean-shift rows, as hypoDD logs them."""
-        size = re.search(r"decomposition of G \(\s*(\d+)x\s*(\d+) matrix\)", log)
-        extra = re.search(r"extra rows added to make mean shift zero:\s*(\d+)", log)
-        return dict(system_rows=int(size[1]) if size else None, system_columns=int(size[2]) if size else None,
-                    mean_shift_rows=int(extra[1]) if extra else None)
-
-    start = ev.set_index("event_id")
-
-    def moved(t):
-        """Each program's shift of the relocated events from their starting (catalog) positions."""
-        ids = [e for e in t.index if e in start.index]
-        h = [distance(t.latitude[e], t.longitude[e], start.latitude[e], start.longitude[e]) * 1000 for e in ids]
-        z = [abs(t.depth[e] - start.depth[e]) for e in ids]
-        return dict(smallest_horizontal_shift_m=min(h) if ids else None, largest_horizontal_shift_m=max(h) if ids else None,
-                    smallest_depth_shift_m=min(z) if ids else None, largest_depth_shift_m=max(z) if ids else None)
-
-    def largest(a, b):
-        ids = [e for e in b.index if e in a.index]
-        h = [distance(a.latitude[e], a.longitude[e], b.latitude[e], b.longitude[e]) * 1000 for e in ids]
-        z = [abs(a.depth[e] - b.depth[e]) for e in ids]
-        return dict(both=len(ids), largest_horizontal_m=max(h) if ids else None, largest_depth_m=max(z) if ids else None)
-
-    without = []
-    for mode, times in inputs.items():
-        dt = times[~times.event_id_1.isin(gone) & ~times.event_id_2.isin(gone)]
-        for solver, n in [("svd", n) for n in range(1, 9)] + [("lsqr", 1)]:
-            prefix = [(min(n, 4), *schedule[0][1:])] + ([(n - 4, *schedule[1][1:])] if n > 4 else [])
-            opts = dd_options | dict(remove_airquakes=True, solver=solver, iterations=prefix)
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                mine = hdd.relocate_tables(c, inv, model, differential_times=dt, **opts).set_index("event_id")
-            mine = mine[mine.relocated]
-            w = Path(tempfile.mkdtemp(dir=tmp))
-            theirs, logged, log = original_on(dt, opts, w)
-            row = dict(mode=mode, solver=solver, through=n, seis_relocated=len(mine), original_relocated=len(theirs),
-                       original_warnings=len(logged), **largest(mine, theirs))
-            if n == 1:
-                row |= system(log) if solver == "svd" else {}
-                row |= {f"seis from the start: {k}": v for k, v in moved(mine).items()}
-                row |= {f"original from the start: {k}": v for k, v in moved(theirs).items()}
-            if solver == "svd" and n == 1:
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore")
-                    files = hdd.relocate_tables(**hdd.io.read_inputs(w / "hypoDD.inp"))
-                files = files.assign(event_id=files.event_id.astype(int).map(back), depth=files.depth - 3100)
-                row |= {f"seis on the original's files vs seis: {k}": v
-                        for k, v in largest(files.set_index("event_id"), mine).items()}
-                if HDD_F64 is not None:
-                    w2 = Path(tempfile.mkdtemp(dir=tmp))
-                    row |= {f"double-precision original vs original: {k}": v
-                            for k, v in largest(original_on(dt, opts, w2, HDD_F64)[0], theirs).items()}
-            without.append(row)
-    without = pd.DataFrame(without)
-    without.to_csv(OUT / "oracle_without_airquakes.csv", index=False)
-    report["without_first_airquakes"] = dict(removed=sorted(gone), kept=sorted(back.values()))
 
 events = pd.concat(events, ignore_index=True)
 events.to_csv(OUT / "oracle_events.csv", index=False)
@@ -597,8 +402,7 @@ tests.to_csv(OUT / "oracle_tests.csv", index=False)
 
 # Per test: the original (and the experiments) against seis
 rows = []
-PAIRS = [("seis", "original"), ("seis", "double-precision original"), ("seis", "seis on the original's files"),
-         ("original", "double-precision original"), ("original", "seis on the original's files")]
+PAIRS = [("seis", "original"), ("seis", "double-precision original"), ("original", "double-precision original")]
 for (program, mode, test), g in events.groupby(["program", "mode", "test"], sort=False):
     for base, other in PAIRS:
         a, b = (g[g.run == r].set_index("event_id") for r in (base, other))
@@ -674,18 +478,19 @@ def val(x):
     return None if x is None or (isinstance(x, float) and np.isnan(x)) else x
 
 
-def within(program, r):
-    """seis's tolerance for ``program`` applied to one comparison row."""
+def within(program, r, test):
+    """seis's tolerance for ``program`` applied to the comparison row of ``test``."""
     if program == "GrowClust":
         return bool(r.same_relocated and r.same_cluster_sizes and (val(r.p90_horizontal_m) or 0) <= 10
                     and (val(r.p90_depth_m) or 0) <= 20)
-    return bool(r.same_relocated and (val(r.largest_horizontal_m) or 0) < 6.7 and (val(r.largest_depth_m) or 0) < 7.8)
+    return bool(r.same_relocated and (val(r.largest_horizontal_m) or 0) < (0.75 if test == "LSQR" else 0.69)
+                and (val(r.largest_depth_m) or 0) < 2.05)
 
 
 for r in comparison[(comparison.program == "GrowClust") & (comparison.base == "seis")
                     & (comparison.against == "original")].itertuples():
     h, z = val(r.p90_horizontal_m), val(r.p90_depth_m)
-    met = within("GrowClust", r)
+    met = within("GrowClust", r, r.test)
     tol.append(dict(criterion=f"GrowClust {r.mode}, {r.test}: same events, cluster sizes, p90 horizontal and depth",
                     tolerance="same, same (90 %), <= 10 m, <= 20 m",
                     observed=[bool(r.same_relocated), bool(r.same_cluster_sizes), h, z], met=met))
@@ -693,8 +498,8 @@ for r in comparison[(comparison.program == "HypoDD") & (comparison.base == "seis
                     & (comparison.against == "original")].itertuples():
     h, z = val(r.largest_horizontal_m), val(r.largest_depth_m)
     tol.append(dict(criterion=f"HypoDD {r.mode}, {r.test}: same events, largest horizontal and depth",
-                    tolerance="same, LSQR caps of seis's tests on HypoDD's example 1: < 6.7 m, < 7.8 m",
-                    observed=[bool(r.same_relocated), h, z], met=within("HypoDD", r)))
+                    tolerance="same, caps of seis's tests on HypoDD's example 1: < 0.69 m (LSQR 0.75 m), < 2.05 m",
+                    observed=[bool(r.same_relocated), h, z], met=within("HypoDD", r, r.test)))
 report["tolerances"] = tol
 
 
@@ -718,28 +523,18 @@ def verdict(program, rows):
     # tolerance (and with seis's clusters, for GrowClust), in every run where the original does not?
     f64 = rows_of(program, "double-precision original").set_index(["mode", "test"])
     beyond = rows[~ok.to_numpy()].set_index(["mode", "test"]).index
-    if len(f64) and all(k in f64.index and within(program, f64.loc[k])
+    if len(f64) and all(k in f64.index and within(program, f64.loc[k], k[1])
                         and (program != "GrowClust" or f64.loc[k].same_clusters) for k in beyond):
         return "differs: documented deviation"
     return "differs: not explained"
 
 
-status = pd.read_csv(OUT / "cluster_status.csv")
-b1 = status[(status["mode"] == "combined") & status.remove_airquakes]
-original_b1 = rows_of("HypoDD", "original", primary=True)
-original_b1 = original_b1[original_b1["mode"] == "combined"]
 report["verdicts"] = {
     "GrowClust, as specified": verdict("GrowClust", rows_of("GrowClust", "original", primary=True)),
     "GrowClust, collapse kept and controls": verdict("GrowClust", rows_of("GrowClust", "original", primary=False)),
     "HypoDD": verdict("HypoDD", rows_of("HypoDD", "original")),
-    # B1: seis reports the cluster as relocated (status 0) where the original writes no relocation
-    "HypoDD, cluster status (B1)": "differs: seis defect"
-    if (b1.status.eq("relocated").all() and b1.relocated.eq(0).all() and original_b1.other_relocated.eq(0).all())
-    else "differs: not explained",
     "correlation delays": "none: no original program"}
 report["builds"] = dict(
-    xcordata="GrowClust's xcordata.txt: dt and rxcor with %.17g (an in-memory copy of the wrapper's "
-             "write_inputs); the runs 'inputs as the wrapper prints them': %.5f and %.4f, bbe14a0's",
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
     upstream="GROWCLUST_UPSTREAM_SRC compiled with gfortran -O3 -mcmodel=medium, and -O0, per parameter set",
     double_precision=(STUDY / "build/growclust_f64/flags.txt").read_text().strip() if f64_bin else None,
@@ -751,7 +546,5 @@ save("oracle_relocation", report)
 pd.set_option("display.width", 250)
 print(comparison.to_string())
 print(thresholds.to_string())
-print(shifted.to_string())
-print(restarts.to_string())
 print(pd.DataFrame(changes).to_string())
 print({k: all(v.values()) if v else None for k, v in report.items() if k.startswith(("upstream", "hypodd"))})

@@ -66,7 +66,7 @@ z, vp = [np.fromstring(line, sep=" ") * 1000 for line in control[i + 2:i + 4]]
 model = velocity.layered_model(z, vp, vp / 1.73)
 response = dict(output="VEL", pre_filt=(.3, .6, 25, 40), water_level=60, zero_mean=False, taper=False)
 band = dict(freqmin=2, freqmax=15, corners=4, zerophase=False)
-association = dict(zlim=zlim, n_picks=minimum, n_p_picks=minimum, n_s_picks=0, n_p_and_s_picks=0)
+association = dict(depth_range=zlim, n_picks=minimum, n_p_picks=minimum, n_s_picks=0, n_p_and_s_picks=0)
 vel = st.detrend("linear").taper(.05, max_length=1).remove_response(inv, **response)
 
 
@@ -155,11 +155,10 @@ _, cards_legacy_summary = co.compare_locations(hypo.locate(cards, inv, model20, 
 
 # The cards are not the only input seis's reference wrapper rounds. It also writes the trial
 # hypocentre (the catalog's origin) to the archive header, to 0.01 s, 0.01 minute and 0.01 km, and the
-# layers to CRH files, at this seis commit to 0.01 km/s (this model's velocities have four decimals,
-# and the files could hold three). seis starts from the catalog's trial and has the model in full. So:
-# seis on the card times with the trial, the model, or every input as hyp2000 read it, and where each
-# program's iterations stop (seis-hypoinverse PORTING.md at 31a10004, "Reference inputs and the stop
-# test").
+# layers to CRH files, to 0.001 km/s (this model's velocities have four decimals). seis starts from the
+# catalog's trial and has the model in full. So: seis on the card times with the trial, the model, or
+# every input as hyp2000 read it, and where each program's iterations stop (seis-hypoinverse
+# PORTING.md, "Reference inputs and the stop test").
 FILE_RUNS = {"card times": ("times",), "card times and header trial": ("times", "trial"),
              "card times and CRH model": ("times", "model"), "every input as read": tuple(co.FILE_INPUTS)}
 
@@ -241,21 +240,8 @@ chain_files.mkdir()
 legacy_chain_oracle = co.hypoinverse(legacy_catalog, inv, model20, workdir=chain_files)
 chain_on_files = on_files(legacy_catalog, legacy_chain_oracle, chain_files) | dict(
     header_trial=co.trial_moves(legacy_catalog, chain_files, 0))
-# The original's own sensitivity on this catalog. To its model: the CRH files with three decimals, as
-# seis's reference wrapper writes them since seis#57 (31a10004; written here in its place, for this
-# study's hyp2000); every other run here has the two it writes at this study's seis commit. And to its
-# trial, on both catalogs: the 81 header trials within one unit of the one it read, with both of
-# seis's modes on the same files.
-fine_files = work / "hyp2000-three-decimals"
-fine_files.mkdir()
-co.hypoinverse_three_decimals(legacy_catalog, inv, model20, workdir=fine_files)
-decimals = dict(
-    note="hyp2000 on the originals' picks: model depth (km below the model top, as it prints it) and stop iteration",
-    two_decimals_wrapper_at_bbe14a0=dict(model_depth_km=co.archive_model_depths(chain_files),
-                                     iterations=co.stop_iterations(chain_files)),
-    three_decimals_wrapper_since_31a10004=dict(model_depth_km=co.archive_model_depths(fine_files),
-                                               iterations=co.stop_iterations(fine_files)),
-    seis_on_two_decimals=co.one_event(chain_files), seis_on_three_decimals=co.one_event(fine_files))
+# The original's own sensitivity to its trial, on both catalogs: the 81 header trials within one unit of
+# the one it read, with both of seis's modes on the same files.
 trials = {"seis's picks": co.header_trials(stage_files, 0), "the originals' picks": co.header_trials(chain_files, 0)}
 pd.concat([rows.assign(picks=picks_) for picks_, rows in trials.items()]).to_csv(
     OUT / "oracle_header_trials.csv", index=False)
@@ -306,7 +292,7 @@ end_to_end = dict(seis=scores(located, seis_assigned), seis_20_layers=scores(sei
                   legacy_chain_location_legacy_mode=legacy_chain_legacy_summary,
                   legacy_chain_location_legacy_mode_cards=legacy_chain_legacy_cards_summary,
                   legacy_chain_card_precision_spread=card_spread,
-                  legacy_chain_on_files=chain_on_files, crh_decimals=decimals,
+                  legacy_chain_on_files=chain_on_files,
                   header_trials={picks_: co.summarize_trials(rows) for picks_, rows in trials.items()},
                   legacy_chain_depth_uncertainty_km=float(legacy_chain_oracle[0].preferred_origin().depth_errors.uncertainty) / 1000,
                   hypoinverse_same_origin_on_both_chains=all(chains_same_origin))
@@ -320,7 +306,7 @@ def within(observed, tolerance):
 lp = pick_summary["legacy"]
 summary = dict(
     oracles=dict(response="ObsPy 1.5.2", picks="filterpicker 1.1.0 (Bagagli's NumPy reimplementation of FilterPicker)",
-                 association="PyOcto 0.2.2", location="Hypoinverse 1.41 (hyp2000, seis bbe14a0 vendor/, line endings only)"),
+                 association="PyOcto 0.2.2", location="Hypoinverse 1.41 (hyp2000, seis 12fec0c vendor/, line endings only)"),
     response=dict(tolerance=1e-9, traces=len(response_rows), observed=float(response_rows.relative.max()),
                   identical_samples=int(response_rows.identical.sum()), samples=int(response_rows.samples.sum()),
                   verdict=within(float(response_rows.relative.max()), 1e-9)),
@@ -362,10 +348,9 @@ summary["verdict"] = co.worst_verdict(
     end_to_end=summary["end_to_end"]["legacy_chain_verdict"]["verdict"],
     end_to_end_legacy=summary["end_to_end"]["legacy_chain_legacy_mode_verdict"]["verdict"])
 # An experiment on inputs the study does not have, with a verdict of its own: both programs from the
-# moved header trials and on the crust files with three decimals.
+# moved header trials.
 summary["moved_inputs_verdict"] = co.worst_verdict(
-    **{f"header trials, {picks_}": x["verdict"] for picks_, x in end_to_end["header_trials"].items()},
-    three_decimals=co.summarize_trials(pd.DataFrame([decimals["seis_on_three_decimals"]]))["verdict"])
+    **{f"header trials, {picks_}": x["verdict"] for picks_, x in end_to_end["header_trials"].items()})
 save("oracle_comparison", summary)
 shutil.rmtree(work)
 print(json.dumps(summary, indent=1, default=str)[:4000])

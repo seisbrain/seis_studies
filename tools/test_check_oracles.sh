@@ -25,13 +25,15 @@ check() { bash "$work/site/tools/check_oracles.sh"; }
 expect_fail() {
   if check 2>/dev/null; then echo "not refused: $1" >&2; exit 1; fi
 }
-expect_section() {  # expect_section <heading> <case>: refused for that section alone
+expect_only() {  # expect_only <message> <case>: refused with this message alone
   if check 2>"$work/err"; then echo "not refused: $2" >&2; exit 1; fi
-  if ! grep -qF "the section \"$1\" has no oracle callout" "$work/err" || [ "$(wc -l < "$work/err")" -ne 1 ]; then
+  if ! grep -qF "$1" "$work/err" || [ "$(wc -l < "$work/err")" -ne 1 ]; then
     echo "refused for another reason: $2" >&2; cat "$work/err" >&2; exit 1
   fi
 }
+expect_section() { expect_only "the section \"$1\" has no oracle callout" "$2"; }
 list() { printf '%s\n' "$@" > "$work/site/tools/oracles-pending.txt"; }
+issues() { printf '%s\n' "$@" > "$work/site/tools/issues-pending.txt"; }
 
 site "$good";                                    check
 site "# Study
@@ -218,14 +220,33 @@ Text.
 ## 2. Results
 
 Text."; list studies/01-x;                       check  # pending: sections not checked
-titled() {  # titled <title>: a good callout with this title line
-  printf '::: {.callout-note .oracle collapse="true"}\n%s\n\nBody.\n:::' "$1"
+titled() {  # titled <title> [body]: a good callout with this title line
+  printf '::: {.callout-note .oracle collapse="true"}\n%s\n\n%s\n:::' "$1" "${2-Body.}"
 }
 for verdict in "identical" "agrees within tolerance" "agrees within random variation" \
-  "differs: documented deviation" "differs: seis defect" "differs: not explained"; do
+  "differs: documented deviation" "differs: seis defect"; do
   site "$(titled "## Oracle: GrowClust 53226cf — $verdict")"; check
 done
 site "$(titled "## Oracle: none — a defect in the documentation")"; check
+# "Not explained" links the issue that tracks it.
+unexplained() { titled "## Oracle: HASH 1.2 — differs: not explained" "$1"; }
+url=https://github.com/seisbrain
+no_issue='without a link to the issue'
+site "$(unexplained "Why: [seis#81]($url/seis/issues/81).")";           check
+site "$(unexplained "Why: [#20]($url/seis_studies/issues/20).")";        check
+site "$(unexplained "Not known.")";                                     expect_only "$no_issue" "no issue"
+site "$(unexplained "See [seis#62]($url/seis/pull/62).")";              expect_only "$no_issue" "a pull request"
+site "$(unexplained "See [ObsPy](https://github.com/obspy/obspy/issues/1).")"; expect_only "$no_issue" "another repository's issue"
+site "$(unexplained "Why: [seis#81]($url/seis/issues/81 is not known.")"; expect_only "$no_issue" "an issue link left open"
+site "$(unexplained "Not known. <!-- [seis#81]($url/seis/issues/81) -->")"; expect_only "$no_issue" "an issue in a comment"
+site "$(unexplained "Not known.")
+
+Text with [seis#81]($url/seis/issues/81).
+
+$good";                                          expect_only "$no_issue" "an issue outside the callout"
+site "$(unexplained "Not known.")"; issues "studies/01-x  # reason";     check
+site "$good"; issues studies/01-x;                                       expect_only "links an issue in every" "listed without need"
+site "$good"; issues studies/02-y;                                       expect_only "has no index.qmd" "an issue list naming a missing study"
 p50=$(printf 'P%.0s' $(seq 40))" "$(printf 'v%.0s' $(seq 9))   # 50 characters
 site "$(titled "## Oracle: $p50 — identical")";              check  # 70 characters
 site "$(titled "## Oracle: ${p50}v — identical")";           expect_fail "71 characters"

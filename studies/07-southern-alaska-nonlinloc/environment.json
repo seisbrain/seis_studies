@@ -2,10 +2,10 @@
   "schema": 1,
   "recorded": "at the end of the run",
   "run_date": "2026-12-19",
-  "run_time_s": 12,
+  "run_time_s": 11,
   "seis": {
     "version": "0.1.0",
-    "commit": "bbe14a08591c0b98bf95f18a02dc7ee951f35109"
+    "commit": "12fec0c42d1641ef5de059da12d05f4818e26159"
   },
   "python": "3.14.0 (CPython)",
   "packages": {
@@ -15,8 +15,8 @@
     "pandas": "3.1.2",
     "xarray": "2026.12.0",
     "pyarrow": "26.0.1",
-    "seisbench": null,
-    "torch": null,
+    "seisbench": "0.13.0",
+    "torch": "2.16.0+cpu",
     "obsplus": "0.3.5",
     "matplotlib": "3.11.2"
   },
@@ -33,5 +33,5 @@
     "os": "Ubuntu 24.04.5 LTS",
     "architecture": "x86_64"
   },
-  "note": "Oracle build, conda-forge gcc 15.3: NonLinLoc 7.1.07 as seis vendors it (upstream commit 3eb0c1e, unmodified) by seis's build_reference.sh (CMake Release, -O3 -DNDEBUG). The study itself ran on 2026-12-17 (the page's date); this record is of its end-to-end rerun with the oracle comparisons."
+  "note": "Oracle build, conda-forge gcc 15.3: NonLinLoc 7.1.07 as seis vendors it (upstream commit 3eb0c1e, unmodified) by seis's build_reference.sh (CMake Release, -O3 -DNDEBUG)."
 }

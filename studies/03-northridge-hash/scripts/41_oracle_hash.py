@@ -10,9 +10,7 @@ The builds (scripts/40_build_hash_drivers.sh, from the HASH sources seis vendors
   seis's driver hash_seis, at -O3 and -O0;
 - seis's: hash_seis with seis's include files (tables 0-100 km deep and 0-300 km in distance, in
   2 km steps), at -O3 from SEIS_BIN_DIR (seis's scripts/build_reference.sh; seis's oracle tests run
-  it) and at -O0;
-- v1.2/O3-flags: the v1.2 sample drivers and hash_seis at -O3 with the per-file flags seis PR #47 added
-  later, checked to print the same as the builds without them (pr47_flags).
+  it) and at -O0.
 
 The comparisons:
 
@@ -36,7 +34,7 @@ bundled outputs and between builds, where both sides are their mechanism files (
 
 The -O0 builds are compared with -O3 and with the bundled outputs, never with seis: at -O0 (gfortran
 15.3, x86-64) HASH v1.2's FOCALAMP_MC reads a stale step of its S/P tables after its first call and
-ignores the S/P ratios of every later event (seis PR #47).
+ignores the S/P ratios of every later event (seis's vendor/README.md).
 
 The 30-trial runs are compared in eight random realizations of each side: the original's single
 random stream moved on by reordering the events, seis's seeds 0 to 7.
@@ -79,7 +77,6 @@ SHIFTS = [0] + [3 * k for k in range(1, REALIZATIONS)]
 RUNS = ("1", "2", "3", "3_open", "2_all", "3_all")
 FILE_RUNS = ("1", "2", "3", "2_all", "3_all")  # the drivers have no 3_open: its gaps change nothing (section 2)
 V12 = {"O3": BUILD / "v1.2" / "O3", "O0": BUILD / "v1.2" / "O0"}
-PR47 = BUILD / "v1.2" / "O3-flags"  # -O3 with seis PR #47's per-file flags (40_build_hash_drivers.sh)
 SENSITIVE = "3153955"  # where the five-model replays start to differ (section 6b); no other event was tried
 V12_GRID = dict(max_depth=39000.0, depth_step=3000.0, max_distance=200000.0, distance_step=2000.0)
 if not os.environ.get("SEIS_BIN_DIR"):
@@ -89,7 +86,6 @@ SEIS_TABLES_O0 = BUILD / "seis" / "O0" / "hash_seis"
 needed = [V12[o] / f"hash_driver{n}" for o in V12 for n in (1, 2, 3)] + [V12["O3"] / "hash_seis", SEIS_TABLES_O0]
 needed += [BUILD / "v1.2-rot5" / "O3" / f"hash_driver{n}" for n in (1, 2, 3)]
 needed += [BUILD / "v1.2" / b / "hash_driver3" for b in ("O3-fmamp-O0", "O3-init-zero")]
-needed += [PR47 / p for p in ("hash_driver1", "hash_driver2", "hash_driver3", "hash_seis")]
 if not all(f.exists() for f in needed):
     raise SystemExit("build the HASH oracles first: scripts/40_build_hash_drivers.sh")
 
@@ -114,7 +110,7 @@ counts = p.groupby("event_id", sort=False).size().reindex(events1.event_id)
 events, raw = hash.io.read_scedc_phase(root / "north2.phase")
 fixed = hash.io.apply_reversals(raw, events, rev)
 cat = sio.read_events(root / "north2.phase")
-cat.picks["polarity"] = cat.picks.resource_id.map(fixed.set_index("resource_id").polarity)
+cat = cat.replace(picks=cat.picks.assign(polarity=cat.picks.resource_id.map(fixed.set_index("resource_id").polarity)))
 stations = hash.io.read_stations(root / "scsn.stations")
 amp = hash.io.read_amplitudes(root / "north3.amp")
 cor = hash.io.read_corrections(root / "north3.statcor")
@@ -249,8 +245,7 @@ def in_full(path, rays):
     Path(path).write_text("\n".join(lines) + "\n")
 
 
-def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=None, exact=False, drop=None,
-              keep_output=None):
+def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=None, exact=False, drop=None):
     """hash_seis (`binary`) on the observations seis received for `run`, events cyclically shifted by
     `shift`, as seis.test.reference.hash runs it (its _run, written out to choose the program and
     the model files and to keep what it prints): the layered models seis was given, or with
@@ -258,8 +253,7 @@ def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=N
     observations' azimuth, distance (m), takeoff angle (takeoff_hash, from the upward vertical; then no
     model is used) and log10 S/P ratio (log_sp), written with write_input's decimals or, with `exact`,
     in full. `drop` leaves that event out (after `rays` are placed). Returns the preferred solutions,
-    the acceptable planes, the first trial's rays and the inputs; `keep_output`, a dict, receives the
-    program's output file and standard output as they are."""
+    the acceptable planes, the first trial's rays and the inputs."""
     use, kwargs = catalog_kwargs(run)
     sp = kwargs.get("sp_ratios")
     order = np.roll(np.arange(len(cat.events)), -shift)
@@ -306,12 +300,10 @@ def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=N
         stdin = ["hash.inp", "hash.out", line, f"{int(sp is not None)} 0.3", str(int(bool(files)))]
         stdin += [str(len(files)), *files] if files else []
         proc = subprocess.run([str(binary)], input=("\n".join(stdin) + "\n").encode(), cwd=wd, capture_output=True,
-                              timeout=600)  # bytes: keep_output compares the standard output as it is
+                              timeout=600)
         if proc.returncode or not Path(wd, "hash.out").exists():
             raise RuntimeError(f"{binary} failed: {proc.stderr[-500:].decode(errors='replace')}")
         mechs, planes, obs = read_output(Path(wd, "hash.out"))
-        if keep_output is not None:
-            keep_output.update(output=Path(wd, "hash.out").read_bytes(), stdout=proc.stdout)
     ids = inputs.events.event_id.to_numpy()
     rows = [dict(event_id=ids[m.index], grade=m.quality, n=m.n_polarities, ratios=m.n_sp_ratios, misfit=m.misfit,
                  probability=m.probability, strike=m.strike, dip=m.dip, rake=m.rake,
@@ -567,7 +559,7 @@ for run in RUNS:
     both = oracle_catalog(run).merge(like[run][0], on="event_id", suffixes=("", "_d"))  # as seis's tests run it
     assert len(both) == 24 and all((both[k] == both[k + "_d"]).all() for k in KEEP[1:]), run
 # hash_seis built with -O0, for section 8 only: at -O0 HASH v1.2's FOCALAMP_MC reads a stale step of its S/P
-# tables after its first call (seis PR #47), so the -O0 builds are not compared with seis
+# tables after its first call (seis's vendor/README.md), so the -O0 builds are not compared with seis
 like_O0 = {run: hash_seis(run, SEIS_TABLES_O0)[0] for run in ("2", "3", "2_all", "3_all")}
 
 summary = []
@@ -926,7 +918,7 @@ def against(label, run, x, own, rounded=None, n_trials=1, capped=True, **extra):
                         **stream_pattern(rot, sampled), **extra))
 
 
-reading_tables, replays, replay_events, replay_sets, pr47_checks = [], [], [], {}, []
+reading_tables, replays, replay_events, replay_sets = [], [], [], {}
 for run in ("2", "3"):
     n, c1 = file_control(run, n_trials=1)
     rows, planes_driver, log = run_driver(n, c1, bindir=RAYS3 if run == "3" else V12["O3"])
@@ -1043,24 +1035,15 @@ for run in ("2", "3"):
         own30 = driver_full(*file_control(run_m))
         x = hash_seis(run_m, exe["O3"], profile=True)[0]
         against("hash_seis on the study's geometry, the vz files", run_m, x, own30, n_trials=30)
-        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**flat_rows),
-                      keep_output=(stock := {}))[0]
+        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**flat_rows))[0]
         against("hash_seis on the drivers' geometry: flat earth, the driver's station rows, the vz files", run_m, x,
                 own30, n_trials=30)
-        hash_seis(run_m, PR47 / "hash_seis", profile=True, exact=True, rays=values(**flat_rows),
-                  keep_output=(flagged := {}))
-        pr47_checks.append(dict(program="hash_seis", run=run_m, n_trials=30, input="the drivers' geometry",
-                                same_print=stock == flagged))
         x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(
             azimuth=j.flat_azimuth_seis_row, distance=j.flat_distance_seis_row, log_sp=j.log_sp))[0]
         against("hash_seis on flat earth from seis's station rows, the vz files", run_m, x, own30, n_trials=30)
-        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**rows32), keep_output=(stock := {}))[0]
+        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**rows32))[0]
         against("hash_seis on the drivers' geometry in single precision, the vz files", run_m, x, own30, n_trials=30,
                 azimuths_as_printed=f"{as_printed} of {len(j)}")
-        hash_seis(run_m, PR47 / "hash_seis", profile=True, exact=True, rays=values(**rows32),
-                  keep_output=(flagged := {}))
-        pr47_checks.append(dict(program="hash_seis", run=run_m, n_trials=30,
-                                input="the drivers' geometry in single precision", same_print=stock == flagged))
         if run_m.endswith("_all"):
             # the shared stream, directly: single precision but for the sensitive event, in double precision
             mixed = {k: rows32[k].where(j.event_id.to_numpy() != SENSITIVE, flat_rows[k]) for k in rows32}
@@ -1078,18 +1061,6 @@ pd.concat(replay_events, ignore_index=True).to_csv(OUT / "oracle_driver_replay_e
 reading_tables.to_csv(OUT / "oracle_driver_rays.csv", index=False)
 pd.DataFrame(replays).to_csv(OUT / "oracle_driver_replays.csv", index=False)
 
-# seis PR #47's per-file flags (fmamp_subs.f -fno-automatic, uncert_subs.f -finit-integer=1), which the
-# builds of bbe14a0 lack: the sample drivers built with them print the same on every run's files
-for run_m in FILE_RUNS:
-    for trials in (1, None):
-        number, lines = file_control(run_m, n_trials=trials)
-        plain, with_flags = run_driver(number, lines), run_driver(number, lines, bindir=PR47)
-        planes_same = (plain[1] is None and with_flags[1] is None) or (
-            plain[1].keys() == with_flags[1].keys() and all(plain[1][k].equals(with_flags[1][k]) for k in plain[1]))
-        pr47_checks.append(dict(
-            program=f"hash_driver{number}", run=run_m, n_trials=int(lines[{1: 8, 2: 9, 3: 8}[number]]),
-            input="the files", same_print=bool(plain[2] == with_flags[2] and planes_same
-                                               and pd.DataFrame(plain[0]).equals(pd.DataFrame(with_flags[0])))))
 PRINT_STEP = 0.005  # both originals print the planes' angles with two decimals: rounding moves each by this
 
 
@@ -1265,23 +1236,15 @@ for run, g in single.groupby("run", sort=False):
             met=bool(gp[unsampled].max() <= .005 + 1e-12))
     one_trial[run] = entry
 save("oracle_tolerances", {
-    "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial "
+    "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis 12fec0c): the one-trial "
               "limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
     "one_trial": one_trial,
     "monte_carlo": {"note": "like for like: hash_seis for examples 2 and 3; example 1's like-for-like oracle is "
                             "hash_driver1, the original as distributed, recorded under 'sample drivers, v1.2, -O3'. "
                             "The -O0 builds are not compared with seis: at -O0 HASH v1.2's FOCALAMP_MC ignores the "
-                            "S/P ratios after the first event (seis PR #47)", **mc_limits},
+                            "S/P ratios after the first event (seis's vendor/README.md)", **mc_limits},
     "acceptable_sets": dict(print_step_degrees=PRINT_STEP, rounding_bound=tol / 3, tolerance=tol,
                             nearest_distinct_mechanisms=closest),
-    "pr47_flags": {
-        "note": "the v1.2 sample drivers and hash_seis at -O3 with seis PR #47's per-file flags (fmamp_subs.f "
-                "-fno-automatic, uncert_subs.f -finit-integer=1; build/hash/v1.2/O3-flags) against the builds without "
-                "them, which the study's comparisons use. The drivers: the same standard output, solutions and "
-                "acceptable planes, on every run's files with one trial and with 30. hash_seis: the same output file "
-                "and standard output, byte for byte, on the drivers' geometry in double and in single precision with "
-                "30 trials",
-        "checks": pr47_checks, "all_same": all(c["same_print"] for c in pr47_checks)},
     "drivers_reading": {
         "note": "hash_seis (v1.2's build, -O3) given each sample driver's own first-trial reading in full, against "
                 "the driver with one trial: the same within the prints (hash_seis prints angles with two decimals, "
