@@ -135,9 +135,9 @@ for e in cat:
         ml_stations=m.station_count if m else 0,uuss=reference.loc[eid,"ml"],
         sites=len(keep),clipped=clipped.clipped.sum()))
     spec=source.spectra(sample_cat,clean,phase="S",window_length=5,signal_pre_time=1,
-        noise_pre_time=6,freq_min=.5,freq_max=14)
+        noise_pre_time=6,freqmin=.5,freqmax=14)
     fit=source.fit_spectra(sample_cat,inv,model,spec,weighting="noise",density=2500,
-        free_surface=2,radiation_s=.62,geometric_spreading="r_power_n",spreading_exponent=1,
+        free_surface=2,s_radiation=.62,geometric_spreading="r_power_n",spreading_exponent=1,
         fc_min=.5,fc_max=14,t_star_min=.001,t_star_max=.25)
     fits.append(fit)
     if eid==collapse:

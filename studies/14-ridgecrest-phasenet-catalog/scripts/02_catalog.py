@@ -180,7 +180,7 @@ events = octo.associate(
     picks,
     inv,
     (6000.0, 6000.0 / 1.73),
-    zlim=(0, 30000),
+    depth_range=(0, 30000),
     n_picks=8,
     n_p_picks=4,
     n_s_picks=2,

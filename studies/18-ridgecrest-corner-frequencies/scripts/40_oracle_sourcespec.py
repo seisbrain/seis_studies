@@ -60,7 +60,7 @@ runs = {}
 for phase, selection in components.items():
     subset = seis.Stream([tr for tr in vel if tr.stats.channel[-1] in selection.get(tr.stats.station, "")])
     spec = source.spectra(catalog, subset, phase=phase, window_length=5, noise_pre_time=6, signal_pre_time=1,
-                          freq_min=0.5, freq_max=30)
+                          freqmin=0.5, freqmax=30)
     fits = source.fit_spectra(catalog, inv, model, spec, density=2700, free_surface=2, n=2, gamma=1)
     runs[phase] = dict(subset=subset, spec=spec, fits=fits)
 
@@ -92,11 +92,11 @@ cfgs = {phase: sso.config(wave_type=phase, **COMMON) for phase in components}
 windows, groups, fits, energies, averages, smoothing = [], [], [], [], [], []
 for phase, r in runs.items():
     cfg = cfgs[phase]
-    w, g, objects, check = sso.spectra(r["spec"], r["subset"], freq_min=0.5, freq_max=30, taper=0.05,
+    w, g, objects, check = sso.spectra(r["spec"], r["subset"], freqmin=0.5, freqmax=30, taper=0.05,
                                        smooth_width=0.2)
     # The experiment of PORTING.md, difference 1: the same, with SourceSpec's FFT of an even window
     # as seis computes it (every sample, frequencies k / (N delta)).
-    w1, g1, objects1, _ = sso.spectra(r["spec"], r["subset"], freq_min=0.5, freq_max=30, taper=0.05,
+    w1, g1, objects1, _ = sso.spectra(r["spec"], r["subset"], freqmin=0.5, freqmax=30, taper=0.05,
                                       smooth_width=0.2, every_sample=True)
     w["relative_every_sample"] = w1.relative
     for name in ("signal", "noise", "weight"):
@@ -261,7 +261,7 @@ grid_fit = {}
 for phase, r in runs.items():
     for g in grid_starts[phase]:
         spec = source.spectra(catalog, r["subset"], phase=phase, window_length=5, noise_pre_time=6,
-                              signal_pre_time=1, freq_min=g, freq_max=30)
+                              signal_pre_time=1, freqmin=g, freqmax=30)
         grid_fit[phase, g] = seeded(source.fit_spectra(catalog, inv, model, spec, density=2700, free_surface=2,
                                                        n=2, gamma=1))
 
@@ -334,8 +334,8 @@ def experiments(phase, run, event_id, capture):
             by_record[label] = source.spectra_arrays(
                 records, [capture[f"trace|{s}|rate"][0] for s in members], np.arange(n),
                 *([seconds(s, w, t) for s, t in zip(members, starts)] for w in (f"{phase}1", f"{phase}2", "N1", "N2")),
-                np.zeros(n, dtype=np.int64), taper_halfwidth=0.05, smooth_width=0.2, freq_min=float(f[0]),
-                freq_max=30)
+                np.zeros(n, dtype=np.int64), taper_halfwidth=0.05, smooth_width=0.2, freqmin=float(f[0]),
+                freqmax=30)
         assert all(seis_input[s].stats.sampling_rate == capture[f"trace|{s}|rate"][0] for s in members)
         spectra = by_record["sourcespec"]
         combined = int(np.flatnonzero(spectra["row"] == -1)[0])

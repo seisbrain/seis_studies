@@ -1,6 +1,6 @@
 ---
 title: "Transportable Array: triggers"
-finding: "seis matches ObsPy's triggers exactly, runs the whole chain 22 times faster, and finds the two stations' onsets coincide above chance."
+finding: "seis matches ObsPy's triggers exactly, runs the whole chain 23 times faster, and finds the two stations' onsets coincide above chance."
 subtitle: "obsplus `ta_test`: M11A and M14A, VH channels, 15–25 February 2007"
 description: "Response removal, filtering and recursive STA/LTA triggers on ten days of long-period records, compared sample by sample and timed against ObsPy, with a circular-shift test of coincident onsets."
 region: "Western United States (USArray Transportable Array)"
@@ -8,7 +8,7 @@ programs: [response removal, STA/LTA triggers, ObsPy]
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.1.0 at commit [`bbe14a0`](https://github.com/seisbrain/seis/commit/bbe14a08591c0b98bf95f18a02dc7ee951f35109) on 17 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+This study ran on seis 0.1.0 at commit [`12fec0c`](https://github.com/seisbrain/seis/commit/12fec0c42d1641ef5de059da12d05f4818e26159) on 19 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/11-transportable-array-triggers/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/11-transportable-array-triggers/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/data/SOURCE.md).
@@ -20,7 +20,7 @@ A regional monitoring scientist evaluating long-period triggers and processing c
 ## Summary
 
 - **Agreement.** seis and ObsPy agree to 10⁻¹⁵ of the peak after response removal and after filtering, to 10⁻¹³ in the STA/LTA characteristic function, and exactly in the triggers: 181 at M11A and 141 at M14A, with identical on and off samples.
-- **Speed.** With one worker, the median total time is 0.056 s for seis and 1.25 s for ObsPy, 22 times longer; response removal accounts for most of the difference. The timings come from one run on a shared workstation ([`environment.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/environment.json)).
+- **Speed.** With one worker, the median total time is 0.046 s for seis and 1.03 s for ObsPy, 23 times as long; response removal accounts for most of the difference. The timings come from one run on a shared workstation ([`environment.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/environment.json)).
 - **Coincidence.** 38 onsets pair across the stations within ±80 s, 3.81 pairs per day of shared live time, against a 95th percentile of 0.80 per day for 199 circular shifts. The coincidences are above chance; two stations cannot say where they come from.
 - **Acceptance.** 10 of 10 limits met.
 
@@ -34,11 +34,11 @@ ObsPy is the reference here, not an original program in seis's sense. seis's res
 
 ## 1. Data
 
-obsplus's `ta_test` dataset: the VHE, VHN and VHZ channels of USArray Transportable Array stations M11A and M14A (network TA) from 15 to 25 February 2007 (end exclusive), at 0.1 Hz, with their StationXML. The local waveform bank returns 86,400 samples per M11A channel and 86,401 per M14A channel, continuous, before the end is cut by time. The copy of the dataset this run read had each hourly file indexed 24 times in obsplus's waveform index (5,760 rows per channel in [`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/coverage.csv)); the returned samples were not repeated.
+obsplus's `ta_test` dataset: the VHE, VHN and VHZ channels of USArray Transportable Array stations M11A and M14A (network TA) from 15 to 25 February 2007 (end exclusive), at 0.1 Hz, with their StationXML. The local waveform bank returns 86,400 samples per M11A channel and 86,401 per M14A channel, continuous, before the end is cut by time.
 
 ## 2. Results
 
-[`scripts/01_monitor.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/scripts/01_monitor.py) checks epochs, sub-sample start offsets, gaps and the index's repeated hourly spans ([`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/coverage.csv)), then runs the same steps on identical counts in seis and ObsPy: mean removal, a 1 % cosine taper at each end, response removal to velocity (60 dB water level, 0.002/0.004/0.035/0.045 Hz prefilter, internal mean removal and taper off), a four-pole zero-phase 0.005–0.03 Hz bandpass, and a recursive STA/LTA of 60/600 s on VHZ with on and off thresholds of 3.5 and 1.5 ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/settings.json)). Each path triggers on its own filtered output.
+[`scripts/01_monitor.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/scripts/01_monitor.py) checks epochs, sub-sample start offsets, gaps and the index's hourly spans ([`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/coverage.csv)), then runs the same steps on identical counts in seis and ObsPy: mean removal, a 1 % cosine taper at each end, response removal to velocity (60 dB water level, 0.002/0.004/0.035/0.045 Hz prefilter, internal mean removal and taper off), a four-pole zero-phase 0.005–0.03 Hz bandpass, and a recursive STA/LTA of 60/600 s on VHZ with on and off thresholds of 3.5 and 1.5 ([`results/settings.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/settings.json)). Each path triggers on its own filtered output.
 
 | Criterion | Limit | Observed | Verdict |
 |---|---|---|---|
@@ -49,7 +49,7 @@ obsplus's `ta_test` dataset: the VHE, VHN and VHZ channels of USArray Transporta
 | Largest characteristic-function difference | ≤ 10⁻⁶ | 1.1 × 10⁻¹³ | met |
 | Trigger counts equal | both stations | 2 | met |
 | On/off sample difference | ≤ 1 sample | 0 | met |
-| Median seis total time | ≤ 1.63 s (ObsPy's median + 2 MAD) | 0.056 s | met |
+| Median seis total time | ≤ 1.04 s (ObsPy's median + 2 MAD) | 0.046 s | met |
 | Coincident onsets | ≥ 3 | 38 | met |
 | Coincidence rate | > 0.80 per day (95th percentile of shifts) | 3.81 per day | met |
 
@@ -58,7 +58,7 @@ obsplus's `ta_test` dataset: the VHE, VHN and VHZ channels of USArray Transporta
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: ObsPy 1.5.2 — agrees within tolerance
 
-Each stage run by ObsPy 1.5.2 on exactly what seis's stage received: 4 of 5 stages identical on every sample, and the response removal within 9.3 × 10⁻¹⁶ of the peak, against seis's tolerance of 10⁻⁹ ([`results/oracle_stages.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_stages.csv)). The tolerances are those of seis's differential tests of each port against ObsPy, relative to ObsPy's largest absolute value ([`seis-waveform`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-waveform/PORTING.md) and [`seis-response`](https://github.com/seisbrain/seis/blob/bbe14a08591c0b98bf95f18a02dc7ee951f35109/crates/seis-response/PORTING.md) PORTING.md, "Tolerances"; `tests/pick/test_pick_reference.py`).
+Each stage run by ObsPy 1.5.2 on exactly what seis's stage received: 4 of 5 stages identical on every sample, and the response removal within 9.3 × 10⁻¹⁶ of the peak, against seis's tolerance of 10⁻⁹ ([`results/oracle_stages.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_stages.csv)). The tolerances are those of seis's differential tests of each port against ObsPy, relative to ObsPy's largest absolute value ([`seis-waveform`](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-waveform/PORTING.md) and [`seis-response`](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-response/PORTING.md) PORTING.md, "Tolerances"; `tests/pick/test_pick_reference.py`).
 
 | Stage | ObsPy's input | Identical samples | Largest difference / ObsPy's peak | seis's tolerance |
 |---|---|---|---|---|
@@ -81,11 +81,11 @@ After one warm-up, seven pairs of runs alternate the order, with one worker, fre
 
 | Stage | seis, median ± MAD | ObsPy, median ± MAD |
 |---|---|---|
-| Mean and taper | 0.0027 ± 0.0012 s | 0.0053 ± 0.0006 s |
-| Response removal | 0.0343 ± 0.0033 s | 1.2267 ± 0.1763 s |
-| Filter | 0.0067 ± 0.0001 s | 0.0149 ± 0.0010 s |
-| Detection | 0.0131 ± 0.0021 s | 0.0015 ± 0.0002 s |
-| Total | 0.0564 ± 0.0004 s | 1.2516 ± 0.1802 s |
+| Mean and taper | 0.0015 ± 0.0002 s | 0.0046 ± 0.0000 s |
+| Response removal | 0.0278 ± 0.0004 s | 1.0145 ± 0.0041 s |
+| Filter | 0.0059 ± 0.0000 s | 0.0118 ± 0.0001 s |
+| Detection | 0.0100 ± 0.0003 s | 0.0011 ± 0.0000 s |
+| Total | 0.0455 ± 0.0013 s | 1.0316 ± 0.0041 s |
 
 : Wall-clock times ([`results/timing.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/timing.csv)).
 

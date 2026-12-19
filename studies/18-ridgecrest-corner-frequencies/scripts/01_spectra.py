@@ -82,8 +82,8 @@ for phase, selection in components.items():
         window_length=5,
         noise_pre_time=6,
         signal_pre_time=1,
-        freq_min=0.5,
-        freq_max=30,
+        freqmin=0.5,
+        freqmax=30,
     )
     fits = source.fit_spectra(
         catalog, inv, model, spec, density=2700, free_surface=2, n=2, gamma=1
@@ -200,7 +200,7 @@ save(
         free_surface=2,
         n=2,
         gamma=1,
-        radiation=[source.DEFAULTS["radiation_p"], source.DEFAULTS["radiation_s"]],
+        radiation=[source.DEFAULTS["p_radiation"], source.DEFAULTS["s_radiation"]],
         stress_factor="7/16",
         t_star_bounds=[source.DEFAULTS["t_star_min"], source.DEFAULTS["t_star_max"]],
         components=components,

@@ -92,9 +92,9 @@ for e in cat:
     wa = source.wood_anderson(clean)
     local = source.local_magnitudes(sample_cat, inv, wa)[0]
     spec = source.spectra(sample_cat, clean, phase="S", window_length=5, signal_pre_time=1,
-                          noise_pre_time=6, freq_min=.5, freq_max=14)
+                          noise_pre_time=6, freqmin=.5, freqmax=14)
     fit = source.fit_spectra(sample_cat, inv, model, spec, weighting="noise", density=2500,
-                             free_surface=2, radiation_s=.62, geometric_spreading="r_power_n",
+                             free_surface=2, s_radiation=.62, geometric_spreading="r_power_n",
                              spreading_exponent=1, fc_min=.5, fc_max=14, t_star_min=.001, t_star_max=.25)
     runs[eid] = dict(origin=o, records=records, unfiltered=unfiltered, vel=vel, clean=clean, wa=wa, keep=keep,
                      local=local, spec=spec, fit=fit)
@@ -166,7 +166,7 @@ coords = {(n.code, s.code): (s.latitude, s.longitude, s.elevation) for n in inv 
 events = {eid: (r["origin"].latitude, r["origin"].longitude) for eid, r in runs.items()}
 windows, groups, fits, energies, smoothing = [], [], [], [], []
 for eid, r in runs.items():
-    w, g, objects, check = sso.spectra(r["spec"], r["clean"], freq_min=.5, freq_max=14, taper=.05,
+    w, g, objects, check = sso.spectra(r["spec"], r["clean"], freqmin=.5, freqmax=14, taper=.05,
                                        smooth_width=.2)
     windows.append(w)
     groups.append(g)
@@ -290,7 +290,7 @@ for row in study_ss.itertuples():
 # so seis's chain runs once for each.
 grid_starts = sorted({float(c[k][0]) for c in captures.values() for k in c if k.startswith("signal|") and k.endswith(
     "|freq_logspaced")})
-FIT = dict(weighting="noise", density=2500, free_surface=2, radiation_s=.62, geometric_spreading="r_power_n",
+FIT = dict(weighting="noise", density=2500, free_surface=2, s_radiation=.62, geometric_spreading="r_power_n",
            spreading_exponent=1, fc_min=.5, fc_max=14, t_star_min=.001, t_star_max=.25)
 grid_fit = {}
 for eid, r in runs.items():
@@ -301,7 +301,7 @@ for eid, r in runs.items():
     event.picks = [p for (n, s_, ph), p in selected[eid].items() if (n, s_) in r["keep"]]
     for g in grid_starts:
         spec = source.spectra(obspy.Catalog([event]), r["clean"], phase="S", window_length=5, signal_pre_time=1,
-                              noise_pre_time=6, freq_min=g, freq_max=14)
+                              noise_pre_time=6, freqmin=g, freqmax=14)
         grid_fit[eid, g] = source.fit_spectra(obspy.Catalog([event]), inv, model, spec, **FIT).set_index(
             ["network", "station"])
 
@@ -399,8 +399,8 @@ def experiments(run, eid, capture):
             by_record[label] = source.spectra_arrays(
                 records, [capture[f"trace|{s}|rate"][0] for s in members], np.arange(n),
                 *([seconds(s, w, t) for s, t in zip(members, starts)] for w in ("S1", "S2", "N1", "N2")),
-                np.zeros(n, dtype=np.int64), taper_halfwidth=.05, smooth_width=.2, freq_min=float(f[0]),
-                freq_max=14)
+                np.zeros(n, dtype=np.int64), taper_halfwidth=.05, smooth_width=.2, freqmin=float(f[0]),
+                freqmax=14)
         assert all(seis_input[s].stats.sampling_rate == capture[f"trace|{s}|rate"][0] for s in members)
         spectra = by_record["sourcespec"]
         combined = int(np.flatnonzero(spectra["row"] == -1)[0])

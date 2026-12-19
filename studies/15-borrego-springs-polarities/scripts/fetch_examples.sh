@@ -9,7 +9,7 @@
 set -euo pipefail
 D="$1"; shift
 UA='generic-research-client/1.0'
-SEIS=https://raw.githubusercontent.com/seisbrain/seis/bbe14a08591c0b98bf95f18a02dc7ee951f35109
+SEIS=https://raw.githubusercontent.com/seisbrain/seis/12fec0c42d1641ef5de059da12d05f4818e26159
 HDD=https://raw.githubusercontent.com/fwaldhauser/HypoDD/fb40407fb768cbdc23a11e27bc841f5d4a98abb7/examples
 GC=53226cf7662ab5bab5db87138d1ae63227d4ba63    # GrowClust, last change to EXAMPLE (2024-10-17)
 NLL=3eb0c1e5be11e3cc4229f1130d4d11c4699b31da   # NonLinLoc main on 2026-12-17
