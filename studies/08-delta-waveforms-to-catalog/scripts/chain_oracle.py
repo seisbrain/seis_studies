@@ -483,29 +483,43 @@ def summarize_trials(trials):
                outside_with_another_stop=int((~by_itself & ~same).sum()),
                stopped_at_the_oracles_iteration=int(trials.horizontal_at_oracle_stop.notna().sum()),
                within_tolerances_there=int(there.sum()),
+               outside_then_within_there=int((~by_itself & there).sum()),
+               outside_not_stopped_there=int((~by_itself & trials.horizontal_at_oracle_stop.isna()).sum()),
                largest_there={k: float(trials[f"{k}_at_oracle_stop"].max()) for k in ("horizontal", "depth", "time", "rms")})
     for who in ("oracle", "seis"):
         out[who] = dict(iterations={str(k): int(n) for k, n in trials[f"{who}_iterations"].value_counts().sort_index().items()},
                         rms={f"{k:.2f}": int(n) for k, n in trials[f"{who}_rms"].round(2).value_counts().sort_index().items()},
                         model_depth_km=[float(trials[f"{who}_model_depth"].min() / 1000),
                                         float(trials[f"{who}_model_depth"].max() / 1000)])
+    out["verdict"] = (
+        "agrees within tolerance" if by_itself.all() else
+        "differs: documented deviation (seis-hypoinverse PORTING.md at 31a10004, 'Reference inputs and the stop test': "
+        "legacy mode stops at another iteration at some trials, and ended at hyp2000's it is within the tolerances at all)"
+        if there.all() else
+        f"differs: not explained ({int((~by_itself).sum())} of {len(trials)} trials beyond the tolerances; "
+        f"{int((~by_itself & there).sum())} of them within when ended at hyp2000's iteration)")
     return out
 
 
-def explained_verdict(cards, files, files_legacy, legacy=False):
-    """The verdict of a location stage (`legacy`: of seis's legacy mode) from the comparison on the card
-    times and, where that is beyond the tolerances, the runs on every input as hyp2000 reads it:
-    within the tolerances there, the reference wrapper's rounding of the trial and the model is the
-    cause; within them in legacy mode only, so are the documented deviations legacy mode reverts."""
-    on_card_times = location_verdict(cards, legacy=legacy)
-    if not on_card_times.startswith("differs") or location_verdict(files_legacy, legacy=True).startswith("differs"):
-        return on_card_times
-    if not location_verdict(files, legacy=legacy).startswith("differs"):
-        return ("agrees within tolerance (on every input as hyp2000 reads it; on the card times alone, the trial "
-                "and the model, which seis's reference wrapper rounds, move the iteration a location stops at)")
-    return ("differs: documented deviation (seis-hypoinverse PORTING.md, 'Calculated travel times are not truncated "
-            "to 0.01 s' and 'Exact azimuths and station coordinates': on every input as hyp2000 reads it, legacy "
-            "mode, which reverts them, is within the tolerances and the default mode is not)")
+def files_verdict(runs, mode):
+    """The verdict of a location stage in one of seis's modes ("default" or "legacy") from its runs on
+    hyp2000's inputs (`runs`, keyed "<inputs>, <mode>"): that on every input as hyp2000 read it, the only
+    one in which both programs have the same input; and, beside it, on which of the sets of inputs the
+    mode is within the tolerances."""
+    def ok(name, which):
+        return not location_verdict(runs[f"{name}, {which}"], legacy=which == "legacy").startswith("differs")
+
+    names = [k.removesuffix(f", {mode}") for k in runs if k.endswith(f", {mode}")]
+    within = {name: ok(name, mode) for name in names}
+    every = "every input as read"
+    if within[every]:
+        verdict = "agrees within tolerance (on every input as hyp2000 read it)"
+    elif ok(every, "legacy"):
+        verdict = ("differs: documented deviation (on every input as hyp2000 read it the default mode is beyond the "
+                   "tolerances, and legacy mode, which reverts the deviations PORTING.md lists for it, is within them)")
+    else:
+        verdict = "differs: not explained (beyond the tolerances on every input as hyp2000 read it, legacy mode too)"
+    return dict(verdict=verdict, within_tolerances_on=within)
 
 
 RANK = ["identical", "agrees within tolerance", "agrees within random variation", "differs: documented deviation",
@@ -613,7 +627,11 @@ def compare_locations(ours, theirs):
                        for q in (o, r) for x in q.arrivals)
         if not on_taper:
             off_taper = max(off_taper, diff["weight"])
-        row.update(diff, on_residual_taper=on_taper, seis_latitude=o.latitude, seis_longitude=o.longitude, seis_depth=o.depth,
+        # the origin as hyp2000's archive prints it: 0.01 s, 0.01 minute and 0.01 km
+        as_printed = (abs(o.time - r.time) <= 0.005 + 1e-6 and abs(o.depth - r.depth) <= 5 + 1e-6
+                      and all(abs(x - y) * 60 <= 0.005 + 1e-9 for x, y in ((o.latitude, r.latitude),
+                                                                          (o.longitude, r.longitude))))
+        row.update(diff, origin_as_printed=as_printed, on_residual_taper=on_taper, seis_latitude=o.latitude, seis_longitude=o.longitude, seis_depth=o.depth,
                    seis_time=str(o.time), oracle_latitude=r.latitude, oracle_longitude=r.longitude,
                    oracle_depth=r.depth, oracle_time=str(r.time), seis_rms=o.quality.standard_error,
                    oracle_rms=r.quality.standard_error, arrivals=len(r.arrivals))
@@ -621,4 +639,5 @@ def compare_locations(ours, theirs):
     within = {k: bool(worst[k] <= HYPO_TOLERANCE[k]) for k in HYPO_TOLERANCE}
     return pd.DataFrame(rows), dict(worst=worst, tolerance=HYPO_TOLERANCE, within=within, flips=flips,
                                     weight_off_taper=off_taper,
+                                    origins_as_printed=sum(x.get("origin_as_printed", False) for x in rows),
                                     arrivals=compared)

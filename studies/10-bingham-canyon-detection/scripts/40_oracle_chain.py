@@ -211,10 +211,8 @@ arrivals.to_csv(OUT / "oracle_arrivals.csv", index=False)
 
 def location_verdict(summary, mode):
     """The location tolerances of seis's Python oracle test, and for weights also those of
-    seis-hypoinverse's own differential tests (for readings on the residual taper); beyond them on the
-    card times, what the runs on every input as hyp2000 reads it explain (chain_oracle.explained_verdict)."""
-    files, files_legacy = (on_files[f"every input as read, {m}"] for m in ("default", "legacy"))
-    legacy = mode.startswith("legacy")
+    seis-hypoinverse's own differential tests (for readings on the residual taper); the verdict is that
+    of the runs on every input as hyp2000 read it (chain_oracle.files_verdict)."""
     rows = arrivals[arrivals["mode"] == mode]
     beyond = rows[rows.weight_difference > co.HYPO_TOLERANCE["weight"]]
     taper = co.WEIGHT_TOLERANCE["legacy" if mode.startswith("legacy") else "default"]
@@ -224,9 +222,8 @@ def location_verdict(summary, mode):
                                                           "seis_residual_in_rms"]].to_dict("records"),
                 weight_tolerance_differential_tests=taper,
                 weights_within_differential_tests=bool(rows.weight_difference.max() <= taper),
-                **(dict(verdict=co.explained_verdict(summary, files_legacy if legacy else files, files_legacy,
-                                                     legacy=legacy))
-                   if mode.endswith("card times") else dict(input=co.SEIS_TIMES)))
+                **(co.files_verdict(on_files, mode.split(",")[0]) if mode.endswith("card times")
+                   else dict(input=co.SEIS_TIMES)))
 
 
 # --- End to end: ObsPy -> filterpicker 1.1.0 -> PyOcto -> Hypoinverse ----------------------------
@@ -370,6 +367,7 @@ summary["verdict"] = co.worst_verdict(
     response=summary["response"]["verdict"], bandpass=summary["bandpass"]["verdict"],
     picks=summary["filterpicker"]["verdict"], association=summary["octo"]["verdict"],
     location=summary["hypoinverse"]["cards"]["verdict"], legacy_location=summary["hypoinverse"]["cards_legacy"]["verdict"],
+    header_trials=summary["hypoinverse"]["header_trials"]["verdict"],
     end_to_end=summary["end_to_end"]["legacy_chain_verdict"])
 save("oracle_comparison", summary)
 shutil.rmtree(work)

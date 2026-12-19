@@ -156,10 +156,10 @@ _, cards_legacy_summary = co.compare_locations(hypo.locate(cards, inv, model20, 
 # The cards are not the only input seis's reference wrapper rounds. It also writes the trial
 # hypocentre (the catalog's origin) to the archive header, to 0.01 s, 0.01 minute and 0.01 km, and the
 # layers to CRH files, at this seis commit to 0.01 km/s (this model's velocities have four decimals,
-# and the files could hold three). seis
-# starts from the catalog's trial and has the model in full. So: seis on the card times with the
-# trial, the model, or every input as hyp2000 read it, and where each program's iterations stop
-# (seis-hypoinverse PORTING.md at 31a10004, "Reference inputs and the stop test").
+# and the files could hold three). seis starts from the catalog's trial and has the model in full. So:
+# seis on the card times with the trial, the model, or every input as hyp2000 read it, and where each
+# program's iterations stop (seis-hypoinverse PORTING.md at 31a10004, "Reference inputs and the stop
+# test").
 FILE_RUNS = {"card times": ("times",), "card times and header trial": ("times", "trial"),
              "card times and CRH model": ("times", "model"), "every input as read": tuple(co.FILE_INPUTS)}
 
@@ -178,7 +178,6 @@ def on_files(cat, theirs, workdir):
 
 stage_on_files = on_files(catalog, oracle_located, stage_files) | dict(
     header_trial=co.trial_moves(catalog, stage_files, 0))
-EVERY = "every input as read"
 pd.concat([hypo_rows.assign(input="seis's pick times"), cards_rows.assign(input="card times")]).to_csv(
     OUT / "oracle_locations.csv", index=False)
 pd.concat([co.arrivals_table(seis20, oracle_located).assign(mode="default"),
@@ -243,9 +242,10 @@ legacy_chain_oracle = co.hypoinverse(legacy_catalog, inv, model20, workdir=chain
 chain_on_files = on_files(legacy_catalog, legacy_chain_oracle, chain_files) | dict(
     header_trial=co.trial_moves(legacy_catalog, chain_files, 0))
 # The original's own sensitivity on this catalog. To its model: the CRH files with three decimals, as
-# seis's reference wrapper writes them since seis#57 (31a10004); every other run here has the two it
-# writes at this study's seis commit. And to its trial: the 81 header trials within one unit of the one it read, with seis's legacy
-# mode on the same files.
+# seis's reference wrapper writes them since seis#57 (31a10004; written here in its place, for this
+# study's hyp2000); every other run here has the two it writes at this study's seis commit. And to its
+# trial: the 81 header trials within one unit of the one it read, with seis's legacy mode on the same
+# files.
 fine_files = work / "hyp2000-three-decimals"
 fine_files.mkdir()
 co.hypoinverse_three_decimals(legacy_catalog, inv, model20, workdir=fine_files)
@@ -282,7 +282,7 @@ for _ in range(100):
         _, d = co.compare_locations(hypo.locate(draw, inv, model20, legacy_hypoinverse141=mode == "legacy"),
                                     legacy_chain_oracle)
         spread[mode].append(d["worst"])
-card_spread = {mode: {k: dict(median=float(np.median([w[k] for w in v])), p95=float(np.percentile([w[k] for w in v], 95)),
+card_spread = dict(draws=100, largest_offset=0.005) | {mode: {k: dict(median=float(np.median([w[k] for w in v])), p95=float(np.percentile([w[k] for w in v], 95)),
                               max=float(max(w[k] for w in v)))
                       for k in ("horizontal", "depth", "time", "rms", "residual", "weight")}
                for mode, v in spread.items()}
@@ -336,22 +336,15 @@ summary = dict(
     hypoinverse=dict(model_layers=len(z), layers_read=20,
                      default=dict(hypo_summary, input=co.SEIS_TIMES),
                      legacy=dict(legacy_summary, input=co.SEIS_TIMES),
-                     cards=dict(cards_summary, verdict=co.explained_verdict(
-                         cards_summary, stage_on_files[f"{EVERY}, default"], stage_on_files[f"{EVERY}, legacy"])),
-                     cards_legacy=dict(cards_legacy_summary, verdict=co.explained_verdict(
-                         cards_legacy_summary, stage_on_files[f"{EVERY}, legacy"], stage_on_files[f"{EVERY}, legacy"],
-                         legacy=True)),
+                     cards=dict(cards_summary, **co.files_verdict(stage_on_files, "default")),
+                     cards_legacy=dict(cards_legacy_summary, **co.files_verdict(stage_on_files, "legacy")),
                      on_files=stage_on_files,
                      picks_moved_to_card_times=int(sum(m > 0 for m in moved)), picks=len(moved),
                      largest_move=float(max(moved)),
                      seis_21_vs_20_layers=layer_summary,
                      verdict_21_layers="differs: documented deviation (seis-hypoinverse PORTING.md, No fixed array limits)"),
-    end_to_end=dict(end_to_end, legacy_chain_verdict=co.explained_verdict(
-                        legacy_chain_cards_summary, chain_on_files[f"{EVERY}, default"],
-                        chain_on_files[f"{EVERY}, legacy"]),
-                    legacy_chain_legacy_mode_verdict=co.explained_verdict(
-                        legacy_chain_legacy_cards_summary, chain_on_files[f"{EVERY}, legacy"],
-                        chain_on_files[f"{EVERY}, legacy"], legacy=True),
+    end_to_end=dict(end_to_end, legacy_chain_verdict=co.files_verdict(chain_on_files, "default"),
+                    legacy_chain_legacy_mode_verdict=co.files_verdict(chain_on_files, "legacy"),
                     legacy_chain_location_input=co.SEIS_TIMES),
     settings=dict(response=response, taper=dict(max_percentage=0.05, type="hann", max_length=1), band=band,
                   filterpicker=dict(pick.DEFAULTS["filterpicker"]), association=association,
@@ -362,8 +355,15 @@ summary = dict(
 summary["verdict"] = co.worst_verdict(
     response=summary["response"]["verdict"], bandpass=summary["bandpass"]["verdict"],
     picks=summary["filterpicker"]["verdict"], association=summary["octo"]["verdict"],
-    location=summary["hypoinverse"]["cards"]["verdict"], model_layers=summary["hypoinverse"]["verdict_21_layers"],
-    end_to_end=summary["end_to_end"]["legacy_chain_verdict"])
+    location=summary["hypoinverse"]["cards"]["verdict"], location_legacy=summary["hypoinverse"]["cards_legacy"]["verdict"],
+    model_layers=summary["hypoinverse"]["verdict_21_layers"],
+    end_to_end=summary["end_to_end"]["legacy_chain_verdict"]["verdict"],
+    end_to_end_legacy=summary["end_to_end"]["legacy_chain_legacy_mode_verdict"]["verdict"])
+# An experiment on inputs the study does not have, with a verdict of its own: both programs from the
+# moved header trials and on the crust files with three decimals.
+summary["moved_inputs_verdict"] = co.worst_verdict(
+    header_trials=end_to_end["header_trials"]["verdict"],
+    three_decimals=co.summarize_trials(pd.DataFrame([decimals["legacy_on_three_decimals"]]))["verdict"])
 save("oracle_comparison", summary)
 shutil.rmtree(work)
 print(json.dumps(summary, indent=1, default=str)[:4000])
