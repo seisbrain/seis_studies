@@ -13,16 +13,15 @@
   elevations from the StationXML (elevation less burial depth, seis's receiver position).
 - The page's numbers: SourceSpec's own fits of seis's spectra, averaged by SourceSpec.
 
-The study's SourceSpec-style settings are seis's defaults (seis.source.DEFAULTS at bbe14a0); the
+The study's SourceSpec-style settings are seis's defaults (seis.source.DEFAULTS); the
 matching SourceSpec settings are in results/oracle_sourcespec.json. seis is rerun as
 scripts/13_source.py runs it and must reproduce results/ml_seis.csv and results/source.pkl
 exactly. The collapses of scripts/16_source_collapses.py are compared the same way (their P
 spectra to 450 km and both spreadings, the page's collapse values, and their local magnitudes).
 Their clipping screen, seis's own flat-top count (difference 26), is set beside SourceSpec's default
 screen (its clipping score above 10 %) and its clipping_peaks, on the same raw records.
-A spectrum beyond its tolerance is rerun on seis's FFT of every sample at seis's frequencies, which
-must then agree: an even window (difference 1) or a window whose band ends on a tie between two
-frequencies, which seis and numpy break differently (not in PORTING.md: the verdict "seis defect").
+A spectrum beyond its tolerance is rerun on seis's FFT of every sample, which must then agree: an even
+window (difference 1).
 A fit SourceSpec refuses, or seis does, counts as explained only when seis's misfit is not larger.
 
 Writes results/oracle_source_*.csv and results/oracle_sourcespec.json.
@@ -71,7 +70,7 @@ class Numpy:
 clipping_detection.np = Numpy()
 RESPONSE = dict(output="VEL", pre_filt=(0.2, 0.4, 35.0, 45.0), water_level=60)
 D = source.DEFAULTS
-SPECTRA = dict(freq_min=D["freq_min"], freq_max=D["freq_max"], taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
+SPECTRA = dict(freqmin=D["freqmin"], freqmax=D["freqmax"], taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
 TOPS = np.array([0.0, 1400.0, 15500.0, 25400.0, 42000.0]) - 1990.0  # common.uuss_model(datum=1990)
 VP = np.array([3400.0, 5900.0, 6400.0, 7500.0, 7900.0])
 
@@ -320,8 +319,8 @@ def seis_fft(table, experiment, columns):
 for ev, r in runs.items():
     for ph in ("S", "P"):
         w, g, obj, check = sso.spectra(r[ph], r["vel"], **SPECTRA)
-        # the same with seis's FFT of every sample on seis's frequencies (differences 1 and the tie)
-        w2, g2, obj2, _ = sso.spectra(r[ph], r["vel"], **SPECTRA, every_sample=True, seis_frequencies=True)
+        # the same with seis's FFT of every sample (difference 1)
+        w2, g2, obj2, _ = sso.spectra(r[ph], r["vel"], **SPECTRA, every_sample=True)
         windows.append(w.assign(phase=ph, **seis_fft(w, w2, ("relative",))))
         groups.append(g.assign(phase=ph, **seis_fft(g, g2, RELATIVE)))
         objects[ph] = {**objects.get(ph, {}), **obj}
@@ -339,8 +338,8 @@ def run_config(name, spread=None):
     t_star = [kw.get("t_star_min", D["t_star_min"]), kw.get("t_star_max", D["t_star_max"])]
     k = kw.get("radius_constant")
     c = sso.config(wave_type=ph, weighting=D["weighting"], inv_algorithm="TNC", fc_min_max=None,
-                   t_star_min_max=t_star, free_surface_amplification=D["free_surface"], rps=D["radiation_s"],
-                   rpp=D["radiation_p"], geom_spread_model=spread or D["geometric_spreading"],
+                   t_star_min_max=t_star, free_surface_amplification=D["free_surface"], rps=D["s_radiation"],
+                   rpp=D["p_radiation"], geom_spread_model=spread or D["geometric_spreading"],
                    geom_spread_n_exponent=D["spreading_exponent"],
                    geom_spread_cutoff_distance=D["spreading_cutoff"] / 1e3, Mw_0_variability=D["mw_variability"],
                    nIQR=D["n_iqr"], spectral_smooth_width_decades=D["smooth_width"],
@@ -394,10 +393,10 @@ for c in COLLAPSES:
                               sourcespec_clipped=score > 10.0, clipping_peaks=bool(clipping_detection.clipping_peaks(plain)[0])))
     clean = wf.Stream([tr for tr, bad in zip(raw.detrend("demean").taper(0.05), flags.clipped) if not bad])
     vel = clean.remove_response(coll_inv, output="VEL", pre_filt=(0.05, 0.1, 8.0, 9.5), water_level=60)
-    sp = source.spectra(one, vel, phase="P", window_length=10.0, freq_min=0.1, freq_max=8.0)
-    cspec = dict(freq_min=0.1, freq_max=8.0, taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
+    sp = source.spectra(one, vel, phase="P", window_length=10.0, freqmin=0.1, freqmax=8.0)
+    cspec = dict(freqmin=0.1, freqmax=8.0, taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
     w, g, _, check = sso.spectra(sp, vel, **cspec)
-    w2, g2, _, _ = sso.spectra(sp, vel, **cspec, every_sample=True, seis_frequencies=True)
+    w2, g2, _, _ = sso.spectra(sp, vel, **cspec, every_sample=True)
     windows.append(w.assign(phase="P, collapse", **seis_fft(w, w2, ("relative",))))
     groups.append(g.assign(phase="P, collapse", **seis_fft(g, g2, RELATIVE)))
     smoothing.append(check)
@@ -496,33 +495,23 @@ for name, (column, _, _) in sso.PARAMETERS.items():
 # Fits seis keeps with a status but SourceSpec refuses, and the reverse (the post-fit checks of
 # both: an fc within 10% of its lower bound or at its upper bound)
 status = pd.crosstab(fit_rows.status.astype(str), fit_rows.oracle_status.str.slice(0, 40))
-# Every component spectrum beyond 1e-9: an even window (difference 1), or a window whose band
-# SourceSpec and seis cut differently (`band_differs`, not in PORTING.md); with seis's FFT of every
-# sample on seis's frequencies both must agree within 1e-9.
+# Every component spectrum beyond 1e-9 must be of an even window (difference 1); with seis's FFT of
+# every sample both must agree within 1e-9.
 off = windows[windows.relative > 1e-9]
-tie = off.band_differs.astype(bool).to_numpy()  # object after concatenating phases without spectra
-odd = (off.n_samples % 2 == 1).to_numpy()
+even = off[off.n_samples % 2 == 0]
 spectra_explained = dict(
-    beyond_tolerance=len(off), even_windows=int((off.n_samples % 2 == 0).sum()),
-    band_tie_windows=int((odd & tie).sum()), unexplained_windows=int((odd & ~tie).sum()),
-    band_tie_window_lengths=sorted({int(n) for n in off.n_samples[odd & tie]}),
-    band_tie_stations=sorted({f"{x.network}.{x.station} {x.phase}" for x in off[odd & tie].itertuples()}),
+    beyond_tolerance=len(off), even_windows=len(even), unexplained_windows=len(off) - len(even),
     observed_seis_fft=float(windows.relative_seis_fft.max()),
-    # the relative differences of both kinds: the largest (and its window and frequency), and the
-    # median over each window's frequencies (its range over the windows)
-    **{f"{kind}_relative": dict(
-        largest=float(g.relative.max()),
-        largest_at={k: g.loc[g.relative.idxmax(), k] for k in ("event_id", "station", "channel", "phase", "kind", "n_samples",
-                                                               "relative_frequency")},
-        median_over_frequencies=[float(g.relative_median.min()), float(g.relative_median.median()),
-                                 float(g.relative_median.max())])
-       for kind, g in (("even_windows", off[off.n_samples % 2 == 0]), ("band_tie_windows", off[odd & tie])) if len(g)},
-    note="with seis's FFT of every sample on seis's frequencies k/(N dt) in place of SourceSpec's (numpy's rfftfreq, "
-         "k*(1/(N dt))): an even window drops its last sample in SourceSpec (difference 1); and where freq_max or "
-         "freq_min lies exactly halfway between two frequencies of a window, the last bit of the frequencies decides "
-         "which neighbour Spectrum.slice(nearest_sample=True) keeps, which changes the last two frequencies, so "
-         "SourceSpec's smoothing step and window (_smooth_spectrum) and every smoothed value")
-spectra_tie = spectra_explained["band_tie_windows"] > 0
+    # the relative differences: the largest (and its window and frequency), and the median over each
+    # window's frequencies (its range over the windows)
+    **(dict(even_windows_relative=dict(
+        largest=float(even.relative.max()),
+        largest_at={k: even.loc[even.relative.idxmax(), k] for k in (
+            "event_id", "station", "channel", "phase", "kind", "n_samples", "relative_frequency")},
+        median_over_frequencies=[float(even.relative_median.min()), float(even.relative_median.median()),
+                                 float(even.relative_median.max())])) if len(even) else {}),
+    note="with seis's FFT of every sample in place of SourceSpec's: an even window drops its last sample in "
+         "SourceSpec (difference 1)")
 
 
 def group_key(table):
@@ -531,14 +520,11 @@ def group_key(table):
 
 
 groups["beyond"] = (groups[list(RELATIVE)] > 1e-9).any(axis=1)
-members = {"band tie": set(group_key(off[odd & tie])), "even window": set(group_key(off[~odd]))}
-assert not members["band tie"] & members["even window"]
-combined_by_cause = {}
-for cause, keys in members.items():
-    g = groups[groups.beyond & np.array([k in keys for k in group_key(groups)])]
-    combined_by_cause[cause] = dict(spectra=len(g), **{f"largest_{c}": float(g[c].max()) for c in (
-        "signal_relative", "noise_relative", "weight_absolute", "snr_relative")})
-assert sum(x["spectra"] for x in combined_by_cause.values()) == int(groups.beyond.sum())
+members = set(group_key(even))
+g = groups[groups.beyond & np.array([k in members for k in group_key(groups)])]
+combined_even = dict(spectra=len(g), **{f"largest_{c}": float(g[c].max()) if len(g) else None for c in (
+    "signal_relative", "noise_relative", "weight_absolute", "snr_relative")})
+assert len(g) == int(groups.beyond.sum())
 spectra_ok = spectra_explained["unexplained_windows"] == 0 and spectra_explained["observed_seis_fft"] <= 1e-9
 summary = dict(
     oracles=dict(records="ObsPy " + obspy.__version__,
@@ -571,7 +557,7 @@ summary = dict(
                           signal_and_noise_observed=float(groups[["signal_relative", "noise_relative"]].max().max()),
                           weight_absolute_observed=float(groups.weight_absolute.max()),
                           snr_observed=float(groups.snr_relative.max()),
-                          within=int((~groups.beyond).sum()), beyond_by_cause=combined_by_cause,
+                          within=int((~groups.beyond).sum()), beyond_with_even_windows=combined_even,
                           observed_seis_fft=float(groups[[c + "_seis_fft" for c in RELATIVE]].max().max()),
                           smoothing_replica=float(max(smoothing))),
     fits=dict(tolerance=dict(mw=1e-3, fc_relative=5e-3, t_star=5e-4, misfit="seis at most 1e-6 above"),
@@ -692,7 +678,7 @@ v = {k: verdict(summary[k]) for k in ("response", "wood_anderson", "geometry", "
 for k in ("component_spectra", "combined_spectra"):
     # (the combined spectra's one observed value covers signal, noise, weight and SNR)
     if v[k] == "differs: not explained" and spectra_ok and summary["combined_spectra"]["observed_seis_fft"] <= 1e-9:
-        v[k] = "differs: seis defect" if spectra_tie else "differs: documented deviation"
+        v[k] = "differs: documented deviation"
 v["medium"] = "identical" if same_medium else "differs: not explained"
 # seis's screen is another method (difference 26), so different flags are documented
 v["clipping"] = "identical" if bool((clip.seis_clipped == clip.sourcespec_clipped).all()) else \
@@ -714,16 +700,14 @@ order = ["identical", "agrees within tolerance", "agrees within random variation
 v["sourcespec"] = max(v.values(), key=order.index)
 summary["verdicts"] = v
 summary["deviations"] = {
-    "source": "seis-source PORTING.md, 'Deliberate differences from SourceSpec' (seis main; the numbering of bbe14a0's "
-              "differences 1-26 is unchanged)",
+    "source": "seis-source PORTING.md, 'Deliberate differences from SourceSpec'",
     "fits": "difference 7 (seis's grid search and Levenberg-Marquardt, SourceSpec's TNC); with the fixed t*, 25",
     "energy": "difference 11 (seis's trapezoid on its log grid, SourceSpec's sum over linear frequencies)",
     "statuses": "difference 13 (seis keeps failed fits with a status, SourceSpec drops them)",
     "geometry": "difference 27 (the receiver's burial depth)",
     "clipping": "difference 26 (a flat-top count, not SourceSpec's kernel density)",
     "wood_anderson": "difference 16 (no taper, mean removal or PITSA detrend)",
-    "spectra": "difference 1 (an even window); the tie of freq_max between two frequencies of a window is not in "
-               "PORTING.md (see component_spectra.note)"}
+    "spectra": "difference 1 (an even window)"}
 summary["settings"] = dict(
     sourcespec_in_process={k: run_config("S_brune").get(k) for k in (
         "weighting", "inv_algorithm", "fc_min_max", "t_star_min_max", "free_surface_amplification", "rps", "rpp",

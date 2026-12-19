@@ -2,10 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The oracle of the mechanisms: HASH v1.2 on the polarities, stations, model and settings seis received.
 
-The oracle is hash_seis, the driver seis's scripts/build_reference.sh builds around HASH v1.2's
-unchanged subroutines, here built by scripts/43_build_hash.sh with the flags of seis#47
-(-fno-automatic for fmamp_subs.f, -finit-integer=1 for uncert_subs.f: HASH reads two locals before
-it sets them), run as seis's oracle tests run it (seis.test.reference.hash.focal_mechanisms), on
+The oracle is hash_seis, the driver that seis's scripts/build_reference.sh builds around HASH v1.2's
+unchanged subroutines (SEIS_BIN_DIR), run as seis's oracle tests run it (seis.test.reference.hash.focal_mechanisms), on
 the four HASH runs of the study:
 
 - mechanisms: scripts/15_polarity_mechanisms.py's run on the merged polarities (gaps 180/90, at
@@ -63,11 +61,8 @@ from common import OUT, load_inventory, load_tables, uuss_model
 from seis import core, examples, source
 from seis.test.reference.hash import focal_mechanisms as original
 
-STUDY = Path(__file__).resolve().parents[1]
-BUILD = STUDY / "build" / "hash"
-if not (BUILD / "hash_seis").exists():
-    raise SystemExit("build the oracle first: scripts/43_build_hash.sh")
-os.environ["SEIS_BIN_DIR"] = str(BUILD)
+if not (Path(os.environ.get("SEIS_BIN_DIR", "")) / "hash_seis").is_file():
+    raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (scripts/build_reference.sh, REPRODUCE.md)")
 REALIZATIONS = 8
 LEAST = 10  # the events diff_mc.rs needs in every realization before its limits decide
 MANY = 48  # one-trial realizations of a run with fewer
@@ -564,10 +559,9 @@ verdicts = {f"hash_{run}": verdict(run) for run in [*RUNS, "implosion"]}
 order = ["agrees within random variation", "differs: documented deviation", "differs: not explained"]
 verdicts["hash"] = max(verdicts.values(), key=order.index)
 report = dict(
-    oracle="hash_seis: seis's driver around HASH v1.2's subroutines (vendor/hash at seis bbe14a0), built by "
-           "scripts/43_build_hash.sh with seis's Release flags and seis#47's -fno-automatic (fmamp_subs.f) and "
-           "-finit-integer=1 (uncert_subs.f), run by seis.test.reference.hash.focal_mechanisms",
-    source="seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial limits of "
+    oracle="hash_seis: seis's driver around HASH v1.2's subroutines (vendor/hash), built by seis's "
+           "scripts/build_reference.sh, run by seis.test.reference.hash.focal_mechanisms",
+    source="seis's PORTING.md for HASH, 'Differential tests and tolerances': the one-trial limits of "
            "tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
     runs={run: dict(events=len(RUNS[run][0].events), settings=RUNS[run][1]) for run in RUNS},
     monte_carlo=mc_limits, one_trial=one_trial,

@@ -14,58 +14,31 @@
     "reason": "Median against UUSS"
   },
   {
-    "criterion": "Station codes",
-    "limit": "RMS falls with the delays",
-    "observed": [
-      0.344,
-      0.126
-    ],
-    "verdict": "met",
-    "reason": "NonLinLoc median RMS without and with terms, common events (s)"
-  },
-  {
-    "criterion": "Pre-2013 location 01",
-    "limit": "Keep B2 picks",
-    "observed": [
-      28,
-      28
-    ],
-    "verdict": "met",
-    "reason": "Station lookup and preferred Hypoinverse arrivals at the four B2 stations"
-  },
-  {
     "criterion": "1995 EH clipping",
     "limit": "Flag all suspected clips",
     "observed": [
-      0,
+      21,
       21
     ],
-    "verdict": "missed",
-    "reason": "Raw seis flags intersected with the previous >20 samples within 2% screen"
+    "verdict": "met",
+    "reason": "Raw seis flags among the channels with more than 20 samples within 2% of their peak"
   },
   {
     "criterion": "2000 EH clipping",
     "limit": "Flag all suspected clips",
     "observed": [
-      17,
+      22,
       23
     ],
     "verdict": "missed",
-    "reason": "Raw seis flags intersected with the previous >20 samples within 2% screen"
+    "reason": "Raw seis flags among the channels with more than 20 samples within 2% of their peak"
   },
   {
     "criterion": "2000 broadband Mw",
     "limit": "4.27 \u00b1 0.5",
-    "observed": 3.885917841650798,
+    "observed": 3.885917849291686,
     "verdict": "met",
     "reason": "P, inverse-distance spreading"
-  },
-  {
-    "criterion": "All-dilatational HASH",
-    "limit": "Warn",
-    "observed": true,
-    "verdict": "met",
-    "reason": "One-sign polarity warning naming both collapses"
   },
   {
     "criterion": "Above model top",

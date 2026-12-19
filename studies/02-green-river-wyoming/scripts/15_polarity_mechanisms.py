@@ -3,14 +3,9 @@
 """Polarity statistics per event (UUSS analyst polarities, completed by seis.pick.polarity where UUSS has none), HASH
 on them, the 1995 and 2000 collapses with relaxed gap limits, and a figure.
 
-Corrected and rerun after the first run, on the same machine and environment:
-the first run took each pick's phase from common.p_picks_with_phase, which
-joins the arrivals of every origin. After Hypoinverse each pick has an arrival
-in the UUSS origin and in the seis origin, so the per-event statistics, the
-ray statistics and the left panel of the figure counted most picks twice.
-Each pick now takes its phase from the preferred origin's arrival, once.
-HASH was not affected (EventTables keeps one of each repeated pick); its
-results are unchanged by the rerun."""
+Each pick takes its phase from the preferred origin's arrival, once: after Hypoinverse a pick has an
+arrival in the UUSS origin and in the seis origin.
+"""
 
 import json
 import pickle

@@ -88,6 +88,14 @@
  },
  "warnings": [
   [
+   "DifferentialTimeSkippedWarning",
+   "3 differential time(s) with a weight above 0 but below 1e-5 not used, as in HypoDD's user guide"
+  ],
+  [
+   "LocationFailedWarning",
+   "9 event(s) not relocated: quakeml:uu.anss.org/Event/UU/60017559 (relocated above the surface), quakeml:uu.anss.org/Event/UU/60355392 (relocated above the surface), quakeml:uu.anss.org/Event/UU/60371082 (relocated above the surface), quakeml"
+  ],
+  [
    "MissingWaveformWarning",
    "824 of 18580 pick pair(s) not measured: 824 with a pick at 13 station(s) without a trace of the picked channel in the stream: UU.LTU, UU.CTU, UU.GMU, IW.SNOW, UU.KHUT, UU.RBU, UU.MLI, UU.NAI, UU.PCCW, UU.RCJ, UU.WVUT, UU.DCU, UU.MHD"
   ],
@@ -96,16 +104,16 @@
    "10 trace(s) left out (1 without a P pick in their time span; 9 with P picks of more than one event): UU.SVWY.01.HHZ"
   ],
   [
-   "NotRelocatedWarning",
-   "9 event(s) not relocated: quakeml:uu.anss.org/Event/UU/60017559 (relocated above the surface), quakeml:uu.anss.org/Event/UU/60355392 (relocated above the surface), quakeml:uu.anss.org/Event/UU/60371082 (relocated above the surface), quakeml"
+   "OutsideModelWarning",
+   "9 event(s) relocated above the top of the model (-2130.21 m below sea level; HypoDD leaves such airquakes out): check the model and the depths: quakeml:uu.anss.org/Event/UU/60398002 (-2335 m), quakeml:uu.anss.org/Event/UU/80097596 (-2584 m)"
+  ],
+  [
+   "StationPositionWarning",
+   "2 station(s) with channels or epochs at different positions; one position per station, the first listed, used: UU.MCU, UU.BMUT"
   ],
   [
    "StationPositionWarning",
    "7 station(s) with channels or epochs at different positions; one position per station, the first listed, used: UU.BMUT, UU.GZU, UU.HLJ, UU.KLJ, UU.MCU, UU.MOUT, UU.TCUT"
-  ],
-  [
-   "TravelTimeWarning",
-   "9 event(s) relocated above the top of the model (-2130.21 m below sea level; HypoDD leaves such airquakes out): check the model and the depths: quakeml:uu.anss.org/Event/UU/60398002 (-2335 m), quakeml:uu.anss.org/Event/UU/80097596 (-2584 m)"
   ]
  ]
 }

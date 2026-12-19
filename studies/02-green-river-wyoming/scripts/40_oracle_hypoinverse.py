@@ -26,13 +26,13 @@ station terms from its own residuals, as the study does from seis's.
 
 The files are rounded. The original keeps pick times and station delays in whole hundredths of a
 second whatever its files hold (hyphs.for, KP; hysta.for, JPD) and station coordinates in 0.01
-minutes; the wrapper rounds the CRH velocities and layer tops to 0.01 km/s and 0.01 km, its own
-choice (F5.2 reads an explicit decimal point, so three decimals fit below 10, and seis#57 writes
-them since). So seis also locates from exactly the files hyp2000 read (hypo.io.read_inputs,
-read_crh), in two steps: in its default mode, which isolates that rounding, and then with
-legacy_hypoinverse141=True, which restores the original's truncated calculated times, whole-degree
-azimuths, rounded station coordinates and depth datum (PORTING.md, "Deliberate differences"): the
-documented deviations of the default mode. The counts are given at each step.
+minutes; the wrapper writes the CRH velocities and layer tops to 0.001 km/s and 0.001 km below 10,
+and to 0.01 from 10 on, all that the file's five columns hold. So seis also locates from exactly the
+files hyp2000 read (hypo.io.read_inputs, read_crh), in two steps: in its default mode, which
+isolates that rounding, and then with legacy_hypoinverse141=True, which restores the original's
+truncated calculated times, whole-degree azimuths, rounded station coordinates and depth datum
+(PORTING.md, "Deliberate differences"): the documented deviations of the default mode. The counts
+are given at each step.
 
 Writes results/oracle_hypoinverse.csv (per run, mode and event), oracle_hypoinverse_summary.csv (the
 page's numbers from each program) and oracle_hypoinverse.json (tolerances, observed values,
