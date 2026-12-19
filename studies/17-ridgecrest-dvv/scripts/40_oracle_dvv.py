@@ -272,7 +272,8 @@ def metrics_of(series_table):
         pre = series.loc[:"2019-07-03"]
         between = series["2019-07-05"]
         late = series.loc["2019-07-07":]
-        rows.append(dict(station=sta, method=method, pre=pre.mean(), sigma=pre.std(), between=between,
+        rows.append(dict(station=sta, method=method, pre=pre.mean(), sigma=np.std(pre.to_numpy(), ddof=1),
+                         between=between,
                          change=between-pre.mean(), minimum=late.min(), date=late.idxmin(),
                          drop=late.min()-between, last=late.index[-1], end=late.iloc[-1],
                          remaining=late.iloc[-1]-pre.mean(), rebound=late.iloc[-1]-late.min()))
@@ -281,17 +282,7 @@ def metrics_of(series_table):
 
 # The same code on seis's fits gives the study's metrics.
 assert daily_of(seis_fits).to_csv(index=False) == (OUT / "daily.csv").read_text()
-# The metrics are equal in every text column and to 1e-12 relative in the numbers: the pre-event SD
-# can differ in its last bit between two runs on the same daily values (observed 1 ulp; a NumPy
-# reduction, whose rounding can depend on the array's memory alignment).
-rebuilt = metrics_of(daily_of(seis_fits))
-committed_metrics = pd.read_csv(OUT / "metrics.csv")
-numbers = committed_metrics.select_dtypes("number").columns
-assert list(rebuilt.columns) == list(committed_metrics.columns)
-assert rebuilt.drop(columns=numbers).astype(str).equals(committed_metrics.drop(columns=numbers).astype(str))
-metrics_rebuilt_relative = float(np.max(np.abs(rebuilt[numbers].to_numpy() - committed_metrics[numbers].to_numpy())
-                                        / np.abs(committed_metrics[numbers].to_numpy())))
-assert metrics_rebuilt_relative <= 1e-12
+assert metrics_of(daily_of(seis_fits)).to_csv(index=False) == (OUT / "metrics.csv").read_text()
 end = []
 for (station, pair, method, dates, _), out in seisdvv_run(daily["obspy"]):
     for k, date in enumerate(dates):
@@ -480,8 +471,7 @@ summary = dict(
                                           f"{seisdvv.SEISNOISE_COMMIT}"),
     response=dict(tolerance=1e-9, channels=len(response_rows), observed=float(response_rows.relative.max()),
                   identical_samples=int(response_rows.identical.sum()), samples=int(response_rows.samples.sum())),
-    baseline=dict(fits_identical=True, daily_identical=True, metrics_tolerance=1e-12,
-                  metrics_observed=metrics_rebuilt_relative),
+    baseline=dict(fits_identical=True, daily_identical=True, metrics_identical=True),
     hours=dict(days=len(hours), same_hours_used=bool((hours.used == hours.obspy_used).all())),
     correlations=dict(days=len(correlation_rows), observed=float(correlation_rows.worst.max())),
     dvv=per_method,

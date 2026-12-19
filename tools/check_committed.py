@@ -17,9 +17,10 @@ A seis step that records wall-clock times makes them differ on every run. List e
 with --timed FILE:PATH: FILE is a JSON file under results/, PATH the keys from its top level,
 joined by dots, where * stands for every key of an object or every item of a list (for example
 summary.json:*.seconds). For a CSV file under results/, PATH is a column name instead, where *
-stands for any characters (for example timing.csv:total_*). That file is then compared with HEAD
-without the values at those paths, and only there; a PATH that matches nothing in the committed
-file is an error.
+stands for any characters (for example timing.csv:total_*); such a column must hold numbers in
+both files, and at least one column must be left to compare. That file is then compared with HEAD
+without the values at those paths, and only there, with JSON's types (5 is not 5.0); a PATH that
+matches nothing in the committed file is an error.
 """
 
 import argparse
@@ -39,8 +40,9 @@ def git(*args: str) -> subprocess.CompletedProcess:
 
 def _timed(text: str) -> tuple[str, list[str]]:
     name, sep, path = text.partition(":")
-    if not sep or not name or not path or any(not k for k in path.split(".")):
-        raise argparse.ArgumentTypeError(f"expected FILE:PATH (a JSON file under results/, keys joined by dots), got {text!r}")
+    if not sep or not name or not path or any(not k for k in path.split(".")) or not name.endswith((".json", ".csv")):
+        raise argparse.ArgumentTypeError("expected FILE:PATH (a JSON file under results/ and keys joined by dots, "
+                                         f"or a CSV file and a column), got {text!r}")
     return name, path.split(".")
 
 
@@ -72,6 +74,25 @@ def drop_columns(rows: list[list[str]], path: list[str]) -> int:
     removed = len(rows[0]) - len(keep) if rows else 0
     rows[:] = [[row[i] for i in keep] for row in rows]
     return removed
+
+
+def number(text: str) -> bool:
+    try:
+        float(text)
+    except ValueError:
+        return False
+    return True
+
+
+def same(a, b) -> bool:
+    """Equal JSON values of the same types (5 is not 5.0, 1 is not true); NaN equals NaN."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(map(same, a, b))
+    return (a != a and b != b) or a == b
 
 
 def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
@@ -107,6 +128,15 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
             if a[:1] != b[:1] or any(len(row) != len(t[0]) for t in (a, b) for row in t[1:]):
                 out.append(f"results/{name} differs from HEAD in its header or in the width of a row")
                 continue
+            header = a[0] if a else []
+            timed_columns = {i for i, column in enumerate(header) for path in paths
+                             if fnmatch.fnmatchcase(column, ".".join(path))}
+            if header and len(timed_columns) == len(header):
+                out.append(f"--timed paths leave no column of results/{name} to compare")
+                continue
+            if not all(number(row[i]) for t in (a, b) for row in t[1:] for i in timed_columns):
+                out.append(f"results/{name} has a value in a --timed column that is not a number")
+                continue
             remove = drop_columns
         else:
             a, b = json.loads(committed.stdout), json.loads(here.read_text())
@@ -117,7 +147,7 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
         for path in paths:
             remove(a, path)
             remove(b, path)
-        if a != b:
+        if not same(a, b):
             out.append(f"results/{name} differs from HEAD beyond the values at --timed paths")
     return out
 

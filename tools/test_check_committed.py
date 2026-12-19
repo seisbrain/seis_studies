@@ -141,6 +141,41 @@ class TestCheckCommitted(unittest.TestCase):
         self.write("results/timing.csv", 'path,total_median,total_max\n"sei"s,1.0,2.0\n')
         self.assertFails("is not a well-formed CSV file", "timing.csv:total_*")
 
+    def test_timed_csv_columns_must_hold_numbers_and_leave_a_column(self):
+        self.write("results/timing.csv", "path,total_median\nseis,1.0\n")
+        self.write("results/runs.csv", "repeat,total\n1,1.0\n")
+        self.git("add", "results")
+        self.git("-c", "commit.gpgsign=false", "commit", "-qm", "timing")
+        self.write("results/timing.csv", "path,total_median\nSEIS,1.5\n")
+        self.assertFails("leave no column", "timing.csv:*")
+        self.assertFails("that is not a number", "timing.csv:pa*")  # the path column is not a time
+        self.write("results/timing.csv", "path,total_median\nseis,\n")
+        self.assertFails("that is not a number", "timing.csv:total_*")
+        self.write("results/timing.csv", "path,total_median\nseis,1.5\n")
+        self.assertPasses("timing.csv:total_*")
+        self.assertFails("leave no column", "runs.csv:*")
+
+    def test_json_is_compared_with_its_types(self):
+        for value in (5.0, True):
+            s = json.loads(json.dumps(SUMMARY))
+            s["UUSS"]["seconds"], s["UUSS"]["events"] = 1.0, value
+            self.write("results/summary.json", json.dumps(s))
+            self.assertFails("beyond the values at --timed paths", "summary.json:*.seconds", "summary.json:runs.*.seconds")
+        s = json.loads(json.dumps(SUMMARY))
+        s["UUSS"]["seconds"], s["UUSS"]["extra"] = 1.0, float("nan")
+        self.git("add", "results")
+        self.write("results/summary.json", json.dumps(s))
+        self.git("add", "results")
+        self.git("-c", "commit.gpgsign=false", "commit", "-qm", "nan")
+        s["UUSS"]["seconds"] = 2.0
+        self.write("results/summary.json", json.dumps(s))
+        self.assertPasses("summary.json:UUSS.seconds")  # NaN equals NaN
+
+    def test_a_timed_file_must_be_json_or_csv(self):
+        r = self.check("timing.tsv:total")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("or a CSV file and a column", r.stderr)
+
     def test_a_timed_path_that_matches_nothing_fails(self):
         self.assertFails("matches nothing", "summary.json:UUSS.second")
 

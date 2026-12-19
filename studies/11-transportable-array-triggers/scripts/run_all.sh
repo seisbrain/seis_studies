@@ -33,13 +33,14 @@ $PY -m seis citations scripts/ --format json --output results/citations.json
 # own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"). If a seis step records
 # wall-clock times, add --timed FILE:PATH for each (for example --timed summary.json:*.seconds).
 # scripts/01_monitor.py times each path: runs.csv and timing.csv hold the times, summary.json the
-# statistics made from them, and acceptance.json the wall-time criterion's value and verdict (item 7).
+# statistics made from them, and acceptance.json the wall-time criterion's limit (computed from the
+# times), value and verdict (item 7).
 if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
   CHECK_TOOL=tools/check_committed.py
   [ -f "$CHECK_TOOL" ] || CHECK_TOOL=../../tools/check_committed.py
   [ -f "$CHECK_TOOL" ] || { echo "CHECK_COMMITTED=1 needs a checkout of seis_studies" >&2; exit 1; }
   $PY "$CHECK_TOOL" --timed summary.json:paired_mad --timed summary.json:speed_ratio \
-    --timed acceptance.json:7.observed --timed acceptance.json:7.verdict \
+    --timed acceptance.json:7.limit --timed acceptance.json:7.observed --timed acceptance.json:7.verdict \
     --timed runs.csv:preprocess --timed runs.csv:response --timed runs.csv:filter \
     --timed runs.csv:detect --timed runs.csv:total \
     --timed "timing.csv:preprocess_*" --timed "timing.csv:response_*" --timed "timing.csv:filter_*" \
