@@ -17,10 +17,11 @@ the turning point before the step to the one after it (flat steps take the direc
 change); P+ = (1 + erf(pol * Delta / (2 sigma))) / 2, with sigma the standard deviation (ddof 0) of
 the noise window, the 1 s of samples before mu - 10*s; p_up is the mean of P+ over the onset time.
 
-Where mu - 10*s (or mu + 10*s) falls on a sample (within 1e-9 samples), the sample starts the onset
-window, the rule seis's pick.polarity states and applies: the noise window ends before it, and the
-onset window's first step starts at it (its last step ends at mu + 10*s). The check applies that rule
-to the sample it rounds to, not to its own floating-point a * fs, which can land on either side.
+Where mu - 10*s falls on a sample (within 1e-9 samples), that sample starts the onset window, the
+rule seis's pick.polarity states and applies: the noise window ends before it, and the onset window's
+first step starts at it. Where mu + 10*s falls on a sample, the onset window's last step ends at that
+sample. The check applies both rules to the sample it rounds to, not to its own floating-point
+a * fs or b * fs, which can land on either side.
 """
 
 from pathlib import Path

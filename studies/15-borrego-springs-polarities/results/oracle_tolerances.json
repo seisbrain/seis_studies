@@ -1,6 +1,6 @@
 {
   "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
-  "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at bbe14a0, -O3), as seis.test.reference.hash.focal_mechanisms runs it",
+  "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at bbe14a0, -O3, without the per-file flags seis PR #47 added later; with them its output was byte-identical on the 85 calls of comparisons 2 and 3, REPRODUCE.md), as seis.test.reference.hash.focal_mechanisms runs it",
   "monte_carlo": {
     "as run (legacy_hash_v12=False)": {
       "control": {
@@ -1089,6 +1089,12 @@
       "control": {
         "sampled events": 19,
         "the original's realizations identical on a sampled event": 19,
+        "the original's realizations the same as its first": 1,
+        "median, without them": {
+          "tolerance": 2.7938580840992326,
+          "observed": 1.4396515914680879,
+          "met": true
+        },
         "median (mean of the median rotations, degrees)": {
           "tolerance": 2.5375926435136282,
           "observed": 1.4396515914680879,
@@ -1116,6 +1122,12 @@
       "automatic": {
         "sampled events": 8,
         "the original's realizations identical on a sampled event": 16,
+        "the original's realizations the same as its first": 1,
+        "median, without them": {
+          "tolerance": 29.112867151380364,
+          "observed": 27.1274983435333,
+          "met": true
+        },
         "median (mean of the median rotations, degrees)": {
           "tolerance": 25.09674327261174,
           "observed": 27.1274983435333,
@@ -1143,6 +1155,12 @@
       "automatic_after_warning": {
         "sampled events": 15,
         "the original's realizations identical on a sampled event": 15,
+        "the original's realizations the same as its first": 0,
+        "median, without them": {
+          "tolerance": 2.7669576402812015,
+          "observed": 1.4280050499388108,
+          "met": true
+        },
         "median (mean of the median rotations, degrees)": {
           "tolerance": 2.7669576402812015,
           "observed": 1.4280050499388108,
@@ -1170,6 +1188,12 @@
       "restricted": {
         "sampled events": 8,
         "the original's realizations identical on a sampled event": 16,
+        "the original's realizations the same as its first": 1,
+        "median, without them": {
+          "tolerance": 29.112867151380364,
+          "observed": 27.1274983435333,
+          "met": true
+        },
         "median (mean of the median rotations, degrees)": {
           "tolerance": 25.09674327261174,
           "observed": 27.1274983435333,
@@ -1197,6 +1221,12 @@
       "restricted_after_warning": {
         "sampled events": 21,
         "the original's realizations identical on a sampled event": 0,
+        "the original's realizations the same as its first": 0,
+        "median, without them": {
+          "tolerance": 3.1815883885704093,
+          "observed": 1.6103861068171956,
+          "met": true
+        },
         "median (mean of the median rotations, degrees)": {
           "tolerance": 3.1815883885704093,
           "observed": 1.6103861068171956,
@@ -1247,7 +1277,7 @@
     ]
   },
   "default_runs_per_event": {
-    "note": "the two default runs, 30 trials, 32 realizations of each side (the original: the events shifted by 5 k modulo 37, k = 0 to 31; seis: seeds 0 to 31); deciding: legacy_hash_v12=True",
+    "note": "the two default runs, 32 realizations of each side (the original: one hash_seis run of the 37 events written 32 times in a row, both random streams running on; seis: seeds 0 to 31); deciding: 30 trials, legacy_hash_v12=True, decided where the tensors' and the rotation angles' tests agree; per-event p-values adjusted by Holm's method",
     "runs": {
       "automatic": {
         "30 trials, legacy_hash_v12=True": {
@@ -1256,12 +1286,19 @@
           "identical_original_pairs": 0,
           "test": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0001,
-            "met": false,
-            "reason": "permutation test of the summed energy statistic, 9,999 relabellings"
+            "observed": 0.0177,
+            "met": true,
+            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
           },
-          "events_with_p_below_alpha": 3,
-          "events_seis_median_within_the_originals_90th_percentile": 8
+          "test_with_rotation_angles": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0089,
+            "met": false,
+            "reason": "the same test on the rotation angles between the mechanisms"
+          },
+          "decides": false,
+          "events_below_alpha_holm": 0,
+          "events_below_alpha_unadjusted": 1
         },
         "30 trials, as run": {
           "events": 8,
@@ -1269,12 +1306,39 @@
           "identical_original_pairs": 0,
           "test": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0001,
-            "met": false,
-            "reason": "permutation test of the summed energy statistic, 9,999 relabellings"
+            "observed": 0.0235,
+            "met": true,
+            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
           },
-          "events_with_p_below_alpha": 3,
-          "events_seis_median_within_the_originals_90th_percentile": 8
+          "test_with_rotation_angles": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0139,
+            "met": true,
+            "reason": "the same test on the rotation angles between the mechanisms"
+          },
+          "decides": true,
+          "events_below_alpha_holm": 0,
+          "events_below_alpha_unadjusted": 1
+        },
+        "one trial, legacy_hash_v12=True": {
+          "events": 8,
+          "realizations": 32,
+          "identical_original_pairs": 0,
+          "test": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0949,
+            "met": true,
+            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
+          },
+          "test_with_rotation_angles": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0946,
+            "met": true,
+            "reason": "the same test on the rotation angles between the mechanisms"
+          },
+          "decides": true,
+          "events_below_alpha_holm": 0,
+          "events_below_alpha_unadjusted": 0
         }
       },
       "restricted": {
@@ -1284,12 +1348,19 @@
           "identical_original_pairs": 0,
           "test": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0001,
-            "met": false,
-            "reason": "permutation test of the summed energy statistic, 9,999 relabellings"
+            "observed": 0.0177,
+            "met": true,
+            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
           },
-          "events_with_p_below_alpha": 3,
-          "events_seis_median_within_the_originals_90th_percentile": 8
+          "test_with_rotation_angles": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0089,
+            "met": false,
+            "reason": "the same test on the rotation angles between the mechanisms"
+          },
+          "decides": false,
+          "events_below_alpha_holm": 0,
+          "events_below_alpha_unadjusted": 1
         },
         "30 trials, as run": {
           "events": 8,
@@ -1297,12 +1368,39 @@
           "identical_original_pairs": 0,
           "test": {
             "tolerance": "p >= 0.01",
-            "observed": 0.0001,
-            "met": false,
-            "reason": "permutation test of the summed energy statistic, 9,999 relabellings"
+            "observed": 0.0235,
+            "met": true,
+            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
           },
-          "events_with_p_below_alpha": 3,
-          "events_seis_median_within_the_originals_90th_percentile": 8
+          "test_with_rotation_angles": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0139,
+            "met": true,
+            "reason": "the same test on the rotation angles between the mechanisms"
+          },
+          "decides": true,
+          "events_below_alpha_holm": 0,
+          "events_below_alpha_unadjusted": 1
+        },
+        "one trial, legacy_hash_v12=True": {
+          "events": 8,
+          "realizations": 32,
+          "identical_original_pairs": 0,
+          "test": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0949,
+            "met": true,
+            "reason": "permutation test of the summed energy distance of the moment tensors, 9,999 relabellings of whole runs"
+          },
+          "test_with_rotation_angles": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0946,
+            "met": true,
+            "reason": "the same test on the rotation angles between the mechanisms"
+          },
+          "decides": true,
+          "events_below_alpha_holm": 0,
+          "events_below_alpha_unadjusted": 0
         }
       }
     }
