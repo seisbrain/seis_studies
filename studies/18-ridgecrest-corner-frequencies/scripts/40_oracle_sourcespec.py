@@ -361,6 +361,15 @@ def experiments(phase, run, event_id, capture):
                                 * capture[f"trace|{s}|rate"][0] / 1e9 + 0.5))
 
         lengths = {nearest(s, f"{phase}2") - nearest(s, f"{phase}1") + 1 for s in members}
+        # Where SourceSpec's signal window starts and ends, in samples from the record's start: the two
+        # rules can give other lengths only where the start falls between samples (or an end on a tie).
+        row["sourcespec_window_position"] = " ".join(sorted({
+            "{:.3f}-{:.3f}".format(*((int(capture[f"trace|{s}|{w}"][0]) - int(capture[f"trace|{s}|start"][0]))
+                                      * capture[f"trace|{s}|rate"][0] / 1e9 for w in (f"{phase}1", f"{phase}2")))
+            for s in members}))
+        # The sensor's burial depth (m), which seis's distance counts and SourceSpec's does not (difference 27).
+        row["burial_depth"] = max(station_inventory.get_coordinates(
+            s, obspy.UTCDateTime(ns=int(capture[f"trace|{s}|start"][0])))["local_depth"] for s in members)
         row["even_window"] = any(x % 2 == 0 for x in lengths)
         row["sourcespec_window_samples"] = " ".join(str(x) for x in sorted(lengths))
         m = min(len(f), len(spectra["frequency"]))
@@ -429,12 +438,18 @@ oracle_stress = averages.assign(event=averages.event_id.str.split("=").str[-1].a
     ["event", "phase"]).oracle_study_stress_drop
 
 
+def stays(e, a, b):
+    """Per instrument: whether one step of the isolation keeps the fit within the fit tolerance."""
+    return (((e[f"{b}_mw"] - e[f"{a}_mw"]).abs() <= 1e-3) & ((e[f"{b}_fc"] / e[f"{a}_fc"] - 1).abs() <= 5e-3)
+            & ((e[f"{b}_t_star"] - e[f"{a}_t_star"]).abs() <= 5e-4))
+
+
 def step(e, a, b):
     """How far one step of the isolation moves the station values: Mw difference and corner ratio
     (b over a) over the instruments, and how many stay within the fit tolerance."""
     mw = (e[f"{b}_mw"] - e[f"{a}_mw"]).abs()
     ratio = e[f"{b}_fc"] / e[f"{a}_fc"]
-    within = (mw <= 1e-3) & ((ratio - 1).abs() <= 5e-3) & ((e[f"{b}_t_star"] - e[f"{a}_t_star"]).abs() <= 5e-4)
+    within = stays(e, a, b)
     return dict(within=int(within.sum()), mw_difference_max=float(mw.max()),
                 fc_ratio=[float(ratio.min()), float(ratio.max())])
 
@@ -459,6 +474,21 @@ def not_fitted(phase, run):
                                                  and str(capture[f"trace|{x}|ignore"][0])),
                              warnings=" | ".join(line for line in capture["log"] if f"{net}.{sta}." in line)))
     return rows
+
+
+def verdict_of(e, missing):
+    """The end-to-end verdict, citing each seis-source difference where the data show it: 1 where a
+    window is even, 27 where the windows-and-distances step leaves tolerance at a buried sensor, 28
+    where a window's length differs, 26 where SourceSpec's clipping check set components aside."""
+    windows_moved = ~stays(e, "seis_grid", "seis_windows")
+    cited = ((["1 (the FFT of an even window)"] if e.even_window.any() else []) + ["2", "7"]
+             + (["27 (the distance to the sensor)"] if (windows_moved & (e.burial_depth > 0)).any() else [])
+             + (["28 (the window's samples)"] if (e.seis_window_samples != e.sourcespec_window_samples).any() else [])
+             + (["26 (SourceSpec's clipping check)"] if any("clipping" in x["set_aside"] for x in missing) else []))
+    new = [n for n in ("27", "28") if any(c.startswith(n + " ") for c in cited)]
+    return ("differs: documented deviation (seis-source differences " + ", ".join(cited)
+            + (f"; {' and '.join(new)} in seis#54" if new else "")
+            + "; and an input difference of these runs, SourceSpec's own processing of the records)")
 
 
 def end_to_end(phase, run):
@@ -516,15 +546,7 @@ def end_to_end(phase, run):
                 events=ev.drop(columns=["phase", "run"]).to_dict("records"),
                 event_fc_ratio_sourcespec_over_seis=[float(x) for x in ev.sourcespec_fc / ev.seis_fc],
                 event_mw_difference=[float(x) for x in ev.sourcespec_mw - ev.seis_mw],
-                verdict="differs: documented deviation (seis-source differences "
-                        + ", ".join((["1 (the FFT of an even window)"] if e.even_window.any() else [])
-                                    + ["2", "7", "27 (the distance to the sensor)"]
-                                    + (["28 (the window's samples)"]
-                                       if (e.seis_window_samples != e.sourcespec_window_samples).any() else [])
-                                    + (["26 (SourceSpec's clipping check)"]
-                                       if any("clipping" in x["set_aside"] for x in missing) else []))
-                        + "; 27 and 28 in seis#54; and an input difference of these runs, SourceSpec's own "
-                          "processing of the records)")
+                verdict=verdict_of(e, missing))
 
 
 summary = dict(

@@ -196,6 +196,18 @@ class TestCheckCommitted(unittest.TestCase):
         self.write("results/summary.json", json.dumps(s))
         self.assertPasses("summary.json:*.seconds")
 
+    def test_a_timed_json_path_must_name_values_not_objects_or_lists(self):
+        s = json.loads(json.dumps(SUMMARY))
+        s["UUSS"] = {"z": 1}
+        s["runs"][1] = {"z": 1}
+        self.write("results/summary.json", json.dumps(s))
+        self.assertFails("matches an object or a list", "summary.json:UUSS")
+        self.assertFails("matches an object or a list", "summary.json:runs.*")
+        s = json.loads(json.dumps(SUMMARY))
+        s["origin"]["seconds"] = "anything at all"  # a timed string may change to any string
+        self.write("results/summary.json", json.dumps(s))
+        self.assertPasses("summary.json:origin.seconds")
+
     def test_a_timed_file_must_be_json_or_csv(self):
         r = self.check("timing.tsv:total")
         self.assertEqual(r.returncode, 2)

@@ -648,25 +648,29 @@ summary = dict(
 
 
 def verdict(entry):
-    """identical, agrees within tolerance or differs, of a stage with one tolerance and one observed value."""
+    """identical, agrees within tolerance or not explained, of a stage with one tolerance and one observed value."""
     if entry["observed"] == 0:
         return "identical"
-    return "agrees within tolerance" if entry["observed"] <= entry["tolerance"] else "differs"
+    return "agrees within tolerance" if entry["observed"] <= entry["tolerance"] else UNEXPLAINED
+
+
+# A stage beyond what the script explains: a rerun on another seis must be looked into.
+UNEXPLAINED = "differs: not explained (beyond the tolerance or the documented deviation this script checks)"
 
 
 summary["verdicts"] = {k: verdict(summary[k]) for k in ("wood_anderson", "amplitudes", "channel_ml", "event_ml",
                                                         "component_spectra", "combined_spectra", "study_stress_drop")
                        if k in summary}
 summary["verdicts"].update(
-    derived="agrees within tolerance" if all(v["observed"] <= 1e-12 for v in derived.values()) else "differs",
+    derived="agrees within tolerance" if all(v["observed"] <= 1e-12 for v in derived.values()) else UNEXPLAINED,
     averages="agrees within tolerance" if all(v["observed"] <= 1e-12 and v["counts_equal"] for v in avg_rows.values())
-    else "differs",
-    scaling="identical" if summary["scaling"]["same_events"] else "differs",
+    else UNEXPLAINED,
+    scaling="identical" if summary["scaling"]["same_events"] else UNEXPLAINED,
     peaks="agrees within tolerance" if (summary["peaks"]["response"] <= 1e-9 and summary["peaks"]["filter"] <= 1e-11
-                                        and summary["peaks"]["peaks_identical"] == len(ppv_rows)) else "differs",
-    fits="differs: documented deviation (difference 7, the optimizer)" if bool(seis_better.all()) else "differs",
+                                        and summary["peaks"]["peaks_identical"] == len(ppv_rows)) else UNEXPLAINED,
+    fits="differs: documented deviation (difference 7, the optimizer)" if bool(seis_better.all()) else UNEXPLAINED,
     energy="differs: documented deviation (difference 11, the integration)"
-    if summary["energy"]["trapezoid"] <= 1e-9 else "differs",
+    if summary["energy"]["trapezoid"] <= 1e-9 else UNEXPLAINED,
     end_to_end="differs: documented deviation (differences 2 and 7, and 26 on the original files; and an input "
                "difference of these runs, SourceSpec's own processing of the records: on seis's velocity the causal "
                "0.05-19 Hz band-pass that the study's SourceSpec run sets, and from the original files its "

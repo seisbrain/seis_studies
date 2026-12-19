@@ -233,6 +233,8 @@ verdicts["response_spectra"] = dict(tolerance=1e-10, observed=spectra.relative.m
                                     values=int(spectra.frequencies.sum()), met=bool(spectra.relative.max() <= 1e-10))
 for v in verdicts.values():
     if isinstance(v, dict) and "met" in v:
-        v["verdict"] = ("identical" if v.get("observed") == 0 else "agrees within tolerance") if v["met"] else "differs"
-verdicts["coincidence"]["verdict"] = "identical" if verdicts["coincidence"]["met"] else "differs"
+        v["verdict"] = (("identical" if v.get("observed") == 0 else "agrees within tolerance") if v["met"]
+                        else "differs: not explained (beyond the tolerance)")
+verdicts["coincidence"]["verdict"] = ("identical" if verdicts["coincidence"]["met"]
+                                      else "differs: not explained (other coincidence counts)")
 save("oracle_comparison", dict(oracle=f"ObsPy {obspy.__version__}", verdicts=verdicts, coincidence=coincidence))

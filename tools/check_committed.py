@@ -19,7 +19,9 @@ joined by dots, where * stands for every key of an object or every item of a lis
 summary.json:*.seconds). For a CSV file under results/, PATH is a column name instead, where *
 stands for any characters (for example timing.csv:total_*); such a column must hold finite
 numbers in both files, and at least one column must be left to compare. In a JSON file a PATH must
-match the same places in both files, with values of the same type (finite, if numbers). That file
+match the same places in both files, with values of the same type (finite, if numbers), and no
+object or list: name the values inside. A timed string, like a timed number, may then change to
+any other string. That file
 is then compared with HEAD without the values at those paths, and only there, with JSON's types
 (5 is not 5.0); a PATH that matches nothing in the committed file is an error.
 """
@@ -164,7 +166,10 @@ def problems(timed: list[tuple[str, list[str]]]) -> list[str]:
             a, b = json.loads(committed.stdout), json.loads(here.read_text())
             for path in paths:
                 was, now = leaves(a, path), leaves(b, path)
-                if was.keys() != now.keys() or any(kind(was[k]) != kind(now[k]) or kind(was[k]) == "bad" for k in was):
+                if any(isinstance(v, (dict, list)) for v in was.values()):
+                    out.append(f"--timed {name}:{'.'.join(path)} matches an object or a list in HEAD: "
+                               "name the values inside it")
+                elif was.keys() != now.keys() or any(kind(was[k]) != kind(now[k]) or kind(was[k]) == "bad" for k in was):
                     out.append(f"--timed {name}:{'.'.join(path)} matches other places or types in this run than "
                                "in HEAD, or a number that is not finite")
             remove = drop
