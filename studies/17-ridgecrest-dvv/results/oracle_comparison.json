@@ -65,6 +65,144 @@
       "tolerance": "half a grid step, 0.0016666666666666668",
       "grid_step": 0.0033333333333333335,
       "within_two_steps": 407,
+      "grid_points": 13,
+      "fits_near_grid_end": 5,
+      "fits_near_grid_end_seisdvv_on_grid": 5,
+      "beyond_or_near_grid_end": [
+        {
+          "station": "CLC",
+          "pair": "EE",
+          "date": "2019-07-15",
+          "dvv": 0.0017894755958752216,
+          "seisdvv_dvv": -0.001175684702738811,
+          "grid_maximum": 0.0,
+          "points_from_grid_end": 6.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.0029651602986140325,
+          "steps": 0.8895480895842097
+        },
+        {
+          "station": "CLC",
+          "pair": "EN",
+          "date": "2019-07-05",
+          "dvv": 0.017857142857105313,
+          "seisdvv_dvv": 0.016666666666666666,
+          "grid_maximum": 0.016666666666666666,
+          "points_from_grid_end": 1.0,
+          "seisdvv_on_grid": true,
+          "difference": 0.0011904761904386468,
+          "steps": 0.35714285713159405
+        },
+        {
+          "station": "CLC",
+          "pair": "EN",
+          "date": "2019-07-06",
+          "dvv": -0.012941728793004759,
+          "seisdvv_dvv": -0.01,
+          "grid_maximum": -0.013333333333333332,
+          "points_from_grid_end": 2.0,
+          "seisdvv_on_grid": true,
+          "difference": 0.0029417287930047584,
+          "steps": 0.8825186379014275
+        },
+        {
+          "station": "CLC",
+          "pair": "EZ",
+          "date": "2019-07-15",
+          "dvv": -0.018750000000004437,
+          "seisdvv_dvv": -0.013333333333333334,
+          "grid_maximum": -0.016666666666666666,
+          "points_from_grid_end": 1.0,
+          "seisdvv_on_grid": true,
+          "difference": 0.0054166666666711025,
+          "steps": 1.6250000000013307
+        },
+        {
+          "station": "CLC",
+          "pair": "EZ",
+          "date": "2019-07-30",
+          "dvv": 0.0014095340661665473,
+          "seisdvv_dvv": -0.0010955243820975284,
+          "grid_maximum": 0.0,
+          "points_from_grid_end": 6.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.0025050584482640757,
+          "steps": 0.7515175344792226
+        },
+        {
+          "station": "CLC",
+          "pair": "EZ",
+          "date": "2019-07-31",
+          "dvv": 0.0022921255151974753,
+          "seisdvv_dvv": -0.0025918503674014696,
+          "grid_maximum": 0.003333333333333334,
+          "points_from_grid_end": 5.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.004883975882598945,
+          "steps": 1.4651927647796834
+        },
+        {
+          "station": "CLC",
+          "pair": "NN",
+          "date": "2019-07-22",
+          "dvv": 0.005076142131980258,
+          "seisdvv_dvv": 0.0026586506346025383,
+          "grid_maximum": 0.003333333333333334,
+          "points_from_grid_end": 5.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.0024174914973777197,
+          "steps": 0.7252474492133159
+        },
+        {
+          "station": "CLC",
+          "pair": "NN",
+          "date": "2019-07-26",
+          "dvv": 0.00449304223311476,
+          "seisdvv_dvv": 0.002798931195724783,
+          "grid_maximum": 0.003333333333333334,
+          "points_from_grid_end": 5.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.0016941110373899773,
+          "steps": 0.5082333112169931
+        },
+        {
+          "station": "CLC",
+          "pair": "ZZ",
+          "date": "2019-07-07",
+          "dvv": -0.01612903225806875,
+          "seisdvv_dvv": -0.013333333333333334,
+          "grid_maximum": -0.016666666666666666,
+          "points_from_grid_end": 1.0,
+          "seisdvv_on_grid": true,
+          "difference": 0.0027956989247354142,
+          "steps": 0.8387096774206242
+        },
+        {
+          "station": "CLC",
+          "pair": "ZZ",
+          "date": "2019-07-08",
+          "dvv": -0.012820512820517917,
+          "seisdvv_dvv": -0.01,
+          "grid_maximum": -0.013333333333333332,
+          "points_from_grid_end": 2.0,
+          "seisdvv_on_grid": true,
+          "difference": 0.0028205128205179165,
+          "steps": 0.8461538461553749
+        },
+        {
+          "station": "SRT",
+          "pair": "EE",
+          "date": "2019-07-05",
+          "dvv": 0.00873504111011112,
+          "seisdvv_dvv": 0.004829659318637275,
+          "grid_maximum": 0.006666666666666668,
+          "points_from_grid_end": 4.0,
+          "seisdvv_on_grid": false,
+          "difference": 0.003905381791473846,
+          "steps": 1.1716145374421538
+        }
+      ],
+      "beyond_near_grid_end": 4,
       "seis_cc_not_lower": 407,
       "cc_compared": 407,
       "status": {
@@ -154,7 +292,29 @@
         "largest": 0.2389786701749802,
         "smallest_magnitude": 2.1081290776742162e-07,
         "largest_magnitude": 0.009939266991608372,
-        "median_coherence": 0.10406577257161773
+        "median_coherence": 0.10406577257161773,
+        "flip_turns": [
+          0.8889323118371638,
+          1.032955279789905
+        ],
+        "other_turns_largest": 0.022791345604448947,
+        "flips_unwrap_part": 0.0
+      },
+      "unwrapped_first": {
+        "cycle": {
+          "windows": 933,
+          "plus_one": 489,
+          "minus_one": 444
+        },
+        "near_ties": {
+          "windows": 40,
+          "with_a_cycle": 9
+        },
+        "taper_alone": {
+          "windows": 9800,
+          "largest": 0.0024045148657453885
+        },
+        "windows_in_another_class": 11
       },
       "classes": {
         "about a cycle: cycle": 928,
@@ -224,6 +384,10 @@
     },
     "seisdvv_dvv_seis_weights_and_fits": {
       "CLC": -1.326623069564858,
+      "SRT": -0.19949368725666003
+    },
+    "seisdvv_dvv_seis_weights_and_fits_seis_near_grid_ends": {
+      "CLC": -1.3927730023231573,
       "SRT": -0.19949368725666003
     },
     "seis_dvv_seisdvv_weights": {
@@ -299,7 +463,7 @@
     "response": "agrees within tolerance",
     "hours": "identical",
     "correlations": "identical",
-    "stretching": "differs: documented deviation (the refinement between grid points, difference 7; seis's coefficient not lower)",
+    "stretching": "differs: documented deviation (the refinement between grid points and near the grid's ends, difference 7; seis's coefficient not lower)",
     "wcc": "differs: documented deviation (seis's search bound, difference 14, sub-sample delays, 6, and SeisNoise's taper, 5, which reverses two near-equal peaks; every window reproduced by switching them)",
     "mwcs": "differs: documented deviation (window selection, difference 1, unwrapping from 0 Hz, 13, and SeisNoise's taper, 5; every window reproduced by switching them)",
     "dvv": "differs: documented deviation (stretching, wcc, mwcs)",
