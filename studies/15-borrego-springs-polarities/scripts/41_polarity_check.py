@@ -17,10 +17,10 @@ the turning point before the step to the one after it (flat steps take the direc
 change); P+ = (1 + erf(pol * Delta / (2 sigma))) / 2, with sigma the standard deviation (ddof 0) of
 the noise window, the 1 s of samples before mu - 10*s; p_up is the mean of P+ over the onset time.
 
-Where mu - 10*s falls on a sample (within 1e-9 samples), whether that sample ends the noise window or
-starts the onset window is a matter of floating-point rounding, which the equations do not settle.
-Both are evaluated and reported separately: first with the sample always starting the onset window
-(one fixed rule for every pick), then with it ending the noise window. A pick agrees if either does.
+Where mu - 10*s (or mu + 10*s) falls on a sample (within 1e-9 samples), the sample starts the onset
+window, the rule seis's pick.polarity states and applies: the noise window ends before it, and the
+onset window's first step starts at it (its last step ends at mu + 10*s). The check applies that rule
+to the sample it rounds to, not to its own floating-point a * fs, which can land on either side.
 """
 
 from pathlib import Path
@@ -54,9 +54,14 @@ def own_sigma(pk):
     return DEFAULT_SIGMA
 
 
-def p_up(pk, sigma_t, other=False):
+def on(t):
+    """Whether t (in samples) is a sample, within 1e-9 samples."""
+    return abs(t - round(t)) < 1e-9
+
+
+def p_up(pk, sigma_t):
     """p_up of one pick, or NaN when it has no trace or its windows leave the trace, and whether the
-    onset window starts on a sample; with `other`, that sample on the other side of the boundary."""
+    onset window starts on a sample."""
     w = pk.waveform_id
     held = [tr for tr in traces.get(f"{w.network_code}.{w.station_code}.{w.location_code or ''}.{w.channel_code}", [])
             if tr.stats.starttime <= pk.time <= tr.stats.endtime]
@@ -66,12 +71,13 @@ def p_up(pk, sigma_t, other=False):
     x, fs = tr.data.astype(np.float64), tr.stats.sampling_rate
     mu = (pk.time - tr.stats.starttime) + OFFSET * sigma_t
     a, b = mu - 10 * sigma_t, mu + 10 * sigma_t
-    i1 = math.ceil(a * fs)  # the noise_window * fs samples before the first sample at or after a
-    on_sample = abs(a * fs - round(a * fs)) < 1e-9
-    if other and on_sample:
-        i1 = round(a * fs) + 1 if i1 == round(a * fs) else round(a * fs)
+    on_sample = on(a * fs)
+    # the noise_window * fs samples before the first sample at or after a (a sample at a starts the
+    # onset window), and the steps [k, k + 1] that overlap [a, b]
+    i1 = round(a * fs) if on_sample else math.ceil(a * fs)
     i0 = i1 - round(NOISE * fs)
-    k0, k1 = math.floor(a * fs), math.ceil(b * fs)  # the steps [k, k + 1] that overlap [a, b]
+    k0 = round(a * fs) if on_sample else math.floor(a * fs)
+    k1 = round(b * fs) if on(b * fs) else math.ceil(b * fs)
     if i0 < 0 or k1 > len(x) - 1:
         return np.nan, False
     sigma = x[i0:i1].std()
@@ -104,47 +110,30 @@ for name, sigma in (("polarity", None), ("polarity_after_warning", 0.01)):
     first = [p_up(pk, s) for pk, s in zip(picks, sig)]
     on_sample = np.array([f[1] for f in first])
     mine = np.array([f[0] for f in first])
-    # where the onset window starts on a sample, the other side of it
-    other = np.array([p_up(pk, s, other=True)[0] if o else np.nan for pk, s, o in zip(picks, sig, on_sample)])
     measured = seis.p_up.notna().to_numpy()
     both = measured & np.isfinite(mine)
     def decided(p):
         return np.where(p >= Q, "positive", np.where(1 - p >= Q, "negative", "undecidable"))
 
     tol = 1e-9
-    diff_fixed = np.abs(mine - seis.p_up.to_numpy())
-    diff_other = np.abs(other - seis.p_up.to_numpy())
-    same_fixed = decided(mine) == seis.polarity.to_numpy()
-    # the other side, only where the fixed rule misses and the window starts on a sample
-    use_other = both & on_sample & (diff_fixed > tol) & (diff_other <= tol)
-    fixed = mine
-    mine = np.where(use_other, other, mine)
-    diff = np.where(use_other, diff_other, diff_fixed)
+    diff = np.abs(mine - seis.p_up.to_numpy())
     decision = decided(mine)
     same = decision[both] == seis.polarity.to_numpy()[both]
     rows.append(pd.DataFrame(dict(run=name, network=seis.network, station=seis.station, channel=seis.channel,
                                   time=seis.time, p_up_seis=seis.p_up, p_up_check=mine, difference=diff,
-                                  window_on_sample=on_sample, p_up_fixed_rule=fixed, difference_fixed_rule=diff_fixed,
-                                  p_up_other_side=other, other_side=use_other,
-                                  polarity_seis=seis.polarity, polarity_check=np.where(np.isfinite(mine), decision,
-                                                                                       ""))))
+                                  window_on_sample=on_sample, polarity_seis=seis.polarity,
+                                  polarity_check=np.where(np.isfinite(mine), decision, ""))))
     checks[name] = {
         "measured by seis": int(measured.sum()), "evaluated here": int(np.isfinite(mine).sum()),
         "measured by both": int(both.sum()),
         "onset windows starting on a sample": int((both & on_sample).sum()),
-        "the fixed rule (that sample starts the onset window)": {
-            "picks beyond the tolerance": int((both & (diff_fixed > tol)).sum()),
-            "of them, onset windows starting on a sample": int((both & (diff_fixed > tol) & on_sample).sum()),
-            "largest p_up difference": float(diff_fixed[both].max()),
-            "largest p_up difference, onset windows not starting on a sample": float(
-                diff_fixed[both & ~on_sample].max()),
-            "same decisions": int(same_fixed[both].sum())},
-        "agreeing only with the sample ending the noise window": int(use_other.sum()),
-        "agreeing with neither": int((both & (diff > tol)).sum()),
-        "largest p_up difference, either rule": dict(
+        "largest p_up difference": dict(
             tolerance=tol, observed=float(diff[both].max()), met=bool(diff[both].max() <= tol),
             reason="double precision on both sides; 1e-9 leaves room for sums in another order and another erf"),
-        "same decisions, either rule": dict(tolerance="all", observed=int(same.sum()), met=bool(same.all()))}
+        "largest p_up difference, onset windows starting on a sample": float(diff[both & on_sample].max()),
+        "largest p_up difference, onset windows not starting on a sample": float(diff[both & ~on_sample].max()),
+        "picks beyond the tolerance": int((both & (diff > tol)).sum()),
+        "same decisions": dict(tolerance="all", observed=int(same.sum()), met=bool(same.all()))}
 pd.concat(rows, ignore_index=True).to_csv(OUT / "oracle_polarity_check.csv", index=False)
 (OUT / "oracle_polarity_check.json").write_text(json.dumps(dict(
     note="No oracle: the equations of seis's About the pickers note evaluated independently in numpy on the "

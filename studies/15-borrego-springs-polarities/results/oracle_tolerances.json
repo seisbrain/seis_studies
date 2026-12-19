@@ -1088,6 +1088,7 @@
     "runs": {
       "control": {
         "sampled events": 19,
+        "the original's realizations identical on a sampled event": 19,
         "median (mean of the median rotations, degrees)": {
           "tolerance": 2.5375926435136282,
           "observed": 1.4396515914680879,
@@ -1114,6 +1115,7 @@
       },
       "automatic": {
         "sampled events": 8,
+        "the original's realizations identical on a sampled event": 16,
         "median (mean of the median rotations, degrees)": {
           "tolerance": 25.09674327261174,
           "observed": 27.1274983435333,
@@ -1140,6 +1142,7 @@
       },
       "automatic_after_warning": {
         "sampled events": 15,
+        "the original's realizations identical on a sampled event": 15,
         "median (mean of the median rotations, degrees)": {
           "tolerance": 2.7669576402812015,
           "observed": 1.4280050499388108,
@@ -1166,6 +1169,7 @@
       },
       "restricted": {
         "sampled events": 8,
+        "the original's realizations identical on a sampled event": 16,
         "median (mean of the median rotations, degrees)": {
           "tolerance": 25.09674327261174,
           "observed": 27.1274983435333,
@@ -1192,6 +1196,7 @@
       },
       "restricted_after_warning": {
         "sampled events": 21,
+        "the original's realizations identical on a sampled event": 0,
         "median (mean of the median rotations, degrees)": {
           "tolerance": 3.1815883885704093,
           "observed": 1.6103861068171956,
@@ -1240,5 +1245,66 @@
       6,
       7
     ]
+  },
+  "default_runs_per_event": {
+    "note": "the two default runs, 30 trials, 32 realizations of each side (the original: the events shifted by 5 k modulo 37, k = 0 to 31; seis: seeds 0 to 31); deciding: legacy_hash_v12=True",
+    "runs": {
+      "automatic": {
+        "30 trials, legacy_hash_v12=True": {
+          "events": 8,
+          "realizations": 32,
+          "identical_original_pairs": 0,
+          "test": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0001,
+            "met": false,
+            "reason": "permutation test of the summed energy statistic, 9,999 relabellings"
+          },
+          "events_with_p_below_alpha": 3,
+          "events_seis_median_within_the_originals_90th_percentile": 8
+        },
+        "30 trials, as run": {
+          "events": 8,
+          "realizations": 32,
+          "identical_original_pairs": 0,
+          "test": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0001,
+            "met": false,
+            "reason": "permutation test of the summed energy statistic, 9,999 relabellings"
+          },
+          "events_with_p_below_alpha": 3,
+          "events_seis_median_within_the_originals_90th_percentile": 8
+        }
+      },
+      "restricted": {
+        "30 trials, legacy_hash_v12=True": {
+          "events": 8,
+          "realizations": 32,
+          "identical_original_pairs": 0,
+          "test": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0001,
+            "met": false,
+            "reason": "permutation test of the summed energy statistic, 9,999 relabellings"
+          },
+          "events_with_p_below_alpha": 3,
+          "events_seis_median_within_the_originals_90th_percentile": 8
+        },
+        "30 trials, as run": {
+          "events": 8,
+          "realizations": 32,
+          "identical_original_pairs": 0,
+          "test": {
+            "tolerance": "p >= 0.01",
+            "observed": 0.0001,
+            "met": false,
+            "reason": "permutation test of the summed energy statistic, 9,999 relabellings"
+          },
+          "events_with_p_below_alpha": 3,
+          "events_seis_median_within_the_originals_90th_percentile": 8
+        }
+      }
+    }
   }
 }

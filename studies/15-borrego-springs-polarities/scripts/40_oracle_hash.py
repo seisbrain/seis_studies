@@ -23,6 +23,9 @@ The comparisons:
 3. One trial (nothing random but the random subsets of events with more than 500 acceptable
    mechanisms): seis's one-trial test limits (tests/oracle_tests/test_hash.py), and on the sampled
    events eight realizations of each side against the original's own spread.
+4. The two default runs, whose 8 events are fewer than diff_mc.rs's 10: event by event, 32
+   realizations of each side at 30 trials, and a permutation test of whether seis's mechanisms are
+   distributed as the original's.
 """
 
 from pathlib import Path
@@ -40,7 +43,9 @@ import seis.source.hash as hash
 from seis import pick, source
 from seis.core import velocity
 from seis.core.tables import EventTables
+from seis.source.hash._catalog import collect
 from seis.test.reference.hash import focal_mechanisms as original
+from seis.test.reference.hash.core import MAX_TABLE_DEPTH
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
@@ -200,12 +205,17 @@ def monte_carlo(run, side, s, o):
     pairs = {"oracle-oracle": [(o[0], o[k]) for k in range(1, REALIZATIONS)],
              "seis-seis": [(s[0], s[k]) for k in range(1, REALIZATIONS)],
              "seis-oracle": [(s[k], o[k]) for k in range(REALIZATIONS)]}
+    # the largest rotation over every pair of each kind (28, 28 and 64 pairs): not a diff_mc.rs limit
+    every = {"oracle-oracle": [(o[i], o[j]) for i in range(REALIZATIONS) for j in range(i + 1, REALIZATIONS)],
+             "seis-seis": [(s[i], s[j]) for i in range(REALIZATIONS) for j in range(i + 1, REALIZATIONS)],
+             "seis-oracle": [(x, y) for x in s for y in o]}
     means = {}
     for kind, pp in pairs.items():
         stt = [pair_stats(x, y) for x, y in pp]
         means[kind] = {k: float(np.mean([x[k] for x in stt])) for k in stt[0] if k != "largest"}
         noise.append(dict(run=run, seis=side, pair=kind, pairs=len(pp), **{f"mean_{k}": v for k, v in means[kind].items()},
-                          largest_rotation=max(x["largest"] for x in stt)))
+                          largest_rotation=max(x["largest"] for x in stt), all_pairs=len(every[kind]),
+                          largest_rotation_all_pairs=max(float(rotations(x, y).max()) for x, y in every[kind])))
     so, oo = means["seis-oracle"], means["oracle-oracle"]
     limits = {f"{k} ({what})": (1.25 * oo[k] + add, so[k]) for k, what, add in (
         ("median", "median rotation, degrees", 1), ("mean", "mean rotation, degrees", 1),
@@ -303,6 +313,14 @@ for run in RUNS:
             "sampled events": len(both[sampled]), "largest rotation, not sampled": largest(rot[unsampled])}
 pd.concat(single, ignore_index=True).to_csv(OUT / "oracle_single_trial.csv", index=False)
 
+def identical_pairs(reals, ids):
+    """Pairs of realizations (each pair once) and events of ids with the same solution in both: the
+    original draws all its random numbers from one stream in event order, so two event orders can
+    give an event the same draws."""
+    sol = [r.set_index("event_id").reindex(sorted(ids))[["strike", "dip", "rake", "probability"]] for r in reals]
+    return int(sum(((sol[i] == sol[j]).all(axis=1)).sum() for i in range(len(sol)) for j in range(i + 1, len(sol))))
+
+
 # One trial, eight realizations of each side (seis with legacy_hash_v12=True): on the events HASH
 # samples, nothing but the random subsets differs, so they are compared with the original's own
 # spread, by diff_mc.rs's scatter rules (1.25 times the original against itself, plus 1 degree, 0.01).
@@ -332,6 +350,7 @@ for run in RUNS:
     so, oo = means["seis-oracle"], means["oracle-oracle"]
     one_trial_sampled[run] = {
         "sampled events": len(sampled_ids),
+        "the original's realizations identical on a sampled event": identical_pairs(o, sampled_ids),
         **{f"{k} ({what})": dict(tolerance=1.25 * oo[k] + add, observed=so[k], met=bool(so[k] <= 1.25 * oo[k] + add))
            for k, what, add in (("median", "mean of the median rotations, degrees", 1),
                                 ("mean", "mean of the mean rotations, degrees", 1),
@@ -342,14 +361,97 @@ for run in RUNS:
                        reason="as diff_mc.rs asks of its events; with fewer, the limits are reported but decide "
                               "nothing")}
 pd.DataFrame(single_noise).to_csv(OUT / "oracle_single_trial_noise.csv", index=False)
+
+
+# --- 4. The default runs, event by event ------------------------------------------------------
+# The two default runs solve 8 events, fewer than the 10 diff_mc.rs asks for. So, per event and with
+# 32 realizations of each side: are seis's mechanisms distributed as the original's? A permutation
+# test, fixed before it was run: per event the energy statistic of the rotation angles between
+# realizations, mean(seis-original) - (mean(seis-seis) + mean(original-original)) / 2, summed over
+# the events, against 9,999 relabellings of the 64 runs (whole runs, the same relabelling for every
+# event); seis's mechanisms differ from the original's if p < 0.01. Deciding: the study's 30 trials
+# with legacy_hash_v12=True (deviations 1 to 3 restored); reported beside it: as run. The original's
+# realizations are the events shifted cyclically by 5 k (k = 0 to 31; the first 8 are SHIFTS): the
+# wrapper writes all 37 events, and each reads 29 normal deviates for its trial depths from
+# RAN_NORM's one stream, so every event starts at another place in it. Not at one trial: there only
+# the random subsets of the sampled events draw (rand(0), one stream), so a reordering gives a
+# sampled event new draws only if the sampled events before it change, and by cyclic shifts the 8
+# sampled events of these runs allow at most 8 different realizations (identical_pairs() counts the
+# repeats).
+PER_EVENT, PERMUTATIONS, ALPHA = 32, 9999, 0.01
+PER_EVENT_SHIFTS = [5 * k % 37 for k in range(PER_EVENT)]
+assert PER_EVENT_SHIFTS[:REALIZATIONS] == SHIFTS and len(set(PER_EVENT_SHIFTS)) == PER_EVENT
+
+
+def rotation_matrix(reals, ids):
+    """Per event of ids, the rotation (degrees) between every two of the realizations."""
+    sol = [r.set_index("event_id").loc[ids, ["strike", "dip", "rake"]].to_numpy() for r in reals]
+    out = np.zeros((len(ids), len(reals), len(reals)))
+    for i in range(len(reals)):
+        for j in range(i + 1, len(reals)):
+            out[:, i, j] = out[:, j, i] = [source.kagan_angle(*a, *b) for a, b in zip(sol[i], sol[j])]
+    return out
+
+
+def energy(d, first):
+    """Per event, mean(first-other) - (mean(first-first) + mean(other-other)) / 2 over the pairs of
+    realizations, first a mask of the realizations of one side."""
+    a, b = first, ~first
+    ia, ib = np.triu_indices(a.sum(), 1), np.triu_indices(b.sum(), 1)
+    cross = d[:, a][:, :, b].mean(axis=(1, 2))
+    return cross - (d[:, a][:, :, a][:, ia[0], ia[1]].mean(axis=1) + d[:, b][:, :, b][:, ib[0], ib[1]].mean(axis=1)) / 2
+
+
+default_runs, default_rows = {}, []
+for run in ("automatic", "restricted"):
+    with warnings.catch_warnings():  # the wrapper collects them so: all 37 events go to hash.inp
+        warnings.simplefilter("ignore")
+        written = collect(events(run), inv, True, sp_ratios=None, takeoff_uncertainty=0.0,
+                          bottom=float(model["depth"].values[0]) + MAX_TABLE_DEPTH)
+    assert len(written.events) == len(t.events) == 37 and not written.skipped, run
+    theirs = oracle_reals[run] + [oracle_run(run, shift=k) for k in PER_EVENT_SHIFTS[REALIZATIONS:]]
+    default_runs[run] = {}
+    for mode, legacy in (("30 trials, legacy_hash_v12=True", True), ("30 trials, as run", False)):
+        mine = (legacy_reals if legacy else seis_reals)[run] + [seis_run(run, seed=k, legacy=legacy)
+                                                               for k in range(REALIZATIONS, PER_EVENT)]
+        both = sorted(set.intersection(*(set(r.event_id) for r in mine + theirs)))
+        d = rotation_matrix(mine + theirs, both)
+        first = np.r_[np.ones(PER_EVENT, bool), np.zeros(PER_EVENT, bool)]
+        observed = energy(d, first)
+        rng = np.random.default_rng(2026)
+        relabelled = np.array([energy(d, rng.permutation(first)) for _ in range(PERMUTATIONS)])
+        p_all = (1 + int((relabelled.sum(axis=1) >= observed.sum() - 1e-9).sum())) / (PERMUTATIONS + 1)
+        p_each = (1 + (relabelled >= observed - 1e-9).sum(axis=0)) / (PERMUTATIONS + 1)
+        iu = np.triu_indices(PER_EVENT, 1)
+        for k, e in enumerate(both):
+            oo, ss, so = d[k, PER_EVENT:, PER_EVENT:][iu], d[k, :PER_EVENT, :PER_EVENT][iu], d[k, :PER_EVENT, PER_EVENT:]
+            default_rows.append(dict(run=run, mode=mode, event_id=e,
+                                     median_seis_oracle=float(np.median(so)), median_oracle_oracle=float(np.median(oo)),
+                                     median_seis_seis=float(np.median(ss)),
+                                     oracle_oracle_90th_percentile=float(np.percentile(oo, 90)),
+                                     energy=float(observed[k]), p=float(p_each[k])))
+        default_runs[run][mode] = dict(
+            events=len(both), realizations=PER_EVENT,
+            identical_original_pairs=identical_pairs(theirs, both),
+            test=dict(tolerance=f"p >= {ALPHA}", observed=p_all, met=bool(p_all >= ALPHA),
+                      reason="permutation test of the summed energy statistic, 9,999 relabellings"),
+            events_with_p_below_alpha=int((p_each < ALPHA).sum()),
+            events_seis_median_within_the_originals_90th_percentile=int(sum(
+                r["median_seis_oracle"] <= r["oracle_oracle_90th_percentile"] for r in default_rows[-len(both):])))
+pd.DataFrame(default_rows).to_csv(OUT / "oracle_default_runs.csv", index=False)
 save("oracle_tolerances", {
     "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial "
               "limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
-    "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at bbe14a0, -O3), as "
+    "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at bbe14a0, -O3, without the per-file "
+              "flags seis PR #47 added later; with them its output is byte-identical here, REPRODUCE.md), as "
               "seis.test.reference.hash.focal_mechanisms runs it",
     "monte_carlo": mc_limits, "one_trial": one_trial,
     "one_trial_sampled": dict(
         note="one trial, eight realizations of each side (seis with legacy_hash_v12=True), the events with more "
              "than 500 acceptable mechanisms, which HASH samples at random; diff_mc.rs's scatter rules",
         runs=one_trial_sampled),
-    "realizations": dict(count=REALIZATIONS, oracle_event_shifts=SHIFTS, seis_seeds=list(range(REALIZATIONS)))})
+    "realizations": dict(count=REALIZATIONS, oracle_event_shifts=SHIFTS, seis_seeds=list(range(REALIZATIONS))),
+    "default_runs_per_event": dict(
+        note="the two default runs, 30 trials, 32 realizations of each side (the original: the events shifted "
+             "by 5 k modulo 37, k = 0 to 31; seis: seeds 0 to 31); deciding: legacy_hash_v12=True",
+        runs=default_runs)})
