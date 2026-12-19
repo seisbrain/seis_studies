@@ -10,7 +10,9 @@ The builds (scripts/40_build_hash_drivers.sh, from the HASH sources seis vendors
   seis's driver hash_seis, at -O3 and -O0;
 - seis's: hash_seis with seis's include files (tables 0-100 km deep and 0-300 km in distance, in
   2 km steps), at -O3 from SEIS_BIN_DIR (seis's scripts/build_reference.sh; seis's oracle tests run
-  it) and at -O0.
+  it) and at -O0;
+- v1.2/O3-flags: the v1.2 sample drivers and hash_seis at -O3 with the per-file flags seis PR #47 added
+  later, checked to print the same as the builds without them (pr47_flags).
 
 The comparisons:
 
@@ -24,7 +26,10 @@ The comparisons:
 3. The causes between the two, with one trial (nothing random but the subsets of events with more
    than 500 acceptable mechanisms): the tables, the model, the drivers' reading of the files and the
    optimisation level. The drivers' reading is replayed: hash_driver2 prints its first trial's rays,
-   and a diagnostic copy of hash_driver3 (build/hash/v1.2/O3-rays) its rays and S/P ratios.
+   and a diagnostic copy of hash_driver3 (build/hash/v1.2/O3-rays) its rays and S/P ratios; then the
+   drivers' flat-earth geometry, in double precision and in single precision as they compute it, with
+   one trial and with 30, and with 30 also without the event 3153955, which shows HASH's shared random
+   stream at work.
 
 The sample drivers' angles are those they print in full on their standard output, except against the
 bundled outputs and between builds, where both sides are their mechanism files (whole degrees).
@@ -38,6 +43,8 @@ random stream moved on by reordering the events, seis's seeds 0 to 7.
 """
 
 from pathlib import Path
+import ctypes
+import ctypes.util
 import dataclasses
 import itertools
 import json
@@ -72,6 +79,8 @@ SHIFTS = [0] + [3 * k for k in range(1, REALIZATIONS)]
 RUNS = ("1", "2", "3", "3_open", "2_all", "3_all")
 FILE_RUNS = ("1", "2", "3", "2_all", "3_all")  # the drivers have no 3_open: its gaps change nothing (section 2)
 V12 = {"O3": BUILD / "v1.2" / "O3", "O0": BUILD / "v1.2" / "O0"}
+PR47 = BUILD / "v1.2" / "O3-flags"  # -O3 with seis PR #47's per-file flags (40_build_hash_drivers.sh)
+SENSITIVE = "3153955"  # the event the drivers' reading moves most (section 3)
 V12_GRID = dict(max_depth=39000.0, depth_step=3000.0, max_distance=200000.0, distance_step=2000.0)
 if not os.environ.get("SEIS_BIN_DIR"):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (hash_seis): seis's scripts/build_reference.sh")
@@ -80,6 +89,7 @@ SEIS_TABLES_O0 = BUILD / "seis" / "O0" / "hash_seis"
 needed = [V12[o] / f"hash_driver{n}" for o in V12 for n in (1, 2, 3)] + [V12["O3"] / "hash_seis", SEIS_TABLES_O0]
 needed += [BUILD / "v1.2-rot5" / "O3" / f"hash_driver{n}" for n in (1, 2, 3)]
 needed += [BUILD / "v1.2" / b / "hash_driver3" for b in ("O3-fmamp-O0", "O3-init-zero")]
+needed += [PR47 / p for p in ("hash_driver1", "hash_driver2", "hash_driver3", "hash_seis")]
 if not all(f.exists() for f in needed):
     raise SystemExit("build the HASH oracles first: scripts/40_build_hash_drivers.sh")
 
@@ -239,15 +249,15 @@ def in_full(path, rays):
     Path(path).write_text("\n".join(lines) + "\n")
 
 
-def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=None, exact=False):
+def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=None, exact=False, drop=None):
     """hash_seis (`binary`) on the observations seis received for `run`, events cyclically shifted by
     `shift`, as seis.test.reference.hash runs it (its _run, written out to choose the program and
     the model files and to keep what it prints): the layered models seis was given, or with
     `profile` the model files themselves. `rays` (one row per observation) replaces any of the
     observations' azimuth, distance (m), takeoff angle (takeoff_hash, from the upward vertical; then no
     model is used) and log10 S/P ratio (log_sp), written with write_input's decimals or, with `exact`,
-    in full. Returns the preferred solutions, the acceptable planes, the first trial's rays and the
-    inputs."""
+    in full. `drop` leaves that event out (after `rays` are placed). Returns the preferred solutions,
+    the acceptable planes, the first trial's rays and the inputs."""
     use, kwargs = catalog_kwargs(run)
     sp = kwargs.get("sp_ratios")
     order = np.roll(np.arange(len(cat.events)), -shift)
@@ -265,6 +275,15 @@ def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=N
         if given:
             obs["takeoff"] = 180 - rays.takeoff_hash.to_numpy()  # HASH measures from the upward vertical
         inputs = dataclasses.replace(inputs, observations=obs)
+    if drop is not None:
+        k = int(np.flatnonzero(inputs.events.event_id.to_numpy() == drop)[0])
+        a, b = inputs.offsets[k], inputs.offsets[k + 1]
+        rest = np.r_[0:a, b:len(inputs.observations)]
+        inputs = dataclasses.replace(
+            inputs, events=inputs.events.drop(index=inputs.events.index[k]).reset_index(drop=True),
+            observations=inputs.observations.iloc[rest].reset_index(drop=True),
+            offsets=np.concatenate([inputs.offsets[:k + 1], inputs.offsets[k + 2:] - (b - a)]))
+        rays = None if rays is None else rays.iloc[rest].reset_index(drop=True)
     with tempfile.TemporaryDirectory() as wd:
         write_input(Path(wd, "hash.inp"), inputs, azimuth_uncertainty=DEFAULTS["azimuth_uncertainty"],
                     depth_uncertainty=DEFAULTS["depth_uncertainty"])
@@ -310,19 +329,20 @@ def blocks(path):
     return out
 
 
-def run_driver(n, control, shift=0, bindir=V12["O3"]):
+def run_driver(n, control, shift=0, bindir=V12["O3"], drop=None):
     """Run hash_driver<n> of `bindir` with the control lines in a fresh folder holding the example
     files; with `shift`, the events of the phase file are cyclically shifted, so the random stream
     gives each event other numbers (hash_driver3 reopens the amplitude file for each event, so its
-    order does not matter). Returns the solutions (multiples included), the acceptable planes
-    (drivers 1 and 2) and what it printed."""
+    order does not matter); `drop` leaves that event out of the phase file. Returns the solutions
+    (multiples included), the acceptable planes (drivers 1 and 2) and what it printed."""
     with tempfile.TemporaryDirectory() as tmp:
         for f in root.iterdir():
             if f.is_file():
                 shutil.copy(f, tmp)
-        if shift:
+        if shift or drop is not None:
             phase = "north1.phase" if n == 1 else "north2.phase"
-            b = blocks(root / phase)
+            b = [x for x in blocks(root / phase) if x[0].split()[-1] != drop]
+            assert drop is None or len(b) == len(blocks(root / phase)) - 1
             Path(tmp, phase).write_text("".join("".join(x) for x in b[shift:] + b[:shift]))
         proc = subprocess.run([str(bindir / f"hash_driver{n}")], input="\n".join(control) + "\n",
                               cwd=tmp, capture_output=True, text=True, timeout=600)
@@ -338,9 +358,9 @@ def driver(n, control, shift=0, bindir=V12["O3"]):
     return preferred(run_driver(n, control, shift, bindir)[0])
 
 
-def driver_full(n, control, shift=0, bindir=V12["O3"]):
+def driver_full(n, control, shift=0, bindir=V12["O3"], drop=None):
     """A sample driver's preferred solutions with the angles of its standard output (in full)."""
-    rows, _, log = run_driver(n, control, shift, bindir)
+    rows, _, log = run_driver(n, control, shift, bindir, drop)
     return preferred(exact_angles(rows, log))
 
 
@@ -787,6 +807,36 @@ def flat_earth(lat, lon, slat, slon):
     return np.hypot(dx, dy) * 1000, (90 - np.arctan2(dy, dx) * DEGRAD) % 360
 
 
+# The drivers' geometry in single precision, as they compute it (hash_driver2.f and hash_driver3.f): the
+# epicentre from the phase file's degrees and minutes, the station's coordinates as GETSTAT_TRI reads them,
+# and cos and atan2 from the C library the drivers link (single-precision arithmetic, no fused operations).
+F32 = np.float32
+LIBM = ctypes.CDLL(ctypes.util.find_library("m"))
+LIBM.cosf.restype, LIBM.cosf.argtypes = ctypes.c_float, [ctypes.c_float]
+LIBM.atan2f.restype, LIBM.atan2f.argtypes = ctypes.c_float, [ctypes.c_float, ctypes.c_float]
+DEGRAD32 = F32(180.0) / F32(3.1415927)  # degrad=180./3.1415927
+
+
+def epicentre32(header):
+    """A phase-file header's epicentre as the drivers read it (format 25 of hash_driver2.f, 125 of
+    hash_driver3.f): qlat=real(ilatd)+(qlatm/60.0), qlon=-(real(ilond)+(qlonm/60.0))."""
+    qlat = F32(int(header[17:19])) + F32(float(header[20:25])) / F32(60.0)
+    qlon = -(F32(int(header[25:28])) + F32(float(header[29:34])) / F32(60.0))
+    return (-qlat if header[19] == "S" else qlat), (-qlon if header[28] == "E" else qlon)
+
+
+def flat_earth32(qlat, qlon, flat, flon):
+    """The drivers' range (km) and azimuth in single precision."""
+    aspect = F32(LIBM.cosf(qlat / DEGRAD32))
+    dx = (flon - qlon) * F32(111.2) * aspect
+    dy = (flat - qlat) * F32(111.2)
+    qazi = F32(90.0) - F32(LIBM.atan2f(dy, dx)) * DEGRAD32
+    return np.sqrt(dx * dx + dy * dy), (qazi + F32(360.0) if qazi < 0 else qazi)
+
+
+EPICENTRES32 = {b[0].split()[-1]: epicentre32(b[0]) for b in blocks(root / "north2.phase")}
+
+
 def angle_difference(a, b):
     return np.abs((np.asarray(a, float) - np.asarray(b, float) + 180) % 360 - 180)
 
@@ -806,7 +856,9 @@ def station_rows(j):
         assert len(mine), (r.event_id, r.station)
         k = mine[0]
         offset = gps2dist_azimuth(lat[mine], lon[mine], np.full(len(mine), lat[i]), np.full(len(mine), lon[i]))[0]
-        out.append(dict(flat_distance=fd[i], flat_azimuth=fa[i],
+        range32, azimuth32 = flat_earth32(*EPICENTRES32[r.event_id], F32(lat[i]), F32(lon[i]))
+        out.append(dict(flat_distance=fd[i], flat_azimuth=fa[i], flat32_distance=float(range32) * 1000.0,
+                        flat32_azimuth=float(azimuth32), flat32_azimuth_as_printed=bool(azimuth32 == F32(r.azimuth)),
                         row_residual=np.radians(angle_difference(fa[i], r.azimuth)) * fd[i],
                         station_offset=float(offset.min()), flat_distance_seis_row=fd[k], flat_azimuth_seis_row=fa[k]))
     return pd.DataFrame(out, index=j.index)
@@ -818,28 +870,58 @@ def station_rows(j):
 WITHIN_PRINT = dict(rotation=0.015, probability=0.00505, misfit=0.00505)
 
 
-def against(label, run, x, own, rounded=None, n_trials=1, **extra):
-    """One replay: x against the driver's own solutions with as many trials (`sampled`: the events of
-    the run with more than 500 acceptable mechanisms in seis with one trial, which HASH samples at
-    random); with `rounded`, also each event's rotation from that replay's mechanism."""
+PHASE_ORDER = [b[0].split()[-1] for b in blocks(root / "north2.phase")]  # the drivers' order of events
+
+
+def stream_pattern(rot, sampled):
+    """In the drivers' order of events: the first sampled event beyond the prints, and how the events
+    before and from it compare. HASH draws every sampled event's subset from one stream (rand(0) in
+    FOCALMC and FOCALAMP_MC) and the number of draws depends on the event's number of acceptable
+    mechanisms, so one sampled event whose set differs moves the subsets of every later one; the
+    depth perturbations (RAN_NORM) are another stream and stay in step."""
+    order = [e for e in PHASE_ORDER if e in rot.index]
+    beyond = rot.loc[order] > WITHIN_PRINT["rotation"]
+    s = pd.Series([e in sampled for e in order], index=order)
+    first = next((e for e in order if beyond[e] and s[e]), None)
+    if first is None:
+        return dict(first_sampled_beyond_print=None)
+    i = order.index(first)
+    after = order[i:]
+    return dict(first_sampled_beyond_print=first, position_of_it=i + 1, beyond_print_before_it=int(beyond.iloc[:i].sum()),
+                sampled_before_it=int(s.iloc[:i].sum()), sampled_from_it=int(s[after].sum()),
+                sampled_from_it_beyond_print=int((beyond & s)[after].sum()),
+                not_sampled_from_it=int((~s)[after].sum()),
+                not_sampled_from_it_beyond_print=int((beyond & ~s)[after].sum()),
+                largest_rotation_before_it=float(rot.loc[order[:i]].max()) if i else None)
+
+
+def against(label, run, x, own, rounded=None, n_trials=1, capped=True, **extra):
+    """One replay: x against the driver's own solutions with as many trials. `sampled`: the events x
+    sampled, from its own count of acceptable mechanisms: more than 500 for seis (capped=False);
+    hash_seis prints at most 500 (min(nmax0, nf)), so 500 counts as sampled there (with exactly 500
+    HASH draws nothing). With `rounded`, also each event's rotation from that replay's mechanism."""
     m = x.merge(own, on="event_id", suffixes=("", "_driver"))
-    assert len(m) == 24, label
+    assert len(m) == len(own) == len(x), label
     rot = rotations(x, own)
+    count = x.set_index("event_id").n_acceptable.astype(float)
+    sampled = set(count.index[count >= 500] if capped else count.index[count > 500])
     replay_events.append(pd.DataFrame(dict(
         run=run, replay=label, n_trials=n_trials, event_id=rot.index, rotation=rot.to_numpy(),
         sampled=rot.index.isin(sampled),
         rotation_from_rounded=np.nan if rounded is None else rotations(x, rounded).loc[rot.index].to_numpy())))
     dp, dm = (m.probability - m.probability_driver).abs().max(), (m.misfit - m.misfit_driver).abs().max()
     same = int(((m.grade == m.grade_driver) & (m.n == m.n_driver) & (m.ratios == m.ratios_driver)).sum())
-    replays.append(dict(run=run, replay=label, n_trials=n_trials, **stats(x, own), above_0_01=int((rot > .01).sum()),
+    replays.append(dict(run=run, replay=label, n_trials=n_trials, sampled_events=len(sampled),
+                        **stats(x, own), above_0_01=int((rot > .01).sum()),
                         same_grades_and_counts=same, largest_probability_difference=float(dp),
                         largest_misfit_difference=float(dm), largest_rotation_not_sampled=float(
                             rot[~rot.index.isin(sampled)].max()),
                         within_print=bool(rot.max() <= WITHIN_PRINT["rotation"] and dp <= WITHIN_PRINT["probability"]
-                                          and dm <= WITHIN_PRINT["misfit"] and same == 24), **extra))
+                                          and dm <= WITHIN_PRINT["misfit"] and same == len(m)),
+                        **stream_pattern(rot, sampled), **extra))
 
 
-reading_tables, replays, replay_events, replay_sets = [], [], [], {}
+reading_tables, replays, replay_events, replay_sets, pr47_checks = [], [], [], {}, []
 for run in ("2", "3"):
     n, c1 = file_control(run, n_trials=1)
     rows, planes_driver, log = run_driver(n, c1, bindir=RAYS3 if run == "3" else V12["O3"])
@@ -913,12 +995,11 @@ for run in ("2", "3"):
                                      max_distance=catalog_kwargs(run)[1]["max_distance"],
                                      min_observations=catalog_kwargs(run)[1].get("min_observations", 8))
     seis_given = arrays_rows(r, arrays["event_id"])
-    sampled = set(np.asarray(arrays["event_id"])[r["n_acceptable"] > 500])
     full, planes_full, _, _ = hash_seis(run, exe["O3"], n_trials=1, rays=values(**reading_cols), exact=True)
     against("hash_seis given the driver's reading, in full", run, full, own)
     rounded, planes_rounded, _, _ = hash_seis(run, exe["O3"], n_trials=1, rays=values(**reading_cols))
     against("hash_seis given the driver's reading, with write_input's decimals", run, rounded, own)
-    against("seis given the driver's reading", run, seis_given, own, sampled_events=len(sampled),
+    against("seis given the driver's reading", run, seis_given, own, capped=False,
             seis_against_hash_seis_median=float(rotations(seis_given, full).median()),
             seis_against_hash_seis_largest=float(rotations(seis_given, full).max()))
     if run == "2":
@@ -942,6 +1023,15 @@ for run in ("2", "3"):
     x = hash_seis(run, exe["O3"], n_trials=1, profile=True, exact=True,
                   rays=values(azimuth=j.flat_azimuth_seis_row, distance=j.flat_distance_seis_row, log_sp=j.log_sp))[0]
     against("hash_seis on flat earth from seis's station rows, the vz file", run, x, own, rounded=rounded)
+    # the drivers' geometry in single precision, computed as they compute it (flat_earth32)
+    rows32 = dict(azimuth=j.flat32_azimuth, distance=j.flat32_distance, log_sp=j.log_sp)
+    as_printed = int(j.flat32_azimuth_as_printed.sum())
+    x, _, traced32, _ = hash_seis(run, exe["O3"], n_trials=1, profile=True, rays=values(**rows32), exact=True)
+    t = traced32.assign(position=inputs.offsets[traced32.event_index.to_numpy()] + traced32.observation)
+    t = t.set_index("position").loc[j.position]
+    against("hash_seis on the drivers' geometry in single precision, the vz file", run, x, own,
+            azimuths_as_printed=f"{as_printed} of {len(j)}",
+            largest_takeoff_difference=float(np.abs(t.takeoff_hash.to_numpy() - j.takeoff_hash.to_numpy()).max()))
     # thirty trials, as the story ran (and with all five models): the same geometry against the driver's
     # own thirty-trial solutions; both draw HASH's random numbers in the same order
     for run_m in (run, run + "_all"):
@@ -951,13 +1041,38 @@ for run in ("2", "3"):
         x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**flat_rows))[0]
         against("hash_seis on the drivers' geometry: flat earth, the driver's station rows, the vz files", run_m, x,
                 own30, n_trials=30)
+        flagged = hash_seis(run_m, PR47 / "hash_seis", profile=True, exact=True, rays=values(**flat_rows))[0]
+        pr47_checks.append(dict(program="hash_seis", run=run_m, n_trials=30, input="the drivers' geometry",
+                                same_print=bool(flagged.reset_index(drop=True).equals(x.reset_index(drop=True)))))
         x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(
             azimuth=j.flat_azimuth_seis_row, distance=j.flat_distance_seis_row, log_sp=j.log_sp))[0]
         against("hash_seis on flat earth from seis's station rows, the vz files", run_m, x, own30, n_trials=30)
+        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**rows32))[0]
+        against("hash_seis on the drivers' geometry in single precision, the vz files", run_m, x, own30, n_trials=30,
+                azimuths_as_printed=f"{as_printed} of {len(j)}")
+    # the shared stream: the same replay with the sensitive event left out of both inputs
+    for run_m in (run, run + "_all"):
+        own30 = driver_full(*file_control(run_m), drop=SENSITIVE)
+        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**flat_rows), drop=SENSITIVE)[0]
+        against(f"hash_seis on the drivers' geometry, the vz files, without {SENSITIVE}", run_m, x, own30,
+                n_trials=30)
 reading_tables = pd.concat(reading_tables, ignore_index=True)
 pd.concat(replay_events, ignore_index=True).to_csv(OUT / "oracle_driver_replay_events.csv", index=False)
 reading_tables.to_csv(OUT / "oracle_driver_rays.csv", index=False)
 pd.DataFrame(replays).to_csv(OUT / "oracle_driver_replays.csv", index=False)
+
+# seis PR #47's per-file flags (fmamp_subs.f -fno-automatic, uncert_subs.f -finit-integer=1), which the
+# builds of bbe14a0 lack: the sample drivers built with them print the same on every run's files
+for run_m in FILE_RUNS:
+    for trials in (1, None):
+        number, lines = file_control(run_m, n_trials=trials)
+        plain, with_flags = run_driver(number, lines), run_driver(number, lines, bindir=PR47)
+        planes_same = (plain[1] is None and with_flags[1] is None) or (
+            plain[1].keys() == with_flags[1].keys() and all(plain[1][k].equals(with_flags[1][k]) for k in plain[1]))
+        pr47_checks.append(dict(
+            program=f"hash_driver{number}", run=run_m, n_trials=int(lines[{1: 8, 2: 9, 3: 8}[number]]),
+            input="the files", same_print=bool(plain[2] == with_flags[2] and planes_same
+                                               and pd.DataFrame(plain[0]).equals(pd.DataFrame(with_flags[0])))))
 PRINT_STEP = 0.005  # both originals print the planes' angles with two decimals: rounding moves each by this
 
 
@@ -1142,6 +1257,11 @@ save("oracle_tolerances", {
                             "S/P ratios after the first event (seis PR #47)", **mc_limits},
     "acceptable_sets": dict(print_step_degrees=PRINT_STEP, rounding_bound=tol / 3, tolerance=tol,
                             nearest_distinct_mechanisms=closest),
+    "pr47_flags": {
+        "note": "the v1.2 sample drivers and hash_seis at -O3 with seis PR #47's per-file flags (fmamp_subs.f "
+                "-fno-automatic, uncert_subs.f -finit-integer=1; build/hash/v1.2/O3-flags) against the builds without "
+                "them, which the study's comparisons use: the same standard output, solutions and acceptable planes",
+        "checks": pr47_checks, "all_same": all(c["same_print"] for c in pr47_checks)},
     "drivers_reading": {
         "note": "hash_seis (v1.2's build, -O3) given each sample driver's own first-trial reading in full, against "
                 "the driver with one trial: the same within the prints (hash_seis prints angles with two decimals, "

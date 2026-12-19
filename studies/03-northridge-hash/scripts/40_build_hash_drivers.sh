@@ -24,9 +24,13 @@
 # - build/hash/v1.2/O3-rays: a diagnostic copy of hash_driver3 at -O3 that prints the first trial's
 #   rays and S/P ratios. hash_driver3.f has that print commented out ("view polarity data"); the
 #   copy enables it and adds the station, network and channel, so that the rows can be joined.
-#   The unmodified build stays the oracle, and 41_ checks that the copy prints the same mechanisms.
+#   The unmodified build stays the oracle, and 41_ checks that the copy prints the same mechanisms;
+# - build/hash/v1.2/O3-flags: the sample drivers and hash_seis at -O3 with the two per-file flags
+#   seis PR #47 added to vendor/hash/CMakeLists.txt after bbe14a0 (fmamp_subs.f -fno-automatic,
+#   uncert_subs.f -finit-integer=1); 41_ checks that they print what the builds without them print.
 #
-# The flags are those seis's scripts/build_reference.sh gives hash_seis (CMake Release, gfortran).
+# The flags are those seis's scripts/build_reference.sh gives hash_seis at bbe14a0 (CMake Release,
+# gfortran), the commit the study ran, without PR #47's per-file flags except in O3-flags.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${SEIS_SOURCE:?set SEIS_SOURCE to a seis checkout; the drivers are built from its vendor/hash}"
@@ -101,4 +105,21 @@ for f in hash_driver3.f fmamp_subs.f vel_subs.f station_subs.f "${common[@]}"; d
   "$FC" "$opt" "${flags[@]}" -c -o "$mixed/obj/${f%.f}.o" "$out/src-v1.2/$f"
 done
 "$FC" "${flags[@]}" -o "$mixed/hash_driver3" "$mixed"/obj/*.o
+pr47() {  # pr47 NAME SUBS...: NAME at -O3 into build/hash/v1.2/O3-flags with seis PR #47's per-file flags
+  local dir="$out/v1.2/O3-flags" name=$1 f extra
+  shift
+  mkdir -p "$dir/obj-$name"
+  for f in "$name.f" "$@" "${common[@]}"; do
+    extra=()
+    [ "$f" = fmamp_subs.f ] && extra=(-fno-automatic)
+    [ "$f" = uncert_subs.f ] && extra=(-finit-integer=1)
+    "$FC" -O3 "${extra[@]}" "${flags[@]}" -c -o "$dir/obj-$name/${f%.f}.o" "$out/src-v1.2/$f"
+  done
+  "$FC" "${flags[@]}" -o "$dir/$name" "$dir/obj-$name"/*.o
+}
+pr47 hash_driver1 fmech_subs.f station_subs.f
+pr47 hash_driver2 fmech_subs.f vel_subs.f station_subs.f
+pr47 hash_driver3 fmamp_subs.f vel_subs.f station_subs.f
+pr47 seis_driver fmech_subs.f fmamp_subs.f vel_subs.f
+mv "$out/v1.2/O3-flags/seis_driver" "$out/v1.2/O3-flags/hash_seis"
 "$FC" --version | head -1 > "$out/compiler.txt"
