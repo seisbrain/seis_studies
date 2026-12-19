@@ -3,6 +3,9 @@
     "scripts/01_pick.py",
     "scripts/02_catalog.py",
     "scripts/03_figures.py",
+    "scripts/40_oracle_seisbench.py",
+    "scripts/42_oracle_catalog.py",
+    "scripts/43_oracle_figures.py",
     "scripts/fetch_ridgecrest_ml.py",
     "scripts/fetch_seisbench.py",
     "scripts/plotstyle.py"
@@ -22,46 +25,119 @@
       "uses": {
         "seis": [
           "scripts/01_pick.py:9",
-          "scripts/02_catalog.py:13"
+          "scripts/02_catalog.py:13",
+          "scripts/40_oracle_seisbench.py:26",
+          "scripts/42_oracle_catalog.py:49"
         ],
         "seis.pick.seisbench": [
-          "scripts/01_pick.py:11"
+          "scripts/01_pick.py:11",
+          "scripts/40_oracle_seisbench.py:27"
         ],
         "seis.read": [
-          "scripts/01_pick.py:17"
+          "scripts/01_pick.py:17",
+          "scripts/40_oracle_seisbench.py:37"
         ],
         "seis.pick.seisbench.pick": [
-          "scripts/01_pick.py:23"
+          "scripts/01_pick.py:23",
+          "scripts/40_oracle_seisbench.py:37"
         ],
         "seis.io": [
-          "scripts/02_catalog.py:14"
+          "scripts/02_catalog.py:14",
+          "scripts/42_oracle_catalog.py:51"
         ],
         "seis.associate.octo": [
-          "scripts/02_catalog.py:15"
+          "scripts/02_catalog.py:15",
+          "scripts/42_oracle_catalog.py:50"
         ],
         "seis.locate.hypoinverse": [
-          "scripts/02_catalog.py:16"
+          "scripts/02_catalog.py:16",
+          "scripts/42_oracle_catalog.py:52"
         ],
         "seis.core.velocity": [
-          "scripts/02_catalog.py:17"
+          "scripts/02_catalog.py:17",
+          "scripts/42_oracle_catalog.py:53"
         ],
         "seis.read_inventory": [
-          "scripts/02_catalog.py:48"
+          "scripts/02_catalog.py:48",
+          "scripts/42_oracle_catalog.py:85"
         ],
         "seis.core.to_catalog": [
-          "scripts/02_catalog.py:51"
+          "scripts/02_catalog.py:51",
+          "scripts/42_oracle_catalog.py:657"
         ],
         "seis.io.read_events": [
-          "scripts/02_catalog.py:51"
+          "scripts/02_catalog.py:51",
+          "scripts/42_oracle_catalog.py:657"
         ],
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:179"
+          "scripts/02_catalog.py:179",
+          "scripts/42_oracle_catalog.py:91"
         ],
         "seis.core.velocity.layered_model": [
-          "scripts/02_catalog.py:191"
+          "scripts/02_catalog.py:191",
+          "scripts/42_oracle_catalog.py:87"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/02_catalog.py:192"
+          "scripts/02_catalog.py:192",
+          "scripts/42_oracle_catalog.py:95"
+        ],
+        "seis.test.reference.hypoinverse": [
+          "scripts/42_oracle_catalog.py:54"
+        ],
+        "seis.test.reference.pyocto": [
+          "scripts/42_oracle_catalog.py:55"
+        ],
+        "seis.core.tables.EventTables": [
+          "scripts/42_oracle_catalog.py:56",
+          "scripts/42_oracle_catalog.py:428"
+        ],
+        "seis.test.reference.hypoinverse.formats": [
+          "scripts/42_oracle_catalog.py:57",
+          "scripts/42_oracle_catalog.py:241"
+        ],
+        "seis.test.reference._programs.program_path": [
+          "scripts/42_oracle_catalog.py:58",
+          "scripts/42_oracle_catalog.py:244",
+          "scripts/42_oracle_catalog.py:558"
+        ],
+        "seis.test.reference.pyocto.load": [
+          "scripts/42_oracle_catalog.py:68"
+        ],
+        "seis.test.reference.pyocto.VERSION": [
+          "scripts/42_oracle_catalog.py:70"
+        ],
+        "seis.test.reference.hypoinverse.locate.__module__": [
+          "scripts/42_oracle_catalog.py:233"
+        ],
+        "seis.test.reference.pyocto.associate": [
+          "scripts/42_oracle_catalog.py:150"
+        ],
+        "seis.test.reference.hypoinverse.formats.MAX_CRH_LAYERS": [
+          "scripts/42_oracle_catalog.py:239"
+        ],
+        "seis.test.reference.hypoinverse.locate": [
+          "scripts/42_oracle_catalog.py:245",
+          "scripts/42_oracle_catalog.py:560"
+        ],
+        "seis.test.reference.hypoinverse.formats.write_crh": [
+          "scripts/42_oracle_catalog.py:254",
+          "scripts/42_oracle_catalog.py:263"
+        ],
+        "seis.test.reference.hypoinverse.formats.km_model": [
+          "scripts/42_oracle_catalog.py:264"
+        ],
+        "seis.test.reference.hypoinverse.formats.read_archive": [
+          "scripts/42_oracle_catalog.py:296"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/42_oracle_catalog.py:373"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/42_oracle_catalog.py:374",
+          "scripts/42_oracle_catalog.py:375"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/42_oracle_catalog.py:376"
         ]
       }
     },
@@ -82,10 +158,12 @@
       },
       "uses": {
         "seis.pick.seisbench": [
-          "scripts/01_pick.py:11"
+          "scripts/01_pick.py:11",
+          "scripts/40_oracle_seisbench.py:27"
         ],
         "seis.pick.seisbench.pick": [
-          "scripts/01_pick.py:23"
+          "scripts/01_pick.py:23",
+          "scripts/40_oracle_seisbench.py:37"
         ]
       }
     },
@@ -105,7 +183,8 @@
       },
       "uses": {
         "seis.read": [
-          "scripts/01_pick.py:17"
+          "scripts/01_pick.py:17",
+          "scripts/40_oracle_seisbench.py:37"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/02_catalog.py:12",
@@ -113,14 +192,57 @@
           "scripts/02_catalog.py:263",
           "scripts/02_catalog.py:323",
           "scripts/02_catalog.py:327",
-          "scripts/02_catalog.py:132"
+          "scripts/02_catalog.py:132",
+          "scripts/42_oracle_catalog.py:47",
+          "scripts/42_oracle_catalog.py:659",
+          "scripts/42_oracle_catalog.py:193",
+          "scripts/42_oracle_catalog.py:332",
+          "scripts/42_oracle_catalog.py:646",
+          "scripts/42_oracle_catalog.py:671",
+          "scripts/42_oracle_catalog.py:675"
         ],
         "seis.read_inventory": [
-          "scripts/02_catalog.py:48"
+          "scripts/02_catalog.py:48",
+          "scripts/42_oracle_catalog.py:85"
+        ],
+        "obspy": [
+          "scripts/40_oracle_seisbench.py:17",
+          "scripts/42_oracle_catalog.py:45"
+        ],
+        "obspy.read": [
+          "scripts/40_oracle_seisbench.py:45"
+        ],
+        "obspy.read_inventory": [
+          "scripts/42_oracle_catalog.py:115"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/42_oracle_catalog.py:116",
+          "scripts/42_oracle_catalog.py:594",
+          "scripts/42_oracle_catalog.py:600",
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:32",
+          "scripts/fetch_ridgecrest_ml.py:33",
+          "scripts/fetch_ridgecrest_ml.py:93"
         ],
         "obspy.Catalog": [
+          "scripts/42_oracle_catalog.py:587",
           "scripts/fetch_ridgecrest_ml.py:21",
           "scripts/fetch_ridgecrest_ml.py:87"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/42_oracle_catalog.py:590"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/42_oracle_catalog.py:594"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/42_oracle_catalog.py:595"
+        ],
+        "obspy.core.event.Arrival": [
+          "scripts/42_oracle_catalog.py:599"
+        ],
+        "obspy.core.event.Origin": [
+          "scripts/42_oracle_catalog.py:600"
         ],
         "obspy.Inventory": [
           "scripts/fetch_ridgecrest_ml.py:21",
@@ -129,12 +251,6 @@
         "obspy.Stream": [
           "scripts/fetch_ridgecrest_ml.py:21",
           "scripts/fetch_ridgecrest_ml.py:70"
-        ],
-        "obspy.UTCDateTime": [
-          "scripts/fetch_ridgecrest_ml.py:21",
-          "scripts/fetch_ridgecrest_ml.py:32",
-          "scripts/fetch_ridgecrest_ml.py:33",
-          "scripts/fetch_ridgecrest_ml.py:93"
         ],
         "obspy.clients.fdsn.header.FDSNNoDataException": [
           "scripts/fetch_ridgecrest_ml.py:22",
@@ -162,7 +278,8 @@
       },
       "uses": {
         "seis.read": [
-          "scripts/01_pick.py:17"
+          "scripts/01_pick.py:17",
+          "scripts/40_oracle_seisbench.py:37"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/02_catalog.py:12",
@@ -170,14 +287,57 @@
           "scripts/02_catalog.py:263",
           "scripts/02_catalog.py:323",
           "scripts/02_catalog.py:327",
-          "scripts/02_catalog.py:132"
+          "scripts/02_catalog.py:132",
+          "scripts/42_oracle_catalog.py:47",
+          "scripts/42_oracle_catalog.py:659",
+          "scripts/42_oracle_catalog.py:193",
+          "scripts/42_oracle_catalog.py:332",
+          "scripts/42_oracle_catalog.py:646",
+          "scripts/42_oracle_catalog.py:671",
+          "scripts/42_oracle_catalog.py:675"
         ],
         "seis.read_inventory": [
-          "scripts/02_catalog.py:48"
+          "scripts/02_catalog.py:48",
+          "scripts/42_oracle_catalog.py:85"
+        ],
+        "obspy": [
+          "scripts/40_oracle_seisbench.py:17",
+          "scripts/42_oracle_catalog.py:45"
+        ],
+        "obspy.read": [
+          "scripts/40_oracle_seisbench.py:45"
+        ],
+        "obspy.read_inventory": [
+          "scripts/42_oracle_catalog.py:115"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/42_oracle_catalog.py:116",
+          "scripts/42_oracle_catalog.py:594",
+          "scripts/42_oracle_catalog.py:600",
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:32",
+          "scripts/fetch_ridgecrest_ml.py:33",
+          "scripts/fetch_ridgecrest_ml.py:93"
         ],
         "obspy.Catalog": [
+          "scripts/42_oracle_catalog.py:587",
           "scripts/fetch_ridgecrest_ml.py:21",
           "scripts/fetch_ridgecrest_ml.py:87"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/42_oracle_catalog.py:590"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/42_oracle_catalog.py:594"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/42_oracle_catalog.py:595"
+        ],
+        "obspy.core.event.Arrival": [
+          "scripts/42_oracle_catalog.py:599"
+        ],
+        "obspy.core.event.Origin": [
+          "scripts/42_oracle_catalog.py:600"
         ],
         "obspy.Inventory": [
           "scripts/fetch_ridgecrest_ml.py:21",
@@ -186,12 +346,6 @@
         "obspy.Stream": [
           "scripts/fetch_ridgecrest_ml.py:21",
           "scripts/fetch_ridgecrest_ml.py:70"
-        ],
-        "obspy.UTCDateTime": [
-          "scripts/fetch_ridgecrest_ml.py:21",
-          "scripts/fetch_ridgecrest_ml.py:32",
-          "scripts/fetch_ridgecrest_ml.py:33",
-          "scripts/fetch_ridgecrest_ml.py:93"
         ],
         "obspy.clients.fdsn.header.FDSNNoDataException": [
           "scripts/fetch_ridgecrest_ml.py:22",
@@ -219,7 +373,8 @@
       },
       "uses": {
         "seis.read": [
-          "scripts/01_pick.py:17"
+          "scripts/01_pick.py:17",
+          "scripts/40_oracle_seisbench.py:37"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/02_catalog.py:12",
@@ -227,14 +382,57 @@
           "scripts/02_catalog.py:263",
           "scripts/02_catalog.py:323",
           "scripts/02_catalog.py:327",
-          "scripts/02_catalog.py:132"
+          "scripts/02_catalog.py:132",
+          "scripts/42_oracle_catalog.py:47",
+          "scripts/42_oracle_catalog.py:659",
+          "scripts/42_oracle_catalog.py:193",
+          "scripts/42_oracle_catalog.py:332",
+          "scripts/42_oracle_catalog.py:646",
+          "scripts/42_oracle_catalog.py:671",
+          "scripts/42_oracle_catalog.py:675"
         ],
         "seis.read_inventory": [
-          "scripts/02_catalog.py:48"
+          "scripts/02_catalog.py:48",
+          "scripts/42_oracle_catalog.py:85"
+        ],
+        "obspy": [
+          "scripts/40_oracle_seisbench.py:17",
+          "scripts/42_oracle_catalog.py:45"
+        ],
+        "obspy.read": [
+          "scripts/40_oracle_seisbench.py:45"
+        ],
+        "obspy.read_inventory": [
+          "scripts/42_oracle_catalog.py:115"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/42_oracle_catalog.py:116",
+          "scripts/42_oracle_catalog.py:594",
+          "scripts/42_oracle_catalog.py:600",
+          "scripts/fetch_ridgecrest_ml.py:21",
+          "scripts/fetch_ridgecrest_ml.py:32",
+          "scripts/fetch_ridgecrest_ml.py:33",
+          "scripts/fetch_ridgecrest_ml.py:93"
         ],
         "obspy.Catalog": [
+          "scripts/42_oracle_catalog.py:587",
           "scripts/fetch_ridgecrest_ml.py:21",
           "scripts/fetch_ridgecrest_ml.py:87"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/42_oracle_catalog.py:590"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/42_oracle_catalog.py:594"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/42_oracle_catalog.py:595"
+        ],
+        "obspy.core.event.Arrival": [
+          "scripts/42_oracle_catalog.py:599"
+        ],
+        "obspy.core.event.Origin": [
+          "scripts/42_oracle_catalog.py:600"
         ],
         "obspy.Inventory": [
           "scripts/fetch_ridgecrest_ml.py:21",
@@ -243,12 +441,6 @@
         "obspy.Stream": [
           "scripts/fetch_ridgecrest_ml.py:21",
           "scripts/fetch_ridgecrest_ml.py:70"
-        ],
-        "obspy.UTCDateTime": [
-          "scripts/fetch_ridgecrest_ml.py:21",
-          "scripts/fetch_ridgecrest_ml.py:32",
-          "scripts/fetch_ridgecrest_ml.py:33",
-          "scripts/fetch_ridgecrest_ml.py:93"
         ],
         "obspy.clients.fdsn.header.FDSNNoDataException": [
           "scripts/fetch_ridgecrest_ml.py:22",
@@ -275,7 +467,8 @@
       },
       "uses": {
         "seis.read": [
-          "scripts/01_pick.py:17"
+          "scripts/01_pick.py:17",
+          "scripts/40_oracle_seisbench.py:37"
         ]
       }
     },
@@ -294,10 +487,12 @@
       },
       "uses": {
         "seis.associate.octo": [
-          "scripts/02_catalog.py:15"
+          "scripts/02_catalog.py:15",
+          "scripts/42_oracle_catalog.py:50"
         ],
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:179"
+          "scripts/02_catalog.py:179",
+          "scripts/42_oracle_catalog.py:91"
         ]
       }
     },
@@ -316,10 +511,22 @@
       },
       "uses": {
         "seis.locate.hypoinverse": [
-          "scripts/02_catalog.py:16"
+          "scripts/02_catalog.py:16",
+          "scripts/42_oracle_catalog.py:52"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/02_catalog.py:192"
+          "scripts/02_catalog.py:192",
+          "scripts/42_oracle_catalog.py:95"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/42_oracle_catalog.py:373"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/42_oracle_catalog.py:374",
+          "scripts/42_oracle_catalog.py:375"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/42_oracle_catalog.py:376"
         ]
       }
     },
@@ -341,7 +548,8 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:179"
+          "scripts/02_catalog.py:179",
+          "scripts/42_oracle_catalog.py:91"
         ]
       }
     },
@@ -361,7 +569,8 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:179"
+          "scripts/02_catalog.py:179",
+          "scripts/42_oracle_catalog.py:91"
         ]
       }
     },
@@ -381,7 +590,8 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:179"
+          "scripts/02_catalog.py:179",
+          "scripts/42_oracle_catalog.py:91"
         ]
       }
     },
@@ -401,7 +611,8 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:179"
+          "scripts/02_catalog.py:179",
+          "scripts/42_oracle_catalog.py:91"
         ]
       }
     },
@@ -420,7 +631,8 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:179"
+          "scripts/02_catalog.py:179",
+          "scripts/42_oracle_catalog.py:91"
         ]
       }
     }
