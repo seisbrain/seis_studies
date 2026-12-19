@@ -254,12 +254,8 @@ end_to_end = dict(seis=scores(located, seis_assigned), seis_20_layers=scores(sei
 
 # --- Tolerances, observed values and verdicts ----------------------------------------------------
 def within(observed, tolerance):
-    return "identical" if observed == 0 else ("agrees within tolerance" if observed <= tolerance else "outside tolerance")
-
-
-def location_verdict(summary):
-    failed = [k for k, ok in summary["within"].items() if not ok]
-    return "agrees within tolerance" if not failed else "outside tolerance: " + ", ".join(failed)
+    return ("identical" if observed == 0 else
+            "agrees within tolerance" if observed <= tolerance else "differs: not explained")
 
 
 lp = pick_summary["legacy"]
@@ -275,20 +271,19 @@ summary = dict(
     filterpicker=dict(pick_summary, uncertainty_tolerance=1e-12,
                       verdict="differs: documented deviation (seis-pick PORTING.md, FilterPicker differences 1-5)",
                       legacy_verdict="identical" if lp["seis_legacy"] == lp["filterpicker110"] == lp["same_sample"]
-                      == lp["same_band"] == lp["same_uncertainty"] else "differs"),
+                      == lp["same_band"] == lp["same_uncertainty"] else "differs: not explained"),
     octo=dict(octo_summary, verdict="identical" if octo_summary["default"]["identical"] == octo_summary["default"]["seis_events"]
-              == octo_summary["default"]["oracle_events"] and octo_summary["default"]["residual"] == 0 else "differs"),
+              == octo_summary["default"]["oracle_events"] and octo_summary["default"]["residual"] == 0
+              else "differs: not explained"),
     hypoinverse=dict(model_layers=len(z), layers_read=20,
-                     default=dict(hypo_summary, verdict=location_verdict(hypo_summary)),
-                     legacy=dict(legacy_summary, verdict=location_verdict(legacy_summary)),
-                     cards=dict(cards_summary, verdict=location_verdict(cards_summary)),
+                     default=dict(hypo_summary, input=co.SEIS_TIMES),
+                     legacy=dict(legacy_summary, input=co.SEIS_TIMES),
+                     cards=dict(cards_summary, verdict=co.location_verdict(cards_summary)),
                      picks_moved_to_card_times=int(sum(m > 0 for m in moved)), picks=len(moved),
                      largest_move=float(max(moved)),
                      seis_21_vs_20_layers=layer_summary,
                      verdict_21_layers="differs: documented deviation (seis-hypoinverse PORTING.md, No fixed array limits)"),
-    end_to_end=dict(end_to_end, legacy_chain_verdict=(
-        "differs: not explained (outside the location tolerances also on the card times Hypoinverse reads)"
-        if not all(end_to_end["legacy_chain_location_cards"]["within"].values()) else "agrees within tolerance")),
+    end_to_end=dict(end_to_end, legacy_chain_verdict=co.location_verdict(end_to_end["legacy_chain_location_cards"])),
     settings=dict(response=response, taper=dict(max_percentage=0.05, type="hann", max_length=1), band=band,
                   filterpicker=dict(pick.DEFAULTS["filterpicker"]), association=association,
                   pyocto_model="seis's travel-time table of the model (plfd eikonal, 1000 m), as a PyOcto "

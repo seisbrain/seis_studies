@@ -603,7 +603,8 @@
           "event_id": "smi:local/248887",
           "station": "SRU",
           "set_aside": "",
-          "sourcespec_failed": ""
+          "sourcespec_failed": "",
+          "warnings": "ssp_inversion WARNING UU.SRU..HHH broadb: optimal fc within 0.1% of fc_max: 14.000 ~= 14.000: ignoring inversion results"
         }
       ],
       "clipping": {
@@ -957,7 +958,8 @@
           "event_id": "smi:local/248887",
           "station": "R17A",
           "set_aside": "BHE: clipping: 19.4%; BHN: clipping: 48.0%; BHZ: clipping: 26.5%",
-          "sourcespec_failed": ""
+          "sourcespec_failed": "",
+          "warnings": "ssp_process_traces WARNING TA.R17A..BHE broadb: Trace is clipped or significantly distorted: skipping trace | ssp_process_traces WARNING TA.R17A..BHN broadb: Trace is clipped or significantly distorted: skipping trace | ssp_process_traces WARNING TA.R17A..BHZ broadb: Trace is clipped or significantly distorted: skipping trace"
         }
       ],
       "clipping": {
@@ -1451,6 +1453,6 @@
     "peaks": "agrees within tolerance",
     "fits": "differs: documented deviation (difference 7, the optimizer)",
     "energy": "differs: documented deviation (difference 11, the integration)",
-    "end_to_end": "differs: documented deviation (differences 2 and 7, SourceSpec's processing, difference 26 on the original files)"
+    "end_to_end": "differs: documented deviation (differences 2 and 7, and 26 on the original files; and an input difference of these runs, SourceSpec's own processing of the records: its default 0.05-19 Hz causal band-pass of seis's velocity, and from the original files its response removal and band-pass)"
   }
 }

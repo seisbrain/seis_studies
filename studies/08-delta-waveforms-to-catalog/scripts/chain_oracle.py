@@ -44,6 +44,22 @@ HYPO_TOLERANCE = dict(horizontal=50.0, depth=100.0, time=0.015, rms=0.011, gap=2
 # "Tolerances"): "archive precision 0.01; weights on the residual taper change by up to about 5 per
 # 0.01 s of residual, after normalization" (default mode; 0.02 in legacy mode).
 WEIGHT_TOLERANCE = dict(default=0.04, legacy=0.02)
+# Hypoinverse reads pick times to 0.01 s from the phase cards the wrapper writes, so a location on
+# seis's own pick times is compared on another input; the verdict is the one on the card times.
+SEIS_TIMES = ("seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same "
+              "input, so no verdict; the stage's verdict is that on the card times")
+
+
+def location_verdict(summary, legacy=False):
+    """The verdict of a location comparison on the card times, the input both programs then have: the
+    tolerances of seis's Python oracle test (HYPO_TOLERANCE), except that the weights may differ by as
+    much as seis-hypoinverse's own differential tests allow (WEIGHT_TOLERANCE), which are set for
+    readings on the residual taper."""
+    taper = WEIGHT_TOLERANCE["legacy" if legacy else "default"]
+    failed = [k for k, ok in summary["within"].items()
+              if not ok and not (k == "weight" and summary["worst"]["weight"] <= taper)]
+    return ("agrees within tolerance" if not failed
+            else "differs: not explained (outside the oracle test's tolerances in " + ", ".join(failed) + ")")
 
 
 def compare_traces(ours, theirs):

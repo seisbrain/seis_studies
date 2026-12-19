@@ -195,9 +195,8 @@ def location_verdict(summary, mode):
                                                           "seis_residual_in_rms"]].to_dict("records"),
                 weight_tolerance_differential_tests=taper,
                 weights_within_differential_tests=bool(rows.weight_difference.max() <= taper),
-                verdict="agrees within tolerance" if not failed else
-                ("agrees within tolerance (weights by the differential tests' tolerance)"
-                 if failed == ["weight"] and rows.weight_difference.max() <= taper else "outside tolerance"))
+                **(dict(verdict=co.location_verdict(summary, legacy=mode.startswith("legacy")))
+                   if mode.endswith("card times") else dict(input=co.SEIS_TIMES)))
 
 
 # --- End to end: ObsPy -> filterpicker 1.1.0 -> PyOcto -> Hypoinverse ----------------------------
@@ -297,7 +296,8 @@ assert sorted(set(reference.event_id) - set(e["seis"]["found"])) == sorted(study
 
 # --- Tolerances, observed values and verdicts ----------------------------------------------------
 def within(observed, tolerance):
-    return "identical" if observed == 0 else ("agrees within tolerance" if observed <= tolerance else "outside tolerance")
+    return ("identical" if observed == 0 else
+            "agrees within tolerance" if observed <= tolerance else "differs: not explained")
 
 
 fp = pick_summary["default"]
@@ -314,9 +314,10 @@ summary = dict(
                       verdict="differs: documented deviation (seis-pick PORTING.md, FilterPicker differences 1-5)",
                       legacy_verdict="identical" if pick_summary["legacy"]["same_sample"] == fp["filterpicker110"]
                       == pick_summary["legacy"]["same_uncertainty"] == pick_summary["legacy"]["same_band"]
-                      == pick_summary["legacy"]["seis_legacy"] else "differs"),
+                      == pick_summary["legacy"]["seis_legacy"] else "differs: not explained"),
     octo=dict(octo_summary, verdict="identical" if octo_summary["default"]["identical"] == octo_summary["default"]["seis_events"]
-              == octo_summary["default"]["oracle_events"] and octo_summary["default"]["residual"] == 0 else "differs"),
+              == octo_summary["default"]["oracle_events"] and octo_summary["default"]["residual"] == 0
+              else "differs: not explained"),
     hypoinverse=dict(default=dict(hypo_summary, **location_verdict(hypo_summary, "default")),
                      legacy=dict(legacy_summary, **location_verdict(legacy_summary, "legacy")),
                      cards=dict(cards_summary, **location_verdict(cards_summary, "default, card times")),

@@ -516,9 +516,14 @@ def end_to_end(phase, run):
                 events=ev.drop(columns=["phase", "run"]).to_dict("records"),
                 event_fc_ratio_sourcespec_over_seis=[float(x) for x in ev.sourcespec_fc / ev.seis_fc],
                 event_mw_difference=[float(x) for x in ev.sourcespec_mw - ev.seis_mw],
-                verdict="differs: documented deviation (seis-source differences 1, 2 and 7; SourceSpec's own "
-                        "processing of the records" + ("; its clipping check, difference 26" if any(
-                            "clipping" in x["set_aside"] for x in missing) else "") + ")")
+                verdict="differs: documented deviation (seis-source differences "
+                        + ", ".join(["1", "2", "7", "27 (the distance to the sensor)"]
+                                    + (["28 (the window's samples)"]
+                                       if (e.seis_window_samples != e.sourcespec_window_samples).any() else [])
+                                    + (["26 (SourceSpec's clipping check)"]
+                                       if any("clipping" in x["set_aside"] for x in missing) else []))
+                        + "; 27 and 28 in seis#54; and an input difference of these runs, SourceSpec's own "
+                          "processing of the records)")
 
 
 summary = dict(

@@ -255,6 +255,10 @@ def sourcespec_run(options, traces, stations, eid):
         for k in ("Mw", "fc", "t_star"):
             value = str(summary[k]["weighted_mean"]["value"])
             out[f"mean|{k}"] = np.array([float(value.removeprefix("np.float64(").removesuffix(")"))])
+        # Its warnings, which say why a station has no fit, without their wall-clock time stamps.
+        out["log"] = np.array([" ".join(line.split()[2:]) for path in sorted((work / "out" / number).glob("*.log"))
+                               for line in path.read_text().splitlines() if "WARNING" in line or "ERROR" in line],
+                              dtype=str)
         return out
 
 
@@ -334,7 +338,8 @@ def experiments(run, eid, capture):
     for net, sta in sorted(r["keep"]):
         key = next((k[len("fit|"):] for k in capture if k.startswith(f"fit|{net}.{sta}.")), None)
         row = dict(run=run, event_id=eid, network=net, station=sta, fitted=key is not None,
-                   sourcespec_failed=str(capture["failed"][0]) if "failed" in capture else "")
+                   sourcespec_failed=str(capture["failed"][0]) if "failed" in capture else "",
+                   warnings=" | ".join(line for line in capture.get("log", []) if f"{net}.{sta}." in line))
         g = float(capture[f"signal|{key}|freq_logspaced"][0]) if key is not None else None
         for prefix, table in (("seis", fit), ("seis_grid", grid_fit[eid, g] if g is not None else fit.iloc[:0])):
             have = (net, sta) in table.index
@@ -565,7 +570,8 @@ def end_to_end(run):
                                spectra=step(e, "seis_processed", "seis_on_sourcespec"),
                                fitter=step(e, "seis_on_sourcespec", "sourcespec")),
                 not_fitted=e2e.loc[(e2e.run == run) & ~e2e.fitted, ["event_id", "station", "set_aside",
-                                                                    "sourcespec_failed"]].to_dict("records"),
+                                                                    "sourcespec_failed", "warnings"]
+                                   ].fillna("").to_dict("records"),
                 clipping=dict(components=len(clip), sourcespec_flagged=len(flagged),
                               seis_whole_flagged=int(clip.seis_whole.sum()),
                               seis_window_flagged=int(clip.seis_window.sum()),
@@ -661,6 +667,7 @@ summary["verdicts"].update(
     fits="differs: documented deviation (difference 7, the optimizer)" if bool(seis_better.all()) else "differs",
     energy="differs: documented deviation (difference 11, the integration)"
     if summary["energy"]["trapezoid"] <= 1e-9 else "differs",
-    end_to_end="differs: documented deviation (differences 2 and 7, SourceSpec's processing, difference 26 on the "
-               "original files)")
+    end_to_end="differs: documented deviation (differences 2 and 7, and 26 on the original files; and an input "
+               "difference of these runs, SourceSpec's own processing of the records: its default 0.05-19 Hz causal "
+               "band-pass of seis's velocity, and from the original files its response removal and band-pass)")
 save("oracle_comparison", summary)
