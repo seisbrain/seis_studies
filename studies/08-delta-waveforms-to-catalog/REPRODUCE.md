@@ -16,6 +16,7 @@ These are the scripts, data sources and environment record of the case study at 
    pip install --no-deps filterpicker==1.1.0 pyocto==0.2.2
    pip install pyproj==3.8.0
    git clone https://github.com/seisbrain/seis seis-src
+   git -C seis-src fetch -q origin bbe14a08591c0b98bf95f18a02dc7ee951f35109
    git -C seis-src checkout bbe14a08591c0b98bf95f18a02dc7ee951f35109
    SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
