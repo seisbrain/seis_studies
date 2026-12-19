@@ -515,13 +515,20 @@
     "nearest_distinct_mechanisms": 3.7470027081099033e-16
   },
   "pr47_flags": {
-    "note": "the v1.2 sample drivers and hash_seis at -O3 with seis PR #47's per-file flags (fmamp_subs.f -fno-automatic, uncert_subs.f -finit-integer=1; build/hash/v1.2/O3-flags) against the builds without them, which the study's comparisons use: the same standard output, solutions and acceptable planes",
+    "note": "the v1.2 sample drivers and hash_seis at -O3 with seis PR #47's per-file flags (fmamp_subs.f -fno-automatic, uncert_subs.f -finit-integer=1; build/hash/v1.2/O3-flags) against the builds without them, which the study's comparisons use. The drivers: the same standard output, solutions and acceptable planes, on every run's files with one trial and with 30. hash_seis: the same output file and standard output, byte for byte, on the drivers' geometry in double and in single precision with 30 trials",
     "checks": [
       {
         "program": "hash_seis",
         "run": "2",
         "n_trials": 30,
         "input": "the drivers' geometry",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
+        "run": "2",
+        "n_trials": 30,
+        "input": "the drivers' geometry in single precision",
         "same_print": true
       },
       {
@@ -533,7 +540,28 @@
       },
       {
         "program": "hash_seis",
+        "run": "2_all",
+        "n_trials": 30,
+        "input": "the drivers' geometry in single precision",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
         "run": "3",
+        "n_trials": 30,
+        "input": "the drivers' geometry",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
+        "run": "3",
+        "n_trials": 30,
+        "input": "the drivers' geometry in single precision",
+        "same_print": true
+      },
+      {
+        "program": "hash_seis",
+        "run": "3_all",
         "n_trials": 30,
         "input": "the drivers' geometry",
         "same_print": true
@@ -542,7 +570,7 @@
         "program": "hash_seis",
         "run": "3_all",
         "n_trials": 30,
-        "input": "the drivers' geometry",
+        "input": "the drivers' geometry in single precision",
         "same_print": true
       },
       {

@@ -249,7 +249,8 @@ def in_full(path, rays):
     Path(path).write_text("\n".join(lines) + "\n")
 
 
-def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=None, exact=False, drop=None):
+def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=None, exact=False, drop=None,
+              keep_output=None):
     """hash_seis (`binary`) on the observations seis received for `run`, events cyclically shifted by
     `shift`, as seis.test.reference.hash runs it (its _run, written out to choose the program and
     the model files and to keep what it prints): the layered models seis was given, or with
@@ -257,7 +258,8 @@ def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=N
     observations' azimuth, distance (m), takeoff angle (takeoff_hash, from the upward vertical; then no
     model is used) and log10 S/P ratio (log_sp), written with write_input's decimals or, with `exact`,
     in full. `drop` leaves that event out (after `rays` are placed). Returns the preferred solutions,
-    the acceptable planes, the first trial's rays and the inputs."""
+    the acceptable planes, the first trial's rays and the inputs; `keep_output`, a dict, receives the
+    program's output file and standard output as they are."""
     use, kwargs = catalog_kwargs(run)
     sp = kwargs.get("sp_ratios")
     order = np.roll(np.arange(len(cat.events)), -shift)
@@ -308,6 +310,8 @@ def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, profile=False, rays=N
         if proc.returncode or not Path(wd, "hash.out").exists():
             raise RuntimeError(f"{binary} failed: {proc.stderr[-500:]}")
         mechs, planes, obs = read_output(Path(wd, "hash.out"))
+        if keep_output is not None:
+            keep_output.update(output=Path(wd, "hash.out").read_bytes(), stdout=proc.stdout)
     ids = inputs.events.event_id.to_numpy()
     rows = [dict(event_id=ids[m.index], grade=m.quality, n=m.n_polarities, ratios=m.n_sp_ratios, misfit=m.misfit,
                  probability=m.probability, strike=m.strike, dip=m.dip, rake=m.rake,
@@ -1038,18 +1042,30 @@ for run in ("2", "3"):
         own30 = driver_full(*file_control(run_m))
         x = hash_seis(run_m, exe["O3"], profile=True)[0]
         against("hash_seis on the study's geometry, the vz files", run_m, x, own30, n_trials=30)
-        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**flat_rows))[0]
+        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**flat_rows),
+                      keep_output=(stock := {}))[0]
         against("hash_seis on the drivers' geometry: flat earth, the driver's station rows, the vz files", run_m, x,
                 own30, n_trials=30)
-        flagged = hash_seis(run_m, PR47 / "hash_seis", profile=True, exact=True, rays=values(**flat_rows))[0]
+        hash_seis(run_m, PR47 / "hash_seis", profile=True, exact=True, rays=values(**flat_rows),
+                  keep_output=(flagged := {}))
         pr47_checks.append(dict(program="hash_seis", run=run_m, n_trials=30, input="the drivers' geometry",
-                                same_print=bool(flagged.reset_index(drop=True).equals(x.reset_index(drop=True)))))
+                                same_print=stock == flagged))
         x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(
             azimuth=j.flat_azimuth_seis_row, distance=j.flat_distance_seis_row, log_sp=j.log_sp))[0]
         against("hash_seis on flat earth from seis's station rows, the vz files", run_m, x, own30, n_trials=30)
-        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**rows32))[0]
+        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**rows32), keep_output=(stock := {}))[0]
         against("hash_seis on the drivers' geometry in single precision, the vz files", run_m, x, own30, n_trials=30,
                 azimuths_as_printed=f"{as_printed} of {len(j)}")
+        hash_seis(run_m, PR47 / "hash_seis", profile=True, exact=True, rays=values(**rows32),
+                  keep_output=(flagged := {}))
+        pr47_checks.append(dict(program="hash_seis", run=run_m, n_trials=30,
+                                input="the drivers' geometry in single precision", same_print=stock == flagged))
+        if run_m.endswith("_all"):
+            # the shared stream, directly: single precision but for the sensitive event, in double precision
+            mixed = {k: rows32[k].where(j.event_id.to_numpy() != SENSITIVE, flat_rows[k]) for k in rows32}
+            x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**mixed))[0]
+            against(f"hash_seis on the drivers' geometry in single precision, {SENSITIVE} in double precision, "
+                    "the vz files", run_m, x, own30, n_trials=30)
     # the shared stream: the same replay with the sensitive event left out of both inputs
     for run_m in (run, run + "_all"):
         own30 = driver_full(*file_control(run_m), drop=SENSITIVE)
@@ -1260,7 +1276,10 @@ save("oracle_tolerances", {
     "pr47_flags": {
         "note": "the v1.2 sample drivers and hash_seis at -O3 with seis PR #47's per-file flags (fmamp_subs.f "
                 "-fno-automatic, uncert_subs.f -finit-integer=1; build/hash/v1.2/O3-flags) against the builds without "
-                "them, which the study's comparisons use: the same standard output, solutions and acceptable planes",
+                "them, which the study's comparisons use. The drivers: the same standard output, solutions and "
+                "acceptable planes, on every run's files with one trial and with 30. hash_seis: the same output file "
+                "and standard output, byte for byte, on the drivers' geometry in double and in single precision with "
+                "30 trials",
         "checks": pr47_checks, "all_same": all(c["same_print"] for c in pr47_checks)},
     "drivers_reading": {
         "note": "hash_seis (v1.2's build, -O3) given each sample driver's own first-trial reading in full, against "
