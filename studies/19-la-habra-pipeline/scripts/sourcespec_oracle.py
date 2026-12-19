@@ -31,7 +31,6 @@ from obspy import Trace
 from scipy.interpolate import interp1d
 
 with mock.patch.object(scipy.integrate, "cumtrapz", scipy.integrate.cumulative_trapezoid, create=True):
-    import sourcespec
     from sourcespec import (ssp_build_spectra, ssp_data_types, ssp_inversion, ssp_local_magnitude,
                             ssp_setup, ssp_summary_statistics, ssp_util)
     from sourcespec.configobj import ConfigObj
@@ -41,7 +40,6 @@ with mock.patch.object(scipy.integrate, "cumtrapz", scipy.integrate.cumulative_t
 
 logging.getLogger("ssp_inversion").setLevel(logging.ERROR)
 logging.getLogger("ssp_data_types").setLevel(logging.ERROR)
-VERSION = sourcespec.__version__
 NS = np.timedelta64(1, "ns")
 
 

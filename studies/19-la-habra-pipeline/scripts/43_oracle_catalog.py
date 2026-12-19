@@ -380,9 +380,10 @@ for files_name, writer in FILES.items():
         found = ended_at(wd, wanted, mode == "legacy")
         there = list(mine)
         for thresholds in {tuple(x.items()) for x in found.values()}:
-            again = co.locate_on_files(catalog, inv, model, wd, trial_depth=TRIAL, **kw, **dict(thresholds))[0]
+            again, ended = co.locate_on_files(catalog, inv, model, wd, trial_depth=TRIAL, **kw, **dict(thresholds))
             for k, x in found.items():
                 if tuple(x.items()) == thresholds:
+                    assert ended[k] == stops[k]
                     there[k] = again[k]
         rows_there, s_there = co.compare_locations(there, theirs, legacy=mode == "legacy")
         still = ~rows_there.within.to_numpy()
@@ -644,8 +645,9 @@ relocation["verdict"] = (
 # sample of them, and 30 trials draw random depths: each program uses its own random numbers (seis-hash
 # PORTING.md, deviations 8 and 9). So each program runs many times, and seis is compared with the original
 # as each is with itself: seis with seeds 0, 1, ...; the original with its events in another order, since
-# it draws from two streams that run through the whole input: RAN_NORM for the depths of the trials (30 trials:
-# 29 draws for each event, before its polarities are counted), and `rand(0)` for the 500 mechanisms kept.
+# it draws from two streams that run through the whole input: RAN_NORM for the depths of the trials (30
+# trials: 29 draws for each event, before its polarities are counted), and `rand(0)` for the 500 mechanisms
+# kept.
 # Order 0 is the study's, the others are seeded random permutations. Seed 0 is the study's run.
 REALIZATIONS = 40
 ONE_TRIAL = 20
@@ -866,5 +868,4 @@ mechanisms["seis_one_trial_limits"] = "seis's tests/oracle_tests/test_hash.py::t
 save("oracle_catalog", dict(association=association, location=location, relocation=relocation,
                             mechanisms=mechanisms,
                             settings=dict(octo=options, trial_depth=TRIAL, growclust=GROW, hash=YHS)))
-print(json.dumps(dict(association=association, location={k: v for k, v in location.items()
-                                                         if k not in ("crh_ties",)}), indent=1, default=str)[:8000])
+print(json.dumps(dict(association=association, location=location), indent=1, default=str)[:8000])
