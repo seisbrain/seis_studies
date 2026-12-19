@@ -290,7 +290,7 @@ As run, seis misses three of them, through bugs of HASH v1.2 that it fixes by de
 
 With the bugs restored (`legacy_hash_v12=True`), both programs solve the same 734, 737 and 387 events, and every limit is met.
 
-One azimuthal gap differs for another reason: the file written for the original holds azimuths to 0.001°. With the waveform polarities, the gap of ci41004319 is 64.9994° in seis and 65.000° in the file, and HASH counts it in whole degrees. The gaps are therefore compared on the file's azimuths, where those of all events agree; on seis's own azimuths, all but this one do. The rounding changes no mechanism by more than 0.01° and no grade.
+One azimuthal gap differs for another reason: the file written for the original holds azimuths to 0.001°. With the waveform polarities, the gap of ci41004319 is 64.9994° in seis and 65.000° in the file, and HASH counts it in whole degrees. The gaps are therefore compared on the file's azimuths, where those of all events agree; on seis's own azimuths, all but this one do. HASH uses the gap only to reject events above the limit of 120°, so this changes no mechanism and no grade.
 
 The section's numbers from the original, as ranges over the four realizations (seis's as run in brackets):
 
