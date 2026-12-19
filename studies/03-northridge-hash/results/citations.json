@@ -5,17 +5,16 @@
     "scripts/41_oracle_hash.py",
     "scripts/42_oracle_figures.py",
     "scripts/figures.py",
-    "scripts/plotstyle.py",
-    "scripts/repro/duplicates.py"
+    "scripts/plotstyle.py"
   ],
   "references": [
     {
       "key": "seis",
       "type": "software",
-      "text": "Chambers, D. (2026). seis: Seismic Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
       "fields": {
         "author": "Chambers, Derrick",
-        "title": "{seis}: Seismic Environment of Integrated Software",
+        "title": "{seis}: Seismology Environment of Integrated Software",
         "year": "2026",
         "url": "https://github.com/seisbrain/seis",
         "version": "0.1.0"
@@ -23,126 +22,122 @@
       "uses": {
         "seis.source.hash": [
           "scripts/01_mechanisms.py:10",
-          "scripts/41_oracle_hash.py:63"
+          "scripts/41_oracle_hash.py:61"
         ],
         "seis.io": [
           "scripts/01_mechanisms.py:11",
-          "scripts/41_oracle_hash.py:62"
+          "scripts/41_oracle_hash.py:60"
         ],
         "seis.source": [
           "scripts/01_mechanisms.py:12",
-          "scripts/41_oracle_hash.py:64"
+          "scripts/41_oracle_hash.py:62"
         ],
         "seis.core": [
           "scripts/01_mechanisms.py:14"
         ],
         "seis.source.hash.io.read_reversals": [
           "scripts/01_mechanisms.py:44",
-          "scripts/41_oracle_hash.py:109"
+          "scripts/41_oracle_hash.py:105"
         ],
         "seis.source.hash.io.read_fpfit_phase": [
           "scripts/01_mechanisms.py:45",
-          "scripts/41_oracle_hash.py:110"
+          "scripts/41_oracle_hash.py:106"
         ],
         "seis.source.hash.io.apply_reversals": [
           "scripts/01_mechanisms.py:46",
           "scripts/01_mechanisms.py:64",
-          "scripts/41_oracle_hash.py:111",
-          "scripts/41_oracle_hash.py:115"
+          "scripts/41_oracle_hash.py:107",
+          "scripts/41_oracle_hash.py:111"
         ],
         "seis.source.hash.focal_mechanisms_arrays": [
           "scripts/01_mechanisms.py:50",
-          "scripts/41_oracle_hash.py:999",
-          "scripts/41_oracle_hash.py:1140",
-          "scripts/41_oracle_hash.py:182",
-          "scripts/41_oracle_hash.py:211"
+          "scripts/41_oracle_hash.py:991",
+          "scripts/41_oracle_hash.py:1111",
+          "scripts/41_oracle_hash.py:178",
+          "scripts/41_oracle_hash.py:207"
         ],
         "seis.source.hash.io.read_scedc_phase": [
           "scripts/01_mechanisms.py:63",
-          "scripts/41_oracle_hash.py:114"
+          "scripts/41_oracle_hash.py:110"
         ],
         "seis.io.read_events": [
           "scripts/01_mechanisms.py:66",
-          "scripts/41_oracle_hash.py:116"
+          "scripts/41_oracle_hash.py:112"
         ],
         "seis.source.hash.io.read_stations": [
           "scripts/01_mechanisms.py:68",
-          "scripts/41_oracle_hash.py:118"
+          "scripts/41_oracle_hash.py:114"
         ],
         "seis.core.channel_table": [
           "scripts/01_mechanisms.py:72"
         ],
         "seis.source.hash.io.read_amplitudes": [
           "scripts/01_mechanisms.py:74",
-          "scripts/41_oracle_hash.py:119"
+          "scripts/41_oracle_hash.py:115"
         ],
         "seis.source.hash.io.read_corrections": [
           "scripts/01_mechanisms.py:75",
-          "scripts/41_oracle_hash.py:120"
+          "scripts/41_oracle_hash.py:116"
         ],
         "seis.source.hash.focal_mechanisms": [
           "scripts/01_mechanisms.py:94",
-          "scripts/41_oracle_hash.py:193"
+          "scripts/41_oracle_hash.py:189"
         ],
         "seis.io.read_velocity_model": [
           "scripts/01_mechanisms.py:94",
-          "scripts/41_oracle_hash.py:127"
+          "scripts/41_oracle_hash.py:123"
         ],
         "seis.source.kagan_angle": [
           "scripts/01_mechanisms.py:126",
-          "scripts/41_oracle_hash.py:461"
+          "scripts/41_oracle_hash.py:453"
         ],
         "seis.core.geo.gps2dist_azimuth": [
-          "scripts/41_oracle_hash.py:65",
-          "scripts/41_oracle_hash.py:858",
-          "scripts/41_oracle_hash.py:862"
+          "scripts/41_oracle_hash.py:63",
+          "scripts/41_oracle_hash.py:850",
+          "scripts/41_oracle_hash.py:854"
         ],
         "seis.core.tables.EventTables": [
-          "scripts/41_oracle_hash.py:66",
-          "scripts/41_oracle_hash.py:221"
+          "scripts/41_oracle_hash.py:64",
+          "scripts/41_oracle_hash.py:217"
         ],
         "seis.source.hash.DEFAULTS": [
-          "scripts/41_oracle_hash.py:67",
-          "scripts/41_oracle_hash.py:269",
-          "scripts/41_oracle_hash.py:290",
-          "scripts/41_oracle_hash.py:291"
+          "scripts/41_oracle_hash.py:65",
+          "scripts/41_oracle_hash.py:263",
+          "scripts/41_oracle_hash.py:284",
+          "scripts/41_oracle_hash.py:285"
         ],
         "seis.source.hash._catalog.collect": [
-          "scripts/41_oracle_hash.py:68",
-          "scripts/41_oracle_hash.py:268"
+          "scripts/41_oracle_hash.py:66",
+          "scripts/41_oracle_hash.py:262"
         ],
         "seis.test.reference.hash.focal_mechanisms": [
-          "scripts/41_oracle_hash.py:69",
-          "scripts/41_oracle_hash.py:230"
+          "scripts/41_oracle_hash.py:67",
+          "scripts/41_oracle_hash.py:226"
         ],
         "seis.test.reference.hash.core._velocity_file": [
-          "scripts/41_oracle_hash.py:70",
-          "scripts/41_oracle_hash.py:302"
+          "scripts/41_oracle_hash.py:68",
+          "scripts/41_oracle_hash.py:296"
         ],
         "seis.test.reference.hash.core.read_output": [
-          "scripts/41_oracle_hash.py:70",
-          "scripts/41_oracle_hash.py:312"
+          "scripts/41_oracle_hash.py:68",
+          "scripts/41_oracle_hash.py:306"
         ],
         "seis.test.reference.hash.core.write_input": [
-          "scripts/41_oracle_hash.py:70",
-          "scripts/41_oracle_hash.py:290"
+          "scripts/41_oracle_hash.py:68",
+          "scripts/41_oracle_hash.py:284"
         ],
         "seis.source.hash.focal_mechanism_inputs": [
-          "scripts/41_oracle_hash.py:991",
-          "scripts/41_oracle_hash.py:204"
+          "scripts/41_oracle_hash.py:983",
+          "scripts/41_oracle_hash.py:200"
         ],
         "seis.source.hash.io.read_velocity": [
-          "scripts/41_oracle_hash.py:207"
+          "scripts/41_oracle_hash.py:203"
         ],
         "seis.source.hash.TakeoffTable": [
-          "scripts/41_oracle_hash.py:208"
+          "scripts/41_oracle_hash.py:204"
         ],
         "seis.source.hash.takeoff_table": [
-          "scripts/41_oracle_hash.py:210"
-        ],
-        "seis.core.stations.StationLookup": [
-          "scripts/repro/duplicates.py:5",
-          "scripts/repro/duplicates.py:17"
+          "scripts/41_oracle_hash.py:206"
         ]
       }
     },
@@ -163,71 +158,71 @@
       "uses": {
         "seis.source.hash": [
           "scripts/01_mechanisms.py:10",
-          "scripts/41_oracle_hash.py:63"
+          "scripts/41_oracle_hash.py:61"
         ],
         "seis.source.hash.io.read_reversals": [
           "scripts/01_mechanisms.py:44",
-          "scripts/41_oracle_hash.py:109"
+          "scripts/41_oracle_hash.py:105"
         ],
         "seis.source.hash.io.read_fpfit_phase": [
           "scripts/01_mechanisms.py:45",
-          "scripts/41_oracle_hash.py:110"
+          "scripts/41_oracle_hash.py:106"
         ],
         "seis.source.hash.io.apply_reversals": [
           "scripts/01_mechanisms.py:46",
           "scripts/01_mechanisms.py:64",
-          "scripts/41_oracle_hash.py:111",
-          "scripts/41_oracle_hash.py:115"
+          "scripts/41_oracle_hash.py:107",
+          "scripts/41_oracle_hash.py:111"
         ],
         "seis.source.hash.focal_mechanisms_arrays": [
           "scripts/01_mechanisms.py:50",
-          "scripts/41_oracle_hash.py:999",
-          "scripts/41_oracle_hash.py:1140",
-          "scripts/41_oracle_hash.py:182",
-          "scripts/41_oracle_hash.py:211"
+          "scripts/41_oracle_hash.py:991",
+          "scripts/41_oracle_hash.py:1111",
+          "scripts/41_oracle_hash.py:178",
+          "scripts/41_oracle_hash.py:207"
         ],
         "seis.source.hash.io.read_scedc_phase": [
           "scripts/01_mechanisms.py:63",
-          "scripts/41_oracle_hash.py:114"
+          "scripts/41_oracle_hash.py:110"
         ],
         "seis.source.hash.io.read_stations": [
           "scripts/01_mechanisms.py:68",
-          "scripts/41_oracle_hash.py:118"
+          "scripts/41_oracle_hash.py:114"
         ],
         "seis.source.hash.io.read_amplitudes": [
           "scripts/01_mechanisms.py:74",
-          "scripts/41_oracle_hash.py:119"
+          "scripts/41_oracle_hash.py:115"
         ],
         "seis.source.hash.io.read_corrections": [
           "scripts/01_mechanisms.py:75",
-          "scripts/41_oracle_hash.py:120"
+          "scripts/41_oracle_hash.py:116"
         ],
         "seis.source.hash.focal_mechanisms": [
           "scripts/01_mechanisms.py:94",
-          "scripts/41_oracle_hash.py:193"
+          "scripts/41_oracle_hash.py:189"
         ],
         "seis.source.hash.DEFAULTS": [
-          "scripts/41_oracle_hash.py:67",
-          "scripts/41_oracle_hash.py:269",
-          "scripts/41_oracle_hash.py:290",
-          "scripts/41_oracle_hash.py:291"
+          "scripts/41_oracle_hash.py:65",
+          "scripts/41_oracle_hash.py:263",
+          "scripts/41_oracle_hash.py:284",
+          "scripts/41_oracle_hash.py:285"
         ],
         "seis.source.hash._catalog.collect": [
-          "scripts/41_oracle_hash.py:68",
-          "scripts/41_oracle_hash.py:268"
+          "scripts/41_oracle_hash.py:66",
+          "scripts/41_oracle_hash.py:262"
         ],
         "seis.source.hash.focal_mechanism_inputs": [
-          "scripts/41_oracle_hash.py:991",
-          "scripts/41_oracle_hash.py:204"
+          "scripts/41_oracle_hash.py:983",
+          "scripts/41_oracle_hash.py:200"
         ],
         "seis.source.hash.io.read_velocity": [
-          "scripts/41_oracle_hash.py:207"
+          "scripts/41_oracle_hash.py:203"
         ],
         "seis.source.hash.TakeoffTable": [
-          "scripts/41_oracle_hash.py:208"
+          "scripts/41_oracle_hash.py:204"
         ],
         "seis.source.hash.takeoff_table": [
-          "scripts/41_oracle_hash.py:210"
+          "scripts/41_oracle_hash.py:206"
         ]
       }
     },
@@ -248,71 +243,71 @@
       "uses": {
         "seis.source.hash": [
           "scripts/01_mechanisms.py:10",
-          "scripts/41_oracle_hash.py:63"
+          "scripts/41_oracle_hash.py:61"
         ],
         "seis.source.hash.io.read_reversals": [
           "scripts/01_mechanisms.py:44",
-          "scripts/41_oracle_hash.py:109"
+          "scripts/41_oracle_hash.py:105"
         ],
         "seis.source.hash.io.read_fpfit_phase": [
           "scripts/01_mechanisms.py:45",
-          "scripts/41_oracle_hash.py:110"
+          "scripts/41_oracle_hash.py:106"
         ],
         "seis.source.hash.io.apply_reversals": [
           "scripts/01_mechanisms.py:46",
           "scripts/01_mechanisms.py:64",
-          "scripts/41_oracle_hash.py:111",
-          "scripts/41_oracle_hash.py:115"
+          "scripts/41_oracle_hash.py:107",
+          "scripts/41_oracle_hash.py:111"
         ],
         "seis.source.hash.focal_mechanisms_arrays": [
           "scripts/01_mechanisms.py:50",
-          "scripts/41_oracle_hash.py:999",
-          "scripts/41_oracle_hash.py:1140",
-          "scripts/41_oracle_hash.py:182",
-          "scripts/41_oracle_hash.py:211"
+          "scripts/41_oracle_hash.py:991",
+          "scripts/41_oracle_hash.py:1111",
+          "scripts/41_oracle_hash.py:178",
+          "scripts/41_oracle_hash.py:207"
         ],
         "seis.source.hash.io.read_scedc_phase": [
           "scripts/01_mechanisms.py:63",
-          "scripts/41_oracle_hash.py:114"
+          "scripts/41_oracle_hash.py:110"
         ],
         "seis.source.hash.io.read_stations": [
           "scripts/01_mechanisms.py:68",
-          "scripts/41_oracle_hash.py:118"
+          "scripts/41_oracle_hash.py:114"
         ],
         "seis.source.hash.io.read_amplitudes": [
           "scripts/01_mechanisms.py:74",
-          "scripts/41_oracle_hash.py:119"
+          "scripts/41_oracle_hash.py:115"
         ],
         "seis.source.hash.io.read_corrections": [
           "scripts/01_mechanisms.py:75",
-          "scripts/41_oracle_hash.py:120"
+          "scripts/41_oracle_hash.py:116"
         ],
         "seis.source.hash.focal_mechanisms": [
           "scripts/01_mechanisms.py:94",
-          "scripts/41_oracle_hash.py:193"
+          "scripts/41_oracle_hash.py:189"
         ],
         "seis.source.hash.DEFAULTS": [
-          "scripts/41_oracle_hash.py:67",
-          "scripts/41_oracle_hash.py:269",
-          "scripts/41_oracle_hash.py:290",
-          "scripts/41_oracle_hash.py:291"
+          "scripts/41_oracle_hash.py:65",
+          "scripts/41_oracle_hash.py:263",
+          "scripts/41_oracle_hash.py:284",
+          "scripts/41_oracle_hash.py:285"
         ],
         "seis.source.hash._catalog.collect": [
-          "scripts/41_oracle_hash.py:68",
-          "scripts/41_oracle_hash.py:268"
+          "scripts/41_oracle_hash.py:66",
+          "scripts/41_oracle_hash.py:262"
         ],
         "seis.source.hash.focal_mechanism_inputs": [
-          "scripts/41_oracle_hash.py:991",
-          "scripts/41_oracle_hash.py:204"
+          "scripts/41_oracle_hash.py:983",
+          "scripts/41_oracle_hash.py:200"
         ],
         "seis.source.hash.io.read_velocity": [
-          "scripts/41_oracle_hash.py:207"
+          "scripts/41_oracle_hash.py:203"
         ],
         "seis.source.hash.TakeoffTable": [
-          "scripts/41_oracle_hash.py:208"
+          "scripts/41_oracle_hash.py:204"
         ],
         "seis.source.hash.takeoff_table": [
-          "scripts/41_oracle_hash.py:210"
+          "scripts/41_oracle_hash.py:206"
         ]
       }
     },
@@ -330,71 +325,71 @@
       "uses": {
         "seis.source.hash": [
           "scripts/01_mechanisms.py:10",
-          "scripts/41_oracle_hash.py:63"
+          "scripts/41_oracle_hash.py:61"
         ],
         "seis.source.hash.io.read_reversals": [
           "scripts/01_mechanisms.py:44",
-          "scripts/41_oracle_hash.py:109"
+          "scripts/41_oracle_hash.py:105"
         ],
         "seis.source.hash.io.read_fpfit_phase": [
           "scripts/01_mechanisms.py:45",
-          "scripts/41_oracle_hash.py:110"
+          "scripts/41_oracle_hash.py:106"
         ],
         "seis.source.hash.io.apply_reversals": [
           "scripts/01_mechanisms.py:46",
           "scripts/01_mechanisms.py:64",
-          "scripts/41_oracle_hash.py:111",
-          "scripts/41_oracle_hash.py:115"
+          "scripts/41_oracle_hash.py:107",
+          "scripts/41_oracle_hash.py:111"
         ],
         "seis.source.hash.focal_mechanisms_arrays": [
           "scripts/01_mechanisms.py:50",
-          "scripts/41_oracle_hash.py:999",
-          "scripts/41_oracle_hash.py:1140",
-          "scripts/41_oracle_hash.py:182",
-          "scripts/41_oracle_hash.py:211"
+          "scripts/41_oracle_hash.py:991",
+          "scripts/41_oracle_hash.py:1111",
+          "scripts/41_oracle_hash.py:178",
+          "scripts/41_oracle_hash.py:207"
         ],
         "seis.source.hash.io.read_scedc_phase": [
           "scripts/01_mechanisms.py:63",
-          "scripts/41_oracle_hash.py:114"
+          "scripts/41_oracle_hash.py:110"
         ],
         "seis.source.hash.io.read_stations": [
           "scripts/01_mechanisms.py:68",
-          "scripts/41_oracle_hash.py:118"
+          "scripts/41_oracle_hash.py:114"
         ],
         "seis.source.hash.io.read_amplitudes": [
           "scripts/01_mechanisms.py:74",
-          "scripts/41_oracle_hash.py:119"
+          "scripts/41_oracle_hash.py:115"
         ],
         "seis.source.hash.io.read_corrections": [
           "scripts/01_mechanisms.py:75",
-          "scripts/41_oracle_hash.py:120"
+          "scripts/41_oracle_hash.py:116"
         ],
         "seis.source.hash.focal_mechanisms": [
           "scripts/01_mechanisms.py:94",
-          "scripts/41_oracle_hash.py:193"
+          "scripts/41_oracle_hash.py:189"
         ],
         "seis.source.hash.DEFAULTS": [
-          "scripts/41_oracle_hash.py:67",
-          "scripts/41_oracle_hash.py:269",
-          "scripts/41_oracle_hash.py:290",
-          "scripts/41_oracle_hash.py:291"
+          "scripts/41_oracle_hash.py:65",
+          "scripts/41_oracle_hash.py:263",
+          "scripts/41_oracle_hash.py:284",
+          "scripts/41_oracle_hash.py:285"
         ],
         "seis.source.hash._catalog.collect": [
-          "scripts/41_oracle_hash.py:68",
-          "scripts/41_oracle_hash.py:268"
+          "scripts/41_oracle_hash.py:66",
+          "scripts/41_oracle_hash.py:262"
         ],
         "seis.source.hash.focal_mechanism_inputs": [
-          "scripts/41_oracle_hash.py:991",
-          "scripts/41_oracle_hash.py:204"
+          "scripts/41_oracle_hash.py:983",
+          "scripts/41_oracle_hash.py:200"
         ],
         "seis.source.hash.io.read_velocity": [
-          "scripts/41_oracle_hash.py:207"
+          "scripts/41_oracle_hash.py:203"
         ],
         "seis.source.hash.TakeoffTable": [
-          "scripts/41_oracle_hash.py:208"
+          "scripts/41_oracle_hash.py:204"
         ],
         "seis.source.hash.takeoff_table": [
-          "scripts/41_oracle_hash.py:210"
+          "scripts/41_oracle_hash.py:206"
         ]
       }
     },
@@ -415,7 +410,7 @@
       "uses": {
         "seis.source.kagan_angle": [
           "scripts/01_mechanisms.py:126",
-          "scripts/41_oracle_hash.py:461"
+          "scripts/41_oracle_hash.py:453"
         ]
       }
     },
@@ -435,8 +430,8 @@
       },
       "uses": {
         "obspy.imaging.beachball.aux_plane": [
-          "scripts/41_oracle_hash.py:60",
-          "scripts/41_oracle_hash.py:511"
+          "scripts/41_oracle_hash.py:58",
+          "scripts/41_oracle_hash.py:503"
         ]
       }
     },
@@ -456,8 +451,8 @@
       },
       "uses": {
         "obspy.imaging.beachball.aux_plane": [
-          "scripts/41_oracle_hash.py:60",
-          "scripts/41_oracle_hash.py:511"
+          "scripts/41_oracle_hash.py:58",
+          "scripts/41_oracle_hash.py:503"
         ]
       }
     },
@@ -477,8 +472,8 @@
       },
       "uses": {
         "obspy.imaging.beachball.aux_plane": [
-          "scripts/41_oracle_hash.py:60",
-          "scripts/41_oracle_hash.py:511"
+          "scripts/41_oracle_hash.py:58",
+          "scripts/41_oracle_hash.py:503"
         ]
       }
     },
@@ -498,9 +493,9 @@
       },
       "uses": {
         "seis.core.geo.gps2dist_azimuth": [
-          "scripts/41_oracle_hash.py:65",
-          "scripts/41_oracle_hash.py:858",
-          "scripts/41_oracle_hash.py:862"
+          "scripts/41_oracle_hash.py:63",
+          "scripts/41_oracle_hash.py:850",
+          "scripts/41_oracle_hash.py:854"
         ]
       }
     }

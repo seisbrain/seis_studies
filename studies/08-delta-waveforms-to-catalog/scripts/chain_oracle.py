@@ -35,7 +35,6 @@ from seis import pick
 from seis.core.velocity import velocity_at
 import seis.test.reference.hypoinverse as ref_hypo
 import seis.test.reference.hypoinverse._fortran as ref_fortran
-import seis.test.reference.hypoinverse.core as ref_core
 import seis.test.reference.hypoinverse.formats as ref_formats
 import seis.locate.hypoinverse.core as hypo_core
 import seis.locate.hypoinverse.io as hypo_io
@@ -236,9 +235,9 @@ class Octo:
             zz = np.linspace(0, r["zdist"] * 0.9, 15)
             gx, gz = (np.ascontiguousarray(g.ravel()) for g in np.meshgrid(x, zz))
             for phase in "PS":
-                for station_z in (-2000.0, 0.0):
-                    a = model.travel_time(gx, gx * 0, gz, phase, 0.0, 0.0, station_z)
-                    b = again.travel_time(gx, gx * 0, gz, phase, 0.0, 0.0, station_z)
+                for station_depth in (-2000.0, 0.0):
+                    a = model.travel_time(gx, gx * 0, gz, phase, 0.0, 0.0, station_depth)
+                    b = again.travel_time(gx, gx * 0, gz, phase, 0.0, 0.0, station_depth)
                     assert np.array_equal(a, b, equal_nan=True), "not the table seis searched"
             table.write(str(path))
             return po.VelocityModel1D(path, tolerance, None, surface[0] / 1000, surface[1] / 1000)
@@ -266,28 +265,28 @@ class Octo:
         km = lambda limits: tuple(float(v) / 1000 for v in limits)  # noqa: E731
         events, assignments = ref_pyocto.associate(
             picks, stations, self._model(po, call), n_threads=1, xlim=km(kw["xlim"]), ylim=km(kw["ylim"]),
-            zlim=km(kw["zlim"]), time_before=float(kw["time_before"]), **settings)
+            zlim=km(kw["depth_range"]), time_before=float(kw["time_before"]), **settings)
         call["pyocto"] = dict(events=events, assignments=assignments, picks=picks, stations=stations)
         if not len(events):
             empty = np.array([], dtype=float)
-            return dict(time=empty, x=empty, y=empty, z=empty, n_picks=np.array([], dtype=np.int64),
+            return dict(time=empty, x=empty, y=empty, depth=empty, n_picks=np.array([], dtype=np.int64),
                         assignment_event=np.array([], dtype=np.int64), assignment_pick=np.array([], dtype=np.int64),
                         assignment_residual=empty)
         position = pd.Series(np.arange(len(events)), index=events["idx"].to_numpy())
         a = assignments.assign(event=position[assignments.event_idx].to_numpy()).sort_values(
             ["event", "pick_idx"], kind="stable")
         return dict(time=events.time.to_numpy(float), x=events.x.to_numpy(float) * 1000,
-                    y=events.y.to_numpy(float) * 1000, z=events.z.to_numpy(float) * 1000,
+                    y=events.y.to_numpy(float) * 1000, depth=events.z.to_numpy(float) * 1000,
                     n_picks=events.picks.to_numpy(np.int64), assignment_event=a.event.to_numpy(np.int64),
                     assignment_pick=rows[a.pick_idx.to_numpy()].astype(np.int64),
                     assignment_residual=a.residual.to_numpy(float))
 
 
 def octo_events(out):
-    """Events of `associate_arrays` output: time, x, y, z (m) and the set of their pick rows."""
+    """Events of `associate_arrays` output: time, x, y, depth (m) and the set of their pick rows."""
     picks = pd.DataFrame({"event": out["assignment_event"], "pick": out["assignment_pick"]})
     sets = picks.groupby("event").pick.apply(frozenset)
-    return pd.DataFrame({"time": out["time"], "x": out["x"], "y": out["y"], "z": out["z"],
+    return pd.DataFrame({"time": out["time"], "x": out["x"], "y": out["y"], "depth": out["depth"],
                          "n_picks": out["n_picks"], "picks": [sets.get(i, frozenset()) for i in range(len(out["time"]))]})
 
 
@@ -300,9 +299,9 @@ def compare_octo(ours, theirs):
     if len(paired):
         out.update(time=float((paired.time_a - paired.time_b).abs().max()),
                    horizontal=float(np.hypot(paired.x_a - paired.x_b, paired.y_a - paired.y_b).max()),
-                   depth=float((paired.z_a - paired.z_b).abs().max()),
+                   depth=float((paired.depth_a - paired.depth_b).abs().max()),
                    identical=int(((paired.time_a == paired.time_b) & (paired.x_a == paired.x_b)
-                                  & (paired.y_a == paired.y_b) & (paired.z_a == paired.z_b)).sum()))
+                                  & (paired.y_a == paired.y_b) & (paired.depth_a == paired.depth_b)).sum()))
         res = pd.DataFrame({"event": ours["assignment_event"], "pick": ours["assignment_pick"],
                             "r": ours["assignment_residual"]}).merge(
             pd.DataFrame({"pick": theirs["assignment_pick"], "r": theirs["assignment_residual"]}), on="pick")
@@ -336,9 +335,7 @@ FILE_INPUTS = dict(
 def file_inputs(workdir):
     """What hyp2000 read in `workdir`, as `hypo.locate_arrays` takes it: the pick times from the phase
     cards (0.01 s), the trial hypocentres from the archive headers (0.01 s, 0.01 minute, 0.01 km), the
-    station coordinates (0.0001 minute, whole metres) and the CRH models (velocities to 0.01 km/s). These
-    decimals are those seis's reference wrapper writes at the study's seis commit, not all of them the
-    files' limit: a CRH velocity below 10 km/s could have three (`crh_three_decimals`)."""
+    station coordinates (0.0001 minute, whole metres) and the CRH models (velocities to 0.001 km/s)."""
     data, _ = hypo_io.read_inputs(Path(workdir) / "seis.sta", Path(workdir) / "seis.phs", trials="header")
     models = {f"{w}_model": hypo_io.read_crh(Path(workdir) / f"seis_{w}.crh")[1] for w in "ps"}
     return data | models
@@ -382,36 +379,6 @@ def stop_iterations(workdir):
     heading), in the order of the events."""
     lines = (Path(workdir) / "seis.prt").read_text().splitlines()
     return [int(lines[i + 1].split()[5]) for i, line in enumerate(lines) if line.startswith(" NSTA NPHS")]
-
-
-def archive_model_depths(workdir):
-    """hyp2000's model depths (km below the model top) from its archive, in the order of the events."""
-    return [x.depth_km for x in ref_formats.read_archive(Path(workdir) / "seis.arc")]
-
-
-def crh_three_decimals(path, velocity_model, wave="P"):
-    """A CRH file as seis's reference wrapper writes it since seis#57 (31a10004): velocities and layer
-    tops with three decimals where the five columns hold them, two otherwise (`crh_number` there).
-    The pinned wrapper writes two. `hycrh.for` reads an explicit decimal point in F5.2."""
-    WRITE_CRH(path, velocity_model, wave)
-    m = ref_formats.km_model(velocity_model)
-    tops = m["depth"].values - m["depth"].values[0]
-
-    def number(value):
-        return next(t for t in (f"{value:5.3f}", f"{value:5.2f}") if len(t) == 5)
-
-    head = Path(path).read_text().splitlines()[0]
-    layers = [number(v) + number(z) for v, z in zip(m["vp" if wave.upper() == "P" else "vs"].values, tops, strict=True)]
-    Path(path).write_text("\n".join([head, *layers]) + "\n")
-
-
-WRITE_CRH = ref_formats.write_crh
-
-
-def hypoinverse_three_decimals(catalog, inventory, model, **settings):
-    """`hypoinverse` with the CRH files of `crh_three_decimals`."""
-    with mock.patch.object(ref_core, "write_crh", crh_three_decimals):
-        return hypoinverse(catalog, inventory, model, **settings)
 
 
 def stopped_at(read, stop, **settings):

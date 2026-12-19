@@ -78,10 +78,10 @@ minimum = 4
 zlim = (-3000, 20000)
 vp = np.array([3400, 5900, 6400, 7500, 7900])
 model = velocity.layered_model(np.array([0, 1400, 15500, 25400, 42000]) - 1500, vp, vp / 1.74)
-table = octo.station_tables(model, inv, xdist=200000, zlim=zlim)
+table = octo.station_tables(model, inv, xdist=200000, depth_range=zlim)
 response = dict(output="VEL", pre_filt=(.3, .6, 25, 40), water_level=60, zero_mean=False, taper=False)
 band = dict(freqmin=2, freqmax=15, corners=4, zerophase=False)
-association = dict(zlim=zlim, n_picks=minimum, n_p_picks=minimum, n_s_picks=0, n_p_and_s_picks=0)
+association = dict(depth_range=zlim, n_picks=minimum, n_p_picks=minimum, n_s_picks=0, n_p_and_s_picks=0)
 vel = st.detrend("linear").taper(.05, max_length=1).remove_response(inv, **response)
 vertical = vel.select(component="Z")
 filtered = vertical.filter("bandpass", **band)
@@ -153,10 +153,9 @@ cards_rows, cards_summary = co.compare_locations(cards_located, oracle_located)
 cards_legacy_rows, cards_legacy_summary = co.compare_locations(cards_legacy_located, oracle_located)
 # The cards are not the only input seis's reference wrapper rounds. It also writes the trial
 # hypocentre (the catalog's origin) to the archive header, to 0.01 s, 0.01 minute and 0.01 km, and the
-# model to CRH files, at this seis commit to 0.01 km/s (this model's P velocities have one decimal, so
-# they are the same). seis starts from the catalog's trial in full. So: both modes on the card times with the
-# header's trial, and with every input as hyp2000 read it, and where each program's iterations stop
-# (seis-hypoinverse PORTING.md at 31a10004, "Reference inputs and the stop test").
+# model to CRH files, to 0.001 km/s. seis starts from the catalog's trial in full. So: both modes on the
+# card times with the header's trial, and with every input as hyp2000 read it, and where each program's
+# iterations stop (seis-hypoinverse PORTING.md, "Reference inputs and the stop test").
 FILE_RUNS = {"card times": ("times",), "card times and header trial": ("times", "trial"),
              "every input as read": tuple(co.FILE_INPUTS)}
 
@@ -346,7 +345,7 @@ def within(observed, tolerance):
 fp = pick_summary["default"]
 summary = dict(
     oracles=dict(response="ObsPy 1.5.2", picks="filterpicker 1.1.0 (Bagagli's NumPy reimplementation of FilterPicker)",
-                 association="PyOcto 0.2.2", location="Hypoinverse 1.41 (hyp2000, seis bbe14a0 vendor/, line endings only)"),
+                 association="PyOcto 0.2.2", location="Hypoinverse 1.41 (hyp2000, seis 12fec0c vendor/, line endings only)"),
     response=dict(tolerance=1e-9, traces=len(response_rows), observed=float(response_rows.relative.max()),
                   identical_samples=int(response_rows.identical.sum()), samples=int(response_rows.samples.sum()),
                   verdict=within(float(response_rows.relative.max()), 1e-9)),

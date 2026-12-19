@@ -1,41 +1,4 @@
 {
-  "zero_weight_picks": [
-    {
-      "event_id": "quakeml:uu.anss.org/Event/UU/60020254",
-      "pick_id": "quakeml:uu.anss.org/Arrival/UU/2735349",
-      "station": "RBU"
-    },
-    {
-      "event_id": "quakeml:uu.anss.org/Event/UU/60020294",
-      "pick_id": "quakeml:uu.anss.org/Arrival/UU/2746269",
-      "station": "GMU"
-    },
-    {
-      "event_id": "quakeml:uu.anss.org/Event/UU/60020304",
-      "pick_id": "quakeml:uu.anss.org/Arrival/UU/2747419",
-      "station": "HRU"
-    },
-    {
-      "event_id": "quakeml:uu.anss.org/Event/UU/60020414",
-      "pick_id": "quakeml:uu.anss.org/Arrival/UU/2790724",
-      "station": "CTU"
-    },
-    {
-      "event_id": "quakeml:uu.anss.org/Event/UU/60363782",
-      "pick_id": "quakeml:uu.anss.org/Arrival/UU/2748719",
-      "station": "NOQ"
-    },
-    {
-      "event_id": "quakeml:uu.anss.org/Event/UU/60020389",
-      "pick_id": "quakeml:uu.anss.org/Arrival/UU/2784609",
-      "station": "MHD"
-    },
-    {
-      "event_id": "quakeml:uu.anss.org/Event/UU/60020389",
-      "pick_id": "quakeml:uu.anss.org/Arrival/UU/2784624",
-      "station": "CWU"
-    }
-  ],
   "travel_time_grid": {
     "original_km": [
       "0.0 28 0.5",
@@ -55,112 +18,14 @@
   "hypodd_O0_identical, dd": true,
   "hypodd_O0_identical, dd-ph2dt": true,
   "ph2dt": {
-    "seis_rows": 15564,
+    "seis_rows": 15648,
     "original_rows": 15648,
-    "common": 15498,
-    "seis_only": 66,
-    "original_only": 150,
-    "largest_time_difference_s": 0.0,
-    "largest_weight_difference": 2.7755575615628914e-17
-  },
-  "ph2dt_zero_weight_picks_removed": {
-    "seis_rows": 15564,
-    "original_rows": 15564,
-    "common": 15564,
+    "common": 15648,
     "seis_only": 0,
     "original_only": 0,
     "largest_time_difference_s": 0.0,
     "largest_weight_difference": 2.7755575615628914e-17
   },
-  "growclust_inputs": [
-    {
-      "run": "GrowClust, original",
-      "against": "GrowClust, seis",
-      "relocated": 118,
-      "against_relocated": 118,
-      "same_relocated": true,
-      "only_in_run": [],
-      "median_horizontal_m": 5.630779302642716,
-      "median_depth_m": 5.562951313728526,
-      "p99_horizontal_m": 25.052578738919497,
-      "p99_depth_m": 22.851960816913493,
-      "largest_horizontal_m": 38.01225251010483,
-      "largest_depth_m": 28.37587821901444
-    },
-    {
-      "run": "GrowClust, double-precision original",
-      "against": "GrowClust, seis",
-      "relocated": 118,
-      "against_relocated": 118,
-      "same_relocated": true,
-      "only_in_run": [],
-      "median_horizontal_m": 0.36763268163620194,
-      "median_depth_m": 0.2549416519146419,
-      "p99_horizontal_m": 0.6752738980930303,
-      "p99_depth_m": 0.495499558778949,
-      "largest_horizontal_m": 0.6863203159273372,
-      "largest_depth_m": 0.49978945802209296
-    },
-    {
-      "run": "GrowClust, original, inputs as the wrapper prints them",
-      "against": "GrowClust, seis",
-      "relocated": 118,
-      "against_relocated": 118,
-      "same_relocated": true,
-      "only_in_run": [],
-      "median_horizontal_m": 9.203044446145064,
-      "median_depth_m": 5.4959454777758765,
-      "p99_horizontal_m": 324.2561316513541,
-      "p99_depth_m": 115.89886718438078,
-      "largest_horizontal_m": 595.2581671158301,
-      "largest_depth_m": 474.7702702500263
-    },
-    {
-      "run": "GrowClust, double-precision original, inputs as the wrapper prints them",
-      "against": "GrowClust, seis",
-      "relocated": 120,
-      "against_relocated": 118,
-      "same_relocated": false,
-      "only_in_run": [
-        60020254,
-        60020324
-      ],
-      "median_horizontal_m": 1.0903241774678718,
-      "median_depth_m": 6.538430552695207,
-      "p99_horizontal_m": 442.22931276755304,
-      "p99_depth_m": 120.98060803185403,
-      "largest_horizontal_m": 625.1552366919532,
-      "largest_depth_m": 1081.7702702500255
-    },
-    {
-      "run": "GrowClust, seis, inputs rounded as the wrapper prints them",
-      "against": "GrowClust, double-precision original, inputs as the wrapper prints them",
-      "relocated": 120,
-      "against_relocated": 120,
-      "same_relocated": true,
-      "only_in_run": [],
-      "median_horizontal_m": 0.37847294398738784,
-      "median_depth_m": 0.2649377550110188,
-      "p99_horizontal_m": 0.6149081476443657,
-      "p99_depth_m": 0.4963231935011869,
-      "largest_horizontal_m": 0.6432401146611674,
-      "largest_depth_m": 0.4976295035294953
-    },
-    {
-      "run": "GrowClust, original, inputs as the wrapper prints them",
-      "against": "GrowClust, original",
-      "relocated": 118,
-      "against_relocated": 118,
-      "same_relocated": true,
-      "only_in_run": [],
-      "median_horizontal_m": 7.385672241266638,
-      "median_depth_m": 3.0000000000001137,
-      "p99_horizontal_m": 327.0105278646116,
-      "p99_depth_m": 110.80999999999948,
-      "largest_horizontal_m": 602.1256106464668,
-      "largest_depth_m": 474.99999999999966
-    }
-  ],
   "growclust_example": {
     "all events": {
       "events": 1616,
@@ -249,27 +114,27 @@
       "all_events": 121,
       "all_events_p50_horizontal_m": 5.302200318444164,
       "all_events_p90_horizontal_m": 14.642721119380424,
-      "all_events_p99_horizontal_m": 24.98234818355567,
+      "all_events_p99_horizontal_m": 24.78465031119411,
       "all_events_p50_depth_m": 5.129789147423125,
       "all_events_p90_depth_m": 15.499789458022661,
       "all_events_p99_depth_m": 22.81703238428889,
       "same_clusters": true,
-      "median_horizontal_m": 5.630779302642716,
-      "p90_horizontal_m": 14.854104967039667,
-      "p99_horizontal_m": 25.052578738919497,
+      "median_horizontal_m": 5.68944195254697,
+      "p90_horizontal_m": 14.68792335827571,
+      "p99_horizontal_m": 24.88453554741217,
       "largest_horizontal_m": 38.01225251010483,
-      "median_depth_m": 5.562951313728526,
+      "median_depth_m": 5.495499265043335,
       "p99_depth_m": 22.851960816913493,
       "p90_depth_m": 15.602474838309986,
       "largest_depth_m": 28.37587821901444,
       "largest_horizontal_at": 60020674,
       "largest_depth_at": 60363642,
       "table_differences": {
-        "median_km": 0.0015301605353408854,
-        "correlation": 0.0003946047447255241,
-        "depth_iqr_km": -0.0008998447098864659,
-        "dip": -0.09335287688217875,
-        "direction": -0.11513048931536218
+        "median_km": 0.001565881579702999,
+        "correlation": 0.00040820728790957883,
+        "depth_iqr_km": -0.0011498447098858833,
+        "dip": -0.09362098474955616,
+        "direction": -0.12114281058768483
       }
     },
     {
@@ -333,123 +198,33 @@
       }
     },
     {
-      "run": "GrowClust, double-precision original, inputs as the wrapper prints them",
-      "relocated": 120,
-      "same_relocated": false,
-      "all_events": 121,
-      "all_events_p50_horizontal_m": 1.09188762381478,
-      "all_events_p90_horizontal_m": 1.4572572139446245,
-      "all_events_p99_horizontal_m": 606.6228017460986,
-      "all_events_p50_depth_m": 6.540438858294806,
-      "all_events_p90_depth_m": 6.976044677095672,
-      "all_events_p99_depth_m": 905.016216200018,
-      "same_clusters": false,
-      "median_horizontal_m": 1.0903241774678718,
-      "p90_horizontal_m": 1.445793727760024,
-      "p99_horizontal_m": 442.22931276755304,
-      "largest_horizontal_m": 625.1552366919532,
-      "median_depth_m": 6.538430552695207,
-      "p99_depth_m": 120.98060803185403,
-      "p90_depth_m": 6.9673991054747475,
-      "largest_depth_m": 1081.7702702500255,
-      "largest_horizontal_at": 60020264,
-      "largest_depth_at": 60020394,
-      "table_differences": {
-        "median_km": 0.004329192634123069,
-        "correlation": 0.00866347644641563,
-        "depth_iqr_km": 0.05360015529011264,
-        "dip": -0.9522201839968929,
-        "direction": 1.7051921285755043
-      }
-    },
-    {
-      "run": "GrowClust, original, inputs as the wrapper prints them",
-      "relocated": 118,
-      "same_relocated": true,
-      "all_events": 121,
-      "all_events_p50_horizontal_m": 9.141938066757998,
-      "all_events_p90_horizontal_m": 19.878170289423696,
-      "all_events_p99_horizontal_m": 313.62190559422976,
-      "all_events_p50_depth_m": 5.3423308485136545,
-      "all_events_p90_depth_m": 17.394615966225047,
-      "all_events_p99_depth_m": 113.53056637840359,
-      "same_clusters": true,
-      "median_horizontal_m": 9.203044446145064,
-      "p90_horizontal_m": 20.0121565796865,
-      "p99_horizontal_m": 324.2561316513541,
-      "largest_horizontal_m": 595.2581671158301,
-      "median_depth_m": 5.4959454777758765,
-      "p99_depth_m": 115.89886718438078,
-      "p90_depth_m": 17.606906550205977,
-      "largest_depth_m": 474.7702702500263,
-      "largest_horizontal_at": 60020264,
-      "largest_depth_at": 60020394,
-      "table_differences": {
-        "median_km": -0.0037334189931814143,
-        "correlation": 0.0035441864178816784,
-        "depth_iqr_km": -0.0008998447098846896,
-        "dip": -0.304459997567605,
-        "direction": -0.5907089052422236
-      }
-    },
-    {
-      "run": "GrowClust, seis, inputs rounded as the wrapper prints them",
-      "relocated": 120,
-      "same_relocated": false,
-      "all_events": 121,
-      "all_events_p50_horizontal_m": 0.9922546281220246,
-      "all_events_p90_horizontal_m": 0.9922546281220781,
-      "all_events_p99_horizontal_m": 606.2864756226393,
-      "all_events_p50_depth_m": 6.535547818275589,
-      "all_events_p90_depth_m": 6.535547818275589,
-      "all_events_p99_depth_m": 905.2907948858647,
-      "same_clusters": false,
-      "median_horizontal_m": 0.9922546281220228,
-      "p90_horizontal_m": 0.9922546281220781,
-      "p99_horizontal_m": 442.3612043089589,
-      "largest_horizontal_m": 624.667576148125,
-      "median_depth_m": 6.535547818275589,
-      "p99_depth_m": 120.96062158220602,
-      "p90_depth_m": 6.535547818275589,
-      "largest_depth_m": 1082.151840445734,
-      "largest_horizontal_at": 60020264,
-      "largest_depth_at": 60020394,
-      "table_differences": {
-        "median_km": 0.004475077914810499,
-        "correlation": 0.008668283885075123,
-        "depth_iqr_km": 0.053821444766914084,
-        "dip": -0.9524650935743821,
-        "direction": 1.7085517849778853
-      }
-    },
-    {
       "run": "HypoDD, original on seis's ph2dt rows",
       "relocated": 121,
       "same_relocated": true,
       "all_events": 121,
-      "all_events_p50_horizontal_m": 0.5722280624634745,
-      "all_events_p90_horizontal_m": 0.8113820761932744,
-      "all_events_p99_horizontal_m": 0.9289131557434869,
-      "all_events_p50_depth_m": 0.28661616688907543,
-      "all_events_p90_depth_m": 0.5348888851948175,
-      "all_events_p99_depth_m": 0.7693814769169194,
+      "all_events_p50_horizontal_m": 0.3090192181306713,
+      "all_events_p90_horizontal_m": 0.6730087216806117,
+      "all_events_p99_horizontal_m": 2.1177004641873767,
+      "all_events_p50_depth_m": 0.39049986568784334,
+      "all_events_p90_depth_m": 0.97273039200374,
+      "all_events_p99_depth_m": 3.8409573481125334,
       "same_clusters": true,
-      "median_horizontal_m": 0.5722280624634745,
-      "p90_horizontal_m": 0.8113820761932744,
-      "p99_horizontal_m": 0.9289131557434869,
-      "largest_horizontal_m": 1.0726123294231782,
-      "median_depth_m": 0.28661616688907543,
-      "p99_depth_m": 0.7693814769169194,
-      "p90_depth_m": 0.5348888851948175,
-      "largest_depth_m": 0.8667257966488151,
-      "largest_horizontal_at": 60020389,
-      "largest_depth_at": 60363822,
+      "median_horizontal_m": 0.3090192181306713,
+      "p90_horizontal_m": 0.6730087216806117,
+      "p99_horizontal_m": 2.1177004641873767,
+      "largest_horizontal_m": 7.0069228996605135,
+      "median_depth_m": 0.39049986568784334,
+      "p99_depth_m": 3.8409573481125334,
+      "p90_depth_m": 0.97273039200374,
+      "largest_depth_m": 29.10397578336621,
+      "largest_horizontal_at": 60366812,
+      "largest_depth_at": 60366812,
       "table_differences": {
-        "median_km": 0.0005401591572465891,
-        "correlation": -1.7984203967813528e-05,
-        "depth_iqr_km": -3.126042132528539e-05,
-        "dip": 0.0006450918837437314,
-        "direction": -0.0034689830285969947
+        "median_km": 2.3151743656191215e-05,
+        "correlation": -9.16228644520789e-06,
+        "depth_iqr_km": 0.0002044122353783706,
+        "dip": -0.03245582423306459,
+        "direction": 0.03320419971427668
       }
     },
     {
@@ -457,59 +232,59 @@
       "relocated": 121,
       "same_relocated": true,
       "all_events": 121,
-      "all_events_p50_horizontal_m": 0.9350641719569146,
-      "all_events_p90_horizontal_m": 3.4330883173357285,
-      "all_events_p99_horizontal_m": 19.887083370531744,
-      "all_events_p50_depth_m": 1.8028376016250292,
-      "all_events_p90_depth_m": 6.691341136491502,
-      "all_events_p99_depth_m": 76.08452687431704,
+      "all_events_p50_horizontal_m": 0.3041677380919702,
+      "all_events_p90_horizontal_m": 0.7554002710816791,
+      "all_events_p99_horizontal_m": 2.1177004641873767,
+      "all_events_p50_depth_m": 0.3967112906968495,
+      "all_events_p90_depth_m": 0.97273039200374,
+      "all_events_p99_depth_m": 3.8409573481125334,
       "same_clusters": true,
-      "median_horizontal_m": 0.9350641719569146,
-      "p90_horizontal_m": 3.4330883173357285,
-      "p99_horizontal_m": 19.887083370531744,
-      "largest_horizontal_m": 127.98646858233003,
-      "median_depth_m": 1.8028376016250292,
-      "p99_depth_m": 76.08452687431704,
-      "p90_depth_m": 6.691341136491502,
-      "largest_depth_m": 193.13879182525363,
-      "largest_horizontal_at": 60020254,
-      "largest_depth_at": 60020254,
+      "median_horizontal_m": 0.3041677380919702,
+      "p90_horizontal_m": 0.7554002710816791,
+      "p99_horizontal_m": 2.1177004641873767,
+      "largest_horizontal_m": 7.877186384055195,
+      "median_depth_m": 0.3967112906968495,
+      "p99_depth_m": 3.8409573481125334,
+      "p90_depth_m": 0.97273039200374,
+      "largest_depth_m": 28.103975783366764,
+      "largest_horizontal_at": 60366812,
+      "largest_depth_at": 60366812,
       "table_differences": {
-        "median_km": -0.0015815952974147507,
-        "correlation": 0.00029136916977801075,
-        "depth_iqr_km": -0.01203126042132574,
-        "dip": -0.03201976497370396,
-        "direction": -0.1448071067663932
+        "median_km": 1.957541390595896e-05,
+        "correlation": -1.1929018443046502e-05,
+        "depth_iqr_km": 0.0002044122353783706,
+        "dip": -0.03217975954143171,
+        "direction": 0.02939995838721643
       }
     },
     {
-      "run": "HypoDD, original with its ph2dt, zero-weight picks removed",
+      "run": "HypoDD, double-precision original on seis's ph2dt rows",
       "relocated": 121,
       "same_relocated": true,
       "all_events": 121,
-      "all_events_p50_horizontal_m": 0.5690665158606181,
-      "all_events_p90_horizontal_m": 0.780811981687328,
-      "all_events_p99_horizontal_m": 0.9624910744355804,
-      "all_events_p50_depth_m": 0.2811994427833753,
-      "all_events_p90_depth_m": 0.5348888851948175,
-      "all_events_p99_depth_m": 0.760905739507578,
+      "all_events_p50_horizontal_m": 0.07361416553558738,
+      "all_events_p90_horizontal_m": 0.1712942473697554,
+      "all_events_p99_horizontal_m": 0.5190433800539052,
+      "all_events_p50_depth_m": 0.24279950918604243,
+      "all_events_p90_depth_m": 0.4753267911095094,
+      "all_events_p99_depth_m": 0.6208183691573055,
       "same_clusters": true,
-      "median_horizontal_m": 0.5690665158606181,
-      "p90_horizontal_m": 0.780811981687328,
-      "p99_horizontal_m": 0.9624910744355804,
-      "largest_horizontal_m": 1.0726123294231782,
-      "median_depth_m": 0.2811994427833753,
-      "p99_depth_m": 0.760905739507578,
-      "p90_depth_m": 0.5348888851948175,
-      "largest_depth_m": 0.7709862091260788,
-      "largest_horizontal_at": 60020389,
-      "largest_depth_at": 60363782,
+      "median_horizontal_m": 0.07361416553558738,
+      "p90_horizontal_m": 0.1712942473697554,
+      "p99_horizontal_m": 0.5190433800539052,
+      "largest_horizontal_m": 0.7122870243711172,
+      "median_depth_m": 0.24279950918604243,
+      "p99_depth_m": 0.6208183691573055,
+      "p90_depth_m": 0.4753267911095094,
+      "largest_depth_m": 0.6719150877652069,
+      "largest_horizontal_at": 60020664,
+      "largest_depth_at": 60020329,
       "table_differences": {
-        "median_km": 0.0005345638178845258,
-        "correlation": -1.3197480877025214e-06,
-        "depth_iqr_km": -3.126042132528539e-05,
-        "dip": 0.00010132285614616876,
-        "direction": -0.0036387792037544386
+        "median_km": -0.0002219265353172739,
+        "correlation": 8.89125491265741e-06,
+        "depth_iqr_km": 0.0002044122353783706,
+        "dip": -0.0015867274574610235,
+        "direction": 0.0004147662573927846
       }
     }
   ],
@@ -547,7 +322,7 @@
     {
       "criterion": "GrowClust: p99 horizontal, all events",
       "tolerance": "<= 75 m",
-      "observed": 24.98234818355567,
+      "observed": 24.78465031119411,
       "met": true
     },
     {
@@ -558,64 +333,46 @@
     },
     {
       "criterion": "HypoDD on seis's ph2dt rows: largest horizontal",
-      "tolerance": "< 6.7 m",
-      "observed": 1.0726123294231782,
-      "met": true
+      "tolerance": "< 0.75 m",
+      "observed": 7.0069228996605135,
+      "met": false
     },
     {
       "criterion": "HypoDD on seis's ph2dt rows: largest depth",
-      "tolerance": "< 7.8 m",
-      "observed": 0.8667257966488151,
-      "met": true
+      "tolerance": "< 2.05 m",
+      "observed": 29.10397578336621,
+      "met": false
     },
     {
       "criterion": "ph2dt and HypoDD, end to end: largest horizontal",
-      "tolerance": "< 6.7 m",
-      "observed": 127.98646858233003,
+      "tolerance": "< 0.75 m",
+      "observed": 7.877186384055195,
       "met": false
     },
     {
       "criterion": "ph2dt and HypoDD, end to end: largest depth",
-      "tolerance": "< 7.8 m",
-      "observed": 193.13879182525363,
+      "tolerance": "< 2.05 m",
+      "observed": 28.103975783366764,
       "met": false
     },
     {
       "criterion": "ph2dt rows: the same rows",
       "tolerance": "identical (times to the printed millisecond, weights to 1e-9)",
-      "observed": false,
-      "met": false
-    },
-    {
-      "criterion": "ph2dt rows: the same rows, zero-weight picks removed from the original's input",
-      "tolerance": "identical (times to the printed millisecond, weights to 1e-9)",
       "observed": true,
-      "met": true
-    },
-    {
-      "criterion": "ph2dt and HypoDD, zero-weight picks removed from the original's input: largest horizontal",
-      "tolerance": "< 6.7 m",
-      "observed": 1.0726123294231782,
-      "met": true
-    },
-    {
-      "criterion": "ph2dt and HypoDD, zero-weight picks removed from the original's input: largest depth",
-      "tolerance": "< 7.8 m",
-      "observed": 0.7709862091260788,
       "met": true
     }
   ],
   "verdicts": {
     "correlation delays": "none: no original program",
     "GrowClust": "differs: documented deviation",
-    "ph2dt and HypoDD": "differs: seis defect"
+    "ph2dt and HypoDD": "differs: documented deviation"
   },
   "builds": {
-    "xcordata": "GrowClust's xcordata.txt: dt and rxcor with %.17g (an in-memory copy of the wrapper's write_inputs); the runs 'inputs as the wrapper prints them': %.5f and %.4f, bbe14a0's",
     "growclust": "SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
     "upstream": "GROWCLUST_UPSTREAM_SRC compiled with gfortran -O3 -mcmodel=medium, and -O0",
     "double_precision": "-O3 -fdefault-real-8 -fdefault-double-8 -mcmodel=medium",
     "hypodd": "SEIS_BIN_DIR/ph2dt and hypoDD: HypoDD 2.1b, seis's reference build (CMake Release, -O3)",
-    "hypodd_O0": "HYPODD_O0_BIN_DIR/hypoDD, the same source built with -O0"
+    "hypodd_O0": "HYPODD_O0_BIN_DIR/hypoDD, the same source built with -O0",
+    "hypodd_f64": "HYPODD_F64_BIN_DIR/hypoDD, the same source built with -O3 -fdefault-real-8 -fdefault-double-8"
   }
 }

@@ -534,7 +534,7 @@ report["hypoinverse"]["events"] = dict(
     outside_and_diverged=int(per_event.diverged.sum()),
     outside_and_not_diverged=int((~per_event.within & ~per_event.diverged).sum()))
 # NonLinLoc against the tolerances of seis's oracle tests of NonLinLoc (tests/oracle_tests/
-# test_nonlinloc.py at bbe14a0, as in study 07), over all 16 solutions: seis's own grids, and
+# test_nonlinloc.py at 12fec0c, as in study 07), over all 16 solutions: seis's own grids, and
 # seis's locator on the original's (Grid2Time's) grids
 n = cmp[cmp.program == "NonLinLoc"]
 own, on_theirs = n[n.comparison == "seis / original"], n[n.comparison == "seis on the original's grids / original"]

@@ -19,13 +19,17 @@
 # - an .oracle callout is not a collapsed note (.callout-note and exactly
 #   collapse="true"), its title (the first line in it) is not in that form,
 #   it has no text under the title, or it is not closed;
-# - the list names a study that does not exist, or one that has its oracle
-#   callouts now.
+# - an .oracle callout with the verdict "differs: not explained" has no link
+#   to an issue of seisbrain/seis or seisbrain/seis_studies, and its study is
+#   not listed in tools/issues-pending.txt;
+# - a list names a study that does not exist, or one that does not need it
+#   any more.
 # Examples in fenced code blocks and HTML comments do not count.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 shopt -s nullglob  # for studies/*/index.qmd
 list=tools/oracles-pending.txt
+issues=tools/issues-pending.txt
 # The verdicts of a title (CONTRIBUTING.md, "Oracles"), and its longest length.
 VERDICTS="identical|agrees within tolerance|agrees within random variation|differs: documented deviation|differs: seis defect|differs: not explained"
 LONGEST=70
@@ -35,17 +39,18 @@ UNCHECKED="The question|Data|Methods|Changes since the previous run|Bugs and fri
 status=0
 fail() { echo "$*" >&2; status=1; }
 
-# The listed studies: one folder per line; "#" starts a comment. (No arrays
-# or mapfile: macOS runs this with bash 3.2.)
+# pending LIST: the studies in it, one folder per line; "#" starts a comment.
+# (No arrays or mapfile: macOS runs this with bash 3.2.)
 pending() {
-  [ -f "$list" ] || return 0
-  sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$list"
+  [ -f "$1" ] || return 0
+  sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$1"
 }
-listed() { pending | grep -qxF -- "$1"; }
+listed() { pending "$2" | grep -qxF -- "$1"; }  # listed STUDY LIST
 
 # scan FILE: one line per .oracle callout, "callout<TAB><line><TAB><problem>",
-# with an empty problem for a good one, and one per section without one,
-# "section<TAB><line><TAB><heading>". Front matter, code blocks (a closing
+# with an empty problem for a good one, one per "not explained" callout that
+# links no issue, "issue<TAB><line><TAB>", and one per section without a
+# callout, "section<TAB><line><TAB><heading>". Front matter, code blocks (a closing
 # fence has the opening's character and at least its length) and HTML
 # comments do not count.
 scan() {
@@ -54,7 +59,11 @@ scan() {
     BEGIN { nu = split(unchecked, u, "|") }
     function run(s, c,   n) { n = 0; while (substr(s, n + 1, 1) == c) n++; return n }
     function add(p) { problem = (problem ? problem "; " : "") p }
-    function finish() { print "callout\t" start "\t" problem; state = 0 }
+    function finish() {
+      print "callout\t" start "\t" problem
+      if (unexplained && !linked) print "issue\t" start "\t"
+      state = 0
+    }
     function section(h,   bare, k) {
       done_section()
       h = substr(h, 4); sub(/[[:space:]]*[{][^}]*[}][[:space:]]*$/, "", h); sub(/[[:space:]]+$/, "", h)
@@ -106,7 +115,7 @@ scan() {
     }
     line == $0 && n >= 3 { code = 1; fc = c; fl = n; if (state == 2) body = 1; next }
     state == 0 && line ~ /^:::+[[:space:]]*[{]/ && line ~ /[{][^}]*[.]oracle([[:space:]}]|$)/ {
-      state = 1; start = NR; depth = 1; problem = ""; shas = 1
+      state = 1; start = NR; depth = 1; problem = ""; shas = 1; unexplained = linked = 0
       if (line !~ /[{][^}]*[.]callout-note([[:space:]}]|$)/) add("it is not a note callout (.callout-note)")
       if (line !~ /[{[:space:]]collapse="true"([[:space:]}]|$)/) add("it is not collapsed (collapse=\"true\")")
       next
@@ -116,6 +125,7 @@ scan() {
       t = substr(line, 4); sub(/[[:space:]]+$/, "", t)
       if (line !~ /^## / || !titled(t))
         add("its title (the first line in it) is not \"## Oracle: <program> <version> — <verdict>\" with a verdict of CONTRIBUTING.md, or \"## Oracle: none — <reason>\"")
+      unexplained = t ~ / — differs: not explained$/
       w = t; gsub(/—/, "-", w)
       if (length(w) > longest + 0) add("its title has " length(w) " characters, more than " longest)
       if (line ~ /^:::+[[:space:]]*$/) { finish(); next }
@@ -128,6 +138,7 @@ scan() {
     state == 2 {
       if (line ~ /^:::+[[:space:]]*[^[:space:]:]/) depth++
       if (line !~ /^[[:space:]]*$/) body = 1
+      if (line ~ /\]\(https:\/\/github[.]com\/seisbrain\/(seis|seis_studies)\/issues\/[0-9]+(#[^)]*)?\)/) linked = 1
     }
     END { if (state) { add("it is not closed (:::)"); finish() }; done_section() }
   ' "$1"
@@ -138,20 +149,26 @@ for page in studies/*/index.qmd; do
   case ${study#studies/} in _* | .*) continue ;; esac
   found=$(scan "$page")
   if ! printf '%s\n' "$found" | grep -q '^callout'; then
-    listed "$study" || fail "$page has no oracle callout: compare its results with the original programs (CONTRIBUTING.md, \"Oracles\"), or list $study in $list with the reason"
+    listed "$study" "$list" || fail "$page has no oracle callout: compare its results with the original programs (CONTRIBUTING.md, \"Oracles\"), or list $study in $list with the reason"
     continue
   fi
-  if listed "$study"; then fail "$study has its oracle callouts now: remove it from $list"; fi
+  if listed "$study" "$list"; then fail "$study has its oracle callouts now: remove it from $list"; fi
+  if listed "$study" "$issues" && ! printf '%s\n' "$found" | grep -q '^issue'; then
+    fail "$study links an issue in every \"not explained\" callout now: remove it from $issues"
+  fi
   while IFS="$(printf '\t')" read -r kind line text; do
     case $kind in
       callout) [ -z "$text" ] || fail "$page:$line: an oracle callout where $text" ;;
+      issue) listed "$study" "$issues" || fail "$page:$line: an oracle callout with the verdict \"differs: not explained\" without a link to the issue of seisbrain/seis or seisbrain/seis_studies that tracks it (CONTRIBUTING.md, \"Oracles\")" ;;
       section) fail "$page:$line: the section \"$text\" has no oracle callout: add one (\"## Oracle: none — <reason>\" where no original program can check it), or add the heading to UNCHECKED in tools/check_oracles.sh if the section states no result" ;;
     esac
   done <<EOF
 $found
 EOF
 done
-while IFS= read -r study; do
-  [ -f "$study/index.qmd" ] || fail "$list names $study, which has no index.qmd"
-done < <(pending)
+for file in "$list" "$issues"; do
+  while IFS= read -r study; do
+    [ -f "$study/index.qmd" ] || fail "$file names $study, which has no index.qmd"
+  done < <(pending "$file")
+done
 exit $status

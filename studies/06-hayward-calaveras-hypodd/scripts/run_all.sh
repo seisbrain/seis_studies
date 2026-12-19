@@ -18,16 +18,14 @@ bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 
 $PY scripts/01_compare.py
 $PY scripts/02_figures.py
-$PY scripts/03_depth_scale.py
 
 # The oracles: the original ph2dt and hypoDD (HypoDD 2.1b) on the same inputs, run as black boxes,
 # against the results above (each first checks that the installed seis reproduces them).
 # SEIS_BIN_DIR is the folder of the programs seis's scripts/build_reference.sh builds with
-# SEIS_HYPODD=ON; HYPODD_O0_BIN_DIR, if set, that of an unoptimised build, and HYPODD_F64_BIN_DIR
-# that of a build with -fdefault-real-8 -fdefault-double-8, an experiment for study 12 (REPRODUCE.md).
+# SEIS_HYPODD=ON; HYPODD_O0_BIN_DIR, if set, that of an unoptimised build (REPRODUCE.md).
 $PY scripts/40_oracle_ph2dt.py         # results/oracle_ph2dt.json
 $PY scripts/41_oracle_hypodd.py        # results/oracle_*.csv|json
-$PY scripts/42_oracle_figures.py       # fig/oracle_residuals.*, fig/oracle_iterations.*
+$PY scripts/42_oracle_figures.py       # fig/oracle_residuals.*
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
@@ -47,6 +45,6 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "12fec0c42d1641ef5de059da12d05f4818e26159" \
   --program "HypoDD=2.1b" \
-  --note "Oracle builds, conda-forge gfortran 15.3: ph2dt and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) by seis's build_reference.sh with SEIS_HYPODD=ON (CMake Release: -O3 -std=legacy -fallow-argument-mismatch -mcmodel=medium), and hypoDD and ph2dt at -O0 (CMake Debug, HYPODD_O0_BIN_DIR), and, as an experiment, hypoDD with -fdefault-real-8 -fdefault-double-8 added (HYPODD_F64_BIN_DIR), which the committed results include. The study itself ran on 2026-12-17 (the page's date); this record is of its end-to-end rerun with the oracle comparisons."
+  --note "Oracle builds, conda-forge gfortran 15.3: ph2dt and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) by seis's build_reference.sh with SEIS_HYPODD=ON (CMake Release: -O3 -std=legacy -fallow-argument-mismatch -mcmodel=medium), and hypoDD and ph2dt at -O0 (CMake Debug, HYPODD_O0_BIN_DIR), which the committed results include."

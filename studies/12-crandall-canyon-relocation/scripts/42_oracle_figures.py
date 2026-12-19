@@ -54,7 +54,7 @@ if "--redraw" in sys.argv:
     draw_figure("oracle_offsets", offsets)
 else:
     e = pd.read_csv(STUDY / "results" / "oracle_events.csv")
-    # the double-precision build of GrowClust only (hypoDD's is in the text)
+    # the double-precision build of GrowClust only
     e = e[e.test.eq("collapse kept") & e.relocated & (e.run.isin(["seis", "original"])
                                                      | (e.run.eq("double-precision original") & e.program.eq("GrowClust")))]
     rows = []
