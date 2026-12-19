@@ -2,7 +2,10 @@
   "files": [
     "scripts/01_pairs.py",
     "scripts/02_figures.py",
+    "scripts/41_oracle_relocation.py",
+    "scripts/42_oracle_figures.py",
     "scripts/fetch_obsplus.py",
+    "scripts/figures.py",
     "scripts/plotstyle.py",
     "scripts/repro/empty_cluster.py"
   ],
@@ -26,19 +29,24 @@
           "scripts/01_pairs.py:14"
         ],
         "seis.core.velocity": [
-          "scripts/01_pairs.py:14"
+          "scripts/01_pairs.py:14",
+          "scripts/41_oracle_relocation.py:54"
         ],
         "seis.locate": [
-          "scripts/01_pairs.py:17"
+          "scripts/01_pairs.py:17",
+          "scripts/41_oracle_relocation.py:53"
         ],
         "seis.waveform": [
-          "scripts/01_pairs.py:18"
+          "scripts/01_pairs.py:18",
+          "scripts/41_oracle_relocation.py:57"
         ],
         "seis.locate.growclust": [
-          "scripts/01_pairs.py:19"
+          "scripts/01_pairs.py:19",
+          "scripts/41_oracle_relocation.py:58"
         ],
         "seis.locate.hypodd": [
           "scripts/01_pairs.py:20",
+          "scripts/41_oracle_relocation.py:59",
           "scripts/repro/empty_cluster.py:7"
         ],
         "seis.core.channel_table": [
@@ -46,21 +54,26 @@
         ],
         "seis.core.velocity.layered_model": [
           "scripts/01_pairs.py:99",
+          "scripts/41_oracle_relocation.py:105",
           "scripts/repro/empty_cluster.py:6",
           "scripts/repro/empty_cluster.py:9"
         ],
         "seis.waveform.from_obspy": [
-          "scripts/01_pairs.py:136"
+          "scripts/01_pairs.py:136",
+          "scripts/41_oracle_relocation.py:111"
         ],
         "seis.locate.catalog_differential_times": [
-          "scripts/01_pairs.py:139"
+          "scripts/01_pairs.py:139",
+          "scripts/41_oracle_relocation.py:117"
         ],
         "seis.waveform.correlation_differential_times": [
           "scripts/01_pairs.py:140",
-          "scripts/01_pairs.py:145"
+          "scripts/01_pairs.py:145",
+          "scripts/41_oracle_relocation.py:118"
         ],
         "seis.locate.events_table": [
-          "scripts/01_pairs.py:239"
+          "scripts/01_pairs.py:239",
+          "scripts/41_oracle_relocation.py:121"
         ],
         "seis.core.times.epoch_seconds": [
           "scripts/01_pairs.py:247"
@@ -85,10 +98,74 @@
           "scripts/repro/empty_cluster.py:22"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/01_pairs.py:357"
+          "scripts/01_pairs.py:357",
+          "scripts/41_oracle_relocation.py:394",
+          "scripts/41_oracle_relocation.py:153"
         ],
         "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:359"
+          "scripts/01_pairs.py:359",
+          "scripts/41_oracle_relocation.py:454",
+          "scripts/41_oracle_relocation.py:494",
+          "scripts/41_oracle_relocation.py:567",
+          "scripts/41_oracle_relocation.py:580",
+          "scripts/41_oracle_relocation.py:155",
+          "scripts/41_oracle_relocation.py:221"
+        ],
+        "seis.core._relative.event_numbers": [
+          "scripts/41_oracle_relocation.py:55",
+          "scripts/41_oracle_relocation.py:125",
+          "scripts/41_oracle_relocation.py:490",
+          "scripts/41_oracle_relocation.py:518"
+        ],
+        "seis.io": [
+          "scripts/41_oracle_relocation.py:56"
+        ],
+        "seis.test.reference.growclust": [
+          "scripts/41_oracle_relocation.py:60"
+        ],
+        "seis.test.reference.growclust.core": [
+          "scripts/41_oracle_relocation.py:61",
+          "scripts/41_oracle_relocation.py:179",
+          "scripts/41_oracle_relocation.py:186"
+        ],
+        "seis.test.reference.hypodd": [
+          "scripts/41_oracle_relocation.py:62"
+        ],
+        "seis.test.reference.growclust.core.read_catalog": [
+          "scripts/41_oracle_relocation.py:63",
+          "scripts/41_oracle_relocation.py:187"
+        ],
+        "seis.test.reference.hypodd.core._read_reloc": [
+          "scripts/41_oracle_relocation.py:64",
+          "scripts/41_oracle_relocation.py:463",
+          "scripts/41_oracle_relocation.py:497",
+          "scripts/41_oracle_relocation.py:202",
+          "scripts/41_oracle_relocation.py:531"
+        ],
+        "seis.test.reference.growclust.core.write_inputs": [
+          "scripts/41_oracle_relocation.py:164",
+          "scripts/41_oracle_relocation.py:165",
+          "scripts/41_oracle_relocation.py:179",
+          "scripts/41_oracle_relocation.py:186"
+        ],
+        "seis.test.reference.growclust.core.__dict__": [
+          "scripts/41_oracle_relocation.py:167"
+        ],
+        "seis.io.read_velocity_model": [
+          "scripts/41_oracle_relocation.py:391"
+        ],
+        "seis.test.reference.hypodd.relocate": [
+          "scripts/41_oracle_relocation.py:459",
+          "scripts/41_oracle_relocation.py:495",
+          "scripts/41_oracle_relocation.py:200",
+          "scripts/41_oracle_relocation.py:526"
+        ],
+        "seis.locate.hypodd.io.read_inputs": [
+          "scripts/41_oracle_relocation.py:580",
+          "scripts/41_oracle_relocation.py:221"
+        ],
+        "seis.test.reference.growclust.relocate": [
+          "scripts/41_oracle_relocation.py:183"
         ],
         "seis.locate.hypodd.STATUS": [
           "scripts/repro/empty_cluster.py:23"
@@ -113,7 +190,11 @@
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_pairs.py:10",
           "scripts/01_pairs.py:422",
-          "scripts/01_pairs.py:42"
+          "scripts/01_pairs.py:42",
+          "scripts/41_oracle_relocation.py:52",
+          "scripts/41_oracle_relocation.py:82",
+          "scripts/41_oracle_relocation.py:262",
+          "scripts/41_oracle_relocation.py:624"
         ],
         "obspy": [
           "scripts/01_pairs.py:12"
@@ -123,7 +204,8 @@
           "scripts/01_pairs.py:187"
         ],
         "seis.waveform.from_obspy": [
-          "scripts/01_pairs.py:136"
+          "scripts/01_pairs.py:136",
+          "scripts/41_oracle_relocation.py:111"
         ]
       }
     },
@@ -145,7 +227,11 @@
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_pairs.py:10",
           "scripts/01_pairs.py:422",
-          "scripts/01_pairs.py:42"
+          "scripts/01_pairs.py:42",
+          "scripts/41_oracle_relocation.py:52",
+          "scripts/41_oracle_relocation.py:82",
+          "scripts/41_oracle_relocation.py:262",
+          "scripts/41_oracle_relocation.py:624"
         ],
         "obspy": [
           "scripts/01_pairs.py:12"
@@ -155,7 +241,8 @@
           "scripts/01_pairs.py:187"
         ],
         "seis.waveform.from_obspy": [
-          "scripts/01_pairs.py:136"
+          "scripts/01_pairs.py:136",
+          "scripts/41_oracle_relocation.py:111"
         ]
       }
     },
@@ -177,7 +264,11 @@
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_pairs.py:10",
           "scripts/01_pairs.py:422",
-          "scripts/01_pairs.py:42"
+          "scripts/01_pairs.py:42",
+          "scripts/41_oracle_relocation.py:52",
+          "scripts/41_oracle_relocation.py:82",
+          "scripts/41_oracle_relocation.py:262",
+          "scripts/41_oracle_relocation.py:624"
         ],
         "obspy": [
           "scripts/01_pairs.py:12"
@@ -187,7 +278,8 @@
           "scripts/01_pairs.py:187"
         ],
         "seis.waveform.from_obspy": [
-          "scripts/01_pairs.py:136"
+          "scripts/01_pairs.py:136",
+          "scripts/41_oracle_relocation.py:111"
         ]
       }
     },
@@ -206,14 +298,17 @@
       },
       "uses": {
         "seis.waveform": [
-          "scripts/01_pairs.py:18"
+          "scripts/01_pairs.py:18",
+          "scripts/41_oracle_relocation.py:57"
         ],
         "seis.waveform.from_obspy": [
-          "scripts/01_pairs.py:136"
+          "scripts/01_pairs.py:136",
+          "scripts/41_oracle_relocation.py:111"
         ],
         "seis.waveform.correlation_differential_times": [
           "scripts/01_pairs.py:140",
-          "scripts/01_pairs.py:145"
+          "scripts/01_pairs.py:145",
+          "scripts/41_oracle_relocation.py:118"
         ]
       }
     },
@@ -233,7 +328,8 @@
       },
       "uses": {
         "seis.locate.growclust": [
-          "scripts/01_pairs.py:19"
+          "scripts/01_pairs.py:19",
+          "scripts/41_oracle_relocation.py:58"
         ],
         "seis.locate.growclust.DEFAULTS": [
           "scripts/01_pairs.py:258",
@@ -247,7 +343,9 @@
           "scripts/01_pairs.py:281"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/01_pairs.py:357"
+          "scripts/01_pairs.py:357",
+          "scripts/41_oracle_relocation.py:394",
+          "scripts/41_oracle_relocation.py:153"
         ]
       }
     },
@@ -267,7 +365,8 @@
       },
       "uses": {
         "seis.locate.growclust": [
-          "scripts/01_pairs.py:19"
+          "scripts/01_pairs.py:19",
+          "scripts/41_oracle_relocation.py:58"
         ],
         "seis.locate.growclust.DEFAULTS": [
           "scripts/01_pairs.py:258",
@@ -281,7 +380,9 @@
           "scripts/01_pairs.py:281"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/01_pairs.py:357"
+          "scripts/01_pairs.py:357",
+          "scripts/41_oracle_relocation.py:394",
+          "scripts/41_oracle_relocation.py:153"
         ]
       }
     },
@@ -302,6 +403,7 @@
       "uses": {
         "seis.locate.hypodd": [
           "scripts/01_pairs.py:20",
+          "scripts/41_oracle_relocation.py:59",
           "scripts/repro/empty_cluster.py:7"
         ],
         "seis.locate.hypodd.relocate_arrays": [
@@ -313,7 +415,17 @@
           "scripts/repro/empty_cluster.py:22"
         ],
         "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:359"
+          "scripts/01_pairs.py:359",
+          "scripts/41_oracle_relocation.py:454",
+          "scripts/41_oracle_relocation.py:494",
+          "scripts/41_oracle_relocation.py:567",
+          "scripts/41_oracle_relocation.py:580",
+          "scripts/41_oracle_relocation.py:155",
+          "scripts/41_oracle_relocation.py:221"
+        ],
+        "seis.locate.hypodd.io.read_inputs": [
+          "scripts/41_oracle_relocation.py:580",
+          "scripts/41_oracle_relocation.py:221"
         ],
         "seis.locate.hypodd.STATUS": [
           "scripts/repro/empty_cluster.py:23"
@@ -336,6 +448,7 @@
       "uses": {
         "seis.locate.hypodd": [
           "scripts/01_pairs.py:20",
+          "scripts/41_oracle_relocation.py:59",
           "scripts/repro/empty_cluster.py:7"
         ],
         "seis.locate.hypodd.relocate_arrays": [
@@ -347,7 +460,17 @@
           "scripts/repro/empty_cluster.py:22"
         ],
         "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:359"
+          "scripts/01_pairs.py:359",
+          "scripts/41_oracle_relocation.py:454",
+          "scripts/41_oracle_relocation.py:494",
+          "scripts/41_oracle_relocation.py:567",
+          "scripts/41_oracle_relocation.py:580",
+          "scripts/41_oracle_relocation.py:155",
+          "scripts/41_oracle_relocation.py:221"
+        ],
+        "seis.locate.hypodd.io.read_inputs": [
+          "scripts/41_oracle_relocation.py:580",
+          "scripts/41_oracle_relocation.py:221"
         ],
         "seis.locate.hypodd.STATUS": [
           "scripts/repro/empty_cluster.py:23"
@@ -371,7 +494,8 @@
       "uses": {
         "seis.waveform.correlation_differential_times": [
           "scripts/01_pairs.py:140",
-          "scripts/01_pairs.py:145"
+          "scripts/01_pairs.py:145",
+          "scripts/41_oracle_relocation.py:118"
         ]
       }
     },
@@ -392,7 +516,8 @@
       "uses": {
         "seis.waveform.correlation_differential_times": [
           "scripts/01_pairs.py:140",
-          "scripts/01_pairs.py:145"
+          "scripts/01_pairs.py:145",
+          "scripts/41_oracle_relocation.py:118"
         ]
       }
     },
@@ -416,7 +541,13 @@
           "scripts/repro/empty_cluster.py:20"
         ],
         "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:359"
+          "scripts/01_pairs.py:359",
+          "scripts/41_oracle_relocation.py:454",
+          "scripts/41_oracle_relocation.py:494",
+          "scripts/41_oracle_relocation.py:567",
+          "scripts/41_oracle_relocation.py:580",
+          "scripts/41_oracle_relocation.py:155",
+          "scripts/41_oracle_relocation.py:221"
         ]
       }
     }

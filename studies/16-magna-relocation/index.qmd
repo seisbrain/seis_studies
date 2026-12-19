@@ -24,6 +24,18 @@ A Utah network seismologist wants a quick relocated catalog of the 2020 Magna se
 - **HypoDD** relocated all 121: median distance 0.53 km, correlation 0.746, depth interquartile range 0.97 km, plane dipping 21° toward 239°.
 - **Acceptance** (one relocation must meet all limits): HypoDD meets 5 of 6, missing the pairwise-distance correlation; GrowClust also meets 4 of 6, missing the correlation by 0.004 and the dip direction by 3.6°.
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: GrowClust 53226cf — differs: documented deviation
+
+The original GrowClust relocates the same 118 events in one cluster, and every number of the summary differs by at most 0.002 km or 0.12° (correlation 0.897 against 0.896, both below 0.90). Over all 121 events, the population of seis's tests against this single-precision program, single events differ by a median 5.3 m horizontally and 5.1 m in depth, more than those tests allow (1.5 m), and by a 99th percentile of 25 m and 23 m, within their 75 m and 600 m. That is single precision (seis's GrowClust PORTING.md, deviation 1): the original compiled in double precision reproduces seis within 0.69 m horizontally and 0.50 m in depth. Given the input as seis's reference wrapper prints it (times to 5 decimals, coefficients to 4), the originals move 60020264 by up to 625 m, and the double-precision build relocates two more events ([2. Results](#results)).
+:::
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ph2dt and hypoDD 2.1b — differs: seis defect
+
+hypoDD 2.1b, given seis's ph2dt rows and correlation times, reproduces seis's relocation within 1.1 m horizontally and 0.9 m in depth, the summary's distances within 0.001 km, its correlation within 0.0001 and its angles within 0.004°. The original ph2dt on the same picks writes 15,648 rows where seis writes 15,564, because seis never uses the 7 picks whose arrivals weigh them 0, where the original, with the same minimum weight of 0, uses them; without those 7 picks the original writes seis's rows exactly. seis's documentation says such picks are used. End to end, the differences reach 128 m and 193 m, and the summary's distances move by at most 0.012 km (depth interquartile range 0.954 against 0.966 km), its correlation by 0.0003 and its angles by 0.14° (dip direction 238.7° against 238.9°), with the same acceptance ([2. Results](#results)).
+:::
+
 ## 1. Data
 
 The ComCat events of 2020-03-18T13:00 to 2020-03-20T13:10 near Magna with M ≥ 2 (123 events; ComCat refused one event's phase data, and one has no UUSS origin), the UUSS phase data of the other 121 (3,981 picks), every component of each picked UU instrument from 10 s before to 40 s after each origin (6,494 traces, from EarthScope), the UU station metadata, and the relocated catalog of Pang et al. (2020) from the ISC repository. The velocity model is the UUSS Wasatch Front model (layer tops 0, 1.4, 15.5, 25.4 and 42 km below a 1.5 km datum, Vp 3.4–7.9 km/s, Vp/Vs 1.74).
@@ -51,9 +63,54 @@ Each catalog is compared with Pang's locations of the same events, after removin
 
 ![North–south sections, with the same events as the map.](fig/north.png){#fig-north fig-alt="The dense cluster becomes shallower to the north in the relocated sections, with fewer extreme depths than in the starting catalog."}
 
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — no original program; ObsPy checks every lag
+
+seis's `wf.correlation_differential_times` is not a rewrite of an earlier program, so the delays have no oracle of their own. The independent check is study 12's. ObsPy's `correlate_template` is a normalised template match on the same filtered samples, with the components of an S pick averaged as seis averages them. It finds all 12,341 accepted lags (cc ≥ 0.7; 11,675 P and 666 S) within half a sample of seis's refined lags (at most 0.49999 samples, median 0.25; [`results/oracle_delays.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/oracle_delays.csv), [`scripts/42_oracle_delays.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/scripts/42_oracle_delays.py)). The original GrowClust below gets the delays as seis used them, in full. hypoDD gets them as seis's reference wrapper prints them in `dt.cc`, the times to 6 decimals and the weights to 4.
+:::
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: GrowClust 53226cf — differs: documented deviation
+
+The original GrowClust relocates the same 118 events in one cluster, as seis does. Over all 121 events, single events differ by a median 5.3 m horizontally and 5.1 m in depth (90th percentile 14.6 m and 15.5 m, 99th 25.0 m and 22.8 m); over the 118 relocated, by a median 5.6 m and 5.6 m, at most 38 m horizontally at event 60020674 and 28 m in depth at 60363642. Against this single-precision program seis's own tests allow, over all events, a median of 1.5 m, a 90th percentile of 30 m and 60 m and a 99th of 75 m and 600 m (seis's GrowClust PORTING.md, "Tolerances"). The percentiles are within those bounds and the medians are not. The original compiled with every real in double precision reproduces seis: the same 118 events and cluster, within 0.69 m horizontally and 0.50 m in depth.
+
+| Criterion | Limit | GrowClust, seis | GrowClust, original | GrowClust, double precision (experiment) |
+|---|---|---|---|---|
+| Events relocated | ≥ 100 | 118 | 118 | 118 |
+| Median 3D distance to Pang | ≤ 0.6 km | 0.443 km | 0.445 km | 0.443 km |
+| Pairwise-distance correlation | ≥ 0.90 | 0.896 | 0.897 | 0.896 |
+| Depth interquartile range | ≤ 1.1 km | 0.992 km | 0.991 km | 0.992 km |
+| Plane dip | 15–30° | 24.3° | 24.2° | 24.3° |
+| Plane dip direction | 177–243° | 246.6° | 246.5° | 246.6° |
+
+: The page's table from each run ([`results/oracle_metrics.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/oracle_metrics.csv), [`results/oracle_relocation.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/oracle_relocation.json)). With either original, GrowClust meets the same 4 of the 6 limits.
+
+The differences from the double-precision build are single precision (deviation 1): near ties in the merges and the grid search resolve differently. The 1.5 m median bound is over all 1,616 events of GrowClust's example, most of which neither program relocates; over the 734 it relocates, seis's medians against the single-precision original there are 9.0 m horizontally and 12.1 m in depth, larger than the 5.6 m here. seis given the original's rounded fine model (deviation 2) relocates exactly as before, and both programs use the same travel-time grid, 0–28 km by 0.5 km in depth and 0–113 km by 1 km in distance.
+
+The oracle runs get the differential times and correlation coefficients in full. seis's reference wrapper (`seis.test.reference.growclust`) prints them to 5 and 4 decimals in `xcordata.txt`, and with that input the originals depart from seis further. The single-precision original then differs by a median 9.2 m horizontally and 5.5 m in depth, up to 595 m and 475 m at events 60020264 and 60020394. The double-precision build relocates two more events, 60020254 and 60020324, and moves 60020264 by 625 m horizontally and 60020394 by 1,082 m in depth. The rounding alone changes which mergers pass: seis given the times and coefficients rounded the same way reproduces that build (the same 120 events, within 0.64 m horizontally and 0.50 m in depth). It also changes the acceptance: with the rounded input, seis and the double-precision build reach a pairwise-distance correlation of 0.905, so GrowClust would meet 5 of the 6 limits, missing only the dip direction (248.3°) ([`results/oracle_metrics.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/oracle_metrics.csv)). 116 of the other 118 events then move together, by 6.5 m in depth (60020264 by 144 m and 60020394 by 1,082 m), because a cluster keeps the catalog centroid of its events (seis's GrowClust About note), which the two extra members change ([`results/oracle_relocation.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/oracle_relocation.json), `growclust_inputs`).
+
+[`scripts/41_oracle_relocation.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/scripts/41_oracle_relocation.py) rebuilds the inputs of [`scripts/01_relocate.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/scripts/01_relocate.py), reruns both relocations with seis and checks them against [`results/catalogs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/catalogs.csv). It then gives the original the same events (converted to ObsPy objects), stations, model, Vp/Vs of 1.74, catalog and correlation times (written in full) and settings, through seis's reference wrapper (`seis.test.reference.growclust`). The original is seis's reference build of its vendored GrowClust (upstream commit 53226cf; gfortran 15.3, CMake Release, `-O3`), whose only change reads the compiled-in settings from a namelist; this run gives none. The unmodified upstream program (`-O3` and `-O0`) writes a byte-identical catalog. The double-precision build is made by [`scripts/40_build_growclust_f64.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/scripts/40_build_growclust_f64.sh), as in [study 05](../05-spanish-springs-growclust/index.qmd).
+:::
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ph2dt and hypoDD 2.1b — differs: seis defect
+
+Given seis's ph2dt rows and the same correlation times, hypoDD 2.1b relocates all 121 events within 1.07 m horizontally and 0.87 m in depth of seis (median 0.57 m and 0.29 m), inside seis's own LSQR tolerance on HypoDD's example 1 (6.7 m and 7.8 m). The table above from it is the same within 0.001 km in its distances, 0.0001 in the correlation and 0.004° in the angles: 0.526 km (seis 0.525 km), 0.746, 0.966 km, 21.1° toward 238.9°. The original ph2dt on the catalog's picks differs from seis's: 15,498 rows agree exactly, the original writes 150 more and seis 66 that the original does not.
+
+The cause is a seis defect. Seven picks have arrivals that weigh them 0 (60020254 at RBU, 60020294 at GMU, 60020304 at HRU, 60020414 at CTU, 60363782 at NOQ and 60020389 at MHD and CWU). seis's ph2dt never uses a pick whose weight is below 1e-5 (`MIN_PICK_WEIGHT` in `crates/seis-hypodd/src/ph2dt.rs`). The original ph2dt, with the same minimum pick weight of 0, uses them: each gives its pairs a weight of half the other pick's. With those seven picks removed from its input, the original writes seis's 15,564 rows exactly, times and weights included. seis's documentation of `ph2dt_differential_times` says only that picks below `min_weight` are not used, which a weight of 0 is not; PORTING.md cites the user guide ("weights below 1e-5 are not used") but does not list it as a difference from the original. The 66 rows only seis writes, in 4 pairs, have the same cause: without the seven picks the original writes them too. seis `main` still has the rule.
+
+End to end, the original's ph2dt and hypoDD place the events within 128 m horizontally and 193 m in depth of seis (median 0.9 m and 1.8 m). The table's distances move by at most 0.012 km, the correlation by 0.0003 and the angles by 0.14° (median distance 0.523 km, correlation 0.746, depth interquartile range 0.954 km, 21.1° toward 238.7°), and HypoDD still meets 5 of 6 limits. Without the seven picks, the end-to-end run is within 1.07 m and 0.77 m of seis. The programs are seis's reference builds of ph2dt and hypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions, seis's `vendor/README.md`, "Modifications"; gfortran 15.3, `-O3`), run as black boxes through `seis.test.reference.hypodd` with LSQR and seis's defaults. An `-O0` build of hypoDD gives identical results ([`results/oracle_ph2dt.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/oracle_ph2dt.csv), [`results/oracle_metrics.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/oracle_metrics.csv)).
+:::
+
 ## 3. Interpretation
 
 Both relocations move the catalog toward Pang's: the median distance drops from 0.76 km to 0.44–0.53 km and the depth spread from 1.37 km to under 1 km, and the sections show the westward-deepening band of the published catalog. What stops HypoDD's pairwise-distance correlation (0.746) from passing is a handful of events, each of which affects many pair distances at once. The worst is event 60020689, which UUSS and Pang both put at 1.54 km depth and HypoDD moved to 7.41 km; without it the correlation is 0.853, and five events must go before it reaches 0.90 (0.905; [`results/outliers.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/outliers.json), removing the most harmful event at each step). GrowClust leaves three events unrelocated; counting them at their unchanged UUSS positions, its correlation rises to 0.926 and its plane to 23° toward 228°, within every limit, but the acceptance scores relocated events only. The fitted planes summarise these subsets; they are not the 30–35° mainshock fault of the paper.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: seis defect
+
+The reading holds with the original programs: GrowClust's median distance is 0.445 km and its correlation 0.897, and hypoDD's correlation is 0.746. hypoDD's outlier 60020689 lies at 7.41 km in both programs. The original GrowClust's single-event differences from seis (up to 38 m) are its single precision. GrowClust's correlation miss depends on the input's precision: with the delays rounded as seis's reference wrapper prints them, seis relocates two more events and reaches 0.905, meeting 5 of 6 limits (section 2's oracle note). And the original ph2dt uses seven zero-weight picks that seis drops, a seis defect that leaves this summary within 0.012 km and 0.14° ([2. Results](#results)).
+:::
 
 ## References
 
