@@ -23,6 +23,7 @@ The study ran on seis 0.1.0 at commit bbe14a08591c0b98bf95f18a02dc7ee951f35109. 
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
+   git -C seis-src fetch -q origin bbe14a08591c0b98bf95f18a02dc7ee951f35109
    git -C seis-src checkout bbe14a08591c0b98bf95f18a02dc7ee951f35109
    SEIS_HYPODD=ON bash seis-src/scripts/build_reference.sh > /dev/null 2>&1 || echo "the reference build failed"
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"
@@ -44,7 +45,7 @@ The study ran on seis 0.1.0 at commit bbe14a08591c0b98bf95f18a02dc7ee951f35109. 
    export HYPODD_F64_BIN_DIR="$PWD/hypodd-f64/cmake/hypodd"
    ```
 
-   The relocation oracle writes GrowClust's differential times and coefficients to `xcordata.txt` in full (`%.17g`), through an in-memory copy of the reference wrapper's writer with its two formats changed: at the study's commit the wrapper prints them to 5 and 4 decimals (seis#55 writes them in full since).
+   The relocation oracle writes GrowClust's input files in full (`%.17g`: positions, elevations, velocity model, differential times and coefficients), through an in-memory copy of the reference wrapper's writer with its formats changed: at the study's commit the wrapper rounds them (seis#55 writes them in full since).
 
 3. Run everything from this folder. It first fetches the catalogs, station metadata, faults and ruptures into `data/` (`scripts/00_fetch_data.sh`, the queries in `data/SOURCE.md`) and then the waveforms (`scripts/02b_download_waveforms.sh`); both skip files they already have. The services return what they hold today, so a few later-reviewed events can differ:
 
