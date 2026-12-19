@@ -51,19 +51,19 @@
       "misfit": "seis at most 1e-6 above"
     },
     "fits": 40,
-    "within": 24,
+    "within": 23,
     "seis_misfit_not_larger": 40,
-    "mw_within": 27,
+    "mw_within": 26,
     "fc_within": 25,
-    "t_star_within": 30,
+    "t_star_within": 29,
     "identical": 0,
     "worst": {
       "mw": 0.0799681359732225,
-      "fc_relative": 0.9632634172899533,
+      "fc_relative": 1.2298623774644735,
       "t_star": 0.038955195799782155
     },
     "worst_misfit_ratio": 0.9999999999902379,
-    "best_misfit_ratio": 0.95655178662973,
+    "best_misfit_ratio": 0.9550980632165311,
     "outside": [
       {
         "event_id": "smi:local/248828",
@@ -84,10 +84,10 @@
       {
         "event_id": "smi:local/248839",
         "station": "SRU",
-        "mw_difference": 0.004219918926956723,
-        "fc_relative": 0.013029234715613392,
-        "t_star_difference": 0.0003901565486878894,
-        "misfit_ratio": 0.9999101504248121
+        "mw_difference": 0.001331716358147439,
+        "fc_relative": 0.0036891989460151593,
+        "t_star_difference": 6.748185986252264e-05,
+        "misfit_ratio": 0.999991424138066
       },
       {
         "event_id": "smi:local/248839",
@@ -96,6 +96,14 @@
         "fc_relative": 0.02884127187777265,
         "t_star_difference": 0.001354876573744751,
         "misfit_ratio": 0.9993844151451082
+      },
+      {
+        "event_id": "smi:local/248843",
+        "station": "SRU",
+        "mw_difference": 0.00013157108979688914,
+        "fc_relative": 0.005326015268516453,
+        "t_star_difference": 0.00035759119736195055,
+        "misfit_ratio": 0.9999789611717466
       },
       {
         "event_id": "smi:local/248843",
@@ -130,12 +138,12 @@
         "misfit_ratio": 0.9999418937233718
       },
       {
-        "event_id": "smi:local/248883",
+        "event_id": "smi:local/248882",
         "station": "SRU",
-        "mw_difference": 0.0007242384826147141,
-        "fc_relative": 0.0056640941200332955,
-        "t_star_difference": 0.0002936676971315097,
-        "misfit_ratio": 0.999948467413439
+        "mw_difference": 0.003922836041276856,
+        "fc_relative": 0.018044099615464437,
+        "t_star_difference": 0.000517186642765663,
+        "misfit_ratio": 0.9996183234259349
       },
       {
         "event_id": "smi:local/248883",
@@ -148,10 +156,10 @@
       {
         "event_id": "smi:local/248887",
         "station": "SRU",
-        "mw_difference": 0.02118679301700377,
-        "fc_relative": 0.9632634172899533,
-        "t_star_difference": 0.02244331097917812,
-        "misfit_ratio": 0.95655178662973
+        "mw_difference": 0.024896722428028983,
+        "fc_relative": 1.2298623774644735,
+        "t_star_difference": 0.02901361081680072,
+        "misfit_ratio": 0.9550980632165311
       },
       {
         "event_id": "smi:local/248887",
@@ -209,7 +217,7 @@
     },
     "stress_drop": {
       "compared": 39,
-      "identical": 19,
+      "identical": 20,
       "observed": 3.517037976080046e-16
     },
     "quality_factor": {
@@ -239,37 +247,37 @@
     "events": 8,
     "parameters": {
       "mw": {
-        "observed": 1.6973088313625353e-16,
-        "identical": 6,
+        "observed": 1.6973088312042193e-16,
+        "identical": 5,
         "counts_equal": true
       },
       "m0": {
-        "observed": 1.2363964868825231e-14,
-        "identical": 3,
+        "observed": 8.196607497137903e-15,
+        "identical": 2,
         "counts_equal": true
       },
       "fc": {
-        "observed": 1.9340892668916268e-16,
+        "observed": 1.8850435587730953e-16,
         "identical": 6,
         "counts_equal": true
       },
       "t_star": {
-        "observed": 4.810624775545576e-16,
-        "identical": 4,
+        "observed": 8.017707955925548e-16,
+        "identical": 5,
         "counts_equal": true
       },
       "radius": {
-        "observed": 1.2016484385568606e-15,
-        "identical": 3,
-        "counts_equal": true
-      },
-      "stress_drop": {
-        "observed": 2.179154493355307e-15,
+        "observed": 2.0567085482348225e-15,
         "identical": 2,
         "counts_equal": true
       },
+      "stress_drop": {
+        "observed": 3.559713711921447e-15,
+        "identical": 3,
+        "counts_equal": true
+      },
       "quality_factor": {
-        "observed": 3.7861365307943775e-16,
+        "observed": 2.3518937485046303e-16,
         "identical": 2,
         "counts_equal": true
       },
@@ -279,8 +287,8 @@
         "counts_equal": true
       },
       "apparent_stress": {
-        "observed": 3.0917572109196636e-15,
-        "identical": 2,
+        "observed": 1.0127242651281282e-15,
+        "identical": 3,
         "counts_equal": true
       }
     }
@@ -509,7 +517,7 @@
         }
       ],
       "spectra_tolerance": 1e-09,
-      "spectra_observed": 0.06443394799468688,
+      "spectra_observed": 0.06443394799348034,
       "signal_noise_observed": 8.755722198024193e-12,
       "weight_peak_past_seis_grid": 1,
       "weight_rescaled_observed": 2.828193070711194e-08,
@@ -560,7 +568,7 @@
         "windows": {
           "within": 39,
           "compared": 39,
-          "mw_difference_max": 5.915087974983635e-09,
+          "mw_difference_max": 5.657613044718346e-09,
           "fc_ratio": [
             0.9999999241211084,
             1.0000001593753503
@@ -583,7 +591,7 @@
           "mw_difference_max": 0.03942776754795929,
           "fc_ratio": [
             0.7799095033589096,
-            1.1720672581998905
+            1.1720672582646134
           ],
           "worst": "smi:local/248891 TA.Q18A"
         },
@@ -617,8 +625,8 @@
       "events": [
         {
           "event_id": "smi:local/248828",
-          "seis_mw": 2.4671958783010597,
-          "seis_fc": 1.436224045714412,
+          "seis_mw": 2.4671958778529324,
+          "seis_fc": 1.436224046336499,
           "seis_stations": 5,
           "sourcespec_stations": 5,
           "sourcespec_mw": 2.4565350895703264,
@@ -630,8 +638,8 @@
         },
         {
           "event_id": "smi:local/248839",
-          "seis_mw": 3.9986275657737087,
-          "seis_fc": 1.2392939031165908,
+          "seis_mw": 3.9986275657736856,
+          "seis_fc": 1.239293903116776,
           "seis_stations": 4,
           "sourcespec_stations": 4,
           "sourcespec_mw": 3.851248291353137,
@@ -643,8 +651,8 @@
         },
         {
           "event_id": "smi:local/248843",
-          "seis_mw": 2.208429311290815,
-          "seis_fc": 2.6189898702118803,
+          "seis_mw": 2.208429311445478,
+          "seis_fc": 2.6189898749065743,
           "seis_stations": 7,
           "sourcespec_stations": 7,
           "sourcespec_mw": 2.220092556181518,
@@ -656,8 +664,8 @@
         },
         {
           "event_id": "smi:local/248882",
-          "seis_mw": 2.6164313862290136,
-          "seis_fc": 2.6199787732054416,
+          "seis_mw": 2.6164313864730615,
+          "seis_fc": 2.61997878020117,
           "seis_stations": 6,
           "sourcespec_stations": 6,
           "sourcespec_mw": 2.614172707479638,
@@ -669,8 +677,8 @@
         },
         {
           "event_id": "smi:local/248883",
-          "seis_mw": 1.9283465687734873,
-          "seis_fc": 2.355856486383076,
+          "seis_mw": 1.9283465686381693,
+          "seis_fc": 2.35585648821348,
           "seis_stations": 4,
           "sourcespec_stations": 4,
           "sourcespec_mw": 1.9151677618571792,
@@ -695,8 +703,8 @@
         },
         {
           "event_id": "smi:local/248891",
-          "seis_mw": 2.7512097239331523,
-          "seis_fc": 1.5355891045408439,
+          "seis_mw": 2.7512097239331483,
+          "seis_fc": 1.5355891045407837,
           "seis_stations": 7,
           "sourcespec_stations": 7,
           "sourcespec_mw": 2.764944952288037,
@@ -708,8 +716,8 @@
         },
         {
           "event_id": "smi:local/248925",
-          "seis_mw": 2.3563547986413655,
-          "seis_fc": 2.2961153730188517,
+          "seis_mw": 2.356354798641366,
+          "seis_fc": 2.296115373018888,
           "seis_stations": 5,
           "sourcespec_stations": 5,
           "sourcespec_mw": 2.316000744375344,
@@ -720,10 +728,10 @@
           "inside": false
         }
       ],
-      "event_mw_difference_max": 0.14737927442057153,
+      "event_mw_difference_max": 0.14737927442054843,
       "event_fc_ratio_sourcespec_over_seis": [
-        0.7943637179452815,
-        1.317312728635277
+        0.7943637165213376,
+        1.317312728635256
       ]
     },
     "original": {
@@ -864,7 +872,7 @@
         }
       ],
       "spectra_tolerance": 1e-09,
-      "spectra_observed": 0.03696892822910137,
+      "spectra_observed": 0.03696892822818695,
       "signal_noise_observed": 1.1039201082507233e-11,
       "weight_peak_past_seis_grid": 1,
       "weight_rescaled_observed": 5.263565436244865e-10,
@@ -1207,8 +1215,8 @@
       "events": [
         {
           "event_id": "smi:local/248828",
-          "seis_mw": 2.4671958783010597,
-          "seis_fc": 1.436224045714412,
+          "seis_mw": 2.4671958778529324,
+          "seis_fc": 1.436224046336499,
           "seis_stations": 5,
           "sourcespec_stations": 5,
           "sourcespec_mw": 2.4638803549602937,
@@ -1220,8 +1228,8 @@
         },
         {
           "event_id": "smi:local/248839",
-          "seis_mw": 3.9986275657737087,
-          "seis_fc": 1.2392939031165908,
+          "seis_mw": 3.9986275657736856,
+          "seis_fc": 1.239293903116776,
           "seis_stations": 4,
           "sourcespec_stations": 4,
           "sourcespec_mw": 3.725879735978459,
@@ -1233,8 +1241,8 @@
         },
         {
           "event_id": "smi:local/248843",
-          "seis_mw": 2.208429311290815,
-          "seis_fc": 2.6189898702118803,
+          "seis_mw": 2.208429311445478,
+          "seis_fc": 2.6189898749065743,
           "seis_stations": 7,
           "sourcespec_stations": 7,
           "sourcespec_mw": 2.206566192644336,
@@ -1246,8 +1254,8 @@
         },
         {
           "event_id": "smi:local/248882",
-          "seis_mw": 2.6164313862290136,
-          "seis_fc": 2.6199787732054416,
+          "seis_mw": 2.6164313864730615,
+          "seis_fc": 2.61997878020117,
           "seis_stations": 6,
           "sourcespec_stations": 6,
           "sourcespec_mw": 2.627490827054984,
@@ -1259,8 +1267,8 @@
         },
         {
           "event_id": "smi:local/248883",
-          "seis_mw": 1.9283465687734873,
-          "seis_fc": 2.355856486383076,
+          "seis_mw": 1.9283465686381693,
+          "seis_fc": 2.35585648821348,
           "seis_stations": 4,
           "sourcespec_stations": 4,
           "sourcespec_mw": 1.9059943819567902,
@@ -1285,8 +1293,8 @@
         },
         {
           "event_id": "smi:local/248891",
-          "seis_mw": 2.7512097239331523,
-          "seis_fc": 1.5355891045408439,
+          "seis_mw": 2.7512097239331483,
+          "seis_fc": 1.5355891045407837,
           "seis_stations": 7,
           "sourcespec_stations": 7,
           "sourcespec_mw": 2.719779421415377,
@@ -1298,8 +1306,8 @@
         },
         {
           "event_id": "smi:local/248925",
-          "seis_mw": 2.3563547986413655,
-          "seis_fc": 2.2961153730188517,
+          "seis_mw": 2.356354798641366,
+          "seis_fc": 2.296115373018888,
           "seis_stations": 5,
           "sourcespec_stations": 5,
           "sourcespec_mw": 2.2162365465265967,
@@ -1310,9 +1318,9 @@
           "inside": false
         }
       ],
-      "event_mw_difference_max": 0.2727478297952497,
+      "event_mw_difference_max": 0.2727478297952266,
       "event_fc_ratio_sourcespec_over_seis": [
-        0.8079076137947137,
+        0.8079076116374816,
         3.545690497401524
       ]
     }

@@ -58,7 +58,7 @@ def config(**overrides) -> AttributeDict:
 
 def smooth_on(freq, data, width, grid):
     """SourceSpec's `_smooth_spectrum` (ssp_build_spectra.py) as written, with the log grid of its
-    last step given: seis samples every spectrum on one grid from `freq_min` (PORTING.md,
+    last step given: seis samples every spectrum on one grid from `freqmin` (PORTING.md,
     difference 2), SourceSpec on a grid from the spectrum's first frequency. Returns the smoothed
     values on `freq` and on `grid`; `check_smoothing` shows that with SourceSpec's own grid they are
     SourceSpec's, to the bit."""
@@ -127,7 +127,7 @@ def sample(seconds, rate):
     return int(r + 1 if x - r >= 0.5 else r) if x >= 0 else -sample(-seconds, rate)
 
 
-def spectra(spec, stream, *, freq_min, freq_max, taper, smooth_width, nint=1, every_sample=False):
+def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, every_sample=False):
     """SourceSpec's spectra and weights of every window of seis's `spec` dataset, cut from the
     traces of `stream` (the stream seis's `spectra` was given). Returns per-spectrum and per-group
     tables: SourceSpec's values on seis's grid beside seis's, and the SourceSpec `Spectrum` objects
@@ -148,7 +148,7 @@ def spectra(spec, stream, *, freq_min, freq_max, taper, smooth_width, nint=1, ev
         x = np.asarray(tr.data, dtype=np.float64)
         out = {}
         for name, at in (("signal", first), ("noise", noise_first)):
-            s = window_spectrum(x, rate, at, n, freq_min, freq_max, taper, nint, every_sample)
+            s = window_spectrum(x, rate, at, n, freqmin, freqmax, taper, nint, every_sample)
             checks.append(check_smoothing(s, smooth_width))
             linear, on_grid = smooth_on(s.freq, s.data, smooth_width, grid)
             df = s.freq[1] - s.freq[0]

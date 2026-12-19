@@ -688,10 +688,9 @@ for mode, n_trials, legacy in (("30 trials, legacy_hash_v12=True", 30, True), ("
         default_rows += [dict(mode=mode, realizations=len(seeds), **x) for x in per_event]
 pd.DataFrame(default_rows).to_csv(OUT / "oracle_default_runs.csv", index=False)
 save("oracle_tolerances", {
-    "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial "
+    "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis 12fec0c): the one-trial "
               "limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
-    "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at bbe14a0, -O3, without the per-file "
-              "flags seis PR #47 added later; REPRODUCE.md compares its output with a build that has them), as "
+    "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at 12fec0c, -O3), as "
               "seis.test.reference.hash.focal_mechanisms runs it",
     "monte_carlo": mc_limits, "one_trial": one_trial,
     "one_trial_sampled": dict(
