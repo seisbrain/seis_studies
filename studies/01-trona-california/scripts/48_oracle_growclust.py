@@ -5,10 +5,7 @@ differential times of scripts/15_relocate.py (7.8 million catalog times and 103 
 delays, min_cc 0.68, 30 bootstrap resamples).
 
 The wrapper of seis's own oracle tests (seis.test.reference.growclust) writes the input files from the
-same objects. At the study's commit it rounds the positions, the elevations, the model, the times and the
-coefficients; here its writer runs with those formats changed, in memory, to give them in full, as seis uses
-them and as seis's main writes them since seis#55. Rounding matters: positions to 1e-6 degrees moved two
-times of one event pair across the 80 km limit, which changed the order of the mergers.
+same objects, in full.
 
 - The original against seis as the study ran it: relocated events, positions and clusters, with the
   events of seis's largest cluster and the others apart.
@@ -24,7 +21,6 @@ Writes results/oracle_growclust_events.csv and oracle_growclust.json.
 """
 
 from pathlib import Path
-import inspect
 import json
 import os
 import sys
@@ -107,35 +103,6 @@ assert int(mine.cluster_size.max()) == summary["growclust"]["largest_cluster"]
 runs["seis"] = mine[KEPT]
 
 # --- The original ------------------------------------------------------------------------------------
-IN_FULL = {  # evlist.txt, stlist.txt and the datum from it, xcordata.txt, vzmodel.txt
-    "{origin.latitude:.6f} {origin.longitude:.6f} {depth:.4f}": "{origin.latitude:.17g} {origin.longitude:.17g} {depth:.17g}",
-    "{row.latitude:.6f} {row.longitude:.6f} {row.elevation:.1f}": "{row.latitude:.17g} {row.longitude:.17g} {row.elevation:.17g}",
-    "elevations.append(round(row.elevation, 1))": "elevations.append(row.elevation)",
-    "{row.dt:.5f}": "{row.dt:.17g}",
-    "{row.rxcor:.4f}": "{row.rxcor:.17g}",
-    "{d:.4f} {p:.4f} {s:.4f}": "{d:.17g} {p:.17g} {s:.17g}",
-}
-_source = inspect.getsource(ref_grow_core.write_inputs)
-for _rounded, _full in IN_FULL.items():
-    assert _source.count(_rounded) == 1, f"the wrapper's format {_rounded}"
-    _source = _source.replace(_rounded, _full)
-_namespace = dict(ref_grow_core.__dict__)
-exec(compile(_source, "write_inputs_full_precision", "exec"), _namespace)
-WRITTEN = {}
-
-
-def write_inputs(workdir, *args):
-    """The wrapper's writer with its numbers in full, once: every run reads the same files."""
-    if "folder" not in WRITTEN:
-        WRITTEN["folder"], WRITTEN["returned"] = workdir, _namespace["write_inputs"](workdir, *args)
-    else:
-        for f in ("evlist.txt", "stlist.txt", "xcordata.txt", "vzmodel.txt"):
-            if not (Path(workdir) / f).exists():
-                os.link(Path(WRITTEN["folder"]) / f, Path(workdir) / f)
-    return WRITTEN["returned"]
-
-
-ref_grow_core.write_inputs = write_inputs
 objects = to_obspy(located)
 by_number = {v: k for k, v in event_numbers(objects).items()}
 

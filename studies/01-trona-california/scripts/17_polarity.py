@@ -39,8 +39,8 @@ for label, picks_unc, offset in (
     ("own_uncertainty", None, None),
     ("fixed_0.02s_offset0", 0.02, 0.0),
 ):
-    tab = sub.copy()
-    tab.picks["polarity"] = ""  # blank: only polarities measured here remain
+    # blank: only polarities measured here remain
+    tab = sub.replace(picks=sub.picks.assign(polarity=""))
     # An explicit onset uncertainty now overrides network weight classes.
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")

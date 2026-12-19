@@ -35,6 +35,8 @@ for x in w:
 save_tables(out, "tables_nll")
 o = out.origins.query("preferred").set_index("event_id")
 print(o.method_id.value_counts())
+# an event without picks keeps its SCSN origin: it is not located, and not compared
+o = o[o.method_id.astype(str).str.contains("nonlinloc")]
 h = load_tables("tables_hypo").origins.query("preferred").set_index("event_id")
 s = t.origins.query("preferred").set_index("event_id")
 res = {"seconds": elapsed}

@@ -2,10 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The oracle of the mechanisms: HASH v1.2 on the polarities, stations, model and settings seis received.
 
-The oracle is hash_seis, the driver seis's scripts/build_reference.sh builds around HASH v1.2's
-unchanged subroutines, here built by scripts/43_build_hash.sh with the flags of seis#47
-(-fno-automatic for fmamp_subs.f, -finit-integer=1 for uncert_subs.f: HASH reads two locals before
-it sets them), run as seis's oracle tests run it (seis.test.reference.hash.focal_mechanisms), on the
+The oracle is hash_seis, the driver that seis's scripts/build_reference.sh builds around HASH v1.2's
+unchanged subroutines (SEIS_BIN_DIR), run as seis's oracle tests run it (seis.test.reference.hash.focal_mechanisms), on the
 three HASH runs of scripts/11_hash.py: SCSN's polarities on the Hypoinverse and on the GrowClust
 locations, and the waveform polarities on the GrowClust locations (gaps 120 and 90 degrees, HASH's
 defaults otherwise).
@@ -19,7 +17,10 @@ run that way, as the like-for-like comparison. As in study 02 (scripts/44_oracle
    random stream moved on by reordering the events it solves, seis's seeds 0 to 3), compared with the
    statistics and limits of seis's Monte-Carlo test diff_mc.rs.
 3. One trial, where nothing is random but the subsets of events with more than 500 acceptable
-   mechanisms: seis's one-trial limits (tests/oracle_tests/test_hash.py) on the other events.
+   mechanisms: seis's one-trial limits (tests/oracle_tests/test_hash.py) on the other events. The
+   original truncates the azimuthal gaps to whole degrees, and reads azimuths that the wrapper
+   writes to 0.001 degrees, so every event's gap is compared on the azimuths in that file; the
+   count on seis's own azimuths is reported beside it.
 4. The page's numbers from each side: the first realization, and the range over the four.
 
 Writes results/oracle_hash_mechanisms.csv, oracle_hash_noise.csv and oracle_hash.json.
@@ -29,6 +30,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -37,14 +39,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts dir (python 
 import numpy as np
 import pandas as pd
 import seis.source.hash as hash
-from common import OUT, STUDY, comcat_id, hk_model, inventory, load_tables
+from common import OUT, comcat_id, hk_model, inventory, load_tables
 from seis import core, source
 from seis.test.reference.hash import focal_mechanisms as original
+from seis.test.reference.hash.core import read_output
 
-BUILD = STUDY / "build" / "hash"
-if not (BUILD / "hash_seis").exists():
-    raise SystemExit("build the oracle first: scripts/43_build_hash.sh")
-os.environ["SEIS_BIN_DIR"] = str(BUILD)
+if not (Path(os.environ.get("SEIS_BIN_DIR", "")) / "hash_seis").is_file():
+    raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (scripts/build_reference.sh, REPRODUCE.md)")
 REALIZATIONS = 4
 KW = dict(max_azimuthal_gap=120.0, max_takeoff_gap=90.0)
 
@@ -114,10 +115,29 @@ def seis_run(run, n_trials=30, seed=0, legacy=False):
                                           legacy_hash_v12=legacy))
 
 
-def oracle_run(run, n_trials=30, k=0):
+def oracle_run(run, n_trials=30, k=0, workdir=None):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return rows(original(shifted(run, k), inv, model, **{a: int(v) for a, v in KW.items()}, n_trials=n_trials))
+        return rows(original(shifted(run, k), inv, model, **{a: int(v) for a, v in KW.items()}, n_trials=n_trials,
+                             workdir=workdir))
+
+
+def oracle_run_on_file(run):
+    """The original with one trial, and each event's azimuthal gap from the azimuths in its input file,
+    with the rays folded as GET_GAP does."""
+    with tempfile.TemporaryDirectory() as work:
+        out = oracle_run(run, n_trials=1, workdir=work)
+        lines = iter((Path(work) / "hash.inp").read_text().splitlines())
+        azimuths = [[float(next(lines).split()[0]) for _ in range(int(head.split()[1]))] for head in lines]
+        mechs, _, rays = read_output(Path(work) / "hash.out")
+    solved = [m for m in mechs if m.solution == 1 and m.quality not in ("E", "F") and m.strike < 999]
+    assert [int(m.azimuthal_gap) for m in solved] == out.gap.astype(int).tolist(), run  # the same events, in order
+    gaps = {}
+    for k, r in rays.groupby("event_index"):
+        a = np.array([azimuths[k][i] for i in r.observation]) + np.where(r.takeoff_hash > 90, 180, 0)
+        a = np.sort(a % 360)
+        gaps[k] = round(float(max(np.diff(a).max(initial=0), a[0] - a[-1] + 360)), 3)
+    return out.assign(gap_file=[gaps[m.index] for m in solved])
 
 
 def rotations(x, y):
@@ -144,7 +164,7 @@ seis_reals = {run: [as_run[run]] + [seis_run(run, seed=k) for k in range(1, REAL
 legacy_reals = {run: [seis_run(run, seed=k, legacy=True) for k in range(REALIZATIONS)] for run in CATALOGS}
 with ThreadPoolExecutor(4) as pool:  # hash_seis is serial: four processes at a time
     jobs = {run: [pool.submit(oracle_run, run, k=k) for k in range(REALIZATIONS)] for run in CATALOGS}
-    single = {run: pool.submit(oracle_run, run, n_trials=1) for run in CATALOGS}
+    single = {run: pool.submit(oracle_run_on_file, run) for run in CATALOGS}
     oracle_reals = {run: [j.result() for j in jobs[run]] for run in CATALOGS}
     oracle_single = {run: single[run].result() for run in CATALOGS}
 print("original done", flush=True)
@@ -239,6 +259,9 @@ for run in CATALOGS:
         gp = (rest.probability - rest.probability_oracle).abs()
         # the original truncates the gaps to whole degrees, seis as run does not (deviation 3)
         gaps = (both.gap == both.gap_oracle) if legacy else (np.floor(both.gap) == both.gap_oracle)
+        on_file = np.floor(both.gap_file) == both.gap_oracle
+        if not legacy:  # seis's own gaps are those of the file's azimuths, to the rounding of two of them
+            assert (both.gap - both.gap_file).abs().max() <= 0.001 + 1e-9, run
         same = (rest.grade == rest.grade_oracle) & (rest.n == rest.n_oracle)
         limits = {"solved by both": ("all", f"{len(both)} of {len(m)}", len(both) == len(m)),
                   "median rotation, not sampled, degrees": ("below 0.02", float(np.median(rot)), np.median(rot) < 0.02),
@@ -246,8 +269,11 @@ for run in CATALOGS:
                   "events above 5 degrees, not sampled": (0, int((rot > 5).sum()), not (rot > 5).any()),
                   "largest probability difference, not sampled": (0.01, float(gp.max()), gp.max() <= 0.01),
                   "same grades and polarity counts, not sampled": ("all", int(same.sum()), same.all()),
-                  "same azimuthal gaps": ("all", int(gaps.sum()), gaps.all())}
+                  "same azimuthal gaps, in whole degrees, on the azimuths in the original's file": (
+                      "all", int(on_file.sum()), on_file.all())}
         one_trial.setdefault(side, {})[run] = {k: dict(tolerance=t, observed=v, met=bool(ok)) for k, (t, v, ok) in limits.items()} | {
+            "same azimuthal gaps, in whole degrees, on seis's azimuths": int(gaps.sum()),
+            "gaps that differ on seis's azimuths": [comcat_id(e) for e in both.event_id[~gaps]],
             "events not sampled": len(rest), "sampled events": len(both) - len(rest), "largest rotation, not sampled": float(rot.max())}
 
 pairs = []
@@ -326,10 +352,9 @@ verdicts = {f"hash_{run}": verdict(run) for run in CATALOGS}
 order = ["agrees within random variation", "differs: documented deviation", "differs: not explained"]
 verdicts["hash"] = max(verdicts.values(), key=order.index)
 report = dict(
-    oracle="hash_seis: seis's driver around HASH v1.2's subroutines (vendor/hash at seis bbe14a0), built by "
-           "scripts/43_build_hash.sh with seis's Release flags and seis#47's -fno-automatic (fmamp_subs.f) and "
-           "-finit-integer=1 (uncert_subs.f), run by seis.test.reference.hash.focal_mechanisms",
-    source="seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial limits of "
+    oracle="hash_seis: seis's driver around HASH v1.2's subroutines (vendor/hash), built by seis's "
+           "scripts/build_reference.sh, run by seis.test.reference.hash.focal_mechanisms",
+    source="seis's PORTING.md for HASH, 'Differential tests and tolerances': the one-trial limits of "
            "tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
     settings=KW, monte_carlo=mc_limits, one_trial=one_trial,
     realizations=dict(count=REALIZATIONS, oracle_event_shifts=SHIFTS, seis_seeds=list(range(REALIZATIONS))),

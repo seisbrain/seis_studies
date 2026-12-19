@@ -12,6 +12,7 @@ import numpy as np, pandas as pd
 from common import OUT, geology, load_tables, plot_data, rotate, xy
 
 hyp = load_tables("tables_hypo").origins.query("preferred").set_index("event_id")
+hyp = hyp[hyp.method_id.astype(str).str.contains("hypoinverse")]  # the located ones
 g = pd.read_pickle(OUT / "growclust_table.pkl").set_index("event_id")
 h = pd.read_pickle(OUT / "hypodd_table.pkl").set_index("event_id")
 mag = load_tables("tables_clean").magnitudes.set_index("event_id").mag

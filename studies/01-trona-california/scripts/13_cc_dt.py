@@ -43,9 +43,10 @@ for x in w:
 n_ct = len(locate.catalog_differential_times(sub, max_separation=5000.0))
 print(f"catalog pairs*obs tried: {n_ct}")
 # noise null: every pick moved 3 s before its origin
-noise = sub.copy()
-otime = noise.origins.query("preferred").set_index("event_id").time
-noise.picks["time"] = noise.picks.event_id.map(otime) - pd.Timedelta("3s")
+otime = sub.origins.query("preferred").set_index("event_id").time
+noise = sub.picks
+noise["time"] = noise.event_id.map(otime) - pd.Timedelta("3s")
+noise = sub.replace(picks=noise)
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     null = wf.correlation_differential_times(noise, proc, max_separation=5000.0)

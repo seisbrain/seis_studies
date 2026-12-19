@@ -1,6 +1,6 @@
 {
- "oracle": "hash_seis: seis's driver around HASH v1.2's subroutines (vendor/hash at seis bbe14a0), built by scripts/43_build_hash.sh with seis's Release flags and seis#47's -fno-automatic (fmamp_subs.f) and -finit-integer=1 (uncert_subs.f), run by seis.test.reference.hash.focal_mechanisms",
- "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis bbe14a0): the one-trial limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
+ "oracle": "hash_seis: seis's driver around HASH v1.2's subroutines (vendor/hash), built by seis's scripts/build_reference.sh, run by seis.test.reference.hash.focal_mechanisms",
+ "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances': the one-trial limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
  "settings": {
   "max_azimuthal_gap": 120.0,
   "max_takeoff_gap": 90.0
@@ -9,28 +9,28 @@
   "as run (legacy_hash_v12=False)": {
    "hypoinverse": {
     "median (median rotation, degrees)": {
-     "tolerance": 22.218409473912807,
-     "observed": 17.151988429061632,
+     "tolerance": 23.260094137896363,
+     "observed": 17.54099657868709,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 30.480068260507174,
-     "observed": 23.426166426429155,
+     "tolerance": 30.2728757874794,
+     "observed": 23.441566392452984,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.05465602355072464,
-     "observed": 0.03658598799887937,
+     "tolerance": 0.05369902361489555,
+     "observed": 0.03648266486872444,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.2665874094202896,
-     "observed": 1.4438356164383561,
+     "tolerance": 2.315962761126249,
+     "observed": 1.4562156593406592,
      "met": true
     },
     "grade disagreements": {
-     "tolerance": 68.66666666666667,
-     "observed": 81.0,
+     "tolerance": 64.33333333333334,
+     "observed": 75.5,
      "met": false
     },
     "failure disagreements": {
@@ -40,19 +40,19 @@
     },
     "probability bias": {
      "tolerance": "within 3 standard errors (0.0027)",
-     "observed": -0.014558808252645751,
-     "events": 730,
+     "observed": -0.014173598934658513,
+     "events": 728,
      "met": false
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.1099)",
-     "observed": 0.08698630136986302,
-     "events": 730,
+     "tolerance": "within 3 standard errors (0.1125)",
+     "observed": 0.056146978021978024,
+     "events": 728,
      "met": true
     },
     "events": {
      "tolerance": "at least 10",
-     "observed": 730,
+     "observed": 728,
      "met": true,
      "reason": "diff_mc.rs asserts at least 10 events solved in every realization before its limits; with fewer, the limits are reported but decide nothing"
     },
@@ -61,50 +61,50 @@
    },
    "growclust": {
     "median (median rotation, degrees)": {
-     "tolerance": 28.408976582982998,
-     "observed": 22.16955758423476,
+     "tolerance": 28.074514192265905,
+     "observed": 21.724369926527842,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 35.33535945060965,
-     "observed": 27.722831622420063,
+     "tolerance": 35.0343773427357,
+     "observed": 27.415199491561037,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.054095431931252824,
-     "observed": 0.03657397260273973,
+     "tolerance": 0.054777250113071004,
+     "observed": 0.03743681318681319,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.5918136589778378,
-     "observed": 1.6672945205479452,
+     "tolerance": 2.6740728177295345,
+     "observed": 1.7266483516483515,
      "met": true
     },
     "grade disagreements": {
-     "tolerance": 45.333333333333336,
-     "observed": 52.0,
+     "tolerance": 51.0,
+     "observed": 53.25,
      "met": false
     },
     "failure disagreements": {
      "tolerance": 1.0,
-     "observed": 7.0,
+     "observed": 9.0,
      "met": false
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0026)",
-     "observed": -0.013295890410958904,
-     "events": 730,
+     "tolerance": "within 3 standard errors (0.0028)",
+     "observed": -0.012601648351648351,
+     "events": 728,
      "met": false
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.1265)",
-     "observed": 0.09023972602739726,
-     "events": 730,
+     "tolerance": "within 3 standard errors (0.1301)",
+     "observed": 0.022664835164835164,
+     "events": 728,
      "met": true
     },
     "events": {
      "tolerance": "at least 10",
-     "observed": 730,
+     "observed": 728,
      "met": true,
      "reason": "diff_mc.rs asserts at least 10 events solved in every realization before its limits; with fewer, the limits are reported but decide nothing"
     },
@@ -113,50 +113,50 @@
    },
    "waveform": {
     "median (median rotation, degrees)": {
-     "tolerance": 30.684111612728618,
-     "observed": 22.963269164478305,
+     "tolerance": 30.577306927871895,
+     "observed": 22.83393389258861,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 36.62000129014587,
-     "observed": 28.612987736036644,
+     "tolerance": 37.22418608446995,
+     "observed": 28.147375774884438,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.05123281786941581,
-     "observed": 0.03693667546174142,
+     "tolerance": 0.05494832041343669,
+     "observed": 0.03623421052631579,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.5468213058419247,
-     "observed": 1.7384564643799472,
+     "tolerance": 2.693690783807063,
+     "observed": 1.692434210526316,
      "met": true
     },
     "grade disagreements": {
-     "tolerance": 20.333333333333332,
-     "observed": 20.0,
+     "tolerance": 24.666666666666668,
+     "observed": 22.25,
      "met": true
     },
     "failure disagreements": {
      "tolerance": 1.0,
-     "observed": 9.0,
+     "observed": 7.0,
      "met": false
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0035)",
-     "observed": -0.013503957783641161,
-     "events": 379,
+     "tolerance": "within 3 standard errors (0.0036)",
+     "observed": -0.012207894736842102,
+     "events": 380,
      "met": false
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.1762)",
-     "observed": 0.04386543535620053,
-     "events": 379,
+     "tolerance": "within 3 standard errors (0.1786)",
+     "observed": 0.02993421052631579,
+     "events": 380,
      "met": true
     },
     "events": {
      "tolerance": "at least 10",
-     "observed": 379,
+     "observed": 380,
      "met": true,
      "reason": "diff_mc.rs asserts at least 10 events solved in every realization before its limits; with fewer, the limits are reported but decide nothing"
     },
@@ -167,28 +167,28 @@
   "legacy_hash_v12=True": {
    "hypoinverse": {
     "median (median rotation, degrees)": {
-     "tolerance": 22.218409473912807,
-     "observed": 17.067656058792902,
+     "tolerance": 23.260094137896363,
+     "observed": 17.447927055167,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 30.480068260507174,
-     "observed": 23.318312534500443,
+     "tolerance": 30.2728757874794,
+     "observed": 23.2674084255348,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.05465602355072464,
-     "observed": 0.03466458129074545,
+     "tolerance": 0.05369902361489555,
+     "observed": 0.034779908443672354,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.2665874094202896,
-     "observed": 1.4237432065217392,
+     "tolerance": 2.315962761126249,
+     "observed": 1.4453337874659402,
      "met": true
     },
     "grade disagreements": {
-     "tolerance": 68.66666666666667,
-     "observed": 63.0,
+     "tolerance": 64.33333333333334,
+     "observed": 62.5,
      "met": true
     },
     "failure disagreements": {
@@ -198,19 +198,19 @@
     },
     "probability bias": {
      "tolerance": "within 3 standard errors (0.0027)",
-     "observed": -0.0006299253621780883,
-     "events": 736,
+     "observed": -0.0003427453222930143,
+     "events": 734,
      "met": true
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.1081)",
-     "observed": 0.014775815217391304,
-     "events": 736,
+     "tolerance": "within 3 standard errors (0.1108)",
+     "observed": -0.00970708446866485,
+     "events": 734,
      "met": true
     },
     "events": {
      "tolerance": "at least 10",
-     "observed": 736,
+     "observed": 734,
      "met": true,
      "reason": "diff_mc.rs asserts at least 10 events solved in every realization before its limits; with fewer, the limits are reported but decide nothing"
     },
@@ -219,29 +219,29 @@
    },
    "growclust": {
     "median (median rotation, degrees)": {
-     "tolerance": 28.408976582982998,
-     "observed": 21.876450445283993,
+     "tolerance": 28.074514192265905,
+     "observed": 21.80382645997576,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 35.33535945060965,
-     "observed": 27.43589476446988,
+     "tolerance": 35.0343773427357,
+     "observed": 27.330621543519197,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.054095431931252824,
-     "observed": 0.03518724559023066,
+     "tolerance": 0.054777250113071004,
+     "observed": 0.03616892808683854,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.5918136589778378,
-     "observed": 1.648066485753053,
+     "tolerance": 2.6740728177295345,
+     "observed": 1.7182835820895521,
      "met": true
     },
     "grade disagreements": {
-     "tolerance": 45.333333333333336,
-     "observed": 46.0,
-     "met": false
+     "tolerance": 51.0,
+     "observed": 41.75,
+     "met": true
     },
     "failure disagreements": {
      "tolerance": 1.0,
@@ -249,14 +249,14 @@
      "met": true
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0026)",
-     "observed": 0.00038670284938941796,
+     "tolerance": "within 3 standard errors (0.0028)",
+     "observed": 0.0008392130257801886,
      "events": 737,
      "met": true
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.1242)",
-     "observed": 0.0201831750339213,
+     "tolerance": "within 3 standard errors (0.1275)",
+     "observed": -0.05206919945725916,
      "events": 737,
      "met": true
     },
@@ -266,34 +266,34 @@
      "met": true,
      "reason": "diff_mc.rs asserts at least 10 events solved in every realization before its limits; with fewer, the limits are reported but decide nothing"
     },
-    "all met": false,
-    "limits met": false
+    "all met": true,
+    "limits met": true
    },
    "waveform": {
     "median (median rotation, degrees)": {
-     "tolerance": 30.684111612728618,
-     "observed": 23.320411930245818,
+     "tolerance": 30.577306927871895,
+     "observed": 22.508694484552684,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 36.62000129014587,
-     "observed": 28.58822232037133,
+     "tolerance": 37.22418608446995,
+     "observed": 27.96742324992509,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.05123281786941581,
-     "observed": 0.035251288659793815,
+     "tolerance": 0.05494832041343669,
+     "observed": 0.03571834625322997,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.5468213058419247,
-     "observed": 1.7135953608247423,
+     "tolerance": 2.693690783807063,
+     "observed": 1.6928294573643412,
      "met": true
     },
     "grade disagreements": {
-     "tolerance": 20.333333333333332,
-     "observed": 21.0,
-     "met": false
+     "tolerance": 24.666666666666668,
+     "observed": 20.75,
+     "met": true
     },
     "failure disagreements": {
      "tolerance": 1.0,
@@ -301,25 +301,25 @@
      "met": true
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0035)",
-     "observed": 0.0002409793814432986,
-     "events": 388,
+     "tolerance": "within 3 standard errors (0.0037)",
+     "observed": 0.001728682170542643,
+     "events": 387,
      "met": true
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.1728)",
-     "observed": -0.0067654639175257734,
-     "events": 388,
+     "tolerance": "within 3 standard errors (0.1759)",
+     "observed": -0.03714470284237726,
+     "events": 387,
      "met": true
     },
     "events": {
      "tolerance": "at least 10",
-     "observed": 388,
+     "observed": 387,
      "met": true,
      "reason": "diff_mc.rs asserts at least 10 events solved in every realization before its limits; with fewer, the limits are reported but decide nothing"
     },
-    "all met": false,
-    "limits met": false
+    "all met": true,
+    "limits met": true
    }
   }
  },
@@ -328,7 +328,7 @@
    "hypoinverse": {
     "solved by both": {
      "tolerance": "all",
-     "observed": "730 of 736",
+     "observed": "728 of 734",
      "met": false
     },
     "median rotation, not sampled, degrees": {
@@ -356,24 +356,26 @@
      "observed": 6,
      "met": false
     },
-    "same azimuthal gaps": {
+    "same azimuthal gaps, in whole degrees, on the azimuths in the original's file": {
      "tolerance": "all",
-     "observed": 730,
+     "observed": 728,
      "met": true
     },
+    "same azimuthal gaps, in whole degrees, on seis's azimuths": 728,
+    "gaps that differ on seis's azimuths": [],
     "events not sampled": 10,
-    "sampled events": 720,
+    "sampled events": 718,
     "largest rotation, not sampled": 1.1156275864581078
    },
    "growclust": {
     "solved by both": {
      "tolerance": "all",
-     "observed": "730 of 737",
+     "observed": "728 of 737",
      "met": false
     },
     "median rotation, not sampled, degrees": {
      "tolerance": "below 0.02",
-     "observed": 0.30342198419899,
+     "observed": 0.3246666678985429,
      "met": false
     },
     "events above 0.1 degree, not sampled": {
@@ -388,37 +390,39 @@
     },
     "largest probability difference, not sampled": {
      "tolerance": 0.01,
-     "observed": 0.015209586056644797,
+     "observed": 0.022384552845528538,
      "met": false
     },
     "same grades and polarity counts, not sampled": {
      "tolerance": "all",
-     "observed": 6,
+     "observed": 5,
      "met": false
     },
-    "same azimuthal gaps": {
+    "same azimuthal gaps, in whole degrees, on the azimuths in the original's file": {
      "tolerance": "all",
-     "observed": 729,
-     "met": false
+     "observed": 728,
+     "met": true
     },
+    "same azimuthal gaps, in whole degrees, on seis's azimuths": 728,
+    "gaps that differ on seis's azimuths": [],
     "events not sampled": 10,
-    "sampled events": 720,
+    "sampled events": 718,
     "largest rotation, not sampled": 1.4338549019147322
    },
    "waveform": {
     "solved by both": {
      "tolerance": "all",
-     "observed": "379 of 388",
+     "observed": "380 of 387",
      "met": false
     },
     "median rotation, not sampled, degrees": {
      "tolerance": "below 0.02",
-     "observed": 0.0049464285716382065,
-     "met": true
+     "observed": 0.08717881026423084,
+     "met": false
     },
     "events above 0.1 degree, not sampled": {
      "tolerance": 5,
-     "observed": 0,
+     "observed": 1,
      "met": true
     },
     "events above 5 degrees, not sampled": {
@@ -428,7 +432,7 @@
     },
     "largest probability difference, not sampled": {
      "tolerance": 0.01,
-     "observed": 4.611398963738633e-05,
+     "observed": 0.002639787798408455,
      "met": true
     },
     "same grades and polarity counts, not sampled": {
@@ -436,21 +440,25 @@
      "observed": 0,
      "met": false
     },
-    "same azimuthal gaps": {
+    "same azimuthal gaps, in whole degrees, on the azimuths in the original's file": {
      "tolerance": "all",
-     "observed": 378,
-     "met": false
+     "observed": 380,
+     "met": true
     },
+    "same azimuthal gaps, in whole degrees, on seis's azimuths": 379,
+    "gaps that differ on seis's azimuths": [
+     "ci41004319"
+    ],
     "events not sampled": 2,
-    "sampled events": 377,
-    "largest rotation, not sampled": 0.005257614148291238
+    "sampled events": 378,
+    "largest rotation, not sampled": 0.16972237753347652
    }
   },
   "legacy_hash_v12=True": {
    "hypoinverse": {
     "solved by both": {
      "tolerance": "all",
-     "observed": "736 of 736",
+     "observed": "734 of 734",
      "met": true
     },
     "median rotation, not sampled, degrees": {
@@ -478,13 +486,15 @@
      "observed": 10,
      "met": true
     },
-    "same azimuthal gaps": {
+    "same azimuthal gaps, in whole degrees, on the azimuths in the original's file": {
      "tolerance": "all",
-     "observed": 736,
+     "observed": 734,
      "met": true
     },
+    "same azimuthal gaps, in whole degrees, on seis's azimuths": 734,
+    "gaps that differ on seis's azimuths": [],
     "events not sampled": 10,
-    "sampled events": 726,
+    "sampled events": 724,
     "largest rotation, not sampled": 0.007251630045969807
    },
    "growclust": {
@@ -495,12 +505,12 @@
     },
     "median rotation, not sampled, degrees": {
      "tolerance": "below 0.02",
-     "observed": 0.004941043058971481,
+     "observed": 0.00464370239171143,
      "met": true
     },
     "events above 0.1 degree, not sampled": {
      "tolerance": 5,
-     "observed": 1,
+     "observed": 0,
      "met": true
     },
     "events above 5 degrees, not sampled": {
@@ -510,7 +520,7 @@
     },
     "largest probability difference, not sampled": {
      "tolerance": 0.01,
-     "observed": 4.897959183669531e-05,
+     "observed": 3.4934497816552224e-05,
      "met": true
     },
     "same grades and polarity counts, not sampled": {
@@ -518,24 +528,26 @@
      "observed": 10,
      "met": true
     },
-    "same azimuthal gaps": {
+    "same azimuthal gaps, in whole degrees, on the azimuths in the original's file": {
      "tolerance": "all",
-     "observed": 736,
-     "met": false
+     "observed": 737,
+     "met": true
     },
+    "same azimuthal gaps, in whole degrees, on seis's azimuths": 737,
+    "gaps that differ on seis's azimuths": [],
     "events not sampled": 10,
     "sampled events": 727,
-    "largest rotation, not sampled": 0.133496404409463
+    "largest rotation, not sampled": 0.0077897932004484405
    },
    "waveform": {
     "solved by both": {
      "tolerance": "all",
-     "observed": "388 of 388",
+     "observed": "387 of 387",
      "met": true
     },
     "median rotation, not sampled, degrees": {
      "tolerance": "below 0.02",
-     "observed": 0.0049464285716382065,
+     "observed": 0.004163593077457336,
      "met": true
     },
     "events above 0.1 degree, not sampled": {
@@ -550,7 +562,7 @@
     },
     "largest probability difference, not sampled": {
      "tolerance": 0.01,
-     "observed": 4.611398963738633e-05,
+     "observed": 1.2732095490686213e-05,
      "met": true
     },
     "same grades and polarity counts, not sampled": {
@@ -558,14 +570,18 @@
      "observed": 2,
      "met": true
     },
-    "same azimuthal gaps": {
+    "same azimuthal gaps, in whole degrees, on the azimuths in the original's file": {
      "tolerance": "all",
      "observed": 387,
-     "met": false
+     "met": true
     },
+    "same azimuthal gaps, in whole degrees, on seis's azimuths": 386,
+    "gaps that differ on seis's azimuths": [
+     "ci41004319"
+    ],
     "events not sampled": 2,
-    "sampled events": 386,
-    "largest rotation, not sampled": 0.005257614148291238
+    "sampled events": 385,
+    "largest rotation, not sampled": 0.0046352429949851745
    }
   }
  },
@@ -586,9 +602,9 @@
    ],
    "waveform": [
     0,
-    94,
-    188,
-    282
+    95,
+    190,
+    285
    ]
   },
   "seis_seeds": [
@@ -602,12 +618,12 @@
   "hypoinverse": {
    "seis, as run": {
     "first": {
-     "mechanisms": 730,
+     "mechanisms": 728,
      "grades": {
       "A": 3,
-      "B": 47,
+      "B": 46,
       "C": 88,
-      "D": 592
+      "D": 591
      },
      "matched": 172,
      "kagan_median": 30.01093510970606,
@@ -615,40 +631,40 @@
      "kagan_by_grade": {
       "A": 55.9,
       "B": 29.0,
-      "C": 24.6,
-      "D": 31.6
+      "C": 26.2,
+      "D": 31.2
      },
      "a_to_c": {
-      "n": 138,
+      "n": 137,
       "styles": {
        "strike-slip": 45,
-       "normal": 48,
+       "normal": 47,
        "reverse": 4,
        "oblique": 41
       },
-      "p_azimuth_mean": 7.263232196606403,
-      "t_azimuth_mean": 96.64972761757643,
-      "p_plunge_median": 32.8362323520718,
-      "t_plunge_median": 7.815049659977926
+      "p_azimuth_mean": 7.8193291416907895,
+      "t_azimuth_mean": 96.86408682676866,
+      "p_plunge_median": 31.971876646782107,
+      "t_plunge_median": 7.743274367691645
      },
      "d": {
-      "n": 592,
+      "n": 591,
       "styles": {
        "strike-slip": 262,
-       "normal": 111,
-       "reverse": 17,
-       "oblique": 202
+       "normal": 110,
+       "reverse": 16,
+       "oblique": 203
       },
-      "p_azimuth_mean": 13.630613558680293,
-      "t_azimuth_mean": 101.72268739335027,
-      "p_plunge_median": 24.26071954583299,
-      "t_plunge_median": 10.864803485002533
+      "p_azimuth_mean": 13.704932944760236,
+      "t_azimuth_mean": 101.81263260668943,
+      "p_plunge_median": 24.17628728562242,
+      "t_plunge_median": 10.919654243550836
      }
     },
     "range": {
      "mechanisms": [
-      730,
-      730
+      728,
+      728
      ],
      "grades": {
       "A": [
@@ -656,16 +672,16 @@
        5
       ],
       "B": [
-       47,
+       46,
        56
       ],
       "C": [
        81,
-       92
+       93
       ],
       "D": [
-       581,
-       592
+       578,
+       591
       ]
      },
      "matched": [
@@ -673,11 +689,11 @@
       172
      ],
      "kagan_median": [
-      28.840603251821463,
-      30.38817351631228
+      29.782436448704974,
+      30.2146228466443
      ],
      "frac_kagan_lt_30": [
-      0.4883720930232558,
+      0.4941860465116279,
       0.5116279069767442
      ],
      "kagan_by_grade": {
@@ -690,18 +706,18 @@
        32.1
       ],
       "C": [
-       24.6,
+       26.2,
        30.8
       ],
       "D": [
-       27.2,
-       31.6
+       28.1,
+       31.2
       ]
      },
      "a_to_c": {
       "n": [
-       138,
-       149
+       137,
+       150
       ],
       "styles": {
        "strike-slip": [
@@ -722,72 +738,72 @@
        ]
       },
       "p_azimuth_mean": [
-       7.263232196606403,
-       10.237987104362354
+       7.8193291416907895,
+       9.875624172472758
       ],
       "t_azimuth_mean": [
-       96.46971694935905,
-       98.04660739438407
+       96.46126644214662,
+       98.0229893573533
       ],
       "p_plunge_median": [
-       32.08810409347339,
+       31.971876646782107,
        35.001664658615724
       ],
       "t_plunge_median": [
-       7.815049659977926,
-       8.31315004347163
+       7.743274367691645,
+       8.44271088501936
       ]
      },
      "d": {
       "n": [
-       581,
-       592
+       578,
+       591
       ],
       "styles": {
        "strike-slip": [
-        251,
-        263
+        250,
+        262
        ],
        "normal": [
-        104,
-        111
+        102,
+        112
        ],
        "reverse": [
         15,
-        20
+        21
        ],
        "oblique": [
-        199,
-        211
+        198,
+        209
        ]
       },
       "p_azimuth_mean": [
-       11.292376180175673,
-       13.630613558680293
+       11.557910089631294,
+       13.704932944760236
       ],
       "t_azimuth_mean": [
-       101.14304848184086,
-       102.3754261678239
+       101.40808524557916,
+       102.23166923239823
       ],
       "p_plunge_median": [
-       22.8326290681564,
-       24.26071954583299
+       22.66720425247952,
+       24.17628728562242
       ],
       "t_plunge_median": [
-       10.428126713194915,
-       11.09581200079334
+       9.957739603354028,
+       10.919654243550836
       ]
      }
     }
    },
    "seis, legacy_hash_v12=True": {
     "first": {
-     "mechanisms": 736,
+     "mechanisms": 734,
      "grades": {
       "A": 3,
       "B": 42,
-      "C": 107,
-      "D": 584
+      "C": 106,
+      "D": 583
      },
      "matched": 172,
      "kagan_median": 29.711776592348926,
@@ -795,40 +811,40 @@
      "kagan_by_grade": {
       "A": 56.1,
       "B": 24.0,
-      "C": 28.2,
-      "D": 31.0
+      "C": 29.4,
+      "D": 30.9
      },
      "a_to_c": {
-      "n": 152,
+      "n": 151,
       "styles": {
        "strike-slip": 54,
-       "normal": 45,
+       "normal": 44,
        "reverse": 5,
        "oblique": 48
       },
-      "p_azimuth_mean": 7.953422863159429,
-      "t_azimuth_mean": 96.3762421463335,
-      "p_plunge_median": 29.144737228813817,
-      "t_plunge_median": 8.915092321844579
+      "p_azimuth_mean": 8.400684174364546,
+      "t_azimuth_mean": 96.56894887713891,
+      "p_plunge_median": 29.009336970659607,
+      "t_plunge_median": 8.838988326093785
      },
      "d": {
-      "n": 584,
+      "n": 583,
       "styles": {
-       "strike-slip": 259,
-       "normal": 111,
-       "reverse": 16,
-       "oblique": 198
+       "strike-slip": 260,
+       "normal": 109,
+       "reverse": 15,
+       "oblique": 199
       },
-      "p_azimuth_mean": 13.501437910355886,
-      "t_azimuth_mean": 102.10032005849794,
-      "p_plunge_median": 23.221088202394736,
-      "t_plunge_median": 9.749038728283253
+      "p_azimuth_mean": 13.648351782296597,
+      "t_azimuth_mean": 102.19624008311257,
+      "p_plunge_median": 22.849314228223452,
+      "t_plunge_median": 9.830454337496121
      }
     },
     "range": {
      "mechanisms": [
-      736,
-      736
+      734,
+      734
      ],
      "grades": {
       "A": [
@@ -841,11 +857,11 @@
       ],
       "C": [
        99,
-       108
+       110
       ],
       "D": [
-       579,
-       587
+       575,
+       585
       ]
      },
      "matched": [
@@ -853,8 +869,8 @@
       172
      ],
      "kagan_median": [
-      28.056532901685543,
-      30.004087936765377
+      29.33203040008806,
+      29.756479939314573
      ],
      "frac_kagan_lt_30": [
       0.5,
@@ -871,17 +887,17 @@
       ],
       "C": [
        21.8,
-       28.2
+       29.4
       ],
       "D": [
        29.5,
-       31.0
+       30.9
       ]
      },
      "a_to_c": {
       "n": [
        149,
-       157
+       159
       ],
       "styles": {
        "strike-slip": [
@@ -890,7 +906,7 @@
        ],
        "normal": [
         40,
-        46
+        47
        ],
        "reverse": [
         3,
@@ -902,12 +918,12 @@
        ]
       },
       "p_azimuth_mean": [
-       7.70274068461038,
-       10.102898607998624
+       8.258047836254777,
+       9.465342603015698
       ],
       "t_azimuth_mean": [
-       96.3531504469092,
-       97.93787749544123
+       96.3451808816087,
+       97.8172884809307
       ],
       "p_plunge_median": [
        28.916077809110753,
@@ -920,95 +936,95 @@
      },
      "d": {
       "n": [
-       579,
-       587
+       575,
+       585
       ],
       "styles": {
        "strike-slip": [
         243,
-        262
+        260
        ],
        "normal": [
-        109,
-        114
+        107,
+        115
        ],
        "reverse": [
         15,
-        19
+        20
        ],
        "oblique": [
-        195,
-        210
+        194,
+        208
        ]
       },
       "p_azimuth_mean": [
-       11.713716779835808,
-       13.501437910355886
+       11.857523435588693,
+       13.648351782296597
       ],
       "t_azimuth_mean": [
-       101.4692175072484,
-       102.5307275196552
+       101.73122239922797,
+       102.48244440832275
       ],
       "p_plunge_median": [
-       22.94096905744842,
-       24.68271158306958
+       22.849314228223452,
+       24.139252559903667
       ],
       "t_plunge_median": [
-       9.749038728283253,
-       10.760411841799481
+       9.781966454321024,
+       10.703917188170463
       ]
      }
     }
    },
    "hash_seis": {
     "first": {
-     "mechanisms": 736,
+     "mechanisms": 734,
      "grades": {
       "A": 4,
-      "B": 42,
+      "B": 41,
       "C": 106,
-      "D": 584
+      "D": 583
      },
      "matched": 172,
-     "kagan_median": 27.561317235804154,
-     "frac_kagan_lt_30": 0.5348837209302325,
+     "kagan_median": 26.780557639994555,
+     "frac_kagan_lt_30": 0.5406976744186046,
      "kagan_by_grade": {
-      "A": 55.3,
-      "B": 29.4,
-      "C": 24.3,
-      "D": 26.4
+      "A": 55.4,
+      "B": 28.2,
+      "C": 25.1,
+      "D": 25.5
      },
      "a_to_c": {
-      "n": 152,
+      "n": 151,
       "styles": {
-       "strike-slip": 52,
-       "normal": 44,
-       "reverse": 7,
+       "strike-slip": 53,
+       "normal": 43,
+       "reverse": 6,
        "oblique": 49
       },
-      "p_azimuth_mean": 7.948502732072461,
-      "t_azimuth_mean": 96.99595960970437,
-      "p_plunge_median": 29.97913661382387,
-      "t_plunge_median": 8.697658282700676
+      "p_azimuth_mean": 10.190290300097168,
+      "t_azimuth_mean": 97.62431660730493,
+      "p_plunge_median": 29.036924641043182,
+      "t_plunge_median": 8.440731213469903
      },
      "d": {
-      "n": 584,
+      "n": 583,
       "styles": {
-       "strike-slip": 259,
-       "normal": 120,
-       "reverse": 16,
-       "oblique": 189
+       "strike-slip": 268,
+       "normal": 118,
+       "reverse": 14,
+       "oblique": 183
       },
-      "p_azimuth_mean": 12.810087004705833,
-      "t_azimuth_mean": 101.40863324911827,
-      "p_plunge_median": 26.257141541925883,
-      "t_plunge_median": 9.794698767851369
+      "p_azimuth_mean": 11.77445063407122,
+      "t_azimuth_mean": 101.7657562003511,
+      "p_plunge_median": 24.163204120245403,
+      "t_plunge_median": 9.820469171342753
      }
     },
     "range": {
      "mechanisms": [
-      736,
-      736
+      734,
+      734
      ],
      "grades": {
       "A": [
@@ -1016,16 +1032,16 @@
        4
       ],
       "B": [
-       39,
-       46
+       40,
+       44
       ],
       "C": [
-       99,
+       103,
        106
       ],
       "D": [
-       581,
-       591
+       583,
+       586
       ]
      },
      "matched": [
@@ -1033,35 +1049,35 @@
       172
      ],
      "kagan_median": [
-      25.896339293137757,
-      28.889009334857054
+      26.780557639994555,
+      29.24005582758184
      ],
      "frac_kagan_lt_30": [
       0.5348837209302325,
-      0.5813953488372093
+      0.5581395348837209
      ],
      "kagan_by_grade": {
       "A": [
-       55.3,
-       56.7
+       55.4,
+       56.9
       ],
       "B": [
-       24.6,
-       29.4
+       26.1,
+       28.2
       ],
       "C": [
-       24.3,
-       29.8
+       24.8,
+       27.5
       ],
       "D": [
-       24.9,
-       29.1
+       25.5,
+       29.4
       ]
      },
      "a_to_c": {
       "n": [
-       145,
-       155
+       148,
+       151
       ],
       "styles": {
        "strike-slip": [
@@ -1070,72 +1086,72 @@
        ],
        "normal": [
         43,
-        49
+        45
        ],
        "reverse": [
-        4,
+        3,
         7
        ],
        "oblique": [
-        44,
+        45,
         49
        ]
       },
       "p_azimuth_mean": [
-       7.948502732072461,
-       11.272286426267119
+       7.991377941380906,
+       10.6972557212307
       ],
       "t_azimuth_mean": [
-       96.99595960970437,
-       98.05241107419549
+       97.46618568665617,
+       98.413866112813
       ],
       "p_plunge_median": [
-       29.884731758641326,
-       31.72402572627121
+       29.036924641043182,
+       32.936666800143406
       ],
       "t_plunge_median": [
-       7.846297288654815,
-       8.704755060740807
+       8.440731213469903,
+       9.452431376000275
       ]
      },
      "d": {
       "n": [
-       581,
-       591
+       583,
+       586
       ],
       "styles": {
        "strike-slip": [
-        251,
-        269
+        258,
+        276
        ],
        "normal": [
-        110,
-        120
+        106,
+        118
        ],
        "reverse": [
-        16,
-        19
+        14,
+        21
        ],
        "oblique": [
-        183,
-        202
+        175,
+        193
        ]
       },
       "p_azimuth_mean": [
-       11.378774887438405,
-       12.810087004705833
+       11.258666133041618,
+       12.353502443354952
       ],
       "t_azimuth_mean": [
-       101.28595996086915,
-       102.25661942949274
+       101.35972383252671,
+       101.89325980893656
       ],
       "p_plunge_median": [
-       21.600339836949495,
-       26.257141541925883
+       22.1237535945691,
+       24.24631373290262
       ],
       "t_plunge_median": [
-       9.794698767851369,
-       10.34185627281263
+       9.820469171342753,
+       10.580369697463599
       ]
      }
     }
@@ -1144,52 +1160,52 @@
   "growclust": {
    "seis, as run": {
     "first": {
-     "mechanisms": 730,
+     "mechanisms": 728,
      "grades": {
       "A": 0,
-      "B": 23,
-      "C": 51,
-      "D": 656
+      "B": 26,
+      "C": 53,
+      "D": 649
      },
      "matched": 172,
-     "kagan_median": 30.75347895222772,
-     "frac_kagan_lt_30": 0.47674418604651164,
+     "kagan_median": 32.55738447185428,
+     "frac_kagan_lt_30": 0.46511627906976744,
      "kagan_by_grade": {
-      "B": 32.1,
-      "C": 26.7,
-      "D": 31.1
+      "B": 35.1,
+      "C": 32.5,
+      "D": 32.4
      },
      "a_to_c": {
-      "n": 74,
+      "n": 79,
       "styles": {
-       "strike-slip": 18,
-       "normal": 29,
-       "reverse": 3,
-       "oblique": 24
+       "strike-slip": 20,
+       "normal": 32,
+       "reverse": 4,
+       "oblique": 23
       },
-      "p_azimuth_mean": 11.655509358003515,
-      "t_azimuth_mean": 97.59863639118689,
-      "p_plunge_median": 43.19815770543765,
-      "t_plunge_median": 7.221531071132127
+      "p_azimuth_mean": 12.588585291294466,
+      "t_azimuth_mean": 99.1802050872639,
+      "p_plunge_median": 50.825177610409966,
+      "t_plunge_median": 8.34495620708215
      },
      "d": {
-      "n": 656,
+      "n": 649,
       "styles": {
-       "strike-slip": 266,
-       "normal": 137,
-       "reverse": 13,
-       "oblique": 240
+       "strike-slip": 251,
+       "normal": 140,
+       "reverse": 26,
+       "oblique": 232
       },
-      "p_azimuth_mean": 13.060499466034726,
-      "t_azimuth_mean": 101.52607010162946,
-      "p_plunge_median": 25.178059047696667,
-      "t_plunge_median": 11.59507950470418
+      "p_azimuth_mean": 13.115059084141942,
+      "t_azimuth_mean": 101.03490337282322,
+      "p_plunge_median": 25.318094804301243,
+      "t_plunge_median": 11.028307670938622
      }
     },
     "range": {
      "mechanisms": [
-      730,
-      730
+      728,
+      728
      ],
      "grades": {
       "A": [
@@ -1197,16 +1213,16 @@
        0
       ],
       "B": [
-       22,
-       31
+       25,
+       30
       ],
       "C": [
-       50,
-       60
+       53,
+       62
       ],
       "D": [
-       642,
-       658
+       636,
+       649
       ]
      },
      "matched": [
@@ -1214,105 +1230,105 @@
       172
      ],
      "kagan_median": [
-      27.798015152283078,
-      30.75347895222772
+      27.41172199249371,
+      32.55738447185428
      ],
      "frac_kagan_lt_30": [
-      0.47674418604651164,
+      0.46511627906976744,
       0.5348837209302325
      ],
      "kagan_by_grade": {
       "B": [
-       32.1,
-       36.7
+       35.1,
+       39.1
       ],
       "C": [
-       26.7,
-       29.9
+       24.4,
+       32.5
       ],
       "D": [
-       26.5,
-       31.1
+       25.4,
+       32.4
       ]
      },
      "a_to_c": {
       "n": [
-       72,
-       88
+       79,
+       92
       ],
       "styles": {
        "strike-slip": [
-        15,
-        22
+        16,
+        26
        ],
        "normal": [
-        29,
-        36
+        32,
+        37
        ],
        "reverse": [
         3,
-        4
+        5
        ],
        "oblique": [
-        24,
-        29
+        23,
+        28
        ]
       },
       "p_azimuth_mean": [
-       3.9375236497043944,
-       11.655509358003515
+       0.7522746120000416,
+       13.044330673906204
       ],
       "t_azimuth_mean": [
-       95.24701938688735,
-       97.90985146110927
+       95.41168712210354,
+       99.1802050872639
       ],
       "p_plunge_median": [
-       43.19815770543765,
-       48.74656354740053
+       45.26637074915785,
+       50.825177610409966
       ],
       "t_plunge_median": [
-       6.754767839733434,
-       8.309911886402796
+       6.130674729565354,
+       8.522452977468086
       ]
      },
      "d": {
       "n": [
-       642,
-       658
+       636,
+       649
       ],
       "styles": {
        "strike-slip": [
-        245,
-        266
+        242,
+        255
        ],
        "normal": [
         137,
-        146
+        147
        ],
        "reverse": [
-        13,
-        25
+        19,
+        26
        ],
        "oblique": [
-        225,
-        240
+        220,
+        244
        ]
       },
       "p_azimuth_mean": [
-       12.879950008525594,
-       14.283389770163746
+       12.552492927986345,
+       13.682455467380935
       ],
       "t_azimuth_mean": [
-       101.52607010162946,
-       101.87349959960757
+       101.00630448527359,
+       102.05393262753533
       ],
       "p_plunge_median": [
-       24.714663740600265,
-       26.35388252020611
+       25.318094804301243,
+       26.71529125514074
       ],
       "t_plunge_median": [
-       11.166125225526859,
-       12.065940824505944
+       10.958201659243805,
+       11.867655755668086
       ]
      }
     }
@@ -1322,43 +1338,43 @@
      "mechanisms": 737,
      "grades": {
       "A": 0,
-      "B": 14,
-      "C": 62,
-      "D": 661
+      "B": 18,
+      "C": 65,
+      "D": 654
      },
-     "matched": 172,
-     "kagan_median": 30.157132249444672,
-     "frac_kagan_lt_30": 0.4941860465116279,
+     "matched": 173,
+     "kagan_median": 31.941320390672278,
+     "frac_kagan_lt_30": 0.4624277456647399,
      "kagan_by_grade": {
-      "B": 29.1,
-      "C": 27.4,
-      "D": 31.2
+      "B": 45.2,
+      "C": 25.7,
+      "D": 34.2
      },
      "a_to_c": {
-      "n": 76,
+      "n": 83,
       "styles": {
        "strike-slip": 23,
-       "normal": 28,
-       "reverse": 2,
-       "oblique": 23
+       "normal": 31,
+       "reverse": 3,
+       "oblique": 26
       },
-      "p_azimuth_mean": 9.85465511390563,
-      "t_azimuth_mean": 96.04041515243864,
-      "p_plunge_median": 39.86992994775132,
-      "t_plunge_median": 7.334676189522078
+      "p_azimuth_mean": 13.119417763105243,
+      "t_azimuth_mean": 98.44237722562913,
+      "p_plunge_median": 42.99555423762937,
+      "t_plunge_median": 8.684331367200853
      },
      "d": {
-      "n": 661,
+      "n": 654,
       "styles": {
-       "strike-slip": 272,
-       "normal": 143,
-       "reverse": 14,
-       "oblique": 232
+       "strike-slip": 255,
+       "normal": 138,
+       "reverse": 25,
+       "oblique": 236
       },
-      "p_azimuth_mean": 13.1445567076533,
-      "t_azimuth_mean": 101.63880717609202,
-      "p_plunge_median": 25.35287480969965,
-      "t_plunge_median": 11.0319317063503
+      "p_azimuth_mean": 13.470674234328238,
+      "t_azimuth_mean": 101.36858904783382,
+      "p_plunge_median": 25.34639930792522,
+      "t_plunge_median": 10.589138723414838
      }
     },
     "range": {
@@ -1372,122 +1388,122 @@
        0
       ],
       "B": [
-       14,
+       18,
        21
       ],
       "C": [
-       62,
-       74
+       65,
+       71
       ],
       "D": [
-       644,
-       661
+       645,
+       654
       ]
      },
      "matched": [
-      172,
-      172
+      173,
+      173
      ],
      "kagan_median": [
-      28.1441604701393,
-      30.157132249444672
+      27.659618844728154,
+      31.941320390672278
      ],
      "frac_kagan_lt_30": [
-      0.4941860465116279,
-      0.5290697674418605
+      0.4624277456647399,
+      0.5375722543352601
      ],
      "kagan_by_grade": {
       "B": [
-       29.1,
-       41.5
+       41.3,
+       45.2
       ],
       "C": [
-       27.0,
-       28.2
+       25.7,
+       27.7
       ],
       "D": [
-       27.7,
-       32.2
+       26.3,
+       34.2
       ]
      },
      "a_to_c": {
       "n": [
-       76,
-       93
+       83,
+       92
       ],
       "styles": {
        "strike-slip": [
-        22,
-        24
+        18,
+        26
        ],
        "normal": [
-        28,
-        38
+        31,
+        35
        ],
        "reverse": [
         2,
-        3
+        4
        ],
        "oblique": [
-        23,
-        31
+        26,
+        30
        ]
       },
       "p_azimuth_mean": [
-       6.706571394168335,
-       13.755550706188338
+       2.7774825214939933,
+       13.119417763105243
       ],
       "t_azimuth_mean": [
-       96.005737010528,
-       98.11522478666562
+       95.74168050762445,
+       98.44237722562913
       ],
       "p_plunge_median": [
-       37.398997889118824,
-       49.4012117269748
+       40.60891976352305,
+       46.95893048145246
       ],
       "t_plunge_median": [
-       6.724786707173555,
-       7.7309918073451565
+       6.113881556442935,
+       8.980627842588898
       ]
      },
      "d": {
       "n": [
-       644,
-       661
+       645,
+       654
       ],
       "styles": {
        "strike-slip": [
-        254,
-        272
+        245,
+        260
        ],
        "normal": [
-        143,
-        148
+        136,
+        151
        ],
        "reverse": [
-        14,
-        23
+        19,
+        25
        ],
        "oblique": [
-        219,
-        232
+        213,
+        245
        ]
       },
       "p_azimuth_mean": [
-       12.502548224080309,
-       13.736951444897329
+       13.062634240211626,
+       13.503833395080767
       ],
       "t_azimuth_mean": [
-       101.24974821938662,
-       101.93654914318485
+       101.18509590806575,
+       102.34338458341837
       ],
       "p_plunge_median": [
-       24.27637707872515,
-       26.291779794947846
+       25.34639930792522,
+       26.50953162075189
       ],
       "t_plunge_median": [
-       11.0319317063503,
-       11.49416051590909
+       10.589138723414838,
+       11.555684709994527
       ]
      }
     }
@@ -1496,44 +1512,45 @@
     "first": {
      "mechanisms": 737,
      "grades": {
-      "A": 0,
-      "B": 21,
-      "C": 65,
-      "D": 651
+      "A": 1,
+      "B": 15,
+      "C": 69,
+      "D": 652
      },
-     "matched": 172,
-     "kagan_median": 27.711202178532446,
-     "frac_kagan_lt_30": 0.5523255813953488,
+     "matched": 173,
+     "kagan_median": 27.89653904477255,
+     "frac_kagan_lt_30": 0.5491329479768786,
      "kagan_by_grade": {
-      "B": 37.5,
-      "C": 26.7,
-      "D": 27.4
+      "A": 57.8,
+      "B": 41.2,
+      "C": 27.1,
+      "D": 27.9
      },
      "a_to_c": {
-      "n": 86,
+      "n": 85,
       "styles": {
-       "strike-slip": 20,
-       "normal": 33,
-       "reverse": 4,
+       "strike-slip": 24,
+       "normal": 29,
+       "reverse": 3,
        "oblique": 29
       },
-      "p_azimuth_mean": 16.15107237243497,
-      "t_azimuth_mean": 99.2956658163176,
-      "p_plunge_median": 45.772429423853886,
-      "t_plunge_median": 8.058790736322129
+      "p_azimuth_mean": 12.584352420560563,
+      "t_azimuth_mean": 97.70655193123906,
+      "p_plunge_median": 48.61104482075489,
+      "t_plunge_median": 7.302211958407761
      },
      "d": {
-      "n": 651,
+      "n": 652,
       "styles": {
        "strike-slip": 264,
-       "normal": 144,
-       "reverse": 16,
-       "oblique": 227
+       "normal": 143,
+       "reverse": 15,
+       "oblique": 230
       },
-      "p_azimuth_mean": 12.517257003814995,
-      "t_azimuth_mean": 101.05047473243442,
-      "p_plunge_median": 24.81551511382427,
-      "t_plunge_median": 10.51468870231697
+      "p_azimuth_mean": 12.530306695457718,
+      "t_azimuth_mean": 101.09321057173959,
+      "p_plunge_median": 25.449301175257425,
+      "t_plunge_median": 10.688109171809625
      }
     },
     "range": {
@@ -1544,125 +1561,129 @@
      "grades": {
       "A": [
        0,
-       0
+       1
       ],
       "B": [
-       17,
-       22
+       15,
+       21
       ],
       "C": [
-       55,
-       65
+       69,
+       72
       ],
       "D": [
-       651,
-       660
+       646,
+       652
       ]
      },
      "matched": [
-      172,
-      172
+      173,
+      173
      ],
      "kagan_median": [
-      27.711202178532446,
-      31.40576029238158
+      27.89653904477255,
+      30.381313484788826
      ],
      "frac_kagan_lt_30": [
-      0.4883720930232558,
-      0.5523255813953488
+      0.49710982658959535,
+      0.5491329479768786
      ],
      "kagan_by_grade": {
+      "A": [
+       57.8,
+       57.8
+      ],
       "B": [
-       31.7,
-       37.8
+       40.4,
+       44.2
       ],
       "C": [
-       23.4,
-       30.0
+       24.4,
+       31.7
       ],
       "D": [
-       27.4,
-       31.5
+       27.9,
+       31.1
       ]
      },
      "a_to_c": {
       "n": [
-       77,
-       86
+       85,
+       91
       ],
       "styles": {
        "strike-slip": [
-        19,
-        25
+        21,
+        27
        ],
        "normal": [
-        27,
-        33
+        29,
+        34
        ],
        "reverse": [
-        2,
+        3,
         4
        ],
        "oblique": [
-        24,
+        28,
         29
        ]
       },
       "p_azimuth_mean": [
-       9.137940236281382,
-       17.640881641701718
+       6.8960954182833465,
+       12.584352420560563
       ],
       "t_azimuth_mean": [
-       97.30449822978248,
-       100.19527689831857
+       97.2805191403645,
+       97.77574689705742
       ],
       "p_plunge_median": [
-       39.01613800013248,
-       49.20502148858995
+       38.27594484599617,
+       48.61104482075489
       ],
       "t_plunge_median": [
-       7.080374494474314,
-       8.51293036416502
+       6.354463600042244,
+       7.96561821101468
       ]
      },
      "d": {
       "n": [
-       651,
-       660
+       646,
+       652
       ],
       "styles": {
        "strike-slip": [
-        262,
-        273
+        261,
+        271
        ],
        "normal": [
-        142,
-        156
+        132,
+        149
        ],
        "reverse": [
-        16,
-        24
+        15,
+        27
        ],
        "oblique": [
-        217,
+        212,
         230
        ]
       },
       "p_azimuth_mean": [
-       12.433249894643085,
-       13.154597749372122
+       12.530306695457718,
+       14.237810630807566
       ],
       "t_azimuth_mean": [
-       100.85212628232726,
-       101.52971381765703
+       100.95343253038048,
+       101.90080449194595
       ],
       "p_plunge_median": [
-       23.27945040249351,
-       25.564436137225726
+       24.229019279693258,
+       25.910743964830992
       ],
       "t_plunge_median": [
-       10.313635658627138,
-       11.6522459344288
+       10.169519757803481,
+       11.027522637634732
       ]
      }
     }
@@ -1671,227 +1692,52 @@
   "waveform": {
    "seis, as run": {
     "first": {
-     "mechanisms": 379,
+     "mechanisms": 380,
      "grades": {
       "A": 0,
-      "B": 6,
-      "C": 23,
-      "D": 350
-     },
-     "matched": 130,
-     "kagan_median": 30.829794282021716,
-     "frac_kagan_lt_30": 0.47692307692307695,
-     "kagan_by_grade": {
-      "B": 33.1,
-      "C": 31.6,
-      "D": 30.2
-     },
-     "a_to_c": {
-      "n": 29,
-      "styles": {
-       "strike-slip": 5,
-       "normal": 11,
-       "reverse": 2,
-       "oblique": 11
-      },
-      "p_azimuth_mean": 11.949096531937235,
-      "t_azimuth_mean": 102.08685253472214,
-      "p_plunge_median": 46.08650924155014,
-      "t_plunge_median": 8.37370960785433
-     },
-     "d": {
-      "n": 350,
-      "styles": {
-       "strike-slip": 145,
-       "normal": 65,
-       "reverse": 11,
-       "oblique": 129
-      },
-      "p_azimuth_mean": 10.448821314482451,
-      "t_azimuth_mean": 98.20403591280423,
-      "p_plunge_median": 23.345283970451867,
-      "t_plunge_median": 10.857224048970952
-     }
-    },
-    "range": {
-     "mechanisms": [
-      379,
-      379
-     ],
-     "grades": {
-      "A": [
-       0,
-       0
-      ],
-      "B": [
-       4,
-       6
-      ],
-      "C": [
-       21,
-       26
-      ],
-      "D": [
-       348,
-       352
-      ]
-     },
-     "matched": [
-      130,
-      130
-     ],
-     "kagan_median": [
-      30.829794282021716,
-      34.47104960422751
-     ],
-     "frac_kagan_lt_30": [
-      0.43846153846153846,
-      0.47692307692307695
-     ],
-     "kagan_by_grade": {
-      "B": [
-       30.0,
-       43.6
-      ],
-      "C": [
-       29.2,
-       33.1
-      ],
-      "D": [
-       30.2,
-       35.1
-      ]
-     },
-     "a_to_c": {
-      "n": [
-       27,
-       31
-      ],
-      "styles": {
-       "strike-slip": [
-        4,
-        6
-       ],
-       "normal": [
-        8,
-        12
-       ],
-       "reverse": [
-        1,
-        2
-       ],
-       "oblique": [
-        10,
-        14
-       ]
-      },
-      "p_azimuth_mean": [
-       11.403463907820774,
-       19.90948238067878
-      ],
-      "t_azimuth_mean": [
-       100.51839151712794,
-       102.61096399666013
-      ],
-      "p_plunge_median": [
-       43.689153877470574,
-       47.57791409712182
-      ],
-      "t_plunge_median": [
-       8.37370960785433,
-       10.607824769236066
-      ]
-     },
-     "d": {
-      "n": [
-       348,
-       352
-      ],
-      "styles": {
-       "strike-slip": [
-        141,
-        146
-       ],
-       "normal": [
-        65,
-        72
-       ],
-       "reverse": [
-        10,
-        12
-       ],
-       "oblique": [
-        125,
-        130
-       ]
-      },
-      "p_azimuth_mean": [
-       8.745134403894635,
-       10.846233545387097
-      ],
-      "t_azimuth_mean": [
-       97.33655291153904,
-       98.78460290286287
-      ],
-      "p_plunge_median": [
-       22.819660270379508,
-       23.345283970451867
-      ],
-      "t_plunge_median": [
-       10.857224048970952,
-       11.650314107816722
-      ]
-     }
-    }
-   },
-   "seis, legacy_hash_v12=True": {
-    "first": {
-     "mechanisms": 388,
-     "grades": {
-      "A": 0,
-      "B": 5,
-      "C": 28,
-      "D": 355
+      "B": 8,
+      "C": 20,
+      "D": 352
      },
      "matched": 131,
-     "kagan_median": 31.125450125448342,
+     "kagan_median": 31.16191466715482,
      "frac_kagan_lt_30": 0.4732824427480916,
      "kagan_by_grade": {
-      "B": 32.7,
-      "C": 31.5,
-      "D": 30.4
+      "B": 33.8,
+      "C": 28.5,
+      "D": 31.2
      },
      "a_to_c": {
-      "n": 33,
+      "n": 28,
       "styles": {
-       "strike-slip": 7,
-       "normal": 11,
-       "reverse": 2,
+       "strike-slip": 3,
+       "normal": 12,
+       "reverse": 0,
        "oblique": 13
       },
-      "p_azimuth_mean": 14.547536106675677,
-      "t_azimuth_mean": 102.180360220021,
-      "p_plunge_median": 37.67197937485273,
-      "t_plunge_median": 8.045837882351506
+      "p_azimuth_mean": 11.463397563059061,
+      "t_azimuth_mean": 101.93253932588975,
+      "p_plunge_median": 49.298460843237876,
+      "t_plunge_median": 7.3484351811671855
      },
      "d": {
-      "n": 355,
+      "n": 352,
       "styles": {
-       "strike-slip": 152,
-       "normal": 69,
+       "strike-slip": 148,
+       "normal": 74,
        "reverse": 11,
-       "oblique": 123
+       "oblique": 119
       },
-      "p_azimuth_mean": 9.731451426945481,
-      "t_azimuth_mean": 97.78259940949052,
-      "p_plunge_median": 23.609263778612526,
-      "t_plunge_median": 10.635330079597658
+      "p_azimuth_mean": 8.987470910871876,
+      "t_azimuth_mean": 97.99014624230176,
+      "p_plunge_median": 21.4533659491862,
+      "t_plunge_median": 11.309304425533927
      }
     },
     "range": {
      "mechanisms": [
-      388,
-      388
+      380,
+      380
      ],
      "grades": {
       "A": [
@@ -1899,16 +1745,16 @@
        0
       ],
       "B": [
-       3,
-       5
+       5,
+       9
       ],
       "C": [
-       25,
-       30
+       20,
+       28
       ],
       "D": [
-       353,
-       358
+       347,
+       352
       ]
      },
      "matched": [
@@ -1916,40 +1762,215 @@
       131
      ],
      "kagan_median": [
-      31.125450125448342,
-      33.737677981436725
+      30.10078729835501,
+      31.456265477056522
      ],
      "frac_kagan_lt_30": [
-      0.44274809160305345,
-      0.4732824427480916
+      0.4732824427480916,
+      0.4961832061068702
      ],
      "kagan_by_grade": {
       "B": [
-       19.5,
-       37.9
+       30.1,
+       41.1
       ],
       "C": [
-       28.8,
-       31.8
+       28.5,
+       35.4
       ],
       "D": [
-       30.4,
-       34.5
+       28.3,
+       31.2
       ]
      },
      "a_to_c": {
       "n": [
-       30,
+       28,
+       33
+      ],
+      "styles": {
+       "strike-slip": [
+        3,
+        7
+       ],
+       "normal": [
+        10,
+        13
+       ],
+       "reverse": [
+        0,
+        2
+       ],
+       "oblique": [
+        11,
+        14
+       ]
+      },
+      "p_azimuth_mean": [
+       11.463397563059061,
+       18.058440890936634
+      ],
+      "t_azimuth_mean": [
+       100.51654201761754,
+       103.38627217707455
+      ],
+      "p_plunge_median": [
+       42.03897654778464,
+       49.298460843237876
+      ],
+      "t_plunge_median": [
+       7.3484351811671855,
+       8.915938412682943
+      ]
+     },
+     "d": {
+      "n": [
+       347,
+       352
+      ],
+      "styles": {
+       "strike-slip": [
+        141,
+        151
+       ],
+       "normal": [
+        63,
+        74
+       ],
+       "reverse": [
+        9,
+        14
+       ],
+       "oblique": [
+        119,
+        126
+       ]
+      },
+      "p_azimuth_mean": [
+       7.737912360828841,
+       10.49328124947172
+      ],
+      "t_azimuth_mean": [
+       97.22309122527635,
+       98.18324236451826
+      ],
+      "p_plunge_median": [
+       21.402008761541072,
+       24.02875644538993
+      ],
+      "t_plunge_median": [
+       11.309304425533927,
+       12.47489085498069
+      ]
+     }
+    }
+   },
+   "seis, legacy_hash_v12=True": {
+    "first": {
+     "mechanisms": 387,
+     "grades": {
+      "A": 0,
+      "B": 8,
+      "C": 25,
+      "D": 354
+     },
+     "matched": 131,
+     "kagan_median": 31.62504347432284,
+     "frac_kagan_lt_30": 0.46564885496183206,
+     "kagan_by_grade": {
+      "B": 33.7,
+      "C": 29.3,
+      "D": 31.6
+     },
+     "a_to_c": {
+      "n": 33,
+      "styles": {
+       "strike-slip": 3,
+       "normal": 14,
+       "reverse": 1,
+       "oblique": 15
+      },
+      "p_azimuth_mean": 14.393713568896477,
+      "t_azimuth_mean": 103.4666121949411,
+      "p_plunge_median": 48.69040682146431,
+      "t_plunge_median": 8.392865069324163
+     },
+     "d": {
+      "n": 354,
+      "styles": {
+       "strike-slip": 152,
+       "normal": 74,
+       "reverse": 10,
+       "oblique": 118
+      },
+      "p_azimuth_mean": 8.144321466263735,
+      "t_azimuth_mean": 97.32721715177854,
+      "p_plunge_median": 21.433740679117584,
+      "t_plunge_median": 11.154669406149756
+     }
+    },
+    "range": {
+     "mechanisms": [
+      387,
+      387
+     ],
+     "grades": {
+      "A": [
+       0,
+       0
+      ],
+      "B": [
+       5,
+       8
+      ],
+      "C": [
+       25,
+       30
+      ],
+      "D": [
+       352,
+       356
+      ]
+     },
+     "matched": [
+      131,
+      131
+     ],
+     "kagan_median": [
+      29.755889058889753,
+      31.62504347432284
+     ],
+     "frac_kagan_lt_30": [
+      0.4580152671755725,
+      0.5038167938931297
+     ],
+     "kagan_by_grade": {
+      "B": [
+       19.8,
+       33.9
+      ],
+      "C": [
+       29.3,
+       36.8
+      ],
+      "D": [
+       29.5,
+       31.6
+      ]
+     },
+     "a_to_c": {
+      "n": [
+       31,
        35
       ],
       "styles": {
        "strike-slip": [
-        5,
+        3,
         8
        ],
        "normal": [
         10,
-        12
+        15
        ],
        "reverse": [
         1,
@@ -1961,112 +1982,112 @@
        ]
       },
       "p_azimuth_mean": [
-       14.547536106675677,
-       17.259374822811026
+       14.393713568896477,
+       15.632964677417236
       ],
       "t_azimuth_mean": [
-       100.32954959240833,
-       102.180360220021
+       100.89028625327698,
+       103.4666121949411
       ],
       "p_plunge_median": [
-       37.67197937485273,
-       46.60835864765566
+       40.19665429029444,
+       48.69040682146431
       ],
       "t_plunge_median": [
-       6.23045366839232,
-       8.045837882351506
+       7.069710374008723,
+       8.392865069324163
       ]
      },
      "d": {
       "n": [
-       353,
-       358
+       352,
+       356
       ],
       "styles": {
        "strike-slip": [
-        143,
+        145,
         152
        ],
        "normal": [
-        64,
-        70
+        65,
+        74
        ],
        "reverse": [
-        9,
-        12
+        8,
+        15
        ],
        "oblique": [
-        123,
-        136
+        118,
+        132
        ]
       },
       "p_azimuth_mean": [
-       8.344339061008968,
-       9.731451426945481
+       6.974942793343685,
+       9.61953193513639
       ],
       "t_azimuth_mean": [
-       96.85017260980382,
-       98.59376476892636
+       96.8007123549699,
+       97.68416311117296
       ],
       "p_plunge_median": [
-       22.88268508629671,
-       23.609263778612526
+       21.433740679117584,
+       23.467328268613112
       ],
       "t_plunge_median": [
-       10.635330079597658,
-       11.775193561168566
+       11.123653676330582,
+       12.352554711980138
       ]
      }
     }
    },
    "hash_seis": {
     "first": {
-     "mechanisms": 388,
+     "mechanisms": 387,
      "grades": {
       "A": 0,
-      "B": 7,
-      "C": 29,
-      "D": 352
+      "B": 8,
+      "C": 25,
+      "D": 354
      },
      "matched": 131,
-     "kagan_median": 31.418201073638414,
-     "frac_kagan_lt_30": 0.4580152671755725,
+     "kagan_median": 32.662299483518865,
+     "frac_kagan_lt_30": 0.4351145038167939,
      "kagan_by_grade": {
-      "B": 25.5,
-      "C": 36.2,
-      "D": 30.5
+      "B": 30.2,
+      "C": 41.0,
+      "D": 32.5
      },
      "a_to_c": {
-      "n": 36,
+      "n": 33,
       "styles": {
        "strike-slip": 7,
-       "normal": 14,
+       "normal": 15,
        "reverse": 1,
-       "oblique": 14
+       "oblique": 10
       },
-      "p_azimuth_mean": 10.371780368805574,
-      "t_azimuth_mean": 101.1277716998982,
-      "p_plunge_median": 46.92254619652789,
-      "t_plunge_median": 6.5654668984574
+      "p_azimuth_mean": 11.400174880312472,
+      "t_azimuth_mean": 100.32614830456376,
+      "p_plunge_median": 47.1996791466773,
+      "t_plunge_median": 6.397612867048694
      },
      "d": {
-      "n": 352,
+      "n": 354,
       "styles": {
-       "strike-slip": 153,
-       "normal": 68,
-       "reverse": 9,
-       "oblique": 122
+       "strike-slip": 148,
+       "normal": 74,
+       "reverse": 11,
+       "oblique": 121
       },
-      "p_azimuth_mean": 9.462772278681376,
-      "t_azimuth_mean": 97.35293997979164,
-      "p_plunge_median": 22.39535643757649,
-      "t_plunge_median": 10.60025542200285
+      "p_azimuth_mean": 9.715207433940861,
+      "t_azimuth_mean": 96.91123273543336,
+      "p_plunge_median": 23.288887814092277,
+      "t_plunge_median": 11.367768698285065
      }
     },
     "range": {
      "mechanisms": [
-      388,
-      388
+      387,
+      387
      ],
      "grades": {
       "A": [
@@ -2074,16 +2095,16 @@
        0
       ],
       "B": [
-       4,
-       7
+       5,
+       8
       ],
       "C": [
-       24,
+       25,
        29
       ],
       "D": [
-       352,
-       359
+       353,
+       354
       ]
      },
      "matched": [
@@ -2091,39 +2112,39 @@
       131
      ],
      "kagan_median": [
-      29.619916784197418,
-      35.04746048829687
+      28.45944196992936,
+      32.662299483518865
      ],
      "frac_kagan_lt_30": [
-      0.4122137404580153,
-      0.5267175572519084
+      0.4351145038167939,
+      0.5419847328244275
      ],
      "kagan_by_grade": {
       "B": [
-       25.5,
-       43.9
+       29.6,
+       41.2
       ],
       "C": [
-       28.5,
-       36.2
+       26.1,
+       41.0
       ],
       "D": [
-       29.3,
-       34.5
+       27.6,
+       32.5
       ]
      },
      "a_to_c": {
       "n": [
-       29,
-       36
+       33,
+       34
       ],
       "styles": {
        "strike-slip": [
-        3,
-        7
+        7,
+        9
        ],
        "normal": [
-        10,
+        12,
         15
        ],
        "reverse": [
@@ -2131,65 +2152,65 @@
         2
        ],
        "oblique": [
-        10,
-        14
+        9,
+        11
        ]
       },
       "p_azimuth_mean": [
-       10.371780368805574,
-       16.170049668100837
+       11.400174880312472,
+       21.939107487427318
       ],
       "t_azimuth_mean": [
-       101.1277716998982,
-       102.1920690008212
+       100.32614830456376,
+       106.67484714099852
       ],
       "p_plunge_median": [
-       45.45607355425128,
-       50.96270241085887
+       43.549046897303135,
+       47.1996791466773
       ],
       "t_plunge_median": [
-       4.723861279912975,
-       9.934432070110361
+       6.123546302103635,
+       8.328550508304842
       ]
      },
      "d": {
       "n": [
-       352,
-       359
+       353,
+       354
       ],
       "styles": {
        "strike-slip": [
-        140,
-        155
+        144,
+        161
        ],
        "normal": [
-        66,
-        73
+        69,
+        74
        ],
        "reverse": [
-        6,
-        13
+        9,
+        12
        ],
        "oblique": [
-        119,
-        140
+        113,
+        127
        ]
       },
       "p_azimuth_mean": [
-       8.802360564389797,
-       11.169182532911103
+       7.6771894920135475,
+       9.715207433940861
       ],
       "t_azimuth_mean": [
-       97.35293997979164,
-       98.48601134189347
+       96.91123273543336,
+       99.15683619443519
       ],
       "p_plunge_median": [
-       22.16569398951041,
-       23.4156058123345
+       20.871190986213843,
+       23.288887814092277
       ],
       "t_plunge_median": [
-       10.60025542200285,
-       12.137334626420753
+       9.6729967370526,
+       11.411059309130462
       ]
      }
     }
@@ -2198,8 +2219,8 @@
  },
  "verdicts": {
   "hash_hypoinverse": "differs: documented deviation",
-  "hash_growclust": "differs: not explained",
-  "hash_waveform": "differs: not explained",
-  "hash": "differs: not explained"
+  "hash_growclust": "differs: documented deviation",
+  "hash_waveform": "differs: documented deviation",
+  "hash": "differs: documented deviation"
  }
 }

@@ -43,16 +43,13 @@ $R scripts/19_swarm_cluster.py SLA      # wf.trim_to / wf.cluster on the norther
 $R scripts/16_overview_map.py
 $R scripts/23_report_checks.py          # sub-areas and other report numbers (reads 11, 14, 15)
 $R scripts/24_figures.py
-$R scripts/25_acceptance.py
 
 # The oracles, each on the inputs its seis step got (REPRODUCE.md). SEIS_BIN_DIR is the folder of
 # the original programs that seis's scripts/build_reference.sh builds (with SEIS_HYPODD=ON), and
-# SEIS_SOURCE that seis checkout, from whose vendored sources three programs are built here:
-# hyp2000 and GrowClust in double precision (experiments, not oracles), and HASH's hash_seis with
-# the two per-file flags of seis#47 (the HASH oracle). SourceSpec 1.8 is a Python package. Each
+# SEIS_SOURCE that seis checkout, from whose vendored sources two programs are built here:
+# hyp2000 and GrowClust in double precision (experiments, not oracles). SourceSpec 1.8 is a Python package. Each
 # oracle script first checks that its copy of the seis step reproduces what this run wrote.
 bash scripts/39_build_hyp2000_double.sh  # build/hyp2000-double/
-bash scripts/43_build_hash.sh            # build/hash/
 bash scripts/47_build_growclust_f64.sh   # build/growclust_f64/
 $R scripts/40_oracle_hypoinverse.py     # Hypoinverse
 $R scripts/41_oracle_nonlinloc.py       # NonLinLoc, M >= 1.5
@@ -87,7 +84,7 @@ fi
 # reproduce.zip, and at the root of the seis_studies repository).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$R "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
+$R "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "12fec0c42d1641ef5de059da12d05f4818e26159" \
   --program "Hypoinverse=1.41" --program "NonLinLoc=7.1.07" --program "GrowClust=53226cf" --program "HypoDD=2.1b" \
   --program "HASH=1.2" --program "SourceSpec=1.8" --program "ObsPy=1.5.2" \
-  --note "Oracle builds, conda-forge gcc and gfortran 15.3, by seis's build_reference.sh with SEIS_HYPODD=ON: hyp2000 of Hypoinverse 1.41 (CMake Release, -O3 -std=legacy -fallow-argument-mismatch), NonLinLoc 7.1.07 (upstream commit 3eb0c1e, unmodified; -O3 -DNDEBUG), GrowClust as seis vendors it (upstream commit 53226cf; -O3 -mcmodel=medium) and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions). HASH v1.2: hash_seis, rebuilt by scripts/43_build_hash.sh from seis's vendored sources with seis's Release flags and the per-file flags of seis#47 (-fno-automatic for fmamp_subs.f, -finit-integer=1 for uncert_subs.f). Experiments, not oracles: hyp2000 with -freal-4-real-8 (scripts/39_build_hyp2000_double.sh), GrowClust with -fdefault-real-8 -fdefault-double-8 (scripts/47_build_growclust_f64.sh), and hypoDD with -fdefault-real-8 -fdefault-double-8 added (HYPODD_F64_BIN_DIR); seis on the files the wrapper wrote for hypoDD. The relocation oracle writes GrowClust's input files in full (%.17g: positions, elevations, velocity model, differential times and coefficients) through an in-memory copy of seis.test.reference.growclust.core.write_inputs (bbe14a0's rounds them; asserted; seis#55 writes them in full since). SourceSpec 1.8 (with six) was installed without its dependencies. The study itself ran on 2026-12-17 (the page's date); this record is of its end-to-end rerun with the oracle comparisons."
+  --note "Oracle builds, conda-forge gcc and gfortran 15.3, by seis's build_reference.sh with SEIS_HYPODD=ON: hyp2000 of Hypoinverse 1.41 (CMake Release, -O3 -std=legacy -fallow-argument-mismatch), NonLinLoc 7.1.07 (upstream commit 3eb0c1e, unmodified; -O3 -DNDEBUG), GrowClust as seis vendors it (upstream commit 53226cf; -O3 -mcmodel=medium), hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) and HASH v1.2 as hash_seis. Experiments, not oracles: hyp2000 with -freal-4-real-8 (scripts/39_build_hyp2000_double.sh) and GrowClust with -fdefault-real-8 -fdefault-double-8 (scripts/47_build_growclust_f64.sh). SourceSpec 1.8 (with six) was installed without its dependencies."
