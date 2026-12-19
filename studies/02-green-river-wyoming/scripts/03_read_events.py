@@ -50,7 +50,6 @@ import json
             collapse_gap=300,
             max_distance=300000,
             min_polarities=6,
-            old_commit="1363348",
         ),
         indent=2,
     )

@@ -34,7 +34,7 @@ done
 
 $PY scripts/19_figures.py
 $PY scripts/20_acceptance.py
-$PY scripts/repro/f_hash_implosion.py    # section 5's synthetic implosion, printed only
+$PY scripts/repro/f_hash_implosion.py    # section 5's synthetic implosion -> results/hash_implosion.json
 
 # The oracles, each on the inputs its seis step got (REPRODUCE.md). SEIS_BIN_DIR is the folder of
 # the original programs that seis's scripts/build_reference.sh builds (with SEIS_HYPODD=ON), and

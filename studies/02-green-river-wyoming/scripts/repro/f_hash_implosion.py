@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """How HASH behaves for an implosive (all-dilatational) source with full focal-sphere coverage."""
 
+import json
 import warnings
 
 import seis.locate.hypoinverse as hypo
@@ -10,6 +11,7 @@ from seis import core, examples
 
 ex = examples.load()
 located = hypo.locate(ex.catalog, ex.inventory, ex.model)
+out = {}
 for mode in ("double couple (example)", "implosion: every P polarity negative"):
     cat = core.to_obspy(located)
     if mode.startswith("implosion"):
@@ -34,3 +36,10 @@ for mode in ("double couple (example)", "implosion: every P polarity negative"):
     )
     for x in w:
         print("  ", x.category.__name__, str(x.message)[:200])
+    out[mode] = dict(
+        mechanisms=len(fm),
+        grades=fm.quality.value_counts().sort_index().to_dict(),
+        warnings={x.category.__name__: str(x.message)[:200] for x in w},
+    )
+with open("results/hash_implosion.json", "w") as f:
+    f.write(json.dumps(out, indent=1) + "\n")

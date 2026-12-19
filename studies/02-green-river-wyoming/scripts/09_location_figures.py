@@ -30,6 +30,7 @@ nl = pickle.load(open(OUT / "nll.pkl", "rb"))
 uu = tables.origins[tables.origins.preferred].set_index("event_id")
 uu = uu[uu.time >= DETAIL_START]
 H = hyp["results"]["free_terms"]
+H = H[H.index.isin(uu.index)]  # the recent window, as uu and N
 HF = hyp["results"]["fixed_terms"]
 ntb = core.to_tables(nl["runs"]["terms"])
 N = ntb.origins[

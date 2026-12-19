@@ -445,9 +445,9 @@ def criteria():
         (f"{b}: the same events located", "the same", int((own.located_by != "both").sum()),
          bool((own.located_by == "both").all())),
         (f"{b}: epicentre", "within 0.085 m", float(ob.horizontal_m.abs().max()), bool(ob.horizontal_m.abs().max() <= 0.085)),
-        (f"{b}: depth", "within 24.2 m", float(ob.depth_m.abs().max()), bool(ob.depth_m.abs().max() <= 24.15)),
-        (f"{b}: origin time", "within 5.3 ms", float(ob.time_s.abs().max()), bool(ob.time_s.abs().max() <= 5.325e-3)),
-        (f"{b}: RMS", "within 1.8 ms", float(ob.rms_s.abs().max()), bool(ob.rms_s.abs().max() <= 1.845e-3)),
+        (f"{b}: depth", "within 24.15 m", float(ob.depth_m.abs().max()), bool(ob.depth_m.abs().max() <= 24.15)),
+        (f"{b}: origin time", "within 5.325 ms", float(ob.time_s.abs().max()), bool(ob.time_s.abs().max() <= 5.325e-3)),
+        (f"{b}: RMS", "within 1.845 ms", float(ob.rms_s.abs().max()), bool(ob.rms_s.abs().max() <= 1.845e-3)),
     ]
     return [dict(criterion=a, tolerance=b, observed=v, met=ok) for a, b, v, ok in crit]
 

@@ -396,8 +396,11 @@ def page(t):
 
 
 numbers = {k: page(v) for k, v in runs.items()}
-for side in ("seis", "original"):
-    g, h = runs[f"GrowClust, {side}"], runs[f"HypoDD, {side}"]
+for side, dd in (("seis", "seis"), ("original", "original"), ("seis on the original's rounded model", "seis"),
+                 ("double-precision original", "original")):
+    if f"GrowClust, {side}" not in runs:
+        continue
+    g, h = runs[f"GrowClust, {side}"], runs[f"HypoDD, {dd}"]
     both = g.index[g.index.isin(la_ids)].intersection(h.index[h.index.isin(la_ids)])
     xg, _ = km_xy(g.loc[both].latitude, g.loc[both].longitude)
     xh, _ = km_xy(h.loc[both].latitude, h.loc[both].longitude)
@@ -475,7 +478,7 @@ dd = by[("HypoDD, original", "HypoDD, seis")]
 # LSQR caps on HypoDD's example 1 (the study's 81 events take LSQR, as both programs choose above 50)
 report["tolerances"] = [
     dict(criterion=f"GrowClust: {k}", tolerance=t, observed=v, met=bool(ok)) for k, t, v, ok in (
-        ("same events relocated", "mismatch <= 0.5 %", gc["same_relocated"], gc["same_relocated"]),
+        ("same events relocated", "all", gc["same_relocated"], gc["same_relocated"]),
         *((f"{q} {c}, all events", f"<= {cap} m", gc[f"all_events_{q}_{c}_m"], gc[f"all_events_{q}_{c}_m"] <= cap)
           for q, c, cap in (("p50", "horizontal", 1.5), ("p50", "depth", 1.5), ("p90", "horizontal", 30),
                             ("p90", "depth", 60), ("p99", "horizontal", 75), ("p99", "depth", 600))))] + [
