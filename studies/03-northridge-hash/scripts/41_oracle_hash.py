@@ -818,19 +818,20 @@ def station_rows(j):
 WITHIN_PRINT = dict(rotation=0.015, probability=0.00505, misfit=0.00505)
 
 
-def against(label, run, x, own, rounded=None, **extra):
-    """One replay: x against the driver's own one-trial solutions (`sampled`: the events of the run with
-    more than 500 acceptable mechanisms in seis, which HASH samples at random); with `rounded`, also
-    each event's rotation from that replay's mechanism."""
+def against(label, run, x, own, rounded=None, n_trials=1, **extra):
+    """One replay: x against the driver's own solutions with as many trials (`sampled`: the events of
+    the run with more than 500 acceptable mechanisms in seis with one trial, which HASH samples at
+    random); with `rounded`, also each event's rotation from that replay's mechanism."""
     m = x.merge(own, on="event_id", suffixes=("", "_driver"))
     assert len(m) == 24, label
     rot = rotations(x, own)
     replay_events.append(pd.DataFrame(dict(
-        run=run, replay=label, event_id=rot.index, rotation=rot.to_numpy(), sampled=rot.index.isin(sampled),
+        run=run, replay=label, n_trials=n_trials, event_id=rot.index, rotation=rot.to_numpy(),
+        sampled=rot.index.isin(sampled),
         rotation_from_rounded=np.nan if rounded is None else rotations(x, rounded).loc[rot.index].to_numpy())))
     dp, dm = (m.probability - m.probability_driver).abs().max(), (m.misfit - m.misfit_driver).abs().max()
     same = int(((m.grade == m.grade_driver) & (m.n == m.n_driver) & (m.ratios == m.ratios_driver)).sum())
-    replays.append(dict(run=run, replay=label, **stats(x, own), above_0_01=int((rot > .01).sum()),
+    replays.append(dict(run=run, replay=label, n_trials=n_trials, **stats(x, own), above_0_01=int((rot > .01).sum()),
                         same_grades_and_counts=same, largest_probability_difference=float(dp),
                         largest_misfit_difference=float(dm), largest_rotation_not_sampled=float(
                             rot[~rot.index.isin(sampled)].max()),
@@ -842,10 +843,17 @@ reading_tables, replays, replay_events, replay_sets = [], [], [], {}
 for run in ("2", "3"):
     n, c1 = file_control(run, n_trials=1)
     rows, planes_driver, log = run_driver(n, c1, bindir=RAYS3 if run == "3" else V12["O3"])
-    own = preferred(exact_angles(rows, log))
-    if run == "3":  # the diagnostic copy prints what the unmodified driver prints, with one trial and thirty
-        assert same_printed(preferred(rows), driver(n, c1)).all()
-        assert same_printed(driver(*file_control(run), bindir=RAYS3), originals[run, "O3"][0]).all()
+    if run == "3":
+        # the diagnostic copy prints what the unmodified driver prints, every solution in full, with one
+        # trial and thirty; the mechanisms compared with are the unmodified driver's
+        rows_unmodified, _, log_unmodified = run_driver(n, c1)
+        assert pd.DataFrame(exact_angles(rows, log)).equals(pd.DataFrame(exact_angles(rows_unmodified, log_unmodified)))
+        r30, _, l30 = run_driver(*file_control(run), bindir=RAYS3)
+        u30, _, lu30 = run_driver(*file_control(run))
+        assert pd.DataFrame(exact_angles(r30, l30)).equals(pd.DataFrame(exact_angles(u30, lu30)))
+        own = preferred(exact_angles(rows_unmodified, log_unmodified))
+    else:
+        own = preferred(exact_angles(rows, log))
     reading = driver_reading(log)
     _, _, traced, inputs = hash_seis(run, exe["O3"], n_trials=1, profile=True)
     obs, ev = inputs.observations, inputs.events
@@ -934,6 +942,18 @@ for run in ("2", "3"):
     x = hash_seis(run, exe["O3"], n_trials=1, profile=True, exact=True,
                   rays=values(azimuth=j.flat_azimuth_seis_row, distance=j.flat_distance_seis_row, log_sp=j.log_sp))[0]
     against("hash_seis on flat earth from seis's station rows, the vz file", run, x, own, rounded=rounded)
+    # thirty trials, as the story ran (and with all five models): the same geometry against the driver's
+    # own thirty-trial solutions; both draw HASH's random numbers in the same order
+    for run_m in (run, run + "_all"):
+        own30 = driver_full(*file_control(run_m))
+        x = hash_seis(run_m, exe["O3"], profile=True)[0]
+        against("hash_seis on the study's geometry, the vz files", run_m, x, own30, n_trials=30)
+        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(**flat_rows))[0]
+        against("hash_seis on the drivers' geometry: flat earth, the driver's station rows, the vz files", run_m, x,
+                own30, n_trials=30)
+        x = hash_seis(run_m, exe["O3"], profile=True, exact=True, rays=values(
+            azimuth=j.flat_azimuth_seis_row, distance=j.flat_distance_seis_row, log_sp=j.log_sp))[0]
+        against("hash_seis on flat earth from seis's station rows, the vz files", run_m, x, own30, n_trials=30)
 reading_tables = pd.concat(reading_tables, ignore_index=True)
 pd.concat(replay_events, ignore_index=True).to_csv(OUT / "oracle_driver_replay_events.csv", index=False)
 reading_tables.to_csv(OUT / "oracle_driver_rays.csv", index=False)
