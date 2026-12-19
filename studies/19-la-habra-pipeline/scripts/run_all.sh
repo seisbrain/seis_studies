@@ -20,8 +20,6 @@ $PY scripts/02_catalog.py
 $PY scripts/03_compare.py
 $PY scripts/04_figures.py
 
-$PY scripts/repro/b_bre_clipping.py
-
 # The oracles, each on the inputs its seis stage got: SeisBench itself for the picks, PyOcto 0.2.2
 # (pip install pyocto==0.2.2) for the association, the original Hypoinverse 1.41 for the location,
 # GrowClust for the relocation, HASH v1.2 for the mechanisms, ObsPy for the response removal and
@@ -67,7 +65,7 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "12fec0c42d1641ef5de059da12d05f4818e26159" \
   --program "PyOcto=0.2.2" --program "Hypoinverse=1.41" --program "GrowClust=53226cf" --program "HASH=1.2" \
   --program "ObsPy=1.5.2" --program "SourceSpec=1.8" \
-  --note "SeisBench, the oracle of the picks, is the package in packages. Hypoinverse 1.41: hyp2000 rebuilt from seis's vendored sources with NLYR=64 in common.inc (the original holds 20 layers, the study's model has 61), otherwise as seis's scripts/build_reference.sh builds it. GrowClust and HASH: as seis's scripts/build_reference.sh builds them (HASH as hash_seis). The study itself ran on 2026-12-17 (the page's date), in 56 s without the oracles; this record is of its end-to-end rerun with the oracle comparisons."
+  --note "SeisBench, the oracle of the picks, is the package in packages. Hypoinverse 1.41: hyp2000 rebuilt from seis's vendored sources with NLYR=64 in common.inc (the original holds 20 layers, the study's model has 61), otherwise as seis's scripts/build_reference.sh builds it. GrowClust and HASH: as seis's scripts/build_reference.sh builds them (HASH as hash_seis)."

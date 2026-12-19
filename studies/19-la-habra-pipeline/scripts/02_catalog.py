@@ -66,7 +66,7 @@ picks = pd.read_csv(
     ],
 )
 options = dict(
-    zlim=(0.0, 25000.0), n_picks=8, n_p_picks=4, n_s_picks=2, n_p_and_s_picks=2
+    depth_range=(0.0, 25000.0), n_picks=8, n_p_picks=4, n_s_picks=2, n_p_and_s_picks=2
 )
 events = octo.associate(picks, inv, model, **options)
 origins(events, "octo")
@@ -186,7 +186,7 @@ inside = [
 ]
 main = located.select([max(inside, key=lambda r: r["ml"])["event_id"]])
 vel, clipped, _ = velocity_records(hn, hn_inv)
-spec = source.spectra(main, vel, window_length=12.0, freq_min=0.3, freq_max=20.0)
+spec = source.spectra(main, vel, window_length=12.0, freqmin=0.3, freqmax=20.0)
 fits = source.fit_spectra(main, hn_inv, model, spec)
 fits.to_csv(OUT / "fits.csv", index=False)
 source.source_parameters(fits).to_csv(OUT / "mw.csv", index=False)

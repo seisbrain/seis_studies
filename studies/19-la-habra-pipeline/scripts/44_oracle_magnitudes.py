@@ -65,7 +65,7 @@ z, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
 model = velocity.layered_model(z, vp, vp / 1.73)
 picks = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location": str}, parse_dates=["time"],
                     usecols=["resource_id", "network", "station", "location", "channel", "phase_hint", "time"])
-events = octo.associate(picks, inv, model, zlim=(0.0, 25000.0), n_picks=8, n_p_picks=4, n_s_picks=2,
+events = octo.associate(picks, inv, model, depth_range=(0.0, 25000.0), n_picks=8, n_p_picks=4, n_s_picks=2,
                         n_p_and_s_picks=2)
 located = hypo.locate(events, inv, model, trial_depth=6000.0)
 st = seis.read(DATA / "waveforms.mseed")
@@ -99,7 +99,7 @@ inside = [r for r in rows if hn[0].stats.starttime
           and r["ml"] is not None]
 main = located.select([max(inside, key=lambda r: r["ml"])["event_id"]])
 hn_good, hn_vel, _, _ = velocity_records(hn, hn_inv)
-spec = source.spectra(main, hn_vel, window_length=12.0, freq_min=0.3, freq_max=20.0)
+spec = source.spectra(main, hn_vel, window_length=12.0, freqmin=0.3, freqmax=20.0)
 fits = source.fit_spectra(main, hn_inv, model, spec)
 assert fits.to_csv(index=False) == (OUT / "fits.csv").read_text()
 params = source.source_parameters(fits)
@@ -212,7 +212,7 @@ def coefficient(stats):
     return sso.ssp_build_spectra._displacement_to_moment(stats, cfg)
 
 
-w, g, objects, smoothing = sso.spectra(spec, hn_vel, freq_min=0.3, freq_max=20.0, taper=0.05, smooth_width=0.2)
+w, g, objects, smoothing = sso.spectra(spec, hn_vel, freqmin=0.3, freqmax=20.0, taper=0.05, smooth_width=0.2)
 w.to_csv(OUT / "oracle_windows.csv", index=False)
 first = [s.freq[0] for key, pair in objects.items() if key[-1] == "H" for s in pair]  # SourceSpec's first frequencies
 g.to_csv(OUT / "oracle_spectra.csv", index=False)
