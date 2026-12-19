@@ -145,7 +145,9 @@ def run_pyocto(table, epoch=False):
     ev = associator.transform_events(ev.copy())
     ev["depth_m"] = ev.z * 1000
     ev["origin_time"] = pd.to_datetime(np.round(ev.time.to_numpy() * 1e9).astype("int64") + base, unit="ns")
-    return ev, assignments, dict(time_before_s=time_before, xlim_km=xlim, ylim_km=ylim)
+    return ev, assignments, dict(time_before_s=time_before, xlim_km=xlim, ylim_km=ylim, zlim_km=zlim,
+                                 padding_km=PAD / 1000, velocity_model_0d=dict(vp_km_s=VP / 1000, vs_km_s=VS / 1000,
+                                                                              tolerance_s=TOLERANCE), **COUNTS)
 
 
 def seis_groups(result, table):
@@ -233,10 +235,24 @@ def run_hyp2000(catalog, workdir=None, velocity_model=None):
         os.environ["SEIS_BIN_DIR"], hypo_formats.MAX_CRH_LAYERS = saved
 
 
-def origins(result):
+def origins(result, workdir=None):
+    """The preferred origins of a catalog, with the weighted counts of the port's differential tests
+    (PORTING.md for Hypoinverse): readings, and S readings, with final weights above 0.1. seis's from
+    its arrivals' final weights (the catalog's used_phase_count counts every positive weight); the
+    original's, with its `workdir`, from its archive's summary lines (NWR and NWS), since the archive
+    prints the weights to 0.01."""
     o = result.origins.query("preferred").set_index("event_id")
     hy = o.method_id.eq("smi:local/seis/method/hypoinverse")
-    return o.assign(located=hy)
+    if workdir is None:
+        a = result.arrivals[result.arrivals.origin_id.isin(o.resource_id)]
+        w = a.time_weight > 0.1
+        counts = pd.DataFrame(dict(weighted=w.groupby(a.event_id).sum(),
+                                   weighted_s=(w & a.phase.eq("S")).groupby(a.event_id).sum()))
+    else:
+        ids = events.events.event_id.to_numpy()
+        counts = pd.DataFrame([dict(event_id=ids[x.event_id - 1], weighted=x.n_phases, weighted_s=x.n_s)
+                               for x in hypo_formats.read_archive(Path(workdir) / "seis.arc")]).set_index("event_id")
+    return o.assign(located=hy).join(counts.astype(float))
 
 
 def compare_locations(x, y, legacy):
@@ -251,9 +267,12 @@ def compare_locations(x, y, legacy):
         depth_km=(m.depth - m.depth_oracle).abs() / 1000,
         time_s=(m.time - m.time_oracle).dt.total_seconds().abs(),
         rms_s=(m.standard_error - m.standard_error_oracle).abs(),
-        weighted=(m.used_phase_count - m.used_phase_count_oracle).abs()), index=m.index)
-    tol = dict(epicentre_km=0.05 if legacy else 0.1, depth_km=0.1 + 0.005 + 0.0005, time_s=0.01 if legacy else 0.015,
-               rms_s=0.006, weighted=1 if legacy else 2)
+        weighted=(m.weighted - m.weighted_oracle).abs(), weighted_s=(m.weighted_s - m.weighted_s_oracle).abs()),
+        index=m.index)
+    # depth below sea level: 0.1 km, plus 0.005 km and the datum's tolerance (0.5 m, legacy 0)
+    tol = dict(epicentre_km=0.05 if legacy else 0.1, depth_km=0.1 + 0.005 + (0 if legacy else 0.0005),
+               time_s=0.01 if legacy else 0.015, rms_s=0.006, weighted=1 if legacy else 2,
+               weighted_s=1 if legacy else 2)
     within = np.logical_and.reduce([rows[k] <= t + 1e-12 for k, t in tol.items()])
     rows["within"] = within & both
     return rows, dict(events=len(m), located_by_both=int(both.sum()), within_all=int(rows.within.sum()),
@@ -269,16 +288,19 @@ def on_original_inputs(wd, legacy):
     _, s_model = hypo.io.read_crh(wd / "seis_s.crh")
     out = hypo.locate_arrays(**data, p_model=p_model, s_model=s_model, trial_depth=5000, min_stations=4,
                              reading_error=0.1, legacy_hypoinverse141=legacy)
+    # n_weighted counts the final weights above 0.1, which origins() counts in seis's catalogs
+    above = np.add.reduceat((out["pick_weight"] > 0.1).astype(int), data["event_offsets"][:-1])
+    assert np.array_equal(above, out["n_weighted"])
     return pd.DataFrame(dict(
         time=pd.to_datetime(np.round(out["origin_time"] * 1e6).astype("int64"), unit="us"),
         latitude=out["latitude"], longitude=out["longitude"], depth=out["depth"], standard_error=out["rms"],
-        used_phase_count=out["n_weighted"].astype(float), located=out["status"] == 0),
-        index=events.events.event_id.to_numpy())
+        weighted=out["n_weighted"].astype(float), weighted_s=out["n_s_weighted"].astype(float),
+        located=out["status"] == 0), index=events.events.event_id.to_numpy())
 
 
 with tempfile.TemporaryDirectory() as tmp:
     oracle_located = run_hyp2000(events, workdir=tmp)
-    theirs_o = origins(oracle_located)
+    theirs_o = origins(oracle_located, tmp)
     runs = {"as run": origins(located), "legacy_hypoinverse141": origins(locate(events, legacy=True)),
             "on the original's inputs": on_original_inputs(Path(tmp), False),
             "on the original's inputs, legacy_hypoinverse141": on_original_inputs(Path(tmp), True)}
@@ -313,22 +335,27 @@ same_inputs = runs["on the original's inputs, legacy_hypoinverse141"]
 self_agreement, spreads = {}, []
 for name, kw in variants.items():
     with tempfile.TemporaryDirectory() as tmp:
-        oracle_v = origins(run_hyp2000(started_at(**kw), workdir=tmp))
+        oracle_v = origins(run_hyp2000(started_at(**kw), workdir=tmp), tmp)
         seis_v = on_original_inputs(Path(tmp), True)
     rows_o, summary_o = compare_locations(oracle_v, theirs_o, True)
     rows_s, summary_s = compare_locations(seis_v, same_inputs, True)
     rows_x, summary_x = compare_locations(seis_v, oracle_v, True)
     self_agreement[name] = {"the original against itself": summary_o, "seis against itself": summary_s,
                             "seis against the original": summary_x}
-    spreads.append(rows_o[["epicentre_km", "depth_km", "time_s"]])
+    spreads.append(rows_o[list(rows_o.columns.drop(["located", "located_oracle", "within"]))])
 spread = pd.concat(spreads).groupby(level=0).max().reindex(per_event[-1].index)
 same = per_event[-1]  # seis on the original's inputs, legacy, against the original
 tol = location["on the original's inputs, legacy_hypoinverse141"]["tolerances"]
+assert set(spread.columns) == set(tol)
+# per quantity: within its tolerance, or within the largest change of the original's own five runs
 within_spread = np.logical_and.reduce(
     [(same[k] <= np.maximum(tol[k], spread[k]) + 1e-12).to_numpy() for k in spread.columns])
-spread.add_prefix("oracle_spread_").assign(
-    seis_epicentre_km=same.epicentre_km, seis_depth_km=same.depth_km, seis_time_s=same.time_s,
-    within_tolerance=same.within, within_tolerance_or_spread=within_spread).to_csv(OUT / "oracle_location_spread.csv")
+# and within the original's own largest change in epicentre, depth and time, tolerance aside
+within_own = np.logical_and.reduce(
+    [(same[k] <= spread[k] + 1e-12).to_numpy() for k in ("epicentre_km", "depth_km", "time_s")])
+spread.add_prefix("oracle_spread_").join(same.drop(columns=["located", "located_oracle", "within"]).add_prefix(
+    "seis_")).assign(within_tolerance=same.within, within_tolerance_or_spread=within_spread,
+                     within_spread_epicentre_depth_time=within_own).to_csv(OUT / "oracle_location_spread.csv")
 location["self_agreement"] = dict(
     note="each variant against the run it varies, with the legacy tolerances: the original against its "
          "run on the Octo trials, seis (on the inputs the variant's run read) against seis on the "
@@ -337,7 +364,9 @@ location["self_agreement"] = dict(
     seis_within_tolerance_or_the_originals_spread=dict(
         events=int(within_spread.sum()), of=len(same),
         outside_tolerance=int((~same.within).sum()),
-        outside_tolerance_within_spread=int((within_spread & ~same.within.to_numpy()).sum())))
+        outside_tolerance_within_spread=int((within_spread & ~same.within.to_numpy()).sum()),
+        outside_tolerance_within_spread_epicentre_depth_time=int((within_own & ~same.within.to_numpy()).sum()),
+        largest_change_of_the_original={k: float(spread[k].max()) for k in spread.columns}))
 # Which side fits its readings better where they differ: the RMS of each, the same within the
 # original's print (0.01 s, so within 0.005 s).
 outside = ~same.within
@@ -350,7 +379,7 @@ location["self_agreement"]["rms_where_outside_tolerance"] = dict(
 # The tail without the rebuild: the model cut to the 20 layers the unchanged hyp2000 holds.
 top20 = model.isel(depth=slice(0, 20))
 with tempfile.TemporaryDirectory() as tmp:
-    oracle_20 = origins(run_hyp2000(events, workdir=tmp, velocity_model=top20))
+    oracle_20 = origins(run_hyp2000(events, workdir=tmp, velocity_model=top20), tmp)
     seis_20 = on_original_inputs(Path(tmp), True)
 location["top_20_layers"] = compare_locations(seis_20, oracle_20, True)[1]
 
@@ -372,6 +401,8 @@ def archive(binary_dir, catalog, short):
 stock = Path(os.environ["SEIS_BIN_DIR"].split(os.pathsep)[0])
 archives = {name: archive(d, events, top20) for name, d in
             (("build_reference.sh", stock), ("nlyr20", HYP2000.parent / "nlyr20"), ("nlyr64", HYP2000))}
+location["setup"] = dict(model_layers=int(model.sizes["depth"]), nlyr_stock=20, nlyr_rebuild=64,
+                         print_precision=dict(model_km_s=0.01, picks_s=0.01, trial_minutes=0.01, trial_time_s=0.01))
 location["rebuild_check"] = dict(
     model="the study's model cut to its top 20 layers", builds=list(archives),
     same_archive=len(set(archives.values())) == 1)
