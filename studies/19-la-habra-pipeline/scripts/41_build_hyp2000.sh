@@ -14,7 +14,7 @@
 # changes nothing else (trvcon.for's own LMAX=20 serves CRE models only, which the study does not use):
 #
 # - build/hypoinverse/nlyr64/hyp2000: the vendored sources with NLYR=64 in common.inc.
-# - build/hypoinverse/nlyr20/hyp2000: the vendored sources unchanged, built the same way; 42_
+# - build/hypoinverse/nlyr20/hyp2000: the vendored sources unchanged, built the same way; 43_
 #   checks that it, the build of seis's scripts/build_reference.sh and nlyr64 write the same
 #   archive for the study's model cut to its top 20 layers, so that raising the limit is the only
 #   change.

@@ -34,6 +34,11 @@ $PY scripts/repro/b_bre_clipping.py
 # (REPRODUCE.md).
 # After the seis scripts: each oracle script first checks that its copy of the seis step reproduces
 # the results this run wrote, then runs the original on the same inputs.
+# First, that the installed oracles are the versions environment.json records.
+$PY -c 'from importlib.metadata import version
+want = {"seisbench": "0.13.0", "pyocto": "0.2.2", "obspy": "1.5.2", "sourcespec": "1.8"}
+got = {k: version(k) for k in want}
+assert got == want, got'
 $PY scripts/40_oracle_seisbench.py      # results/oracle_picks.csv, oracle_seisbench.json
 bash scripts/41_build_hyp2000.sh        # build/hypoinverse/: hyp2000 with NLYR 20 (as built) and 64
 bash scripts/42_build_growclust_f64.sh  # build/growclust_f64/: GrowClust in double precision
@@ -65,4 +70,4 @@ ENV_TOOL=tools/environment.py
 $PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" \
   --program "PyOcto=0.2.2" --program "Hypoinverse=1.41" --program "GrowClust=53226cf" --program "HASH=1.2" \
   --program "ObsPy=1.5.2" --program "SourceSpec=1.8" \
-  --note "SeisBench, the oracle of the picks, is the package in packages. Hypoinverse 1.41: hyp2000 rebuilt from seis's vendored sources with NLYR=64 in common.inc (the original holds 20 layers, the study's model has 61), otherwise as seis's scripts/build_reference.sh builds it. GrowClust and HASH: as seis's scripts/build_reference.sh builds them (HASH as hash_seis). The study itself ran on 2026-12-17 (the page's date); this record is of its end-to-end rerun with the oracle comparisons."
+  --note "SeisBench, the oracle of the picks, is the package in packages. Hypoinverse 1.41: hyp2000 rebuilt from seis's vendored sources with NLYR=64 in common.inc (the original holds 20 layers, the study's model has 61), otherwise as seis's scripts/build_reference.sh builds it. GrowClust and HASH: as seis's scripts/build_reference.sh builds them (HASH as hash_seis). The study itself ran on 2026-12-17 (the page's date), in 56 s without the oracles; this record is of its end-to-end rerun with the oracle comparisons."

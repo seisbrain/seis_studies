@@ -27,10 +27,11 @@ is then compared with HEAD without the values at those paths, and only there, wi
 
 A seis step that gives each record a new random identifier (a uuid4), or stamps it with the
 wall-clock time, makes those values differ on every run too. List each such column of a CSV file
-under results/ with --random FILE:COLUMN (* for any characters, as for --timed). Its values are left
-out of the comparison like a timed column's, but they must keep their links: across every file
-listed for a column of that name, each value of HEAD becomes one value in this run, and no two values
-of HEAD become the same one, and an empty cell stays empty.
+under results/ with --random FILE:COLUMN (* for any characters, as for --timed). Only the uuid or the
+time in each value may change (2026-12-17 18:13:00.146307, with a space or a T), and each value must
+hold one; the text around it is compared. They must also keep their links: across every file listed
+for a column of that name, each value of HEAD becomes one value in this run, no two values of HEAD
+become the same one, and an empty cell stays empty.
 """
 
 import argparse
@@ -40,9 +41,15 @@ import fnmatch
 import io
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
+
+
+# What a --random value may change: a uuid, or a time of day on a date.
+CHANGING = re.compile(r"(?P<uuid>\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b)"
+                      r"|(?P<time>\b\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?)")
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
@@ -122,6 +129,12 @@ def number(text: str) -> bool:
         return False
 
 
+def fixed(text: str) -> str | None:
+    """A --random value without its uuid or time, or None if it holds neither (empty: empty)."""
+    rest, found = CHANGING.subn(lambda m: f"<{m.lastgroup}>", text)
+    return rest if found or not text else None
+
+
 def same(a, b) -> bool:
     """Equal JSON values of the same types (5 is not 5.0, 1 is not true); NaN equals NaN."""
     if type(a) is not type(b):
@@ -183,8 +196,13 @@ def problems(timed: list[tuple[str, list[str]]], random: list[tuple[str, list[st
                 out.append(f"results/{name} differs from HEAD in its number of rows")
                 continue
             for i in sorted(random_columns):
+                cells = [(x[i], y[i]) for x, y in zip(a[1:], b[1:])]
+                if any(fixed(was) is None or fixed(was) != fixed(now) for was, now in cells if was and now):
+                    out.append(f"results/{name}: the --random column {header[i]} has a value without a uuid or a "
+                               "time, or one that differs from HEAD's beyond them")
+                    continue
                 forward, backward = links.setdefault(header[i], ({}, {}))
-                for was, now in ((x[i], y[i]) for x, y in zip(a[1:], b[1:])):
+                for was, now in cells:
                     if (was == "") != (now == "") or forward.setdefault(was, now) != now \
                             or backward.setdefault(now, was) != was:
                         out.append(f"results/{name}: the --random column {header[i]} does not keep its links "

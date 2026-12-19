@@ -4,6 +4,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -156,22 +157,29 @@ class TestCheckCommitted(unittest.TestCase):
         self.assertPasses("timing.csv:total_*")
         self.assertFails("leave no column", "runs.csv:*")
 
+    def picks(self, text):
+        """`text` with each pick/a, t0 ... as a pick id with its own uuid and a creation time of its own."""
+        ids = {k: f"pick/{n:08x}-0000-4000-8000-000000000000" for n, k in enumerate("abcxyz")}
+        for k, uri in ids.items():
+            text = text.replace(f"pick/{k}", uri)
+        return re.sub(r"\bt(\d)\b", r"2026-12-17 18:13:0\1.146307", text)
+
     def commit_picks(self):
-        self.write("results/picks.csv", "resource_id,time,created\npick/a,1.0,t0\npick/b,2.0,t0\npick/c,3.0,\n")
-        self.write("results/links.csv", "event,resource_id\ne1,pick/a\ne1,pick/b\ne2,pick/c\n")
+        self.write("results/picks.csv", self.picks("resource_id,time,created\npick/a,1.0,t0\npick/b,2.0,t0\npick/c,3.0,\n"))
+        self.write("results/links.csv", self.picks("event,resource_id\ne1,pick/a\ne1,pick/b\ne2,pick/c\n"))
         self.git("add", "results")
         self.git("-c", "commit.gpgsign=false", "commit", "-qm", "picks")
 
     def test_random_columns_are_left_out_if_they_keep_their_links(self):
         self.commit_picks()
-        self.write("results/picks.csv", "resource_id,time,created\npick/x,1.0,t1\npick/y,2.0,t1\npick/z,3.0,\n")
-        self.write("results/links.csv", "event,resource_id\ne1,pick/x\ne1,pick/y\ne2,pick/z\n")
+        self.write("results/picks.csv", self.picks("resource_id,time,created\npick/x,1.0,t1\npick/y,2.0,t1\npick/z,3.0,\n"))
+        self.write("results/links.csv", self.picks("event,resource_id\ne1,pick/x\ne1,pick/y\ne2,pick/z\n"))
         self.assertFails("results/picks.csv differs from HEAD")
         both = ("picks.csv:resource_id", "picks.csv:created", "links.csv:resource_id")
         self.assertPasses(random=both)
         self.assertPasses(random=("picks.csv:resource_id", "picks.csv:cr*", "links.csv:resource_id"))
         self.assertFails("results/links.csv differs from HEAD", random=both[:2])  # links.csv still compared
-        self.write("results/links.csv", "event,resource_id\ne2,pick/x\ne1,pick/y\ne2,pick/z\n")
+        self.write("results/links.csv", self.picks("event,resource_id\ne2,pick/x\ne1,pick/y\ne2,pick/z\n"))
         self.assertFails("beyond the values at --random paths", random=both)  # the other columns still count
 
     def test_random_columns_must_keep_their_links(self):
@@ -181,16 +189,28 @@ class TestCheckCommitted(unittest.TestCase):
                 ("pick/x,1.0,t1\npick/x,2.0,t1\npick/z,3.0,\n", "e1,pick/x\ne1,pick/x\ne2,pick/z\n"),  # two become one
                 ("pick/x,1.0,t1\npick/y,2.0,t2\npick/z,3.0,\n", "e1,pick/x\ne1,pick/y\ne2,pick/z\n"),  # one becomes two
                 ("pick/x,1.0,t1\npick/y,2.0,t1\npick/z,3.0,t1\n", "e1,pick/x\ne1,pick/y\ne2,pick/z\n")):  # not empty
-            self.write("results/picks.csv", "resource_id,time,created\n" + picks)
-            self.write("results/links.csv", "event,resource_id\n" + links)
+            self.write("results/picks.csv", self.picks("resource_id,time,created\n" + picks))
+            self.write("results/links.csv", self.picks("event,resource_id\n" + links))
             self.assertFails("does not keep its links",
                              random=("picks.csv:resource_id", "picks.csv:created", "links.csv:resource_id"))
 
+    def test_random_values_change_only_in_their_uuid_or_time(self):
+        self.commit_picks()
+        new = self.picks("resource_id,time,created\npick/x,1.0,t1\npick/y,2.0,t1\npick/z,3.0,\n")
+        random = ("picks.csv:resource_id", "picks.csv:created")
+        self.write("results/picks.csv", new)
+        self.assertPasses(random=random)
+        for was, now in (("pick/", "bad/"), ("2026-12-17 18:13:01.146307", "bad"), ("-8000-000000000000", "")):
+            self.write("results/picks.csv", new.replace(was, now))
+            self.assertFails("or one that differs from HEAD's beyond them", random=random)
+        self.git("checkout", "--", "results/picks.csv")
+        self.assertFails("has a value without a uuid or a time", random=("links.csv:event",))
+
     def test_random_columns_are_checked_like_timed_ones(self):
         self.commit_picks()
-        self.write("results/picks.csv", "resource_id,time,created\npick/x,1.0,t1\npick/y,2.0,t1\n")
+        self.write("results/picks.csv", self.picks("resource_id,time,created\npick/x,1.0,t1\npick/y,2.0,t1\n"))
         self.assertFails("in its number of rows", random=("picks.csv:resource_id", "picks.csv:created"))
-        self.write("results/picks.csv", "resource_id,time\npick/x,1.0\npick/y,2.0\npick/z,3.0\n")
+        self.write("results/picks.csv", self.picks("resource_id,time\npick/x,1.0\npick/y,2.0\npick/z,3.0\n"))
         self.assertFails("in its header or in the width of a row", random=("picks.csv:resource_id",))
         self.git("checkout", "--", "results/picks.csv")
         self.assertFails("leave no column", "picks.csv:time", random=("picks.csv:resource_id", "picks.csv:created"))

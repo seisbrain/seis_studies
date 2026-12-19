@@ -1,17 +1,15 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""The originals of the chain records -> picks -> events -> locations, each on seis's own input
-of its stage, as seis's oracle tests run them:
+"""The originals of the chain picks -> events -> locations, each on seis's own input of its stage, as
+seis's oracle tests run them:
 
-- `obspy_velocity`, `obspy_bandpass`: ObsPy 1.5.2's detrend, taper, remove_response and bandpass;
-- `filterpicker`: filterpicker 1.1.0, M. Bagagli's NumPy reimplementation of FilterPicker (Lomax
-  et al., 2012; not Lomax's own program), through `seis.test.reference.pick.filterpicker110`;
 - `Octo`: PyOcto 0.2.2 on the stations, picks, travel-time tables and settings that seis's
   `octo.associate` passes to its core (`associate_arrays`): its front end (projection, tables,
   defaults) is seis's, its search PyOcto's;
 - `hypoinverse`: Hypoinverse 1.41 (hyp2000) on the same catalog, through
   `seis.test.reference.hypoinverse.locate`, with `compare_locations` from seis's oracle test;
-  `on_cards` gives seis the pick times Hypoinverse reads from the wrapper's phase cards (0.01 s).
+  `on_cards` gives seis the pick times Hypoinverse reads from the wrapper's phase cards (0.01 s), and
+  `locate_on_files` every input as it read them.
 """
 
 from __future__ import annotations
@@ -22,18 +20,16 @@ from unittest import mock
 import math
 
 import numpy as np
-import obspy
 import pandas as pd
 from obspy.geodetics import gps2dist_azimuth
 import seis.associate.octo as octo
 import seis.associate.octo.core as octo_core
-from seis import pick
+import seis.locate.hypoinverse.core as hypo_core
+import seis.locate.hypoinverse.io as hypo_io
 from seis.core.velocity import velocity_at
 import seis.test.reference.hypoinverse as ref_hypo
 import seis.test.reference.hypoinverse._fortran as ref_fortran
 import seis.test.reference.hypoinverse.formats as ref_formats
-from seis.locate.hypoinverse import origin_table
-import seis.test.reference.pick as ref_pick
 import seis.test.reference.pyocto as ref_pyocto
 
 # The tolerances of seis's Hypoinverse oracle test (tests/oracle_tests/test_hypoinverse.py): a few
@@ -48,117 +44,10 @@ WEIGHT_TOLERANCE = dict(default=0.04, legacy=0.02)
 # the RMS, which is at least 0.16 s. A reading there moves every weight of its event, which are
 # normalized together, so the exception holds for the events with a reading on the taper.
 RESIDUAL_TAPER = (1.5, 3.0, 0.16)
-# Hypoinverse reads pick times to 0.01 s from the phase cards the wrapper writes, so a location on
-# seis's own pick times is compared on another input; the verdict is the one on the card times.
-SEIS_TIMES = ("seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same "
-              "input, so no verdict; the stage's verdict is that on the card times")
-
-
-def location_verdict(summary, legacy=False):
-    """The verdict of a location comparison on the card times, the input both programs then have: the
-    tolerances of seis's Python oracle test (HYPO_TOLERANCE), except that in an event with a reading on
-    the residual taper the weights may differ by as much as seis-hypoinverse's own differential tests
-    allow there (WEIGHT_TOLERANCE)."""
-    taper = WEIGHT_TOLERANCE["legacy" if legacy else "default"]
-    excused = (summary["worst"]["weight"] <= taper
-               and summary["weight_off_taper"] <= HYPO_TOLERANCE["weight"])
-    failed = [k for k, ok in summary["within"].items() if not ok and not (k == "weight" and excused)]
-    return ("agrees within tolerance" if not failed
-            else "differs: not explained (outside the oracle test's tolerances in " + ", ".join(failed) + ")")
-
-
-def compare_traces(ours, theirs):
-    """Per trace: samples, identical samples and the largest difference relative to the peak."""
-    rows = []
-    for a, b in zip(ours, theirs, strict=True):
-        assert a.id == b.id and a.stats.starttime == b.stats.starttime and len(a) == len(b)
-        x, y = np.asarray(a.data, dtype=float), np.asarray(b.data, dtype=float)
-        d = np.abs(x - y)
-        rows.append(dict(id=a.id, start=str(a.stats.starttime), samples=len(x), identical=int((d == 0).sum()),
-                         relative=float(d.max() / np.abs(y).max())))
-    return pd.DataFrame(rows)
-
-
-def obspy_velocity(raw: obspy.Stream, inventory, response: dict) -> obspy.Stream:
-    """The study's `preprocess` in ObsPy: linear detrend, a 5% Hann taper of at most 1 s, and
-    `remove_response` with the study's settings, on a copy."""
-    st = raw.copy()
-    st.detrend("linear")
-    st.taper(0.05, max_length=1)
-    st.remove_response(inventory=inventory, **response)
-    return st
-
-
-def as_obspy(stream) -> obspy.Stream:
-    """seis's traces as ObsPy traces (copies of the data, the same header codes and times)."""
-    return obspy.Stream([obspy.Trace(np.array(tr.data, dtype=float), header=dict(
-        network=tr.stats.network, station=tr.stats.station, location=tr.stats.location,
-        channel=tr.stats.channel, starttime=tr.stats.starttime, sampling_rate=tr.stats.sampling_rate))
-        for tr in stream])
-
-
-def obspy_bandpass(stream, **band) -> obspy.Stream:
-    """ObsPy's `filter("bandpass", ...)` of seis's traces."""
-    st = as_obspy(stream)
-    st.filter("bandpass", **band)
-    return st
-
-
-def _times(tr, index):
-    """seis's pick times (`seis.pick.core._times`): the start in ns plus the rounded offset."""
-    offset = np.round(np.asarray(index, dtype=np.float64) * (1e9 / tr.stats.sampling_rate))
-    return (tr.stats.starttime.ns + offset.astype(np.int64)).astype("datetime64[ns]")
-
-
-def filterpicker(stream):
-    """seis's FilterPicker (default and `legacy_filterpicker110=True`) and filterpicker 1.1.0 on
-    every trace of `stream` (seis's defaults; 1.1.0 with the same settings): one row per pick and
-    source, with its sample, time, uncertainty and band."""
-    rows = []
-    for tr in stream:
-        x = np.ascontiguousarray(tr.data, dtype=np.float64)
-        rate = tr.stats.sampling_rate
-        theirs, _ = ref_pick.filterpicker110(x, rate)
-        runs = dict(seis=pick.filterpicker_arrays(x, rate),
-                    seis_legacy=pick.filterpicker_arrays(x, rate, legacy_filterpicker110=True),
-                    filterpicker110=theirs)
-        for source, r in runs.items():
-            for i, t, u, b in zip(r["index"], _times(tr, r["index"]), r["uncertainty"], r["band"], strict=True):
-                rows.append(dict(id=tr.id, network=tr.stats.network, station=tr.stats.station,
-                                 location=tr.stats.location, channel=tr.stats.channel, source=source,
-                                 index=int(i), time=t, uncertainty=float(u), band=int(b), rate=rate))
-    return pd.DataFrame(rows)
-
-
-def compare_picks(table, a, b):
-    """Picks of sources `a` and `b`, paired by channel and time (the same sample of the same trace;
-    a channel can have several traces)."""
-    x = table[table.source == a].set_index(["id", "time"])
-    y = table[table.source == b].set_index(["id", "time"])
-    assert x.index.is_unique and y.index.is_unique
-    both = x.merge(y, left_index=True, right_index=True, suffixes=("_a", "_b"))
-    uncertainty = (both.uncertainty_a - both.uncertainty_b).abs() / both.uncertainty_b
-    bands = both.band_a != both.band_b
-    other = both.uncertainty_a != both.uncertainty_b
-    # filterpicker 1.1.0's uncertainty floor, 2^k samples / 20 in band k (`limT`), twice seis's T_k/40
-    # (seis-pick PORTING.md, difference 4).
-    floor = (both.uncertainty_b - 2.0 ** both.band_b / both.rate_b / 20).abs() < 1e-12
-    return dict(**{a: len(x), b: len(y)}, same_sample=len(both),
-                same_band=int((~bands).sum()),
-                other_band={f"{i} and {j}": int(n) for (i, j), n in
-                            both[bands].groupby(["band_a", "band_b"]).size().items()},
-                same_uncertainty=int((~other).sum()),
-                other_uncertainty_same_band=int((other & ~bands).sum()),
-                other_uncertainty_same_band_at_floor_b=int((other & ~bands & floor).sum()),
-                other_uncertainty_other_band=int((other & bands).sum()),
-                uncertainty_relative=float(uncertainty.max()) if len(both) else 0.0)
-
-
-def picks_table(table, source):
-    """The picks of `source` as the pick table `octo.associate` takes (P picks of the verticals)."""
-    t = table[table.source == source]
-    return t[["network", "station", "location", "channel", "time", "uncertainty"]].assign(
-        phase_hint="P").sort_values("time", kind="stable").reset_index(drop=True)
+# The oracle test's limits beyond HYPO_TOLERANCE: the azimuthal gap in legacy mode (whole degrees in both),
+# and the share of the arrivals whose ray may change between up and down at about the same time.
+LEGACY_GAP, FLIPS = 1.0, 0.02
+ORIGIN = ("horizontal", "depth", "time", "rms")  # an origin's quantities in HYPO_TOLERANCE
 
 
 class Octo:
@@ -309,22 +198,44 @@ def on_cards(catalog):
                                    for e in catalog])
 
 
-def predictions_table(located, catalog, minimum):
-    """The study's predictions.csv rows (01_delta.py and 01_bingham.py build them the same way)."""
-    details = origin_table(located).set_index("event_id")
-    origins = []
-    for e, before in zip(located, catalog, strict=True):
-        o = e.preferred_origin()
-        new = o is not None and o.resource_id != before.preferred_origin_id
-        sta = {(p.waveform_id.network_code, p.waveform_id.station_code) for p in e.picks}
-        assert len(sta) >= minimum
-        origins.append(dict(event_id=str(e.resource_id), new=new, stations=len(sta),
-                            time=pd.Timestamp(o.time.datetime), lat=o.latitude, lon=o.longitude, depth=o.depth / 1000,
-                            depth_error=(o.depth_errors.uncertainty or np.nan) / 1000,
-                            datum=float(details.loc[str(e.resource_id), "depth_datum"]) if new else None,
-                            rms=o.quality.standard_error,
-                            remark=str(details.loc[str(e.resource_id), "remark"]) if new else ""))
-    return pd.DataFrame(origins)
+# What seis's arrays take from the files hyp2000 reads, by the kind of input.
+FILE_INPUTS = dict(
+    times=("pick_time",),
+    trial=("trial_latitude", "trial_longitude", "trial_model_depth", "trial_origin_time"),
+    model=("p_model", "s_model"),
+    stations=("station_latitude", "station_longitude", "station_elevation"),
+)
+
+
+def file_inputs(workdir):
+    """What hyp2000 read in `workdir`, as `hypo.locate_arrays` takes it: the pick times from the phase
+    cards (0.01 s), the trial hypocentres from the archive headers (0.01 s, 0.01 minute, 0.01 km), the
+    station coordinates (0.0001 minute, whole metres) and the CRH models (velocities to 0.01 km/s). These
+    decimals are those seis's reference wrapper writes at the study's seis commit, not all of them the
+    files' limit: a CRH velocity below 10 km/s could have three (`crh_three_decimals`)."""
+    data, _ = hypo_io.read_inputs(Path(workdir) / "seis.sta", Path(workdir) / "seis.phs", trials="header")
+    models = {f"{w}_model": hypo_io.read_crh(Path(workdir) / f"seis_{w}.crh")[1] for w in "ps"}
+    return data | models
+
+
+def locate_on_files(catalog, inventory, model, workdir, inputs=tuple(FILE_INPUTS), **settings):
+    """`hypo.locate` with the arrays it passes to its core replaced by those hyp2000 read in `workdir`
+    (`file_inputs`; `inputs` names the kinds to replace, and the others stay as seis has them).
+    Returns the located catalog and the iterations of each event."""
+    read = file_inputs(workdir)
+    original, calls = hypo_core.locate_arrays, []
+
+    def locate_arrays(**kw):
+        for k in ("event_offsets", "pick_station", "pick_phase", "pick_weight_code"):
+            assert np.array_equal(kw[k], read[k]), f"{k}: not the catalog the files were written from"
+        assert np.abs(kw["pick_time"] - read["pick_time"]).max() <= 0.005 + 1e-6
+        calls.append(original(**{**kw, **{k: read[k] for kind in inputs for k in FILE_INPUTS[kind] if k in kw}}))
+        return calls[-1]
+
+    with mock.patch.object(hypo_core, "locate_arrays", locate_arrays):
+        located = hypo_core.locate(catalog, inventory, model, **settings)
+    assert len(calls) == 1
+    return located, [int(n) for n in calls[0]["iterations"]]
 
 
 def arrivals_table(ours, theirs):
@@ -353,38 +264,47 @@ def hypoinverse(catalog, inventory, model, **settings):
     return ref_hypo.locate(catalog, inventory, model, **settings)
 
 
-def compare_locations(ours, theirs):
-    """`compare` of seis's oracle test (test_hypoinverse.py): the largest differences of each
-    quantity over the events both located, and the arrivals compared; per event a row."""
-    worst = dict.fromkeys(HYPO_TOLERANCE, 0.0)
-    rows, flips, compared, off_taper = [], 0, 0, 0.0
+def compare_locations(ours, theirs, legacy=False):
+    """`compare` of seis's oracle test (test_hypoinverse.py): per event a row with the largest
+    difference of each quantity, and in all the largest of each and the arrivals compared. An event is
+    `within` if both programs located it and every quantity is within the test's tolerance
+    (HYPO_TOLERANCE; the gap LEGACY_GAP in legacy mode), except that in an event with a reading on
+    the residual taper the weights may differ by as much as seis-hypoinverse's own differential tests
+    allow there (WEIGHT_TOLERANCE); `origin_within` takes the origin's quantities alone (ORIGIN), and an
+    origin is `as_printed` if those are the same to hyp2000's print (0.01 minute, 10 m, 0.01 s). The
+    verdict also needs at most FLIPS of the arrivals to change between up and down rays."""
+    tolerance = HYPO_TOLERANCE | (dict(gap=LEGACY_GAP) if legacy else {})
+    on_taper_weight = WEIGHT_TOLERANCE["legacy" if legacy else "default"]
     start, end, floor = RESIDUAL_TAPER
+    rows = []
     for a, b in zip(ours, theirs, strict=True):
+        assert a.resource_id == b.resource_id
         o, r = a.preferred_origin(), b.preferred_origin()
         located = [x is not None and x.method_id is not None and x.method_id.id.endswith("hypoinverse")
                    for x in (o, r)]
         row = dict(event_id=str(a.resource_id), seis_located=located[0], oracle_located=located[1])
         if not all(located):
-            rows.append(row)
+            rows.append(row | dict(within=False, origin_within=False, as_printed=False, failed="located", flips=0, arrivals=0))
             continue
         diff = dict(horizontal=gps2dist_azimuth(o.latitude, o.longitude, r.latitude, r.longitude)[0],
                     depth=abs(o.depth - r.depth), time=abs(o.time - r.time),
                     rms=abs(o.quality.standard_error - r.quality.standard_error),
                     gap=abs(o.quality.azimuthal_gap - r.quality.azimuthal_gap))
-        errors = [0.0]
+        errors, held = [0.0], False
         for x, y in ((o.origin_uncertainty.horizontal_uncertainty, r.origin_uncertainty.horizontal_uncertainty),
                      (o.depth_errors.uncertainty, r.depth_errors.uncertainty)):
-            assert (x is None) == (y is None)
-            if x is not None:
+            if (x is None) != (y is None):  # a depth held by one program only has no uncertainty there
+                held = True
+            elif x is not None:
                 errors.append(max(abs(x - y) - 0.05 * y, 0.0))
         diff["error"] = max(errors)
         mine = {str(x.pick_id): x for x in o.arrivals}
-        assert len(mine) == len(r.arrivals)
+        assert len(mine) == len(r.arrivals) > 0
+        flips = 0
         for k in ("residual", "weight", "distance", "azimuth", "takeoff"):
             diff[k] = 0.0
         for y in r.arrivals:
             x = mine[str(y.pick_id)]
-            compared += 1
             assert x.phase == y.phase
             diff["residual"] = max(diff["residual"], abs(x.time_residual - y.time_residual))
             diff["weight"] = max(diff["weight"], abs(x.time_weight - y.time_weight))
@@ -392,23 +312,36 @@ def compare_locations(ours, theirs):
             diff["azimuth"] = max(diff["azimuth"], abs((x.azimuth - y.azimuth + 180) % 360 - 180))
             dt = abs(x.takeoff_angle - y.takeoff_angle)
             straddle = (x.takeoff_angle - 90) * (y.takeoff_angle - 90) < 0
-            if dt > HYPO_TOLERANCE["takeoff"] and straddle and abs(x.time_residual - y.time_residual) < 0.02:
+            if dt > tolerance["takeoff"] and straddle and abs(x.time_residual - y.time_residual) < 0.02:
                 flips += 1
             else:
                 diff["takeoff"] = max(diff["takeoff"], dt)
-        for k, v in diff.items():
-            assert math.isfinite(v), k
-            worst[k] = max(worst[k], v)
+        assert all(math.isfinite(v) for v in diff.values())
         on_taper = any(start <= abs(x.time_residual) / max(q.quality.standard_error, floor) <= end
                        for q in (o, r) for x in q.arrivals)
-        if not on_taper:
-            off_taper = max(off_taper, diff["weight"])
-        row.update(diff, on_residual_taper=on_taper, seis_latitude=o.latitude, seis_longitude=o.longitude, seis_depth=o.depth,
-                   seis_time=str(o.time), oracle_latitude=r.latitude, oracle_longitude=r.longitude,
-                   oracle_depth=r.depth, oracle_time=str(r.time), seis_rms=o.quality.standard_error,
-                   oracle_rms=r.quality.standard_error, arrivals=len(r.arrivals))
-        rows.append(row)
-    within = {k: bool(worst[k] <= HYPO_TOLERANCE[k]) for k in HYPO_TOLERANCE}
-    return pd.DataFrame(rows), dict(worst=worst, tolerance=HYPO_TOLERANCE, within=within, flips=flips,
-                                    weight_off_taper=off_taper,
-                                    arrivals=compared)
+        limits = tolerance | (dict(weight=on_taper_weight) if on_taper else {})
+        half = 0.5 + 1e-6  # of the last digit printed
+        as_printed = (max(abs(o.latitude - r.latitude), abs(o.longitude - r.longitude)) <= half / 6000
+                      and diff["depth"] <= half * 10 and diff["time"] <= half * 0.01 and diff["rms"] <= half * 0.01)
+        failed = [k for k, v in diff.items() if v > limits[k] or (k == "error" and held)]
+        rows.append(row | diff | dict(
+            within=not failed, origin_within=not set(failed) & set(ORIGIN), as_printed=as_printed, failed=" ".join(failed), flips=flips,
+            arrivals=len(r.arrivals), on_residual_taper=on_taper, depth_held_by_one=held,
+            seis_latitude=o.latitude, seis_longitude=o.longitude,
+            seis_depth=o.depth, seis_time=str(o.time), oracle_latitude=r.latitude, oracle_longitude=r.longitude,
+            oracle_depth=r.depth, oracle_time=str(r.time), seis_rms=o.quality.standard_error,
+            oracle_rms=r.quality.standard_error))
+    rows = pd.DataFrame(rows)
+    failed = {k: int(rows.failed.str.split().map(lambda x, k=k: k in x).sum()) for k in ("located", *HYPO_TOLERANCE)}
+    flips, arrivals = int(rows.flips.sum()), int(rows.arrivals.sum())
+    beyond = [k for k, n in failed.items() if n] + (["up and down rays"] if flips > FLIPS * arrivals else [])
+    both = rows[rows.seis_located & rows.oracle_located]
+    return rows, dict(events=len(rows), located_by_both=len(both), events_within=int(rows.within.sum()),
+                      origins_within=int(rows.origin_within.sum()), origins_as_printed=int(rows.as_printed.sum()),
+                      events_beyond=failed,
+                      largest={k: float(both[k].max()) for k in HYPO_TOLERANCE},
+                      median={k: float(both[k].median()) for k in ORIGIN}, tolerance=tolerance,
+                      weight_tolerance_on_the_residual_taper=on_taper_weight, arrivals=arrivals, flips=flips,
+                      flips_tolerance=FLIPS * arrivals,
+                      verdict="agrees within tolerance" if not beyond else "differs: not explained (beyond the oracle "
+                              "test's limits in " + ", ".join(beyond) + ")")

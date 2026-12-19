@@ -69,7 +69,13 @@ assert seis_relative.equals(pd.read_csv(STUDY / "fig/relative.csv"))
 STAGES = {"Hypoinverse distance": "location", "Hypoinverse dz": "location", "Relative improvement": "relocation",
           "GrowClust": "relocation", "Mainshock": "mechanisms", "Other B/C": "mechanisms", "ML": "magnitudes",
           "Mw": "magnitudes", "P recall": "picks", "P median absolute error": "picks", "M ≥ 2": "association"}
-assert [r["criterion"] for r in seis_rows] == list(STAGES) or set(STAGES) == {r["criterion"] for r in seis_rows}
+assert set(STAGES) == {r["criterion"] for r in seis_rows} and len(STAGES) == len(seis_rows)
+# The rows of the picks and the association take seis's scores for the originals': only while the two
+# programs' results are the same, every pick and every event (scripts/40_ and 43_).
+same = {"picks": json.loads((OUT / "oracle_seisbench.json").read_text())["verdict"],
+        "association": json.loads((OUT / "oracle_catalog.json").read_text())["association"]["default"]["verdict"]}
+if set(same.values()) != {"identical"}:
+    raise SystemExit(f"the originals' picks or events are not seis's, so they need scores of their own: {same}")
 
 # The originals' results in the study's formats.
 hypo = pd.read_csv(OUT / "oracle_hypo.csv")
@@ -89,41 +95,37 @@ mw_fits_table = pd.read_csv(OUT / "mw.csv").assign(mw=magnitudes["mw"]["sourcesp
 runs = {"Hypoinverse 1.41": scored(hypo=hypo), "GrowClust": scored(grow=grow),
         "SourceSpec 1.8": scored(ml=ml_table, mw=mw_table),
         "SourceSpec 1.8, its own fits": scored(ml=ml_table, mw=mw_fits_table)}
+HASH_COLUMNS = pd.read_csv(OUT / "hash.csv", nrows=0).columns  # 43_ adds its own to the realizations'
 by_realization = {}
 for program, g in mechanisms.groupby("program", sort=False):
-    by_realization[program] = [scored(hash=x.drop(columns=["program", "realization"]))[0]
+    by_realization[program] = [scored(hash=x[HASH_COLUMNS])[0]
                                for _, x in g.groupby("realization")]
 assert by_realization["seis"][0] == seis_rows, "seis's realization 0 is the study's run"
 
+ORACLES = dict(picks="SeisBench 0.13.0", association="PyOcto 0.2.2", location="Hypoinverse 1.41",
+               relocation="GrowClust 53226cf", mechanisms="HASH v1.2", magnitudes="SourceSpec 1.8")
 table = []
 for k, row in enumerate(seis_rows):
     stage = STAGES[row["criterion"]]
+    # `seis`: the study's own value and verdict; `original`: that of the stage's original, for the mechanisms
+    # the median of its realizations and whether all of them, none or some meet the limit.
     entry = dict(criterion=row["criterion"], stage=stage, limit=row["limit"], seis=row["observed"],
-                 seis_verdict=row["verdict"])
-    if stage == "location":
-        x = runs["Hypoinverse 1.41"][0][k]
-        entry.update(oracle="Hypoinverse 1.41", original=x["observed"], original_verdict=x["verdict"])
-    elif stage == "relocation":
-        x = runs["GrowClust"][0][k]
-        entry.update(oracle="GrowClust 53226cf", original=x["observed"], original_verdict=x["verdict"])
-    elif stage == "magnitudes":
-        x = runs["SourceSpec 1.8"][0][k]
-        entry.update(oracle="SourceSpec 1.8", original=x["observed"], original_verdict=x["verdict"])
+                 seis_verdict=row["verdict"], oracle=ORACLES[stage])
+    if stage == "mechanisms":
+        spread = {}
+        for program, rows_ in by_realization.items():
+            values = [r[k]["observed"] for r in rows_]
+            spread[program] = dict(min=float(np.min(values)), median=float(np.median(values)), max=float(np.max(values)),
+                                   met=sum(r[k]["verdict"] == "met" for r in rows_), of=len(rows_), values=values)
+        met, of = spread["original"]["met"], spread["original"]["of"]
+        entry.update(original=spread["original"]["median"],
+                     original_verdict="met" if met == of else "missed" if met == 0 else "varies", realizations=spread)
+    else:
+        x = row if stage in same else runs[{"relocation": "GrowClust"}.get(stage, ORACLES[stage])][0][k]
+        entry.update(original=x["observed"], original_verdict=x["verdict"])
         if row["criterion"] == "Mw":
             x = runs["SourceSpec 1.8, its own fits"][0][k]
             entry.update(original_own_fits=x["observed"], original_own_fits_verdict=x["verdict"])
-    elif stage == "mechanisms":
-        for program, rows_ in by_realization.items():
-            values = [r[k]["observed"] for r in rows_]
-            entry[program] = dict(realizations=values, min=float(np.min(values)), median=float(np.median(values)),
-                                  max=float(np.max(values)), met=sum(r[k]["verdict"] == "met" for r in rows_),
-                                  of=len(rows_))
-        entry.update(oracle="HASH v1.2", original=entry["original"]["median"],
-                     original_verdict=("met" if entry["original"]["met"] == entry["original"]["of"] else
-                                       "missed" if entry["original"]["met"] == 0 else "varies"))
-    else:  # the picks and the associations: the originals' own are identical (40_, 43_)
-        entry.update(oracle="SeisBench 0.13.0" if stage == "picks" else "PyOcto 0.2.2", original=row["observed"],
-                     original_verdict=row["verdict"])
     entry["same_verdict"] = entry["original_verdict"] == row["verdict"]
     table.append(entry)
 
@@ -132,8 +134,8 @@ assert relative.hypo_3d.equals(seis_relative.hypo_3d)  # the same starting point
 result = dict(
     note="each row scored by scripts/03_compare.py with that stage's original in place of seis (every other stage "
          f"as seis ran it); the mechanism rows over {len(by_realization['seis'])} realizations of each program "
-         f"(seis's seeds 0 to {len(by_realization['seis']) - 1}, the original's random stream moved on by "
-         "reordering the events), the study's run being seis's seed 0",
+         f"(seis's seeds 0 to {len(by_realization['seis']) - 1}; the original with its events in as many orders), "
+         "the study's run being seis's seed 0",
     rows=table, met={"seis": sum(r["seis_verdict"] == "met" for r in table),
                      "originals, stage by stage": sum(r["original_verdict"] == "met" for r in table)},
     same_verdicts=sum(r["same_verdict"] for r in table), of=len(table),

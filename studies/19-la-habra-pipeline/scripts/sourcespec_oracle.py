@@ -11,7 +11,6 @@ windows. This module does the same on a study's records:
   common grid;
 - `fits`: SourceSpec's `_spec_inversion` (TNC, its starting values and bounds) on seis's spectra
   and weights, and SourceSpec's radius, stress drop and quality factor of seis's fitted values;
-- `energies`: SourceSpec's `radiated_energy_and_apparent_stress` with seis's fitted t* and corner;
 - `averages`: SourceSpec's `compute_summary_statistics` of seis's station values.
 
 SciPy 1.14 removed `scipy.integrate.cumtrapz`, which `ssp_build_spectra` imports; it is supplied
@@ -34,7 +33,7 @@ from scipy.interpolate import interp1d
 with mock.patch.object(scipy.integrate, "cumtrapz", scipy.integrate.cumulative_trapezoid, create=True):
     import sourcespec
     from sourcespec import (ssp_build_spectra, ssp_data_types, ssp_inversion, ssp_local_magnitude,
-                            ssp_radiated_energy, ssp_setup, ssp_summary_statistics, ssp_util)
+                            ssp_setup, ssp_summary_statistics, ssp_util)
     from sourcespec.configobj import ConfigObj
     from sourcespec.configobj.validate import Validator
     from sourcespec import spectrum as spectrum_module
@@ -246,8 +245,8 @@ def fits(spec, table, cfg, *, events, stations, phase, coefficient=None):
         weight = Spectrum()
         weight.freq_logspaced = grid[valid]
         weight.data_logspaced = spec.weight.values[k][valid]
-        row = dict(event_id=r.event_id, network=r.network, station=r.station, channel=r.channel,
-                   status=r.status, mw=r.mw, fc=r.fc, t_star=r.t_star, frequencies=int(valid.sum()))
+        row = dict(event_id=r.event_id, network=r.network, station=r.station, location=r.location,
+                   channel=r.channel, status=r.status, mw=r.mw, fc=r.fc, t_star=r.t_star, frequencies=int(valid.sum()))
         objective = ssp_inversion.objective_func(sp.freq_logspaced, sp.data_mag_logspaced,
                                                  weight.data_logspaced)
         finite = np.isfinite([r.mw, r.fc, r.t_star]).all()  # a fit at a bound keeps its values
@@ -279,80 +278,6 @@ def _moment_coefficient(cfg, phase):
     rho = cfg.event.hypocenter.rho
     return 4 * math.pi * v**(5 / 2) * v**(1 / 2) * rho / (cfg.free_surface_amplification
                                                           * cfg[f"rp{phase.lower()}"])
-
-
-def energies(table, objects, cfg, *, phase):
-    """SourceSpec's `radiated_energy_and_apparent_stress` of SourceSpec's combined spectra of seis's
-    windows (in moment units, its linear frequencies), with seis's fitted t* and corner: the
-    sum over linear frequencies (seis integrates on its log grid: PORTING.md, difference 11).
-    Also the same integrand integrated by the trapezoid on seis's grid of seis's combined
-    spectrum, as seis's test does, which isolates that difference."""
-    rows = []
-    v = cfg.event.hypocenter[f"v{phase.lower()}"]
-    rho = cfg.event.hypocenter.rho
-    for r in table[table.status == 0].itertuples():
-        key = (r.event_id, r.network, r.station, r.location, r.channel[:2], "H")
-        signal, noise = (s.copy() for s in objects[key])
-        coeff = _moment_coefficient(cfg, phase)
-        geom = ssp_util.geom_spread_r_power_n(r.distance / 1e3, cfg.geom_spread_n_exponent)
-        st, nst = SpectrumStream(), SpectrumStream()
-        for s, out in ((signal, st), (noise, nst)):
-            s.stats.network, s.stats.station, s.stats.location = r.network, r.station, r.location
-            s.stats.channel = r.channel
-            s.data = s.data * geom * coeff
-            s.stats.coeff = coeff
-            s.stats.rho_station, s.stats.v_station = rho, v
-            s.stats.radiation_pattern = cfg[f"rp{phase.lower()}"]
-            s.stats.instrtype = "vel"
-            out.append(s)
-        synth = signal.copy()
-        synth.stats.channel = r.channel[:2] + "S"
-        synth.stats.par = {}
-        st.append(synth)
-        output = ssp_data_types.SourceSpecOutput()
-        par = ssp_data_types.StationParameters(station_id=signal.id)
-        par.t_star = ssp_data_types.SpectralParameter("t_star", value=r.t_star)
-        par.fc = ssp_data_types.SpectralParameter("fc", value=r.fc)
-        par.Mo = ssp_data_types.SpectralParameter("Mo", value=r.m0)
-        par.Mo.lower_uncertainty, par.Mo.upper_uncertainty = r.m0_lower, r.m0_upper
-        output.station_parameters[signal.id] = par
-        ssp_radiated_energy.radiated_energy_and_apparent_stress(cfg, st, nst, output)
-        energy = par.Er.value if par.Er is not None else np.nan
-        noise_ratio = (ssp_radiated_energy._spectral_integral(noise, r.t_star)
-                       / ssp_radiated_energy._spectral_integral(signal, r.t_star))
-        rows.append(dict(event_id=r.event_id, network=r.network, station=r.station, channel=r.channel,
-                         energy=r.energy, energy_status=r.energy_status, oracle_energy=energy,
-                         oracle_noise_ratio=noise_ratio))
-    return pd.DataFrame(rows)
-
-
-def trapezoid_energy(spec, table, cfg, *, phase):
-    """SourceSpec's energy formula (coefficient, P/S ratio, noise subtraction, finite-bandwidth
-    correction) with its integrand integrated by the trapezoid on seis's grid of seis's combined
-    spectra, as `test_energy_matches_sourcespec` in seis does: what seis computes by design.
-    Returns the energies and the ratios of the noise integral to the signal integral."""
-    er = ssp_radiated_energy
-    grid = spec.frequency.values
-    out = []
-    for r in table[table.status == 0].itertuples():
-        k = int(np.flatnonzero(spec.combined.values & (spec.event_id.values == r.event_id)
-                               & (spec.station.values == r.station) & (spec.network.values == r.network)
-                               & (spec.channel.values == r.channel))[0])
-        u, un = spec.signal.values[k], spec.noise.values[k]
-        band = np.isfinite(u) & np.isfinite(un)
-        f = grid[band]
-
-        def integral(x):
-            data = 2 * np.pi * f * (r.distance * x[band]) * np.exp(np.pi * r.t_star * f)
-            return np.trapezoid(data**2, f)
-
-        v = cfg.event.hypocenter[f"v{phase.lower()}"] * 1e3
-        rp = cfg[f"rp{phase.lower()}"]
-        coeff = er._radiated_energy_coefficient(cfg.event.hypocenter.rho, v, cfg.free_surface_amplification, rp, rp)
-        coeff *= (1 + 15.6) if phase == "P" else (1 + 1 / 15.6)
-        energy = coeff * (integral(u) - integral(un)) / er._finite_bandwidth_correction(None, r.fc, f[-1])
-        out.append((energy if energy > 0 else np.nan, integral(un) / integral(u)))
-    return pd.DataFrame(out, columns=["trapezoid_energy", "trapezoid_noise_ratio"])
 
 
 PARAMETERS = {  # SourceSpec's name: (seis's column, logarithmic average, seis's value per SourceSpec's)

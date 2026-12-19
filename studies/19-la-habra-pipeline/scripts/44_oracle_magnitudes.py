@@ -15,7 +15,10 @@
   spectrum and its noise weights) of seis's windows, its TNC fit of seis's spectra and weights in
   the study's layered medium (SourceSpec's own coefficient of a layered model: velocities at the
   source depth and at the station), and its average of seis's station values; then its average of
-  its own station fits, through the fit stage.
+  its own station fits, through the fit stage. The spectra are compared on the log grid seis samples
+  every spectrum on, which starts at the band's edge and not at each spectrum's first frequency
+  (seis-source PORTING.md, difference 2); on SourceSpec's own grid the same smoothing is checked to be
+  SourceSpec's.
 
 Writes results/oracle_magnitudes.json and per item oracle_response.csv, oracle_wood_anderson.csv,
 oracle_ml.csv, oracle_event_ml.csv, oracle_spectra.csv, oracle_fits.csv.
@@ -200,7 +203,8 @@ medium = sso.ssp_util.MediumProperties(origin.longitude, origin.latitude, origin
 cfg.event = sso.AttributeDict(hypocenter=sso.AttributeDict(
     vp=medium.get("vp", "source"), vs=medium.get("vs", "source"), rho=medium.get("rho", "source")))
 hn_obspy = obspy.read_inventory(str(DATA / "stations_hn.xml"))
-coords = {(n.code, s.code): (s.latitude, s.longitude, s.elevation) for n in hn_obspy for s in n}
+# in SourceSpec's units: MediumProperties takes the station's depth, minus its elevation, in km
+coords = {(n.code, s.code): (s.latitude, s.longitude, s.elevation / 1000) for n in hn_obspy for s in n}
 
 
 def coefficient(stats):
@@ -210,6 +214,7 @@ def coefficient(stats):
 
 w, g, objects, smoothing = sso.spectra(spec, hn_vel, freq_min=0.3, freq_max=20.0, taper=0.05, smooth_width=0.2)
 w.to_csv(OUT / "oracle_windows.csv", index=False)
+first = [s.freq[0] for key, pair in objects.items() if key[-1] == "H" for s in pair]  # SourceSpec's first frequencies
 g.to_csv(OUT / "oracle_spectra.csv", index=False)
 oracle_fits = sso.fits(spec, fits, cfg, events={eid: (origin.latitude, origin.longitude)}, stations=coords,
                        phase="S", coefficient=coefficient)
@@ -220,16 +225,24 @@ oracle_fits["misfit_ratio"] = oracle_fits.misfit_seis / oracle_fits.misfit_oracl
 oracle_fits.to_csv(OUT / "oracle_fits.csv", index=False)
 averages = sso.averages(fits, cfg).merge(params, on="event_id")
 averages.to_csv(OUT / "oracle_averages.csv", index=False)
+# every averaged quantity: the value and how many stations SourceSpec's outlier test keeps
+average_rows = {c: dict(seis=float(averages[c].iloc[0]), sourcespec=float(averages[f"oracle_{c}"].iloc[0]),
+                        seis_count=int(averages[f"{c}_count"].iloc[0]),
+                        sourcespec_count=int(averages[f"oracle_{c}_count"].iloc[0]))
+                for c, _, _ in sso.PARAMETERS.values()}
+for x in average_rows.values():
+    x["relative"] = abs(x["seis"] - x["sourcespec"]) / abs(x["sourcespec"])
+assert len(averages) == 1
 # Through the fits: SourceSpec's own station Mw and their uncertainties (its TNC fits above, one row
 # per row of seis's fits) in its average of the fits seis keeps, where seis's stand above.
-keys = ["event_id", "network", "station", "channel"]
+keys = ["event_id", "network", "station", "location", "channel"]
 assert len(oracle_fits) == len(fits) and (oracle_fits[keys].to_numpy() == fits[keys].to_numpy()).all()
 kept = (fits.status == 0).to_numpy()
 assert (oracle_fits.oracle_status[kept] == "fitted").all()
-own = fits.assign(mw=np.where(kept, oracle_fits.oracle_mw, fits.mw),
-                  mw_lower=np.where(kept, oracle_fits.oracle_mw_error, fits.mw_lower),
-                  mw_upper=np.where(kept, oracle_fits.oracle_mw_error, fits.mw_upper))
-own_average = sso.averages(own, cfg)
+own_mw = fits.assign(mw=np.where(kept, oracle_fits.oracle_mw, fits.mw))  # with seis's uncertainties, the weights
+own = own_mw.assign(mw_lower=np.where(kept, oracle_fits.oracle_mw_error, fits.mw_lower),
+                    mw_upper=np.where(kept, oracle_fits.oracle_mw_error, fits.mw_upper))
+own_average, own_mw_average = sso.averages(own, cfg), sso.averages(own_mw, cfg)
 
 summary = dict(
     response=dict(traces=len(response_rows), samples=int(response_rows.samples.sum()),
@@ -246,8 +259,16 @@ summary = dict(
                   same_station_counts=int((event_rows.stations == event_rows.oracle_stations).sum()),
                   observed=float(event_rows.difference.max()), tolerance=1e-12),
     spectra=dict(windows=len(w), observed=float(w.relative.max()), tolerance=1e-9,
-                 combined=len(g), combined_observed=float(g[[c for c in g.columns if c.endswith("_relative")]].max().max())),
-    fits=dict(compared=len(oracle_fits), mw=float(oracle_fits.mw_difference.max()),
+                 combined=len(g), combined_observed=float(g[[c for c in g.columns if c.endswith("_relative")]].max().max()),
+                 same_frequencies=bool(w.same_nan.all() and
+                                       g[[c for c in g.columns if c.endswith("_same_nan")]].all().all()),
+                 fewest_frequencies=int(min(w.frequencies.min(),
+                                            g[[c for c in g.columns if c.endswith("_frequencies")]].min().min())),
+                 smoothing_on_sourcespecs_own_grid=smoothing,
+                 grid=dict(seis_first=float(spec.frequency.values[0]),
+                           sourcespec_first=[float(x) for x in (min(first), max(first))])),
+    fits=dict(compared=len(oracle_fits), fitted_by_seis=int((fits.status == 0).sum()),
+              fitted_by_sourcespec=int((oracle_fits.oracle_status == "fitted").sum()), mw=float(oracle_fits.mw_difference.max()),
               fc=float(oracle_fits.fc_relative.max()), t_star=float(oracle_fits.t_star_difference.max()),
               within_all=int(((oracle_fits.mw_difference <= 1e-3) & (oracle_fits.fc_relative <= 5e-3)
                               & (oracle_fits.t_star_difference <= 5e-4)).sum()),
@@ -255,28 +276,37 @@ summary = dict(
               tolerance=dict(mw=1e-3, fc=5e-3, t_star=5e-4)),
     medium=dict(source_depth_m=float(origin.depth), vs_source=cfg.event.hypocenter.vs, vp_source=cfg.event.hypocenter.vp,
                 rho=cfg.event.hypocenter.rho),
-    averages=averages.to_dict("records"),
+    averages=dict(average_rows, tolerance=1e-9),
     # the event's Mw: seis's, and SourceSpec's average of seis's station values (the averaging stage)
     mw=dict(seis=float(params.mw.iloc[0]), sourcespec_averaging=float(averages.oracle_mw.iloc[0]),
             difference=float(abs(params.mw.iloc[0] - averages.oracle_mw.iloc[0])), tolerance=1e-9,
             # SourceSpec's fits and average of seis's spectra: through the fit stage
             sourcespec_fits=float(own_average.oracle_mw.iloc[0]),
+            # of which, its station Mw alone, averaged with seis's uncertainties (the weights)
+            sourcespec_fits_with_seis_uncertainties=float(own_mw_average.oracle_mw.iloc[0]),
+            sourcespec_fits_tolerance=1e-3,
             sourcespec_fits_count=int(own_average.oracle_mw_count.iloc[0]),
             sourcespec_fits_difference=float(abs(params.mw.iloc[0] - own_average.oracle_mw.iloc[0]))),
 )
-# The verdicts. ML: every stage within its tolerance (the order of floating-point operations,
-# seis's FFTs against NumPy's). Mw: the spectra and the averaging within theirs; a fit outside its
-# tolerance where seis's misfit is the same or lower is SourceSpec's optimizer (seis-source
-# PORTING.md, difference 7).
+# The verdicts. ML: every stage within its tolerance. Mw: the spectra compared at the same frequencies and
+# within theirs, the smoothing SourceSpec's, every average and its number of stations the same, and every
+# station fitted by both programs; a fit outside its tolerance where seis's misfit is the same or lower is
+# SourceSpec's optimizer (seis-source PORTING.md, difference 7), and so is the Mw through those fits.
 ml_stages = [summary[k] for k in ("response", "wood_anderson", "peaks", "channel_ml", "event_ml")]
 summary["ml_verdict"] = ("agrees within tolerance" if all(x["observed"] <= x["tolerance"] for x in ml_stages)
                          and summary["event_ml"]["same_station_counts"] == summary["event_ml"]["compared"]
                          else "differs: not explained")
-spectra_ok = (summary["spectra"]["observed"] <= 1e-9 and summary["spectra"]["combined_observed"] <= 1e-9
-              and summary["mw"]["difference"] <= summary["mw"]["tolerance"])
-fits_ok = summary["fits"]["within_all"] == summary["fits"]["compared"]
+x, f = summary["spectra"], summary["fits"]
+spectra_ok = (x["observed"] <= x["tolerance"] and x["combined_observed"] <= x["tolerance"] and x["same_frequencies"]
+              and x["fewest_frequencies"] > 0 and x["smoothing_on_sourcespecs_own_grid"] <= 1e-12
+              and len(w) > 0 and len(g) == len(fits))
+averages_ok = all(v["relative"] <= 1e-9 and v["seis_count"] == v["sourcespec_count"] for v in average_rows.values())
+fitted = f["fitted_by_seis"] == f["fitted_by_sourcespec"] == f["compared"] and bool(
+    np.isfinite(oracle_fits[["mw_difference", "fc_relative", "t_star_difference", "misfit_ratio"]]).all().all())
+fits_ok = f["within_all"] == f["compared"] and (
+    summary["mw"]["sourcespec_fits_difference"] <= summary["mw"]["sourcespec_fits_tolerance"])
 summary["mw_verdict"] = (
-    "differs: not explained" if not spectra_ok else "agrees within tolerance" if fits_ok else
+    "differs: not explained" if not (spectra_ok and averages_ok and fitted) else "agrees within tolerance" if fits_ok else
     "differs: documented deviation (seis-source PORTING.md difference 7: in every fit outside the tolerance "
     "SourceSpec's TNC stops at a higher misfit than seis's)" if summary["fits"]["misfit_ratio_max"] <= 1.0 else
     "differs: not explained")
