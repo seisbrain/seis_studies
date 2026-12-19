@@ -32,6 +32,7 @@ Each stage's oracle gets the inputs seis's stage got (scripts/02_catalog.py):
 from pathlib import Path
 import json
 import os
+import re
 import tempfile
 import warnings
 
@@ -248,11 +249,34 @@ def origins(result, workdir=None):
         w = a.time_weight > 0.1
         counts = pd.DataFrame(dict(weighted=w.groupby(a.event_id).sum(),
                                    weighted_s=(w & a.phase.eq("S")).groupby(a.event_id).sum()))
+        counts["iterations"] = np.nan  # (the catalog does not record seis's stop iteration)
     else:
         ids = events.events.event_id.to_numpy()
         counts = pd.DataFrame([dict(event_id=ids[x.event_id - 1], weighted=x.n_phases, weighted_s=x.n_s)
                                for x in hypo_formats.read_archive(Path(workdir) / "seis.arc")]).set_index("event_id")
+        stop = print_file(workdir)[0]
+        counts["iterations"] = pd.Series({ids[k]: v for k, v in stop.items()})
     return o.assign(located=hy).join(counts.astype(float))
+
+
+def print_file(workdir):
+    """From hyp2000's print file, by event row: the iteration it stopped at (ITR, under its NSTA NPHS
+    heading) and its first iteration's hypocentre (latitude, longitude in degrees, depth in km)."""
+    lines = (Path(workdir) / "seis.prt").read_text().splitlines()
+    first_line = re.compile(r"^\s*1\s+-?[\d.]+\s+(\d+)\s+([\d.]+)\s+(\d+)W\s*([\d.]+)\s+(-?[\d.]+)\s")
+    stop, first, event = {}, {}, None
+    for i, line in enumerate(lines):
+        m = re.search(r"SEQUENCE NO\.\s+\d+, ID NO\.\s+(\d+)", line)
+        if m:
+            event = int(m[1]) - 1
+            continue
+        m = first_line.match(line)
+        if m and event is not None and event not in first:
+            first[event] = (int(m[1]) + float(m[2]) / 60, -(int(m[3]) + float(m[4]) / 60), float(m[5]))
+        if line.startswith(" NSTA NPHS") and event is not None:
+            stop[event] = int(lines[i + 1].split()[5])
+            event = None
+    return stop, first
 
 
 def compare_locations(x, y, legacy):
@@ -275,12 +299,25 @@ def compare_locations(x, y, legacy):
                weighted_s=1 if legacy else 2)
     within = np.logical_and.reduce([rows[k] <= t + 1e-12 for k, t in tol.items()])
     rows["within"] = within & both
+    # where both stopped iterating (hyp2000's ITR; seis's iterations, where it reports them)
+    rows["iterations"], rows["iterations_oracle"] = m.iterations, m.iterations_oracle
+    known = both & m.iterations.notna() & m.iterations_oracle.notna()
+    same = known & (m.iterations == m.iterations_oracle)
+    stops = None if not known.any() else dict(
+        events=int(known.sum()), same_stop_iteration=int(same.sum()),
+        within_tolerance_same_stop=int((rows.within & same).sum()),
+        within_tolerance_other_stop=int((rows.within & known & ~same).sum()),
+        outside_tolerance_same_stop=int((~rows.within & same).sum()),
+        outside_tolerance_other_stop=int((~rows.within & known & ~same).sum()))
     return rows, dict(events=len(m), located_by_both=int(both.sum()), within_all=int(rows.within.sum()),
                       tolerances=tol, largest={k: float(rows.loc[both, k].max()) for k in tol},
-                      median={k: float(rows.loc[both, k].median()) for k in tol})
+                      median={k: float(rows.loc[both, k].median()) for k in tol}, stop_iterations=stops)
 
 
-def on_original_inputs(wd, legacy):
+trials_checked = {}
+
+
+def on_original_inputs(wd, legacy, name=None):
     """seis on the station, phase and model files the original read (the reference wrapper's
     command file: header trials, ZTR 5, MIN 4, ERR 0.1, SAL with the S model), as origins."""
     data, _ = hypo.io.read_inputs(wd / "seis.sta", wd / "seis.phs", trials="header")
@@ -291,11 +328,21 @@ def on_original_inputs(wd, legacy):
     # n_weighted counts the final weights above 0.1, which origins() counts in seis's catalogs
     above = np.add.reduceat((out["pick_weight"] > 0.1).astype(int), data["event_offsets"][:-1])
     assert np.array_equal(above, out["n_weighted"])
+    # seis starts where hyp2000 started: the header's trials are its first iteration's hypocentres, as
+    # printed (0.01 minute, 0.01 km), and the models are the CRH files it read (velocities to 0.01 km/s)
+    first = print_file(wd)[1]
+    k = np.array(sorted(first))
+    same = (np.isclose(data["trial_latitude"][k], [first[e][0] for e in k], rtol=0, atol=0.0051 / 60)
+            & np.isclose(data["trial_longitude"][k], [first[e][1] for e in k], rtol=0, atol=0.0051 / 60)
+            & np.isclose(data["trial_model_depth"][k] / 1000, [first[e][2] for e in k], rtol=0, atol=0.0051))
+    if name is not None:
+        trials_checked[name] = dict(events=len(k), trial_is_first_iteration=int(same.sum()))
     return pd.DataFrame(dict(
         time=pd.to_datetime(np.round(out["origin_time"] * 1e6).astype("int64"), unit="us"),
         latitude=out["latitude"], longitude=out["longitude"], depth=out["depth"], standard_error=out["rms"],
         weighted=out["n_weighted"].astype(float), weighted_s=out["n_s_weighted"].astype(float),
-        located=out["status"] == 0), index=events.events.event_id.to_numpy())
+        iterations=out["iterations"].astype(float), located=out["status"] == 0),
+        index=events.events.event_id.to_numpy())
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -303,7 +350,8 @@ with tempfile.TemporaryDirectory() as tmp:
     theirs_o = origins(oracle_located, tmp)
     runs = {"as run": origins(located), "legacy_hypoinverse141": origins(locate(events, legacy=True)),
             "on the original's inputs": on_original_inputs(Path(tmp), False),
-            "on the original's inputs, legacy_hypoinverse141": on_original_inputs(Path(tmp), True)}
+            "on the original's inputs, legacy_hypoinverse141": on_original_inputs(Path(tmp), True, "the study's trials")}
+    assert trials_checked["the study's trials"]["trial_is_first_iteration"] == len(events.events)
     # the phase file's trials are the Octo origins, in the order of the events
     header = [x for x in (Path(tmp) / "seis.phs").read_text().splitlines() if x[:1].isdigit()]
     assert len(header) == len(events.events)
@@ -332,17 +380,18 @@ variants = {f"trial {name}": dict(north=n, east=e) for name, n, e in
             (("0.01' north", 1, 0), ("0.01' south", -1, 0), ("0.01' east", 0, 1), ("0.01' west", 0, -1))}
 variants["restart from its own solution"] = dict(solution=theirs_o)
 same_inputs = runs["on the original's inputs, legacy_hypoinverse141"]
+tol_keys = location["on the original's inputs, legacy_hypoinverse141"]["tolerances"]
 self_agreement, spreads = {}, []
 for name, kw in variants.items():
     with tempfile.TemporaryDirectory() as tmp:
         oracle_v = origins(run_hyp2000(started_at(**kw), workdir=tmp), tmp)
-        seis_v = on_original_inputs(Path(tmp), True)
+        seis_v = on_original_inputs(Path(tmp), True, name)
     rows_o, summary_o = compare_locations(oracle_v, theirs_o, True)
     rows_s, summary_s = compare_locations(seis_v, same_inputs, True)
     rows_x, summary_x = compare_locations(seis_v, oracle_v, True)
     self_agreement[name] = {"the original against itself": summary_o, "seis against itself": summary_s,
                             "seis against the original": summary_x}
-    spreads.append(rows_o[list(rows_o.columns.drop(["located", "located_oracle", "within"]))])
+    spreads.append(rows_o[list(tol_keys)])
 spread = pd.concat(spreads).groupby(level=0).max().reindex(per_event[-1].index)
 same = per_event[-1]  # seis on the original's inputs, legacy, against the original
 tol = location["on the original's inputs, legacy_hypoinverse141"]["tolerances"]
@@ -380,7 +429,7 @@ location["self_agreement"]["rms_where_outside_tolerance"] = dict(
 top20 = model.isel(depth=slice(0, 20))
 with tempfile.TemporaryDirectory() as tmp:
     oracle_20 = origins(run_hyp2000(events, workdir=tmp, velocity_model=top20), tmp)
-    seis_20 = on_original_inputs(Path(tmp), True)
+    seis_20 = on_original_inputs(Path(tmp), True, "top 20 layers")
 location["top_20_layers"] = compare_locations(seis_20, oracle_20, True)[1]
 
 
@@ -401,6 +450,9 @@ def archive(binary_dir, catalog, short):
 stock = Path(os.environ["SEIS_BIN_DIR"].split(os.pathsep)[0])
 archives = {name: archive(d, events, top20) for name, d in
             (("build_reference.sh", stock), ("nlyr20", HYP2000.parent / "nlyr20"), ("nlyr64", HYP2000))}
+location["trials_as_hyp2000_started"] = dict(
+    note="events whose header trial, as seis reads it, is hyp2000's first iteration as its print file shows it "
+         "(0.01 minute, 0.01 km)", **trials_checked)
 location["setup"] = dict(model_layers=int(model.sizes["depth"]), nlyr_stock=20, nlyr_rebuild=64,
                          print_precision=dict(model_km_s=0.01, picks_s=0.01, trial_minutes=0.01, trial_time_s=0.01))
 location["rebuild_check"] = dict(

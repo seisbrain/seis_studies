@@ -13,7 +13,7 @@ These are the scripts, data sources and environment record of the case study at 
 
    SeisBench is the oracle of the picks and PyOcto 0.2.2, the version seis's Octo ports, the oracle of the association.
 
-2. Build the original program the study compares seis's location with, its oracle: Hypoinverse 1.41, built from the seis sources at the same commit, which vendor it (this needs CMake, Ninja, gfortran, perl and a C compiler; HypoDD is not needed here). `scripts/41_build_hyp2000.sh` rebuilds it from `SEIS_SOURCE` with room for the study's 61-layer model (the original holds 20).
+2. Build the original program the study compares seis's location with, its oracle: Hypoinverse 1.41, built from the seis sources at the same commit, which vendor it (this needs CMake, Ninja, gfortran, perl and a C compiler; HypoDD is not needed here). `scripts/41_build_hyp2000.sh`, which `scripts/run_all.sh` runs, rebuilds it from `SEIS_SOURCE` with room for the study's 61-layer model (the original holds 20). The rebuild changes one line of `vendor/hypoinverse/source/common.inc`, `PARAMETER (NLYR=20,LH=36)` to `PARAMETER (NLYR=64,LH=36)`, and nothing else; the script checks that only that line differs and builds the sources with gfortran and the flags of seis's build (`-O3 -std=legacy -fallow-argument-mismatch`) into `build/hypoinverse/nlyr64/hyp2000`, and the unchanged sources the same way into `build/hypoinverse/nlyr20/hyp2000`. `scripts/42_oracle_catalog.py` then checks that both builds and seis's own write byte-identical archives on the model cut to its top 20 layers (`rebuild_check` in `results/oracle_location.json`).
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
