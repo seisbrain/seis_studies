@@ -1,0 +1,431 @@
+{
+  "Hayward": {
+    "bundled_outputs_reproduced": {
+      "dt.ct": true,
+      "station.sel": true,
+      "event.dat (values; magnitude to one decimal)": true,
+      "event.sel (values; magnitude to one decimal)": true,
+      "ph2dt.log (statistics, to the digits of the shorter print)": true,
+      "ph2dt.log (outliers)": true,
+      "dt.ct: unoptimised build (-O0), byte for byte as this one (-O3)": true,
+      "station.sel: unoptimised build (-O0), byte for byte as this one (-O3)": true,
+      "event.dat: unoptimised build (-O0), byte for byte as this one (-O3)": true,
+      "event.sel: unoptimised build (-O0), byte for byte as this one (-O3)": true
+    },
+    "dt_ct": {
+      "oracle_pairs": 101,
+      "seis_pairs": 101,
+      "same_ordered_pairs": 101,
+      "same_unordered_pairs": 101,
+      "reversed_pairs": [],
+      "pairs_only_in_seis": 0,
+      "pairs_only_in_oracle": 0,
+      "oracle_rows": 2012,
+      "seis_rows": 2012,
+      "rows_matched_one_to_one": 2012,
+      "rows_in_reversed_pairs": 0,
+      "largest_travel_time_difference_s": 0.0,
+      "rows_same_printed_travel_times": 2012,
+      "largest_weight_difference": 0.0,
+      "rows_same_printed_weight": 2012
+    },
+    "event_sel": {
+      "oracle": 16,
+      "seis_linked": 16,
+      "same": true
+    },
+    "outliers": {
+      "oracle": 4,
+      "seis": 4,
+      "matched": 4,
+      "same_order": 4,
+      "largest_offset_difference_km": 0.00047785884975737325
+    },
+    "log_statistics": {
+      "P-phase pairs total": {
+        "oracle": 1988.0,
+        "seis": 1988.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "S-phase pairs total": {
+        "oracle": 28.0,
+        "seis": 28.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "outliers": {
+        "oracle": 4.0,
+        "seis": 4.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "phases at distances larger than MAXDIST": {
+        "oracle": 0.0,
+        "seis": 0.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "P-phase pairs selected": {
+        "oracle": 1984.0,
+        "seis": 1984.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "S-phase pairs selected": {
+        "oracle": 28.0,
+        "seis": 28.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "weakly linked events": {
+        "oracle": 0.0,
+        "seis": 0.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "linked event pairs": {
+        "oracle": 102.0,
+        "seis": 101.0,
+        "same": false,
+        "relative_difference": 0.00980392156862745
+      },
+      "average links per pair": {
+        "oracle": 19.0,
+        "seis": 19.92079207920792,
+        "same": true,
+        "relative_difference": 0.048462741010943194
+      },
+      "average offset (km) betw. linked events": {
+        "oracle": 0.817552686,
+        "seis": 0.8175535591636401,
+        "same": true,
+        "relative_difference": 1.0680212481979622e-06
+      },
+      "avg. offset (km) betw. strongly linked events": {
+        "oracle": 0.817552686,
+        "seis": 0.8175535591636401,
+        "same": true,
+        "relative_difference": 1.0680212481979622e-06
+      },
+      "max. offset (km) betw. strongly linked events": {
+        "oracle": 1.89897621,
+        "seis": 1.89897725564641,
+        "same": true,
+        "relative_difference": 5.506369191970554e-07
+      },
+      "without the picks at stations not in the station list": {
+        "picks_removed": 3,
+        "same_dt_ct": true,
+        "oracle": {
+          "P-phase pairs total": 1988.0,
+          "S-phase pairs total": 28.0,
+          "linked event pairs": 102.0
+        }
+      },
+      "phases": {
+        "oracle": 563,
+        "seis": 560,
+        "dropped_by_seis": 3,
+        "note": "seis reads the picks less those at stations without coordinates (the study's dropped_picks)"
+      }
+    }
+  },
+  "Calaveras": {
+    "bundled_outputs_reproduced": {
+      "dt.ct": true,
+      "station.sel": true,
+      "event.dat (values; magnitude to one decimal)": true,
+      "event.sel (values; magnitude to one decimal)": true,
+      "ph2dt.log (statistics, to the digits of the shorter print)": true,
+      "ph2dt.log (outliers)": true,
+      "dt.ct: unoptimised build (-O0), byte for byte as this one (-O3)": true,
+      "station.sel: unoptimised build (-O0), byte for byte as this one (-O3)": true,
+      "event.dat: unoptimised build (-O0), byte for byte as this one (-O3)": true,
+      "event.sel: unoptimised build (-O0), byte for byte as this one (-O3)": true
+    },
+    "dt_ct": {
+      "oracle_pairs": 2956,
+      "seis_pairs": 2956,
+      "same_ordered_pairs": 2954,
+      "same_unordered_pairs": 2956,
+      "reversed_pairs": [
+        [
+          16766,
+          24674
+        ],
+        [
+          105800,
+          16766
+        ]
+      ],
+      "pairs_only_in_seis": 0,
+      "pairs_only_in_oracle": 0,
+      "oracle_rows": 66456,
+      "seis_rows": 66456,
+      "rows_matched_one_to_one": 66456,
+      "rows_in_reversed_pairs": 36,
+      "largest_travel_time_difference_s": 0.0,
+      "rows_same_printed_travel_times": 66456,
+      "largest_weight_difference": 0.0,
+      "rows_same_printed_weight": 66456
+    },
+    "event_sel": {
+      "oracle": 308,
+      "seis_linked": 308,
+      "same": true
+    },
+    "outliers": {
+      "oracle": 1478,
+      "seis": 1478,
+      "matched": 1478,
+      "same_order": 1477,
+      "largest_offset_difference_km": 0.0004998198208299165
+    },
+    "log_statistics": {
+      "P-phase pairs total": {
+        "oracle": 72486.0,
+        "seis": 72482.0,
+        "same": false,
+        "relative_difference": 5.518306983417488e-05
+      },
+      "S-phase pairs total": {
+        "oracle": 550.0,
+        "seis": 550.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "outliers": {
+        "oracle": 1478.0,
+        "seis": 1478.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "phases at distances larger than MAXDIST": {
+        "oracle": 0.0,
+        "seis": 0.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "P-phase pairs selected": {
+        "oracle": 65913.0,
+        "seis": 65913.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "S-phase pairs selected": {
+        "oracle": 543.0,
+        "seis": 543.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "weakly linked events": {
+        "oracle": 0.0,
+        "seis": 0.0,
+        "same": true,
+        "relative_difference": 0.0
+      },
+      "linked event pairs": {
+        "oracle": 2957.0,
+        "seis": 2956.0,
+        "same": false,
+        "relative_difference": 0.00033818058843422386
+      },
+      "average links per pair": {
+        "oracle": 22.0,
+        "seis": 22.481732070365357,
+        "same": true,
+        "relative_difference": 0.021896912289334415
+      },
+      "average offset (km) betw. linked events": {
+        "oracle": 0.245894104,
+        "seis": 0.24589413040134325,
+        "same": true,
+        "relative_difference": 1.0736875273143115e-07
+      },
+      "avg. offset (km) betw. strongly linked events": {
+        "oracle": 0.245894104,
+        "seis": 0.24589413040134325,
+        "same": true,
+        "relative_difference": 1.0736875273143115e-07
+      },
+      "max. offset (km) betw. strongly linked events": {
+        "oracle": 1.46757269,
+        "seis": 1.4675734079580924,
+        "same": true,
+        "relative_difference": 4.892146722443891e-07
+      },
+      "without the picks at stations not in the station list": {
+        "picks_removed": 30,
+        "same_dt_ct": true,
+        "oracle": {
+          "P-phase pairs total": 72482.0,
+          "S-phase pairs total": 550.0,
+          "linked event pairs": 2957.0
+        }
+      },
+      "phases": {
+        "oracle": 13769,
+        "seis": 13739,
+        "dropped_by_seis": 30,
+        "note": "seis reads the picks less those at stations without coordinates (the study's dropped_picks)"
+      }
+    },
+    "tie": {
+      "event": 16766,
+      "others": [
+        24674,
+        105800
+      ],
+      "same_hypocentre": true,
+      "separations_km": [
+        0.19735843841408462,
+        0.19735843841408462
+      ],
+      "rank_among_linked_neighbours": [
+        16,
+        15
+      ],
+      "linked_neighbours": 22,
+      "max_neighbors": 15,
+      "phase_file_order": [
+        24674,
+        105800
+      ],
+      "as_given": {
+        "oracle": [
+          [
+            16766,
+            105800
+          ],
+          [
+            24674,
+            16766
+          ]
+        ],
+        "seis": [
+          [
+            16766,
+            24674
+          ],
+          [
+            105800,
+            16766
+          ]
+        ]
+      },
+      "swapped": {
+        "oracle": [
+          [
+            16766,
+            24674
+          ],
+          [
+            105800,
+            16766
+          ]
+        ],
+        "seis": [
+          [
+            16766,
+            105800
+          ],
+          [
+            24674,
+            16766
+          ]
+        ],
+        "same_ordered_pairs_everywhere": false,
+        "comparison": {
+          "oracle_pairs": 2956,
+          "seis_pairs": 2956,
+          "same_ordered_pairs": 2954,
+          "same_unordered_pairs": 2956,
+          "reversed_pairs": [
+            [
+              16766,
+              105800
+            ],
+            [
+              24674,
+              16766
+            ]
+          ],
+          "pairs_only_in_seis": 0,
+          "pairs_only_in_oracle": 0,
+          "oracle_rows": 66377,
+          "seis_rows": 66377,
+          "rows_matched_one_to_one": 66377,
+          "rows_in_reversed_pairs": 36,
+          "largest_travel_time_difference_s": 0.0,
+          "rows_same_printed_travel_times": 66377,
+          "largest_weight_difference": 0.0,
+          "rows_same_printed_weight": 66377
+        }
+      }
+    }
+  },
+  "tolerances": {
+    "Hayward": {
+      "same ordered pairs": {
+        "tolerance": "all 101",
+        "observed": 101,
+        "met": true
+      },
+      "same unordered pairs": {
+        "tolerance": "all 101",
+        "observed": 101,
+        "met": true
+      },
+      "rows matched one to one": {
+        "tolerance": "all 2012",
+        "observed": 2012,
+        "met": true
+      },
+      "travel times to the printed 1e-3 s": {
+        "tolerance": "all 2012",
+        "observed": 2012,
+        "met": true
+      },
+      "weights to the printed 1e-4": {
+        "tolerance": "all 2012",
+        "observed": 2012,
+        "met": true
+      }
+    },
+    "Calaveras": {
+      "same ordered pairs": {
+        "tolerance": "all 2956",
+        "observed": 2954,
+        "met": false
+      },
+      "same unordered pairs": {
+        "tolerance": "all 2956",
+        "observed": 2956,
+        "met": true
+      },
+      "rows matched one to one": {
+        "tolerance": "all 66456",
+        "observed": 66456,
+        "met": true
+      },
+      "travel times to the printed 1e-3 s": {
+        "tolerance": "all 66456",
+        "observed": 66456,
+        "met": true
+      },
+      "weights to the printed 1e-4": {
+        "tolerance": "all 66456",
+        "observed": 66456,
+        "met": true
+      }
+    }
+  },
+  "verdicts": {
+    "ph2dt": "differs: seis defect"
+  },
+  "program": {
+    "binary": "ph2dt",
+    "version": "v2.1b - 08/2012"
+  }
+}

@@ -2,6 +2,9 @@
   "files": [
     "scripts/01_peaks.py",
     "scripts/02_figures.py",
+    "scripts/40_oracle_nonlinloc.py",
+    "scripts/41_oracle_figures.py",
+    "scripts/figures.py",
     "scripts/plotstyle.py"
   ],
   "references": [
@@ -18,42 +21,59 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/01_peaks.py:11"
+          "scripts/01_peaks.py:11",
+          "scripts/40_oracle_nonlinloc.py:32"
         ],
         "seis.io": [
-          "scripts/01_peaks.py:12"
+          "scripts/01_peaks.py:12",
+          "scripts/40_oracle_nonlinloc.py:31"
         ],
         "seis.core.velocity": [
-          "scripts/01_peaks.py:13"
+          "scripts/01_peaks.py:13",
+          "scripts/40_oracle_nonlinloc.py:33"
         ],
         "seis.locate.nonlinloc.io.read_control_inputs": [
-          "scripts/01_peaks.py:40"
+          "scripts/01_peaks.py:40",
+          "scripts/40_oracle_nonlinloc.py:85"
         ],
         "seis.locate.nonlinloc.io.read_control": [
           "scripts/01_peaks.py:41",
-          "scripts/01_peaks.py:56"
+          "scripts/01_peaks.py:56",
+          "scripts/40_oracle_nonlinloc.py:86",
+          "scripts/40_oracle_nonlinloc.py:91"
         ],
         "seis.locate.nonlinloc.io.read_obs_inputs": [
-          "scripts/01_peaks.py:42"
+          "scripts/01_peaks.py:42",
+          "scripts/40_oracle_nonlinloc.py:87"
         ],
         "seis.core.velocity.layered_model": [
-          "scripts/01_peaks.py:44"
+          "scripts/01_peaks.py:44",
+          "scripts/40_oracle_nonlinloc.py:89"
         ],
         "seis.io.read_grid": [
-          "scripts/01_peaks.py:47"
+          "scripts/01_peaks.py:47",
+          "scripts/40_oracle_nonlinloc.py:182",
+          "scripts/40_oracle_nonlinloc.py:194"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62"
+          "scripts/01_peaks.py:62",
+          "scripts/40_oracle_nonlinloc.py:142"
         ],
         "seis.locate.nonlinloc.locate_arrays": [
-          "scripts/01_peaks.py:64"
+          "scripts/01_peaks.py:64",
+          "scripts/40_oracle_nonlinloc.py:103"
         ],
         "seis.locate.nonlinloc.DROP_REASONS": [
           "scripts/01_peaks.py:68",
           "scripts/01_peaks.py:69"
         ],
         "seis.locate.nonlinloc.STATUS": [
-          "scripts/01_peaks.py:91"
+          "scripts/01_peaks.py:91",
+          "scripts/40_oracle_nonlinloc.py:146",
+          "scripts/40_oracle_nonlinloc.py:117"
+        ],
+        "seis.locate.nonlinloc.io.read_hyp": [
+          "scripts/40_oracle_nonlinloc.py:74"
         ]
       }
     },
@@ -74,13 +94,17 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_peaks.py:9",
-          "scripts/01_peaks.py:35"
+          "scripts/01_peaks.py:35",
+          "scripts/40_oracle_nonlinloc.py:30",
+          "scripts/40_oracle_nonlinloc.py:118"
         ],
         "obspy.UTCDateTime": [
           "scripts/01_peaks.py:10",
           "scripts/01_peaks.py:84",
           "scripts/01_peaks.py:94",
-          "scripts/01_peaks.py:73"
+          "scripts/01_peaks.py:73",
+          "scripts/40_oracle_nonlinloc.py:29",
+          "scripts/40_oracle_nonlinloc.py:151"
         ]
       }
     },
@@ -101,13 +125,17 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_peaks.py:9",
-          "scripts/01_peaks.py:35"
+          "scripts/01_peaks.py:35",
+          "scripts/40_oracle_nonlinloc.py:30",
+          "scripts/40_oracle_nonlinloc.py:118"
         ],
         "obspy.UTCDateTime": [
           "scripts/01_peaks.py:10",
           "scripts/01_peaks.py:84",
           "scripts/01_peaks.py:94",
-          "scripts/01_peaks.py:73"
+          "scripts/01_peaks.py:73",
+          "scripts/40_oracle_nonlinloc.py:29",
+          "scripts/40_oracle_nonlinloc.py:151"
         ]
       }
     },
@@ -128,13 +156,17 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_peaks.py:9",
-          "scripts/01_peaks.py:35"
+          "scripts/01_peaks.py:35",
+          "scripts/40_oracle_nonlinloc.py:30",
+          "scripts/40_oracle_nonlinloc.py:118"
         ],
         "obspy.UTCDateTime": [
           "scripts/01_peaks.py:10",
           "scripts/01_peaks.py:84",
           "scripts/01_peaks.py:94",
-          "scripts/01_peaks.py:73"
+          "scripts/01_peaks.py:73",
+          "scripts/40_oracle_nonlinloc.py:29",
+          "scripts/40_oracle_nonlinloc.py:151"
         ]
       }
     },
@@ -156,30 +188,42 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/01_peaks.py:11"
+          "scripts/01_peaks.py:11",
+          "scripts/40_oracle_nonlinloc.py:32"
         ],
         "seis.locate.nonlinloc.io.read_control_inputs": [
-          "scripts/01_peaks.py:40"
+          "scripts/01_peaks.py:40",
+          "scripts/40_oracle_nonlinloc.py:85"
         ],
         "seis.locate.nonlinloc.io.read_control": [
           "scripts/01_peaks.py:41",
-          "scripts/01_peaks.py:56"
+          "scripts/01_peaks.py:56",
+          "scripts/40_oracle_nonlinloc.py:86",
+          "scripts/40_oracle_nonlinloc.py:91"
         ],
         "seis.locate.nonlinloc.io.read_obs_inputs": [
-          "scripts/01_peaks.py:42"
+          "scripts/01_peaks.py:42",
+          "scripts/40_oracle_nonlinloc.py:87"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62"
+          "scripts/01_peaks.py:62",
+          "scripts/40_oracle_nonlinloc.py:142"
         ],
         "seis.locate.nonlinloc.locate_arrays": [
-          "scripts/01_peaks.py:64"
+          "scripts/01_peaks.py:64",
+          "scripts/40_oracle_nonlinloc.py:103"
         ],
         "seis.locate.nonlinloc.DROP_REASONS": [
           "scripts/01_peaks.py:68",
           "scripts/01_peaks.py:69"
         ],
         "seis.locate.nonlinloc.STATUS": [
-          "scripts/01_peaks.py:91"
+          "scripts/01_peaks.py:91",
+          "scripts/40_oracle_nonlinloc.py:146",
+          "scripts/40_oracle_nonlinloc.py:117"
+        ],
+        "seis.locate.nonlinloc.io.read_hyp": [
+          "scripts/40_oracle_nonlinloc.py:74"
         ]
       }
     },
@@ -200,30 +244,42 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/01_peaks.py:11"
+          "scripts/01_peaks.py:11",
+          "scripts/40_oracle_nonlinloc.py:32"
         ],
         "seis.locate.nonlinloc.io.read_control_inputs": [
-          "scripts/01_peaks.py:40"
+          "scripts/01_peaks.py:40",
+          "scripts/40_oracle_nonlinloc.py:85"
         ],
         "seis.locate.nonlinloc.io.read_control": [
           "scripts/01_peaks.py:41",
-          "scripts/01_peaks.py:56"
+          "scripts/01_peaks.py:56",
+          "scripts/40_oracle_nonlinloc.py:86",
+          "scripts/40_oracle_nonlinloc.py:91"
         ],
         "seis.locate.nonlinloc.io.read_obs_inputs": [
-          "scripts/01_peaks.py:42"
+          "scripts/01_peaks.py:42",
+          "scripts/40_oracle_nonlinloc.py:87"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62"
+          "scripts/01_peaks.py:62",
+          "scripts/40_oracle_nonlinloc.py:142"
         ],
         "seis.locate.nonlinloc.locate_arrays": [
-          "scripts/01_peaks.py:64"
+          "scripts/01_peaks.py:64",
+          "scripts/40_oracle_nonlinloc.py:103"
         ],
         "seis.locate.nonlinloc.DROP_REASONS": [
           "scripts/01_peaks.py:68",
           "scripts/01_peaks.py:69"
         ],
         "seis.locate.nonlinloc.STATUS": [
-          "scripts/01_peaks.py:91"
+          "scripts/01_peaks.py:91",
+          "scripts/40_oracle_nonlinloc.py:146",
+          "scripts/40_oracle_nonlinloc.py:117"
+        ],
+        "seis.locate.nonlinloc.io.read_hyp": [
+          "scripts/40_oracle_nonlinloc.py:74"
         ]
       }
     },
@@ -243,7 +299,8 @@
       },
       "uses": {
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62"
+          "scripts/01_peaks.py:62",
+          "scripts/40_oracle_nonlinloc.py:142"
         ]
       }
     },
@@ -263,7 +320,8 @@
       },
       "uses": {
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62"
+          "scripts/01_peaks.py:62",
+          "scripts/40_oracle_nonlinloc.py:142"
         ]
       }
     },
@@ -283,7 +341,8 @@
       },
       "uses": {
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62"
+          "scripts/01_peaks.py:62",
+          "scripts/40_oracle_nonlinloc.py:142"
         ]
       }
     },
@@ -302,7 +361,8 @@
       },
       "uses": {
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62"
+          "scripts/01_peaks.py:62",
+          "scripts/40_oracle_nonlinloc.py:142"
         ]
       }
     },
@@ -320,7 +380,8 @@
       },
       "uses": {
         "seis.locate.nonlinloc.locate_arrays": [
-          "scripts/01_peaks.py:64"
+          "scripts/01_peaks.py:64",
+          "scripts/40_oracle_nonlinloc.py:103"
         ]
       }
     }
