@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "recorded": "at the end of the run",
-  "run_date": "2026-12-18",
-  "run_time_s": 213,
+  "run_date": "2026-12-19",
+  "run_time_s": 165,
   "seis": {
     "version": "0.1.0",
     "commit": "bbe14a08591c0b98bf95f18a02dc7ee951f35109"
@@ -35,5 +35,5 @@
     "os": "Ubuntu 24.04.5 LTS",
     "architecture": "x86_64"
   },
-  "note": "Oracle builds, conda-forge gfortran 15.3: GrowClust as seis vendors it (upstream commit 53226cf) and ph2dt and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) by seis's build_reference.sh with SEIS_HYPODD=ON (CMake Release: -O3 -std=legacy -fallow-argument-mismatch -mcmodel=medium). The committed results also include the upstream GrowClust source at that commit compiled per parameter set (-O3 -mcmodel=medium, and -O0; GROWCLUST_UPSTREAM_SRC), GrowClust with every real in double precision (scripts/40_build_growclust_f64.sh, -O3 -fdefault-real-8 -fdefault-double-8 -mcmodel=medium; SEIS_SOURCE), hypoDD at -O0 (CMake Debug, HYPODD_O0_BIN_DIR) and hypoDD with -fdefault-real-8 -fdefault-double-8 added (HYPODD_F64_BIN_DIR)."
+  "note": "Oracle builds, conda-forge gfortran 15.3: GrowClust as seis vendors it (upstream commit 53226cf) and ph2dt and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) by seis's build_reference.sh with SEIS_HYPODD=ON (CMake Release: -O3 -std=legacy -fallow-argument-mismatch -mcmodel=medium). The committed results also include the upstream GrowClust source at that commit compiled per parameter set (-O3 -mcmodel=medium, and -O0; GROWCLUST_UPSTREAM_SRC), GrowClust with every real in double precision (scripts/40_build_growclust_f64.sh, -O3 -fdefault-real-8 -fdefault-double-8 -mcmodel=medium; SEIS_SOURCE), hypoDD at -O0 (CMake Debug, HYPODD_O0_BIN_DIR) and hypoDD with -fdefault-real-8 -fdefault-double-8 added (HYPODD_F64_BIN_DIR). The study itself ran on 2026-12-17 (the page's date); this record is of its end-to-end rerun with the oracle comparisons."
 }
