@@ -4,10 +4,17 @@
     "scripts/02_catalog.py",
     "scripts/03_compare.py",
     "scripts/04_figures.py",
+    "scripts/40_oracle_seisbench.py",
+    "scripts/43_oracle_catalog.py",
+    "scripts/44_oracle_magnitudes.py",
+    "scripts/45_oracle_acceptance.py",
+    "scripts/46_oracle_delays.py",
+    "scripts/chain_oracle.py",
     "scripts/fetch_lahabra_pipeline.py",
     "scripts/fetch_lahabra_pipeline_hn.py",
     "scripts/fetch_seisbench.py",
     "scripts/plotstyle.py",
+    "scripts/sourcespec_oracle.py",
     "scripts/repro/b_bre_clipping.py"
   ],
   "references": [
@@ -26,118 +33,369 @@
         "seis": [
           "scripts/01_picks.py:9",
           "scripts/02_catalog.py:12",
+          "scripts/40_oracle_seisbench.py:28",
+          "scripts/43_oracle_catalog.py:55",
+          "scripts/44_oracle_magnitudes.py:34",
+          "scripts/46_oracle_delays.py:26",
           "scripts/repro/b_bre_clipping.py:11"
         ],
         "seis.pick.seisbench": [
-          "scripts/01_picks.py:10"
+          "scripts/01_picks.py:10",
+          "scripts/40_oracle_seisbench.py:30"
         ],
         "seis.read": [
           "scripts/01_picks.py:16",
           "scripts/02_catalog.py:80",
           "scripts/02_catalog.py:176",
+          "scripts/40_oracle_seisbench.py:43",
+          "scripts/43_oracle_catalog.py:121",
+          "scripts/44_oracle_magnitudes.py:68",
+          "scripts/44_oracle_magnitudes.py:91",
+          "scripts/46_oracle_delays.py:49",
           "scripts/repro/b_bre_clipping.py:15"
         ],
         "seis.pick.seisbench.pick": [
-          "scripts/01_picks.py:18"
+          "scripts/01_picks.py:18",
+          "scripts/40_oracle_seisbench.py:43"
         ],
         "seis.core": [
-          "scripts/02_catalog.py:13"
+          "scripts/02_catalog.py:13",
+          "scripts/43_oracle_catalog.py:56",
+          "scripts/44_oracle_magnitudes.py:35",
+          "scripts/46_oracle_delays.py:27"
         ],
         "seis.locate": [
-          "scripts/02_catalog.py:13"
+          "scripts/02_catalog.py:13",
+          "scripts/43_oracle_catalog.py:56"
         ],
         "seis.pick": [
-          "scripts/02_catalog.py:13"
+          "scripts/02_catalog.py:13",
+          "scripts/43_oracle_catalog.py:56",
+          "scripts/chain_oracle.py:30"
         ],
         "seis.source": [
           "scripts/02_catalog.py:13",
           "scripts/03_compare.py:12",
+          "scripts/43_oracle_catalog.py:56",
+          "scripts/44_oracle_magnitudes.py:35",
           "scripts/repro/b_bre_clipping.py:12"
         ],
         "seis.core.velocity": [
-          "scripts/02_catalog.py:14"
+          "scripts/02_catalog.py:14",
+          "scripts/43_oracle_catalog.py:57",
+          "scripts/44_oracle_magnitudes.py:37",
+          "scripts/46_oracle_delays.py:28"
         ],
         "seis.associate.octo": [
-          "scripts/02_catalog.py:15"
+          "scripts/02_catalog.py:15",
+          "scripts/43_oracle_catalog.py:60",
+          "scripts/44_oracle_magnitudes.py:39",
+          "scripts/46_oracle_delays.py:29",
+          "scripts/chain_oracle.py:28"
         ],
         "seis.locate.growclust": [
-          "scripts/02_catalog.py:16"
+          "scripts/02_catalog.py:16",
+          "scripts/43_oracle_catalog.py:61"
         ],
         "seis.locate.hypoinverse": [
-          "scripts/02_catalog.py:17"
+          "scripts/02_catalog.py:17",
+          "scripts/43_oracle_catalog.py:62",
+          "scripts/44_oracle_magnitudes.py:40",
+          "scripts/46_oracle_delays.py:30"
         ],
         "seis.source.hash": [
-          "scripts/02_catalog.py:18"
+          "scripts/02_catalog.py:18",
+          "scripts/43_oracle_catalog.py:63"
         ],
         "seis.waveform": [
-          "scripts/02_catalog.py:19"
+          "scripts/02_catalog.py:19",
+          "scripts/43_oracle_catalog.py:65",
+          "scripts/44_oracle_magnitudes.py:41",
+          "scripts/46_oracle_delays.py:31"
         ],
         "seis.read_inventory": [
           "scripts/02_catalog.py:50",
-          "scripts/02_catalog.py:177"
+          "scripts/02_catalog.py:177",
+          "scripts/43_oracle_catalog.py:105",
+          "scripts/44_oracle_magnitudes.py:60",
+          "scripts/44_oracle_magnitudes.py:92",
+          "scripts/46_oracle_delays.py:41"
         ],
         "seis.core.velocity.layered_model": [
-          "scripts/02_catalog.py:52"
+          "scripts/02_catalog.py:52",
+          "scripts/43_oracle_catalog.py:107",
+          "scripts/44_oracle_magnitudes.py:62",
+          "scripts/46_oracle_delays.py:43"
         ],
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:71"
+          "scripts/02_catalog.py:71",
+          "scripts/43_oracle_catalog.py:114",
+          "scripts/43_oracle_catalog.py:149",
+          "scripts/43_oracle_catalog.py:152",
+          "scripts/44_oracle_magnitudes.py:65",
+          "scripts/46_oracle_delays.py:46"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/02_catalog.py:77"
+          "scripts/02_catalog.py:77",
+          "scripts/43_oracle_catalog.py:119",
+          "scripts/43_oracle_catalog.py:329",
+          "scripts/43_oracle_catalog.py:337",
+          "scripts/43_oracle_catalog.py:338",
+          "scripts/43_oracle_catalog.py:339",
+          "scripts/44_oracle_magnitudes.py:67",
+          "scripts/46_oracle_delays.py:48"
         ],
         "seis.core.to_catalog": [
           "scripts/02_catalog.py:82",
-          "scripts/02_catalog.py:157"
+          "scripts/02_catalog.py:157",
+          "scripts/43_oracle_catalog.py:123",
+          "scripts/43_oracle_catalog.py:328",
+          "scripts/43_oracle_catalog.py:375",
+          "scripts/44_oracle_magnitudes.py:81",
+          "scripts/46_oracle_delays.py:51"
         ],
         "seis.waveform.trim_to": [
-          "scripts/02_catalog.py:85"
+          "scripts/02_catalog.py:85",
+          "scripts/43_oracle_catalog.py:125",
+          "scripts/46_oracle_delays.py:53"
         ],
         "seis.Stream": [
           "scripts/02_catalog.py:86",
-          "scripts/02_catalog.py:148"
+          "scripts/02_catalog.py:148",
+          "scripts/43_oracle_catalog.py:126",
+          "scripts/44_oracle_magnitudes.py:76",
+          "scripts/46_oracle_delays.py:54"
         ],
         "seis.locate.catalog_differential_times": [
-          "scripts/02_catalog.py:89"
+          "scripts/02_catalog.py:89",
+          "scripts/43_oracle_catalog.py:127"
         ],
         "seis.waveform.correlation_differential_times": [
-          "scripts/02_catalog.py:90"
+          "scripts/02_catalog.py:90",
+          "scripts/43_oracle_catalog.py:128",
+          "scripts/46_oracle_delays.py:55"
         ],
         "seis.locate.growclust.relocate": [
-          "scripts/02_catalog.py:94"
+          "scripts/02_catalog.py:94",
+          "scripts/43_oracle_catalog.py:132",
+          "scripts/43_oracle_catalog.py:559"
         ],
         "seis.pick.polarity": [
-          "scripts/02_catalog.py:110"
+          "scripts/02_catalog.py:110",
+          "scripts/43_oracle_catalog.py:135"
         ],
         "seis.source.hash.focal_mechanisms": [
-          "scripts/02_catalog.py:128"
+          "scripts/02_catalog.py:128",
+          "scripts/43_oracle_catalog.py:140",
+          "scripts/43_oracle_catalog.py:688",
+          "scripts/43_oracle_catalog.py:690",
+          "scripts/43_oracle_catalog.py:694",
+          "scripts/43_oracle_catalog.py:695"
         ],
         "seis.source.wood_anderson": [
-          "scripts/02_catalog.py:161"
+          "scripts/02_catalog.py:161",
+          "scripts/44_oracle_magnitudes.py:84"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/02_catalog.py:162"
+          "scripts/02_catalog.py:162",
+          "scripts/44_oracle_magnitudes.py:85"
         ],
         "seis.source.spectra": [
-          "scripts/02_catalog.py:189"
+          "scripts/02_catalog.py:189",
+          "scripts/44_oracle_magnitudes.py:99"
         ],
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ],
         "seis.source.source_parameters": [
-          "scripts/02_catalog.py:192"
+          "scripts/02_catalog.py:192",
+          "scripts/44_oracle_magnitudes.py:102"
         ],
         "seis.source.clipped_traces": [
           "scripts/02_catalog.py:144",
+          "scripts/44_oracle_magnitudes.py:72",
           "scripts/repro/b_bre_clipping.py:20"
         ],
         "seis.io": [
-          "scripts/03_compare.py:11"
+          "scripts/03_compare.py:11",
+          "scripts/40_oracle_seisbench.py:29",
+          "scripts/43_oracle_catalog.py:64"
         ],
         "seis.io.read_events": [
-          "scripts/03_compare.py:35"
+          "scripts/03_compare.py:35",
+          "scripts/40_oracle_seisbench.py:82"
         ],
         "seis.source.kagan_angle": [
-          "scripts/03_compare.py:100"
+          "scripts/03_compare.py:100",
+          "scripts/43_oracle_catalog.py:666"
+        ],
+        "seis.core.to_obspy": [
+          "scripts/43_oracle_catalog.py:57",
+          "scripts/43_oracle_catalog.py:511",
+          "scripts/46_oracle_delays.py:28",
+          "scripts/46_oracle_delays.py:59"
+        ],
+        "seis.core.tables": [
+          "scripts/43_oracle_catalog.py:58",
+          "scripts/44_oracle_magnitudes.py:36"
+        ],
+        "seis.core.tables.EventTables": [
+          "scripts/43_oracle_catalog.py:59",
+          "scripts/43_oracle_catalog.py:375",
+          "scripts/43_oracle_catalog.py:659"
+        ],
+        "seis.test.reference.growclust": [
+          "scripts/43_oracle_catalog.py:66"
+        ],
+        "seis.test.reference.hash": [
+          "scripts/43_oracle_catalog.py:67"
+        ],
+        "seis.test.reference.growclust.core": [
+          "scripts/43_oracle_catalog.py:68",
+          "scripts/43_oracle_catalog.py:520",
+          "scripts/43_oracle_catalog.py:532"
+        ],
+        "seis.test.reference.growclust.core.read_catalog": [
+          "scripts/43_oracle_catalog.py:69",
+          "scripts/43_oracle_catalog.py:528"
+        ],
+        "seis.test.reference.hypoinverse.formats": [
+          "scripts/43_oracle_catalog.py:70",
+          "scripts/43_oracle_catalog.py:205",
+          "scripts/chain_oracle.py:34"
+        ],
+        "seis.test.reference._programs.program_path": [
+          "scripts/43_oracle_catalog.py:71",
+          "scripts/43_oracle_catalog.py:208",
+          "scripts/43_oracle_catalog.py:526"
+        ],
+        "seis.test.reference.hypoinverse.formats.MAX_CRH_LAYERS": [
+          "scripts/43_oracle_catalog.py:467",
+          "scripts/43_oracle_catalog.py:469",
+          "scripts/43_oracle_catalog.py:203"
+        ],
+        "seis.core.tables.to_tables": [
+          "scripts/43_oracle_catalog.py:487",
+          "scripts/43_oracle_catalog.py:100",
+          "scripts/44_oracle_magnitudes.py:155"
+        ],
+        "seis.test.reference.growclust.core.write_inputs": [
+          "scripts/43_oracle_catalog.py:504",
+          "scripts/43_oracle_catalog.py:510",
+          "scripts/43_oracle_catalog.py:520",
+          "scripts/43_oracle_catalog.py:532"
+        ],
+        "seis.test.reference.growclust.core.__dict__": [
+          "scripts/43_oracle_catalog.py:508"
+        ],
+        "seis.io.read_velocity_model": [
+          "scripts/43_oracle_catalog.py:557"
+        ],
+        "seis.test.reference.hash.focal_mechanisms": [
+          "scripts/43_oracle_catalog.py:692",
+          "scripts/43_oracle_catalog.py:697"
+        ],
+        "seis.test.reference.hypoinverse.formats.km_model": [
+          "scripts/43_oracle_catalog.py:193"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/43_oracle_catalog.py:271"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/43_oracle_catalog.py:272",
+          "scripts/43_oracle_catalog.py:273"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/43_oracle_catalog.py:274"
+        ],
+        "seis.test.reference.hypoinverse.formats.read_archive": [
+          "scripts/43_oracle_catalog.py:301"
+        ],
+        "seis.test.reference.growclust.relocate": [
+          "scripts/43_oracle_catalog.py:527"
+        ],
+        "seis.source._catalog": [
+          "scripts/44_oracle_magnitudes.py:38"
+        ],
+        "seis.waveform.to_obspy": [
+          "scripts/44_oracle_magnitudes.py:124",
+          "scripts/44_oracle_magnitudes.py:136"
+        ],
+        "seis.source._catalog.geometry": [
+          "scripts/44_oracle_magnitudes.py:155"
+        ],
+        "seis.source._catalog.origins": [
+          "scripts/44_oracle_magnitudes.py:155"
+        ],
+        "seis.associate.octo.core": [
+          "scripts/chain_oracle.py:29",
+          "scripts/chain_oracle.py:188",
+          "scripts/chain_oracle.py:189"
+        ],
+        "seis.core.velocity.velocity_at": [
+          "scripts/chain_oracle.py:31",
+          "scripts/chain_oracle.py:217"
+        ],
+        "seis.test.reference.hypoinverse": [
+          "scripts/chain_oracle.py:32"
+        ],
+        "seis.test.reference.hypoinverse._fortran": [
+          "scripts/chain_oracle.py:33"
+        ],
+        "seis.locate.hypoinverse.origin_table": [
+          "scripts/chain_oracle.py:35",
+          "scripts/chain_oracle.py:314"
+        ],
+        "seis.test.reference.pick": [
+          "scripts/chain_oracle.py:36"
+        ],
+        "seis.test.reference.pyocto": [
+          "scripts/chain_oracle.py:37"
+        ],
+        "seis.test.reference.pick.filterpicker110": [
+          "scripts/chain_oracle.py:121"
+        ],
+        "seis.pick.filterpicker_arrays": [
+          "scripts/chain_oracle.py:122",
+          "scripts/chain_oracle.py:123"
+        ],
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/chain_oracle.py:175",
+          "scripts/chain_oracle.py:179"
+        ],
+        "seis.associate.octo.core.associate_arrays": [
+          "scripts/chain_oracle.py:193",
+          "scripts/chain_oracle.py:194"
+        ],
+        "seis.associate.octo.core.DEFAULTS.value": [
+          "scripts/chain_oracle.py:206",
+          "scripts/chain_oracle.py:214",
+          "scripts/chain_oracle.py:216"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/chain_oracle.py:214"
+        ],
+        "seis.associate.octo.TravelTimeModel.table": [
+          "scripts/chain_oracle.py:218"
+        ],
+        "seis.test.reference.pyocto.load": [
+          "scripts/chain_oracle.py:236"
+        ],
+        "seis.associate.octo.core._SETTINGS": [
+          "scripts/chain_oracle.py:239"
+        ],
+        "seis.test.reference.pyocto.associate": [
+          "scripts/chain_oracle.py:252"
+        ],
+        "seis.test.reference.hypoinverse.formats._base_minute": [
+          "scripts/chain_oracle.py:302"
+        ],
+        "seis.test.reference.hypoinverse._fortran.implied": [
+          "scripts/chain_oracle.py:303"
+        ],
+        "seis.test.reference.hypoinverse.locate": [
+          "scripts/chain_oracle.py:353"
         ]
       }
     },
@@ -158,10 +416,12 @@
       },
       "uses": {
         "seis.pick.seisbench": [
-          "scripts/01_picks.py:10"
+          "scripts/01_picks.py:10",
+          "scripts/40_oracle_seisbench.py:30"
         ],
         "seis.pick.seisbench.pick": [
-          "scripts/01_picks.py:18"
+          "scripts/01_picks.py:18",
+          "scripts/40_oracle_seisbench.py:43"
         ]
       }
     },
@@ -184,11 +444,18 @@
           "scripts/01_picks.py:16",
           "scripts/02_catalog.py:80",
           "scripts/02_catalog.py:176",
+          "scripts/40_oracle_seisbench.py:43",
+          "scripts/43_oracle_catalog.py:121",
+          "scripts/44_oracle_magnitudes.py:68",
+          "scripts/44_oracle_magnitudes.py:91",
+          "scripts/46_oracle_delays.py:49",
           "scripts/repro/b_bre_clipping.py:15"
         ],
         "obspy.UTCDateTime": [
           "scripts/02_catalog.py:10",
           "scripts/02_catalog.py:183",
+          "scripts/44_oracle_magnitudes.py:32",
+          "scripts/44_oracle_magnitudes.py:95",
           "scripts/fetch_lahabra_pipeline.py:23",
           "scripts/fetch_lahabra_pipeline.py:31",
           "scripts/fetch_lahabra_pipeline.py:101",
@@ -200,31 +467,85 @@
         ],
         "seis.read_inventory": [
           "scripts/02_catalog.py:50",
-          "scripts/02_catalog.py:177"
+          "scripts/02_catalog.py:177",
+          "scripts/43_oracle_catalog.py:105",
+          "scripts/44_oracle_magnitudes.py:60",
+          "scripts/44_oracle_magnitudes.py:92",
+          "scripts/46_oracle_delays.py:41"
         ],
         "seis.Stream": [
           "scripts/02_catalog.py:86",
-          "scripts/02_catalog.py:148"
+          "scripts/02_catalog.py:148",
+          "scripts/43_oracle_catalog.py:126",
+          "scripts/44_oracle_magnitudes.py:76",
+          "scripts/46_oracle_delays.py:54"
         ],
         "seis.source.wood_anderson": [
-          "scripts/02_catalog.py:161"
+          "scripts/02_catalog.py:161",
+          "scripts/44_oracle_magnitudes.py:84"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/02_catalog.py:162"
+          "scripts/02_catalog.py:162",
+          "scripts/44_oracle_magnitudes.py:85"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/03_compare.py:8",
-          "scripts/03_compare.py:104"
+          "scripts/03_compare.py:104",
+          "scripts/43_oracle_catalog.py:54",
+          "scripts/43_oracle_catalog.py:573",
+          "scripts/43_oracle_catalog.py:313",
+          "scripts/chain_oracle.py:27",
+          "scripts/chain_oracle.py:370"
         ],
-        "obspy.Catalog": [
-          "scripts/fetch_lahabra_pipeline.py:23",
-          "scripts/fetch_lahabra_pipeline.py:48"
+        "obspy": [
+          "scripts/40_oracle_seisbench.py:19",
+          "scripts/44_oracle_magnitudes.py:30",
+          "scripts/chain_oracle.py:25"
+        ],
+        "obspy.read": [
+          "scripts/40_oracle_seisbench.py:50"
+        ],
+        "obspy.signal.invsim.WOODANDERSON": [
+          "scripts/44_oracle_magnitudes.py:33",
+          "scripts/44_oracle_magnitudes.py:129"
+        ],
+        "obspy.signal.invsim.simulate_seismometer": [
+          "scripts/44_oracle_magnitudes.py:33",
+          "scripts/44_oracle_magnitudes.py:128"
+        ],
+        "obspy.read_inventory": [
+          "scripts/44_oracle_magnitudes.py:119",
+          "scripts/44_oracle_magnitudes.py:120",
+          "scripts/44_oracle_magnitudes.py:202"
+        ],
+        "seis.waveform.to_obspy": [
+          "scripts/44_oracle_magnitudes.py:124",
+          "scripts/44_oracle_magnitudes.py:136"
         ],
         "obspy.Stream": [
+          "scripts/44_oracle_magnitudes.py:126",
+          "scripts/chain_oracle.py:82",
+          "scripts/chain_oracle.py:92",
+          "scripts/chain_oracle.py:100",
+          "scripts/chain_oracle.py:94",
           "scripts/fetch_lahabra_pipeline.py:23",
           "scripts/fetch_lahabra_pipeline.py:62",
           "scripts/fetch_lahabra_pipeline_hn.py:13",
           "scripts/fetch_lahabra_pipeline_hn.py:23"
+        ],
+        "obspy.Trace": [
+          "scripts/44_oracle_magnitudes.py:130",
+          "scripts/chain_oracle.py:94",
+          "scripts/sourcespec_oracle.py:31",
+          "scripts/sourcespec_oracle.py:100"
+        ],
+        "obspy.signal.cross_correlation.correlate_template": [
+          "scripts/46_oracle_delays.py:25",
+          "scripts/46_oracle_delays.py:97"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_lahabra_pipeline.py:23",
+          "scripts/fetch_lahabra_pipeline.py:48"
         ],
         "obspy.clients.fdsn.Client": [
           "scripts/fetch_lahabra_pipeline.py:24",
@@ -259,11 +580,18 @@
           "scripts/01_picks.py:16",
           "scripts/02_catalog.py:80",
           "scripts/02_catalog.py:176",
+          "scripts/40_oracle_seisbench.py:43",
+          "scripts/43_oracle_catalog.py:121",
+          "scripts/44_oracle_magnitudes.py:68",
+          "scripts/44_oracle_magnitudes.py:91",
+          "scripts/46_oracle_delays.py:49",
           "scripts/repro/b_bre_clipping.py:15"
         ],
         "obspy.UTCDateTime": [
           "scripts/02_catalog.py:10",
           "scripts/02_catalog.py:183",
+          "scripts/44_oracle_magnitudes.py:32",
+          "scripts/44_oracle_magnitudes.py:95",
           "scripts/fetch_lahabra_pipeline.py:23",
           "scripts/fetch_lahabra_pipeline.py:31",
           "scripts/fetch_lahabra_pipeline.py:101",
@@ -275,31 +603,85 @@
         ],
         "seis.read_inventory": [
           "scripts/02_catalog.py:50",
-          "scripts/02_catalog.py:177"
+          "scripts/02_catalog.py:177",
+          "scripts/43_oracle_catalog.py:105",
+          "scripts/44_oracle_magnitudes.py:60",
+          "scripts/44_oracle_magnitudes.py:92",
+          "scripts/46_oracle_delays.py:41"
         ],
         "seis.Stream": [
           "scripts/02_catalog.py:86",
-          "scripts/02_catalog.py:148"
+          "scripts/02_catalog.py:148",
+          "scripts/43_oracle_catalog.py:126",
+          "scripts/44_oracle_magnitudes.py:76",
+          "scripts/46_oracle_delays.py:54"
         ],
         "seis.source.wood_anderson": [
-          "scripts/02_catalog.py:161"
+          "scripts/02_catalog.py:161",
+          "scripts/44_oracle_magnitudes.py:84"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/02_catalog.py:162"
+          "scripts/02_catalog.py:162",
+          "scripts/44_oracle_magnitudes.py:85"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/03_compare.py:8",
-          "scripts/03_compare.py:104"
+          "scripts/03_compare.py:104",
+          "scripts/43_oracle_catalog.py:54",
+          "scripts/43_oracle_catalog.py:573",
+          "scripts/43_oracle_catalog.py:313",
+          "scripts/chain_oracle.py:27",
+          "scripts/chain_oracle.py:370"
         ],
-        "obspy.Catalog": [
-          "scripts/fetch_lahabra_pipeline.py:23",
-          "scripts/fetch_lahabra_pipeline.py:48"
+        "obspy": [
+          "scripts/40_oracle_seisbench.py:19",
+          "scripts/44_oracle_magnitudes.py:30",
+          "scripts/chain_oracle.py:25"
+        ],
+        "obspy.read": [
+          "scripts/40_oracle_seisbench.py:50"
+        ],
+        "obspy.signal.invsim.WOODANDERSON": [
+          "scripts/44_oracle_magnitudes.py:33",
+          "scripts/44_oracle_magnitudes.py:129"
+        ],
+        "obspy.signal.invsim.simulate_seismometer": [
+          "scripts/44_oracle_magnitudes.py:33",
+          "scripts/44_oracle_magnitudes.py:128"
+        ],
+        "obspy.read_inventory": [
+          "scripts/44_oracle_magnitudes.py:119",
+          "scripts/44_oracle_magnitudes.py:120",
+          "scripts/44_oracle_magnitudes.py:202"
+        ],
+        "seis.waveform.to_obspy": [
+          "scripts/44_oracle_magnitudes.py:124",
+          "scripts/44_oracle_magnitudes.py:136"
         ],
         "obspy.Stream": [
+          "scripts/44_oracle_magnitudes.py:126",
+          "scripts/chain_oracle.py:82",
+          "scripts/chain_oracle.py:92",
+          "scripts/chain_oracle.py:100",
+          "scripts/chain_oracle.py:94",
           "scripts/fetch_lahabra_pipeline.py:23",
           "scripts/fetch_lahabra_pipeline.py:62",
           "scripts/fetch_lahabra_pipeline_hn.py:13",
           "scripts/fetch_lahabra_pipeline_hn.py:23"
+        ],
+        "obspy.Trace": [
+          "scripts/44_oracle_magnitudes.py:130",
+          "scripts/chain_oracle.py:94",
+          "scripts/sourcespec_oracle.py:31",
+          "scripts/sourcespec_oracle.py:100"
+        ],
+        "obspy.signal.cross_correlation.correlate_template": [
+          "scripts/46_oracle_delays.py:25",
+          "scripts/46_oracle_delays.py:97"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_lahabra_pipeline.py:23",
+          "scripts/fetch_lahabra_pipeline.py:48"
         ],
         "obspy.clients.fdsn.Client": [
           "scripts/fetch_lahabra_pipeline.py:24",
@@ -334,11 +716,18 @@
           "scripts/01_picks.py:16",
           "scripts/02_catalog.py:80",
           "scripts/02_catalog.py:176",
+          "scripts/40_oracle_seisbench.py:43",
+          "scripts/43_oracle_catalog.py:121",
+          "scripts/44_oracle_magnitudes.py:68",
+          "scripts/44_oracle_magnitudes.py:91",
+          "scripts/46_oracle_delays.py:49",
           "scripts/repro/b_bre_clipping.py:15"
         ],
         "obspy.UTCDateTime": [
           "scripts/02_catalog.py:10",
           "scripts/02_catalog.py:183",
+          "scripts/44_oracle_magnitudes.py:32",
+          "scripts/44_oracle_magnitudes.py:95",
           "scripts/fetch_lahabra_pipeline.py:23",
           "scripts/fetch_lahabra_pipeline.py:31",
           "scripts/fetch_lahabra_pipeline.py:101",
@@ -350,31 +739,85 @@
         ],
         "seis.read_inventory": [
           "scripts/02_catalog.py:50",
-          "scripts/02_catalog.py:177"
+          "scripts/02_catalog.py:177",
+          "scripts/43_oracle_catalog.py:105",
+          "scripts/44_oracle_magnitudes.py:60",
+          "scripts/44_oracle_magnitudes.py:92",
+          "scripts/46_oracle_delays.py:41"
         ],
         "seis.Stream": [
           "scripts/02_catalog.py:86",
-          "scripts/02_catalog.py:148"
+          "scripts/02_catalog.py:148",
+          "scripts/43_oracle_catalog.py:126",
+          "scripts/44_oracle_magnitudes.py:76",
+          "scripts/46_oracle_delays.py:54"
         ],
         "seis.source.wood_anderson": [
-          "scripts/02_catalog.py:161"
+          "scripts/02_catalog.py:161",
+          "scripts/44_oracle_magnitudes.py:84"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/02_catalog.py:162"
+          "scripts/02_catalog.py:162",
+          "scripts/44_oracle_magnitudes.py:85"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/03_compare.py:8",
-          "scripts/03_compare.py:104"
+          "scripts/03_compare.py:104",
+          "scripts/43_oracle_catalog.py:54",
+          "scripts/43_oracle_catalog.py:573",
+          "scripts/43_oracle_catalog.py:313",
+          "scripts/chain_oracle.py:27",
+          "scripts/chain_oracle.py:370"
         ],
-        "obspy.Catalog": [
-          "scripts/fetch_lahabra_pipeline.py:23",
-          "scripts/fetch_lahabra_pipeline.py:48"
+        "obspy": [
+          "scripts/40_oracle_seisbench.py:19",
+          "scripts/44_oracle_magnitudes.py:30",
+          "scripts/chain_oracle.py:25"
+        ],
+        "obspy.read": [
+          "scripts/40_oracle_seisbench.py:50"
+        ],
+        "obspy.signal.invsim.WOODANDERSON": [
+          "scripts/44_oracle_magnitudes.py:33",
+          "scripts/44_oracle_magnitudes.py:129"
+        ],
+        "obspy.signal.invsim.simulate_seismometer": [
+          "scripts/44_oracle_magnitudes.py:33",
+          "scripts/44_oracle_magnitudes.py:128"
+        ],
+        "obspy.read_inventory": [
+          "scripts/44_oracle_magnitudes.py:119",
+          "scripts/44_oracle_magnitudes.py:120",
+          "scripts/44_oracle_magnitudes.py:202"
+        ],
+        "seis.waveform.to_obspy": [
+          "scripts/44_oracle_magnitudes.py:124",
+          "scripts/44_oracle_magnitudes.py:136"
         ],
         "obspy.Stream": [
+          "scripts/44_oracle_magnitudes.py:126",
+          "scripts/chain_oracle.py:82",
+          "scripts/chain_oracle.py:92",
+          "scripts/chain_oracle.py:100",
+          "scripts/chain_oracle.py:94",
           "scripts/fetch_lahabra_pipeline.py:23",
           "scripts/fetch_lahabra_pipeline.py:62",
           "scripts/fetch_lahabra_pipeline_hn.py:13",
           "scripts/fetch_lahabra_pipeline_hn.py:23"
+        ],
+        "obspy.Trace": [
+          "scripts/44_oracle_magnitudes.py:130",
+          "scripts/chain_oracle.py:94",
+          "scripts/sourcespec_oracle.py:31",
+          "scripts/sourcespec_oracle.py:100"
+        ],
+        "obspy.signal.cross_correlation.correlate_template": [
+          "scripts/46_oracle_delays.py:25",
+          "scripts/46_oracle_delays.py:97"
+        ],
+        "obspy.Catalog": [
+          "scripts/fetch_lahabra_pipeline.py:23",
+          "scripts/fetch_lahabra_pipeline.py:48"
         ],
         "obspy.clients.fdsn.Client": [
           "scripts/fetch_lahabra_pipeline.py:24",
@@ -408,20 +851,39 @@
           "scripts/01_picks.py:16",
           "scripts/02_catalog.py:80",
           "scripts/02_catalog.py:176",
+          "scripts/40_oracle_seisbench.py:43",
+          "scripts/43_oracle_catalog.py:121",
+          "scripts/44_oracle_magnitudes.py:68",
+          "scripts/44_oracle_magnitudes.py:91",
+          "scripts/46_oracle_delays.py:49",
           "scripts/repro/b_bre_clipping.py:15"
         ],
         "seis.waveform": [
-          "scripts/02_catalog.py:19"
+          "scripts/02_catalog.py:19",
+          "scripts/43_oracle_catalog.py:65",
+          "scripts/44_oracle_magnitudes.py:41",
+          "scripts/46_oracle_delays.py:31"
         ],
         "seis.waveform.trim_to": [
-          "scripts/02_catalog.py:85"
+          "scripts/02_catalog.py:85",
+          "scripts/43_oracle_catalog.py:125",
+          "scripts/46_oracle_delays.py:53"
         ],
         "seis.Stream": [
           "scripts/02_catalog.py:86",
-          "scripts/02_catalog.py:148"
+          "scripts/02_catalog.py:148",
+          "scripts/43_oracle_catalog.py:126",
+          "scripts/44_oracle_magnitudes.py:76",
+          "scripts/46_oracle_delays.py:54"
         ],
         "seis.waveform.correlation_differential_times": [
-          "scripts/02_catalog.py:90"
+          "scripts/02_catalog.py:90",
+          "scripts/43_oracle_catalog.py:128",
+          "scripts/46_oracle_delays.py:55"
+        ],
+        "seis.waveform.to_obspy": [
+          "scripts/44_oracle_magnitudes.py:124",
+          "scripts/44_oracle_magnitudes.py:136"
         ]
       }
     },
@@ -440,10 +902,46 @@
       },
       "uses": {
         "seis.associate.octo": [
-          "scripts/02_catalog.py:15"
+          "scripts/02_catalog.py:15",
+          "scripts/43_oracle_catalog.py:60",
+          "scripts/44_oracle_magnitudes.py:39",
+          "scripts/46_oracle_delays.py:29",
+          "scripts/chain_oracle.py:28"
         ],
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:71"
+          "scripts/02_catalog.py:71",
+          "scripts/43_oracle_catalog.py:114",
+          "scripts/43_oracle_catalog.py:149",
+          "scripts/43_oracle_catalog.py:152",
+          "scripts/44_oracle_magnitudes.py:65",
+          "scripts/46_oracle_delays.py:46"
+        ],
+        "seis.associate.octo.core": [
+          "scripts/chain_oracle.py:29",
+          "scripts/chain_oracle.py:188",
+          "scripts/chain_oracle.py:189"
+        ],
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/chain_oracle.py:175",
+          "scripts/chain_oracle.py:179"
+        ],
+        "seis.associate.octo.core.associate_arrays": [
+          "scripts/chain_oracle.py:193",
+          "scripts/chain_oracle.py:194"
+        ],
+        "seis.associate.octo.core.DEFAULTS.value": [
+          "scripts/chain_oracle.py:206",
+          "scripts/chain_oracle.py:214",
+          "scripts/chain_oracle.py:216"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/chain_oracle.py:214"
+        ],
+        "seis.associate.octo.TravelTimeModel.table": [
+          "scripts/chain_oracle.py:218"
+        ],
+        "seis.associate.octo.core._SETTINGS": [
+          "scripts/chain_oracle.py:239"
         ]
       }
     },
@@ -463,10 +961,13 @@
       },
       "uses": {
         "seis.locate.growclust": [
-          "scripts/02_catalog.py:16"
+          "scripts/02_catalog.py:16",
+          "scripts/43_oracle_catalog.py:61"
         ],
         "seis.locate.growclust.relocate": [
-          "scripts/02_catalog.py:94"
+          "scripts/02_catalog.py:94",
+          "scripts/43_oracle_catalog.py:132",
+          "scripts/43_oracle_catalog.py:559"
         ]
       }
     },
@@ -486,10 +987,13 @@
       },
       "uses": {
         "seis.locate.growclust": [
-          "scripts/02_catalog.py:16"
+          "scripts/02_catalog.py:16",
+          "scripts/43_oracle_catalog.py:61"
         ],
         "seis.locate.growclust.relocate": [
-          "scripts/02_catalog.py:94"
+          "scripts/02_catalog.py:94",
+          "scripts/43_oracle_catalog.py:132",
+          "scripts/43_oracle_catalog.py:559"
         ]
       }
     },
@@ -508,10 +1012,34 @@
       },
       "uses": {
         "seis.locate.hypoinverse": [
-          "scripts/02_catalog.py:17"
+          "scripts/02_catalog.py:17",
+          "scripts/43_oracle_catalog.py:62",
+          "scripts/44_oracle_magnitudes.py:40",
+          "scripts/46_oracle_delays.py:30"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/02_catalog.py:77"
+          "scripts/02_catalog.py:77",
+          "scripts/43_oracle_catalog.py:119",
+          "scripts/43_oracle_catalog.py:329",
+          "scripts/43_oracle_catalog.py:337",
+          "scripts/43_oracle_catalog.py:338",
+          "scripts/43_oracle_catalog.py:339",
+          "scripts/44_oracle_magnitudes.py:67",
+          "scripts/46_oracle_delays.py:48"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/43_oracle_catalog.py:271"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/43_oracle_catalog.py:272",
+          "scripts/43_oracle_catalog.py:273"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/43_oracle_catalog.py:274"
+        ],
+        "seis.locate.hypoinverse.origin_table": [
+          "scripts/chain_oracle.py:35",
+          "scripts/chain_oracle.py:314"
         ]
       }
     },
@@ -531,10 +1059,16 @@
       },
       "uses": {
         "seis.source.hash": [
-          "scripts/02_catalog.py:18"
+          "scripts/02_catalog.py:18",
+          "scripts/43_oracle_catalog.py:63"
         ],
         "seis.source.hash.focal_mechanisms": [
-          "scripts/02_catalog.py:128"
+          "scripts/02_catalog.py:128",
+          "scripts/43_oracle_catalog.py:140",
+          "scripts/43_oracle_catalog.py:688",
+          "scripts/43_oracle_catalog.py:690",
+          "scripts/43_oracle_catalog.py:694",
+          "scripts/43_oracle_catalog.py:695"
         ]
       }
     },
@@ -554,10 +1088,16 @@
       },
       "uses": {
         "seis.source.hash": [
-          "scripts/02_catalog.py:18"
+          "scripts/02_catalog.py:18",
+          "scripts/43_oracle_catalog.py:63"
         ],
         "seis.source.hash.focal_mechanisms": [
-          "scripts/02_catalog.py:128"
+          "scripts/02_catalog.py:128",
+          "scripts/43_oracle_catalog.py:140",
+          "scripts/43_oracle_catalog.py:688",
+          "scripts/43_oracle_catalog.py:690",
+          "scripts/43_oracle_catalog.py:694",
+          "scripts/43_oracle_catalog.py:695"
         ]
       }
     },
@@ -574,10 +1114,16 @@
       },
       "uses": {
         "seis.source.hash": [
-          "scripts/02_catalog.py:18"
+          "scripts/02_catalog.py:18",
+          "scripts/43_oracle_catalog.py:63"
         ],
         "seis.source.hash.focal_mechanisms": [
-          "scripts/02_catalog.py:128"
+          "scripts/02_catalog.py:128",
+          "scripts/43_oracle_catalog.py:140",
+          "scripts/43_oracle_catalog.py:688",
+          "scripts/43_oracle_catalog.py:690",
+          "scripts/43_oracle_catalog.py:694",
+          "scripts/43_oracle_catalog.py:695"
         ]
       }
     },
@@ -599,7 +1145,16 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:71"
+          "scripts/02_catalog.py:71",
+          "scripts/43_oracle_catalog.py:114",
+          "scripts/43_oracle_catalog.py:149",
+          "scripts/43_oracle_catalog.py:152",
+          "scripts/44_oracle_magnitudes.py:65",
+          "scripts/46_oracle_delays.py:46"
+        ],
+        "seis.associate.octo.core.associate_arrays": [
+          "scripts/chain_oracle.py:193",
+          "scripts/chain_oracle.py:194"
         ]
       }
     },
@@ -619,7 +1174,19 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:71"
+          "scripts/02_catalog.py:71",
+          "scripts/43_oracle_catalog.py:114",
+          "scripts/43_oracle_catalog.py:149",
+          "scripts/43_oracle_catalog.py:152",
+          "scripts/44_oracle_magnitudes.py:65",
+          "scripts/46_oracle_delays.py:46"
+        ],
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/chain_oracle.py:175",
+          "scripts/chain_oracle.py:179"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/chain_oracle.py:214"
         ]
       }
     },
@@ -639,7 +1206,19 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:71"
+          "scripts/02_catalog.py:71",
+          "scripts/43_oracle_catalog.py:114",
+          "scripts/43_oracle_catalog.py:149",
+          "scripts/43_oracle_catalog.py:152",
+          "scripts/44_oracle_magnitudes.py:65",
+          "scripts/46_oracle_delays.py:46"
+        ],
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/chain_oracle.py:175",
+          "scripts/chain_oracle.py:179"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/chain_oracle.py:214"
         ]
       }
     },
@@ -659,7 +1238,19 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:71"
+          "scripts/02_catalog.py:71",
+          "scripts/43_oracle_catalog.py:114",
+          "scripts/43_oracle_catalog.py:149",
+          "scripts/43_oracle_catalog.py:152",
+          "scripts/44_oracle_magnitudes.py:65",
+          "scripts/46_oracle_delays.py:46"
+        ],
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/chain_oracle.py:175",
+          "scripts/chain_oracle.py:179"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/chain_oracle.py:214"
         ]
       }
     },
@@ -678,7 +1269,19 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/02_catalog.py:71"
+          "scripts/02_catalog.py:71",
+          "scripts/43_oracle_catalog.py:114",
+          "scripts/43_oracle_catalog.py:149",
+          "scripts/43_oracle_catalog.py:152",
+          "scripts/44_oracle_magnitudes.py:65",
+          "scripts/46_oracle_delays.py:46"
+        ],
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/chain_oracle.py:175",
+          "scripts/chain_oracle.py:179"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/chain_oracle.py:214"
         ]
       }
     },
@@ -698,7 +1301,9 @@
       },
       "uses": {
         "seis.waveform.correlation_differential_times": [
-          "scripts/02_catalog.py:90"
+          "scripts/02_catalog.py:90",
+          "scripts/43_oracle_catalog.py:128",
+          "scripts/46_oracle_delays.py:55"
         ]
       }
     },
@@ -718,7 +1323,9 @@
       },
       "uses": {
         "seis.waveform.correlation_differential_times": [
-          "scripts/02_catalog.py:90"
+          "scripts/02_catalog.py:90",
+          "scripts/43_oracle_catalog.py:128",
+          "scripts/46_oracle_delays.py:55"
         ]
       }
     },
@@ -738,7 +1345,8 @@
       },
       "uses": {
         "seis.pick.polarity": [
-          "scripts/02_catalog.py:110"
+          "scripts/02_catalog.py:110",
+          "scripts/43_oracle_catalog.py:135"
         ]
       }
     },
@@ -758,7 +1366,12 @@
       },
       "uses": {
         "seis.pick.polarity": [
-          "scripts/02_catalog.py:110"
+          "scripts/02_catalog.py:110",
+          "scripts/43_oracle_catalog.py:135"
+        ],
+        "seis.pick.filterpicker_arrays": [
+          "scripts/chain_oracle.py:122",
+          "scripts/chain_oracle.py:123"
         ]
       }
     },
@@ -777,10 +1390,12 @@
       },
       "uses": {
         "seis.source.wood_anderson": [
-          "scripts/02_catalog.py:161"
+          "scripts/02_catalog.py:161",
+          "scripts/44_oracle_magnitudes.py:84"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/02_catalog.py:162"
+          "scripts/02_catalog.py:162",
+          "scripts/44_oracle_magnitudes.py:85"
         ]
       }
     },
@@ -800,7 +1415,8 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/02_catalog.py:162"
+          "scripts/02_catalog.py:162",
+          "scripts/44_oracle_magnitudes.py:85"
         ]
       }
     },
@@ -820,7 +1436,8 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/02_catalog.py:162"
+          "scripts/02_catalog.py:162",
+          "scripts/44_oracle_magnitudes.py:85"
         ]
       }
     },
@@ -837,10 +1454,12 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/02_catalog.py:162"
+          "scripts/02_catalog.py:162",
+          "scripts/44_oracle_magnitudes.py:85"
         ],
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -858,13 +1477,16 @@
       },
       "uses": {
         "seis.source.spectra": [
-          "scripts/02_catalog.py:189"
+          "scripts/02_catalog.py:189",
+          "scripts/44_oracle_magnitudes.py:99"
         ],
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ],
         "seis.source.source_parameters": [
-          "scripts/02_catalog.py:192"
+          "scripts/02_catalog.py:192",
+          "scripts/44_oracle_magnitudes.py:102"
         ]
       }
     },
@@ -884,7 +1506,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -904,7 +1527,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -923,7 +1547,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -941,7 +1566,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -961,7 +1587,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -981,7 +1608,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1001,7 +1629,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1021,7 +1650,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1041,7 +1671,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1061,7 +1692,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1081,7 +1713,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1101,7 +1734,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1121,7 +1755,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1140,7 +1775,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1160,7 +1796,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1180,7 +1817,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ]
       }
     },
@@ -1200,10 +1838,12 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ],
         "seis.source.source_parameters": [
-          "scripts/02_catalog.py:192"
+          "scripts/02_catalog.py:192",
+          "scripts/44_oracle_magnitudes.py:102"
         ]
       }
     },
@@ -1224,10 +1864,12 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ],
         "seis.source.source_parameters": [
-          "scripts/02_catalog.py:192"
+          "scripts/02_catalog.py:192",
+          "scripts/44_oracle_magnitudes.py:102"
         ]
       }
     },
@@ -1247,10 +1889,12 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_catalog.py:190"
+          "scripts/02_catalog.py:190",
+          "scripts/44_oracle_magnitudes.py:100"
         ],
         "seis.source.source_parameters": [
-          "scripts/02_catalog.py:192"
+          "scripts/02_catalog.py:192",
+          "scripts/44_oracle_magnitudes.py:102"
         ]
       }
     },
@@ -1270,7 +1914,8 @@
       },
       "uses": {
         "seis.source.kagan_angle": [
-          "scripts/03_compare.py:100"
+          "scripts/03_compare.py:100",
+          "scripts/43_oracle_catalog.py:666"
         ]
       }
     }

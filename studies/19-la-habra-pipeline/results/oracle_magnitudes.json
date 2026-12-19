@@ -1,0 +1,140 @@
+{
+  "response": {
+    "traces": 7312,
+    "samples": 44593312,
+    "identical": 1451604,
+    "observed": 6.987506618951955e-15,
+    "tolerance": 1e-09
+  },
+  "wood_anderson": {
+    "traces": 7261,
+    "samples": 43573261,
+    "identical": 1805744,
+    "observed": 2.643185186514763e-15,
+    "tolerance": 1e-09
+  },
+  "peaks": {
+    "compared": 3386,
+    "identical": 305,
+    "observed": 5.759982407742981e-14,
+    "tolerance": 1e-09
+  },
+  "channel_ml": {
+    "compared": 3386,
+    "identical": 3144,
+    "observed": 8.881784197001252e-16,
+    "tolerance": 1e-12
+  },
+  "event_ml": {
+    "compared": 143,
+    "identical": 108,
+    "same_station_counts": 143,
+    "observed": 8.881784197001252e-16,
+    "tolerance": 1e-12
+  },
+  "spectra": {
+    "windows": 90,
+    "observed": 2.7169303651164997e-10,
+    "tolerance": 1e-09,
+    "combined": 15,
+    "combined_observed": 6.013090130514672e-11
+  },
+  "fits": {
+    "compared": 15,
+    "mw": 0.11533317223409068,
+    "fc": 0.21151247224273534,
+    "t_star": 0.002178322957664725,
+    "within_all": 7,
+    "misfit_ratio_max": 0.9999999968536742,
+    "tolerance": {
+      "mw": 0.001,
+      "fc": 0.005,
+      "t_star": 0.0005
+    }
+  },
+  "medium": {
+    "source_depth_m": 17221.82375811638,
+    "vs_source": 3.7419653179190755,
+    "vp_source": 6.4736,
+    "rho": 2500.0
+  },
+  "averages": [
+    {
+      "event_id": "smi:local/seis/octo/event/d384fcae0e9d9d52",
+      "oracle_mw": 5.313912372021594,
+      "oracle_mw_count": 15,
+      "oracle_m0": 1.0317896492853656e+17,
+      "oracle_m0_count": 14,
+      "oracle_fc": 0.8812628049104523,
+      "oracle_fc_count": 14,
+      "oracle_t_star": 0.043963744856682696,
+      "oracle_t_star_count": 15,
+      "oracle_radius": 1483.3969025902202,
+      "oracle_radius_count": 15,
+      "oracle_stress_drop": 15959045.312043352,
+      "oracle_stress_drop_count": 14,
+      "oracle_quality_factor": 111.27158686443325,
+      "oracle_quality_factor_count": 13,
+      "oracle_energy": 9163884784507.332,
+      "oracle_energy_count": 14,
+      "oracle_apparent_stress": 4833655.322378576,
+      "oracle_apparent_stress_count": 14,
+      "n_stations": 14,
+      "mw": 5.313912372021594,
+      "mw_lower": 0.22148091554893135,
+      "mw_upper": 0.22148091554893135,
+      "mw_count": 15,
+      "mw_stations": 14,
+      "m0": 1.0317896492853656e+17,
+      "m0_lower": 4.9486607708377784e+16,
+      "m0_upper": 9.509690439252907e+16,
+      "m0_count": 14,
+      "fc": 0.8812628049104523,
+      "fc_lower": 0.21540955386578653,
+      "fc_upper": 0.2850964943798675,
+      "fc_count": 14,
+      "t_star": 0.04396374485668267,
+      "t_star_lower": 0.023276070285759946,
+      "t_star_upper": 0.023276070285759946,
+      "t_star_count": 15,
+      "radius": 1483.3969025902202,
+      "radius_lower": 459.67456280217937,
+      "radius_upper": 666.0788733021577,
+      "radius_count": 15,
+      "stress_drop": 15959045.312043378,
+      "stress_drop_lower": 11560469.345858447,
+      "stress_drop_upper": 41944041.78474674,
+      "stress_drop_count": 14,
+      "quality_factor": 111.2715868644333,
+      "quality_factor_lower": 45.516782435854864,
+      "quality_factor_upper": 45.516782435854864,
+      "quality_factor_count": 13,
+      "energy": 9163884784507.332,
+      "energy_lower": 7969985953426.968,
+      "energy_upper": 61174390249847.19,
+      "energy_count": 14,
+      "energy_stations": 13,
+      "apparent_stress": 4833655.322378585,
+      "apparent_stress_lower": 3355184.4151844177,
+      "apparent_stress_upper": 10969309.525877574,
+      "apparent_stress_count": 14,
+      "me": 5.708053080175603,
+      "me_lower": 0.590074728848859,
+      "me_upper": 0.590074728848859,
+      "me_count": 14,
+      "me_stations": 13,
+      "n_iqr": 1.5
+    }
+  ],
+  "mw": {
+    "seis": 5.313912372021594,
+    "sourcespec_averaging": 5.313912372021594,
+    "difference": 0.0,
+    "tolerance": 1e-09,
+    "sourcespec_fits": 5.307927673241325,
+    "sourcespec_fits_count": 15,
+    "sourcespec_fits_difference": 0.005984698780268971
+  },
+  "ml_verdict": "agrees within tolerance",
+  "mw_verdict": "differs: documented deviation (seis-source PORTING.md difference 7: in every fit outside the tolerance SourceSpec's TNC stops at a higher misfit than seis's)"
+}
