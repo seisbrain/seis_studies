@@ -39,6 +39,8 @@ with warnings.catch_warnings():
         "bandpass", freqmin=1.5, freqmax=15, corners=4, zerophase=True)
     measured = wf.correlation_differential_times(catalog, filtered, pre=PRE, post=POST, max_lag=MAX_LAG)
 accepted = measured[measured.cc >= THRESHOLD].reset_index(drop=True)
+committed = json.loads((OUT / "waveforms.json").read_text())
+assert (len(measured), len(accepted)) == (committed["measured"], committed["passed"]), "scripts/01_relocate.py's delays"
 picks = {str(p.resource_id): p for e in to_obspy(catalog) for p in e.picks}
 traces = {}
 for tr in filtered:
@@ -97,7 +99,8 @@ report = dict(
     largest_sample_error=float(checked.sample_error.max()),
     median_sample_error=float(checked.sample_error.median()),
     within_half_a_sample=int((checked.sample_error <= 0.5).sum()),
-    tolerance="the whole-sample peak within 0.5 samples of seis's refined lag",
-    verdict="agrees" if len(checked) and (checked.sample_error <= 0.5).all() else "differs")
+    tolerance="the whole-sample peak within 0.5 samples of seis's refined lag, for every accepted lag",
+    # the page's verdict is "none: no original program"; this is the independent check's outcome
+    check="passed" if len(checked) == len(out) and (checked.sample_error <= 0.5).all() else "failed")
 (OUT / "oracle_delays.json").write_text(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
 print(json.dumps(report, indent=2))

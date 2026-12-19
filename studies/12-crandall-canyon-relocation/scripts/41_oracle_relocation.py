@@ -19,8 +19,10 @@ seis's own oracle tests use), which write the programs' input files and read the
   every real in double precision (compiler flags only, an experiment), so is every run. Each HypoDD
   run is also repeated with seis on the files the wrapper wrote (hdd.io.read_inputs).
 
-More experiments locate the differences: for GrowClust's two collapse-kept runs with the delays,
-seis on the original's fine model and the originals given the differential times in full; the
+The original GrowClust gets the differential times and coefficients in full (the wrapper prints
+them to 5 and 4 decimals). More experiments locate the differences: for GrowClust's two
+collapse-kept runs with the delays, seis on the original's fine model and the originals given the
+times as the wrapper prints them; the
 smallest vshiftmax at which GrowClust's merges happen, per program; both HypoDD programs with every
 starting depth moved by a few metres; both restarted from either program's positions after the
 first iteration set; and both without the events the original's log reports as air quakes in the
@@ -36,6 +38,7 @@ oracle_relocation.json.
 from pathlib import Path
 from itertools import combinations
 import inspect
+import re
 import json
 import os
 import shutil
@@ -154,17 +157,33 @@ def seis_run(program, times, opts):
         cluster=lambda x: x.cluster.where(x.relocated))
 
 
-def growclust_original(times, opts, work, binary=None):
-    """The original GrowClust through seis's wrapper; with ``binary``, that program instead."""
+# The wrapper prints the differential times to 5 decimals and the coefficients to 4 in
+# xcordata.txt, where seis uses them in full. The oracle runs get them in full (%.17g): the
+# wrapper's own writer with those two formats changed, in memory. The printed input is an
+# experiment (oracle_growclust_inputs.csv).
+WRAPPER_WRITE = ref_grow_core.write_inputs
+_source = inspect.getsource(WRAPPER_WRITE)
+assert _source.count("{row.dt:.5f}") == 1 and _source.count("{row.rxcor:.4f}") == 1, "the wrapper's formats"
+_namespace = dict(ref_grow_core.__dict__)
+exec(compile(_source.replace("{row.dt:.5f}", "{row.dt:.17g}").replace("{row.rxcor:.4f}", "{row.rxcor:.17g}"),
+             "write_inputs_full_precision", "exec"), _namespace)
+FULL_WRITE = _namespace["write_inputs"]
+
+
+def growclust_original(times, opts, work, binary=None, full=True):
+    """The original GrowClust through seis's wrapper; with ``binary``, that program instead;
+    ``full``: the differential times and coefficients in full, else as the wrapper prints them."""
     o = grow_options | opts
     if binary is not None:
         os.environ["SEIS_BIN_DIR"] = str(binary)
+    ref_grow_core.write_inputs = FULL_WRITE if full else WRAPPER_WRITE
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             ref_grow.relocate(cat, inv, model, differential_times=times, workdir=work, **o)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
+        ref_grow_core.write_inputs = WRAPPER_WRITE
     out = read_catalog(work / "out.growclust_cat")
     out = out[out.evid.between(1, len(cat))]
     return pd.DataFrame(dict(event_id=[by_number[i] for i in out.evid], relocated=out.n_branch.gt(1).to_numpy(),
@@ -344,26 +363,12 @@ with tempfile.TemporaryDirectory() as tmp:
                 events.append(table.assign(program=program, mode=mode, test=test, run=run))
                 tests.append(dict(program=program, mode=mode, test=test, run=run, **snapshot(table, program)))
 
-    # GrowClust, the two runs with the delays that keep the collapse: what moves the double-precision
-    # build's collapse 9.3 m from seis's. (1) seis on the fine model the original writes and traces
-    # its rays in (vzfine.txt, depths at whole metres; seis's GrowClust PORTING.md, deviation 2), read
-    # with the original's datum (the mean elevation of its station list). (2) The originals given
-    # the differential times and coefficients in full (the wrapper prints them to 5 and 4 decimals).
+    # GrowClust, the two runs with the delays that keep the collapse: what moves the collapse 9.3 m
+    # from seis's in both builds of the original. (1) seis on the fine model the original writes and
+    # traces its rays in (vzfine.txt, interfaces at whole metres; seis's GrowClust PORTING.md,
+    # deviation 2), read with the original's datum (the mean elevation of its station list). (2) The
+    # originals given the differential times and coefficients as the wrapper prints them.
     if f64_bin is not None:
-        source = inspect.getsource(ref_grow_core.write_inputs)
-        assert source.count("{row.dt:.5f}") == 1 and source.count("{row.rxcor:.4f}") == 1, "the wrapper's formats"
-        namespace = dict(ref_grow_core.__dict__)
-        exec(compile(source.replace("{row.dt:.5f}", "{row.dt:.17g}").replace("{row.rxcor:.4f}", "{row.rxcor:.17g}"),
-                     "write_inputs_full_precision", "exec"), namespace)
-        wrapper_write = ref_grow_core.write_inputs
-
-        def full_precision(times, opts, work, binary=None):
-            ref_grow_core.write_inputs = namespace["write_inputs"]
-            try:
-                return growclust_original(times, opts, work, binary=binary)
-            finally:
-                ref_grow_core.write_inputs = wrapper_write
-
         def against(a, b):
             a, b = a.set_index("event_id").loc[b.event_id], b.set_index("event_id")
             both = a.relocated & b.relocated
@@ -392,14 +397,15 @@ with tempfile.TemporaryDirectory() as tmp:
             runs = {"seis": seis_run("GrowClust", times, opts), "original": single,
                     "double-precision original": growclust_original(times, opts, Path(tempfile.mkdtemp(dir=tmp)), f64_bin),
                     "seis on the original's fine model": on_fine,
-                    "original, full-precision input": full_precision(times, opts, Path(tempfile.mkdtemp(dir=tmp))),
-                    "double-precision original, full-precision input": full_precision(
-                        times, opts, Path(tempfile.mkdtemp(dir=tmp)), f64_bin)}
+                    "original, inputs as the wrapper prints them": growclust_original(
+                        times, opts, Path(tempfile.mkdtemp(dir=tmp)), full=False),
+                    "double-precision original, inputs as the wrapper prints them": growclust_original(
+                        times, opts, Path(tempfile.mkdtemp(dir=tmp)), f64_bin, full=False)}
             for run, base in (("double-precision original", "seis"), ("original", "seis"),
+                              ("original", "double-precision original"),
                               ("seis on the original's fine model", "double-precision original"),
-                              ("original, full-precision input", "double-precision original"),
-                              ("original, full-precision input", "seis"),
-                              ("double-precision original, full-precision input", "double-precision original")):
+                              ("original, inputs as the wrapper prints them", "seis"),
+                              ("double-precision original, inputs as the wrapper prints them", "double-precision original")):
                 deviation2.append(dict(mode=mode, test=test, run=run, against=base, **against(runs[run], runs[base])))
         pd.DataFrame(deviation2).to_csv(OUT / "oracle_growclust_inputs.csv", index=False)
 
@@ -525,7 +531,24 @@ with tempfile.TemporaryDirectory() as tmp:
         rel = _read_reloc(f) if f.exists() and f.stat().st_size else pd.DataFrame(columns=["number", "latitude", "longitude", "depth"])
         log = (w / "hypoDD.log").read_text(errors="replace")
         return (rel.assign(event_id=[back[int(n)] for n in rel.number], depth=rel.depth * 1000 - 3100).set_index("event_id"),
-                sorted({line.strip() for line in log.splitlines() if "warning" in line.lower()}))
+                sorted({line.strip() for line in log.splitlines() if "warning" in line.lower()}), log)
+
+    def system(log):
+        """The size of the first iteration's system and its added mean-shift rows, as hypoDD logs them."""
+        size = re.search(r"decomposition of G \(\s*(\d+)x\s*(\d+) matrix\)", log)
+        extra = re.search(r"extra rows added to make mean shift zero:\s*(\d+)", log)
+        return dict(system_rows=int(size[1]) if size else None, system_columns=int(size[2]) if size else None,
+                    mean_shift_rows=int(extra[1]) if extra else None)
+
+    start = ev.set_index("event_id")
+
+    def moved(t):
+        """Each program's shift of the relocated events from their starting (catalog) positions."""
+        ids = [e for e in t.index if e in start.index]
+        h = [distance(t.latitude[e], t.longitude[e], start.latitude[e], start.longitude[e]) * 1000 for e in ids]
+        z = [abs(t.depth[e] - start.depth[e]) for e in ids]
+        return dict(smallest_horizontal_shift_m=min(h) if ids else None, largest_horizontal_shift_m=max(h) if ids else None,
+                    smallest_depth_shift_m=min(z) if ids else None, largest_depth_shift_m=max(z) if ids else None)
 
     def largest(a, b):
         ids = [e for e in b.index if e in a.index]
@@ -544,9 +567,13 @@ with tempfile.TemporaryDirectory() as tmp:
                 mine = hdd.relocate_tables(c, inv, model, differential_times=dt, **opts).set_index("event_id")
             mine = mine[mine.relocated]
             w = Path(tempfile.mkdtemp(dir=tmp))
-            theirs, logged = original_on(dt, opts, w)
+            theirs, logged, log = original_on(dt, opts, w)
             row = dict(mode=mode, solver=solver, through=n, seis_relocated=len(mine), original_relocated=len(theirs),
                        original_warnings=len(logged), **largest(mine, theirs))
+            if n == 1:
+                row |= system(log) if solver == "svd" else {}
+                row |= {f"seis from the start: {k}": v for k, v in moved(mine).items()}
+                row |= {f"original from the start: {k}": v for k, v in moved(theirs).items()}
             if solver == "svd" and n == 1:
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
@@ -647,10 +674,18 @@ def val(x):
     return None if x is None or (isinstance(x, float) and np.isnan(x)) else x
 
 
+def within(program, r):
+    """seis's tolerance for ``program`` applied to one comparison row."""
+    if program == "GrowClust":
+        return bool(r.same_relocated and r.same_cluster_sizes and (val(r.p90_horizontal_m) or 0) <= 10
+                    and (val(r.p90_depth_m) or 0) <= 20)
+    return bool(r.same_relocated and (val(r.largest_horizontal_m) or 0) < 6.7 and (val(r.largest_depth_m) or 0) < 7.8)
+
+
 for r in comparison[(comparison.program == "GrowClust") & (comparison.base == "seis")
                     & (comparison.against == "original")].itertuples():
     h, z = val(r.p90_horizontal_m), val(r.p90_depth_m)
-    met = bool(r.same_relocated and r.same_cluster_sizes and (h or 0) <= 10 and (z or 0) <= 20)
+    met = within("GrowClust", r)
     tol.append(dict(criterion=f"GrowClust {r.mode}, {r.test}: same events, cluster sizes, p90 horizontal and depth",
                     tolerance="same, same (90 %), <= 10 m, <= 20 m",
                     observed=[bool(r.same_relocated), bool(r.same_cluster_sizes), h, z], met=met))
@@ -659,7 +694,7 @@ for r in comparison[(comparison.program == "HypoDD") & (comparison.base == "seis
     h, z = val(r.largest_horizontal_m), val(r.largest_depth_m)
     tol.append(dict(criterion=f"HypoDD {r.mode}, {r.test}: same events, largest horizontal and depth",
                     tolerance="same, LSQR caps of seis's tests on HypoDD's example 1: < 6.7 m, < 7.8 m",
-                    observed=[bool(r.same_relocated), h, z], met=bool(r.same_relocated and (h or 0) < 6.7 and (z or 0) < 7.8)))
+                    observed=[bool(r.same_relocated), h, z], met=within("HypoDD", r)))
 report["tolerances"] = tol
 
 
@@ -679,11 +714,12 @@ def verdict(program, rows):
     ok = met(program, rows)
     if ok.all():
         return "agrees within tolerance"
-    # the double-precision build of the original: does it reproduce seis where the original does not?
+    # the double-precision build of the original: does it reproduce seis, within the same
+    # tolerance (and with seis's clusters, for GrowClust), in every run where the original does not?
     f64 = rows_of(program, "double-precision original").set_index(["mode", "test"])
     beyond = rows[~ok.to_numpy()].set_index(["mode", "test"]).index
-    key = "same_clusters" if program == "GrowClust" else "same_relocated"
-    if len(f64) and f64.reindex(beyond)[key].fillna(False).all():
+    if len(f64) and all(k in f64.index and within(program, f64.loc[k])
+                        and (program != "GrowClust" or f64.loc[k].same_clusters) for k in beyond):
         return "differs: documented deviation"
     return "differs: not explained"
 

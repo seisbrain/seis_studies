@@ -311,8 +311,12 @@ for run, t in runs.items():
     mine = runs[seis_run].loc[ids]
     both = (mine.relocated & t.relocated).to_numpy()
     d = position(t.longitude, t.latitude, t.depth / 1000) - position(mine.longitude, mine.latitude, mine.depth / 1000)
-    h, z = np.hypot(d[:, 0], d[:, 1])[both] * 1000, np.abs(d[:, 2])[both] * 1000
+    h_all, z_all = np.hypot(d[:, 0], d[:, 1]) * 1000, np.abs(d[:, 2]) * 1000
+    h, z = h_all[both], z_all[both]
     compare.append(dict(run=run, relocated=int(used.sum()), same_relocated=bool((mine.relocated == t.relocated).all()),
+                        all_events=len(ids), **{f"all_events_{q}_{c}_m": float(np.percentile(v, int(q[1:])))
+                                                for c, v in (("horizontal", h_all), ("depth", z_all))
+                                                for q in ("p50", "p90", "p99")},
                         same_clusters=bool((mine.cluster.fillna(-1) == t.cluster.fillna(-1)).all()),
                         median_horizontal_m=float(np.median(h)), p90_horizontal_m=float(np.percentile(h, 90)),
                         p99_horizontal_m=float(np.percentile(h, 99)), largest_horizontal_m=float(h.max()),
@@ -380,44 +384,64 @@ for c in compare:
 metrics_table.to_csv(OUT / "oracle_metrics.csv", index=False)
 report["comparison"] = compare
 # The tolerances: seis's GrowClust tests against the single-precision original on its EXAMPLE
-# (PORTING.md, "Tolerances"), seis's HypoDD tests' LSQR caps on HypoDD's example 1, and ph2dt's rows
+# (PORTING.md, "Tolerances", percentiles over all events, relocated or not), seis's HypoDD tests'
+# LSQR caps on HypoDD's example 1, and ph2dt's rows
 by_run = {c["run"]: c for c in compare}
 gc, dd = by_run["GrowClust, original"], by_run["HypoDD, original on seis's ph2dt rows"]
 end = by_run["HypoDD, original with its ph2dt"]
+zero_end = by_run["HypoDD, original with its ph2dt, zero-weight picks removed"]
+
+
+def same_rows(c):
+    """ph2dt's rows the same, by key and value (dt.ct prints travel times to the millisecond)."""
+    return bool(c["seis_only"] == c["original_only"] == 0 and c["largest_time_difference_s"] <= 0.0005
+                and c["largest_weight_difference"] <= 1e-9)
+
+
 report["tolerances"] = [
     dict(criterion=f"GrowClust: {k}", tolerance=t, observed=v, met=ok) for k, t, v, ok in (
         ("same events relocated", "mismatch <= 0.5 %", gc["same_relocated"], gc["same_relocated"]),
-        ("median horizontal", "<= 1.5 m", gc["median_horizontal_m"], gc["median_horizontal_m"] <= 1.5),
-        ("median depth", "<= 1.5 m", gc["median_depth_m"], gc["median_depth_m"] <= 1.5),
-        ("p90 horizontal", "<= 30 m", gc["p90_horizontal_m"], gc["p90_horizontal_m"] <= 30),
-        ("p90 depth", "<= 60 m", gc["p90_depth_m"], gc["p90_depth_m"] <= 60),
-        ("p99 horizontal", "<= 75 m", gc["p99_horizontal_m"], gc["p99_horizontal_m"] <= 75),
-        ("p99 depth", "<= 600 m", gc["p99_depth_m"], gc["p99_depth_m"] <= 600))] + [
+        *((f"{q} {c}, all events", f"<= {cap} m", gc[f"all_events_{q}_{c}_m"], gc[f"all_events_{q}_{c}_m"] <= cap)
+          for q, c, cap in (("p50", "horizontal", 1.5), ("p50", "depth", 1.5), ("p90", "horizontal", 30),
+                            ("p90", "depth", 60), ("p99", "horizontal", 75), ("p99", "depth", 600))))] + [
     dict(criterion=f"HypoDD on seis's ph2dt rows: {k}", tolerance=t, observed=v, met=v < cap)
     for k, t, v, cap in (("largest horizontal", "< 6.7 m", dd["largest_horizontal_m"], 6.7),
                          ("largest depth", "< 7.8 m", dd["largest_depth_m"], 7.8))] + [
     dict(criterion=f"ph2dt and HypoDD, end to end: {k}", tolerance=t, observed=v, met=v < cap)
     for k, t, v, cap in (("largest horizontal", "< 6.7 m", end["largest_horizontal_m"], 6.7),
                          ("largest depth", "< 7.8 m", end["largest_depth_m"], 7.8))] + [
-    dict(criterion=f"ph2dt rows: {k}", tolerance="identical", observed=v, met=v)
-    for k, v in (("the same rows", report["ph2dt"]["seis_only"] == report["ph2dt"]["original_only"] == 0),
+    dict(criterion=f"ph2dt rows: {k}", tolerance="identical (times to the printed millisecond, weights to 1e-9)",
+         observed=v, met=v)
+    for k, v in (("the same rows", same_rows(report["ph2dt"])),
                  ("the same rows, zero-weight picks removed from the original's input",
-                  report["ph2dt_zero_weight_picks_removed"]["seis_only"]
-                  == report["ph2dt_zero_weight_picks_removed"]["original_only"] == 0))]
+                  same_rows(report["ph2dt_zero_weight_picks_removed"])))] + [
+    dict(criterion=f"ph2dt and HypoDD, zero-weight picks removed from the original's input: {k}", tolerance=t,
+         observed=v, met=v < cap)
+    for k, t, v, cap in (("largest horizontal", "< 6.7 m", zero_end["largest_horizontal_m"], 6.7),
+                         ("largest depth", "< 7.8 m", zero_end["largest_depth_m"], 7.8))]
 # The verdicts, from the records above (CONTRIBUTING.md, "Oracles")
 checks = {t["criterion"]: t["met"] for t in report["tolerances"]}
 gc_ok = all(v for k, v in checks.items() if k.startswith("GrowClust"))
 f64 = by_run.get("GrowClust, double-precision original")
 # the double-precision build reproduces seis when it relocates the same events, within a printed unit
-f64_ok = bool(f64 and f64["same_relocated"] and f64["largest_horizontal_m"] <= 1.5 and f64["largest_depth_m"] <= 1.5)
+f64_ok = bool(f64 and f64["same_relocated"] and f64["same_clusters"] and f64["largest_horizontal_m"] <= 1.5 and f64["largest_depth_m"] <= 1.5)
+
+def passed(prefix):
+    return all(v for k, v in checks.items() if k.startswith(prefix))
+
+
 rows_ok = checks["ph2dt rows: the same rows"]
-dd_ok = checks["HypoDD on seis's ph2dt rows: largest horizontal"] and checks["HypoDD on seis's ph2dt rows: largest depth"]
-zero_ok = checks["ph2dt rows: the same rows, zero-weight picks removed from the original's input"]
+dd_ok = passed("HypoDD on seis's ph2dt rows")
+end_ok = passed("ph2dt and HypoDD, end to end")
+# the defect's evidence: without the zero-weight picks the original writes seis's rows, and the
+# end-to-end relocation is within the tolerance
+zero_ok = (checks["ph2dt rows: the same rows, zero-weight picks removed from the original's input"]
+           and passed("ph2dt and HypoDD, zero-weight picks removed"))
 report["verdicts"] = {
     "correlation delays": "none: no original program",
     "GrowClust": "agrees within tolerance" if gc_ok else "differs: documented deviation" if f64_ok else "differs: not explained",
     # seis's ph2dt drops zero-weight picks the original uses (its documentation says it uses them)
-    "ph2dt and HypoDD": "agrees within tolerance" if rows_ok and dd_ok
+    "ph2dt and HypoDD": "agrees within tolerance" if rows_ok and dd_ok and end_ok
     else "differs: seis defect" if dd_ok and zero_ok else "differs: not explained"}
 report["builds"] = dict(
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
