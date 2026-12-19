@@ -80,7 +80,7 @@ RUNS = ("1", "2", "3", "3_open", "2_all", "3_all")
 FILE_RUNS = ("1", "2", "3", "2_all", "3_all")  # the drivers have no 3_open: its gaps change nothing (section 2)
 V12 = {"O3": BUILD / "v1.2" / "O3", "O0": BUILD / "v1.2" / "O0"}
 PR47 = BUILD / "v1.2" / "O3-flags"  # -O3 with seis PR #47's per-file flags (40_build_hash_drivers.sh)
-SENSITIVE = "3153955"  # the event the drivers' reading moves most (section 3)
+SENSITIVE = "3153955"  # where the five-model replays start to differ (section 6b); no other event was tried
 V12_GRID = dict(max_depth=39000.0, depth_step=3000.0, max_distance=200000.0, distance_step=2000.0)
 if not os.environ.get("SEIS_BIN_DIR"):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (hash_seis): seis's scripts/build_reference.sh")
