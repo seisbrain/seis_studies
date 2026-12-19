@@ -23,48 +23,48 @@
       "uses": {
         "seis": [
           "scripts/01_mechanisms.py:11",
-          "scripts/40_oracle_hash.py:37"
+          "scripts/40_oracle_hash.py:48"
         ],
         "seis.core": [
           "scripts/01_mechanisms.py:12"
         ],
         "seis.pick": [
           "scripts/01_mechanisms.py:12",
-          "scripts/40_oracle_hash.py:40"
+          "scripts/40_oracle_hash.py:51"
         ],
         "seis.source": [
           "scripts/01_mechanisms.py:12",
-          "scripts/40_oracle_hash.py:40"
+          "scripts/40_oracle_hash.py:51"
         ],
         "seis.io": [
           "scripts/01_mechanisms.py:13",
-          "scripts/40_oracle_hash.py:38"
+          "scripts/40_oracle_hash.py:49"
         ],
         "seis.source.hash": [
           "scripts/01_mechanisms.py:14",
-          "scripts/40_oracle_hash.py:39"
+          "scripts/40_oracle_hash.py:50"
         ],
         "seis.core.velocity": [
           "scripts/01_mechanisms.py:15",
-          "scripts/40_oracle_hash.py:41"
+          "scripts/40_oracle_hash.py:52"
         ],
         "seis.io.read_events": [
           "scripts/01_mechanisms.py:42",
-          "scripts/40_oracle_hash.py:63"
+          "scripts/40_oracle_hash.py:76"
         ],
         "seis.read_inventory": [
           "scripts/01_mechanisms.py:43",
-          "scripts/40_oracle_hash.py:64"
+          "scripts/40_oracle_hash.py:77"
         ],
         "seis.read": [
           "scripts/01_mechanisms.py:44",
-          "scripts/40_oracle_hash.py:65"
+          "scripts/40_oracle_hash.py:78"
         ],
         "seis.pick.polarity": [
           "scripts/01_mechanisms.py:55",
           "scripts/01_mechanisms.py:86",
-          "scripts/40_oracle_hash.py:71",
-          "scripts/40_oracle_hash.py:72"
+          "scripts/40_oracle_hash.py:84",
+          "scripts/40_oracle_hash.py:85"
         ],
         "seis.core.channel_table": [
           "scripts/01_mechanisms.py:69"
@@ -74,26 +74,48 @@
         ],
         "seis.core.velocity.layered_model": [
           "scripts/01_mechanisms.py:156",
-          "scripts/40_oracle_hash.py:83"
+          "scripts/40_oracle_hash.py:96"
         ],
         "seis.core.EventTables": [
           "scripts/01_mechanisms.py:187"
         ],
         "seis.source.hash.focal_mechanisms": [
           "scripts/01_mechanisms.py:188",
-          "scripts/40_oracle_hash.py:120"
+          "scripts/40_oracle_hash.py:132"
         ],
         "seis.source.kagan_angle": [
           "scripts/01_mechanisms.py:217",
-          "scripts/40_oracle_hash.py:133"
+          "scripts/40_oracle_hash.py:196",
+          "scripts/40_oracle_hash.py:479"
         ],
         "seis.core.tables.EventTables": [
-          "scripts/40_oracle_hash.py:42",
-          "scripts/40_oracle_hash.py:96"
+          "scripts/40_oracle_hash.py:53",
+          "scripts/40_oracle_hash.py:106"
+        ],
+        "seis.source.hash._catalog.collect": [
+          "scripts/40_oracle_hash.py:54",
+          "scripts/40_oracle_hash.py:546"
         ],
         "seis.test.reference.hash.focal_mechanisms": [
-          "scripts/40_oracle_hash.py:43",
-          "scripts/40_oracle_hash.py:127"
+          "scripts/40_oracle_hash.py:55",
+          "scripts/40_oracle_hash.py:139"
+        ],
+        "seis.test.reference.hash.core.MAX_TABLE_DEPTH": [
+          "scripts/40_oracle_hash.py:56",
+          "scripts/40_oracle_hash.py:547"
+        ],
+        "seis.test.reference.hash.core": [
+          "scripts/40_oracle_hash.py:57",
+          "scripts/40_oracle_hash.py:183",
+          "scripts/40_oracle_hash.py:188"
+        ],
+        "seis.test.reference.hash.core.DEFAULTS.value": [
+          "scripts/40_oracle_hash.py:541"
+        ],
+        "seis.test.reference.hash.core._run": [
+          "scripts/40_oracle_hash.py:161",
+          "scripts/40_oracle_hash.py:188",
+          "scripts/40_oracle_hash.py:178"
         ]
       }
     },
@@ -114,11 +136,15 @@
       "uses": {
         "seis.source.hash": [
           "scripts/01_mechanisms.py:14",
-          "scripts/40_oracle_hash.py:39"
+          "scripts/40_oracle_hash.py:50"
         ],
         "seis.source.hash.focal_mechanisms": [
           "scripts/01_mechanisms.py:188",
-          "scripts/40_oracle_hash.py:120"
+          "scripts/40_oracle_hash.py:132"
+        ],
+        "seis.source.hash._catalog.collect": [
+          "scripts/40_oracle_hash.py:54",
+          "scripts/40_oracle_hash.py:546"
         ]
       }
     },
@@ -139,11 +165,15 @@
       "uses": {
         "seis.source.hash": [
           "scripts/01_mechanisms.py:14",
-          "scripts/40_oracle_hash.py:39"
+          "scripts/40_oracle_hash.py:50"
         ],
         "seis.source.hash.focal_mechanisms": [
           "scripts/01_mechanisms.py:188",
-          "scripts/40_oracle_hash.py:120"
+          "scripts/40_oracle_hash.py:132"
+        ],
+        "seis.source.hash._catalog.collect": [
+          "scripts/40_oracle_hash.py:54",
+          "scripts/40_oracle_hash.py:546"
         ]
       }
     },
@@ -161,11 +191,15 @@
       "uses": {
         "seis.source.hash": [
           "scripts/01_mechanisms.py:14",
-          "scripts/40_oracle_hash.py:39"
+          "scripts/40_oracle_hash.py:50"
         ],
         "seis.source.hash.focal_mechanisms": [
           "scripts/01_mechanisms.py:188",
-          "scripts/40_oracle_hash.py:120"
+          "scripts/40_oracle_hash.py:132"
+        ],
+        "seis.source.hash._catalog.collect": [
+          "scripts/40_oracle_hash.py:54",
+          "scripts/40_oracle_hash.py:546"
         ]
       }
     },
@@ -186,20 +220,24 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_mechanisms.py:43",
-          "scripts/40_oracle_hash.py:64"
+          "scripts/40_oracle_hash.py:77"
         ],
         "seis.read": [
           "scripts/01_mechanisms.py:44",
-          "scripts/40_oracle_hash.py:65"
+          "scripts/40_oracle_hash.py:78"
+        ],
+        "obspy.imaging.beachball.aux_plane": [
+          "scripts/40_oracle_hash.py:45",
+          "scripts/40_oracle_hash.py:537"
         ],
         "obspy": [
-          "scripts/41_polarity_check.py:31"
+          "scripts/41_polarity_check.py:32"
         ],
         "obspy.read": [
-          "scripts/41_polarity_check.py:40"
+          "scripts/41_polarity_check.py:41"
         ],
         "obspy.read_events": [
-          "scripts/41_polarity_check.py:44"
+          "scripts/41_polarity_check.py:45"
         ],
         "obspy.Catalog": [
           "scripts/fetch_borrego_polarity.py:18",
@@ -246,20 +284,24 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_mechanisms.py:43",
-          "scripts/40_oracle_hash.py:64"
+          "scripts/40_oracle_hash.py:77"
         ],
         "seis.read": [
           "scripts/01_mechanisms.py:44",
-          "scripts/40_oracle_hash.py:65"
+          "scripts/40_oracle_hash.py:78"
+        ],
+        "obspy.imaging.beachball.aux_plane": [
+          "scripts/40_oracle_hash.py:45",
+          "scripts/40_oracle_hash.py:537"
         ],
         "obspy": [
-          "scripts/41_polarity_check.py:31"
+          "scripts/41_polarity_check.py:32"
         ],
         "obspy.read": [
-          "scripts/41_polarity_check.py:40"
+          "scripts/41_polarity_check.py:41"
         ],
         "obspy.read_events": [
-          "scripts/41_polarity_check.py:44"
+          "scripts/41_polarity_check.py:45"
         ],
         "obspy.Catalog": [
           "scripts/fetch_borrego_polarity.py:18",
@@ -306,20 +348,24 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/01_mechanisms.py:43",
-          "scripts/40_oracle_hash.py:64"
+          "scripts/40_oracle_hash.py:77"
         ],
         "seis.read": [
           "scripts/01_mechanisms.py:44",
-          "scripts/40_oracle_hash.py:65"
+          "scripts/40_oracle_hash.py:78"
+        ],
+        "obspy.imaging.beachball.aux_plane": [
+          "scripts/40_oracle_hash.py:45",
+          "scripts/40_oracle_hash.py:537"
         ],
         "obspy": [
-          "scripts/41_polarity_check.py:31"
+          "scripts/41_polarity_check.py:32"
         ],
         "obspy.read": [
-          "scripts/41_polarity_check.py:40"
+          "scripts/41_polarity_check.py:41"
         ],
         "obspy.read_events": [
-          "scripts/41_polarity_check.py:44"
+          "scripts/41_polarity_check.py:45"
         ],
         "obspy.Catalog": [
           "scripts/fetch_borrego_polarity.py:18",
@@ -365,7 +411,7 @@
       "uses": {
         "seis.read": [
           "scripts/01_mechanisms.py:44",
-          "scripts/40_oracle_hash.py:65"
+          "scripts/40_oracle_hash.py:78"
         ]
       }
     },
@@ -387,8 +433,8 @@
         "seis.pick.polarity": [
           "scripts/01_mechanisms.py:55",
           "scripts/01_mechanisms.py:86",
-          "scripts/40_oracle_hash.py:71",
-          "scripts/40_oracle_hash.py:72"
+          "scripts/40_oracle_hash.py:84",
+          "scripts/40_oracle_hash.py:85"
         ]
       }
     },
@@ -410,8 +456,8 @@
         "seis.pick.polarity": [
           "scripts/01_mechanisms.py:55",
           "scripts/01_mechanisms.py:86",
-          "scripts/40_oracle_hash.py:71",
-          "scripts/40_oracle_hash.py:72"
+          "scripts/40_oracle_hash.py:84",
+          "scripts/40_oracle_hash.py:85"
         ]
       }
     },
@@ -432,7 +478,8 @@
       "uses": {
         "seis.source.kagan_angle": [
           "scripts/01_mechanisms.py:217",
-          "scripts/40_oracle_hash.py:133"
+          "scripts/40_oracle_hash.py:196",
+          "scripts/40_oracle_hash.py:479"
         ]
       }
     }
