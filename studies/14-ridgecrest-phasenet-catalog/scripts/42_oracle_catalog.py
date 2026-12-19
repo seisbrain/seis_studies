@@ -24,15 +24,20 @@ Each stage's oracle gets the inputs seis's stage got (scripts/02_catalog.py):
    the format's rounding from the port. How well the original reproduces itself: its trial
    epicentres moved by one unit of their print (0.01 minutes north, south, east and west), and a
    restart from its own solutions; seis on the same moved inputs; and both on the model cut to the
-   20 layers that the unchanged hyp2000 holds.
+   20 layers that the unchanged hyp2000 holds. The CRH format's 0.01 km/s gives adjacent layers
+   equal velocities; both programs once more on CRH files without such ties (the ties merged, and
+   the velocities to 0.001 km/s), the original's own spread on them included.
 3. The chain: SeisBench's picks (results/oracle_picks.csv, scripts/40_oracle_seisbench.py),
    PyOcto and the rebuilt hyp2000, scored as scripts/02_catalog.py scores seis's catalog.
 """
 
 from pathlib import Path
+import hashlib
 import json
 import os
 import re
+import subprocess
+import sys
 import tempfile
 import warnings
 
@@ -50,6 +55,7 @@ from seis.test.reference import hypoinverse as reference_hypo
 from seis.test.reference import pyocto as reference_octo
 from seis.core.tables import EventTables
 from seis.test.reference.hypoinverse import formats as hypo_formats
+from seis.test.reference._programs import program_path
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
@@ -224,16 +230,50 @@ oracle_events.to_csv(OUT / "oracle_octo_events.csv", index=False)
 
 
 # --- 2. Location: Hypoinverse 1.41 with room for 61 layers ---------------------------------------
-def run_hyp2000(catalog, workdir=None, velocity_model=None):
-    """The reference wrapper with the rebuilt hyp2000 first on its path."""
-    saved = os.environ.get("SEIS_BIN_DIR", ""), hypo_formats.MAX_CRH_LAYERS
+wrapper = sys.modules[reference_hypo.locate.__module__]  # where the wrapper looks up write_crh
+
+
+def run_hyp2000(catalog, workdir=None, velocity_model=None, crh=None):
+    """The reference wrapper with the rebuilt hyp2000 first on its path; crh, if given, writes the
+    CRH files in place of the wrapper's write_crh."""
+    saved = os.environ.get("SEIS_BIN_DIR", ""), hypo_formats.MAX_CRH_LAYERS, wrapper.write_crh
     os.environ["SEIS_BIN_DIR"] = os.pathsep.join([str(HYP2000), saved[0]])
     hypo_formats.MAX_CRH_LAYERS = 64
+    wrapper.write_crh = crh or saved[2]
     try:
+        assert program_path("hyp2000").resolve().parent == HYP2000.resolve()
         return reference_hypo.locate(catalog, inv, model if velocity_model is None else velocity_model,
                                      use_catalog_trial=True, workdir=workdir)
     finally:
-        os.environ["SEIS_BIN_DIR"], hypo_formats.MAX_CRH_LAYERS = saved
+        os.environ["SEIS_BIN_DIR"], hypo_formats.MAX_CRH_LAYERS, wrapper.write_crh = saved
+
+
+def crh_ties_merged(path, model, wave="P"):
+    """The wrapper's CRH file (velocities to 0.01 km/s) without the layers whose velocity, so
+    rounded, equals the one above: the model seis's read_crh makes of the wrapper's file."""
+    hypo_formats.write_crh(path, model, wave)
+    head, *layers = Path(path).read_text().splitlines()
+    kept = [x for k, x in enumerate(layers) if k == 0 or x[:5] != layers[k - 1][:5]]
+    Path(path).write_text("\n".join([head, *kept]) + "\n")
+
+
+def crh_three_decimals(path, model, wave="P"):
+    """The wrapper's CRH file with the velocities to 0.001 km/s: F5.2 reads an explicit decimal
+    point, and a velocity below 10 km/s fits its five columns with three decimals."""
+    hypo_formats.write_crh(path, model, wave)
+    vel = hypo_formats.km_model(model)["vp" if wave.upper() == "P" else "vs"].values
+    head, *layers = Path(path).read_text().splitlines()
+    assert len(layers) == len(vel) and (vel < 10).all()
+    Path(path).write_text("\n".join([head, *(f"{v:5.3f}{x[5:]}" for v, x in zip(vel, layers))]) + "\n")
+
+
+def ties(path):
+    """The CRH layers (top and next top, km) whose velocity equals the next layer's. hyp2000's
+    HYTRH takes the square root of the difference of their squared velocities (SQT) and divides by
+    it, so for a source in such a layer its crossover distance is NaN and it never tries the direct
+    ray; seis's read_crh merges the two layers into one."""
+    layers = [x for x in Path(path).read_text().splitlines()[1:] if x.strip()]
+    return [(float(a[5:10]), float(b[5:10])) for a, b in zip(layers, layers[1:]) if float(a[:5]) == float(b[:5])]
 
 
 def origins(result, workdir=None):
@@ -261,22 +301,25 @@ def origins(result, workdir=None):
 
 def print_file(workdir):
     """From hyp2000's print file, by event row: the iteration it stopped at (ITR, under its NSTA NPHS
-    heading) and its first iteration's hypocentre (latitude, longitude in degrees, depth in km)."""
+    heading), its first iteration's hypocentre (latitude, longitude in degrees, model depth in km)
+    and the model depths (km) of all its iterations."""
     lines = (Path(workdir) / "seis.prt").read_text().splitlines()
-    first_line = re.compile(r"^\s*1\s+-?[\d.]+\s+(\d+)\s+([\d.]+)\s+(\d+)W\s*([\d.]+)\s+(-?[\d.]+)\s")
-    stop, first, event = {}, {}, None
+    iteration = re.compile(r"^\s*(\d+)\s+-?[\d.]+\s+(\d+)\s+([\d.]+)\s+(\d+)W\s*([\d.]+)\s+(-?[\d.]+)\s")
+    stop, first, depths, event = {}, {}, {}, None
     for i, line in enumerate(lines):
         m = re.search(r"SEQUENCE NO\.\s+\d+, ID NO\.\s+(\d+)", line)
         if m:
             event = int(m[1]) - 1
             continue
-        m = first_line.match(line)
-        if m and event is not None and event not in first:
-            first[event] = (int(m[1]) + float(m[2]) / 60, -(int(m[3]) + float(m[4]) / 60), float(m[5]))
+        m = iteration.match(line)
+        if m and event is not None:
+            depths.setdefault(event, []).append(float(m[6]))
+            if m[1] == "1" and event not in first:
+                first[event] = (int(m[2]) + float(m[3]) / 60, -(int(m[4]) + float(m[5]) / 60), float(m[6]))
         if line.startswith(" NSTA NPHS") and event is not None:
             stop[event] = int(lines[i + 1].split()[5])
             event = None
-    return stop, first
+    return stop, first, depths
 
 
 def compare_locations(x, y, legacy):
@@ -355,6 +398,8 @@ with tempfile.TemporaryDirectory() as tmp:
     # the phase file's trials are the Octo origins, in the order of the events
     header = [x for x in (Path(tmp) / "seis.phs").read_text().splitlines() if x[:1].isdigit()]
     assert len(header) == len(events.events)
+    stock_ties = {wave: ties(Path(tmp) / f"seis_{wave}.crh") for wave in ("p", "s")}
+    stock_depths = print_file(tmp)[2]
 location, per_event = {}, []
 for mode, x in runs.items():
     rows, location[mode] = compare_locations(x, theirs_o, "legacy" in mode)
@@ -433,6 +478,67 @@ with tempfile.TemporaryDirectory() as tmp:
 location["top_20_layers"] = compare_locations(seis_20, oracle_20, True)[1]
 
 
+# The equal velocities. The wrapper's CRH files round the velocities to 0.01 km/s, which gives
+# adjacent layers of the study's model the same velocity (ties()). Which events' iterations in
+# hyp2000 pass through such a layer (on the study's trials, as above); then both programs on CRH
+# files without ties: the ties merged (the model seis's read_crh makes of the wrapper's files),
+# and the velocities to 0.001 km/s. On each: seis (legacy and default) against the original, the
+# original's own spread there (the same five variants, the restart from its solutions there), and
+# where each stops iterating.
+def visits(depths, bands):
+    """Whether any of the depths (km) lies in one of the bands (top, next top)."""
+    return any(a <= z <= b for z in depths for a, b in bands)
+
+
+bands = stock_ties["p"] + stock_ties["s"]
+visited = pd.Series({ids: visits(stock_depths.get(k, []), bands)
+                     for k, ids in enumerate(events.events.event_id.to_numpy())}).reindex(same.index)
+location["ties"] = dict(
+    note="CRH layers (top, next top, km below the model top) whose velocity at 0.01 km/s equals the next "
+         "layer's, in the wrapper's files; events whose iterations in hyp2000 (its print file, on the "
+         "study's trials) reach a model depth in one of those layers, by the comparison of seis on the "
+         "original's inputs (legacy) with the original",
+    p=stock_ties["p"], s=stock_ties["s"],
+    within_tolerance=dict(events=int(same.within.sum()), visited=int((visited & same.within).sum())),
+    outside_tolerance=dict(events=int((~same.within).sum()), visited=int((visited & ~same.within).sum())))
+tie_free, tie_free_rows = {}, []
+for name, writer in (("ties merged", crh_ties_merged), ("velocities to 0.001 km/s", crh_three_decimals)):
+    with tempfile.TemporaryDirectory() as tmp:
+        oracle_t = origins(run_hyp2000(events, workdir=tmp, crh=writer), tmp)
+        assert not any(ties(Path(tmp) / f"seis_{wave}.crh") for wave in ("p", "s"))
+        seis_t = on_original_inputs(Path(tmp), True, name)
+        seis_t_default = on_original_inputs(Path(tmp), False)
+    rows_t, summary_t = compare_locations(seis_t, oracle_t, True)
+    spreads_t, itself_t = [], {}
+    for vname, kw in variants.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            oracle_v = origins(run_hyp2000(started_at(**({"solution": oracle_t} if "solution" in kw else kw)),
+                                           workdir=tmp, crh=writer), tmp)
+        rows_v, itself_t[vname] = compare_locations(oracle_v, oracle_t, True)
+        spreads_t.append(rows_v[list(tol_keys)])
+    spread_t = pd.concat(spreads_t).groupby(level=0).max().reindex(rows_t.index)
+    own_t = np.logical_and.reduce(
+        [(rows_t[k] <= spread_t[k] + 1e-12).to_numpy() for k in ("epicentre_km", "depth_km", "time_s")])
+    out_t, within_stock = ~rows_t.within, same.within.reindex(rows_t.index)
+    tie_free[name] = dict(
+        legacy_hypoinverse141=summary_t, default=compare_locations(seis_t_default, oracle_t, False)[1],
+        the_original_against_itself=itself_t, outside_tolerance=int(out_t.sum()),
+        outside_tolerance_within_spread_epicentre_depth_time=int((own_t & out_t).sum()),
+        beyond_the_spread_largest={k: float(rows_t.loc[out_t & ~own_t, k].max()) for k in ("epicentre_km", "depth_km",
+                                                                                             "time_s")},
+        largest_change_of_the_original={k: float(spread_t[k].max()) for k in tol_keys},
+        against_the_wrappers_files=dict(
+            within_both=int((rows_t.within & within_stock).sum()),
+            within_here_only=int((rows_t.within & ~within_stock).sum()),
+            within_there_only=int((~rows_t.within & within_stock).sum()),
+            outside_both=int((~rows_t.within & ~within_stock).sum())))
+    tie_free_rows.append(rows_t.join(spread_t.add_prefix("oracle_spread_")).assign(
+        files=name, within_spread_epicentre_depth_time=own_t, within_tolerance_on_the_wrappers_files=within_stock,
+        visited_a_tie=visited))
+location["tie_free"] = tie_free
+pd.concat(tie_free_rows).to_csv(OUT / "oracle_location_tie_free.csv")
+
+
 # Raising NLYR changes nothing else: on the model's top 20 layers, the build of seis's
 # scripts/build_reference.sh, the unchanged sources built by 41_ and the rebuild with NLYR=64 write
 # the same archive.
@@ -440,16 +546,18 @@ def archive(binary_dir, catalog, short):
     saved = os.environ.get("SEIS_BIN_DIR", "")
     os.environ["SEIS_BIN_DIR"] = str(binary_dir)
     try:
+        # the build in binary_dir, not the package's own bin, which the wrapper also searches
+        assert program_path("hyp2000").resolve().parent == Path(binary_dir).resolve()
         with tempfile.TemporaryDirectory() as tmp:
             reference_hypo.locate(catalog, inv, short, use_catalog_trial=True, workdir=tmp)
-            return (Path(tmp) / "seis.arc").read_text()
+            return (Path(tmp) / "seis.arc").read_bytes()
     finally:
         os.environ["SEIS_BIN_DIR"] = saved
 
 
 stock = Path(os.environ["SEIS_BIN_DIR"].split(os.pathsep)[0])
-archives = {name: archive(d, events, top20) for name, d in
-            (("build_reference.sh", stock), ("nlyr20", HYP2000.parent / "nlyr20"), ("nlyr64", HYP2000))}
+builds = dict(build_reference_sh=stock, nlyr20=HYP2000.parent / "nlyr20", nlyr64=HYP2000)
+archives = {name: archive(d, events, top20) for name, d in builds.items()}
 location["trials_as_hyp2000_started"] = dict(
     note="events whose header trial, as seis reads it, is hyp2000's first iteration as its print file shows it "
          "(0.01 minute, 0.01 km)", **trials_checked)
@@ -457,7 +565,11 @@ location["setup"] = dict(model_layers=int(model.sizes["depth"]), nlyr_stock=20, 
                          print_precision=dict(model_km_s=0.01, picks_s=0.01, trial_minutes=0.01, trial_time_s=0.01))
 location["rebuild_check"] = dict(
     model="the study's model cut to its top 20 layers", builds=list(archives),
-    same_archive=len(set(archives.values())) == 1)
+    same_archive=len(set(archives.values())) == 1,
+    archive=dict(sha256=hashlib.sha256(archives["nlyr64"]).hexdigest(), bytes=len(archives["nlyr64"])),
+    binary_sha256={name: hashlib.sha256((d / "hyp2000").read_bytes()).hexdigest() for name, d in builds.items()},
+    compiler=subprocess.run([os.environ.get("FC", "gfortran"), "--version"], capture_output=True, text=True,
+                            check=True).stdout.splitlines()[0])
 assert location["rebuild_check"]["same_archive"]
 
 
@@ -575,6 +687,50 @@ for k in ("local", "six_minutes", "above_sea_level", "within_radius"):
 for name in refs:
     assert chain_scores["seis"][name]["matched"] == summary[name]["matched"], name
     assert chain_scores["seis"][name]["near_matched"] == summary[name]["near_matched"], name
+
+
+def verdicts(s):
+    """The criteria of results/acceptance.json (scripts/02_catalog.py) scored on a chain's numbers:
+    criterion -> (limit, observed, met). The time-and-distance recall is summary.json's near_verdict."""
+    out = {}
+    for name, limit in (("SCSN", 0.85), ("GaMMA", 0.61)):
+        recall = s[name]["matched"] / s[name]["total"]
+        out[f"{name} event recall"] = (f"≥{limit}", recall, recall >= limit)
+        near = s[name]["near_matched"] / s[name]["total"]
+        out[f"{name} event recall within 2 s and 10 km"] = (f"≥{limit}", near, near >= limit)
+    for key, limit, unit in (("horizontal_km", 2.6, "km"), ("depth_km", 6.35, "km"), ("dt", 0.68, "s")):
+        value = s["SCSN"]["median"][key]
+        out[f"Median absolute {key}"] = (f"≤{limit} {unit}", value, value <= limit)
+    out["Early SCSN detections"] = ("2", s["SCSN"]["early"], s["SCSN"]["early"] == 2)
+    return out
+
+
+accepted = {x["criterion"]: x for x in json.loads((OUT / "acceptance.json").read_text())}
+mine_v, theirs_v = verdicts(chain_scores["seis"]), verdicts(chain_scores["oracles"])
+picks_identical = json.loads((OUT / "oracle_seisbench.json").read_text())["verdict"] == "identical"
+chain_scores["acceptance"] = []
+for criterion, row in accepted.items():
+    if criterion in mine_v:  # seis's verdicts recomputed here are acceptance.json's
+        limit, observed, met = mine_v[criterion]
+        assert (limit, met) == (row["limit"], row["verdict"] == "met"), criterion
+        limit, observed, met = theirs_v[criterion]
+        basis = "scored on the chain's catalog"
+    else:  # the pick criteria: the chain's picks are SeisBench's, identical to seis's
+        assert picks_identical and criterion in {"SCSN pick recall", "SCSN median |Δt|", "OSF pick recall",
+                                                 "OSF median |Δt|"}, criterion
+        observed, met, basis = row["observed"], row["verdict"] == "met", "the picks are identical"
+    chain_scores["acceptance"].append(dict(criterion=criterion, limit=row["limit"], seis=row["observed"],
+                                           seis_verdict=row["verdict"], oracles=observed,
+                                           oracles_verdict="met" if met else "missed", basis=basis))
+for criterion in ("SCSN", "GaMMA"):
+    limit, observed, met = mine_v[f"{criterion} event recall within 2 s and 10 km"]
+    assert met == (summary[criterion]["near_verdict"] == "met"), criterion
+    limit, observed, met = theirs_v[f"{criterion} event recall within 2 s and 10 km"]
+    chain_scores["acceptance"].append(dict(
+        criterion=f"{criterion} event recall within 2 s and 10 km", limit=limit,
+        seis=summary[criterion]["near_recall"], seis_verdict=summary[criterion]["near_verdict"], oracles=observed,
+        oracles_verdict="met" if met else "missed", basis="scored on the chain's catalog"))
+chain_scores["same_verdicts"] = all(x["seis_verdict"] == x["oracles_verdict"] for x in chain_scores["acceptance"])
 save("oracle_association", association)
 save("oracle_location", location)
 save("oracle_chain", chain_scores)

@@ -94,5 +94,116 @@
     }
   },
   "oracle_events": 201,
-  "oracle_hypoinverse_located": 201
+  "oracle_hypoinverse_located": 201,
+  "acceptance": [
+    {
+      "criterion": "SCSN pick recall",
+      "limit": "≥80%",
+      "seis": 0.8328358208955224,
+      "seis_verdict": "met",
+      "oracles": 0.8328358208955224,
+      "oracles_verdict": "met",
+      "basis": "the picks are identical"
+    },
+    {
+      "criterion": "SCSN median |Δt|",
+      "limit": "≤0.1 s",
+      "seis": 0.018299837,
+      "seis_verdict": "met",
+      "oracles": 0.018299837,
+      "oracles_verdict": "met",
+      "basis": "the picks are identical"
+    },
+    {
+      "criterion": "OSF pick recall",
+      "limit": "≥80%",
+      "seis": 0.799957255823894,
+      "seis_verdict": "missed",
+      "oracles": 0.799957255823894,
+      "oracles_verdict": "missed",
+      "basis": "the picks are identical"
+    },
+    {
+      "criterion": "OSF median |Δt|",
+      "limit": "≤0.02 s",
+      "seis": 0.011700162999999986,
+      "seis_verdict": "met",
+      "oracles": 0.011700162999999986,
+      "oracles_verdict": "met",
+      "basis": "the picks are identical"
+    },
+    {
+      "criterion": "SCSN event recall",
+      "limit": "≥0.85",
+      "seis": 0.96875,
+      "seis_verdict": "met",
+      "oracles": 0.96875,
+      "oracles_verdict": "met",
+      "basis": "scored on the chain's catalog"
+    },
+    {
+      "criterion": "GaMMA event recall",
+      "limit": "≥0.61",
+      "seis": 0.7883597883597884,
+      "seis_verdict": "met",
+      "oracles": 0.7883597883597884,
+      "oracles_verdict": "met",
+      "basis": "scored on the chain's catalog"
+    },
+    {
+      "criterion": "Median absolute horizontal_km",
+      "limit": "≤2.6 km",
+      "seis": 1.2891480301984855,
+      "seis_verdict": "met",
+      "oracles": 1.2367807868355911,
+      "oracles_verdict": "met",
+      "basis": "scored on the chain's catalog"
+    },
+    {
+      "criterion": "Median absolute depth_km",
+      "limit": "≤6.35 km",
+      "seis": 1.918369281458296,
+      "seis_verdict": "met",
+      "oracles": 1.7800000000000005,
+      "oracles_verdict": "met",
+      "basis": "scored on the chain's catalog"
+    },
+    {
+      "criterion": "Median absolute dt",
+      "limit": "≤0.68 s",
+      "seis": 0.141360512,
+      "seis_verdict": "met",
+      "oracles": 0.13,
+      "oracles_verdict": "met",
+      "basis": "scored on the chain's catalog"
+    },
+    {
+      "criterion": "Early SCSN detections",
+      "limit": "2",
+      "seis": 2.0,
+      "seis_verdict": "met",
+      "oracles": 2,
+      "oracles_verdict": "met",
+      "basis": "scored on the chain's catalog"
+    },
+    {
+      "criterion": "SCSN event recall within 2 s and 10 km",
+      "limit": "≥0.85",
+      "seis": 0.84375,
+      "seis_verdict": "missed",
+      "oracles": 0.84375,
+      "oracles_verdict": "missed",
+      "basis": "scored on the chain's catalog"
+    },
+    {
+      "criterion": "GaMMA event recall within 2 s and 10 km",
+      "limit": "≥0.61",
+      "seis": 0.582010582010582,
+      "seis_verdict": "missed",
+      "oracles": 0.582010582010582,
+      "oracles_verdict": "missed",
+      "basis": "scored on the chain's catalog"
+    }
+  ],
+  "same_verdicts": true
 }
