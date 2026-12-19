@@ -1,0 +1,1139 @@
+{
+  "oracle": "SourceSpec 1.8 (functions called on seis's input of each stage; its command end to end)",
+  "component_spectra": {
+    "tolerance": 1e-09,
+    "spectra": 96,
+    "observed": 0.5006341201485076,
+    "odd_windows_observed": 5.295198826449357e-12,
+    "even_windows": 6,
+    "even_windows_beyond": 6,
+    "observed_every_sample": 5.295198826449357e-12,
+    "nan_pattern_equal": true
+  },
+  "combined_spectra": {
+    "tolerance": 1e-09,
+    "spectra": 42,
+    "observed": 0.5006341201485076,
+    "beyond": 3,
+    "observed_every_sample": 5.295198826449357e-12,
+    "weight_observed": 0.29633654981463503,
+    "weight_observed_every_sample": 2.708255148606705e-12,
+    "snr_observed": 0.042440012681596244,
+    "smoothing_replica": 0.0
+  },
+  "fits": {
+    "tolerance": {
+      "mw": 0.001,
+      "fc_relative": 0.005,
+      "t_star": 0.0005,
+      "misfit": "seis at most 1e-6 above"
+    },
+    "fits": 42,
+    "within": 28,
+    "seis_misfit_not_larger": 42,
+    "mw_within": 32,
+    "fc_within": 30,
+    "t_star_within": 36,
+    "identical": 0,
+    "worst": {
+      "mw": 0.23651279812320025,
+      "fc_relative": 1.9087280876680415,
+      "t_star": 0.017793929481868222
+    },
+    "worst_misfit_ratio": 0.9999999999976383,
+    "best_misfit_ratio": 0.7860743930768345,
+    "outside": [
+      {
+        "phase": "P",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38471103",
+        "station": "CLC",
+        "status": 4,
+        "mw_difference": 0.010050792422199972,
+        "fc_relative": 1.6664680811453625,
+        "t_star_difference": 0.017793929481868222,
+        "misfit_ratio": 0.9899812067830961
+      },
+      {
+        "phase": "P",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38471103",
+        "station": "DAW",
+        "status": 4,
+        "mw_difference": 0.03162933805426693,
+        "fc_relative": 1.9087280876680415,
+        "t_star_difference": 0.01648793109179016,
+        "misfit_ratio": 0.9412830962268817
+      },
+      {
+        "phase": "P",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38471103",
+        "station": "B917",
+        "status": 0,
+        "mw_difference": 0.23651279812320025,
+        "fc_relative": 0.4229660150938149,
+        "t_star_difference": 0.002857537818023435,
+        "misfit_ratio": 0.7860743930768345
+      },
+      {
+        "phase": "P",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38471103",
+        "station": "CWC",
+        "status": 0,
+        "mw_difference": 0.00043187847370962373,
+        "fc_relative": 0.01507842511481097,
+        "t_star_difference": 0.0002559589884002229,
+        "misfit_ratio": 0.9999939735096876
+      },
+      {
+        "phase": "P",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38483215",
+        "station": "B918",
+        "status": 0,
+        "mw_difference": 0.0009878750011798054,
+        "fc_relative": 0.007861763843734012,
+        "t_star_difference": 0.00017092637008478146,
+        "misfit_ratio": 0.9999678805659626
+      },
+      {
+        "phase": "P",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38483215",
+        "station": "B916",
+        "status": 0,
+        "mw_difference": 0.0015263801258096343,
+        "fc_relative": 0.004115070523592418,
+        "t_star_difference": 3.391975000770556e-05,
+        "misfit_ratio": 0.9999846789905842
+      },
+      {
+        "phase": "P",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38483215",
+        "station": "DAW",
+        "status": 0,
+        "mw_difference": 0.00442773970911059,
+        "fc_relative": 0.0436223575751123,
+        "t_star_difference": 0.0012300555476262303,
+        "misfit_ratio": 0.9987037001431653
+      },
+      {
+        "phase": "S",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38471103",
+        "station": "SRT",
+        "status": 0,
+        "mw_difference": 0.0016869902753180455,
+        "fc_relative": 0.006356818820883693,
+        "t_star_difference": 0.00010896686039809506,
+        "misfit_ratio": 0.9999729010174934
+      },
+      {
+        "phase": "S",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38471103",
+        "station": "B921",
+        "status": 0,
+        "mw_difference": 0.012650428591801433,
+        "fc_relative": 0.05682120746165097,
+        "t_star_difference": 0.001346549368237051,
+        "misfit_ratio": 0.9964996025942021
+      },
+      {
+        "phase": "S",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38471103",
+        "station": "B917",
+        "status": 0,
+        "mw_difference": 0.019846371002769203,
+        "fc_relative": 0.03967241555309506,
+        "t_star_difference": 0.0007263694282247316,
+        "misfit_ratio": 0.9978699477863726
+      },
+      {
+        "phase": "S",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38471103",
+        "station": "CWC",
+        "status": 0,
+        "mw_difference": 0.0002844085474316138,
+        "fc_relative": 0.00747315493766466,
+        "t_star_difference": 0.00019527980504024326,
+        "misfit_ratio": 0.9999905120744169
+      },
+      {
+        "phase": "S",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38483215",
+        "station": "SRT",
+        "status": 0,
+        "mw_difference": 0.001725577809108536,
+        "fc_relative": 0.0047849567792933815,
+        "t_star_difference": 6.090418313340826e-05,
+        "misfit_ratio": 0.9999945298593763
+      },
+      {
+        "phase": "S",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38483215",
+        "station": "CWC",
+        "status": 0,
+        "mw_difference": 3.606429555480517e-05,
+        "fc_relative": 0.007777344898471946,
+        "t_star_difference": 0.00020236105035511577,
+        "misfit_ratio": 0.9999945109829732
+      },
+      {
+        "phase": "S",
+        "event_id": "quakeml:service.scedc.caltech.edu/fdsnws/event/1/query?eventid=38483215",
+        "station": "TEH",
+        "status": 0,
+        "mw_difference": 0.0027963620064967998,
+        "fc_relative": 0.0070489417859639115,
+        "t_star_difference": 3.0144359568485407e-05,
+        "misfit_ratio": 0.9999611162921217
+      }
+    ]
+  },
+  "derived": {
+    "tolerance": 1e-12,
+    "m0": {
+      "compared": 40,
+      "identical": 38,
+      "observed": 1.7340596029048226e-16
+    },
+    "radius": {
+      "compared": 40,
+      "identical": 40,
+      "observed": 0.0
+    },
+    "stress_drop": {
+      "compared": 40,
+      "identical": 21,
+      "observed": 3.881025320522738e-16
+    },
+    "quality_factor": {
+      "compared": 40,
+      "identical": 40,
+      "observed": 0.0
+    }
+  },
+  "energy": {
+    "tolerance": 1e-09,
+    "energies": 40,
+    "sourcespec_sum": 0.06717033822879238,
+    "sourcespec_sum_median": 0.006407743588734221,
+    "within_1_percent": 27,
+    "sourcespec_sum_every_sample": 0.06527187006133477,
+    "sourcespec_sum_every_sample_median": 0.005982093146217482,
+    "within_1_percent_every_sample": 29,
+    "trapezoid": 5.0922682861197e-16,
+    "oracle_only_nan": [],
+    "both_nan": 0
+  },
+  "averages": {
+    "tolerance": 1e-12,
+    "averages": 4,
+    "parameters": {
+      "mw": {
+        "observed": 7.723233915200842e-16,
+        "identical": 0,
+        "counts_equal": true
+      },
+      "m0": {
+        "observed": 8.228348963065142e-15,
+        "identical": 0,
+        "counts_equal": true
+      },
+      "fc": {
+        "observed": 1.8371703284597733e-16,
+        "identical": 3,
+        "counts_equal": true
+      },
+      "t_star": {
+        "observed": 3.5197465282461673e-16,
+        "identical": 2,
+        "counts_equal": true
+      },
+      "radius": {
+        "observed": 1.0465753103788017e-15,
+        "identical": 3,
+        "counts_equal": true
+      },
+      "stress_drop": {
+        "observed": 1.5403821446011318e-15,
+        "identical": 0,
+        "counts_equal": true
+      },
+      "quality_factor": {
+        "observed": 4.256967092865075e-16,
+        "identical": 2,
+        "counts_equal": true
+      },
+      "energy": {
+        "observed": 0.0,
+        "identical": 4,
+        "counts_equal": true
+      },
+      "apparent_stress": {
+        "observed": 1.7044736685707773e-15,
+        "identical": 0,
+        "counts_equal": true
+      }
+    }
+  },
+  "study_stress_drop": {
+    "tolerance": 1e-12,
+    "observed": 8.346661158155445e-15
+  },
+  "end_to_end": {
+    "S velocity": {
+      "instruments": 18,
+      "fitter_within": 10,
+      "seis_misfit_not_larger": 18,
+      "spectra_tolerance": 1e-09,
+      "spectra_observed": 0.2110724580317772,
+      "signal_noise_observed": 5.792906745946163e-14,
+      "even_windows": 0,
+      "signal_noise_observed_odd_windows": 5.792906745946163e-14,
+      "weight_rescaled_observed_odd_windows": 1.5723302589742385e-12,
+      "weight_peak_past_seis_grid": 2,
+      "weight_rescaled_observed": 1.5723302589742385e-12,
+      "compared_frequencies": [
+        43
+      ],
+      "sourcespec_frequencies": [
+        44
+      ],
+      "sourcespec_last_frequency": [
+        31.4255964221421
+      ],
+      "seis_last_frequency": [
+        28.66048457021786
+      ],
+      "identical_station_values": 0,
+      "mw_within": 2,
+      "mw_difference": [
+        0.0004522497389856106,
+        0.006672554780534634,
+        0.0201613677374195
+      ],
+      "fc_ratio_seis_over_sourcespec": [
+        0.5399424509277762,
+        1.1312442206905906
+      ],
+      "fc_ratio_sourcespec_over_seis": [
+        0.8839824166257664,
+        1.8520492291015698
+      ],
+      "misfit_ratio": [
+        0.9916397468779194,
+        0.9999999992596853
+      ],
+      "isolation": {
+        "grid": {
+          "within": 16,
+          "mw_difference_max": 0.0035453632960367187,
+          "fc_ratio": [
+            0.9931217122784309,
+            1.0045283036305308
+          ]
+        },
+        "windows": {
+          "within": 18,
+          "mw_difference_max": 0.00034700280978983145,
+          "fc_ratio": [
+            0.9999813055121476,
+            1.0000002179055991
+          ]
+        },
+        "processing": {
+          "within": 8,
+          "mw_difference_max": 0.022571648686206647,
+          "fc_ratio": [
+            0.9405305280340163,
+            1.014261518510787
+          ]
+        },
+        "spectra": {
+          "within": 5,
+          "mw_difference_max": 0.025110828198209312,
+          "fc_ratio": [
+            0.8740832106162432,
+            6.367770260733179
+          ]
+        },
+        "fitter": {
+          "within": 10,
+          "mw_difference_max": 0.009998173449779824,
+          "fc_ratio": [
+            0.2906964216671029,
+            1.108146418634291
+          ]
+        }
+      },
+      "not_converged": [
+        {
+          "event_id": "38471103",
+          "instrument": "CI.ISA..HHH",
+          "seis_status": 0,
+          "seis_grid_status": 0,
+          "seis_windows_status": 0,
+          "seis_processed_status": 0,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 26.138672589231504
+        }
+      ],
+      "window_samples_differ": [],
+      "seis_instruments": 18,
+      "not_fitted": [],
+      "grid_observed": 1.0770768303311028e-15,
+      "processing_change": 0.24496923765662032,
+      "set_aside": [],
+      "events": [
+        {
+          "event": 38471103,
+          "seis_mw": 3.0732473922646464,
+          "seis_fc": 3.161130104858186,
+          "sourcespec_mw": 3.0679334552854574,
+          "sourcespec_fc": 3.470804919166297,
+          "sourcespec_t_star": 0.018336956631753294,
+          "sourcespec_fc_count": 9
+        },
+        {
+          "event": 38483215,
+          "seis_mw": 3.0514006189355385,
+          "seis_fc": 2.4172457119007205,
+          "sourcespec_mw": 3.06273207421774,
+          "sourcespec_fc": 2.377484473422586,
+          "sourcespec_t_star": 0.007519181231036914,
+          "sourcespec_fc_count": 8
+        }
+      ],
+      "event_fc_ratio_sourcespec_over_seis": [
+        1.097963324518718,
+        0.9835510149909958
+      ],
+      "event_mw_difference": [
+        -0.005313936979189027,
+        0.011331455282201475
+      ],
+      "verdict": "differs: documented deviation (seis-source differences 2, 7; and an input difference of these runs, SourceSpec's own processing of the records)"
+    },
+    "S original": {
+      "instruments": 18,
+      "fitter_within": 12,
+      "seis_misfit_not_larger": 18,
+      "spectra_tolerance": 1e-09,
+      "spectra_observed": 0.21098877319411086,
+      "signal_noise_observed": 5.0125024275952175e-14,
+      "even_windows": 0,
+      "signal_noise_observed_odd_windows": 5.0125024275952175e-14,
+      "weight_rescaled_observed_odd_windows": 1.5719068493787814e-12,
+      "weight_peak_past_seis_grid": 2,
+      "weight_rescaled_observed": 1.5719068493787814e-12,
+      "compared_frequencies": [
+        43
+      ],
+      "sourcespec_frequencies": [
+        44
+      ],
+      "sourcespec_last_frequency": [
+        31.4255964221421
+      ],
+      "seis_last_frequency": [
+        28.66048457021786
+      ],
+      "identical_station_values": 0,
+      "mw_within": 2,
+      "mw_difference": [
+        0.00018161834737506766,
+        0.0068420546450065345,
+        0.023680186245615076
+      ],
+      "fc_ratio_seis_over_sourcespec": [
+        0.509338470036031,
+        1.1288812049784545
+      ],
+      "fc_ratio_sourcespec_over_seis": [
+        0.885832801175112,
+        1.9633309848542544
+      ],
+      "misfit_ratio": [
+        0.9915771274457722,
+        0.9999999999982015
+      ],
+      "isolation": {
+        "grid": {
+          "within": 16,
+          "mw_difference_max": 0.0035453632960367187,
+          "fc_ratio": [
+            0.9931217122784309,
+            1.0045283036305308
+          ]
+        },
+        "windows": {
+          "within": 18,
+          "mw_difference_max": 0.00034700280978983145,
+          "fc_ratio": [
+            0.9999813055121476,
+            1.0000002179055991
+          ]
+        },
+        "processing": {
+          "within": 6,
+          "mw_difference_max": 0.023505139157594446,
+          "fc_ratio": [
+            0.9400643513564612,
+            1.0574514628192144
+          ]
+        },
+        "spectra": {
+          "within": 5,
+          "mw_difference_max": 0.02508890508671202,
+          "fc_ratio": [
+            0.8744997459124154,
+            6.47460661074385
+          ]
+        },
+        "fitter": {
+          "within": 12,
+          "mw_difference_max": 0.02795322803564515,
+          "fc_ratio": [
+            0.30816313242501864,
+            1.0875627183357681
+          ]
+        }
+      },
+      "not_converged": [
+        {
+          "event_id": "38471103",
+          "instrument": "CI.ISA..HHH",
+          "seis_status": 0,
+          "seis_grid_status": 0,
+          "seis_windows_status": 0,
+          "seis_processed_status": 0,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 26.138672589231504
+        }
+      ],
+      "window_samples_differ": [],
+      "seis_instruments": 18,
+      "not_fitted": [],
+      "grid_observed": 1.0770768303311028e-15,
+      "processing_change": 0.23780034036844994,
+      "set_aside": [],
+      "events": [
+        {
+          "event": 38471103,
+          "seis_mw": 3.0732473922646464,
+          "seis_fc": 3.161130104858186,
+          "sourcespec_mw": 3.0611958926375866,
+          "sourcespec_fc": 3.5402868160228596,
+          "sourcespec_t_star": 0.018430209955008495,
+          "sourcespec_fc_count": 9
+        },
+        {
+          "event": 38483215,
+          "seis_mw": 3.0514006189355385,
+          "seis_fc": 2.4172457119007205,
+          "sourcespec_mw": 3.06281113310341,
+          "sourcespec_fc": 2.3742930189517457,
+          "sourcespec_t_star": 0.007507052338602628,
+          "sourcespec_fc_count": 8
+        }
+      ],
+      "event_fc_ratio_sourcespec_over_seis": [
+        1.119943405866771,
+        0.9822307294879012
+      ],
+      "event_mw_difference": [
+        -0.012051499627059759,
+        0.011410514167871533
+      ],
+      "verdict": "differs: documented deviation (seis-source differences 2, 7; and an input difference of these runs, SourceSpec's own processing of the records)"
+    },
+    "P velocity": {
+      "instruments": 23,
+      "fitter_within": 13,
+      "seis_misfit_not_larger": 23,
+      "spectra_tolerance": 1e-09,
+      "spectra_observed": 0.2591261208458411,
+      "signal_noise_observed": 0.2591261208458411,
+      "even_windows": 3,
+      "signal_noise_observed_odd_windows": 3.0764156851728835e-12,
+      "weight_rescaled_observed_odd_windows": 2.105759180725484e-12,
+      "weight_peak_past_seis_grid": 1,
+      "weight_rescaled_observed": 0.07179600360574398,
+      "compared_frequencies": [
+        42,
+        43
+      ],
+      "sourcespec_frequencies": [
+        43,
+        44
+      ],
+      "sourcespec_last_frequency": [
+        30.58339248067979,
+        30.681416174528124,
+        30.9792940014653,
+        31.4255964221421,
+        31.908672821509242,
+        32.49581797212217,
+        32.800466265610815
+      ],
+      "seis_last_frequency": [
+        27.89238544665598,
+        27.981784117959364,
+        28.25345192492985,
+        28.66048457021786,
+        29.101055482677733,
+        29.636538224311966,
+        29.914380770164893
+      ],
+      "identical_station_values": 0,
+      "mw_within": 1,
+      "mw_difference": [
+        0.0003898943544400346,
+        0.012575648028375852,
+        0.06916488547652477
+      ],
+      "fc_ratio_seis_over_sourcespec": [
+        0.11404525476871931,
+        2.561675181035151
+      ],
+      "fc_ratio_sourcespec_over_seis": [
+        0.3903695548144822,
+        8.768448998846756
+      ],
+      "misfit_ratio": [
+        0.9379354722392332,
+        0.9999999991062013
+      ],
+      "isolation": {
+        "grid": {
+          "within": 14,
+          "mw_difference_max": 0.008575059018878672,
+          "fc_ratio": [
+            0.8836919200844404,
+            1.0288466500198774
+          ]
+        },
+        "windows": {
+          "within": 21,
+          "mw_difference_max": 0.02708883468692802,
+          "fc_ratio": [
+            0.9999999719905719,
+            8.729165032018853
+          ]
+        },
+        "processing": {
+          "within": 5,
+          "mw_difference_max": 0.06315962968541289,
+          "fc_ratio": [
+            0.882073096041195,
+            1.0310049464510271
+          ]
+        },
+        "spectra": {
+          "within": 7,
+          "mw_difference_max": 0.10474125541523094,
+          "fc_ratio": [
+            0.8381186930086507,
+            8.024513168574153
+          ]
+        },
+        "fitter": {
+          "within": 13,
+          "mw_difference_max": 0.04268085601736393,
+          "fc_ratio": [
+            0.18875562966825157,
+            1.0965471039368324
+          ]
+        }
+      },
+      "not_converged": [
+        {
+          "event_id": "38471103",
+          "instrument": "CI.CLC..HHH",
+          "seis_status": 4,
+          "seis_grid_status": 4,
+          "seis_windows_status": 4,
+          "seis_processed_status": 4,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 25.767454404757114
+        },
+        {
+          "event_id": "38471103",
+          "instrument": "CI.DAW..HHH",
+          "seis_status": 4,
+          "seis_grid_status": 4,
+          "seis_windows_status": 4,
+          "seis_processed_status": 4,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 37.78187691498165
+        },
+        {
+          "event_id": "38471103",
+          "instrument": "CI.JRC2..HHH",
+          "seis_status": 0,
+          "seis_grid_status": 0,
+          "seis_windows_status": 0,
+          "seis_processed_status": 0,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 30.68141617452811
+        },
+        {
+          "event_id": "38471103",
+          "instrument": "PB.B918..EHH",
+          "seis_status": 0,
+          "seis_grid_status": 0,
+          "seis_windows_status": 0,
+          "seis_processed_status": 0,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 25.438157862843276
+        },
+        {
+          "event_id": "38483215",
+          "instrument": "PB.B918..EHH",
+          "seis_status": 0,
+          "seis_grid_status": 0,
+          "seis_windows_status": 4,
+          "seis_processed_status": 4,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 60.800722623727346
+        }
+      ],
+      "window_samples_differ": [
+        {
+          "event_id": "38483215",
+          "instrument": "PB.B918..EHH",
+          "seis_window_samples": "299",
+          "sourcespec_window_samples": "300"
+        }
+      ],
+      "seis_instruments": 24,
+      "not_fitted": [
+        {
+          "event_id": "38483215",
+          "instrument": "CI.CCA..HHH",
+          "seis_status": 0,
+          "set_aside": "HHZ: clipping: 26.1%",
+          "warnings": "ssp_process_traces WARNING CI.CCA..HHZ broadb: Trace is clipped or significantly distorted: skipping trace"
+        }
+      ],
+      "grid_observed": 1.1957487685232719e-15,
+      "processing_change": 0.3203735934578365,
+      "set_aside": [],
+      "events": [
+        {
+          "event": 38471103,
+          "seis_mw": 2.968890308488492,
+          "seis_fc": 2.760481277685615,
+          "sourcespec_mw": 2.934811320726515,
+          "sourcespec_fc": 2.66978647407732,
+          "sourcespec_t_star": 0.004624950292318538,
+          "sourcespec_fc_count": 12
+        },
+        {
+          "event": 38483215,
+          "seis_mw": 2.875021103374897,
+          "seis_fc": 4.019984029526451,
+          "sourcespec_mw": 2.88255855738925,
+          "sourcespec_fc": 3.6403077915315074,
+          "sourcespec_t_star": 0.010046245921554885,
+          "sourcespec_fc_count": 9
+        }
+      ],
+      "event_fc_ratio_sourcespec_over_seis": [
+        0.9671452929815436,
+        0.9055527994125716
+      ],
+      "event_mw_difference": [
+        -0.03407898776197715,
+        0.007537454014352907
+      ],
+      "verdict": "differs: documented deviation (seis-source differences 1 (the FFT of an even window), 2, 7, 27 (the distance to the sensor), 28 (the window's samples), 26 (SourceSpec's clipping check); 27 and 28 in seis#54; and an input difference of these runs, SourceSpec's own processing of the records)"
+    },
+    "P original": {
+      "instruments": 22,
+      "fitter_within": 12,
+      "seis_misfit_not_larger": 22,
+      "spectra_tolerance": 1e-09,
+      "spectra_observed": 0.2506392049170951,
+      "signal_noise_observed": 0.2506392049170951,
+      "even_windows": 3,
+      "signal_noise_observed_odd_windows": 3.0814186604435265e-12,
+      "weight_rescaled_observed_odd_windows": 2.1163489136310614e-12,
+      "weight_peak_past_seis_grid": 1,
+      "weight_rescaled_observed": 0.08634687731395375,
+      "compared_frequencies": [
+        42,
+        43
+      ],
+      "sourcespec_frequencies": [
+        43,
+        44
+      ],
+      "sourcespec_last_frequency": [
+        30.58339248067979,
+        30.681416174528124,
+        30.9792940014653,
+        31.4255964221421,
+        31.908672821509242,
+        32.49581797212217,
+        32.800466265610815
+      ],
+      "seis_last_frequency": [
+        27.89238544665598,
+        27.981784117959364,
+        28.25345192492985,
+        28.66048457021786,
+        29.101055482677733,
+        29.636538224311966,
+        29.914380770164893
+      ],
+      "identical_station_values": 0,
+      "mw_within": 0,
+      "mw_difference": [
+        0.0012370992436112616,
+        0.012681096515746004,
+        0.10322665225936722
+      ],
+      "fc_ratio_seis_over_sourcespec": [
+        0.2523020876122369,
+        2.6488750760725557
+      ],
+      "fc_ratio_sourcespec_over_seis": [
+        0.37751874712139455,
+        3.9635026783325715
+      ],
+      "misfit_ratio": [
+        0.9574987978966775,
+        0.9999999991394758
+      ],
+      "isolation": {
+        "grid": {
+          "within": 13,
+          "mw_difference_max": 0.008575059018878672,
+          "fc_ratio": [
+            0.8836919200844404,
+            1.0288466500198774
+          ]
+        },
+        "windows": {
+          "within": 20,
+          "mw_difference_max": 0.02708883468692802,
+          "fc_ratio": [
+            0.9999999719905719,
+            8.729165032018853
+          ]
+        },
+        "processing": {
+          "within": 2,
+          "mw_difference_max": 0.06808629292013135,
+          "fc_ratio": [
+            0.13040737493961443,
+            1.0379701408386413
+          ]
+        },
+        "spectra": {
+          "within": 7,
+          "mw_difference_max": 0.10364331385145853,
+          "fc_ratio": [
+            0.8374437821290702,
+            7.878744466843465
+          ]
+        },
+        "fitter": {
+          "within": 12,
+          "mw_difference_max": 0.02326771249296078,
+          "fc_ratio": [
+            0.2279055031126192,
+            1.0468385352345166
+          ]
+        }
+      },
+      "not_converged": [
+        {
+          "event_id": "38471103",
+          "instrument": "CI.CLC..HHH",
+          "seis_status": 4,
+          "seis_grid_status": 4,
+          "seis_windows_status": 4,
+          "seis_processed_status": 4,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 25.767454404757114
+        },
+        {
+          "event_id": "38471103",
+          "instrument": "CI.JRC2..HHH",
+          "seis_status": 0,
+          "seis_grid_status": 0,
+          "seis_windows_status": 0,
+          "seis_processed_status": 0,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 30.68141617452811
+        },
+        {
+          "event_id": "38471103",
+          "instrument": "PB.B918..EHH",
+          "seis_status": 0,
+          "seis_grid_status": 0,
+          "seis_windows_status": 0,
+          "seis_processed_status": 0,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 25.438157862843276
+        },
+        {
+          "event_id": "38483215",
+          "instrument": "PB.B918..EHH",
+          "seis_status": 0,
+          "seis_grid_status": 0,
+          "seis_windows_status": 4,
+          "seis_processed_status": 0,
+          "seis_on_sourcespec_status": 4,
+          "seis_on_sourcespec_fc": 42.06382296534623
+        }
+      ],
+      "window_samples_differ": [
+        {
+          "event_id": "38483215",
+          "instrument": "PB.B918..EHH",
+          "seis_window_samples": "299",
+          "sourcespec_window_samples": "300"
+        }
+      ],
+      "seis_instruments": 24,
+      "not_fitted": [
+        {
+          "event_id": "38471103",
+          "instrument": "CI.DAW..HHH",
+          "seis_status": 4,
+          "set_aside": "",
+          "warnings": "ssp_inversion WARNING CI.DAW..HHH broadb: optimal fc within 0.1% of fc_max: 21.741 ~= 21.741: ignoring inversion results"
+        },
+        {
+          "event_id": "38483215",
+          "instrument": "CI.CCA..HHH",
+          "seis_status": 0,
+          "set_aside": "HHZ: clipping: 17.7%",
+          "warnings": "ssp_process_traces WARNING CI.CCA..HHZ broadb: Trace is clipped or significantly distorted: skipping trace"
+        }
+      ],
+      "grid_observed": 1.1957487685232719e-15,
+      "processing_change": 0.3580957835163764,
+      "set_aside": [],
+      "events": [
+        {
+          "event": 38471103,
+          "seis_mw": 2.968890308488492,
+          "seis_fc": 2.760481277685615,
+          "sourcespec_mw": 2.945597766110043,
+          "sourcespec_fc": 2.4525609239582167,
+          "sourcespec_t_star": 0.0046625329501753885,
+          "sourcespec_fc_count": 11
+        },
+        {
+          "event": 38483215,
+          "seis_mw": 2.875021103374897,
+          "seis_fc": 4.019984029526451,
+          "sourcespec_mw": 2.9055478393646004,
+          "sourcespec_fc": 3.685989815319004,
+          "sourcespec_t_star": 0.008471503828950195,
+          "sourcespec_fc_count": 9
+        }
+      ],
+      "event_fc_ratio_sourcespec_over_seis": [
+        0.8884541053705105,
+        0.9169165320672205
+      ],
+      "event_mw_difference": [
+        -0.02329254237844891,
+        0.030526735989703457
+      ],
+      "verdict": "differs: documented deviation (seis-source differences 1 (the FFT of an even window), 2, 7, 27 (the distance to the sensor), 28 (the window's samples), 26 (SourceSpec's clipping check); 27 and 28 in seis#54; and an input difference of these runs, SourceSpec's own processing of the records)"
+    }
+  },
+  "end_to_end_grid_starts": {
+    "P": [
+      0.5988023952095809,
+      0.6191950464396285,
+      0.625,
+      0.6389776357827476,
+      0.641025641025641,
+      0.6472491909385114,
+      0.6666666666666666
+    ],
+    "S": [
+      0.5988023952095809
+    ]
+  },
+  "verdicts": {
+    "component_spectra": "differs: documented deviation (the even P windows, seis-source difference 1)",
+    "combined_spectra": "differs: documented deviation (the even P windows, seis-source difference 1)",
+    "fits": "differs: documented deviation (TNC stops at a higher misfit, seis-source difference 7)",
+    "derived": "agrees within tolerance",
+    "energy": "differs: documented deviation (the integration rule, seis-source difference 11, and at the even P windows also SourceSpec's FFT, difference 1)",
+    "averages": "agrees within tolerance",
+    "study_stress_drop": "agrees within tolerance"
+  },
+  "settings": {
+    "sourcespec_in_process": {
+      "weighting": "noise",
+      "inv_algorithm": "TNC",
+      "fc_min_max": null,
+      "t_star_min_max": [
+        0.001,
+        0.25
+      ],
+      "free_surface_amplification": 2.0,
+      "rpp": 0.52,
+      "rps": 0.62,
+      "geom_spread_model": "r_power_n",
+      "geom_spread_n_exponent": 1.0,
+      "event": {
+        "hypocenter": {
+          "vp": 6.0,
+          "vs": 3.5,
+          "rho": 2700.0
+        }
+      }
+    },
+    "sourcespec_in_process_note": "all other settings SourceSpec 1.8's defaults; scipy.integrate.cumtrapz, which SourceSpec 1.8 imports and SciPy 1.14 removed, supplied as cumulative_trapezoid, as seis's oracle tests do",
+    "sourcespec_velocity_run": {
+      "S": {
+        "wave_type": "S",
+        "ignore_vertical": true,
+        "correct_instrumental_response": false,
+        "trace_units": "vel",
+        "mis_oriented_channels": "Z, 1, 2",
+        "vp_source": 6.0,
+        "vs_source": 3.5,
+        "vp_stations": 6.0,
+        "vs_stations": 3.5,
+        "vp_tt": 6.0,
+        "vs_tt": 3.5,
+        "rho_source": 2700,
+        "rho_stations": 2700,
+        "free_surface_amplification": 2,
+        "rps": 0.62,
+        "noise_pre_time": 6,
+        "signal_pre_time": 1,
+        "win_length": 5,
+        "weighting": "noise",
+        "t_star_min_max": "0.001, 0.25",
+        "ks": 0.21,
+        "plot_show": false,
+        "plot_save": false,
+        "plot_station_map": false,
+        "bp_freqmin_shortp": 0.1,
+        "bp_freqmax_shortp": 45,
+        "freq1_shortp": 0.5,
+        "freq2_shortp": 30,
+        "bp_freqmin_broadb": 0.1,
+        "bp_freqmax_broadb": 45,
+        "freq1_broadb": 0.5,
+        "freq2_broadb": 30
+      },
+      "P": {
+        "wave_type": "P",
+        "ignore_vertical": false,
+        "correct_instrumental_response": false,
+        "trace_units": "vel",
+        "mis_oriented_channels": "Z, 1, 2",
+        "vp_source": 6.0,
+        "vs_source": 3.5,
+        "vp_stations": 6.0,
+        "vs_stations": 3.5,
+        "vp_tt": 6.0,
+        "vs_tt": 3.5,
+        "rho_source": 2700,
+        "rho_stations": 2700,
+        "free_surface_amplification": 2,
+        "rps": 0.62,
+        "noise_pre_time": 6,
+        "signal_pre_time": 1,
+        "win_length": 5,
+        "weighting": "noise",
+        "t_star_min_max": "0.001, 0.25",
+        "ks": 0.21,
+        "plot_show": false,
+        "plot_save": false,
+        "plot_station_map": false,
+        "bp_freqmin_shortp": 0.1,
+        "bp_freqmax_shortp": 45,
+        "freq1_shortp": 0.5,
+        "freq2_shortp": 30,
+        "bp_freqmin_broadb": 0.1,
+        "bp_freqmax_broadb": 45,
+        "freq1_broadb": 0.5,
+        "freq2_broadb": 30,
+        "rpp": 0.52,
+        "kp": 0.32
+      }
+    },
+    "sourcespec_original_run": {
+      "S": {
+        "wave_type": "S",
+        "ignore_vertical": true,
+        "correct_instrumental_response": true,
+        "trace_units": "auto",
+        "mis_oriented_channels": "Z, 1, 2",
+        "vp_source": 6.0,
+        "vs_source": 3.5,
+        "vp_stations": 6.0,
+        "vs_stations": 3.5,
+        "vp_tt": 6.0,
+        "vs_tt": 3.5,
+        "rho_source": 2700,
+        "rho_stations": 2700,
+        "free_surface_amplification": 2,
+        "rps": 0.62,
+        "noise_pre_time": 6,
+        "signal_pre_time": 1,
+        "win_length": 5,
+        "weighting": "noise",
+        "t_star_min_max": "0.001, 0.25",
+        "ks": 0.21,
+        "plot_show": false,
+        "plot_save": false,
+        "plot_station_map": false,
+        "bp_freqmin_shortp": 0.1,
+        "bp_freqmax_shortp": 45,
+        "freq1_shortp": 0.5,
+        "freq2_shortp": 30,
+        "bp_freqmin_broadb": 0.1,
+        "bp_freqmax_broadb": 45,
+        "freq1_broadb": 0.5,
+        "freq2_broadb": 30
+      },
+      "P": {
+        "wave_type": "P",
+        "ignore_vertical": false,
+        "correct_instrumental_response": true,
+        "trace_units": "auto",
+        "mis_oriented_channels": "Z, 1, 2",
+        "vp_source": 6.0,
+        "vs_source": 3.5,
+        "vp_stations": 6.0,
+        "vs_stations": 3.5,
+        "vp_tt": 6.0,
+        "vs_tt": 3.5,
+        "rho_source": 2700,
+        "rho_stations": 2700,
+        "free_surface_amplification": 2,
+        "rps": 0.62,
+        "noise_pre_time": 6,
+        "signal_pre_time": 1,
+        "win_length": 5,
+        "weighting": "noise",
+        "t_star_min_max": "0.001, 0.25",
+        "ks": 0.21,
+        "plot_show": false,
+        "plot_save": false,
+        "plot_station_map": false,
+        "bp_freqmin_shortp": 0.1,
+        "bp_freqmax_shortp": 45,
+        "freq1_shortp": 0.5,
+        "freq2_shortp": 30,
+        "bp_freqmin_broadb": 0.1,
+        "bp_freqmax_broadb": 45,
+        "freq1_broadb": 0.5,
+        "freq2_broadb": 30,
+        "rpp": 0.52,
+        "kp": 0.32
+      }
+    }
+  }
+}

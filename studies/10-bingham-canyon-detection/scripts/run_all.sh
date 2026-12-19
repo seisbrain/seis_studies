@@ -18,11 +18,28 @@ bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 $PY scripts/01_bingham.py
 $PY scripts/02_figures.py
 
+# The oracles, stage by stage on seis's output and then chained: ObsPy, filterpicker 1.1.0,
+# PyOcto 0.2.2 and Hypoinverse 1.41 (hyp2000 from SEIS_BIN_DIR: REPRODUCE.md). After the seis
+# scripts: it first checks that its copy of the seis steps reproduces the results this run wrote.
+$PY scripts/40_oracle_chain.py         # results/oracle_*.csv|json
+
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
+
+# Optional: CHECK_COMMITTED=1 fails unless this run reproduced what is committed in results/ and the
+# CSVs of fig/, staged or not, with no new files (tools/check_committed.py). A rerun on the study's
+# own seis commit must reproduce them all (CONTRIBUTING.md, "Running a study"). If a seis step records
+# wall-clock times, add --timed FILE:PATH for each (for example --timed summary.json:*.seconds).
+# No step of this study records wall-clock times.
+if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
+  CHECK_TOOL=tools/check_committed.py
+  [ -f "$CHECK_TOOL" ] || CHECK_TOOL=../../tools/check_committed.py
+  [ -f "$CHECK_TOOL" ] || { echo "CHECK_COMMITTED=1 needs a checkout of seis_studies" >&2; exit 1; }
+  $PY "$CHECK_TOOL"
+fi
 
 # Last: record the environment. Add --program "NAME=VERSION" for every
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109"
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "bbe14a08591c0b98bf95f18a02dc7ee951f35109" --program "ObsPy=1.5.2" --program "filterpicker=1.1.0" --program "PyOcto=0.2.2" --program "Hypoinverse=1.41"

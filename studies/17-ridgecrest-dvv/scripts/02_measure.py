@@ -53,7 +53,8 @@ for (sta, method), g in daily.groupby(["station", "method"]):
     pre = series.loc[:"2019-07-03"]
     between = series["2019-07-05"]
     late = series.loc["2019-07-07":]
-    metrics.append(dict(station=sta, method=method, pre=pre.mean(), sigma=pre.std(),
+    # The SD with NumPy: pandas' std would use bottleneck where it is installed, which rounds differently.
+    metrics.append(dict(station=sta, method=method, pre=pre.mean(), sigma=np.std(pre.to_numpy(), ddof=1),
                         between=between, change=between-pre.mean(), minimum=late.min(),
                         date=late.idxmin(), drop=late.min()-between, last=late.index[-1],
                         end=late.iloc[-1], remaining=late.iloc[-1]-pre.mean(),
