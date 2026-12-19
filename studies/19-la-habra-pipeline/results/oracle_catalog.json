@@ -1,0 +1,3698 @@
+{
+  "association": {
+    "default": {
+      "seis_events": 143,
+      "oracle_events": 143,
+      "same_picks": 143,
+      "seis_assignments": 3076,
+      "oracle_assignments": 3076,
+      "time": 0.0,
+      "horizontal": 0.0,
+      "depth": 0.0,
+      "identical": 143,
+      "residual": 0.0,
+      "limits": {
+        "event count": {
+          "tolerance": 1,
+          "observed": 0,
+          "met": true
+        },
+        "origin time, s": {
+          "tolerance": 1e-06,
+          "observed": 0.0,
+          "met": true
+        },
+        "epicentre, m": {
+          "tolerance": 0.001,
+          "observed": 0.0,
+          "met": true
+        },
+        "depth, m": {
+          "tolerance": 0.001,
+          "observed": 0.0,
+          "met": true
+        },
+        "residual, s": {
+          "tolerance": 1e-06,
+          "observed": 0.0,
+          "met": true
+        },
+        "events with the same picks": {
+          "tolerance": 135.85,
+          "observed": 143,
+          "met": true
+        }
+      },
+      "verdict": "identical"
+    },
+    "legacy_pyocto": {
+      "seis_events": 143,
+      "oracle_events": 143,
+      "same_picks": 143,
+      "seis_assignments": 3076,
+      "oracle_assignments": 3076,
+      "time": 0.0,
+      "horizontal": 0.0,
+      "depth": 0.0,
+      "identical": 143,
+      "residual": 0.0,
+      "limits": {
+        "event count": {
+          "tolerance": 0,
+          "observed": 0,
+          "met": true
+        },
+        "origin time, s": {
+          "tolerance": 0,
+          "observed": 0.0,
+          "met": true
+        },
+        "epicentre, m": {
+          "tolerance": 0,
+          "observed": 0.0,
+          "met": true
+        },
+        "depth, m": {
+          "tolerance": 0,
+          "observed": 0.0,
+          "met": true
+        },
+        "residual, s": {
+          "tolerance": 0,
+          "observed": 0.0,
+          "met": true
+        },
+        "events with the same picks": {
+          "tolerance": 143,
+          "observed": 143,
+          "met": true
+        }
+      },
+      "verdict": "identical"
+    },
+    "stations": 17,
+    "picks": 5178,
+    "time_before": 38.42801533128877
+  },
+  "location": {
+    "events": 143,
+    "seis's own inputs, default": {
+      "events": 143,
+      "located_by_both": 143,
+      "events_within": 48,
+      "origins_within": 50,
+      "origins_as_printed": 0,
+      "events_beyond": {
+        "located": 0,
+        "horizontal": 78,
+        "depth": 74,
+        "time": 60,
+        "rms": 43,
+        "gap": 21,
+        "error": 52,
+        "residual": 78,
+        "weight": 63,
+        "distance": 62,
+        "azimuth": 39,
+        "takeoff": 68
+      },
+      "largest": {
+        "horizontal": 3558.867082795404,
+        "depth": 9991.628865656941,
+        "time": 0.447577,
+        "rms": 0.4568253334826088,
+        "gap": 78.54544756151637,
+        "error": 43952.38241822241,
+        "residual": 2.279430419387489,
+        "weight": 1.11,
+        "distance": 3317.755002999267,
+        "azimuth": 82.90988931820203,
+        "takeoff": 80.832736888044
+      },
+      "median": {
+        "horizontal": 58.002623487554125,
+        "depth": 117.50302212727911,
+        "time": 0.011289,
+        "rms": 0.0036037535374707774
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "weight_tolerance_on_the_residual_taper": 0.04,
+      "arrivals": 3076,
+      "flips": 91,
+      "flips_tolerance": 61.52,
+      "verdict": "none: not the original's input (its phase cards hold 0.01 s, and its trials and model are rounded)"
+    },
+    "the card times, default": {
+      "events": 143,
+      "located_by_both": 143,
+      "events_within": 50,
+      "origins_within": 52,
+      "origins_as_printed": 0,
+      "events_beyond": {
+        "located": 0,
+        "horizontal": 78,
+        "depth": 74,
+        "time": 57,
+        "rms": 43,
+        "gap": 21,
+        "error": 52,
+        "residual": 78,
+        "weight": 63,
+        "distance": 62,
+        "azimuth": 39,
+        "takeoff": 68
+      },
+      "largest": {
+        "horizontal": 3558.8698318159327,
+        "depth": 9991.628537757108,
+        "time": 0.445877,
+        "rms": 0.45682523755404564,
+        "gap": 78.54545480606578,
+        "error": 43952.38230482802,
+        "residual": 2.279430419613902,
+        "weight": 1.11,
+        "distance": 3317.7550606157565,
+        "azimuth": 82.91053265546333,
+        "takeoff": 80.83273764010414
+      },
+      "median": {
+        "horizontal": 58.00267496114751,
+        "depth": 117.50316054982068,
+        "time": 0.010193,
+        "rms": 0.0036036148845005056
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "weight_tolerance_on_the_residual_taper": 0.04,
+      "arrivals": 3076,
+      "flips": 91,
+      "flips_tolerance": 61.52,
+      "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)"
+    },
+    "every input as Hypoinverse read it, default": {
+      "events": 143,
+      "located_by_both": 143,
+      "events_within": 61,
+      "origins_within": 63,
+      "origins_as_printed": 0,
+      "events_beyond": {
+        "located": 0,
+        "horizontal": 68,
+        "depth": 66,
+        "time": 53,
+        "rms": 44,
+        "gap": 19,
+        "error": 49,
+        "residual": 68,
+        "weight": 59,
+        "distance": 53,
+        "azimuth": 38,
+        "takeoff": 65
+      },
+      "largest": {
+        "horizontal": 10987.613000872052,
+        "depth": 10012.90111101307,
+        "time": 1.609284,
+        "rms": 0.46113844209425725,
+        "gap": 78.98230149358528,
+        "error": 53361.271688404275,
+        "residual": 2.2763956806890366,
+        "weight": 1.11,
+        "distance": 10700.398158673739,
+        "azimuth": 118.72192486385296,
+        "takeoff": 80.83731123266455
+      },
+      "median": {
+        "horizontal": 45.92668815222225,
+        "depth": 79.75795521492364,
+        "time": 0.01069,
+        "rms": 0.0036845456935337417
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "weight_tolerance_on_the_residual_taper": 0.04,
+      "arrivals": 3076,
+      "flips": 92,
+      "flips_tolerance": 61.52,
+      "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)"
+    },
+    "the card times, legacy": {
+      "events": 143,
+      "located_by_both": 143,
+      "events_within": 38,
+      "origins_within": 53,
+      "origins_as_printed": 3,
+      "events_beyond": {
+        "located": 0,
+        "horizontal": 80,
+        "depth": 67,
+        "time": 54,
+        "rms": 39,
+        "gap": 25,
+        "error": 51,
+        "residual": 74,
+        "weight": 79,
+        "distance": 58,
+        "azimuth": 41,
+        "takeoff": 65
+      },
+      "largest": {
+        "horizontal": 3598.5834271187937,
+        "depth": 9979.694198451649,
+        "time": 0.440666,
+        "rms": 0.45805883538469333,
+        "gap": 79.0,
+        "error": 18857.907625316606,
+        "residual": 2.2809918535007667,
+        "weight": 1.11,
+        "distance": 3305.9022311036783,
+        "azimuth": 116.0,
+        "takeoff": 80.88590779103149
+      },
+      "median": {
+        "horizontal": 61.34745568223136,
+        "depth": 88.20789197184968,
+        "time": 0.009741,
+        "rms": 0.0038176501312978117
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 1.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "weight_tolerance_on_the_residual_taper": 0.02,
+      "arrivals": 3076,
+      "flips": 106,
+      "flips_tolerance": 61.52,
+      "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)"
+    },
+    "every input as Hypoinverse read it, legacy": {
+      "events": 143,
+      "located_by_both": 143,
+      "events_within": 67,
+      "origins_within": 73,
+      "origins_as_printed": 21,
+      "events_beyond": {
+        "located": 0,
+        "horizontal": 63,
+        "depth": 60,
+        "time": 43,
+        "rms": 39,
+        "gap": 23,
+        "error": 44,
+        "residual": 64,
+        "weight": 65,
+        "distance": 52,
+        "azimuth": 33,
+        "takeoff": 59
+      },
+      "largest": {
+        "horizontal": 11135.072538733086,
+        "depth": 10073.576839528505,
+        "time": 1.662933,
+        "rms": 0.46227869838583424,
+        "gap": 81.0,
+        "error": 53933.84015600826,
+        "residual": 2.2722907454430286,
+        "weight": 1.11,
+        "distance": 10909.493041787018,
+        "azimuth": 126.0,
+        "takeoff": 80.85777188904348
+      },
+      "median": {
+        "horizontal": 37.09248641054379,
+        "depth": 52.348449468210674,
+        "time": 0.004914,
+        "rms": 0.0037702311614870587
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 1.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "weight_tolerance_on_the_residual_taper": 0.02,
+      "arrivals": 3076,
+      "flips": 89,
+      "flips_tolerance": 61.52,
+      "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)"
+    },
+    "ties": {
+      "note": "CRH layers (top, next top, km below the model top) whose velocity at 0.01 km/s equals the next layer's, in the files of seis's reference wrapper; in_full: pairs equal in the study's model itself",
+      "p": [
+        [
+          34.0,
+          35.0
+        ],
+        [
+          35.0,
+          36.0
+        ],
+        [
+          37.0,
+          38.0
+        ],
+        [
+          39.0,
+          40.0
+        ],
+        [
+          40.0,
+          41.0
+        ],
+        [
+          42.0,
+          43.0
+        ],
+        [
+          43.0,
+          44.0
+        ],
+        [
+          45.0,
+          46.0
+        ],
+        [
+          46.0,
+          47.0
+        ],
+        [
+          48.0,
+          49.0
+        ],
+        [
+          49.0,
+          50.0
+        ],
+        [
+          51.0,
+          52.0
+        ],
+        [
+          53.0,
+          54.0
+        ],
+        [
+          54.0,
+          55.0
+        ],
+        [
+          56.0,
+          57.0
+        ],
+        [
+          57.0,
+          58.0
+        ],
+        [
+          59.0,
+          60.0
+        ]
+      ],
+      "s": [
+        [
+          6.0,
+          7.0
+        ],
+        [
+          14.0,
+          15.0
+        ],
+        [
+          22.0,
+          23.0
+        ],
+        [
+          30.0,
+          31.0
+        ],
+        [
+          33.0,
+          34.0
+        ],
+        [
+          34.0,
+          35.0
+        ],
+        [
+          36.0,
+          37.0
+        ],
+        [
+          37.0,
+          38.0
+        ],
+        [
+          38.0,
+          39.0
+        ],
+        [
+          40.0,
+          41.0
+        ],
+        [
+          41.0,
+          42.0
+        ],
+        [
+          42.0,
+          43.0
+        ],
+        [
+          43.0,
+          44.0
+        ],
+        [
+          45.0,
+          46.0
+        ],
+        [
+          46.0,
+          47.0
+        ],
+        [
+          47.0,
+          48.0
+        ],
+        [
+          48.0,
+          49.0
+        ],
+        [
+          50.0,
+          51.0
+        ],
+        [
+          51.0,
+          52.0
+        ],
+        [
+          52.0,
+          53.0
+        ],
+        [
+          53.0,
+          54.0
+        ],
+        [
+          55.0,
+          56.0
+        ],
+        [
+          56.0,
+          57.0
+        ],
+        [
+          57.0,
+          58.0
+        ],
+        [
+          58.0,
+          59.0
+        ]
+      ],
+      "in_full": {
+        "p": 0,
+        "s": 0
+      }
+    },
+    "files": {
+      "the wrapper's, 0.01 km/s": {
+        "equal adjacent velocities": {
+          "p": [
+            [
+              34.0,
+              35.0
+            ],
+            [
+              35.0,
+              36.0
+            ],
+            [
+              37.0,
+              38.0
+            ],
+            [
+              39.0,
+              40.0
+            ],
+            [
+              40.0,
+              41.0
+            ],
+            [
+              42.0,
+              43.0
+            ],
+            [
+              43.0,
+              44.0
+            ],
+            [
+              45.0,
+              46.0
+            ],
+            [
+              46.0,
+              47.0
+            ],
+            [
+              48.0,
+              49.0
+            ],
+            [
+              49.0,
+              50.0
+            ],
+            [
+              51.0,
+              52.0
+            ],
+            [
+              53.0,
+              54.0
+            ],
+            [
+              54.0,
+              55.0
+            ],
+            [
+              56.0,
+              57.0
+            ],
+            [
+              57.0,
+              58.0
+            ],
+            [
+              59.0,
+              60.0
+            ]
+          ],
+          "s": [
+            [
+              6.0,
+              7.0
+            ],
+            [
+              14.0,
+              15.0
+            ],
+            [
+              22.0,
+              23.0
+            ],
+            [
+              30.0,
+              31.0
+            ],
+            [
+              33.0,
+              34.0
+            ],
+            [
+              34.0,
+              35.0
+            ],
+            [
+              36.0,
+              37.0
+            ],
+            [
+              37.0,
+              38.0
+            ],
+            [
+              38.0,
+              39.0
+            ],
+            [
+              40.0,
+              41.0
+            ],
+            [
+              41.0,
+              42.0
+            ],
+            [
+              42.0,
+              43.0
+            ],
+            [
+              43.0,
+              44.0
+            ],
+            [
+              45.0,
+              46.0
+            ],
+            [
+              46.0,
+              47.0
+            ],
+            [
+              47.0,
+              48.0
+            ],
+            [
+              48.0,
+              49.0
+            ],
+            [
+              50.0,
+              51.0
+            ],
+            [
+              51.0,
+              52.0
+            ],
+            [
+              52.0,
+              53.0
+            ],
+            [
+              53.0,
+              54.0
+            ],
+            [
+              55.0,
+              56.0
+            ],
+            [
+              56.0,
+              57.0
+            ],
+            [
+              57.0,
+              58.0
+            ],
+            [
+              58.0,
+              59.0
+            ]
+          ]
+        },
+        "the original against itself": {
+          "trial 0.01' north": {
+            "events_within": 70,
+            "origins_within": 91,
+            "largest": {
+              "horizontal": 1086.0362224730807,
+              "depth": 1960.0000000000005,
+              "time": 0.09,
+              "rms": 0.39999999999999997,
+              "gap": 7.0,
+              "error": 29285.5,
+              "residual": 2.25,
+              "weight": 1.05,
+              "distance": 1099.951262983143,
+              "azimuth": 7.0,
+              "takeoff": 80.0
+            },
+            "median": {
+              "horizontal": 24.066564136864613,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "trial 0.01' south": {
+            "events_within": 81,
+            "origins_within": 96,
+            "largest": {
+              "horizontal": 11393.575473014474,
+              "depth": 2050.0,
+              "time": 1.62,
+              "rms": 0.41999999999999993,
+              "gap": 7.0,
+              "error": 17725.5,
+              "residual": 2.25,
+              "weight": 1.11,
+              "distance": 10999.512629831404,
+              "azimuth": 38.0,
+              "takeoff": 84.0
+            },
+            "median": {
+              "horizontal": 18.486801338222094,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "trial 0.01' east": {
+            "events_within": 80,
+            "origins_within": 102,
+            "largest": {
+              "horizontal": 11459.906766804224,
+              "depth": 1960.0000000000005,
+              "time": 1.65,
+              "rms": 0.41999999999999993,
+              "gap": 5.0,
+              "error": 18395.5,
+              "residual": 1.88,
+              "weight": 1.06,
+              "distance": 11099.508199193506,
+              "azimuth": 38.0,
+              "takeoff": 84.0
+            },
+            "median": {
+              "horizontal": 18.48687100393633,
+              "depth": 10.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "trial 0.01' west": {
+            "events_within": 82,
+            "origins_within": 102,
+            "largest": {
+              "horizontal": 11429.118023382442,
+              "depth": 1990.0,
+              "time": 1.64,
+              "rms": 0.41999999999999993,
+              "gap": 7.0,
+              "error": 14925.5,
+              "residual": 1.87,
+              "weight": 1.1,
+              "distance": 11099.508199193506,
+              "azimuth": 38.0,
+              "takeoff": 67.0
+            },
+            "median": {
+              "horizontal": 18.486932166940797,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "restart from its own solution": {
+            "events_within": 51,
+            "origins_within": 69,
+            "largest": {
+              "horizontal": 2171.6402423062955,
+              "depth": 11220.0,
+              "time": 0.55,
+              "rms": 0.13,
+              "gap": 49.0,
+              "error": 34609.5,
+              "residual": 1.72,
+              "weight": 1.13,
+              "distance": 2099.906956604178,
+              "azimuth": 50.0,
+              "takeoff": 84.0
+            },
+            "median": {
+              "horizontal": 40.059090411834944,
+              "depth": 30.0,
+              "time": 0.01,
+              "rms": 0.0
+            }
+          }
+        },
+        "largest change of the original": {
+          "horizontal": 11459.906766804224,
+          "depth": 11220.0,
+          "time": 1.65
+        },
+        "original's iterations reaching a tie": 70,
+        "default": {
+          "events": 143,
+          "located_by_both": 143,
+          "events_within": 61,
+          "origins_within": 63,
+          "origins_as_printed": 0,
+          "events_beyond": {
+            "located": 0,
+            "horizontal": 68,
+            "depth": 66,
+            "time": 53,
+            "rms": 44,
+            "gap": 19,
+            "error": 49,
+            "residual": 68,
+            "weight": 59,
+            "distance": 53,
+            "azimuth": 38,
+            "takeoff": 65
+          },
+          "largest": {
+            "horizontal": 10987.613000872052,
+            "depth": 10012.90111101307,
+            "time": 1.609284,
+            "rms": 0.46113844209425725,
+            "gap": 78.98230149358528,
+            "error": 53361.271688404275,
+            "residual": 2.2763956806890366,
+            "weight": 1.11,
+            "distance": 10700.398158673739,
+            "azimuth": 118.72192486385296,
+            "takeoff": 80.83731123266455
+          },
+          "median": {
+            "horizontal": 45.92668815222225,
+            "depth": 79.75795521492364,
+            "time": 0.01069,
+            "rms": 0.0036845456935337417
+          },
+          "tolerance": {
+            "horizontal": 50.0,
+            "depth": 100.0,
+            "time": 0.015,
+            "rms": 0.011,
+            "gap": 2.0,
+            "error": 30.0,
+            "residual": 0.025,
+            "weight": 0.01,
+            "distance": 100.0,
+            "azimuth": 1.5,
+            "takeoff": 2.0
+          },
+          "weight_tolerance_on_the_residual_taper": 0.04,
+          "arrivals": 3076,
+          "flips": 92,
+          "flips_tolerance": 61.52,
+          "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)",
+          "same_stop_iteration": 48,
+          "outside_with_another_stop": 68,
+          "ended_at_the_originals_iteration": {
+            "note": "the events outside that stop elsewhere, ended at the original's iteration by the first of the thresholds tried that does; the others as they are",
+            "reached": 51,
+            "not_reached": 17,
+            "within_then": 5,
+            "still_outside": 77,
+            "still_outside_not_reached": 17,
+            "still_outside_origins": 73,
+            "still_outside_within_the_originals_spread": 29,
+            "still_outside_largest": {
+              "horizontal": 10987.613000872052,
+              "depth": 10068.268228790308,
+              "time": 1.609284,
+              "rms": 0.46113844209425725
+            },
+            "events_within": 66,
+            "origins_within": 70,
+            "events_beyond": {
+              "located": 0,
+              "horizontal": 65,
+              "depth": 62,
+              "time": 53,
+              "rms": 39,
+              "gap": 19,
+              "error": 47,
+              "residual": 64,
+              "weight": 54,
+              "distance": 49,
+              "azimuth": 42,
+              "takeoff": 62
+            },
+            "flips": 88,
+            "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)"
+          },
+          "outside_visiting_a_tie": 57,
+          "within_visiting_a_tie": 13
+        },
+        "legacy": {
+          "events": 143,
+          "located_by_both": 143,
+          "events_within": 67,
+          "origins_within": 73,
+          "origins_as_printed": 21,
+          "events_beyond": {
+            "located": 0,
+            "horizontal": 63,
+            "depth": 60,
+            "time": 43,
+            "rms": 39,
+            "gap": 23,
+            "error": 44,
+            "residual": 64,
+            "weight": 65,
+            "distance": 52,
+            "azimuth": 33,
+            "takeoff": 59
+          },
+          "largest": {
+            "horizontal": 11135.072538733086,
+            "depth": 10073.576839528505,
+            "time": 1.662933,
+            "rms": 0.46227869838583424,
+            "gap": 81.0,
+            "error": 53933.84015600826,
+            "residual": 2.2722907454430286,
+            "weight": 1.11,
+            "distance": 10909.493041787018,
+            "azimuth": 126.0,
+            "takeoff": 80.85777188904348
+          },
+          "median": {
+            "horizontal": 37.09248641054379,
+            "depth": 52.348449468210674,
+            "time": 0.004914,
+            "rms": 0.0037702311614870587
+          },
+          "tolerance": {
+            "horizontal": 50.0,
+            "depth": 100.0,
+            "time": 0.015,
+            "rms": 0.011,
+            "gap": 1.0,
+            "error": 30.0,
+            "residual": 0.025,
+            "weight": 0.01,
+            "distance": 100.0,
+            "azimuth": 1.5,
+            "takeoff": 2.0
+          },
+          "weight_tolerance_on_the_residual_taper": 0.02,
+          "arrivals": 3076,
+          "flips": 89,
+          "flips_tolerance": 61.52,
+          "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)",
+          "same_stop_iteration": 51,
+          "outside_with_another_stop": 66,
+          "ended_at_the_originals_iteration": {
+            "note": "the events outside that stop elsewhere, ended at the original's iteration by the first of the thresholds tried that does; the others as they are",
+            "reached": 37,
+            "not_reached": 29,
+            "within_then": 5,
+            "still_outside": 71,
+            "still_outside_not_reached": 29,
+            "still_outside_origins": 65,
+            "still_outside_within_the_originals_spread": 24,
+            "still_outside_largest": {
+              "horizontal": 11135.072538733086,
+              "depth": 10073.576839528505,
+              "time": 1.662933,
+              "rms": 0.46227869838583424
+            },
+            "events_within": 72,
+            "origins_within": 78,
+            "events_beyond": {
+              "located": 0,
+              "horizontal": 59,
+              "depth": 57,
+              "time": 43,
+              "rms": 38,
+              "gap": 25,
+              "error": 45,
+              "residual": 62,
+              "weight": 60,
+              "distance": 51,
+              "azimuth": 36,
+              "takeoff": 55
+            },
+            "flips": 86,
+            "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)"
+          },
+          "outside_visiting_a_tie": 59,
+          "within_visiting_a_tie": 11
+        }
+      },
+      "ties merged": {
+        "equal adjacent velocities": {
+          "p": [],
+          "s": []
+        },
+        "the original against itself": {
+          "trial 0.01' north": {
+            "events_within": 84,
+            "origins_within": 106,
+            "largest": {
+              "horizontal": 1086.0362224730807,
+              "depth": 1740.0,
+              "time": 0.15,
+              "rms": 0.06000000000000005,
+              "gap": 7.0,
+              "error": 5309.5,
+              "residual": 0.39,
+              "weight": 0.5199999999999999,
+              "distance": 1099.951262983143,
+              "azimuth": 7.0,
+              "takeoff": 26.0
+            },
+            "median": {
+              "horizontal": 24.06158914744446,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "trial 0.01' south": {
+            "events_within": 79,
+            "origins_within": 105,
+            "largest": {
+              "horizontal": 710.0131628453474,
+              "depth": 1450.0,
+              "time": 0.15,
+              "rms": 0.03,
+              "gap": 2.0,
+              "error": 4134.0,
+              "residual": 0.32999999999999996,
+              "weight": 0.33999999999999997,
+              "distance": 399.9822774484189,
+              "azimuth": 7.0,
+              "takeoff": 23.0
+            },
+            "median": {
+              "horizontal": 24.061909632646437,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "trial 0.01' east": {
+            "events_within": 87,
+            "origins_within": 115,
+            "largest": {
+              "horizontal": 293.63916144154456,
+              "depth": 1410.0,
+              "time": 0.06,
+              "rms": 0.01999999999999999,
+              "gap": 2.0,
+              "error": 3384.0,
+              "residual": 0.38,
+              "weight": 0.35000000000000003,
+              "distance": 299.9867080863173,
+              "azimuth": 7.0,
+              "takeoff": 18.0
+            },
+            "median": {
+              "horizontal": 18.4868639864278,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "trial 0.01' west": {
+            "events_within": 80,
+            "origins_within": 107,
+            "largest": {
+              "horizontal": 1323.4772074391642,
+              "depth": 1700.0,
+              "time": 0.25,
+              "rms": 0.050000000000000044,
+              "gap": 9.0,
+              "error": 4099.5,
+              "residual": 0.62,
+              "weight": 0.99,
+              "distance": 1199.9468323452445,
+              "azimuth": 6.0,
+              "takeoff": 28.0
+            },
+            "median": {
+              "horizontal": 24.068221537951654,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "restart from its own solution": {
+            "events_within": 58,
+            "origins_within": 93,
+            "largest": {
+              "horizontal": 11024.157306639276,
+              "depth": 5060.0,
+              "time": 2.15,
+              "rms": 0.43999999999999995,
+              "gap": 48.0,
+              "error": 34609.5,
+              "residual": 3.07,
+              "weight": 1.12,
+              "distance": 10699.525921745086,
+              "azimuth": 109.0,
+              "takeoff": 60.0
+            },
+            "median": {
+              "horizontal": 24.06729872431873,
+              "depth": 30.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          }
+        },
+        "largest change of the original": {
+          "horizontal": 11024.157306639276,
+          "depth": 5060.0,
+          "time": 2.15
+        },
+        "default": {
+          "events": 143,
+          "located_by_both": 143,
+          "events_within": 93,
+          "origins_within": 104,
+          "origins_as_printed": 3,
+          "events_beyond": {
+            "located": 0,
+            "horizontal": 25,
+            "depth": 24,
+            "time": 16,
+            "rms": 4,
+            "gap": 2,
+            "error": 13,
+            "residual": 18,
+            "weight": 19,
+            "distance": 15,
+            "azimuth": 8,
+            "takeoff": 21
+          },
+          "largest": {
+            "horizontal": 555.9882273223733,
+            "depth": 3776.5674860823583,
+            "time": 0.117444,
+            "rms": 0.03226857400375929,
+            "gap": 2.267718732122262,
+            "error": 3472.668573288768,
+            "residual": 0.808404264322192,
+            "weight": 1.003251106649069,
+            "distance": 612.8593033273349,
+            "azimuth": 10.33797488725179,
+            "takeoff": 26.12399505745657
+          },
+          "median": {
+            "horizontal": 19.31463677787713,
+            "depth": 19.032959689066047,
+            "time": 0.005461,
+            "rms": 0.0025201383755042994
+          },
+          "tolerance": {
+            "horizontal": 50.0,
+            "depth": 100.0,
+            "time": 0.015,
+            "rms": 0.011,
+            "gap": 2.0,
+            "error": 30.0,
+            "residual": 0.025,
+            "weight": 0.01,
+            "distance": 100.0,
+            "azimuth": 1.5,
+            "takeoff": 2.0
+          },
+          "weight_tolerance_on_the_residual_taper": 0.04,
+          "arrivals": 3076,
+          "flips": 71,
+          "flips_tolerance": 61.52,
+          "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)",
+          "same_stop_iteration": 71,
+          "outside_with_another_stop": 38,
+          "ended_at_the_originals_iteration": {
+            "note": "the events outside that stop elsewhere, ended at the original's iteration by the first of the thresholds tried that does; the others as they are",
+            "reached": 32,
+            "not_reached": 6,
+            "within_then": 14,
+            "still_outside": 36,
+            "still_outside_not_reached": 6,
+            "still_outside_origins": 28,
+            "still_outside_within_the_originals_spread": 21,
+            "still_outside_largest": {
+              "horizontal": 727.9259304341482,
+              "depth": 2717.0379762911307,
+              "time": 0.075924,
+              "rms": 0.027386012701691442
+            },
+            "events_within": 107,
+            "origins_within": 115,
+            "events_beyond": {
+              "located": 0,
+              "horizontal": 20,
+              "depth": 19,
+              "time": 8,
+              "rms": 2,
+              "gap": 2,
+              "error": 9,
+              "residual": 16,
+              "weight": 12,
+              "distance": 12,
+              "azimuth": 9,
+              "takeoff": 19
+            },
+            "flips": 58,
+            "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff)"
+          }
+        },
+        "legacy": {
+          "events": 143,
+          "located_by_both": 143,
+          "events_within": 106,
+          "origins_within": 121,
+          "origins_as_printed": 51,
+          "events_beyond": {
+            "located": 0,
+            "horizontal": 14,
+            "depth": 17,
+            "time": 4,
+            "rms": 2,
+            "gap": 1,
+            "error": 10,
+            "residual": 15,
+            "weight": 27,
+            "distance": 9,
+            "azimuth": 4,
+            "takeoff": 15
+          },
+          "largest": {
+            "horizontal": 906.0136172131412,
+            "depth": 1211.7615550358214,
+            "time": 0.176038,
+            "rms": 0.05436961866396889,
+            "gap": 18.0,
+            "error": 1193.4444715267582,
+            "residual": 0.2960380465782985,
+            "weight": 0.8807924310548589,
+            "distance": 915.6593642125947,
+            "azimuth": 13.0,
+            "takeoff": 19.75855146145301
+          },
+          "median": {
+            "horizontal": 11.231225080144172,
+            "depth": 6.423160471495066,
+            "time": 0.003155,
+            "rms": 0.0025080034214399194
+          },
+          "tolerance": {
+            "horizontal": 50.0,
+            "depth": 100.0,
+            "time": 0.015,
+            "rms": 0.011,
+            "gap": 1.0,
+            "error": 30.0,
+            "residual": 0.025,
+            "weight": 0.01,
+            "distance": 100.0,
+            "azimuth": 1.5,
+            "takeoff": 2.0
+          },
+          "weight_tolerance_on_the_residual_taper": 0.02,
+          "arrivals": 3076,
+          "flips": 76,
+          "flips_tolerance": 61.52,
+          "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)",
+          "same_stop_iteration": 95,
+          "outside_with_another_stop": 26,
+          "ended_at_the_originals_iteration": {
+            "note": "the events outside that stop elsewhere, ended at the original's iteration by the first of the thresholds tried that does; the others as they are",
+            "reached": 20,
+            "not_reached": 6,
+            "within_then": 11,
+            "still_outside": 26,
+            "still_outside_not_reached": 6,
+            "still_outside_origins": 14,
+            "still_outside_within_the_originals_spread": 14,
+            "still_outside_largest": {
+              "horizontal": 926.0237954942324,
+              "depth": 1211.7615550358214,
+              "time": 0.181174,
+              "rms": 0.05558340871572992
+            },
+            "events_within": 117,
+            "origins_within": 129,
+            "events_beyond": {
+              "located": 0,
+              "horizontal": 8,
+              "depth": 12,
+              "time": 4,
+              "rms": 2,
+              "gap": 2,
+              "error": 10,
+              "residual": 9,
+              "weight": 17,
+              "distance": 5,
+              "azimuth": 4,
+              "takeoff": 10
+            },
+            "flips": 68,
+            "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff, up and down rays)"
+          }
+        }
+      },
+      "velocities to 0.001 km/s": {
+        "equal adjacent velocities": {
+          "p": [],
+          "s": []
+        },
+        "the original against itself": {
+          "trial 0.01' north": {
+            "events_within": 85,
+            "origins_within": 106,
+            "largest": {
+              "horizontal": 1292.235093101242,
+              "depth": 3390.0,
+              "time": 0.11,
+              "rms": 0.09000000000000008,
+              "gap": 3.0,
+              "error": 1387.5,
+              "residual": 1.1,
+              "weight": 1.02,
+              "distance": 1199.9468323452445,
+              "azimuth": 14.0,
+              "takeoff": 23.0
+            },
+            "median": {
+              "horizontal": 24.065226578136595,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "trial 0.01' south": {
+            "events_within": 87,
+            "origins_within": 112,
+            "largest": {
+              "horizontal": 1316.0185869633042,
+              "depth": 3350.0,
+              "time": 0.14,
+              "rms": 0.05000000000000002,
+              "gap": 5.0,
+              "error": 18112.5,
+              "residual": 0.9400000000000001,
+              "weight": 1.01,
+              "distance": 1199.9468323452445,
+              "azimuth": 9.0,
+              "takeoff": 24.0
+            },
+            "median": {
+              "horizontal": 18.486875014330163,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "trial 0.01' east": {
+            "events_within": 94,
+            "origins_within": 116,
+            "largest": {
+              "horizontal": 1268.462465328406,
+              "depth": 1880.0,
+              "time": 0.11,
+              "rms": 0.10000000000000003,
+              "gap": 38.0,
+              "error": 18217.5,
+              "residual": 1.04,
+              "weight": 1.13,
+              "distance": 1199.9468323452445,
+              "azimuth": 179.0,
+              "takeoff": 22.0
+            },
+            "median": {
+              "horizontal": 18.486812864447277,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "trial 0.01' west": {
+            "events_within": 93,
+            "origins_within": 115,
+            "largest": {
+              "horizontal": 1037.4589884020613,
+              "depth": 3380.0,
+              "time": 0.11,
+              "rms": 0.09000000000000008,
+              "gap": 3.0,
+              "error": 1397.5,
+              "residual": 0.7699999999999999,
+              "weight": 1.02,
+              "distance": 1099.951262983143,
+              "azimuth": 14.0,
+              "takeoff": 19.0
+            },
+            "median": {
+              "horizontal": 18.48680484625769,
+              "depth": 20.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          },
+          "restart from its own solution": {
+            "events_within": 79,
+            "origins_within": 97,
+            "largest": {
+              "horizontal": 8912.651242827178,
+              "depth": 2080.0,
+              "time": 1.81,
+              "rms": 0.10999999999999999,
+              "gap": 52.0,
+              "error": 25242.5,
+              "residual": 2.4800000000000004,
+              "weight": 1.11,
+              "distance": 8699.614534503018,
+              "azimuth": 108.0,
+              "takeoff": 44.0
+            },
+            "median": {
+              "horizontal": 24.068221538164288,
+              "depth": 30.0,
+              "time": 0.0,
+              "rms": 0.0
+            }
+          }
+        },
+        "largest change of the original": {
+          "horizontal": 8912.651242827178,
+          "depth": 3390.0,
+          "time": 1.81
+        },
+        "default": {
+          "events": 143,
+          "located_by_both": 143,
+          "events_within": 99,
+          "origins_within": 107,
+          "origins_as_printed": 2,
+          "events_beyond": {
+            "located": 0,
+            "horizontal": 28,
+            "depth": 26,
+            "time": 11,
+            "rms": 5,
+            "gap": 7,
+            "error": 12,
+            "residual": 18,
+            "weight": 17,
+            "distance": 17,
+            "azimuth": 10,
+            "takeoff": 19
+          },
+          "largest": {
+            "horizontal": 1117.0640013866512,
+            "depth": 1781.050066803533,
+            "time": 0.100091,
+            "rms": 0.08533899461967176,
+            "gap": 6.317496763588082,
+            "error": 18230.77642899965,
+            "residual": 0.4370663054110042,
+            "weight": 1.0222411371130595,
+            "distance": 1103.8272245773928,
+            "azimuth": 25.45210202403308,
+            "takeoff": 22.8240723131741
+          },
+          "median": {
+            "horizontal": 21.862256617290527,
+            "depth": 23.377150154923584,
+            "time": 0.006078,
+            "rms": 0.00278584862240408
+          },
+          "tolerance": {
+            "horizontal": 50.0,
+            "depth": 100.0,
+            "time": 0.015,
+            "rms": 0.011,
+            "gap": 2.0,
+            "error": 30.0,
+            "residual": 0.025,
+            "weight": 0.01,
+            "distance": 100.0,
+            "azimuth": 1.5,
+            "takeoff": 2.0
+          },
+          "weight_tolerance_on_the_residual_taper": 0.04,
+          "arrivals": 3076,
+          "flips": 36,
+          "flips_tolerance": 61.52,
+          "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff)",
+          "same_stop_iteration": 62,
+          "outside_with_another_stop": 34,
+          "ended_at_the_originals_iteration": {
+            "note": "the events outside that stop elsewhere, ended at the original's iteration by the first of the thresholds tried that does; the others as they are",
+            "reached": 27,
+            "not_reached": 7,
+            "within_then": 13,
+            "still_outside": 31,
+            "still_outside_not_reached": 7,
+            "still_outside_origins": 23,
+            "still_outside_within_the_originals_spread": 19,
+            "still_outside_largest": {
+              "horizontal": 1064.194901303346,
+              "depth": 1328.8362860818424,
+              "time": 0.100091,
+              "rms": 0.08533899461967176
+            },
+            "events_within": 112,
+            "origins_within": 120,
+            "events_beyond": {
+              "located": 0,
+              "horizontal": 20,
+              "depth": 16,
+              "time": 7,
+              "rms": 2,
+              "gap": 4,
+              "error": 8,
+              "residual": 12,
+              "weight": 12,
+              "distance": 10,
+              "azimuth": 9,
+              "takeoff": 12
+            },
+            "flips": 34,
+            "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff)"
+          }
+        },
+        "legacy": {
+          "events": 143,
+          "located_by_both": 143,
+          "events_within": 111,
+          "origins_within": 124,
+          "origins_as_printed": 56,
+          "events_beyond": {
+            "located": 0,
+            "horizontal": 13,
+            "depth": 12,
+            "time": 7,
+            "rms": 1,
+            "gap": 2,
+            "error": 7,
+            "residual": 15,
+            "weight": 22,
+            "distance": 11,
+            "azimuth": 5,
+            "takeoff": 10
+          },
+          "largest": {
+            "horizontal": 293.101935049216,
+            "depth": 1380.4484850845693,
+            "time": 0.059271,
+            "rms": 0.014609160771322183,
+            "gap": 2.0,
+            "error": 1855.978299861068,
+            "residual": 0.3107290432695281,
+            "weight": 0.30190649281774207,
+            "distance": 270.4578075829825,
+            "azimuth": 6.0,
+            "takeoff": 18.730141869249678
+          },
+          "median": {
+            "horizontal": 9.908187120248344,
+            "depth": 5.523798206500942,
+            "time": 0.002882,
+            "rms": 0.002786320031537448
+          },
+          "tolerance": {
+            "horizontal": 50.0,
+            "depth": 100.0,
+            "time": 0.015,
+            "rms": 0.011,
+            "gap": 1.0,
+            "error": 30.0,
+            "residual": 0.025,
+            "weight": 0.01,
+            "distance": 100.0,
+            "azimuth": 1.5,
+            "takeoff": 2.0
+          },
+          "weight_tolerance_on_the_residual_taper": 0.02,
+          "arrivals": 3076,
+          "flips": 20,
+          "flips_tolerance": 61.52,
+          "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff)",
+          "same_stop_iteration": 94,
+          "outside_with_another_stop": 29,
+          "ended_at_the_originals_iteration": {
+            "note": "the events outside that stop elsewhere, ended at the original's iteration by the first of the thresholds tried that does; the others as they are",
+            "reached": 23,
+            "not_reached": 6,
+            "within_then": 15,
+            "still_outside": 17,
+            "still_outside_not_reached": 6,
+            "still_outside_origins": 9,
+            "still_outside_within_the_originals_spread": 12,
+            "still_outside_largest": {
+              "horizontal": 225.38074599125397,
+              "depth": 708.8451022125628,
+              "time": 0.025588,
+              "rms": 0.009333481677118505
+            },
+            "events_within": 126,
+            "origins_within": 134,
+            "events_beyond": {
+              "located": 0,
+              "horizontal": 6,
+              "depth": 6,
+              "time": 4,
+              "rms": 0,
+              "gap": 1,
+              "error": 3,
+              "residual": 6,
+              "weight": 9,
+              "distance": 4,
+              "azimuth": 3,
+              "takeoff": 7
+            },
+            "flips": 14,
+            "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, gap, error, residual, weight, distance, azimuth, takeoff)"
+          }
+        }
+      }
+    },
+    "steps": [
+      {
+        "step": "the study's run, seis's own inputs",
+        "events_within": 48
+      },
+      {
+        "step": "the card times",
+        "events_within": 50,
+        "brought_within": 2,
+        "taken_out": 0
+      },
+      {
+        "step": "every input as Hypoinverse read it, the wrapper's files: the verdict",
+        "events_within": 61,
+        "brought_within": 13,
+        "taken_out": 2
+      },
+      {
+        "step": "the same, the equal layers merged for Hypoinverse too",
+        "events_within": 93,
+        "brought_within": 37,
+        "taken_out": 5
+      },
+      {
+        "step": "the model to 0.001 km/s for both instead, no equal layers",
+        "events_within": 99,
+        "brought_within": 24,
+        "taken_out": 18
+      },
+      {
+        "step": "and legacy_hypoinverse141=True",
+        "events_within": 111,
+        "brought_within": 27,
+        "taken_out": 15
+      },
+      {
+        "step": "and, if outside, ended at the original's iteration",
+        "events_within": 126,
+        "brought_within": 15,
+        "taken_out": 0
+      }
+    ],
+    "verdict": "differs: not explained (82 of 143 events beyond the oracle test's tolerances on every input as Hypoinverse read it; without equal layers and in legacy mode 32, of which 17 even when ended at the original's iteration where a threshold tried does that)",
+    "hyp2000, 0.01 against 0.001 km/s": {
+      "events": 143,
+      "located_by_both": 143,
+      "events_within": 36,
+      "origins_within": 55,
+      "origins_as_printed": 2,
+      "events_beyond": {
+        "located": 0,
+        "horizontal": 74,
+        "depth": 71,
+        "time": 54,
+        "rms": 35,
+        "gap": 25,
+        "error": 48,
+        "residual": 74,
+        "weight": 85,
+        "distance": 39,
+        "azimuth": 41,
+        "takeoff": 59
+      },
+      "largest": {
+        "horizontal": 3578.0681930857095,
+        "depth": 10050.0,
+        "time": 0.45,
+        "rms": 0.45999999999999996,
+        "gap": 79.0,
+        "error": 19152.5,
+        "residual": 2.28,
+        "weight": 1.11,
+        "distance": 3299.8537889494223,
+        "azimuth": 111.0,
+        "takeoff": 80.0
+      },
+      "median": {
+        "horizontal": 59.07133095072587,
+        "depth": 100.0,
+        "time": 0.01,
+        "rms": 0.0
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 1.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "weight_tolerance_on_the_residual_taper": 0.02,
+      "arrivals": 3076,
+      "flips": 45,
+      "flips_tolerance": 61.52,
+      "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff)"
+    },
+    "rebuild_check": {
+      "model": "the study's model cut to its top 20 layers",
+      "builds": [
+        "reference",
+        "nlyr20",
+        "nlyr64"
+      ],
+      "same_archive": true,
+      "archive": {
+        "sha256": "264c78a2fccb6c380f57e8d37f74622f97a6316220023a5b8afb88170bea6b77",
+        "bytes": 241395
+      },
+      "binary_sha256": {
+        "reference": "3a361b4b7ebe8473389a9a4b42d81f3f3c3d5c6024f1ca6c184f54a87d0e3e04",
+        "nlyr20": "67363167865be162b255f8629380c325554798cec4cb03abd3ceeaf74889ff40",
+        "nlyr64": "23c21233bbd6087734b93b1ef45ac8f6225f96aee913c40e8a91f8ed2a988a8a"
+      },
+      "compiler": "GNU Fortran (conda-forge gcc 15.3.0-8) 15.3.0"
+    },
+    "trial": {
+      "trial_depth": 6000.0,
+      "min_stations": 4,
+      "reading_error": 0.1
+    },
+    "picks_moved_to_card_times": 3076,
+    "picks": 3076,
+    "largest_move": 0.0017
+  },
+  "relocation": {
+    "original": {
+      "events": 143,
+      "seis_relocated": 104,
+      "oracle_relocated": 105,
+      "same_relocated": 142,
+      "largest_horizontal_m": 1807.2947471347431,
+      "largest_vertical_m": 2182.168629100157,
+      "largest_horizontal_relocated_m": 1807.2947471347431,
+      "largest_vertical_relocated_m": 2182.168629100157,
+      "median_horizontal_relocated_m": 44.767982983086995,
+      "median_vertical_relocated_m": 30.837151634091242,
+      "same_printed_position": 46,
+      "percentiles": {
+        "p50": {
+          "horizontal_m": 43.97045023852986,
+          "vertical_m": 19.999999999999574
+        },
+        "p90": {
+          "horizontal_m": 94.13914857748692,
+          "vertical_m": 73.99999999999984
+        },
+        "p99": {
+          "horizontal_m": 549.8312894900507,
+          "vertical_m": 1593.0
+        }
+      },
+      "within_one_printed_digit": 46,
+      "limits": {
+        "p50 horizontal, m": {
+          "tolerance": 1.5,
+          "observed": 43.97045023852986,
+          "met": false
+        },
+        "p50 vertical, m": {
+          "tolerance": 1.5,
+          "observed": 19.999999999999574,
+          "met": false
+        },
+        "p90 horizontal, m": {
+          "tolerance": 30.0,
+          "observed": 94.13914857748692,
+          "met": false
+        },
+        "p90 vertical, m": {
+          "tolerance": 60.0,
+          "observed": 73.99999999999984,
+          "met": false
+        },
+        "p99 horizontal, m": {
+          "tolerance": 75.0,
+          "observed": 549.8312894900507,
+          "met": false
+        },
+        "p99 vertical, m": {
+          "tolerance": 600.0,
+          "observed": 1593.0,
+          "met": false
+        },
+        "relocated differently, %": {
+          "tolerance": 0.5,
+          "observed": 0.6993006993006993,
+          "met": false
+        }
+      }
+    },
+    "original in double precision": {
+      "events": 143,
+      "seis_relocated": 104,
+      "oracle_relocated": 104,
+      "same_relocated": 143,
+      "largest_horizontal_m": 422.57230543069016,
+      "largest_vertical_m": 221.71983473637283,
+      "largest_horizontal_relocated_m": 422.57230543069016,
+      "largest_vertical_relocated_m": 221.71983473637283,
+      "median_horizontal_relocated_m": 10.896459845291652,
+      "median_vertical_relocated_m": 6.642274579446621,
+      "same_printed_position": 53,
+      "percentiles": {
+        "p50": {
+          "horizontal_m": 5.122778422396825,
+          "vertical_m": 3.9999999999995595
+        },
+        "p90": {
+          "horizontal_m": 100.57775041696183,
+          "vertical_m": 38.000000000000256
+        },
+        "p99": {
+          "horizontal_m": 422.0340108549859,
+          "vertical_m": 110.00000000000031
+        }
+      },
+      "within_one_printed_digit": 53
+    },
+    "original, seis given its rounded model": {
+      "events": 143,
+      "seis_relocated": 104,
+      "oracle_relocated": 105,
+      "same_relocated": 142,
+      "largest_horizontal_m": 1807.2947471347431,
+      "largest_vertical_m": 2182.168629100157,
+      "largest_horizontal_relocated_m": 1807.2947471347431,
+      "largest_vertical_relocated_m": 2182.168629100157,
+      "median_horizontal_relocated_m": 37.877563135187216,
+      "median_vertical_relocated_m": 17.786825220103765,
+      "same_printed_position": 48,
+      "percentiles": {
+        "p50": {
+          "horizontal_m": 12.790459118148549,
+          "vertical_m": 4.999999999999893
+        },
+        "p90": {
+          "horizontal_m": 58.65171870626788,
+          "vertical_m": 38.000000000000256
+        },
+        "p99": {
+          "horizontal_m": 549.8312894900507,
+          "vertical_m": 1593.0
+        }
+      },
+      "within_one_printed_digit": 48
+    },
+    "original in double precision, seis given its rounded model": {
+      "events": 143,
+      "seis_relocated": 104,
+      "oracle_relocated": 104,
+      "same_relocated": 143,
+      "largest_horizontal_m": 0.697934647502219,
+      "largest_vertical_m": 0.49697787272089045,
+      "largest_horizontal_relocated_m": 0.6719187013810161,
+      "largest_vertical_relocated_m": 0.49643854863461456,
+      "median_horizontal_relocated_m": 0.3787232168527661,
+      "median_vertical_relocated_m": 0.20859624394142884,
+      "same_printed_position": 143,
+      "percentiles": {
+        "p50": {
+          "horizontal_m": 0.0,
+          "vertical_m": 0.0
+        },
+        "p90": {
+          "horizontal_m": 0.0,
+          "vertical_m": 0.0
+        },
+        "p99": {
+          "horizontal_m": 0.0,
+          "vertical_m": 0.0
+        }
+      },
+      "within_one_printed_digit": 143,
+      "limits": {
+        "events within one printed digit": {
+          "tolerance": 143,
+          "observed": 143,
+          "met": true
+        },
+        "relocated by both or neither": {
+          "tolerance": 143,
+          "observed": 143,
+          "met": true
+        }
+      }
+    },
+    "original, inputs as printed": {
+      "events": 143,
+      "seis_relocated": 104,
+      "oracle_relocated": 104,
+      "same_relocated": 143,
+      "largest_horizontal_m": 368.62374962382904,
+      "largest_vertical_m": 358.19308586295574,
+      "largest_horizontal_relocated_m": 368.62374962382904,
+      "largest_vertical_relocated_m": 358.19308586295574,
+      "median_horizontal_relocated_m": 14.315897557313946,
+      "median_vertical_relocated_m": 6.783601477852244,
+      "same_printed_position": 45,
+      "percentiles": {
+        "p50": {
+          "horizontal_m": 4.7447956632363235,
+          "vertical_m": 2.000000000000668
+        },
+        "p90": {
+          "horizontal_m": 60.23708649298203,
+          "vertical_m": 60.99999999999994
+        },
+        "p99": {
+          "horizontal_m": 367.8231805660414,
+          "vertical_m": 358.00000000000057
+        }
+      },
+      "within_one_printed_digit": 53
+    },
+    "original against itself, inputs as printed": {
+      "events": 143,
+      "seis_relocated": 105,
+      "oracle_relocated": 104,
+      "same_relocated": 142,
+      "largest_horizontal_m": 1806.9089882307733,
+      "largest_vertical_m": 2182.0,
+      "largest_horizontal_relocated_m": 1806.9089882307733,
+      "largest_vertical_relocated_m": 2182.0,
+      "median_horizontal_relocated_m": 40.11535202689801,
+      "median_vertical_relocated_m": 30.0,
+      "same_printed_position": 40,
+      "percentiles": {
+        "p50": {
+          "horizontal_m": 25.162925425023438,
+          "vertical_m": 12.9999999999999
+        },
+        "p90": {
+          "horizontal_m": 75.24072183599411,
+          "vertical_m": 84.00000000000051
+        },
+        "p99": {
+          "horizontal_m": 549.8314791079308,
+          "vertical_m": 1593.0
+        }
+      },
+      "within_one_printed_digit": 48
+    },
+    "original in double precision against itself, inputs as printed": {
+      "events": 143,
+      "seis_relocated": 104,
+      "oracle_relocated": 104,
+      "same_relocated": 143,
+      "largest_horizontal_m": 1.1092261092678632,
+      "largest_vertical_m": 0.0,
+      "largest_horizontal_relocated_m": 0.0,
+      "largest_vertical_relocated_m": 0.0,
+      "median_horizontal_relocated_m": 0.0,
+      "median_vertical_relocated_m": 0.0,
+      "same_printed_position": 137,
+      "percentiles": {
+        "p50": {
+          "horizontal_m": 0.0,
+          "vertical_m": 0.0
+        },
+        "p90": {
+          "horizontal_m": 0.0,
+          "vertical_m": 0.0
+        },
+        "p99": {
+          "horizontal_m": 1.1119492655628604,
+          "vertical_m": 0.0
+        }
+      },
+      "within_one_printed_digit": 143
+    },
+    "differential_times": {
+      "catalog": 106113,
+      "correlation": 24656,
+      "measured": 99968
+    },
+    "verdict": "differs: documented deviation (seis-growclust PORTING.md deviations 1 and 2, the original's single precision and its rounded interpolated model: with both removed every event is within one printed digit and relocated by both or neither)"
+  },
+  "mechanisms": {
+    "events": 143,
+    "solved": {
+      "one trial": {
+        "seis": [
+          56
+        ],
+        "seis, legacy_hash_v12": [
+          56
+        ],
+        "original": [
+          56
+        ]
+      },
+      "30 trials": {
+        "seis": [
+          56
+        ],
+        "seis, legacy_hash_v12": [
+          56
+        ],
+        "original": [
+          56
+        ]
+      }
+    },
+    "acceptable": {
+      "note": "acceptable mechanisms of each event with one trial (seis, seed 0); HASH keeps a random 500 of more",
+      "events": 56,
+      "above_500": 56,
+      "min": 1329,
+      "median": 6931.0,
+      "max": 15907
+    },
+    "one trial": {
+      "seis": {
+        "the original against itself": {
+          "median_rotation": 21.10185632487698,
+          "mean_rotation": 29.70929961516473,
+          "probability": 0.029169172932330824,
+          "plane_uncertainty": 1.354718045112782,
+          "grades": 5.894736842105263,
+          "failures": 0.0,
+          "pairs": 19
+        },
+        "seis against itself": {
+          "median_rotation": 21.56074034726342,
+          "mean_rotation": 29.904589403967503,
+          "probability": 0.03134398496240603,
+          "plane_uncertainty": 1.3767858636135908,
+          "grades": 5.894736842105263,
+          "failures": 0.0,
+          "pairs": 19
+        },
+        "against the original": {
+          "median_rotation": 19.825413307237802,
+          "mean_rotation": 29.859552400782142,
+          "probability": 0.032487499999999996,
+          "plane_uncertainty": 1.384652163666975,
+          "grades": 5.75,
+          "failures": 0.0,
+          "pairs": 20
+        },
+        "bias": {
+          "probability": {
+            "mean": -0.014119642857142853,
+            "standard_error": 0.00123238027357205,
+            "events": 56
+          },
+          "plane_uncertainty": {
+            "mean": 0.03425321341316075,
+            "standard_error": 0.054587923473112455,
+            "events": 56
+          }
+        },
+        "limits": {
+          "median rotation, degrees": {
+            "tolerance": 27.377320406096224,
+            "observed": 19.825413307237802,
+            "met": true
+          },
+          "mean rotation, degrees": {
+            "tolerance": 38.13662451895591,
+            "observed": 29.859552400782142,
+            "met": true
+          },
+          "probability difference": {
+            "tolerance": 0.04646146616541353,
+            "observed": 0.032487499999999996,
+            "met": true
+          },
+          "plane uncertainty difference, degrees": {
+            "tolerance": 2.1933975563909778,
+            "observed": 1.384652163666975,
+            "met": true
+          },
+          "grade disagreements": {
+            "tolerance": 7.894736842105263,
+            "observed": 5.75,
+            "met": true
+          },
+          "failure disagreements": {
+            "tolerance": 1.0,
+            "observed": 0.0,
+            "met": true
+          },
+          "probability bias, standard errors": {
+            "tolerance": 3.0,
+            "observed": 11.457212647697709,
+            "met": false
+          },
+          "plane uncertainty bias, standard errors": {
+            "tolerance": 3.0,
+            "observed": 0.6274870197257519,
+            "met": true
+          }
+        },
+        "limits_met": 7,
+        "of": 8
+      },
+      "seis, legacy_hash_v12": {
+        "the original against itself": {
+          "median_rotation": 21.10185632487698,
+          "mean_rotation": 29.70929961516473,
+          "probability": 0.029169172932330824,
+          "plane_uncertainty": 1.354718045112782,
+          "grades": 5.894736842105263,
+          "failures": 0.0,
+          "pairs": 19
+        },
+        "seis against itself": {
+          "median_rotation": 21.531614498242607,
+          "mean_rotation": 29.383468130522015,
+          "probability": 0.03177819548872181,
+          "plane_uncertainty": 1.3527810487626468,
+          "grades": 6.157894736842105,
+          "failures": 0.0,
+          "pairs": 19
+        },
+        "against the original": {
+          "median_rotation": 19.807705937005316,
+          "mean_rotation": 29.453526246259543,
+          "probability": 0.030494642857142856,
+          "plane_uncertainty": 1.3654491783574607,
+          "grades": 5.9,
+          "failures": 0.0,
+          "pairs": 20
+        },
+        "bias": {
+          "probability": {
+            "mean": -0.0017446428571428613,
+            "standard_error": 0.0012502080278328639,
+            "events": 56
+          },
+          "plane_uncertainty": {
+            "mean": -0.04434409565023741,
+            "standard_error": 0.05415468897058749,
+            "events": 56
+          }
+        },
+        "limits": {
+          "median rotation, degrees": {
+            "tolerance": 27.377320406096224,
+            "observed": 19.807705937005316,
+            "met": true
+          },
+          "mean rotation, degrees": {
+            "tolerance": 38.13662451895591,
+            "observed": 29.453526246259543,
+            "met": true
+          },
+          "probability difference": {
+            "tolerance": 0.04646146616541353,
+            "observed": 0.030494642857142856,
+            "met": true
+          },
+          "plane uncertainty difference, degrees": {
+            "tolerance": 2.1933975563909778,
+            "observed": 1.3654491783574607,
+            "met": true
+          },
+          "grade disagreements": {
+            "tolerance": 7.894736842105263,
+            "observed": 5.9,
+            "met": true
+          },
+          "failure disagreements": {
+            "tolerance": 1.0,
+            "observed": 0.0,
+            "met": true
+          },
+          "probability bias, standard errors": {
+            "tolerance": 3.0,
+            "observed": 1.3954820464295536,
+            "met": true
+          },
+          "plane uncertainty bias, standard errors": {
+            "tolerance": 3.0,
+            "observed": 0.8188412950598163,
+            "met": true
+          }
+        },
+        "limits_met": 8,
+        "of": 8
+      }
+    },
+    "30 trials": {
+      "seis": {
+        "the original against itself": {
+          "median_rotation": 27.954199924488087,
+          "mean_rotation": 34.628854803704165,
+          "probability": 0.03084523809523809,
+          "plane_uncertainty": 1.4997596153846153,
+          "grades": 4.9743589743589745,
+          "failures": 0.0,
+          "pairs": 39
+        },
+        "seis against itself": {
+          "median_rotation": 27.41626602081011,
+          "mean_rotation": 34.71986826128898,
+          "probability": 0.031695054945054944,
+          "plane_uncertainty": 1.6065239963317341,
+          "grades": 4.3076923076923075,
+          "failures": 0.0,
+          "pairs": 39
+        },
+        "against the original": {
+          "median_rotation": 28.128347967899778,
+          "mean_rotation": 34.98931618884625,
+          "probability": 0.031720535714285715,
+          "plane_uncertainty": 1.5115624838803852,
+          "grades": 4.425,
+          "failures": 0.0,
+          "pairs": 40
+        },
+        "bias": {
+          "probability": {
+            "mean": -0.011999107142857167,
+            "standard_error": 0.0009183114425878753,
+            "events": 56
+          },
+          "plane_uncertainty": {
+            "mean": 0.07458082760766598,
+            "standard_error": 0.04341942879135531,
+            "events": 56
+          }
+        },
+        "limits": {
+          "median rotation, degrees": {
+            "tolerance": 35.94274990561011,
+            "observed": 28.128347967899778,
+            "met": true
+          },
+          "mean rotation, degrees": {
+            "tolerance": 44.28606850463021,
+            "observed": 34.98931618884625,
+            "met": true
+          },
+          "probability difference": {
+            "tolerance": 0.04855654761904761,
+            "observed": 0.031720535714285715,
+            "met": true
+          },
+          "plane uncertainty difference, degrees": {
+            "tolerance": 2.374699519230769,
+            "observed": 1.5115624838803852,
+            "met": true
+          },
+          "grade disagreements": {
+            "tolerance": 6.9743589743589745,
+            "observed": 4.425,
+            "met": true
+          },
+          "failure disagreements": {
+            "tolerance": 1.0,
+            "observed": 0.0,
+            "met": true
+          },
+          "probability bias, standard errors": {
+            "tolerance": 3.0,
+            "observed": 13.066489849067677,
+            "met": false
+          },
+          "plane uncertainty bias, standard errors": {
+            "tolerance": 3.0,
+            "observed": 1.7176832971721363,
+            "met": true
+          }
+        },
+        "limits_met": 7,
+        "of": 8
+      },
+      "seis, legacy_hash_v12": {
+        "the original against itself": {
+          "median_rotation": 27.954199924488087,
+          "mean_rotation": 34.628854803704165,
+          "probability": 0.03084523809523809,
+          "plane_uncertainty": 1.4997596153846153,
+          "grades": 4.9743589743589745,
+          "failures": 0.0,
+          "pairs": 39
+        },
+        "seis against itself": {
+          "median_rotation": 27.299798809542597,
+          "mean_rotation": 34.39363256677859,
+          "probability": 0.03329212454212454,
+          "plane_uncertainty": 1.600569681192684,
+          "grades": 4.82051282051282,
+          "failures": 0.0,
+          "pairs": 39
+        },
+        "against the original": {
+          "median_rotation": 27.867757173450293,
+          "mean_rotation": 34.768128143350616,
+          "probability": 0.03067053571428572,
+          "plane_uncertainty": 1.505645116451384,
+          "grades": 4.35,
+          "failures": 0.0,
+          "pairs": 40
+        },
+        "bias": {
+          "probability": {
+            "mean": -0.0005937500000000159,
+            "standard_error": 0.000936678804970786,
+            "events": 56
+          },
+          "plane_uncertainty": {
+            "mean": 0.024762227396681182,
+            "standard_error": 0.04333628399088425,
+            "events": 56
+          }
+        },
+        "limits": {
+          "median rotation, degrees": {
+            "tolerance": 35.94274990561011,
+            "observed": 27.867757173450293,
+            "met": true
+          },
+          "mean rotation, degrees": {
+            "tolerance": 44.28606850463021,
+            "observed": 34.768128143350616,
+            "met": true
+          },
+          "probability difference": {
+            "tolerance": 0.04855654761904761,
+            "observed": 0.03067053571428572,
+            "met": true
+          },
+          "plane uncertainty difference, degrees": {
+            "tolerance": 2.374699519230769,
+            "observed": 1.505645116451384,
+            "met": true
+          },
+          "grade disagreements": {
+            "tolerance": 6.9743589743589745,
+            "observed": 4.35,
+            "met": true
+          },
+          "failure disagreements": {
+            "tolerance": 1.0,
+            "observed": 0.0,
+            "met": true
+          },
+          "probability bias, standard errors": {
+            "tolerance": 3.0,
+            "observed": 0.6338885825632986,
+            "met": true
+          },
+          "plane uncertainty bias, standard errors": {
+            "tolerance": 3.0,
+            "observed": 0.5713971092189144,
+            "met": true
+          }
+        },
+        "limits_met": 8,
+        "of": 8
+      }
+    },
+    "study": {
+      "seis": {
+        "realizations": [
+          {
+            "main_angle": 47.01069517267472,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.38498414801015,
+            "d": 13,
+            "d_median": 72.6145852225819
+          },
+          {
+            "main_angle": 57.274411831215545,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.16990965107229,
+            "d": 13,
+            "d_median": 72.51339406232049
+          },
+          {
+            "main_angle": 53.83456713998587,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.81598700425758,
+            "d": 13,
+            "d_median": 66.23007453505397
+          },
+          {
+            "main_angle": 64.06760882475199,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.70720380132941,
+            "d": 13,
+            "d_median": 75.28191626031506
+          },
+          {
+            "main_angle": 54.16181958622415,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.32001539044799,
+            "d": 13,
+            "d_median": 66.28032361718533
+          },
+          {
+            "main_angle": 60.991642737779685,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.64000243630463,
+            "d": 13,
+            "d_median": 66.23316352016417
+          },
+          {
+            "main_angle": 58.347807330992595,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 74.79839225211921,
+            "d": 13,
+            "d_median": 68.82214234589352
+          },
+          {
+            "main_angle": 60.99426016246635,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 71.09116116626544,
+            "d": 13,
+            "d_median": 67.07657970429764
+          },
+          {
+            "main_angle": 55.8961575353498,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.39113658886066,
+            "d": 13,
+            "d_median": 69.42057827822192
+          },
+          {
+            "main_angle": 65.78335453894336,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.6050234948191,
+            "d": 13,
+            "d_median": 66.9709918768224
+          },
+          {
+            "main_angle": 63.12871761426455,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 79.35238308259737,
+            "d": 13,
+            "d_median": 71.5462409625713
+          },
+          {
+            "main_angle": 74.51937397317695,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.43316860431035,
+            "d": 13,
+            "d_median": 67.70690138847182
+          },
+          {
+            "main_angle": 75.54510946151542,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.2166584867673,
+            "d": 13,
+            "d_median": 70.45799274538295
+          },
+          {
+            "main_angle": 66.82775913123481,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 72.46792752969694,
+            "d": 13,
+            "d_median": 70.04215091252279
+          },
+          {
+            "main_angle": 89.91329365931456,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.11497872968552,
+            "d": 13,
+            "d_median": 70.02244599750377
+          },
+          {
+            "main_angle": 52.51286788377383,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.6382784124052,
+            "d": 13,
+            "d_median": 70.53949387784152
+          },
+          {
+            "main_angle": 66.16950325085485,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.6722906309429,
+            "d": 13,
+            "d_median": 74.94152753904176
+          },
+          {
+            "main_angle": 89.39087363526103,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.18228192962707,
+            "d": 13,
+            "d_median": 70.4812511083627
+          },
+          {
+            "main_angle": 69.53037141138476,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.60228390123572,
+            "d": 13,
+            "d_median": 68.48990015246184
+          },
+          {
+            "main_angle": 63.18249285623264,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.60880159496668,
+            "d": 13,
+            "d_median": 79.1990016012093
+          },
+          {
+            "main_angle": 52.97022477429663,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 71.71857028445064,
+            "d": 13,
+            "d_median": 69.46052229597453
+          },
+          {
+            "main_angle": 65.99928905051232,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 71.07321040337402,
+            "d": 13,
+            "d_median": 66.3101091257032
+          },
+          {
+            "main_angle": 73.5054105553269,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.79876115567386,
+            "d": 13,
+            "d_median": 76.14329868484292
+          },
+          {
+            "main_angle": 61.80603697937535,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.56869006682902,
+            "d": 13,
+            "d_median": 69.50248150591082
+          },
+          {
+            "main_angle": 50.68316318942979,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.56619526635681,
+            "d": 13,
+            "d_median": 71.48926376356165
+          },
+          {
+            "main_angle": 50.48764961167519,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.95258404441114,
+            "d": 13,
+            "d_median": 71.1375351024415
+          },
+          {
+            "main_angle": 66.66323352101003,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.17717573668399,
+            "d": 13,
+            "d_median": 68.61672774888248
+          },
+          {
+            "main_angle": 47.227190917675586,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 69.33134458009746,
+            "d": 13,
+            "d_median": 79.68815296374963
+          },
+          {
+            "main_angle": 83.54662168838195,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.90808104788027,
+            "d": 13,
+            "d_median": 69.32198932802277
+          },
+          {
+            "main_angle": 60.832690767544264,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.00033556344812,
+            "d": 13,
+            "d_median": 73.26034898216973
+          },
+          {
+            "main_angle": 94.7811040534947,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.39727794098897,
+            "d": 13,
+            "d_median": 72.4759921797932
+          },
+          {
+            "main_angle": 67.82583455095998,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.25837915329552,
+            "d": 13,
+            "d_median": 72.40442629926179
+          },
+          {
+            "main_angle": 67.14976218917111,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 74.8322830083548,
+            "d": 13,
+            "d_median": 66.1293055975998
+          },
+          {
+            "main_angle": 103.13566315286428,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.05923012961661,
+            "d": 13,
+            "d_median": 72.96187688875943
+          },
+          {
+            "main_angle": 47.4595990287963,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.71528437120072,
+            "d": 13,
+            "d_median": 70.45721153718002
+          },
+          {
+            "main_angle": 46.961433373201466,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.1588802016878,
+            "d": 13,
+            "d_median": 70.09185212842814
+          },
+          {
+            "main_angle": 50.690758379534074,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.05620989717642,
+            "d": 13,
+            "d_median": 68.17571232253276
+          },
+          {
+            "main_angle": 57.110073822533124,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 72.0985940305629,
+            "d": 13,
+            "d_median": 75.25328418163524
+          },
+          {
+            "main_angle": 64.82250416448478,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 70.38965366027273,
+            "d": 13,
+            "d_median": 73.52766397593788
+          },
+          {
+            "main_angle": 71.45646620529557,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 56.363660724685346,
+            "d": 13,
+            "d_median": 69.88058652822325
+          }
+        ],
+        "main_grades": [
+          "D"
+        ],
+        "main_within_45": 0,
+        "bc_within_45": 0,
+        "of": 40,
+        "main_angle": {
+          "min": 46.961433373201466,
+          "q25": 54.08000647466458,
+          "median": 63.1556052352486,
+          "q75": 68.25196876606617,
+          "max": 103.13566315286428
+        },
+        "bc_median": {
+          "min": 56.363660724685346,
+          "q25": 73.59815001281422,
+          "median": 76.22518335923863,
+          "q75": 77.48487706230893,
+          "max": 79.35238308259737
+        },
+        "d_median": {
+          "min": 66.1293055975998,
+          "q25": 68.58502084977732,
+          "median": 70.27453183280409,
+          "q75": 72.53869185238584,
+          "max": 79.68815296374963
+        }
+      },
+      "seis, legacy_hash_v12": {
+        "realizations": [
+          {
+            "main_angle": 47.214971770774625,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.23365382645352,
+            "d": 13,
+            "d_median": 71.7316951752959
+          },
+          {
+            "main_angle": 56.24279153858515,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.12658148284623,
+            "d": 13,
+            "d_median": 72.17578994007994
+          },
+          {
+            "main_angle": 52.88777979108354,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.16744534145275,
+            "d": 13,
+            "d_median": 67.68850647577285
+          },
+          {
+            "main_angle": 64.57439607221252,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.59101450874353,
+            "d": 13,
+            "d_median": 74.92898758061038
+          },
+          {
+            "main_angle": 54.48301712745789,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.82512566538307,
+            "d": 13,
+            "d_median": 67.27975070728905
+          },
+          {
+            "main_angle": 60.622731897674605,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.08946197558238,
+            "d": 13,
+            "d_median": 65.10749041154813
+          },
+          {
+            "main_angle": 57.77784655292686,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 74.45611714279732,
+            "d": 13,
+            "d_median": 68.36563988818858
+          },
+          {
+            "main_angle": 61.98070727096579,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 71.39025467454664,
+            "d": 13,
+            "d_median": 67.14981784057191
+          },
+          {
+            "main_angle": 56.45220131063515,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.8776984521358,
+            "d": 13,
+            "d_median": 69.22248403595421
+          },
+          {
+            "main_angle": 65.33026626204696,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.23938916588455,
+            "d": 13,
+            "d_median": 66.65065541434267
+          },
+          {
+            "main_angle": 63.02088592207429,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 79.04157729520267,
+            "d": 13,
+            "d_median": 71.91367958508702
+          },
+          {
+            "main_angle": 73.47659796446726,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.27976287247537,
+            "d": 13,
+            "d_median": 67.35272132839707
+          },
+          {
+            "main_angle": 76.13323329019205,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.02876659587714,
+            "d": 13,
+            "d_median": 70.55441458561354
+          },
+          {
+            "main_angle": 65.93484152269734,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 71.9686352473919,
+            "d": 13,
+            "d_median": 69.61815346022917
+          },
+          {
+            "main_angle": 89.71633232290829,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.02678541179982,
+            "d": 13,
+            "d_median": 69.8844410035872
+          },
+          {
+            "main_angle": 53.51202602334589,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.49983007013975,
+            "d": 13,
+            "d_median": 70.09488279662342
+          },
+          {
+            "main_angle": 64.96911983591545,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.53676936272286,
+            "d": 13,
+            "d_median": 76.64945221041172
+          },
+          {
+            "main_angle": 89.06103914055538,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.56872525332815,
+            "d": 13,
+            "d_median": 70.24619939061246
+          },
+          {
+            "main_angle": 71.65849300605737,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.53039208388645,
+            "d": 13,
+            "d_median": 68.58226348924082
+          },
+          {
+            "main_angle": 64.28843837069962,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 74.63723522613873,
+            "d": 13,
+            "d_median": 79.16439746125391
+          },
+          {
+            "main_angle": 53.091117080187026,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 71.5645188266331,
+            "d": 13,
+            "d_median": 68.7936131046023
+          },
+          {
+            "main_angle": 65.74201939079107,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 70.25013676116873,
+            "d": 13,
+            "d_median": 65.55149880461845
+          },
+          {
+            "main_angle": 72.79698225999752,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.05201568868043,
+            "d": 13,
+            "d_median": 76.161871139192
+          },
+          {
+            "main_angle": 62.30526294929752,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.68078262439786,
+            "d": 13,
+            "d_median": 69.00362807424203
+          },
+          {
+            "main_angle": 50.77031164926752,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.28410455829138,
+            "d": 13,
+            "d_median": 69.57684084887975
+          },
+          {
+            "main_angle": 51.82037488292989,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.80380770647503,
+            "d": 13,
+            "d_median": 70.95412287650598
+          },
+          {
+            "main_angle": 69.22210160484663,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.88705160939824,
+            "d": 13,
+            "d_median": 68.50464846610998
+          },
+          {
+            "main_angle": 47.442725149840214,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 68.13511800112684,
+            "d": 13,
+            "d_median": 80.28922246292029
+          },
+          {
+            "main_angle": 80.72892663666956,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.39640275648571,
+            "d": 13,
+            "d_median": 68.17839902708731
+          },
+          {
+            "main_angle": 60.21282405112164,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.76018230024039,
+            "d": 13,
+            "d_median": 71.80354796082615
+          },
+          {
+            "main_angle": 91.05567360230283,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.91973842178092,
+            "d": 13,
+            "d_median": 72.20502772456275
+          },
+          {
+            "main_angle": 67.89595170719026,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 74.63862957319415,
+            "d": 13,
+            "d_median": 72.9341224400117
+          },
+          {
+            "main_angle": 67.98615378724917,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.68348412247525,
+            "d": 13,
+            "d_median": 65.0225105750304
+          },
+          {
+            "main_angle": 102.87771494878434,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.79454303400368,
+            "d": 13,
+            "d_median": 72.3643539387437
+          },
+          {
+            "main_angle": 47.694708807364584,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.1875426238872,
+            "d": 13,
+            "d_median": 69.55453722054935
+          },
+          {
+            "main_angle": 46.79997956843086,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.7036801406023,
+            "d": 13,
+            "d_median": 70.11440352703018
+          },
+          {
+            "main_angle": 52.093716222621296,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.5179062683365,
+            "d": 13,
+            "d_median": 67.70310691480866
+          },
+          {
+            "main_angle": 57.62914079175401,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 71.88882886866622,
+            "d": 13,
+            "d_median": 76.32603293096547
+          },
+          {
+            "main_angle": 65.1367099165647,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 70.55073535350242,
+            "d": 13,
+            "d_median": 72.35470025015015
+          },
+          {
+            "main_angle": 72.37082194826662,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 56.80086596928248,
+            "d": 13,
+            "d_median": 69.30467627227499
+          }
+        ],
+        "main_grades": [
+          "D"
+        ],
+        "main_within_45": 0,
+        "bc_within_45": 0,
+        "of": 40,
+        "main_angle": {
+          "min": 46.79997956843086,
+          "q25": 54.24026935142989,
+          "median": 63.654662146386954,
+          "q75": 69.83119945514932,
+          "max": 102.87771494878434
+        },
+        "bc_median": {
+          "min": 56.80086596928248,
+          "q25": 73.77372681047508,
+          "median": 75.73766282920077,
+          "q75": 77.12694377315792,
+          "max": 79.04157729520267
+        },
+        "d_median": {
+          "min": 65.0225105750304,
+          "q25": 68.31882967291327,
+          "median": 69.75129723190818,
+          "q75": 72.18309938620064,
+          "max": 80.28922246292029
+        }
+      },
+      "original": {
+        "realizations": [
+          {
+            "main_angle": 71.2687865566868,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 72.62104631710244,
+            "d": 13,
+            "d_median": 75.44760581410384
+          },
+          {
+            "main_angle": 50.09840555317394,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.1445988556898,
+            "d": 13,
+            "d_median": 70.6810926517486
+          },
+          {
+            "main_angle": 63.58299023738245,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.64824056981496,
+            "d": 13,
+            "d_median": 74.11580992284154
+          },
+          {
+            "main_angle": 62.112948377737084,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 79.68747339966495,
+            "d": 13,
+            "d_median": 74.06466123639731
+          },
+          {
+            "main_angle": 58.42476361482329,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.46071579068806,
+            "d": 13,
+            "d_median": 63.02433156317308
+          },
+          {
+            "main_angle": 81.37122161541922,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 74.38660625840109,
+            "d": 13,
+            "d_median": 67.66856860993246
+          },
+          {
+            "main_angle": 59.93117286607288,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.83704780849729,
+            "d": 13,
+            "d_median": 70.01439996865399
+          },
+          {
+            "main_angle": 79.90344895422881,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.69770940004166,
+            "d": 13,
+            "d_median": 68.05925190906294
+          },
+          {
+            "main_angle": 51.622563354781285,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.15503115366184,
+            "d": 13,
+            "d_median": 70.80400307772332
+          },
+          {
+            "main_angle": 71.18921465271282,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 71.5607678020734,
+            "d": 13,
+            "d_median": 67.96952070188085
+          },
+          {
+            "main_angle": 66.88374983571902,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.99795494352932,
+            "d": 13,
+            "d_median": 73.0851856153045
+          },
+          {
+            "main_angle": 64.026164417222,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.42372959508975,
+            "d": 13,
+            "d_median": 68.99350972373631
+          },
+          {
+            "main_angle": 65.01153048377401,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 72.73984966603044,
+            "d": 13,
+            "d_median": 70.21945109888607
+          },
+          {
+            "main_angle": 59.622255081245505,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 72.67230080155315,
+            "d": 13,
+            "d_median": 66.05490407995744
+          },
+          {
+            "main_angle": 51.16353253198741,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.42489970920127,
+            "d": 13,
+            "d_median": 75.42585916239932
+          },
+          {
+            "main_angle": 69.4068972384644,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.36977842742282,
+            "d": 13,
+            "d_median": 68.54615011592823
+          },
+          {
+            "main_angle": 65.53740249953142,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.20316191499356,
+            "d": 13,
+            "d_median": 70.41310484715534
+          },
+          {
+            "main_angle": 57.726389891102436,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 59.49454623035516,
+            "d": 13,
+            "d_median": 71.57326326898465
+          },
+          {
+            "main_angle": 53.72070497510079,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.49550453469924,
+            "d": 13,
+            "d_median": 77.59490374279994
+          },
+          {
+            "main_angle": 53.687779157923465,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.28037015644507,
+            "d": 13,
+            "d_median": 69.2695822433764
+          },
+          {
+            "main_angle": 67.20501944956706,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 78.99320249786302,
+            "d": 13,
+            "d_median": 67.27716486556787
+          },
+          {
+            "main_angle": 65.72438538927098,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 71.4786802396537,
+            "d": 13,
+            "d_median": 68.1593218407854
+          },
+          {
+            "main_angle": 66.62019708181715,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.79128372710464,
+            "d": 13,
+            "d_median": 70.51538250712586
+          },
+          {
+            "main_angle": 63.19000929575862,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 72.98303857325055,
+            "d": 13,
+            "d_median": 71.12274048285224
+          },
+          {
+            "main_angle": 55.82356379687532,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 74.33613819512829,
+            "d": 13,
+            "d_median": 71.36931725761548
+          },
+          {
+            "main_angle": 57.36255985657626,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 72.41641149127864,
+            "d": 13,
+            "d_median": 69.97019516004504
+          },
+          {
+            "main_angle": 107.84556859285,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 68.64654208363514,
+            "d": 13,
+            "d_median": 69.09120905677624
+          },
+          {
+            "main_angle": 64.2783831032045,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.55774435669345,
+            "d": 13,
+            "d_median": 70.47510345850151
+          },
+          {
+            "main_angle": 65.07454919794081,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 70.73009983823756,
+            "d": 13,
+            "d_median": 69.07755226084429
+          },
+          {
+            "main_angle": 72.64696569421807,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 71.82829028939815,
+            "d": 13,
+            "d_median": 69.23876442922676
+          },
+          {
+            "main_angle": 70.45826349690992,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.40745077485155,
+            "d": 13,
+            "d_median": 70.00867595781722
+          },
+          {
+            "main_angle": 51.2309643885038,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.92020088484134,
+            "d": 13,
+            "d_median": 69.90924527655983
+          },
+          {
+            "main_angle": 53.26775739502605,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 76.84124278453376,
+            "d": 13,
+            "d_median": 77.9431040535701
+          },
+          {
+            "main_angle": 57.67303714604153,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 70.45304793192733,
+            "d": 13,
+            "d_median": 68.8073513458578
+          },
+          {
+            "main_angle": 55.8091599738961,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 72.3745414388778,
+            "d": 13,
+            "d_median": 71.67689561679776
+          },
+          {
+            "main_angle": 63.452752164854424,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 70.20239715257685,
+            "d": 13,
+            "d_median": 75.27220825879284
+          },
+          {
+            "main_angle": 85.30618900172219,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 77.49269006363498,
+            "d": 13,
+            "d_median": 69.23492864184863
+          },
+          {
+            "main_angle": 53.51138024751849,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 73.57198697870217,
+            "d": 13,
+            "d_median": 65.8532488161307
+          },
+          {
+            "main_angle": 62.431801794182235,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.2690875753074,
+            "d": 13,
+            "d_median": 69.93124687061797
+          },
+          {
+            "main_angle": 57.578159530981395,
+            "main_grade": "D",
+            "main_polarities": 15,
+            "bc": 6,
+            "bc_median": 75.86817800866153,
+            "d": 13,
+            "d_median": 53.30457476749816
+          }
+        ],
+        "main_grades": [
+          "D"
+        ],
+        "main_within_45": 0,
+        "bc_within_45": 0,
+        "of": 40,
+        "main_angle": {
+          "min": 50.09840555317394,
+          "q25": 56.97781084165103,
+          "median": 63.32138073030652,
+          "q75": 66.96406723918102,
+          "max": 107.84556859285
+        },
+        "bc_median": {
+          "min": 59.49454623035516,
+          "q25": 72.56988761064649,
+          "median": 75.21205936448462,
+          "q75": 76.69649112349467,
+          "max": 79.68747339966495
+        },
+        "d_median": {
+          "min": 53.30457476749816,
+          "q25": 68.74205103837541,
+          "median": 69.98943555893112,
+          "q75": 71.42030376045777,
+          "max": 77.9431040535701
+        }
+      },
+      "seis against the original": {
+        "main_angle": {
+          "mann_whitney_p": 0.973133311879843,
+          "ks_p": 0.7659314523482239
+        },
+        "bc_median": {
+          "mann_whitney_p": 0.20231566819157465,
+          "ks_p": 0.404587405685253
+        },
+        "d_median": {
+          "mann_whitney_p": 0.5539952213178809,
+          "ks_p": 0.9188052214121167
+        }
+      },
+      "seis, legacy_hash_v12 against the original": {
+        "main_angle": {
+          "mann_whitney_p": 0.9348126839238233,
+          "ks_p": 0.9188052214121167
+        },
+        "bc_median": {
+          "mann_whitney_p": 0.3481446249530621,
+          "ks_p": 0.5786001416508443
+        },
+        "d_median": {
+          "mann_whitney_p": 1.0,
+          "ks_p": 0.7659314523482239
+        }
+      },
+      "the study's run": {
+        "main_angle": 47.01069517267472,
+        "main_grade": "D",
+        "main_polarities": 15,
+        "bc": 6,
+        "bc_median": 78.38498414801015,
+        "d": 13,
+        "d_median": 72.6145852225819,
+        "rank_of_main_angle_among_seis": 2
+      }
+    },
+    "verdict": "differs: documented deviation (seis-hash PORTING.md deviations 1 to 3: with legacy_hash_v12, which reverts them, every criterion of its Monte-Carlo test is met)",
+    "seis_one_trial_limits": "seis's tests/oracle_tests/test_hash.py::test_single_trial_matches (the same counts and grades, median rotation below 0.02 degrees) holds for events with at most 500 acceptable mechanisms, where one trial is deterministic; here every event has more"
+  },
+  "settings": {
+    "octo": {
+      "zlim": [
+        0.0,
+        25000.0
+      ],
+      "n_picks": 8,
+      "n_p_picks": 4,
+      "n_s_picks": 2,
+      "n_p_and_s_picks": 2
+    },
+    "trial_depth": 6000.0,
+    "growclust": {
+      "min_cc": 0.6,
+      "min_good": 3
+    },
+    "hash": {
+      "bad_fraction": 0.05,
+      "max_distance": 120000.0,
+      "max_takeoff_gap": 90,
+      "max_azimuthal_gap": 360,
+      "n_trials": 30,
+      "grid_spacing": 5.0,
+      "cutoff_angle": 45.0,
+      "min_multiple_probability": 0.1,
+      "sp_noise": 0.3,
+      "min_observations": 5
+    }
+  }
+}

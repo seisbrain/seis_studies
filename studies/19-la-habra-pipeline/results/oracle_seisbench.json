@@ -1,0 +1,50 @@
+{
+  "oracle": "SeisBench 0.13.0 (torch 2.16.0+cpu): PhaseNet.from_pretrained('original', version_str='2', update=False).classify(obspy.read(records), P_threshold=0.1, S_threshold=0.1, batch_size=128)",
+  "weights": "2",
+  "picks": 5178,
+  "oracle_picks": 5178,
+  "seis_only": 0,
+  "oracle_only": 0,
+  "same_station_phase_and_time": 5178,
+  "same_window": 5178,
+  "identical_strength": 5178,
+  "largest_strength_difference": 0.0,
+  "pick_statistics": {
+    "seis": {
+      "P": {
+        "total": 695,
+        "matched": 670,
+        "automatic": 2636,
+        "recall": 0.9640287769784173,
+        "median_abs": 0.038299837
+      },
+      "S": {
+        "total": 398,
+        "matched": 376,
+        "automatic": 2542,
+        "recall": 0.9447236180904522,
+        "median_abs": 0.058299837
+      }
+    },
+    "oracle": {
+      "P": {
+        "total": 695,
+        "matched": 670,
+        "automatic": 2636,
+        "recall": 0.9640287769784173,
+        "median_abs": 0.038299837
+      },
+      "S": {
+        "total": 398,
+        "matched": 376,
+        "automatic": 2542,
+        "recall": 0.9447236180904522,
+        "median_abs": 0.058299837
+      }
+    },
+    "same": true
+  },
+  "tolerance": "none: seis passes SeisBench's picks on unchanged, so every pick must be the same",
+  "verdict": "identical",
+  "torch_threads": 8
+}
