@@ -26,6 +26,8 @@ def channel_ml(records):
         for j, s in case.STATIONS.iterrows():
             at = {p: round((case.BEFORE + (picks[s.station, p] - e.time).total_seconds()) * case.RATE) for p in "PS"}
             before, long = round(BEFORE_S * case.RATE), round(WINDOW * case.RATE)
+            if at["S"] - before + long >= recording.SAMPLES:  # seis leaves such a channel out
+                raise ValueError(f"the record of {e.event} at {s.station} ends within the window of its peak")
             km = np.hypot(s.distance, e.depth) / 1e3
             for channel, record in zip(("HHN", "HHE"), records[i, j, 1:]):
                 wa = np.abs(simulate_seismometer(record.copy(), case.RATE, paz_simulate=WOODANDERSON, taper=False, zero_mean=False, pitsasim=False))
