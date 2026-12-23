@@ -42,5 +42,5 @@ fi
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
 $PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "$SEIS_COMMIT" \
-  --program "Computer Programs in Seismology=3.30" \
+  --program "CPS=3.30" \
   --program "swprocess=0.3.0" --program "NoisePy=0.9.93"
