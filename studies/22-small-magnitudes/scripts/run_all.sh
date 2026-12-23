@@ -36,5 +36,5 @@ fi
 
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "b0391ef01b225ad7b4bc9e25f64b84ac901086ca" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "7b33ba50f331f06ae796c0f90014bcf1226708f7" \
   --program "hspec96=3.30" --program "ObsPy=1.5.2" --program "SourceSpec=1.8"
