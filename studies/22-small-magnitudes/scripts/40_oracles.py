@@ -71,6 +71,7 @@ fits.to_csv(RESULTS / "oracle_fits.csv", index=False)
 averages[["event_id"] + [c for q in ("mw", "fc", "t_star", "stress_drop") for c in (q, "oracle_" + q)]].to_csv(
     RESULTS / "oracle_averages.csv", index=False)
 print("spectra, largest relative difference:", spectra.signal_relative.max())
+print("fits that SourceSpec did not make:", fits.oracle_status[fits.oracle_mw.isna()].str.slice(0, 30).value_counts().to_dict(), "of", len(fits))
 print(fits[["mw_difference", "fc_relative"]].describe(percentiles=[0.5, 0.9, 0.99]))
 for q in ("mw", "fc", "stress_drop"):
     print("average", q, np.nanmax(np.abs(averages[q] / averages["oracle_" + q] - 1)))
