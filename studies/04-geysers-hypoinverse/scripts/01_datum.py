@@ -40,7 +40,7 @@ def cards(name):
 
 args, lines = hypo.io.read_inputs(cards("allseed.sta"), cards("testone.phs"), delays=cards("gey4.del"))
 _, model = hypo.io.read_crh(root / "gey.crh")
-settings = dict(vp_vs=1.78, trial_depth=5000, reading_error=.1,
+settings = dict(vp_vs_ratio=1.78, trial_depth=5000, reading_error=.1,
     residual_weighting=(4,.10,2,3), initial_distance_weighting=(1,50000,3,6),
     distance_weighting=(4,15000,3.5,7), code_weights=(1,.5,.2,.1))
 out = hypo.locate_arrays(**args, p_model=model, **settings)
