@@ -17,7 +17,10 @@ These are the scripts and the environment record of the case study at https://se
    git -C seis-src checkout 7b33ba50f331f06ae796c0f90014bcf1226708f7
    SEIS_HYPODD=ON bash seis-src/scripts/build_reference.sh > /dev/null 2>&1 || echo "the reference build failed"
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
+   export SEIS_SOURCE="$PWD/seis-src"
    ```
+
+   `scripts/run_all.sh` also builds GrowClust in double precision from `SEIS_SOURCE` (this needs Perl).
 
 3. Run everything from this folder:
 
