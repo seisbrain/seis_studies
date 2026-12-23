@@ -5,7 +5,7 @@
 Writes to results/: pickers.csv (true picks found, false ones, errors in time), picks_by_snr.csv,
 stated.csv (are probabilities and uncertainties right), chains.csv (events found, false, split
 and merged, and the magnitude from which 90 % are found), events_by_size.csv, and accuracy.csv and
-coverage.csv (the places of the events of PhaseNet and Octo).
+coverage.csv (the places of the events of PhaseNet and Octo, from the picked and the true times).
 """
 
 import sys
@@ -83,15 +83,15 @@ pd.concat(sizes).round(4).to_csv(RESULTS / "events_by_size.csv", index=False)
 o = pd.read_parquet(RESULTS / "located.parquet")
 o = o[(o.event != "") & ~o.split]
 found = []
-for (hour, draw), g in o.groupby(["hour", "draw"], sort=False):
+for (hour, draw, _), g in o.groupby(["hour", "draw", "times"], sort=False):
     e, _, _ = records.truth(hour, draw)
     e["time"] = pd.Timestamp(case.START) + pd.to_timedelta(e.seconds, unit="s")
     found.append(errors(g, e, case.to_xy))
 found = pd.concat(found)
 found["event"] = found.draw.astype(str) + found.event  # other events in each draw
-accuracy(found, ["hour"]).round(1).drop(columns=["horizontal_scatter", "depth_scatter"]).to_csv(RESULTS / "accuracy.csv", index=False)
+accuracy(found, ["hour", "times"]).round(1).drop(columns=["horizontal_scatter", "depth_scatter"]).to_csv(RESULTS / "accuracy.csv", index=False)
 found["epicentre"], found["depth_ratio"] = found.horizontal_error / found.horizontal_uncertainty, found.depth_error.abs() / found.depth_uncertainty
-pd.concat([coverage(found, r, ["hour"]).assign(what=w) for w, r in (("epicentre", "epicentre"), ("depth", "depth_ratio"))]).round(4).to_csv(
+pd.concat([coverage(found, r, ["hour", "times"]).assign(what=w) for w, r in (("epicentre", "epicentre"), ("depth", "depth_ratio"))]).round(4).to_csv(
     RESULTS / "coverage.csv", index=False)
 for t in (pickers, chains, pd.read_csv(RESULTS / "accuracy.csv"), pd.read_csv(RESULTS / "coverage.csv"), pd.read_csv(RESULTS / "stated.csv")):
     print(t.round(3).to_string())
