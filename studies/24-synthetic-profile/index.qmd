@@ -1,6 +1,6 @@
 ---
 title: "Synthetic: a velocity profile from noise and shots"
-finding: "Shots gave the S velocity of the top 15 m to 6 % and a day of noise that down to 75 m to 15 % (medians) where the ground gets stiffer with depth; shots alone missed a soft layer under a stiff one, and noise from one side read 13 % too fast without a warning."
+finding: "Shots gave the S velocity of the top 15 m to 6 % and a day of noise that down to 75 m to 15 % (medians) where the ground gets stiffer with depth; shots alone missed a soft layer under a stiff one, and noise from one side read 13 % too fast, which no warning tells."
 subtitle: "Made-up records over known ground"
 description: "The S velocity under a place from shots on a line, noise on a line and noise at two stations: which gives what, how deep, how far off, and whether the stated errors hold the truth."
 region: "Two made-up sites"
@@ -21,9 +21,9 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 | A day of noise on that line | 75 m | 15 % | 13 % | +10 % | −1 % |
 | Shots and a day of noise | 75 m | 6 % | 13 % | −2 % | 0 % |
 | A day of noise, all from one side | 75 m | 11 % | 19 % | +19 % | +11 % |
-| Noise at two stations 1 km apart | nothing | | | | |
+| Noise at two stations 1 km apart | no profile | | | | |
 
-: Median error of the S velocity of a layer, and of the mean of the top 30 m, over 10 draws of the noise at two sites. The profiles start from the curve itself; [section 4](#profiles) has another start and the stated errors.
+: Median error of the S velocity of a layer, and of the mean of the top 30 m (30 m divided by the time an S wave takes through them), over 10 draws of the noise at two sites. A profile goes down to half the longest wave measured. The profiles start from the curve itself; [section 4](#profiles) has another start and the stated errors.
 
 **The mean over depth is good where single layers are not.** seis states an error of 25 to 36 % for a single layer, and that is honest: at the site that gets stiffer, 95 to 100 % of the layers from shots, a day of noise or both were inside it.
 
@@ -31,15 +31,15 @@ These are two made-up sites: the sizes are their own, not a rule for others.
 
 ## The question
 
-You want the S velocity under a place, and you have no model of it. You can strike the ground beside a line of geophones, leave sensors out for an hour or a day, or put up two stations far apart. What does each give, how deep, how far off is it, and do the stated errors say so? With real ground nobody knows. Here it is known.
+You want the S velocity under a place, and you have no model of it. S velocity is the speed of shear waves, which tells how stiff the ground is. It can be found from surface waves: long ones reach deeper than short ones, so their speed changes with their length. That is the dispersion curve. It comes in two kinds: the *phase velocity*, the speed of a single crest, and the *group velocity*, that of the whole packet of waves. You can strike the ground beside a line of geophones, leave sensors out for an hour or a day, or put up two stations far apart. What does each give, how deep, how far off is it, and do the stated errors say so? With real ground nobody knows. Here it is known.
 
 ## Summary
 
 - **The curves are good.** Shots gave the phase velocity within 0.1 to 0.2 % in the median, for waves of 4 to 30 m. A day of noise gave it within 0.5 to 0.7 %, for waves of 40 to 153 m; an hour, within 1.5 to 1.6 %. Ten minutes gave a curve in 2 of 20 cases.
-- **The profile is limited by the method,** not by the noise. With the exact curve the median layer is still 5 % off at one site and 20 % at the other.
-- **Shots and noise together** are best, as the shots see the top 15 m and the noise what is below.
+- **Large errors stay without any noise.** Even from the exact curve the median layer is 5 % off at one site and 20 % at the other.
+- **Shots and noise together** did best: as well as the better of the two alone, and the same from both start models. The shots see the top 15 m, the noise what is below.
 - **A soft layer under a stiff one** is missed by the shots. A `PoorFitWarning` came for all 20 of these profiles. The day of noise finds the layer from one start model and misses it from the other, without a warning.
-- **Noise from one side** makes the curve 13 % too fast. The stated error is 1.7 %, and nothing warns.
+- **Noise from one side** makes the curve 13 % too fast. The stated error is 1.7 %, and no warning tells such noise from good noise.
 - **Two stations:** `measure_dispersion` gave velocities for 1 day in 20, and nearly none from clean records.
 
 ::: {.callout-note .oracle collapse="true"}
@@ -71,14 +71,14 @@ The P velocities are those of soil: 400 or 800 m/s above the water, 1,500 m/s an
 | Noise from one side | the same, but the far sources all in a sector 25 to 65° off the line |
 | Near and far | the same, but the sources anywhere within 2.75 km, 100 m or more from a sensor |
 
-Every sensor has noise of its own. On each line one sensor is dead and one ten times too noisy, and the long records have 4 glitches an hour. All that is random is drawn 10 times.
+Every sensor has noise of its own. On each line one sensor is dead and one ten times too noisy, and the long records have 4 glitches an hour. All that is random is drawn 10 times. The two sites share these draws, and the shorter records are the first part of the longer ones. So the 20 cases of both sites together are 10 pairs, not 20 trials of their own.
 
 **Checks.** The records between two computed distances are interpolated: they are off by at most 1.2 % of the largest sample ([`results/solver_check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/solver_check.json)). **With clean records** the workflow must give the truth, or the study stops ([`results/baseline.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/baseline.csv)): the curves are within 0.2 % (shots) and 0.8 % (a day of noise) in the median, where 3 % was allowed. The exact curve, given the true layers and P velocities, gives the S velocities within 0.6 %, where 2 % was allowed.
 
 **The user** has the records and the places of the sensors, and follows seis's guides with their defaults ([`scripts/measuring.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/scripts/measuring.py)):
 
 - **Shots:** `dispersion_phase_shift`, then `pick_dispersion`.
-- **Noise:** windows of a minute, `reject_windows`, `whiten`, `normalize`, `correlate`, `stack`. Then the same two steps for the line, and `measure_dispersion` for the two stations.
+- **Noise:** windows of a minute, `reject_windows`, `whiten`, `normalize`, `correlate`, `stack`. Then the same two steps for the line, and `measure_dispersion` for the two stations. The latter needs a model to count the cycles of a wave between the stations: it gets the profile from the full day on the line, which someone with two stations alone would not have.
 - **Profile:** `invert_dispersion`, with 1 % added to the errors of the curve, as the guide does. It needs a start model, and seis has no default for it. The study takes the two that seis's documentation describes: 1.1 times the phase velocity at a third of its wavelength, called *from the curve* here, and one straight line for all sites, 200 m/s at the surface and 700 m/s at 30 m. There are 20 layers, down to half the longest wave.
 
 **Your own ground:** put your layers, geophones and noise into [`scripts/case.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/scripts/case.py) and run the study again.
@@ -91,13 +91,13 @@ The left column was written before the run.
 |---|---|
 | Shots: the curve within 1 to 2 %, but only the top 15 m; the mean of the top 30 m is off by 10 to 20 %. | **Mostly right.** The curve is better, 0.1 to 0.2 %. The mean is off by 8 and 14 %. |
 | Noise on the line: 1 to 3 % too fast; good for 10 to 75 m, blind in the top 10 m. | **Partly.** The curve is not too fast: 0.2 % too slow and 0.4 % too fast on average. The top 19 m are 16 and 11 % off in the median, no worse than the deepest part, but the worst tenth there is 59 % off at the first site. |
-| Two stations reach some 200 m; the number of cycles comes out right. | **Wrong.** They gave nothing. |
-| All together are best everywhere. | **Right** for shots and line, though at the second site hardly better than the noise alone. |
+| Two stations reach some 200 m; the number of cycles comes out right. | **Wrong.** They gave velocities for 1 day in 20, at two periods. |
+| All together are best everywhere. | **Right** for shots and line, though at the second site no better than the noise alone with the better start. |
 | Noise from one side: 20 to 40 % too fast, no warning, stated errors useless. | **Right, but less:** 13 to 14 %. |
 | A day is little better than an hour. | **Wrong:** the curve's error falls to a half or a third. The profile gains little from that. |
 | Soft under stiff: the picks jump to higher modes, the soft layer is missed or smeared, the stated errors fail. | **Partly.** The picker left the higher modes out. The shots alone miss the layer, and 68 % of their layers are inside the stated error, which is as wide as that. |
-| Stated errors hold some 70 % of the layers at the first site, under half at the second. | **Better than that:** 95 to 100 % and 68 to 93 %, as they are wide. |
-| Brocher's P velocities move the S velocities by 5 to 10 %. | **Wrong:** by 0.1 to 3 % in the median. |
+| Stated errors hold some 70 % of the layers at the first site, under half at the second. | **Better than that** with the start from the curve: 95 to 100 % and 68 to 93 %, as they are wide. With the straight line it is 12 % for the shots at the second site. |
+| Brocher's P velocities move the S velocities by 5 to 10 %. | **Wrong:** by 0.1 to 4 % in the median. |
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — a comparison with expectations, not a computation
@@ -143,7 +143,7 @@ The image is the phase-shift method [2], and the picker is seis's own. swprocess
 | A day of noise, stiffer | 26 | 0.2, 63 | 26 | 21 |
 | A day of noise, soft under stiff | 21 | 0.4, 71 | 21 | 20 |
 
-They are not identical, as seis follows a ridge and takes the top between the trial velocities, while the largest value of an image can lie elsewhere. Where seis left frequencies out of the shots over the soft layer, the largest value is within 5 % of the lowest mode at 4 of 49, and of a higher mode at 31: a user of swprocess has to tell the modes apart by eye. At the other site seis left out 23 frequencies, 21 of which swprocess has right: 18 are waves shorter than twice the spacing of the geophones, where seis stops.
+For this, the picks of seis are interpolated onto the frequencies of swprocess, also across one that seis left out: the largest difference, 71 %, is there, between the picks at 5.6 and 5.8 Hz. They are not identical, as seis follows a ridge and takes the top between the trial velocities, while the largest value of an image can lie elsewhere. Where seis left frequencies out of the shots over the soft layer, the largest value is within 5 % of the lowest mode at 4 of 49, and of a higher mode at 31: a user of swprocess has to tell the modes apart by eye. At the other site seis left out 23 frequencies, 21 of which swprocess has right: 18 are waves shorter than twice the spacing of the geophones, where seis stops.
 :::
 
 ## 4. The profiles {#profiles}
@@ -165,13 +165,13 @@ They are not identical, as seis follows a ridge and takes the top between the tr
 
 : Error of the S velocity of a layer in %: median, and in brackets what the worst tenth exceeds; the median stated error; and the share of layers inside it. The truth is averaged over each layer ([`results/profile_accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/profile_accuracy.csv)). {#tbl-profiles}
 
-- **What limits it.** The draws give nearly the same profile. What is off is that the profile is smooth and the ground has steps. Even from the exact curve, for waves of 4 to 153 m, the median layer is 5 % off at the first site and 20 % at the second. There that curve holds short waves that run in the soft layer and hardly show at the surface. A soft layer on top fits them as well: the profile puts it there, 44 % off in the top 19 m, with a stated error of 10 % and no warning.
+- **What limits it.** The draws give nearly the same profile, so the noise is not the main cause. One cause is that the profile is smooth and the ground has steps. Even from the exact curve, for waves of 4 to 153 m, the median layer is 5 % off at the first site and 20 % at the second. There that curve holds short waves that run in the soft layer and hardly show at the surface. A soft layer on top fits them as well: the profile puts it there, 44 % off in the top 19 m, with a stated error of 10 % and no warning.
 - **How deep.** With a day of noise the median error is 15 to 16 % between a quarter and half of the longest wave (38 to 75 m), 7 to 10 % between an eighth and a quarter, and 11 to 16 % above that, where the shots help: with them it is 3 to 7 %.
 - **An hour of noise from the straight line** is far off because the search stopped too early in 14 of 20 cases, at a misfit near 16, with a `PoorFitWarning` ([`results/searches.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/searches.csv)). With the ground below the last layer 1.2 times as fast at the start it stopped in 1 of 20, and the median layer was 15 and 17 % off instead of 35 and 40 % ([more below](#bugs)).
 - **The stated errors** are wide: the inversion doubts its start by 40 %, and the curve takes only a little off that for any one layer. They fail near the surface at the second site: with shots and noise together, 60 % of the layers in the top 18 m are inside, and the errors would have to be 1.9 times as large to hold 68 %.
 - **The mean over depth** is much better known. From shots and noise together the mean of the top 30 m was within 2 % in all 20 cases with the start from the curve ([`results/vs30.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/vs30.csv)). The shots alone say nothing of the ground below 15 m; there the last velocity found goes on.
 - **A longer smoothing length** (a sixth of the profile's depth) brings the stated errors down to 16 to 27 %. With the start from the curve, 80 to 90 % of the layers from a day of noise and from both are still inside.
-- **P velocities.** The inversion takes them from the S velocities by a rule made for rock. With the true ones the layers of these profiles move by 0.1 to 2.7 % in the median, 15 % at most ([`results/vp_rule.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/vp_rule.csv)): little beside the errors above. If you know them, give them with `vp_rule="fixed"`; at the first site the mean of the top 30 m from shots and noise is then off by 0.2 % instead of 1.6 %.
+- **P velocities.** The inversion takes them from the S velocities by a rule made for rock. With the true ones, and the true densities, the layers of these profiles move by 0.1 to 2.7 % in the median, 15 % at most ([`results/vp_rule.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/vp_rule.csv)): little beside the errors above. If you know them, give them with `vp_rule="fixed"`; at the first site the mean of the top 30 m from shots and noise is then off by 0.2 % instead of 1.6 %.
 
 **The signs of a wrong profile.** Call a profile wrong if its median layer is more than 20 % off. With the two starts there are 20 profiles for each row ([`results/signs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/signs.csv)):
 
@@ -188,7 +188,7 @@ So run two start models: where they differ by more than their errors together, o
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: srfdis96 of CPS 3.30 — differs: documented deviation
 
-The curves of 24 profiles of the first draw (720 velocities): 687 are those of the original within 0.001 %, and 33 differ by up to 44 % ([`results/oracle_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/oracle_models.csv)). There `srfdis96`, which looks for modes in steps of 5 m/s, misses the two lowest, as both lie within one step, and gives the next. With steps of 0.25 m/s all 720 agree within 0.001 %. seis finds such modes ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-surface/PORTING.md)). All 33 are profiles from the exact curve over the soft layer. The true curves of this study are computed with the fine steps.
+The curves of 24 models, made from the profiles of the first draw with their last layer going on for ever (720 velocities): 687 are those of the original within 0.001 %, and 33 differ by up to 44 % ([`results/oracle_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/oracle_models.csv)). There `srfdis96`, which looks for modes in steps of 5 m/s, misses the two lowest, as both lie within one step, and gives the next. With steps of 0.25 m/s all 720 agree within 0.001 %. seis finds such modes ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-surface/PORTING.md)). All 33 are profiles from the exact curve over the soft layer. The true curves of this study are computed with the fine steps.
 
 The inversion is not a port of the original's `surf96`, whose results depend on the damping and on when one stops; it is compared with the truth alone.
 :::
@@ -233,11 +233,11 @@ From this study's numbers alone, for ground like this:
 | You want the top 15 m | Shots. The noise does not see the first metres well. |
 | You want more than that | Leave sensors out for a day on a line five times as long, and add shots. An hour gives a curve with twice to three times the error. |
 | You want one number, such as the mean of the top 30 m | Shots and noise together: within 2 % here. |
-| You want the velocity of one layer | Expect 6 to 15 % off, and state seis's error, 25 to 35 %. |
+| You want the velocity of one layer | Expect 6 to 15 % off, or 40 % and more where shots alone meet a soft layer under a stiff one. State seis's error, 25 to 35 %. |
 | There may be a soft layer under a stiff one | Do not rely on shots alone. Run the inversion from two start models. |
 | A `PoorFitWarning` comes | Do not use the profile: 34 of the 37 with one had a median layer more than 20 % off. Try a start model with faster ground at the bottom. |
-| All the noise may come from one side, such as a road or a coast | Do not trust the curve: nothing warns, and a longer record does not help. |
-| You have only two stations on soil | Expect next to nothing from `measure_dispersion`. |
+| All the noise may come from one side, such as a road or a coast | Do not trust the curve: no warning tells, and a longer record does not help. |
+| You have only two stations on soil | Expect next to nothing from `measure_dispersion`, even with a good model. |
 
 What this does not show: other ground, such as a thin hard road over soil, slopes, or layers that are not flat. The noise comes from many sources of one kind, all with the same spectrum. The higher modes were not used, though the shots over the soft layer hold them.
 
