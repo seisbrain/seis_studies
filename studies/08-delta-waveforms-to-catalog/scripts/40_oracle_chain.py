@@ -56,7 +56,7 @@ def distance(a, b, c, d):
 
 
 # --- seis, as scripts/01_delta.py runs it ---------------------------------------------------------
-st = seis.read(root / "waveforms.mseed")
+st = seis.spool(root / "waveforms.mseed")
 inv = seis.read_inventory(root / "stations.xml")
 minimum = 6
 zlim = (0, 30000)
@@ -66,8 +66,9 @@ z, vp = [np.fromstring(line, sep=" ") * 1000 for line in control[i + 2:i + 4]]
 model = velocity.layered_model(z, vp, vp / 1.73)
 response = dict(output="VEL", pre_filt=(.3, .6, 25, 40), water_level=60, zero_mean=False, taper=False)
 band = dict(freqmin=2, freqmax=15, corners=4, zerophase=False)
-association = dict(depth_range=zlim, n_picks=minimum, n_p_picks=minimum, n_s_picks=0, n_p_and_s_picks=0)
-vel = st.detrend("linear").taper(.05, max_length=1).remove_response(inv, **response)
+association = dict(depth_range=zlim, min_picks=minimum, min_p_picks=minimum, min_s_picks=0, min_p_and_s_picks=0)
+# (A taper of 0.99 s has 100 samples at each end, those of ObsPy's max_length=1.)
+vel = co.as_obspy(st.detrend("time").taper(time=(.99, "s")).remove_response(inv, **response)).sort()
 
 
 def verticals(stream):
@@ -78,8 +79,8 @@ def verticals(stream):
     return list(chosen.values())
 
 
-vertical = seis.Stream(verticals(vel))
-filtered = vertical.filter("bandpass", **band)
+vertical = obspy.Stream(verticals(vel))
+filtered = seis.spool(vertical).tr.filter("bandpass", **band)
 raw = pick.filterpicker(filtered).sort_values("time").reset_index(drop=True)
 triggers = pd.read_csv(OUT / "triggers.csv", dtype={"location": str}, keep_default_na=False)
 codes = ["network", "station", "location", "channel", "phase_hint"]
@@ -104,11 +105,11 @@ response_rows = co.compare_traces(vel, theirs)
 response_rows.to_csv(OUT / "oracle_response.csv", index=False)
 
 # --- Stage 2: band-pass of seis's verticals ------------------------------------------------------
-bandpass_rows = co.compare_traces(filtered, co.obspy_bandpass(vertical, **band))
+bandpass_rows = co.compare_traces(co.as_obspy(filtered), co.obspy_bandpass(vertical, **band))
 bandpass_rows.to_csv(OUT / "oracle_bandpass.csv", index=False)
 
 # --- Stage 3: FilterPicker on seis's filtered verticals -----------------------------------------
-picks = co.filterpicker(filtered)
+picks = co.filterpicker(co.as_obspy(filtered))
 mine = picks[picks.source == "seis"].sort_values("time", kind="stable")
 assert (np.sort(mine.time.to_numpy()) == np.sort(pd.to_datetime(triggers.time).to_numpy())).all()  # the same picks as the study's
 picks.to_csv(OUT / "oracle_picks.csv", index=False)
@@ -284,7 +285,7 @@ end_to_end = dict(seis=scores(located, seis_assigned), seis_20_layers=scores(sei
                   seis_legacy_picks_20_layers=scores(legacy_located, legacy_events.picks.assign(
                       time=lambda d: pd.to_datetime(d.time))),
                   oracle_picks=len(e2e_picks),
-                  velocity_vs_seis=float(co.compare_traces(seis.Stream(verticals(vel)), e2e_vertical).relative.max()),
+                  velocity_vs_seis=float(co.compare_traces(vertical, e2e_vertical).relative.max()),
                   legacy_picks_equal_oracle_chain_picks=legacy_picks[key].reset_index(drop=True).equals(
                       e2e_picks[key].reset_index(drop=True)),
                   legacy_chain_events_equal_oracle_chain_events=event_sets(legacy_events) == event_sets(e2e_events),
@@ -306,7 +307,7 @@ def within(observed, tolerance):
 lp = pick_summary["legacy"]
 summary = dict(
     oracles=dict(response="ObsPy 1.5.2", picks="filterpicker 1.1.0 (Bagagli's NumPy reimplementation of FilterPicker)",
-                 association="PyOcto 0.2.2", location="Hypoinverse 1.41 (hyp2000, seis 12fec0c vendor/, line endings only)"),
+                 association="PyOcto 0.2.2", location="Hypoinverse 1.41 (hyp2000, seis a7a8943 vendor/, line endings only)"),
     response=dict(tolerance=1e-9, traces=len(response_rows), observed=float(response_rows.relative.max()),
                   identical_samples=int(response_rows.identical.sum()), samples=int(response_rows.samples.sum()),
                   verdict=within(float(response_rows.relative.max()), 1e-9)),
