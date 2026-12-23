@@ -4,7 +4,7 @@
 
     errors(located, truth, to_xy)     how far off each event is: east, north, depth (m), time (s)
     accuracy(table, by)               median, worst tenth, bias and scatter of each group
-    coverage(table, inside, by)       the share of events inside the stated error, and its range
+    coverage(table, ratio, by)        the share of events inside the stated error, and its range
     warned(table, wrong, by)          how many wrong events had a warning, and how many right ones
     call(function, events)            a call of seis, with the warnings that name each event
 
@@ -58,22 +58,23 @@ def accuracy(table, by):
     return out.astype({"events": int, "located": int})
 
 
-def coverage(table, inside, by, seed=0):
-    """The share of located events whose truth is inside the stated error (`inside`, a column of
-    True, False or None where no error is stated), with the 95 % range of the share when other
-    events are taken: whole events with all their draws, as those of one event are alike.
+def coverage(table, ratio, by, seed=0):
+    """The share of located events whose truth is inside the stated error, with the 95 % range of
+    the share when other events are taken: whole events with all their draws, as those of one
+    event are alike. `ratio` is a column of the error divided by the stated error, NaN where none
+    is stated; `needed` is the factor by which the stated errors would have to grow to hold 68 %.
     """
     rng = np.random.default_rng(seed)
 
     def one(g):
-        ok = g[g[inside].notna()]
-        each = ok[inside].astype(float).groupby(ok.event).agg(["sum", "size"]).to_numpy()
+        ok = g[g[ratio].notna()]
+        each = (ok[ratio] <= 1).astype(float).groupby(ok.event).agg(["sum", "size"]).to_numpy()
         low = high = np.nan
         if len(each) > 1:
             s = each[rng.integers(0, len(each), (RESAMPLES, len(each)))].sum(1)
             low, high = np.quantile(s[:, 0] / s[:, 1], [0.025, 0.975])
         share = each[:, 0].sum() / each[:, 1].sum() if len(each) else np.nan
-        return pd.Series({"stated": len(ok), "share": share, "low": low, "high": high})
+        return pd.Series({"stated": len(ok), "share": share, "low": low, "high": high, "needed": ok[ratio].quantile(0.68)})
     return table.groupby(by, sort=False)[table.columns.tolist()].apply(one).reset_index()
 
 

@@ -16,7 +16,7 @@ These are the scripts and the environment record of the case study at https://se
    git clone https://github.com/seisbrain/seis seis-src
    git -C seis-src checkout "$(cat scripts/seis-commit.txt)"
    SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
-   export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
+   export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"
    ```
 
 3. Run everything from this folder:

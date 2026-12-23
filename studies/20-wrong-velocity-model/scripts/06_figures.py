@@ -82,7 +82,7 @@ def accuracy(data, theme):
     ax.set_xticks([v for v in ticks if low <= v <= high], [f"{v:g}" for v in ticks if low <= v <= high])
     ax.minorticks_off()
     for ax in axes[-1]:
-        ax.set_xlabel("Error (km)")
+        ax.set_xlabel("Error (km, logarithmic)")
     fig.legend(*_once(axes), loc="outside lower center", ncols=2, frameon=False)
     return fig
 

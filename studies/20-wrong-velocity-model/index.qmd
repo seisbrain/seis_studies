@@ -1,39 +1,259 @@
 ---
 title: "Synthetic: location with a wrong velocity model"
-finding: "TO BE WRITTEN AFTER THE RUN."
+finding: "With the mean velocity of each depth as the model, the median epicentre error is 1.1 to 1.3 km, against 0.2 km with the true 3D model, and the stated errors hold only 4 to 10 % of the epicentres."
 subtitle: "Made-up earthquakes at known places"
 description: "How far off Hypoinverse and NonLinLoc are when the velocity model is wrong, as it always is, and whether their stated errors say so."
 region: "A made-up network"
 programs: ["Locate · Hypoinverse", "Locate · NonLinLoc"]
+synthetic: true
 ---
 
-## 1. The question
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.0.1 at commit [`32bcee6`](https://github.com/seisbrain/seis/commit/32bcee6680254628d083cd4ec2ed1b3715aa16b4) on 23 December 2026, and is shown as it came out. The 20 draws were located shortly before that commit; the first draw on it gives the same bits. What it met in seis is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/20-wrong-velocity-model/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/20-wrong-velocity-model/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/data/SOURCE.md).
+
+## The question
 
 A velocity model is always wrong: it leaves out the basin under some stations, the fault, the hills. How far off are the locations then, and do the stated errors say so? With real earthquakes nobody knows, as the true places are unknown. Here they are known.
 
-## 2. The data
+The programs are seis's own versions of Hypoinverse and NonLinLoc. The folded notes compare them with the original programs ("oracles") on the same picks.
 
-A made-up network of 16 stations, 60 earthquakes and a structure in three dimensions: velocity that rises with depth, a basin with slow sediments in the west, a contrast of 6 % across a fault, a Vp/Vs that changes from place to place, and hills. The travel times of the first P and S come from ttcrpy [1], which neither program uses.
+## Summary
 
-**The picks** are as a real network has them: errors that grow with distance, twice as large for S as for P, and given to the programs; missing picks, more of them far away; 3 % that are wrong by 0.5 to 2 s; and 4 % of the P picks late, as the first motion was missed. They are drawn 20 times.
+This is one made-up network with one structure: the sizes below are its own, not a rule for others.
+
+- **How far off.** With the mean velocity of each depth as the model, the median errors under and near the network are 1.1 km (Hypoinverse) and 1.3 km (NonLinLoc) horizontally, and 1.1 and 1.0 km in depth. With the true 3D model and the same picks NonLinLoc's are 0.2 and 0.3 km.
+- **Stated errors.** They do not show it. With default settings the true epicentre is inside the stated error for 4 % of the locations with Hypoinverse and 10 % with NonLinLoc, where NonLinLoc's should hold 68 %. Larger assumed errors in the settings raise that to 7 % and 18 %.
+- **Warnings.** Of 715 locations more than 5 km off, horizontally or in depth, 28 had one.
+- **Station delays** measured on 40 other events take a third to a half off the median epicentre error. The stated errors stay too small.
+- **The two programs** are about equally far off: under and near the network, their medians are within 0.3 km of each other with every model of layers.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: Hypoinverse and NonLinLoc — differs: documented deviation
+
+The original programs on the first of the 20 draws, with default settings and the five models of layers ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/scripts/40_oracles.py)). For the 48 events under and near the network their median errors are those of seis within 0.04 km horizontally and 0.06 km in depth, except NonLinLoc's depth with the textbook's model (0.21 km). The true epicentre is inside the stated error for 10 of 240 locations with seis's Hypoinverse and 11 with the original, and for 28 with seis's NonLinLoc and 25 with the original ([`results/oracle_shares.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/results/oracle_shares.csv)). Single events differ by more: see sections 3 and 4. Not compared: the other draws, the other settings, the station delays, and the 3D model, which seis's wrapper of the original does not take.
+:::
+
+## 1. Data
+
+A made-up network of 16 stations, 60 earthquakes and a structure in three dimensions: velocity that rises with depth, a basin with slow sediments in the west, a contrast of 6 % across a fault, a Vp/Vs that changes from place to place, and hills. Depths are below sea level; the stations are 262 to 1,108 m above it. The events are in four groups:
+
+| Group | Events | Depth | Distance from the middle, as a part of that to the network's edge |
+|---|---|---|---|
+| Under the network | 22 | 2 to 15 km | up to 0.7 |
+| Near its edge | 14 | 2 to 15 km | 0.85 to 1.1 |
+| Shallow | 12 | 0.3 to 2 km | up to 0.8 |
+| Outside | 12 | 2 to 15 km | 1.35 to 1.6 |
+
+![The true P velocity at 1 km depth and in a section from west to east, with the stations and the four groups of events.](fig/structure.png){#fig-structure fig-alt="A map and a section. A slow basin lies in the west under the western stations, and rock east of a fault is faster. Events lie under the network, near its edge, at less than 2 km depth, and outside."}
+
+**The picks** are as a real network has them, about 14 P and 12 S for each event: random errors of 0.05 s for P and 0.10 s for S at the station, twice that at 60 km, whose standard deviation the programs are told; besides, untold, missing picks, more of them far away; 3 % that are wrong by 0.5 to 2 s; and 4 % of the P picks late, as the first motion was missed. They are drawn 20 times.
 
 **The user** does not know the structure, and has one of these models:
 
 | Model | What is wrong with it |
 |---|---|
-| The truth, in 3D (NonLinLoc only) | nothing: what the picks alone cost |
-| Mean by depth | the basin, the fault and the hills are missing: the usual best case |
+| The truth, in 3D (NonLinLoc only) | nothing |
+| Mean by depth | the basin, the fault and the hills are missing; else it is the truth's average |
 | Mean, 5 % too fast, and 5 % too slow | all velocities |
 | Mean, one Vp/Vs of 1.73 | the S velocities, and so the depths |
 | Two layers of a textbook | nearly everything |
 
-**Your own network:** put your stations, pick errors and models into [`scripts/case.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/scripts/case.py) and run the study again.
+**The travel times** come from neither program. They are the rays of ttcrpy [1], each then moved to its path of least time by [`scripts/raytimes.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/scripts/raytimes.py), as ttcrpy alone was up to 219 ms off on this grid in the first check below, and its P times up to 246 ms and S times up to 686 ms from the final ones in the structure itself. Three checks on 1,600 times of each wave, where 5 ms was allowed ([`results/solver_check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/results/solver_check.json)):
 
-## 3. What was expected {#expected}
+| Check | Largest difference |
+|---|---|
+| Against the exact time, in rock whose velocity grows evenly with depth | 0.26 ms |
+| Against rays from a grid of half the spacing | 0.10 ms (P), 0.56 ms (S) |
+| Against rays that start from a straight line | 0.19 ms (P), 1.5 ms (S) |
 
-Written before the run:
+Of the three starts of a ray, the one that gives the least time is kept. None beat the first by more than 1 ms.
 
-1. Depth suffers most, above all near the edge of the network and for the shallow events.
-2. Hypoinverse states errors that are too small, as it knows only the picks and not that the model is wrong.
-3. NonLinLoc's model error of 2 % of each travel time covers a part of it: enough for the mean model, too little for the others.
-4. Station delays help most with the mean model, whose faults are under the stations.
+**With the right model and exact picks** the programs should give the truth. For the 48 events under or near the network ([`results/baseline.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/results/baseline.csv)):
+
+| Program and structure | Horizontal error: median, largest | Depth error: median, largest |
+|---|---|---|
+| Hypoinverse, layers | 5 m, 16 m | 25 m, 69 m |
+| NonLinLoc, the 3D structure | 58 m, 231 m | 70 m, 272 m |
+| NonLinLoc, layers | 44 m, 260 m | 41 m, 171 m |
+| NonLinLoc, thinner layers and travel times on a grid of 100 m | 21 m, 113 m | 36 m, 105 m |
+| The same, with almost no model error | 6 m, 25 m | 7 m, 27 m |
+
+In layers, NonLinLoc's errors shrink with finer layers and travel-time grids (the default is 500 m), and nearly vanish without its default model error, at least 0.05 s for each time, which makes the best place broad. All are small beside the errors below.
+
+**Your own network:** put your stations, topography, pick errors and models into [`scripts/case.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/scripts/case.py) and run the study again. The notes there say how far the stations may reach.
+
+## 2. What was expected {#expected}
+
+The left column was written before the run.
+
+| Expected | What came out |
+|---|---|
+| Depth suffers most, above all near the edge of the network and for the shallow events. | **Mostly wrong.** With the mean model depth and epicentre are about equally far off in the median (1.1 and 1.1 km with Hypoinverse, 1.0 and 1.3 km with NonLinLoc); depth is worse among the bad locations (worst tenth: 2.5 and 2.6 km against 2.0 km). The depths near the edge are a third worse than in the middle. Shallow events are a quarter worse with Hypoinverse and better with NonLinLoc; with the textbook's model they are much worse with both. |
+| Hypoinverse states errors that are too small, as it knows only the picks and not that the model is wrong. | **Right,** and by more than expected: they would have to be 4.7 times as large for the epicentres and 2.6 times for the depths. |
+| NonLinLoc's model error of 2 % of each travel time covers a part of it: enough for the mean model, too little for the others. | **Wrong for the mean model:** 10 % of the epicentres and 45 % of the depths are inside. Right for the others: 7 to 13 % and 25 to 45 %. |
+| Station delays help most with the mean model, whose faults are under the stations. | **Right, by little,** of the two models tested: the median epicentre error falls by 33 and 46 % with the mean model, by 32 and 39 % with the textbook's. |
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — a comparison with expectations, not a computation
+
+The numbers are those of the sections below, whose callouts compare them with the original programs.
+:::
+
+## 3. How far off
+
+![Error of the locations with each model, for the four groups of events. The marker is the median, the bar ends at the error that the worst tenth exceeds. The axis is logarithmic: a step to the next line is a factor of about 3.](fig/accuracy.png){#fig-accuracy fig-alt="Eight panels, horizontal and depth errors of four groups. With the true 3D model the medians are 0.2 to 0.6 km. With every model of layers they are near 1 to 2 km, and near 3 km for events outside the network. Hypoinverse and NonLinLoc lie close together."}
+
+The events under the network, near its edge and shallow, together: 48 events, 20 draws ([`results/accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/results/accuracy.csv); the events outside have rows of their own there).
+
+| Model | Hypoinverse: horizontal | depth | NonLinLoc: horizontal | depth |
+|---|---|---|---|---|
+| The truth, in 3D | | | 0.21 (0.44) | 0.26 (0.67) |
+| Mean by depth | 1.13 (1.98) | 1.14 (2.48) | 1.28 (1.99) | 0.99 (2.56) |
+| Mean, 5 % too fast | 1.28 (2.51) | 1.76 (3.40) | 1.23 (2.22) | 1.66 (3.24) |
+| Mean, 5 % too slow | 1.09 (1.67) | 1.14 (2.83) | 1.37 (2.10) | 1.24 (3.21) |
+| Mean, one Vp/Vs of 1.73 | 1.16 (2.32) | 1.27 (3.08) | 1.18 (2.12) | 1.07 (3.04) |
+| Two layers of a textbook | 1.31 (2.40) | 1.45 (4.39) | 1.25 (2.46) | 1.66 (5.77) |
+
+: Median error in km, and in brackets the error that the worst tenth exceeds. {#tbl-accuracy}
+
+- **The shift stays.** With the mean model these events are shifted by 0.75 km (Hypoinverse) and 0.98 km (NonLinLoc) on average towards the east-southeast, away from the slow basin, whatever the draw of the picks. The scatter from one draw to the next is about 0.5 km.
+- **Fast is shallow, slow is deep.** 5 % too fast puts the events 1.2 and 1.1 km too shallow on average, 5 % too slow 1.1 and 1.0 km too deep.
+- **Station delays** were measured for the mean and the textbook's model as a user would: locate 40 other events, take the median residual of each station and phase as its delay, locate again, four times. The median epicentre error falls to 0.75 km (Hypoinverse) and 0.69 km (NonLinLoc) with the mean model, to 0.89 and 0.76 km with the textbook's.
+- **Outside the network** the median epicentre is 2.7 km off with the mean model, with both programs, and the depth 1.6 and 1.3 km.
+- **Shallow events can end up in the air.** Of the 240 locations of events above 2 km depth, Hypoinverse puts 78 above the ground with the model that is too fast, and NonLinLoc 120; with the textbook's model it is 2 and 94 ([`results/above_ground.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/results/above_ground.csv)). NonLinLoc then often stops at the top of its search and says so (`SearchEdgeWarning`). The two programs also treat the hills differently: Hypoinverse puts the stations on the surface of its layers, NonLinLoc at their elevations.
+
+![Where each event goes with the mean model: from its true place (dot) to the mean of its 20 locations (tip of the arrow). Triangles are stations.](fig/shifts.png){#fig-shifts fig-alt="Maps and sections for both programs. Most arrows inside the network point east and are about 1 km long. In the section, events in the west move down and events in the east move up."}
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: Hypoinverse 1.41 — differs: documented deviation
+
+The original on the first draw of the picks, 60 events with each of the five models of layers: 300 locations ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/scripts/40_oracles.py), [`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/results/oracle_summary.csv); per event [`results/oracle_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/results/oracle_events.csv)). The median difference is some 20 m, horizontally and in depth. 218 locations are within the tolerances of seis's tests (50 m, 100 m in depth, 0.015 s, RMS 0.011 s); 82 are not. Taking the known causes away one after the other:
+
+| seis, and the original it is compared with | Within the tolerances |
+|---|---|
+| As the study ran it | 218 of 300 |
+| On the original's files, which round picks, places and velocities | 227 |
+| There, with `legacy_hypoinverse141=True` | 253 |
+| The same, against the original compiled in double precision with longer angle constants ([`scripts/39_build_hyp2000_double.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/scripts/39_build_hyp2000_double.sh)) | 297 |
+
+Each of the 300 is within the tolerances of the original as it is or in double precision. So the differences come from rounding, documented deviations, and the original's precision and angle constants ([PORTING.md](https://github.com/seisbrain/seis/blob/32bcee6680254628d083cd4ec2ed1b3715aa16b4/crates/seis-hypoinverse/PORTING.md)). As shown there, a tiny change can make the program stop at another step where the misfit hardly changes with depth. These nine differ by more than 1 km in depth or horizontally:
+
+| Model, event | Depth: true, seis, original (km) | Epicentres apart (km) | Where the event is, and what first makes the programs agree |
+|---|---|---|---|
+| Vp/Vs 1.73, e051 | 3.3, 3.2, 0.6 | 0.75 | outside the network; double precision |
+| Textbook, e042 | 1.1, 5.5, 3.4 | 0.23 | shallow; double precision |
+| Too fast, e052 | 9.9, 4.2, 5.7 | 2.06 | outside; legacy mode |
+| Too slow, e039 | 1.7, 2.4, 3.9 | 0.23 | shallow; legacy mode |
+| Too fast, e021 | 8.0, 5.1, 6.3 | 0.07 | under the network; the original's files |
+| Textbook, e049 | 14.3, 14.4, 15.6 | 0.44 | outside; the original's files |
+| Too slow, e058 | 5.8, 7.7, 8.8 | 0.25 | outside; legacy mode |
+| Vp/Vs 1.73, e048 | 3.0, 6.2, 5.2 | 0.13 | outside; legacy mode |
+| Too fast, e030 | 2.9, 3.1, 2.5 | 1.33 | near the edge; the original's files |
+:::
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: NonLinLoc 7.1.07 — differs: documented deviation
+
+The original on the same 300 cases. The median difference is some 30 m horizontally and 20 m in depth. None is within the tolerances of seis's tests, which hold for the same search: NonLinLoc has no default search, and seis's test wrapper gives the original one of another place and size than `nll.locate` takes. seis's projection and travel times also differ from the original's ([PORTING.md](https://github.com/seisbrain/seis/blob/32bcee6680254628d083cd4ec2ed1b3715aa16b4/crates/seis-nonlinloc/PORTING.md)):
+
+| seis | Within the tolerances |
+|---|---|
+| As the study ran it | 0 of 300 |
+| With the original's projection and search grid | 280 |
+| And with the original's travel times | 297 |
+| And with the picks rounded to 0.1 ms | 300 |
+
+Seven locations, all of shallow events, differ by more than 0.3 km in depth as the study ran it:
+
+- **Best place in the air** (too fast: e043, e044; textbook: e040, e043, e046). Each program puts them high in its own search: seis's is 2 km above sea level, the original's 3 km. They are 0.4 to 1.4 km apart.
+- **Two places** (Vp/Vs 1.73: e043; textbook: e039). seis finds the one at 0.7 and 1.8 km depth, the original the one 3 km up in the air, which seis's search does not reach. They are 3.7 and 4.8 km apart.
+
+The 3D model is left out, as the wrapper of the original takes models of layers only.
+:::
+
+## 4. Do the stated errors say so?
+
+![Share of the locations whose true place is inside the stated error. The bars are the 95 % range of the share when other events are drawn: whole events with all their 20 draws, not single locations. The dashed line is 68 %. Station delays were measured for two of the models.](fig/coverage.png){#fig-coverage fig-alt="Six panels. Only the true 3D model lies above the line. With all models of layers the epicentres lie below 30 %, and the depths between 14 and 64 %."}
+
+For the mean model, with default settings, with larger assumed errors ("advised"), and with station delays ([`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/results/coverage.csv)):
+
+| Program, settings | Of | Under the network | Near its edge | Shallow | These together | Outside |
+|---|---|---|---|---|---|---|
+| Hypoinverse, defaults | epicentre | 2 (0–5) | 7 (1–14) | 2 (0–7) | 4 (1–6) | 4 (0–9) |
+| Hypoinverse, advised | epicentre | 5 (2–10) | 12 (2–23) | 4 (0–9) | 7 (3–11) | 8 (2–15) |
+| Hypoinverse, delays | epicentre | 8 (3–14) | 5 (1–10) | 3 (0–8) | 6 (3–10) | 5 (2–10) |
+| Hypoinverse, defaults | depth | 33 (22–45) | 24 (9–39) | 22 (12–33) | 28 (20–36) | 27 (16–39) |
+| Hypoinverse, advised | depth | 50 (37–62) | 36 (19–55) | 29 (18–42) | 41 (32–50) | 45 (28–61) |
+| Hypoinverse, delays | depth | 37 (27–47) | 49 (35–61) | 21 (12–30) | 36 (29–43) | 40 (28–51) |
+| NonLinLoc, defaults | epicentre | 5 (0–14) | 20 (5–38) | 8 (2–14) | 10 (5–17) | 6 (1–13) |
+| NonLinLoc, advised | epicentre | 9 (1–20) | 32 (14–52) | 17 (5–30) | 18 (10–27) | 22 (10–38) |
+| NonLinLoc, delays | epicentre | 23 (12–35) | 29 (14–45) | 16 (6–28) | 23 (15–31) | 34 (19–51) |
+| NonLinLoc, defaults | depth | 41 (28–54) | 36 (19–55) | 65 (51–76) | 45 (36–55) | 57 (40–74) |
+| NonLinLoc, advised | depth | 60 (45–77) | 52 (32–74) | 77 (62–90) | 62 (52–72) | 75 (58–89) |
+| NonLinLoc, delays | depth | 58 (45–70) | 69 (54–80) | 72 (62–80) | 64 (57–72) | 79 (69–88) |
+
+: Share (%) of the locations with the mean model whose true place is inside the stated error, and its 95 % range when other events are drawn. {#tbl-coverage}
+
+- **What is stated.** NonLinLoc's ellipse should hold 68 % of the epicentres, and its depth error, one standard deviation, 68 % of the depths. Hypoinverse's ERH and ERZ are the largest reach of one axis of its error ellipsoid. A true standard deviation is up to 1.7 times that, so there 68 % is a mark to compare with, not a promise.
+- **Larger assumed errors.** For Hypoinverse `reading_error=0.2` s (`rms_error_factor=1.0` is its default): this changes the stated errors only, not the places. For NonLinLoc `gau2=(0.05, 0.1, 2.0)`, as its guide says for a poor model: 5 % of each time in place of 2 %, and at least 0.1 s in place of 0.05 s. That also moves the places: the median epicentre error falls from 1.28 to 1.25 km.
+- **How much too small.** To hold 68 % of the true epicentres, the default errors would have to be 4.7 times as large with Hypoinverse and 2.9 times with NonLinLoc; for the depths 2.6 and 1.7 times (`needed` in the same file).
+- **A large share is not always good news.** With the textbook's model and station delays, 78 % of the locations of shallow events have the true depth inside Hypoinverse's error. But half of these errors are above 9 km: they say that the depth is not resolved, which is right, but of little use.
+- **With the right model** NonLinLoc's errors are a little cautious: 94 % of the epicentres and 88 % of the depths are inside.
+
+**The warnings** do not find the bad ones ([`results/warnings.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/results/warnings.csv)): of the 715 locations with default settings that are more than 5 km off, horizontally or in depth, 28 had a warning, and so had 175 of the 12,485 others.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: Hypoinverse and NonLinLoc — differs: documented deviation
+
+On the first draw, with default settings and the five models of layers, of 240 locations of events under and near the network ([`results/oracle_shares.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/results/oracle_shares.csv)):
+
+| Inside the stated error | seis | The original |
+|---|---|---|
+| Hypoinverse: epicentre | 10 | 11 |
+| Hypoinverse: depth | 71 | 70 |
+| NonLinLoc: epicentre | 28 | 25 |
+| NonLinLoc: depth | 106 | 103 |
+
+The places differ for the reasons given in section 3. NonLinLoc's errors also come from random samples, which are others in each program. The warnings are seis's own and have no counterpart.
+:::
+
+## 5. What to choose when
+
+From this study's numbers alone, for a network like this one:
+
+| When | Then |
+|---|---|
+| You have a good 3D model | Use it with NonLinLoc: here the median epicentre error falls from 1.3 to 0.2 km, with a perfect one. |
+| You have only a model of layers | Take either program: under and near the network they are about equally far off. |
+| You must give errors with such a model | Do not give the stated ones as they are: with the mean model they would have to be 1.7 to 4.7 times as large to hold 68 %. |
+| You have other events in the area | Measure station delays on them: with 40 events they took a third to a half off the median epicentre error, without knowing where these events are. |
+| You do not know if the velocities are right | Locate with a model 5 % faster and one 5 % slower: here the depths moved by about 1 km each way. |
+| An event is placed above the ground | Doubt the model near the surface: it happened most with the one that is too fast and with the textbook's. |
+| The event is outside the network | Expect the epicentre to be 2 to 3 times as far off as inside, as here. |
+| There was no warning | Take nothing from it: 687 of the 715 locations more than 5 km off, horizontally or in depth, had none. |
+
+What this does not show: another structure, network or number of picks gives other sizes. The basin here is slow and lies to one side, which may make the common shift large. The ranges in the tables hold for other events in this network, not for other networks.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — advice drawn from the sections above
+
+Each row repeats a number of sections 3 and 4, whose callouts compare them with the original programs.
+:::
+
+## References
+
+1. Giroux, B. (2021). ttcrpy: A Python package for traveltime computation and raytracing. *SoftwareX*, 16, 100834. <https://doi.org/10.1016/j.softx.2021.100834>
+2. Klein, F. W. (2002). User's guide to HYPOINVERSE-2000, a Fortran program to solve for earthquake locations and magnitudes. *U.S. Geological Survey Open-File Report* 02-171. <https://doi.org/10.3133/ofr02171>
+3. Lomax, A., Virieux, J., Volant, P., & Berge-Thierry, C. (2000). Probabilistic earthquake location in 3D and layered models. In *Advances in Seismic Event Location*, 101–134. <https://doi.org/10.1007/978-94-015-9536-0_5>
+
+## Bugs and friction found in seis {#bugs}
+
+### Friction
+
+- NonLinLoc given travel-time grids of a 3D model located nothing by default, as its search, 30 km beyond the stations, went outside the grids: [seis#213](https://github.com/seisbrain/seis/issues/213). The study gives the search grid itself (`search_grid`).
+- A warning names 20 events at most. To know which events were warned about, the study locates 20 at a time; an event is located the same alone or with others.
+
+{{< study-footer >}}
