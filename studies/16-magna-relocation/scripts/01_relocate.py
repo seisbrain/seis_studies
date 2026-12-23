@@ -46,7 +46,7 @@ def check(criterion, limit, observed, passed, reason):
 data = STUDY / "data/magna-relocation"
 catalog = sio.read_events(data / "events.xml")
 inv = seis.read_inventory(data / "stations.xml")
-st = seis.read(data / "waveforms.mseed")
+st = seis.spool(data / "waveforms.mseed")
 vp = np.array([3400, 5900, 6400, 7500, 7900])
 model = velocity.layered_model(
     np.array([0, 1400, 15500, 25400, 42000]) - 1500, vp, vp / 1.74
@@ -59,21 +59,19 @@ info = dict(
         window=[-0.25, 1.0],
         lag=0.3,
         threshold=0.7,
-        layer_tops_m=model.depth.values.tolist(),
+        layer_tops_m=model.depth.tolist(),
         vp=vp.tolist(),
         vpvs=1.74,
         scale=111.19,
         center=[40.75, -112.08],
         datum_m=1500,
     ),
-    traces=len(st),
+    traces=int(st.get_channels().n_records.sum()),
     hints=int(catalog.picks.phase_hint.ne("").sum()),
     arrivals=catalog.arrivals.phase.value_counts().to_dict(),
     catalog_rows=len(ct),
 )
-filtered = st.detrend("demean").filter(
-    "bandpass", freqmin=1.5, freqmax=15, corners=4, zerophase=True
-)
+filtered = st.demean("time").pass_filter(time=(1.5, 15), corners=4).load()
 del st
 window = dict(pre=0.25, post=1.0)
 lag = 0.3
@@ -81,16 +79,17 @@ threshold = 0.7
 # Inspect each channel independently so station and component never mix.
 clusters = []
 for phase, components in [("P", "Z"), ("S", "NE")]:
-    subset = seis.Stream([tr for tr in filtered if tr.stats.channel[-1] in components])
+    subset = filtered.select(channel=f"*[{components}]")
     cuts = wf.trim_to(subset, catalog, phase=phase, **window)
     groups = defaultdict(list)
-    for tr in cuts:
-        groups[tr.id].append(tr)
+    # In time order: the correlation of two equally long windows depends on which comes first.
+    for cut in sorted(cuts, key=lambda cut: cut.get_array("time")[0]):
+        groups[cut.get_array("seed_id")[0].as_py()].append(cut)
     for channel, traces in sorted(groups.items()):
         if len(traces) < 2:
             continue
-        result = wf.cluster(seis.Stream(traces), max_lag=lag, min_cc=threshold)
-        sizes = pd.Series(result.cluster.values).value_counts()
+        result = wf.cluster(seis.Spool(traces), max_lag=lag, min_cc=threshold)
+        sizes = result.traces.cluster.value_counts()
         clusters.append(
             dict(
                 phase=phase,
@@ -124,7 +123,7 @@ gc = grow.relocate(
     model,
     differential_times=pd.concat([ct.assign(cc=0.0), cc], ignore_index=True),
     min_cc=threshold,
-    vpvs_factor=1.74,
+    vp_vs_ratio=1.74,
 )
 mid = perf_counter()
 dd = hdd.relocate(

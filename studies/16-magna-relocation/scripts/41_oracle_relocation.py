@@ -74,8 +74,8 @@ model = velocity.layered_model(np.array([0, 1400, 15500, 25400, 42000]) - 1500, 
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     ct = locate.catalog_differential_times(catalog)
-    filtered = seis.read(data / "waveforms.mseed").detrend("demean").filter(
-        "bandpass", freqmin=1.5, freqmax=15, corners=4, zerophase=True)
+    filtered = seis.spool(data / "waveforms.mseed").demean("time").pass_filter(
+        time=(1.5, 15), corners=4).load()
     measured = wf.correlation_differential_times(catalog, filtered, pre=0.25, post=1.0, max_lag=0.3)
     del filtered
     cc = measured[measured.cc >= 0.7]
@@ -101,7 +101,7 @@ def table(rows):
 # --- seis, as scripts/01_relocate.py runs it ----------------------------------------------------
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
-    gc = grow.relocate(catalog, inv, model, differential_times=growclust_times, min_cc=0.7, vpvs_factor=1.74)
+    gc = grow.relocate(catalog, inv, model, differential_times=growclust_times, min_cc=0.7, vp_vs_ratio=1.74)
     dd = hdd.relocate(catalog, inv, model, differential_times=pd.concat([ph, cc], ignore_index=True), solver="lsqr")
 
 
@@ -165,7 +165,7 @@ def growclust_run(work, binary=None):
 
 def seis_growclust(times, velocity_model=model):
     r = grow.relocate_tables(locate.events_table(catalog), inv, velocity_model, differential_times=times,
-                             min_cc=0.7, vpvs_factor=1.74)
+                             min_cc=0.7, vp_vs_ratio=1.74)
     return table(dict(event_id=r.event_id, relocated=r.relocated, cluster=r.cluster.where(r.relocated),
                       latitude=r.latitude, longitude=r.longitude, depth=r.depth)), r
 
@@ -219,7 +219,7 @@ with tempfile.TemporaryDirectory() as tmp:
         # elevation of its station list), and the travel-time grids of both
         datum = float(pd.read_csv(tmp / "gc" / "stlist.txt", sep=r"\s+", header=None)[3].mean())
         rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", format="growclust.vzmodel", datum=datum,
-                                          vpvs_factor=1.74)
+                                          vp_vs_ratio=1.74)
         runs["GrowClust, seis on the original's rounded model"], r = seis_growclust(growclust_times, rounded)
         lines = (tmp / "gc" / "growclust.inp").read_text().splitlines()
         grid = [line for line in lines if len(line.split()) == 3 and line.split()[0] == "0.0"][:2]
@@ -305,10 +305,10 @@ if os.environ.get("SEIS_SOURCE"):
             warnings.simplefilter("ignore")
             t = grow.relocate_tables(
                 grow_io.read_evlist_inputs(ex / "IN/evlist.txt", fmt=1), grow_io.read_stlist_inputs(ex / "IN/stlist.txt", fmt=1),
-                sio.read_velocity_model(ex / "IN/vzmodel.txt", format="growclust.vzmodel", vpvs_factor=1.732),
-                differential_times=grow_io.read_xcordat_inputs(xcor, tdif_fmt=12), vpvs_factor=1.732,
-                min_ray_parameter=0.0, tt_dep0=0.0, tt_dep1=26000.0, tt_ddep=1000.0, tt_del0=0.0, tt_del1=200000.0,
-                tt_ddel=2000.0, min_cc=0.6, max_station_distance=80000.0, max_rms=0.2, min_pair_cc=0.0,
+                sio.read_velocity_model(ex / "IN/vzmodel.txt", format="growclust.vzmodel", vp_vs_ratio=1.732),
+                differential_times=grow_io.read_xcordat_inputs(xcor, tdif_fmt=12), vp_vs_ratio=1.732,
+                min_ray_parameter=0.0, min_depth=0.0, max_depth=26000.0, depth_spacing=1000.0, min_distance=0.0, max_distance=200000.0,
+                distance_spacing=2000.0, min_cc=0.6, max_pair_station_distance=80000.0, max_rms=0.2, min_pair_cc=0.0,
                 min_cc_keep=0.0, min_good=0, p_only=False, n_bootstrap=0)
     o = grow_io.read_catalog(ex / "OUT/out.growclust_cat")
     dh = 111195.0 * np.hypot(t.latitude - o.latitude, (t.longitude - o.longitude) * np.cos(np.radians(39.67)))
