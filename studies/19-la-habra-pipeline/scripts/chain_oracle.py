@@ -165,8 +165,14 @@ def octo_events(out):
                          "n_picks": out["n_picks"], "picks": [sets.get(i, frozenset()) for i in range(len(out["time"]))]})
 
 
-def compare_octo(ours, theirs):
-    """Events with the same picks, paired, and the largest differences of time (s) and place (m)."""
+def compare_octo(ours, theirs, same):
+    """Events with the same picks, paired, and the largest differences of time (s) and place (m).
+
+    ``same`` numbers the rows of the picks, with one number for picks of one station, phase and time
+    (PASC's two sensors): which of them an event takes is chance in PyOcto (seis-octo PORTING.md,
+    deviation 4).
+    """
+    ours, theirs = ({**out, "assignment_pick": same[out["assignment_pick"]]} for out in (ours, theirs))
     a, b = octo_events(ours), octo_events(theirs)
     paired = a.reset_index().merge(b.reset_index(), on="picks", suffixes=("_a", "_b"))
     out = dict(seis_events=len(a), oracle_events=len(b), same_picks=len(paired),

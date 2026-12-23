@@ -2,13 +2,13 @@
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/19-la-habra-pipeline/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit a7a89439b874649913c50de03e79bcd06cae4691; installing seis from git needs a Rust toolchain; SeisBench runs on the CPU build of PyTorch):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 32bcee6680254628d083cd4ec2ed1b3715aa16b4; installing seis from git needs a Rust toolchain; SeisBench runs on the CPU build of PyTorch):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
    pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
-   pip install "seis[io,seisbench] @ git+https://github.com/seisbrain/seis@a7a89439b874649913c50de03e79bcd06cae4691" "seisbench==0.13.0" "pyocto==0.2.2" "sourcespec==1.8" obspy==1.5.2 matplotlib
+   pip install "seis[io,seisbench] @ git+https://github.com/seisbrain/seis@32bcee6680254628d083cd4ec2ed1b3715aa16b4" "seisbench==0.13.0" "pyocto==0.2.2" "sourcespec==1.8" obspy==1.5.2 matplotlib
    ```
 
    SeisBench is the oracle of the picks, PyOcto 0.2.2, the version seis's Octo ports, the oracle of the association, ObsPy (installed with seis) the oracle of the response removal and the Wood–Anderson records, and SourceSpec 1.8 the oracle of the local magnitudes and the moment magnitude. seis's cross-correlation delays have no original program; `scripts/46_oracle_delays.py` checks every delay the relocation uses against ObsPy's `correlate_template`.
@@ -17,8 +17,8 @@ These are the scripts, data sources and environment record of the case study at 
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src fetch -q origin a7a89439b874649913c50de03e79bcd06cae4691
-   git -C seis-src checkout a7a89439b874649913c50de03e79bcd06cae4691
+   git -C seis-src fetch -q origin 32bcee6680254628d083cd4ec2ed1b3715aa16b4
+   git -C seis-src checkout 32bcee6680254628d083cd4ec2ed1b3715aa16b4
    SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"
    ```

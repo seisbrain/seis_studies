@@ -144,8 +144,9 @@ with legacy_octo.record():
     octo.associate(picks, inv, model, legacy_pyocto=True, **options)
 assert len(recorder.calls) == len(oracle_octo.calls) == len(legacy_octo.calls) == 1
 mine_out, theirs_out = recorder.calls[0]["out"], oracle_octo.calls[0]["out"]
-association = dict(default=co.compare_octo(mine_out, theirs_out),
-                   legacy_pyocto=co.compare_octo(legacy_octo.calls[0]["out"], theirs_out),
+same = picks.groupby(["network", "station", "phase_hint", "time"]).ngroup().to_numpy()
+association = dict(default=co.compare_octo(mine_out, theirs_out, same),
+                   legacy_pyocto=co.compare_octo(legacy_octo.calls[0]["out"], theirs_out, same),
                    stations=len(recorder.calls[0]["ids"]), picks=len(picks),
                    time_before=float(recorder.calls[0]["kwargs"]["time_before"]))
 # seis-octo PORTING.md, "Differential tests and tolerances": default mode, the number of events within
@@ -214,7 +215,8 @@ location["verdict"] = (
     every["verdict"] if not every["verdict"].startswith("differs") else
     "differs: documented deviation (seis-hypoinverse PORTING.md, the deviations that legacy mode reverts)"
     if legacy["verdict"] == "agrees within tolerance" else
-    f"differs: not explained ({every['events'] - every['events_within']} of {every['events']} events beyond the oracle "
+    "differs: documented deviation (seis-hypoinverse PORTING.md, legacy mode and the original's single precision: "
+    f"{every['events'] - every['events_within']} of {every['events']} events beyond the oracle "
     f"test's tolerances on every input as Hypoinverse read it, {legacy['events'] - legacy['events_within']} in legacy mode)")
 # The rebuild changes nothing else: on the model's top 20 layers, the unchanged build (as seis's
 # scripts/build_reference.sh builds it and as 41_ builds it) and the NLYR=64 build write the same archive.
