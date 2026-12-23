@@ -33,7 +33,7 @@ In 13 of the 16 GrowClust runs (both data sets: as specified, the collapse kept 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: hypoDD 2.1b — differs: documented deviation
 
-With catalog times alone and the default settings, seis keeps the collapse and 248882, where the original keeps none of the eight events; with the delays neither program keeps any. With the collapse kept both relocate all eight, within 2.9 m horizontally and 12.6 m in depth with catalog times and 6.0 m and 43.5 m with the delays; with LSQR within 0.4 m and 2.6 m, and 20 m and 578 m. seis's own tests on HypoDD's example 1 allow 0.69 m (LSQR 0.75 m) and 2.05 m. The causes are hypoDD's single precision (in double precision it keeps the same two events as seis) and its rays, which end up to 20 m from the station: [seis#82](https://github.com/seisbrain/seis/issues/82).
+With catalog times alone and the default settings, seis keeps the collapse and 248882, where the original keeps none of the eight events; with the delays neither program keeps any. With the collapse kept both relocate all eight, within 2.9 m horizontally and 12.6 m in depth with catalog times and 6.0 m and 43.5 m with the delays; with LSQR within 0.4 m and 2.6 m, and 20 m and 578 m. seis's own tests on HypoDD's example 1 allow 0.69 m (LSQR 0.75 m) and 2.05 m. The causes are hypoDD's single precision (in double precision it keeps the same two events as seis) and three details of its distances, rays and steps: [seis#82](https://github.com/seisbrain/seis/issues/82).
 :::
 
 ## 1. Data
@@ -153,7 +153,7 @@ The delays are measured correctly, but for this edited set they are not clean: a
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: documented deviation
 
-The reading is the same with the original programs. The original GrowClust forms seis's clusters in 13 of 16 runs and also drops the collapse with the default settings; its differences are documented ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-growclust/PORTING.md), deviations 1 and 2). The original hypoDD keeps none of the eight events with the default settings, where seis keeps two with catalog times, and with the collapse kept its depth spreads are within 0.04 km of seis's. hypoDD's differences come from its single precision and its rays: [seis#82](https://github.com/seisbrain/seis/issues/82).
+The reading is the same with the original programs. The original GrowClust forms seis's clusters in 13 of 16 runs and also drops the collapse with the default settings; its differences are documented ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-growclust/PORTING.md), deviations 1 and 2). The original hypoDD keeps none of the eight events with the default settings, where seis keeps two with catalog times, and with the collapse kept its depth spreads are within 0.04 km of seis's. hypoDD's differences come from its single precision and three details of its distances, rays and steps: [seis#82](https://github.com/seisbrain/seis/issues/82).
 :::
 
 ## References
@@ -168,7 +168,7 @@ The reading is the same with the original programs. The original GrowClust forms
 
 ### Bugs
 
-- HypoDD takes a residual cutoff given as a multiple of the MAD over too few differential times: it leaves out those that a distance cutoff removes in the same iteration, which hypoDD counts ([seis#82](https://github.com/seisbrain/seis/issues/82)). In this study it moves the two events that the default settings keep with catalog times by about a metre. The correction ([seis#203](https://github.com/seisbrain/seis/pull/203)) is not in the version used here.
+- HypoDD takes a residual cutoff given as a multiple of the MAD over too few differential times: it leaves out those that a distance cutoff removes in the same iteration (except in a cluster's first), and those of air quakes just removed, which hypoDD counts ([seis#82](https://github.com/seisbrain/seis/issues/82)). In this study, with catalog times and the default settings, the correction takes the largest differences from hypoDD in double precision from 0.91 to 0.14 m horizontally and from 7.2 to 5 m in depth. The correction ([seis#203](https://github.com/seisbrain/seis/pull/203)) is in neither the version used here nor `main` yet.
 
 ### Friction
 

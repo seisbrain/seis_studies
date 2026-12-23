@@ -475,7 +475,7 @@ Each DOI below resolved at doi.org (HTTP 302 to the publisher) and was checked a
 
 ### Bugs
 
-- HypoDD takes a residual cutoff given as a multiple of the MAD over too few differential times: it leaves out those that a distance cutoff removes in the same iteration, which hypoDD counts ([seis#82](https://github.com/seisbrain/seis/issues/82)). In this study it is part of the 13.8 m between the two programs (section 4's notes). The correction ([seis#203](https://github.com/seisbrain/seis/pull/203)) is not in the version used here.
+- HypoDD takes a residual cutoff given as a multiple of the MAD over too few differential times: it leaves out those that a distance cutoff removes in the same iteration (except in a cluster's first), and those of air quakes just removed, which hypoDD counts ([seis#82](https://github.com/seisbrain/seis/issues/82)). In this study it is part of the 13.8 m between the two programs (section 4's notes). The correction ([seis#203](https://github.com/seisbrain/seis/pull/203)) is in neither the version used here nor `main` yet.
 
 ### Friction
 

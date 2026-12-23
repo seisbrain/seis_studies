@@ -29,9 +29,9 @@ hyp2000's epicentres lie a median 0.40 km from SCSN's, as seis's do, with a medi
 :::
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: documented deviation
+## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
 
-hypoDD relocates 2,623 events and seis 2,621. The 2,616 in both are a median 11 m apart horizontally and 26 m in depth, but 44 of them lie more than 200 m or 1 km in depth apart; hypoDD's single precision is a large part of it, its rays another ([seis#82](https://github.com/seisbrain/seis/issues/82)). ph2dt and seis each write 7 of 455,579 times that the other does not, which are ties: [seis#83](https://github.com/seisbrain/seis/issues/83). GrowClust relocates 2,599 events in both programs. All 2,658 positions are a median 13 m apart horizontally and 11 m in depth, through documented deviations: the original's single precision and rounded model. The two originals are a median 289 m apart horizontally, as seis's two are (300 m), and the band is 0.9–3.5 km wide in both (section 4's notes).
+hypoDD relocates 2,623 events and seis 2,621. The 2,616 in both are a median 11 m apart horizontally and 26 m in depth, but 44 of them lie more than 200 m or 1 km in depth apart; hypoDD's single precision is a large part of it, the rest is not explained ([seis#82](https://github.com/seisbrain/seis/issues/82)). ph2dt and seis each write 7 of 455,579 times that the other does not, which are ties: [seis#83](https://github.com/seisbrain/seis/issues/83). GrowClust relocates 2,599 events in both programs. All 2,658 positions are a median 13 m apart horizontally and 11 m in depth, through documented deviations: the original's single precision and rounded model. The two originals are a median 289 m apart horizontally, as seis's two are (300 m), and the band is 0.9–3.5 km wide in both (section 4's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -212,12 +212,12 @@ Sources: [`results/oracle_growclust.json`](https://github.com/seisbrain/seis_stu
 :::
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: ph2dt and hypoDD 2.1b — differs: documented deviation
+## Oracle: ph2dt and hypoDD 2.1b — differs: not explained
 
 ph2dt and hypoDD of HypoDD 2.1b, run as black boxes on the same events, stations, model, correlation times and settings.
 
 - **ph2dt.** Both programs write 455,579 times for the same 17,240 pairs, and 455,572 of them are in both: 455,264 with identical travel times, the others 1 ms apart, the last printed digit. The 7 rows that each writes alone are ties: P and S of one station are at the same distance, and the largest number of times for a pair falls between them. Which one ph2dt keeps depends on the order of the picks in its file; seis always keeps S ([seis#83](https://github.com/seisbrain/seis/issues/83)).
-- **hypoDD.** It relocates 2,623 events and seis 2,621, with 2,616 in both. Those lie a median 11 m apart horizontally and 26 m in depth (90 %: 35 and 144 m). 44 of them are more than 200 m apart horizontally or 1 km in depth, by up to 7.7 km (ci41152063) and 36.1 km (ci41463880). With the catalog times alone the medians are 0.9 and 0.8 m, and the largest differences 0.93 and 1.6 km. The tolerances are the caps of seis's own tests, 6.7 and 7.8 m. A later comparison on the same input ([seis#82](https://github.com/seisbrain/seis/issues/82)) finds hypoDD's single precision to be a large part of it: hypoDD built in double precision puts 37 events as far from hypoDD as distributed, and 23 of the 44 stay far from seis against it (4 more it does not relocate). For the rest, hypoDD's direct rays end up to 20 m from the station, seis's on it, which moves events just below the top of a layer by a large and nearly arbitrary step in depth. The 44 were not traced to it one by one. The fault of seis's residual cutoff that [seis#203](https://github.com/seisbrain/seis/pull/203) corrects is not the cause: with the correction 44 events are still that far.
+- **hypoDD.** It relocates 2,623 events and seis 2,621, with 2,616 in both. Those lie a median 11 m apart horizontally and 26 m in depth (90 %: 35 and 144 m). 44 of them are more than 200 m apart horizontally or 1 km in depth, by up to 7.7 km (ci41152063) and 36.1 km (ci41463880). With the catalog times alone the medians are 0.9 and 0.8 m, and the largest differences 0.93 and 1.6 km. The tolerances are the caps of seis's own tests, 6.7 and 7.8 m. A later comparison on the same input ([seis#82](https://github.com/seisbrain/seis/issues/82)) finds hypoDD's single precision to be a large part of it: hypoDD built in double precision puts 37 events as far from hypoDD as distributed, and 23 of the 44 stay far from seis against it (4 more it does not relocate). The rest is not explained. On an earlier input of this study, some events came apart because hypoDD's direct rays end up to 20 m from the station and seis's on it, which matters for events just below the top of a layer; that was not counted on this one. With the correction of seis's residual cutoff ([seis#203](https://github.com/seisbrain/seis/pull/203)), as many events, 44, are that far.
 
 The section's numbers from the original (seis's in brackets):
 
@@ -388,9 +388,9 @@ The clipping screen, which flags no trace, is seis's own and was not compared. S
 - Small-event fc is unresolved.
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: documented deviation
+## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
 
-The reading of the rupture zone and the northern cluster holds for the original relocators. Their sections are 0.9–3.5 km wide with dips of 70–90°, to the SW where they are not vertical, and in the original GrowClust the northern cluster has 109 events at 1.1–2.6 km (5–95 %), median 2.3 km (seis 107, the same depths). ObsPy and SciPy give its SLA windows the same 11 families. The two originals disagree as much as seis's relocators: a median 0.29 km in epicentre and 0.57 km in depth. 44 of hypoDD's events lie far from seis's; hypoDD's single precision is a large part of it, its rays another: [seis#82](https://github.com/seisbrain/seis/issues/82) (section 4's notes).
+The reading of the rupture zone and the northern cluster holds for the original relocators. Their sections are 0.9–3.5 km wide with dips of 70–90°, to the SW where they are not vertical, and in the original GrowClust the northern cluster has 109 events at 1.1–2.6 km (5–95 %), median 2.3 km (seis 107, the same depths). ObsPy and SciPy give its SLA windows the same 11 families. The two originals disagree as much as seis's relocators: a median 0.29 km in epicentre and 0.57 km in depth. 44 of hypoDD's events lie far from seis's; hypoDD's single precision is a large part of it, the rest is not explained: [seis#82](https://github.com/seisbrain/seis/issues/82) (section 4's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -431,7 +431,7 @@ Each DOI resolved at doi.org or was checked against Crossref and the publisher.
 ### Bugs
 
 - A spectral fit can end above the lowest misfit, because only the best cell of the grid search is refined; the comparison with SourceSpec shows it ([seis#85](https://github.com/seisbrain/seis/issues/85)). The correction is not in `main` yet.
-- HypoDD takes a residual cutoff given as a multiple of the MAD over too few differential times: it leaves out those that a distance cutoff removes in the same iteration, which hypoDD counts ([seis#82](https://github.com/seisbrain/seis/issues/82)). In this study the correction moves the events a median 0.4 m, and as many stay far from hypoDD's. The correction ([seis#203](https://github.com/seisbrain/seis/pull/203)) is not in the version used here.
+- HypoDD takes a residual cutoff given as a multiple of the MAD over too few differential times: it leaves out those that a distance cutoff removes in the same iteration (except in a cluster's first), and those of air quakes just removed, which hypoDD counts ([seis#82](https://github.com/seisbrain/seis/issues/82)). In this study the correction moves the events a median 0.4 m, and 44 are as far from hypoDD's as before. The correction ([seis#203](https://github.com/seisbrain/seis/pull/203)) is in neither the version used here nor `main` yet.
 
 ### Friction
 
