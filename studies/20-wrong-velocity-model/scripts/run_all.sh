@@ -39,5 +39,5 @@ fi
 
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "$(cat scripts/seis-commit.txt)" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "32bcee6680254628d083cd4ec2ed1b3715aa16b4" \
   --program "ttcrpy=1.6.0" --program "Hypoinverse=1.41" --program "NonLinLoc=7.1.07"

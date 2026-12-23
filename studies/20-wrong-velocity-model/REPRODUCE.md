@@ -2,19 +2,19 @@
 
 These are the scripts and the environment record of the case study at https://seisbrain.github.io/seis_studies/studies/20-wrong-velocity-model/. The scripts make all data.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and the seis commit in `scripts/seis-commit.txt`; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 32bcee6680254628d083cd4ec2ed1b3715aa16b4; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@$(cat scripts/seis-commit.txt)" matplotlib ttcrpy==1.6.0 pyproj
+   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@32bcee6680254628d083cd4ec2ed1b3715aa16b4" matplotlib ttcrpy==1.6.0 pyproj
    ```
 
 2. Build the original programs the study compares seis with, from the seis sources at the same commit, which vendor them (this needs CMake, Ninja, gfortran and a C compiler):
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src checkout "$(cat scripts/seis-commit.txt)"
+   git -C seis-src checkout 32bcee6680254628d083cd4ec2ed1b3715aa16b4
    SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"
    ```
