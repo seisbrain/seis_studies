@@ -260,6 +260,8 @@ def fits(spec, table, cfg, *, events, stations, phase):
         row["misfit_seis"] = float(objective([r.mw, r.fc, r.t_star])) if finite else np.nan
         try:
             par = ssp_inversion._spec_inversion(cfg, sp, weight)
+        except IndexError:  # its search for a starting corner runs past the last frequency
+            row.update(oracle_status="IndexError in SourceSpec")
         except (RuntimeError, ValueError) as e:
             row.update(oracle_status=" ".join(str(e).split(": ")[1:]))
         else:
