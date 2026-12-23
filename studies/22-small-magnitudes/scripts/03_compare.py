@@ -5,7 +5,8 @@ give the truth back.
 
 Writes to results/: accuracy.csv (errors by cause, way and magnitude), few_stations.csv (ML of the
 small events by how many stations the default keeps, with it and without a least ratio),
-coverage.csv (stated errors), order.csv (which of two stress drops is larger), warnings.csv.
+coverage.csv (stated errors), order.csv (which of two stress drops is larger), rules.csv (what
+is left when events of few stations or much noise go).
 Errors of corner frequency and stress drop are in log10: 0.3 is a factor of 2.
 """
 
@@ -36,7 +37,7 @@ for what in ("mw", "fc", "stress_drop"):
     part = fits.assign(what=what, error=log(found) - log(fits[f"{what}_true"]))
     part["stated"] = np.where(part.error > 0, log(found) - log(found - low), log(found + high) - log(found))
     parts.append(part)
-table = pd.concat(parts, ignore_index=True)[["cause", "draw", "event", "size", "what", "way", "error", "stated", "uncertainty", "kept", "warnings"]]
+table = pd.concat(parts, ignore_index=True)[["cause", "draw", "event", "size", "what", "way", "error", "stated", "uncertainty", "kept", "snr"]]
 table["stated"] = table.stated.fillna(table.uncertainty)
 
 accuracy = number(table, ["cause", "what", "way", "size"])
@@ -79,11 +80,12 @@ for (cause, way, size, draw), g in fits.groupby(["cause", "way", "size", "draw"]
 order = pd.DataFrame(rows).groupby(["cause", "way", "size", "low", "high"], sort=False)[["pairs", "right"]].sum().reset_index()
 order.assign(share=(order.right / order.pairs).round(4)).to_csv(RESULTS / "order.csv", index=False)
 
-# Do warnings name the bad ones? Bad: ML or Mw more than 0.3 off, a stress drop by more than a factor of 3.
-found = table[table.error.notna()]
-bad = found.error.abs() > found.what.map({"ml": 0.3, "mw": 0.3, "fc": np.inf, "stress_drop": np.log10(3)})
-named = found.warnings.ne("")
-counts = found.assign(bad=bad, bad_named=bad & named, others=~bad, others_named=~bad & named)
-counts[counts.what != "fc"].groupby(["cause", "what", "way"], sort=False)[["bad", "bad_named", "others", "others_named"]].sum().reset_index().to_csv(
-    RESULTS / "warnings.csv", index=False)
+# The rules of seis's guide: ML of 3 stations or more, spectra 5 times over the noise or more. Do they
+# leave out the bad ones? Bad: ML or Mw more than 0.3 off, a stress drop by more than a factor of 3.
+found = table[table.error.notna() & (table.what != "fc") & (table.way != "default, 3 stations or more")]
+bad = found.error.abs() > found.what.map({"ml": 0.3, "mw": 0.3, "stress_drop": np.log10(3)})
+out = np.where(found.what == "ml", found.kept < 3, found.snr < 5)
+counts = found.assign(bad=bad, bad_left_out=bad & out, good=~bad, good_left_out=~bad & out)
+counts.groupby(["cause", "what", "way"], sort=False)[["bad", "bad_left_out", "good", "good_left_out"]].sum().reset_index().to_csv(
+    RESULTS / "rules.csv", index=False)
 print(accuracy.query("cause == 'both'").round(2).to_string(), few.round(2).to_string(), sep="\n")

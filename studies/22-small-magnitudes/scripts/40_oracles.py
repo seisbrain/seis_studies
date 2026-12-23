@@ -52,14 +52,15 @@ vs = case.LAYERS["vs"]
 spectra, fits, averages = [], [], []
 for depth, group in events.groupby("depth"):
     given, stream = recording.catalog(group), recording.stream(records, group)
-    spec = source.spectra(given, stream, freqmin=case.BAND[0], freqmax=case.BAND[1])
+    spec = source.spectra(given, stream, freqmax=case.FREQMAX)
     fitted = source.fit_spectra(given, table, case.velocity_model(), spec)
     layer = case.layer_at(depth)
     cfg = sso.config(wave_type="S", weighting="noise", inv_algorithm="TNC", fc_min_max=None, t_star_min_max=[0.001, 0.25],
+                     Mw_0_variability=10.0,  # its bound of 10 % on Mw opened, as seis has none
                      free_surface_amplification=2.0, rpp=0.52, rps=0.62, geom_spread_model="r_power_n", geom_spread_n_exponent=1.0,
                      event=sso.AttributeDict(station_vs=vs[0] / 1e3, hypocenter=sso.AttributeDict(
                          vp=case.LAYERS["vp"][layer] / 1e3, vs=vs[layer] / 1e3, rho=2500.0)))
-    _, combined, _, _ = sso.spectra(spec, stream, freqmin=case.BAND[0], freqmax=case.BAND[1], taper=0.05, smooth_width=0.2)
+    _, combined, _, _ = sso.spectra(spec, stream, freqmin=source.DEFAULTS["freqmin"], freqmax=case.FREQMAX, taper=0.05, smooth_width=0.2)
     spectra.append(combined)
     fits.append(sso.fits(spec, fitted, cfg, events={"smi:local/" + e: case.MIDDLE for e in group.event}, stations=places, phase="S"))
     averages.append(sso.averages(fitted, cfg).merge(source.source_parameters(fitted), on="event_id"))

@@ -16,7 +16,7 @@ mkdir -p data results fig
 # scripts/build_reference.sh builds (REPRODUCE.md).
 $PY scripts/01_greens.py          # data/basis.npz, results/check.json: stops if a check fails
 $PY scripts/02_measure.py         # results/{sources,sites}.csv, and the measurements (not committed)
-$PY scripts/03_compare.py         # results/{accuracy,few_stations,coverage,order,warnings}.csv: stops if clean records fail
+$PY scripts/03_compare.py         # results/{accuracy,few_stations,coverage,order,rules}.csv: stops if clean records fail
 $PY scripts/04_figures.py         # fig/
 
 # The oracles, on the first draw: ObsPy for ML, SourceSpec 1.8 for the spectra and fits.
@@ -36,5 +36,5 @@ fi
 
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "32bcee6680254628d083cd4ec2ed1b3715aa16b4" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "b0391ef01b225ad7b4bc9e25f64b84ac901086ca" \
   --program "hspec96=3.30" --program "ObsPy=1.5.2" --program "SourceSpec=1.8"

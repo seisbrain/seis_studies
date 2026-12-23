@@ -23,7 +23,7 @@ LAYERS = dict(
 
 # --- The network ---------------------------------------------------------------------------------
 RATE = 50.0  # samples a second
-BAND = (0.5, 20.0)  # Hz: of the spectra
+FREQMAX = 20.0  # Hz: of the spectra, as the response is taken off up to 22 Hz
 MIDDLE = (40.0, -40.0)  # latitude, longitude
 #: distance from the middle (m) and azimuth of 12 stations
 STATIONS = pd.DataFrame(

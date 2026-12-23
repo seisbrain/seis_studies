@@ -18,10 +18,8 @@ import case  # noqa: E402
 import recording  # noqa: E402
 import reference  # noqa: E402
 from seis import source  # noqa: E402
-from synthetic import call  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
-PATTERN = r"\be\d\d\b"
 Q = 400.0  # of S in the layer of the sources: what a user would take for a fixed t*
 QUANTITIES = ["mw", "fc", "stress_drop"]
 stations = case.station_table()
@@ -37,13 +35,12 @@ def local(records, labels):
         wa = source.wood_anderson(recording.stream(records, group))
         given = recording.catalog(group, labels["too_deep"])
         for min_snr in (2.0, 0.0):
-            found, named = call(lambda: source.local_magnitudes(given, stations, wa, min_snr=min_snr), list(group.event), PATTERN)
+            found = source.local_magnitudes(given, stations, wa, min_snr=min_snr)
             m = found.magnitudes.query("magnitude_type == 'ML'").set_index("event_id")
             rows = m.reindex("smi:local/" + group.event)
             kept = found.amplitudes.groupby("event_id").station.nunique()
             out.append(pd.DataFrame(dict(labels, min_snr=min_snr, event=group.event.to_numpy(), ml=rows.mag.to_numpy(float),
-                                         uncertainty=rows.mag_uncertainty.to_numpy(float), kept=kept.reindex(rows.index).fillna(0).to_numpy(int),
-                                         warnings=group.event.map(named).to_numpy())))
+                                         uncertainty=rows.mag_uncertainty.to_numpy(float), kept=kept.reindex(rows.index).fillna(0).to_numpy(int))))
     return out
 
 
@@ -53,7 +50,6 @@ def spectral(records, labels):
     out, each = [], []
     for depth, group in events.groupby("depth"):
         given = recording.catalog(group, labels["too_deep"])
-        names = list(group.event)
 
         def fit(chosen, **options):
             return source.fit_spectra(given, stations, model, chosen, **options)
@@ -66,18 +62,16 @@ def spectral(records, labels):
                 parts.append(fit(chosen, t_star_min=t_star, t_star_max=t_star))
             return pd.concat(parts, ignore_index=True)
 
-        spectra = source.spectra(given, recording.stream(records, group), freqmin=case.BAND[0], freqmax=case.BAND[1])
-        free, named = call(lambda: fit(spectra), names, PATTERN)
-        fixed_fits, fixed_named = call(fixed, names, PATTERN)
-        ways = {"default": (free, named), "not at a bound": (free[~free.t_star_at_bound], named), "t* fixed": (fixed_fits, fixed_named)}
-        for way, (fits, before) in ways.items():
-            average, after = call(lambda: source.source_parameters(fits), names, PATTERN)
-            rows = average.set_index("event_id").reindex("smi:local/" + group.event)
-            table = pd.DataFrame(dict(labels, way=way, event=group.event.to_numpy(), stations=rows.n_stations.fillna(0).to_numpy(int)))
+        spectra = source.spectra(given, recording.stream(records, group), freqmax=case.FREQMAX)
+        free = fit(spectra)
+        ways = {"default": free, "not at a bound": free[~free.t_star_at_bound], "t* fixed": fixed()}
+        for way, fits in ways.items():
+            rows = source.source_parameters(fits).set_index("event_id").reindex("smi:local/" + group.event)
+            table = pd.DataFrame(dict(labels, way=way, event=group.event.to_numpy(), stations=rows.n_stations.fillna(0).to_numpy(int),
+                                      snr=rows.snr.to_numpy(float)))
             for q in QUANTITIES:
                 for c in (q, f"{q}_lower", f"{q}_upper"):
                     table[c] = rows[c].to_numpy(float)
-            table["warnings"] = [" ".join(sorted({*before[e].split(), *after[e].split()})) for e in group.event]
             out.append(table)
             each.append(fits.assign(**labels, way=way, event=fits.event_id.map(short))[
                 [*labels, "way", "event", "station", "status", "snr", "mw", "fc", "t_star", "stress_drop", "t_star_at_bound"]])
