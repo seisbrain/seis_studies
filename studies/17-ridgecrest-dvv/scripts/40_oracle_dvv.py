@@ -75,20 +75,21 @@ for station in ("CLC", "SRT"):
         daily[key][station] = {}
     for path in sorted((DATA / f"CI.{station}").glob("*.mseed")):
         date = path.stem.split(".")[-1]
-        raw = sorted(seis.read(path), key=lambda t: t.id)
-        n = len(raw[0]) // 144000
+        raw = sorted(seis.spool(path), key=lambda p: p.get_array("channel")[0].as_py())
+        n = raw[0].shape[1] // 144000
         row = dict(station=station, date=date, hours=n, used=0, obspy_used=0)
         if n:
-            vel = seis.Stream(raw).remove_response(inv, **RESPONSE)
+            vel = seis.Spool(raw).remove_response(inv, **RESPONSE)
             theirs = sorted(obspy.read(str(path)), key=lambda t: t.id)
-            assert [t.id for t in theirs] == [t.id for t in raw]
+            channels = [p.get_array("channel")[0].as_py() for p in raw]
+            assert [t.stats.channel for t in theirs] == channels
             theirs = obspy.Stream(theirs).remove_response(inventory=obspy_inv, **RESPONSE)
             for ours, other in zip(vel, theirs):
-                d = np.abs(np.asarray(ours.data) - other.data)
-                response_rows.append(dict(station=station, date=date, channel=ours.stats.channel,
+                d = np.abs(ours.data[0] - other.data)
+                response_rows.append(dict(station=station, date=date, channel=other.stats.channel,
                                           samples=len(d), identical=int((d == 0).sum()),
                                           relative=float(d.max() / np.abs(other.data).max())))
-            row["used"], corr = correlate([np.asarray(t.data) for t in vel], n)
+            row["used"], corr = correlate([p.data[0] for p in vel], n)
             row["obspy_used"], other = correlate([t.data for t in theirs], n)
             if row["used"]:
                 daily["seis"][station][date] = corr
@@ -123,8 +124,11 @@ FS, START = 20.0, -20.0
 PAIRS = ("EE", "EN", "EZ", "NN", "NZ", "ZZ")
 
 
-def trace(x):
-    return seis.Trace(data=x, header={"sampling_rate": FS})
+def patch(rows):
+    """Correlations, one to a row, as a patch with a channel for each, as 02_measure.py makes it."""
+    time = seis.get_coord(start="1970-01-01", step=1 / FS, shape=rows.shape[1])
+    return seis.Patch(rows, coords={"channel": range(len(rows)), "time": time},
+                      dims=("channel", "time"))
 
 
 def measure(correlations, extra=None):
@@ -134,8 +138,8 @@ def measure(correlations, extra=None):
         dates = list(days)
         data = np.stack(list(days.values()), axis=1)
         for pair, stacks in zip(PAIRS, data, strict=True):
-            ref = trace(stacks.mean(axis=0))
-            current = seis.Stream([trace(x) for x in stacks])
+            ref = patch(stacks.mean(axis=0, keepdims=True))
+            current = patch(stacks)
             for method, (function, options) in methods.items():
                 t = function(ref, current, **lags, **(options | (extra or {}).get(method, {})))
                 rows.append(t.assign(date=dates, station=station, pair=pair, method=method))

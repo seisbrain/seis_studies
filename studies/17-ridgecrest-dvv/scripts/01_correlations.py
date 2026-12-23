@@ -19,15 +19,18 @@ sos = signal.butter(4, [1, 7], fs=20, btype="bandpass", output="sos")
 
 
 def stack(path):
-    raw = sorted(seis.read(path), key=lambda t: t.id)
-    assert [t.stats.channel[-1] for t in raw] == list("ENZ")
-    assert len({(t.stats.starttime.ns, len(t)) for t in raw}) == 1
-    n = len(raw[0]) // 144000
+    spool = seis.spool(path)
+    # one record for each component, all with the same times
+    channels = spool.get_channels().sort_values("channel")
+    assert [c[-1] for c in channels.channel] == list("ENZ") and (channels.n_records == 1).all()
+    assert channels.starttime.nunique() == channels.n_samples.nunique() == 1
+    raw = [spool.select(channel=c)[0] for c in channels.channel]
+    n = int(channels.n_samples[0]) // 144000
     if not n:
         return n, 0, None
-    vel = seis.Stream(raw).remove_response(inv, output="VEL", taper_fraction=0.005,
-                                         pre_filt=(0.2, 0.5, 8, 9.5))
-    x = np.array([signal.resample_poly(t.data[:144000*n], 1, 2) for t in vel])
+    vel = seis.Spool(raw).remove_response(inv, output="VEL", taper_fraction=0.005,
+                                          pre_filt=(0.2, 0.5, 8, 9.5))
+    x = np.array([signal.resample_poly(p.data[0, :144000*n], 1, 2) for p in vel])
     x = signal.sosfiltfilt(sos, x).reshape(3, n, -1)
     rms = np.sqrt((x*x).mean(axis=-1))
     keep = ((rms > 0) & (rms <= 3*np.median(rms, axis=1, keepdims=True))).all(axis=0)

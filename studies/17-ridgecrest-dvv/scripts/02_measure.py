@@ -23,8 +23,11 @@ methods = {"stretching": (wf.stretching, band), "wcc": (wf.wcc, windows),
 rows = []
 
 
-def trace(x):
-    return seis.Trace(data=x, header={"sampling_rate": 20.})
+def patch(rows):
+    """Correlations, one to a row, as a patch with a channel for each. (Its times need a date.)"""
+    time = seis.get_coord(start="1970-01-01", step=0.05, shape=rows.shape[1])
+    return seis.Patch(rows, coords={"channel": range(len(rows)), "time": time},
+                      dims=("channel", "time"))
 
 
 for station in ("CLC", "SRT"):
@@ -32,8 +35,8 @@ for station in ("CLC", "SRT"):
         dates = f.files
         data = np.stack(list(f.values()), axis=1)
     for pair, stacks in zip(("EE", "EN", "EZ", "NN", "NZ", "ZZ"), data, strict=True):
-        ref = trace(stacks.mean(axis=0))
-        current = seis.Stream([trace(x) for x in stacks])
+        ref = patch(stacks.mean(axis=0, keepdims=True))
+        current = patch(stacks)
         for method, (function, options) in methods.items():
             t = function(ref, current, **lags, **options)
             rows.append(t.assign(date=dates, station=station, pair=pair, method=method))
