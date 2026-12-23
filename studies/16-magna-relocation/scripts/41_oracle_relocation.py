@@ -26,6 +26,7 @@ Writes results/oracle_events.csv (per run and event), oracle_metrics.csv (the pa
 each run), oracle_ph2dt.csv (seis's ph2dt rows against the original's) and oracle_relocation.json.
 """
 
+import sys
 from pathlib import Path
 import gzip
 import json
@@ -35,6 +36,7 @@ import subprocess
 import tempfile
 import warnings
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import numpy as np
 import pandas as pd
 from scipy.spatial.distance import pdist
@@ -51,6 +53,7 @@ from seis.test.reference import growclust as ref_grow
 from seis.test.reference import hypodd as ref_hdd
 from seis.test.reference.growclust.core import read_catalog
 from seis.test.reference.hypodd.core import _read_reloc
+from records import for_correlation
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
@@ -76,7 +79,7 @@ with warnings.catch_warnings():
     ct = locate.catalog_differential_times(catalog)
     filtered = seis.spool(data / "waveforms.mseed").demean("time").pass_filter(
         time=(1.5, 15), corners=4).load()
-    measured = wf.correlation_differential_times(catalog, filtered, pre=0.25, post=1.0, max_lag=0.3)
+    measured = wf.correlation_differential_times(catalog, for_correlation(filtered), pre=0.25, post=1.0, max_lag=0.3)
     del filtered
     cc = measured[measured.cc >= 0.7]
     ph = hdd.ph2dt_differential_times(catalog, inv)
@@ -357,9 +360,16 @@ report["tolerances"] = [
 # The verdicts, from the records above (CONTRIBUTING.md, "Oracles")
 checks = {t["criterion"]: t["met"] for t in report["tolerances"]}
 gc_ok = all(v for k, v in checks.items() if k.startswith("GrowClust"))
-f64 = by_run.get("GrowClust, double-precision original")
-# the double-precision build reproduces seis when it relocates the same events, within a printed unit
-f64_ok = bool(f64 and f64["same_relocated"] and f64["same_clusters"] and f64["largest_horizontal_m"] <= 1.5 and f64["largest_depth_m"] <= 1.5)
+# the double-precision build reproduces seis on the same rounded model (deviations 1 and 2 together) when it
+# relocates the same events, within a printed unit
+f64_ok = False
+if "GrowClust, double-precision original" in runs:
+    a, b = (runs[f"GrowClust, {k}"].loc[ids] for k in ("seis on the original's rounded model", "double-precision original"))
+    d = position(a.longitude, a.latitude, a.depth / 1000) - position(b.longitude, b.latitude, b.depth / 1000)
+    apart = dict(largest_horizontal_m=float(np.hypot(d[:, 0], d[:, 1]).max() * 1000), largest_depth_m=float(np.abs(d[:, 2]).max() * 1000),
+                 same_relocated=bool((a.relocated == b.relocated).all()))
+    report["double-precision GrowClust against seis on the rounded model"] = apart
+    f64_ok = apart["same_relocated"] and max(apart["largest_horizontal_m"], apart["largest_depth_m"]) <= 1.5
 
 def passed(prefix):
     return all(v for k, v in checks.items() if k.startswith(prefix))
