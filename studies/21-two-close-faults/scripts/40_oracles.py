@@ -43,9 +43,10 @@ if not all((Path(os.environ.get("SEIS_BIN_DIR", "")) / p).is_file() for p in ("g
 F64 = STUDY / "build" / "growclust_f64"
 if not (F64 / "growclust_f64").is_file():
     raise SystemExit("build GrowClust in double precision first: scripts/39_build_growclust_f64.sh")
-#: m, horizontally and in depth: what seis's own tests against the originals allow (their PORTING.md):
-#: the largest difference with HypoDD (SVD, relative places), the median one with GrowClust
-TOLERANCE = {"hypodd": ("largest", 0.82, 1.05), "growclust": ("median", 1.5, 1.5)}
+#: m, horizontally and in depth: what seis's own tests against the originals allow for made-up events
+#: (their PORTING.md): the largest difference with HypoDD (SVD, relative places), and with GrowClust the
+#: one that 90 % of the events stay below; both ask for the same events relocated
+TOLERANCE = {"hypodd": ("largest", 0.82, 1.05), "growclust": ("90 %", 10.0, 20.0)}
 AWAY = {5500.0: 4500.0, 8000.0: 9000.0}  # the two layer tops at the events' depths, and where they go
 warnings.simplefilter("ignore")
 events = pd.read_csv(STUDY / "results" / "events.csv", parse_dates=["time"])
@@ -152,13 +153,13 @@ apart.round(4).to_csv(STUDY / "results" / "oracle_events.csv", index=False)
 def summary(g):
     kind, across, down = TOLERANCE[g.name[3]]
     ok = g[g.seis_relocated & g.original_relocated]
-    size = ok.horizontal.max(), ok.depth.max()
-    if kind == "median":
-        size = ok.horizontal.median(), ok.depth.median()
+    size = ok[["horizontal", "depth"]].quantile(1.0 if kind == "largest" else 0.9)
+    same = (g.seis_relocated == g.original_relocated).sum()
     return pd.Series(dict(
-        events=len(g), same_relocated=(g.seis_relocated == g.original_relocated).sum(), tolerance=f"{kind} {across} and {down} m",
-        within=size[0] <= across and size[1] <= down,
-        horizontal_median=ok.horizontal.median(), horizontal_largest=ok.horizontal.max(), depth_median=ok.depth.median(),
+        events=len(g), same_relocated=same, tolerance=f"{kind} {across} and {down} m",
+        within=same == len(g) and size.horizontal <= across and size.depth <= down,
+        horizontal_median=ok.horizontal.median(), horizontal_90=ok.horizontal.quantile(0.9), horizontal_largest=ok.horizontal.max(), depth_median=ok.depth.median(),
+        depth_90=ok.depth.quantile(0.9),
         depth_largest=ok.depth.max(), depth_error_seis=ok.depth_error_seis.median(), depth_error_original=ok.depth_error_original.median()))
 
 
