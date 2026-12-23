@@ -26,7 +26,6 @@ Writes results/oracle_events.csv (per run and event), oracle_metrics.csv (the pa
 each run), oracle_ph2dt.csv (seis's ph2dt rows against the original's) and oracle_relocation.json.
 """
 
-import sys
 from pathlib import Path
 import gzip
 import json
@@ -36,7 +35,6 @@ import subprocess
 import tempfile
 import warnings
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import numpy as np
 import pandas as pd
 from scipy.spatial.distance import pdist
@@ -53,7 +51,6 @@ from seis.test.reference import growclust as ref_grow
 from seis.test.reference import hypodd as ref_hdd
 from seis.test.reference.growclust.core import read_catalog
 from seis.test.reference.hypodd.core import _read_reloc
-from records import for_correlation
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
@@ -79,7 +76,7 @@ with warnings.catch_warnings():
     ct = locate.catalog_differential_times(catalog)
     filtered = seis.spool(data / "waveforms.mseed").demean("time").pass_filter(
         time=(1.5, 15), corners=4).load()
-    measured = wf.correlation_differential_times(catalog, for_correlation(filtered), pre=0.25, post=1.0, max_lag=0.3)
+    measured = wf.correlation_differential_times(catalog, filtered, pre=0.25, post=1.0, max_lag=0.3)
     del filtered
     cc = measured[measured.cc >= 0.7]
     ph = hdd.ph2dt_differential_times(catalog, inv)

@@ -3,9 +3,7 @@
 """Cross-correlate the Magna sequence and compare two relative relocations."""
 
 import json
-import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import numpy as np
 import pandas as pd
 
@@ -20,7 +18,6 @@ import seis.waveform as wf
 import seis.locate.growclust as grow
 import seis.locate.hypodd as hdd
 from seis.core import velocity
-from records import for_correlation
 
 STUDY = Path(__file__).resolve().parents[1]
 out = STUDY / "results"
@@ -105,7 +102,7 @@ for phase, components in [("P", "Z"), ("S", "NE")]:
 pd.DataFrame(clusters).to_csv(out / "similarity.csv", index=False)
 
 start = perf_counter()
-measured = wf.correlation_differential_times(catalog, for_correlation(filtered), **window, max_lag=lag)
+measured = wf.correlation_differential_times(catalog, filtered, **window, max_lag=lag)
 cc = measured[measured.cc >= threshold]
 pair = ["event_id_1", "event_id_2"]
 info.update(

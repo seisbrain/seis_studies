@@ -15,19 +15,16 @@ sampling rates (seis resamples one) are counted and left out.
 Writes results/oracle_delays.csv (per accepted row) and oracle_delays.json.
 """
 
-import sys
 from pathlib import Path
 import json
 import warnings
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import numpy as np
 from obspy.signal.cross_correlation import correlate_template
 import seis
 import seis.io as sio
 import seis.waveform as wf
 from seis.core import to_obspy
-from records import for_correlation
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
@@ -40,7 +37,7 @@ with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     filtered = seis.spool(data / "waveforms.mseed").demean("time").pass_filter(
         time=(1.5, 15), corners=4).load()
-    measured = wf.correlation_differential_times(catalog, for_correlation(filtered), pre=PRE, post=POST, max_lag=MAX_LAG)
+    measured = wf.correlation_differential_times(catalog, filtered, pre=PRE, post=POST, max_lag=MAX_LAG)
 accepted = measured[measured.cc >= THRESHOLD].reset_index(drop=True)
 committed = json.loads((OUT / "waveforms.json").read_text())
 assert (len(measured), len(accepted)) == (committed["measured"], committed["passed"]), "scripts/01_relocate.py's delays"
