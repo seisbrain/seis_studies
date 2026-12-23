@@ -1,0 +1,22 @@
+---
+title: "Synthetic: continuous records to a catalog"
+finding: "TO BE WRITTEN AFTER THE RUN"
+subtitle: "Made-up earthquakes in a quiet and in a busy hour"
+description: "Which of four pickers and two associators make a catalog of continuous records, from which magnitude on it is complete, and how many of its events never happened."
+region: "A made-up network"
+programs: ["Pick · PhaseNet", "Pick · EQTransformer", "Pick · FilterPicker", "Pick · Triggers", "Associate · Octo", "Associate · REAL"]
+synthetic: true
+---
+
+## 2. What was expected {#expected}
+
+The left column was written before the run of the study. A try had been seen: 42 events of Mw 1.5 and more, on the seismograms of study 22, with one draw of the noise and without bursts or station delays.
+
+| Expected | What came out |
+|---|---|
+| The learned pickers make far fewer false picks than FilterPicker and STA/LTA; EQTransformer finds fewer true ones than PhaseNet. | |
+| FilterPicker finds the most P waves, its S picks are poor, and with Octo it gives the most false events. | |
+| Octo finds more events than REAL, most of all in the busy hour. | |
+| 90 % of the events are found from about Mw 1 on in the quiet hour, and from half a unit more in the busy one. | |
+| Of the picks to which a learned picker gives a probability of 0.5, not half are true. | |
+| Half or twice the scattered waves change how much each picker finds, not which finds most. | |
