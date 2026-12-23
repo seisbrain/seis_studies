@@ -207,6 +207,8 @@ for i in range(n):
         # the first window's samples that stay inside the second at every lag: pad to len - pad. The
         # lag is the second's delay behind the first, the sign of the cluster's
         f = correlate_template(b, a[pad:len(a) - pad], mode="valid", normalize="full", demean=True)
+        # and the other way round, as seis compares two windows of one length both ways and takes the mean
+        f = (f + correlate_template(a, b[pad:len(b) - pad], mode="valid", normalize="full", demean=True)[::-1]) / 2
         k = int(np.argmax(f))
         measured = 0 < k < len(f) - 1 and f[k] > 0  # a peak at max_lag, or no positive one, is not
         d, peak, how = refine(f, k) if measured else (np.nan, np.nan, "")
