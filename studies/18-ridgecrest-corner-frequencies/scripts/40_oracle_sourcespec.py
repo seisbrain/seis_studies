@@ -30,7 +30,6 @@ import seis
 import seis.io as sio
 from seis import source
 from seis.core import velocity
-import seis.waveform as wf
 
 sys.path.insert(0, str(Path(__file__).parent))
 import sourcespec_oracle as sso  # noqa: E402
@@ -53,16 +52,18 @@ components = settings["components"]
 # --- seis, as scripts/01_spectra.py runs it ----------------------------------------------------
 catalog = sio.read_events(DATA / "events.xml")
 inv = seis.read_inventory(DATA / "stations.xml")
-raw = seis.read(DATA / "waveforms.mseed")
+raw = seis.spool(DATA / "waveforms.mseed")
 vel = raw.remove_response(inv, output="VEL", pre_filt=(0.1, 0.2, 35, 45))
 model = velocity.layered_model([0], [6000], [3500])
 runs = {}
 for phase, selection in components.items():
-    subset = seis.Stream([tr for tr in vel if tr.stats.channel[-1] in selection.get(tr.stats.station, "")])
+    subset = seis.Spool(patch for station, letters in selection.items()
+                        for patch in vel.select(station=station, channel=f"*[{letters}]"))
     spec = source.spectra(catalog, subset, phase=phase, window_length=5, noise_pre_time=6, signal_pre_time=1,
                           freqmin=0.5, freqmax=30)
     fits = source.fit_spectra(catalog, inv, model, spec, density=2700, free_surface=2, n=2, gamma=1)
-    runs[phase] = dict(subset=subset, spec=spec, fits=fits)
+    # (SourceSpec works on ObsPy's traces.)
+    runs[phase] = dict(subset=subset, stream=subset.to_obspy(), spec=spec, fits=fits)
 
 # The same seis, the same results as the study's.
 study_stations = pd.read_csv(OUT / "stations.csv")
@@ -92,11 +93,11 @@ cfgs = {phase: sso.config(wave_type=phase, **COMMON) for phase in components}
 windows, groups, fits, energies, averages, smoothing = [], [], [], [], [], []
 for phase, r in runs.items():
     cfg = cfgs[phase]
-    w, g, objects, check = sso.spectra(r["spec"], r["subset"], freqmin=0.5, freqmax=30, taper=0.05,
+    w, g, objects, check = sso.spectra(r["spec"], r["stream"], freqmin=0.5, freqmax=30, taper=0.05,
                                        smooth_width=0.2)
     # The experiment of PORTING.md, difference 1: the same, with SourceSpec's FFT of an even window
     # as seis computes it (every sample, frequencies k / (N delta)).
-    w1, g1, objects1, _ = sso.spectra(r["spec"], r["subset"], freqmin=0.5, freqmax=30, taper=0.05,
+    w1, g1, objects1, _ = sso.spectra(r["spec"], r["stream"], freqmin=0.5, freqmax=30, taper=0.05,
                                       smooth_width=0.2, every_sample=True)
     w["relative_every_sample"] = w1.relative
     for name in ("signal", "noise", "weight"):
@@ -174,7 +175,7 @@ CONSTANTS = dict(P=(settings["vp"], settings["radiation"][0]), S=(settings["vs"]
 def event_traces(phase, event_id):
     """seis's corrected velocity of the phase's selected components that record the event."""
     t0 = origin.loc[event_id, "time"].value
-    return seis.Stream([tr for tr in runs[phase]["subset"] if tr.stats.starttime.ns <= t0 <= tr.stats.endtime.ns])
+    return obspy.Stream([tr for tr in runs[phase]["stream"] if tr.stats.starttime.ns <= t0 <= tr.stats.endtime.ns])
 
 
 originals = obspy.read(str(DATA / "waveforms.mseed"))
@@ -226,7 +227,7 @@ with tempfile.TemporaryDirectory(prefix="inputs-", dir=scratch) as inputs:
             assert phase != "S" or len(traces) == 12
             number = event_id.split("=")[-1]
             path = inputs / f"{number}.{phase}.mseed"
-            wf.to_obspy(traces).write(str(path), format="MSEED", encoding="FLOAT64")
+            traces.write(str(path), format="MSEED", encoding="FLOAT64")
             captures[phase, "velocity", event_id] = sourcespec_run(CONFIGS[phase], event_id, path, selection)
             # The dataset's counts of the same records, unchanged: the file holds both events'
             # records under the same ids, which SourceSpec cannot tell apart.

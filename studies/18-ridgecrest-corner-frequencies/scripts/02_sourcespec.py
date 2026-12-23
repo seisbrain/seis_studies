@@ -15,7 +15,6 @@ import yaml
 import pandas as pd
 import seis
 import seis.io as sio
-import seis.waveform as wf
 
 STUDY = Path(__file__).resolve().parents[1]
 data = STUDY / "data/ridgecrest-source"
@@ -68,7 +67,7 @@ for instrument in ("shortp", "broadb"):
     config[f"bp_freqmax_{instrument}"] = settings["pre_filter"][-1]
     config[f"freq1_{instrument}"], config[f"freq2_{instrument}"] = settings["band"]
 
-raw = seis.read(data / "waveforms.mseed")
+raw = seis.spool(data / "waveforms.mseed")
 vel = raw.remove_response(
     seis.read_inventory(data / "stations.xml"),
     output="VEL",
@@ -95,15 +94,14 @@ for origin in catalog.origins.query("preferred").itertuples():
     picks = picks[(picks.event_id == origin.event_id) & picks.station.isin(selection)]
     assert all(set(g.phase_hint) == {"P", "S"} for _, g in picks.groupby("station"))
     assert set(picks.station) == set(selection)
-    traces = seis.Stream(
-        [
-            tr
-            for tr in vel
-            if tr.stats.channel[-1] in selection.get(tr.stats.station, "")
-            and tr.stats.starttime.ns <= origin.time.value <= tr.stats.endtime.ns
-        ]
+    time = origin.time.to_datetime64()
+    records = seis.Spool(
+        patch
+        for station, letters in selection.items()
+        for patch in vel.select(station=station, channel=f"*[{letters}]")
+        if patch.get_array("time")[0] <= time <= patch.get_array("time")[-1]
     )
-    ids = sorted(tr.id for tr in traces)
+    ids = sorted(records.get_channels().seed_id)
     expected = sorted(
         f"{row.network}.{row.station}..{row.channel[:2]}{component}"
         for row in fits[fits.event_id == event].itertuples()
@@ -137,9 +135,7 @@ for origin in catalog.origins.query("preferred").itertuples():
     with tempfile.TemporaryDirectory(dir=work) as folder:
         path = Path(folder)
         Catalog(events=[quake]).write(str(path / "event.xml"), format="QUAKEML")
-        wf.to_obspy(traces).write(
-            str(path / "selected.mseed"), format="MSEED", encoding="FLOAT64"
-        )
+        records.write(path / "selected.mseed", "MSEED")
         (path / "source_spec.conf").write_text(
             "".join(f"{key} = {value}\n" for key, value in config.items())
         )
