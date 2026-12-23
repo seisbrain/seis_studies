@@ -7,7 +7,9 @@
 - SourceSpec 1.8 stage by stage (sourcespec_oracle.py): its spectra of the same windows, its fits
   of seis's spectra, and its averages of seis's fits.
 
-Writes results/oracle_ml.csv, oracle_spectra.csv, oracle_fits.csv and oracle_averages.csv.
+Stops if seis's fits here are not those of the study. Writes results/oracle_ml.csv,
+oracle_spectra.csv, oracle_fits.csv, oracle_averages.csv and oracle_summary.csv (what was compared,
+the tolerance and how much is within it).
 """
 
 import sys
@@ -49,11 +51,12 @@ print("ML: largest difference", (ml.ml - ml.oracle_ml).abs().max(), "same statio
 table = case.station_table()
 places = {("XX", s.station): (s.latitude, s.longitude, s.elevation) for s in table.itertuples()}
 vs = case.LAYERS["vs"]
-spectra, fits, averages = [], [], []
+spectra, fits, averages, ours_fits = [], [], [], []
 for depth, group in events.groupby("depth"):
     given, stream = recording.catalog(group), recording.stream(records, group)
     spec = source.spectra(given, stream, freqmax=case.FREQMAX)
     fitted = source.fit_spectra(given, table, case.velocity_model(), spec)
+    ours_fits.append(fitted)
     layer = case.layer_at(depth)
     cfg = sso.config(wave_type="S", weighting="noise", inv_algorithm="TNC", fc_min_max=None, t_star_min_max=[0.001, 0.25],
                      Mw_0_variability=10.0,  # its bound of 10 % on Mw opened, as seis has none
@@ -64,15 +67,27 @@ for depth, group in events.groupby("depth"):
     spectra.append(combined)
     fits.append(sso.fits(spec, fitted, cfg, events={"smi:local/" + e: case.MIDDLE for e in group.event}, stations=places, phase="S"))
     averages.append(sso.averages(fitted, cfg).merge(source.source_parameters(fitted), on="event_id"))
-spectra, fits, averages = (pd.concat(x, ignore_index=True) for x in (spectra, fits, averages))
+spectra, fits, averages, ours_fits = (pd.concat(x, ignore_index=True) for x in (spectra, fits, averages, ours_fits))
+study = pd.read_parquet(RESULTS / "stations.parquet").query("cause == 'both' and draw == 1 and way == 'default'")
+for c in ("mw", "fc", "t_star", "stress_drop"):
+    np.testing.assert_array_equal(ours_fits[c], study[c], err_msg="these are not the fits of the study")
 fits["mw_difference"] = (fits.mw - fits.oracle_mw).abs()
 fits["fc_relative"] = (fits.fc / fits.oracle_fc - 1).abs()
 spectra.to_csv(RESULTS / "oracle_spectra.csv", index=False)
 fits.to_csv(RESULTS / "oracle_fits.csv", index=False)
 averages[["event_id"] + [c for q in ("mw", "fc", "t_star", "stress_drop") for c in (q, "oracle_" + q)]].to_csv(
     RESULTS / "oracle_averages.csv", index=False)
-print("spectra, largest relative difference:", spectra.signal_relative.max())
+
+# --- Summary -------------------------------------------------------------------------------------------
+both = fits[fits.mw.notna() & fits.oracle_mw.notna()]
+apart = both[(both.mw_difference > 0.02) | (both.fc_relative > 0.05)]
+rows = [("ML of an event", len(ml), "1e-9", ((ml.ml - ml.oracle_ml).abs() <= 1e-9).sum()),
+        ("spectrum of a station, relative", len(spectra), "1e-9", (spectra.signal_relative <= 1e-9).sum()),
+        ("fit of a station", len(both), "Mw 0.02 and fc 5 %", len(both) - len(apart)),
+        ("fits further apart: seis has the smaller misfit", len(apart), "", (apart.misfit_seis < apart.misfit_oracle).sum())]
+rows += [(f"average {q} of an event, relative", len(averages), "1e-9", ((averages[q] / averages["oracle_" + q] - 1).abs() <= 1e-9).sum())
+         for q in ("mw", "fc", "stress_drop")]
+summary = pd.DataFrame(rows, columns=["what", "compared", "tolerance", "within"])
+summary.to_csv(RESULTS / "oracle_summary.csv", index=False)
+print(summary.to_string())
 print("fits that SourceSpec did not make:", fits.oracle_status[fits.oracle_mw.isna()].str.slice(0, 30).value_counts().to_dict(), "of", len(fits))
-print(fits[["mw_difference", "fc_relative"]].describe(percentiles=[0.5, 0.9, 0.99]))
-for q in ("mw", "fc", "stress_drop"):
-    print("average", q, np.nanmax(np.abs(averages[q] / averages["oracle_" + q] - 1)))

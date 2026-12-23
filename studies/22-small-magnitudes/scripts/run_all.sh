@@ -20,7 +20,7 @@ $PY scripts/03_compare.py         # results/{accuracy,few_stations,coverage,orde
 $PY scripts/04_figures.py         # fig/
 
 # The oracles, on the first draw: ObsPy for ML, SourceSpec 1.8 for the spectra and fits.
-$PY scripts/40_oracles.py         # results/oracle_{ml,spectra,fits,averages}.csv
+$PY scripts/40_oracles.py         # results/oracle_{ml,spectra,fits,averages,summary}.csv
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
