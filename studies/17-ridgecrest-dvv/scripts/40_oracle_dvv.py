@@ -688,6 +688,14 @@ changed = ww[ww.peak_changed]
 wcc_fits = dvv[dvv.method == "wcc"]
 mwcs_fits = dvv[dvv.method == "mwcs"]
 seis_taper_peaks = (wcc_fits.experiment_dvv - wcc_fits.refit_seisdvv_seis_taper_peaks).abs()
+
+
+def of(windows, values, statistic):
+    """The statistic of ``values`` over a class of windows; None where the class is empty. (A NaN of a
+    class with windows stays one, and stops the script when the summary is written.)"""
+    return float(values[windows].agg(statistic)) if windows.any() else None
+
+
 switch = dict(
     tolerance=SWITCH_TOLERANCE,
     mwcs=dict(
@@ -711,12 +719,13 @@ switch = dict(
                          median_over_error=float(over_error[alone].median()),
                          largest_over_error=float(over_error[alone].max())),
         near_ties=dict(windows=int(tie.sum()), flips=int(flips.sum()),
-                       smallest=float(mw.taper_part[tie].abs().min()), largest=float(mw.taper_part[tie].abs().max()),
-                       smallest_magnitude=float(mw.tie_magnitude.min()), largest_magnitude=float(mw.tie_magnitude.max()),
-                       median_coherence=float(mw.tie_coherence.median()),
-                       flip_turns=[float(mw.top_turn[flips].abs().min()), float(mw.top_turn[flips].abs().max())],
-                       other_turns_largest=float(mw.top_turn[tie & ~flips].abs().max()),
-                       flips_unwrap_part=float(mw.unwrap_part[flips & ~cyc].abs().max())),
+                       smallest=of(tie, mw.taper_part.abs(), "min"), largest=of(tie, mw.taper_part.abs(), "max"),
+                       smallest_magnitude=of(tie, mw.tie_magnitude, "min"),
+                       largest_magnitude=of(tie, mw.tie_magnitude, "max"),
+                       median_coherence=of(tie, mw.tie_coherence, "median"),
+                       flip_turns=[of(flips, mw.top_turn.abs(), "min"), of(flips, mw.top_turn.abs(), "max")],
+                       other_turns_largest=of(tie & ~flips, mw.top_turn.abs(), "max"),
+                       flips_unwrap_part=of(flips & ~cyc, mw.unwrap_part.abs(), "max")),
         # The same classes with the unwrapping switched first, then the taper.
         unwrapped_first=dict(
             cycle=dict(windows=int(cyc2.sum()), plus_one=int((mw.cycles_unwrapped_first == 1).sum()),
