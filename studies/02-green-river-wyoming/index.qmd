@@ -59,7 +59,7 @@ The original NLLoc prints the same hypocentres as seis, for all 76 events with t
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — no original program; ObsPy and SciPy check them
 
-The correlation times and the SVWY family are seis's own (`wf.correlation_differential_times`, `wf.cluster`). ObsPy's `correlate_template` and SciPy's linkage, run on the method seis documents, give every lag checked, 9,645 of the 9,672, within 4.5e-16 s and the same 31-member family (section 4's notes).
+The correlation times and the SVWY family are seis's own (`wf.correlation_differential_times`, `wf.cluster`). ObsPy's `correlate_template` and SciPy's linkage, run on the method seis documents, give every lag checked, 9,645 of the 9,672, within 4.8e-16 s and the same 31-member family (section 4's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -208,7 +208,7 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
 - **Waveform polarities (`pick.polarity`, Pugh).** I set `pick_uncertainty=0.02` and `pick_offset=0`.
   - 1,430 P picks of 83 events. seis decided 690 (442 down, 248 up).
   - It agrees with UUSS on 98.8 % of the 334 picks both decided, and adds 356 where UUSS has none.
-- **Cross-correlation.** 2–15 Hz zero-phase filter; P on Z and S on the horizontals; window −0.2 to +1.0 s; maximum lag 0.3 s.
+- **Cross-correlation.** 2–15 Hz zero-phase filter, which pads the ends of each record; P on Z and S on the horizontals; window −0.2 to +1.0 s; maximum lag 0.3 s.
   - 16,665 of 18,580 pick pairs measured, median cc 0.757.
   - 9,672 times at cc ≥ 0.7 (9,328 P, 344 S) over 1,284 pairs.
 - **GrowClust.** Catalog times enter with cc = 0, and min cc is 0.7.
@@ -248,7 +248,7 @@ seis's `pick.polarity` implements the Bayesian method of Pugh et al. (2016) from
 
 `wf.correlation_differential_times` and `wf.cluster` are seis's own and have no original program. `scripts/45_oracle_relocation.py` measures every accepted lag and every family pair again with ObsPy 1.5.2's `correlate_template` (`normalize="full"`, demeaned), on the same filtered samples and on the trace that seis's docs name. It refines each peak by the cosine of seis's docs (Céspedes et al. 1995), and adds the picks' offsets from their nearest samples. That is an independent evaluation of the documented method, as in studies 12 and 16.
 
-- **Correlation delays.** All 9,645 accepted lags measured at one sampling rate (9,301 P and 344 S) agree: lags within 4.5e-16 s of seis's and cc within 1.7e-15 (tolerance 1e-9). Their whole-sample peaks lie within 0.49993 samples, the check of studies 12 and 16. The 27 pairs of different sampling rates, where seis resamples one trace, are left out ([`results/oracle_relocation.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_relocation.json), `delays`; per lag [`results/oracle_delays.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_delays.csv)).
+- **Correlation delays.** All 9,645 accepted lags measured at one sampling rate (9,301 P and 344 S) agree: lags within 4.8e-16 s of seis's and cc within 1.8e-15 (tolerance 1e-9). Their whole-sample peaks lie within 0.49993 samples, the check of studies 12 and 16. The 27 pairs of different sampling rates, where seis resamples one trace, are left out ([`results/oracle_relocation.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_relocation.json), `delays`; per lag [`results/oracle_delays.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_delays.csv)).
 - **Families.**
   - Of the 2,485 pairs of the 71 SVWY windows, the same 2,338 are measured. Their lags are within 9.8e-16 s of seis's and their coefficients within 2.4e-15.
   - SciPy's average linkage on seis's coefficients (distance 1 − cc, 2 for a pair not measured) gives seis's dendrogram exactly. On the coefficients measured here, it gives the same clusters: the largest family has 31 members in both ([`results/oracle_relocation.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_relocation.json), `families`; per pair [`results/oracle_families.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_families.csv)).
@@ -293,7 +293,7 @@ Sources: [`results/oracle_relocation.json`](https://github.com/seisbrain/seis_st
   - HASH's default gaps (90°/60°) would accept at most 5 of these events: only 5 of the 60 mechanisms below have an azimuthal gap of 90° or less (median 156°; `results/report_checks.json`).
   - With gaps 180°/90°, at least 6 polarities and 300 km: 60 mechanisms (58 D, 2 C), median misfit 0.19.
   - Median P-axis plunge: Little America 53°, other district events 31°, deep events 33°.
-- **The two collapses** (azimuthal gap relaxed to 300°):
+- **The two collapses** (azimuthal gap relaxed to 300°; UUSS has two P picks at SLC for each, and seis uses the first, on ELE, in the locations and here):
   - 1995: 207/27/−114, P plunge 67°, misfit 0.05, n = 25.
   - 2000: 55/68/−126, P plunge 52°, misfit 0.00, n = 15.
   - Both grade D. With only one ring of takeoff angles the planes are not held, and the P axis only loosely: over eight realizations its median plunge is 40–69°.
@@ -421,7 +421,7 @@ The observed values are in [`results/acceptance.json`](https://github.com/seisbr
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: Hypoinverse 1.41, NonLinLoc 7.1.07 — differs: not explained
 
-The original programs reach the same picture of depth: hyp2000's median RMS above each event's best depth stays within its 0.01 s print unit from 0 to 1 km, and NLLoc prints seis's hypocentres, with a PDF as wide. 23 of hyp2000's 4,783 solutions, up to 27.4 km apart, are not explained: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's notes).
+The original programs reach the same picture of depth: hyp2000's median RMS above each event's best depth stays within its 0.01 s print unit from 0 to 1 km, and NLLoc prints seis's hypocentres, with a PDF as wide. 25 of hyp2000's 4,783 solutions, up to 27.4 km apart, are not explained: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}

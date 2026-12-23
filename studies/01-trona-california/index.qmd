@@ -234,8 +234,8 @@ Sources: [`results/oracle_hypodd.json`](https://github.com/seisbrain/seis_studie
 
 `wf.correlation_differential_times` and `wf.cluster` are seis's own and have no original program. As in study 02, `scripts/42_oracle_delays.py` measures them again with ObsPy 1.5.2's `correlate_template` on the same filtered samples, refining each peak by the cosine of seis's docs.
 
-- **Correlation delays.** All 102,823 kept lags (65,250 P and 37,573 S) agree, within 2.4e-16 s, and their cc within 2.4e-15 (tolerance 1e-9). The thresholds from the noise null are the study's, 0.753 and 0.681, since they come from seis's own measurements.
-- **The SLA families.** Of the 1,081 pairs of the 47 windows, the same 1,047 are measured, with lags within 1.4e-16 s and cc within 1.4e-15. SciPy's average linkage gives seis's dendrogram, exactly from seis's coefficients and within 1e-15 from ObsPy's, and from both the same 11 families (largest 22).
+- **Correlation delays.** All 102,823 kept lags (65,250 P and 37,573 S) agree, within 3.7e-16 s, and their cc within 2.0e-15 (tolerance 1e-9). The thresholds from the noise null are the study's, 0.753 and 0.681, since they come from seis's own measurements.
+- **The SLA families.** Of the 1,081 pairs of the 47 windows, the same 1,047 are measured, with lags within 1.3e-16 s and cc within 2.0e-15. SciPy's average linkage gives seis's dendrogram, exactly from seis's coefficients and within 1.6e-15 from ObsPy's, and from both the same 11 families (largest 22).
 
 Sources: [`results/oracle_delays.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_delays.json), and per pair [`results/oracle_families.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_families.csv).
 :::
@@ -324,10 +324,10 @@ Source: [`results/oracle_polarity.json`](https://github.com/seisbrain/seis_studi
 
 ## 6. Magnitudes and source parameters (`14_source.py`)
 
-- **Response removal.** The raw counts are screened with `source.clipped_traces` first; it flags none of the 63,667 traces. Then to velocity with pre_filt (0.2, 0.4, 40, 45) Hz and water level 60.
+- **Response removal.** The raw counts are screened with `source.clipped_traces` first; it flags none of the 63,667 traces. Then to velocity with pre_filt (0.2, 0.4, 40, 45) Hz and water level 60. Where several records of a channel hold the pick (556 amplitudes), the one with the most of the window is measured.
 - **ML** (`source.wood_anderson` + `source.local_magnitudes`, Hutton & Boore 1987).
   - 1,003 events, median 18 stations. SCSN's magnitude is an ML, except for two events with an Mw.
-  - seis − SCSN: median +0.094, MAD 0.054, std 0.093. The offset is small and constant. A likely cause is 24 broadband stations used without SCSN station corrections; this is untested.
+  - seis − SCSN: median +0.094, MAD 0.054, std 0.092. The offset is small and constant. A likely cause is 24 broadband stations used without SCSN station corrections; this is untested.
 - **Spectral parameters** (`source.spectra` → `fit_spectra` → `source_parameters`).
   - S waves, Brune (1970) model with k = 0.3724 (Brune 1970; Madariaga's 0.21 would give stress drops 5.6× higher), β of the model's layer at the source, Mw from Hanks & Kanamori (1979).
   - 17,021 station fits, 13,334 good; 997 events with Mw (at least three stations).
