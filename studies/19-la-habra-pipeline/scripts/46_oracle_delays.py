@@ -4,7 +4,7 @@
 accepted lags.
 
 seis's wf.correlation_differential_times is not a rewrite of an earlier program, so it has no
-oracle. As in studies 12 and 16, each accepted lag (cc >= 0.6, the rows GrowClust used) is
+oracle. As in studies 12 and 16, each accepted lag (cc >= 0.6, the rows supplied to GrowClust) is
 measured again with ObsPy's correlate_template (normalize="full", demeaned) on the same filtered
 samples as scripts/02_catalog.py: event 1's window (0.25 s before to 0.75 s after its pick, around
 the pick's nearest sample) against event 2's trace within 0.2 s of its pick, the components of an
