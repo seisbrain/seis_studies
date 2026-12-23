@@ -65,7 +65,7 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "32bcee6680254628d083cd4ec2ed1b3715aa16b4" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "7b33ba50f331f06ae796c0f90014bcf1226708f7" \
   --program "PyOcto=0.2.2" --program "Hypoinverse=1.41" --program "GrowClust=53226cf" --program "HASH=1.2" \
   --program "ObsPy=1.5.2" --program "SourceSpec=1.8" \
   --note "SeisBench, the oracle of the picks, is the package in packages. Hypoinverse 1.41: hyp2000 rebuilt from seis's vendored sources with NLYR=64 in common.inc (the original holds 20 layers, the study's model has 61), otherwise as seis's scripts/build_reference.sh builds it. GrowClust and HASH: as seis's scripts/build_reference.sh builds them (HASH as hash_seis)."

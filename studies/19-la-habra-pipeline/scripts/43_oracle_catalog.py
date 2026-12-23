@@ -107,8 +107,7 @@ with recorder.record():
 assert origins_csv(events) == (OUT / "octo.csv").read_text()
 assert events.picks[["event_id", "resource_id", "station", "phase_hint", "time"]].to_csv(index=False) == (
     OUT / "assignments.csv").read_text()
-TRIAL = 6000.0
-located = hypo.locate(events, inv, model, trial_depth=TRIAL)
+located = hypo.locate(events, inv, model)
 assert origins_csv(located) == (OUT / "hypo.csv").read_text()
 st = seis.spool(DATA / "waveforms.mseed")
 windows = []
@@ -116,11 +115,11 @@ for event in core.to_catalog(located):
     for phase in ("P", "S"):
         windows.extend(wf.trim_to(st, event, phase=phase, pre=2.0, post=3.0))
 filtered = seis.Spool(windows).pass_filter(time=(2.0, 12.0)).load()
-ct = locate.catalog_differential_times(located).assign(cc=0.0)
+ct = locate.catalog_differential_times(located)
 cc = wf.correlation_differential_times(located, filtered, pre=0.25, post=0.75, max_lag=0.2)
 strong = cc[cc.cc >= 0.6]
 times = pd.concat([ct, strong])
-GROW = dict(min_cc=0.6, min_good=3)
+GROW = dict(fill_cc=0.0, min_cc=0.6, min_good=3)
 relocated = grow.relocate(located, inv, model, differential_times=times, seed=1, **GROW)
 assert origins_csv(relocated) == (OUT / "grow.csv").read_text()
 del windows, filtered
@@ -184,8 +183,7 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
     hypo_formats.MAX_CRH_LAYERS = 64 if build == "nlyr64" else 20
     try:
         assert program_path("hyp2000").resolve().parent == folder.resolve()
-        return co.hypoinverse(catalog, inv, model if velocity_model is None else velocity_model,
-                              trial_depth=TRIAL, workdir=workdir)
+        return co.hypoinverse(catalog, inv, model if velocity_model is None else velocity_model, workdir=workdir)
     finally:
         os.environ["SEIS_BIN_DIR"], hypo_formats.MAX_CRH_LAYERS = saved
 
@@ -199,9 +197,9 @@ catalog = core.to_catalog(events)
 EVERY = "every input as Hypoinverse read it"
 with tempfile.TemporaryDirectory() as wd:
     oracle_located = hyp2000(catalog, workdir=wd)
-    runs = {("seis's own inputs", "default"): hypo.locate(catalog, inv, model, trial_depth=TRIAL),
-            (EVERY, "default"): co.locate_on_files(catalog, inv, model, wd, trial_depth=TRIAL),
-            (EVERY, "legacy"): co.locate_on_files(catalog, inv, model, wd, trial_depth=TRIAL, legacy_hypoinverse141=True)}
+    runs = {("seis's own inputs", "default"): hypo.locate(catalog, inv, model),
+            (EVERY, "default"): co.locate_on_files(catalog, inv, model, wd),
+            (EVERY, "legacy"): co.locate_on_files(catalog, inv, model, wd, legacy_hypoinverse141=True)}
 assert origins_csv(runs["seis's own inputs", "default"]) == (OUT / "hypo.csv").read_text()
 location, per_event, arrivals = dict(events=len(catalog)), [], []
 for (inputs, mode), result in runs.items():
@@ -226,7 +224,7 @@ for build in ("reference", "nlyr20", "nlyr64"):
     with tempfile.TemporaryDirectory() as wd:
         if build == "reference":
             saved = hypo_formats.MAX_CRH_LAYERS
-            co.hypoinverse(catalog, inv, top20, trial_depth=TRIAL, workdir=wd)
+            co.hypoinverse(catalog, inv, top20, workdir=wd)
             assert hypo_formats.MAX_CRH_LAYERS == saved
         else:
             hyp2000(catalog, build=build, velocity_model=top20, workdir=wd)
@@ -405,7 +403,7 @@ ref_hash_core, hash_core = (sys.modules[x.focal_mechanisms.__module__] for x in 
 HASH_FORMATS = (("{ev.latitude:.6f} {ev.longitude:.6f}", "{ev.latitude:.17g} {ev.longitude:.17g}"),
                 ("{(ev.depth - top) / 1000.0:.4f} {ev.horizontal_error / 1000.0:.4f}",
                  "{(ev.depth - top) / 1000.0:.17g} {ev.horizontal_error / 1000.0:.17g}"),
-                ("{sez / 1000.0:.4f}", "{sez / 1000.0:.17g}"),
+                ("{ev.depth_error / 1000.0:.4f}", "{ev.depth_error / 1000.0:.17g}"),
                 ("{ob.azimuth:.3f} {the:.3f} {azimuth_uncertainty:.3f}",
                  "{ob.azimuth:.17g} {the:.17g} {azimuth_uncertainty:.17g}"),
                 ("{ob.takeoff_sigma:.3f} {ob.distance / 1000.0:.4f}", "{ob.takeoff_sigma:.17g} {ob.distance / 1000.0:.17g}"),
@@ -611,5 +609,5 @@ mechanisms["seis_one_trial_limits"] = "seis's tests/oracle_tests/test_hash.py::t
 
 save("oracle_catalog", dict(association=association, location=location, relocation=relocation,
                             mechanisms=mechanisms,
-                            settings=dict(octo=options, trial_depth=TRIAL, growclust=GROW, hash=YHS)))
+                            settings=dict(octo=options, growclust=GROW, hash=YHS)))
 print(json.dumps(dict(association=association, location=location), indent=1, default=str)[:8000])

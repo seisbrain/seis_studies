@@ -65,20 +65,19 @@ picks = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location":
                     usecols=["resource_id", "network", "station", "location", "channel", "phase_hint", "time"])
 events = octo.associate(picks, inv, model, depth_range=(0.0, 25000.0), min_picks=8, min_p_picks=4, min_s_picks=2,
                         min_p_and_s_picks=2)
-located = hypo.locate(events, inv, model, trial_depth=6000.0)
+located = hypo.locate(events, inv, model)
 st = seis.spool(DATA / "waveforms.mseed")
 
 
-def velocity_records(raw, inventory, hh=False):
-    good, clipped, flat = [], 0, 0
+def velocity_records(raw, inventory, full_scale=None):
+    good, clipped = [], 0
     for patch in raw:
-        flat_tops = source.clipped_traces(patch).clipped.to_numpy()
-        bad = flat_tops | (hh and np.abs(patch.data).max(axis=1) >= 8e6)
-        clipped, flat = clipped + int(bad.sum()), flat + int(flat_tops.sum())
+        bad = source.clipped_traces(patch, full_scale=full_scale).clipped.to_numpy()
+        clipped += int(bad.sum())
         if not bad.all():
             good.append(patch.select(channel=~bad))
     good = seis.Spool(good)
-    return good, good.remove_response(inventory, **RESPONSE).load(), clipped, flat
+    return good, good.remove_response(inventory, **RESPONSE).load(), clipped
 
 
 def traces(spool):
@@ -90,12 +89,12 @@ runs, rows = [], []
 for e in core.to_catalog(located):
     t = e.preferred_origin().time
     # The samples nearest to the ends, as ObsPy's `slice` takes them (100 Hz records).
-    good, vel, bad, flat = velocity_records(
-        st.select(time=tuple(np.datetime64((t + s).ns, "ns") for s in (-15.005, 45.005))), inv, hh=True)
+    good, vel, bad = velocity_records(
+        st.select(time=tuple(np.datetime64((t + s).ns, "ns") for s in (-15.005, 45.005))), inv, full_scale=8e6)
     wa = source.wood_anderson(vel)
     ml = source.local_magnitudes(e, inv, wa)
     m = next((m for m in ml.magnitudes if m.magnitude_type == "ML"), None)
-    rows.append(dict(event_id=str(e.resource_id), clipped=bad, flat=flat, ml=m.mag if m else None,
+    rows.append(dict(event_id=str(e.resource_id), clipped=bad, ml=m.mag if m else None,
                      stations=m.station_count if m else 0))
     runs.append(dict(event=e, good=traces(good), vel=traces(vel), wa=traces(wa), ml=ml))
 assert pd.DataFrame(rows).to_csv(index=False) == (OUT / "ml.csv").read_text()
@@ -106,7 +105,7 @@ subset = located.origins.query("preferred").set_index("event_id")
 inside = [r for r in rows if record.starttime < subset.loc[r["event_id"], "time"] < record.endtime
           and r["ml"] is not None]
 main = located.select([max(inside, key=lambda r: r["ml"])["event_id"]])
-hn_good, hn_vel, _, _ = velocity_records(hn, hn_inv)
+hn_good, hn_vel, _ = velocity_records(hn, hn_inv)
 spec = source.spectra(main, hn_vel, window_length=12.0, freqmin=0.3, freqmax=20.0)
 fits = source.fit_spectra(main, hn_inv, model, spec)
 assert fits.to_csv(index=False) == (OUT / "fits.csv").read_text()
