@@ -7,6 +7,9 @@ ray it takes. On a grid coarse enough to be quick its times are tens of millisec
 ray is then moved to the path of least time near it (Fermat's principle) in the model itself,
 without a grid, and the time is the integral of the slowness along that path. The grid decides
 which way the wave goes; the path decides how long it takes.
+
+A path near a later arrival would stay with it. So each time is found from several starts, the
+rays of two grids and the straight line, and the least counts.
 """
 
 import numpy as np
@@ -57,31 +60,40 @@ def _least_time(paths, slowness, iterations):
     return out
 
 
-def first_arrivals(velocity, stations, events, *, half_width, bottom, spacing, threads=1):
-    """Times (s) from each event to each station, (stations, events), and ttcrpy's own.
+def from_starts(velocity, stations, events, *, half_width, bottom, spacings, threads=1):
+    """Times (s), (stations, events), of the path of least time from each start: {start: times}.
 
-    `velocity(p)` gives m/s at points (..., 3); `stations` and `events` are (n, 3) in m.
-    The waves start at the stations, which are fewer: the time is the same both ways.
+    The starts are the rays of ttcrpy on a grid of each of `spacings` (m), and the straight line.
+    "ttcrpy <spacing> m, not moved" holds ttcrpy's own times, for comparison. `velocity(p)` gives
+    m/s at points (..., 3); `stations` and `events` are (n, 3) in m. The waves start at the
+    stations, which are fewer: the time is the same both ways.
     """
-    x = np.arange(-half_width - 4e3, half_width + 4e3 + 1, spacing) / 1e3  # km, as ttcrpy likes
-    z = np.arange(-3e3, bottom + 2e3 + 1, spacing) / 1e3
-    points = np.stack(np.meshgrid(x, x, z, indexing="ij"), -1) * 1e3
-    grid = rgrid.Grid3d(x, x, z, n_threads=threads, cell_slowness=False, method="FSM")
-    grid.set_slowness(1e3 / velocity(points))
     n, m = len(stations), len(events)
     source = np.repeat(np.asarray(stations, float), m, axis=0)
     receiver = np.tile(np.asarray(events, float), (n, 1))
-    on_grid, rays = grid.raytrace(source / 1e3, receiver / 1e3, return_rays=True)
 
     def slowness(p):
         return 1 / velocity(p)
 
-    paths = np.stack([_resample(np.asarray(r) * 1e3, 16) for r in rays])
-    back = np.linalg.norm(paths[:, 0] - source, axis=1) > np.linalg.norm(paths[:, -1] - source, axis=1)
-    paths[back] = paths[back, ::-1]
-    paths[:, 0], paths[:, -1] = source, receiver
-    for segments, iterations in ((16, 200), (64, 600)):
-        paths = np.stack([_resample(p, segments) for p in paths])
-        done = [_least_time(p, slowness, iterations) for p in np.array_split(paths, n)]
-        paths = np.concatenate(done)
-    return _time(paths, slowness).reshape(n, m), np.asarray(on_grid).reshape(n, m)
+    def moved(paths):
+        paths[:, 0], paths[:, -1] = source, receiver
+        for segments, iterations in ((16, 200), (64, 600)):
+            paths = np.stack([_resample(p, segments) for p in paths])
+            paths = np.concatenate([_least_time(p, slowness, iterations) for p in np.array_split(paths, n)])
+        return _time(paths, slowness).reshape(n, m)
+
+    out = {}
+    for spacing in spacings:
+        x = np.arange(-half_width - 4e3, half_width + 4e3 + 1, spacing) / 1e3  # km, as ttcrpy likes
+        z = np.arange(-3e3, bottom + 2e3 + 1, spacing) / 1e3
+        points = np.stack(np.meshgrid(x, x, z, indexing="ij"), -1) * 1e3
+        grid = rgrid.Grid3d(x, x, z, n_threads=threads, cell_slowness=False, method="FSM")
+        grid.set_slowness(1e3 / velocity(points))
+        on_grid, rays = grid.raytrace(source / 1e3, receiver / 1e3, return_rays=True)
+        paths = np.stack([_resample(np.asarray(r) * 1e3, 16) for r in rays])
+        back = np.linalg.norm(paths[:, 0] - source, axis=1) > np.linalg.norm(paths[:, -1] - source, axis=1)
+        paths[back] = paths[back, ::-1]
+        out[f"ttcrpy {spacing:g} m"] = moved(paths)
+        out[f"ttcrpy {spacing:g} m, not moved"] = np.asarray(on_grid).reshape(n, m)
+    out["straight line"] = moved(source[:, None] + np.linspace(0, 1, 17)[None, :, None] * (receiver - source)[:, None])
+    return out

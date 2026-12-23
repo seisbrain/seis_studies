@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The truth: events at known places, and the P and S times of each at every station.
 
-The times are ttcrpy's (raytimes.py), through the 3D structure of case.py. Two checks come first,
-against a tenth of the smallest pick error: a model whose velocity rises evenly with depth, where
-the times are known exactly, and the structure itself with a grid of half the spacing.
+The times are those of ttcrpy's rays, each moved to its path of least time (raytimes.py), through
+the 3D structure of case.py. Three checks: a model whose velocity rises evenly with depth, where
+the times are known exactly; the structure itself with a grid of half the spacing; and how often
+another start than the coarse grid's rays gives an earlier arrival (the earliest is kept). The
+first two must agree within a tenth of the smallest pick error.
 
 Writes results/{stations,events,travel_times}.csv and results/solver_check.json, and
 data/flat_times.csv: the times through the rock alone, without basin, fault and hills, for the
@@ -22,11 +24,13 @@ from scipy.spatial import ConvexHull
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
-from raytimes import first_arrivals  # noqa: E402
+from raytimes import from_starts  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
-SPACING = 2000.0  # of ttcrpy's grid (m), and half of it for the check
-box = dict(half_width=case.HALF_WIDTH, bottom=case.BOTTOM, threads=int(os.environ.get("THREADS", os.cpu_count())))
+SPACINGS = (2000.0, 1000.0)  # of ttcrpy's grids (m)
+SAME = 1e-3  # s: a start wins if it is earlier than the coarse grid's by more
+COARSE, HALF = (f"ttcrpy {s:g} m" for s in SPACINGS)
+box = dict(spacings=SPACINGS, half_width=case.HALF_WIDTH, bottom=case.BOTTOM, threads=int(os.environ.get("THREADS", os.cpu_count())))
 allowed = min(near for near, _ in case.PICKS["error"].values()) / 10
 
 stations = case.station_table()
@@ -76,19 +80,24 @@ def even(p):
 
 step = np.linalg.norm(site[:, None] - where[None], axis=2)
 exact = np.arccosh(1 + 0.12**2 * step**2 / (2 * even(site)[:, None] * even(where)[None])) / 0.12
-refined, on_grid = first_arrivals(even, site, where, spacing=SPACING, **box)
-check = dict(allowed_ms=1e3 * allowed, spacing_m=SPACING, times=int(exact.size),
-             even_gradient=largest(refined, exact), even_gradient_before_refining=largest(on_grid, exact))
+even_times = from_starts(even, site, where, **box)
+check = dict(allowed_ms=1e3 * allowed, spacing_m=SPACINGS[0], times=int(exact.size),
+             even_gradient=largest(even_times[COARSE], exact),
+             even_gradient_before_moving=largest(even_times[f"{COARSE}, not moved"], exact))
 
-# The truth, and check 2: the same from a grid of half the spacing
+# The truth, and checks 2 and 3
 times = {}
 for wave in "PS":
     def velocity(p, wave=wave):
         return case.true_velocity(p, wave)
-    times[wave], _ = first_arrivals(velocity, site, where, spacing=SPACING, **box)
-    half, _ = first_arrivals(velocity, site, where, spacing=SPACING / 2, **box)
-    check[f"half_spacing_{wave}"] = largest(times[wave], half)
-    times[wave] = np.minimum(times[wave], half)  # the first arrival, should the two find different ways
+    found = from_starts(velocity, site, where, **box)
+    moved = {k: v for k, v in found.items() if "not moved" not in k}
+    times[wave] = np.min(list(moved.values()), axis=0)  # the first arrival
+    check[f"half_spacing_{wave}"] = largest(moved[COARSE], moved[HALF])
+    check[f"before_moving_{wave}"] = largest(found[f"{COARSE}, not moved"], times[wave])
+    check[f"starts_{wave}"] = {k: dict(earlier_than_the_coarse_grid=int((v < moved[COARSE] - SAME).sum()),
+                                       later_than_the_first=int((v > times[wave] + SAME).sum()),
+                                       latest_ms=1e3 * float((v - times[wave]).max())) for k, v in moved.items()}
 print(json.dumps(check, indent=1))
 for name in ("even_gradient", "half_spacing_P", "half_spacing_S"):
     if check[name]["largest_ms"] > check["allowed_ms"]:
@@ -98,7 +107,8 @@ rows, flat = [], []
 flat_site = site * [1, 1, 0]
 for wave in "PS":
     ratio = 1.0 if wave == "P" else 1.73
-    level, _ = first_arrivals(lambda p: case.rock_vp(p[..., 2]) / ratio, flat_site, where, spacing=SPACING, **box)
+    level = from_starts(lambda p: case.rock_vp(p[..., 2]) / ratio, flat_site, where, **box)
+    level = np.min([v for k, v in level.items() if "not moved" not in k], axis=0)
     for out, t in ((rows, times[wave]), (flat, level)):
         out += [(e, s, wave, t[i, j]) for j, e in enumerate(events.event) for i, s in enumerate(stations.station)]
 columns = ["event", "station", "phase", "travel_time"]
