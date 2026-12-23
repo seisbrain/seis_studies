@@ -38,7 +38,9 @@ def some_of(tables, faults, events):
 
 def measured_delays(delays, located, number):
     """The delays of draw `number` as seis's correlation gives them: differences of travel times
-    from the origin times of the first locations, without the picks of weight 0 there."""
+    from the origin times of the first locations, without the picks of weight 0 there.
+
+    As if the windows had been correlated over lags as large as they need."""
     origins = located.origins[located.origins.preferred].set_index("event_id").time
     origins = (origins - origins.min()).dt.total_seconds()
     ids = [f"smi:local/d{number:02d}-" + delays[c] for c in ("event_1", "event_2")]
@@ -51,6 +53,9 @@ def measured_delays(delays, located, number):
     out = out[both]
     dt = delays.difference[both].to_numpy() - origins.loc[out.event_id_1].to_numpy() + origins.loc[out.event_id_2].to_numpy()
     return out.assign(dt=dt)
+
+
+N_BOOTSTRAP = {"mean": 100, "textbook": 0}  # GrowClust's stated errors are looked at with the mean model only
 
 
 def relocate(program, located, stations, model, delays=None, n_bootstrap=0):

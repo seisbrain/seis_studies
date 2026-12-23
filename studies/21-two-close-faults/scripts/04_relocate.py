@@ -21,13 +21,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import relocating  # noqa: E402
 import seis.io as sio  # noqa: E402
+from seis.warnings import SeisWarning  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
 events = pd.read_csv(STUDY / "results" / "events.csv", parse_dates=["time"])
 stations = pd.read_csv(STUDY / "results" / "stations.csv")
 given_warnings = Counter()
 warnings.simplefilter("always")
-warnings.showwarning = lambda message, category, *_: given_warnings.update([category.__name__])
+warnings.showwarning = lambda message, category, *_: given_warnings.update([category.__name__] if issubclass(category, SeisWarning) else [])
 
 out, unused, spent = [], [], {}
 for number in range(1, case.DRAWS + 1):
@@ -47,7 +48,7 @@ for number in range(1, case.DRAWS + 1):
             for data, given in (("picks", None), ("picks and delays", measured[both])):
                 for program in relocating.PROGRAMS:
                     start = time.perf_counter()
-                    table = relocating.relocate(program, some, stations, model, given, n_bootstrap=100 if model_name == "mean" else 0)
+                    table = relocating.relocate(program, some, stations, model, given, relocating.N_BOOTSTRAP[model_name])
                     spent[program] = spent.get(program, 0) + time.perf_counter() - start
                     out.append(relocating.rows(table, **labels, data=data, program=program))
     print(f"draw {number}:", {k: round(v, 1) for k, v in spent.items()}, "s so far", flush=True)
