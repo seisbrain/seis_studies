@@ -8,7 +8,7 @@ programs: ["Process · Waveforms", "Process · Responses", "Process · Cross-cor
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`a7a8943`](https://github.com/seisbrain/seis/commit/a7a89439b874649913c50de03e79bcd06cae4691) on 23 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`a7a8943`](https://github.com/seisbrain/seis/commit/a7a89439b874649913c50de03e79bcd06cae4691) on 23 December 2026, and is shown as it came out. The bug it found in seis and the friction it met are [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/scripts) (run in order by `scripts/run_all.sh`) and the JSON files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/data/SOURCE.md); the scripts, sources and environment are also in the download at the bottom of this page.
@@ -25,7 +25,7 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: hyp2000 1.41, NLLoc 7.1.07 — differs: documented deviation
 
-hyp2000's epicentres lie a median 0.40 km from SCSN's, as seis's do, with a median depth difference of −0.02 km (seis −0.01 km). Of the 2,657 events, 1,784 are within seis's tolerances, 867 differ through its rule for iterations that diverge or documented deviations, and 6 differ by up to 2.2 km in epicentre and 3.4 km in depth because the original computes in single precision and truncates times to 0.01 s, so its iterations can stop at another step: [seis#81](https://github.com/seisbrain/seis/issues/81). NLLoc's epicentres lie a median 0.26 km from seis Hypoinverse's, as seis's do. 149 of its 277 hypocentres are seis's in print; the others differ by up to 104 m horizontally and 211 m in depth, through seis's own travel-time grids (section 3's notes).
+hyp2000's epicentres lie a median 0.40 km from SCSN's, as seis's do, with a median depth difference of −0.02 km (seis −0.01 km). Of the 2,657 events, 1,784 are within seis's tolerances, 867 differ through its rule for iterations that diverge or documented deviations, and 6 differ by up to 2.2 km in epicentre and 3.4 km in depth. A later comparison of the iterations ([seis#81](https://github.com/seisbrain/seis/issues/81)) traces such differences to the original's single precision, enlarged where it truncates times to 0.01 s, and in a few events to a station due south, whose azimuth it leaves at 0; these 6 were not matched to it one by one. NLLoc's epicentres lie a median 0.26 km from seis Hypoinverse's, as seis's do. 149 of its 277 hypocentres are seis's in print; the others differ by up to 104 m horizontally and 211 m in depth, through seis's own travel-time grids (section 3's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -114,7 +114,7 @@ No seis program computes a number of this section: the counts, Mc, b, the rate a
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The original hyp2000 1.41, on the picks, stations, model and settings seis got, locates the same 2,657 events, a median 14 m from seis in epicentre and 15 m in depth, at most 2.33 km and 7.01 km. 1,784 are within the tolerances of seis's tests (0.1 km, 0.015 s, RMS 0.006 s, and the rest of the solution), 82 of them identical in print, and 782 more within its rule for iterations that diverge ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md), "Tolerances"). Of the other 91, 6 settle on the files the original read, which round the input, 64 when `legacy_hypoinverse141=True` also reverts seis's documented deviations, and 15 against the original in double precision. The other 6 differ by up to 2.2 km in epicentre (ci40912311) and 3.4 km in depth (ci41588416), through the original's single precision, enlarged where it truncates times to 0.01 s, or a station due south, whose azimuth it leaves at 0 ([seis#81](https://github.com/seisbrain/seis/issues/81)).
+The original hyp2000 1.41, on the picks, stations, model and settings seis got, locates the same 2,657 events, a median 14 m from seis in epicentre and 15 m in depth, at most 2.33 km and 7.01 km. 1,784 are within the tolerances of seis's tests (0.1 km, 0.015 s, RMS 0.006 s, and the rest of the solution), 82 of them identical in print, and 782 more within its rule for iterations that diverge ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md), "Tolerances"). Of the other 91, 6 settle on the files the original read, which round the input, 64 when `legacy_hypoinverse141=True` also reverts seis's documented deviations, and 15 against the original in double precision. The other 6 differ by up to 2.2 km in epicentre (ci40912311) and 3.4 km in depth (ci41588416). A later comparison of the iterations ([seis#81](https://github.com/seisbrain/seis/issues/81)) traces such differences to the original's single precision: over studies 01, 14 and 19, seis's legacy mode stops at the original's iteration in 2,190 of 3,001 events, and in 2,995 when the original is compiled in double precision. Of the 6 left there, 4 have a time within 2e-6 s of a hundredth, where the original truncates it, and 2 a station due south, whose azimuth it leaves at 0. They were not matched one by one to the 6 here.
 
 The section's numbers from the original (seis's in brackets where they differ):
 
@@ -427,6 +427,10 @@ Each DOI resolved at doi.org or was checked against Crossref and the publisher.
 - Data: SCSN (network CI) https://doi.org/10.7914/SN/CI; Nevada Seismic Network (NN, station QSM) https://doi.org/10.7914/SN/NN; SCEDC https://doi.org/10.7909/C3WD3XH1; USGS ComCat and ShakeMap (public domain); CGS Fault Activity Map (Jennings & Bryant 2010).
 
 ## Bugs and friction found in seis {#bugs}
+
+### Bugs
+
+- A spectral fit can end above the lowest misfit, because only the best cell of the grid search is refined; the comparison with SourceSpec shows it ([seis#85](https://github.com/seisbrain/seis/issues/85)). The correction is not in `main` yet.
 
 ### Friction
 

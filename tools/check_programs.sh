@@ -18,7 +18,7 @@ guides="https://seisbrain.github.io/seis/"
 status=0
 fail() { echo "$1: $2" >&2; status=1; }
 
-jq -e 'length > 0 and (map(.name) | length == (unique | length)) and all(.name and .guide)' "$list" > /dev/null ||
+jq -e 'length > 0 and (map(.name) | length == (unique | length)) and all((.name, .guide) | type == "string" and length > 0)' "$list" > /dev/null ||
   { echo "$list: not a list of different names with their guides" >&2; exit 1; }
 
 # tags SLUG FILE: "name<TAB>link" of each tag in FILE, on the card of SLUG or,

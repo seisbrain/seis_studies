@@ -47,7 +47,7 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The original hyp2000 1.41, on the inputs seis got, gives the same picture: with station terms, a median RMS above each event's best depth of at most 0.01 s from 0 to 1 km, 0.04 s at 3 km and 0.09 s at 6 km, an RMS cut from 0.32 to 0.10 s by the terms, and epicentres a median 1.01 km from UUSS (seis 1.06 km). Of the 4,783 solutions that both programs have, 25 differ, the worst by 27.4 km, because the original computes in single precision and truncates times to 0.01 s, so its iterations can stop at another step: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's note).
+The original hyp2000 1.41, on the inputs seis got, gives the same picture: with station terms, a median RMS above each event's best depth of at most 0.01 s from 0 to 1 km, 0.04 s at 3 km and 0.09 s at 6 km, an RMS cut from 0.32 to 0.10 s by the terms, and epicentres a median 1.01 km from UUSS (seis 1.06 km). Of the 4,783 solutions that both programs have, 25 differ, the worst by 27.4 km; a later comparison points to its single precision: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's note).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -181,7 +181,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The original hyp2000 1.41, on the picks, stations, model, delays and settings seis got, in all 40 runs of the section: 4,783 solutions that both programs have, of the 121 events with picks. 2,883 are within seis's tolerances (0.1 km, 0.015 s, RMS 0.006 s) and 1,616 more within its rule for iterations that diverge (1.5 km). Of the other 284, 259 settle with causes that [`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md) documents: the rounding of the original's files, the deviations that seis's legacy mode reverts, and the original's single precision and printed RMS. 25 do not, 7 of them among the 81 events here; the worst is 27.4 km from seis's (50152030, fixed at 1 km without terms). There differences of at most 2e-7 s between single and double precision at the first iteration grow from step to step: [seis#81](https://github.com/seisbrain/seis/issues/81).
+The original hyp2000 1.41, on the picks, stations, model, delays and settings seis got, in all 40 runs of the section: 4,783 solutions that both programs have, of the 121 events with picks. 2,883 are within seis's tolerances (0.1 km, 0.015 s, RMS 0.006 s) and 1,616 more within its rule for iterations that diverge (1.5 km). Of the other 284, 259 settle with causes that [`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md) documents: the rounding of the original's files, the deviations that seis's legacy mode reverts, and the original's single precision and printed RMS. 25 do not, 7 of them among the 81 events here; the worst is 27.4 km from seis's (50152030, fixed at 1 km without terms). A later comparison of the iterations ([seis#81](https://github.com/seisbrain/seis/issues/81)) points to the original's single precision: compiled in double precision, it stops at the same iteration as seis's legacy mode in 3,829 of 3,844 solutions, and in the other 15 differences of at most 2e-7 s at the first iteration grow from step to step. The 25 were not matched to it one by one.
 
 The section's numbers from the original, with terms: epicentres a median 1.01 km from UUSS (5–95 %: 0.25–3.28 km; seis 1.06 and 0.26–3.20 km), RMS 0.10 s (seis 0.101), median ERH 400 m and ERZ 830 m (seis 422 and 847), 25 "#" remarks (seis 25), and 10 of 81 events less than 50 m below the top (seis 14). Its own station terms are within 0.016 s of seis's.
 
@@ -421,7 +421,7 @@ The observed values are in [`results/acceptance.json`](https://github.com/seisbr
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: hyp2000 1.41, NLLoc 7.1.07 — differs: documented deviation
 
-The original programs reach the same picture of depth: hyp2000's median RMS above each event's best depth stays within its 0.01 s print unit from 0 to 1 km, and NLLoc prints seis's hypocentres, with a PDF as wide. 25 of hyp2000's 4,783 solutions, up to 27.4 km apart, differ through its single precision: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's notes).
+The original programs reach the same picture of depth: hyp2000's median RMS above each event's best depth stays within its 0.01 s print unit from 0 to 1 km, and NLLoc prints seis's hypocentres, with a PDF as wide. 25 of hyp2000's 4,783 solutions are up to 27.4 km apart, which a later comparison traces to its single precision: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}

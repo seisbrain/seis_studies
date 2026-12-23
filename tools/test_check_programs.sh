@@ -42,4 +42,6 @@ site "$(tag one "Pick · One")" "$(both)" "$json"; expect_fail "a tag missing on
 site "$(both)" "$(tag one "Pick · One")" "$json"; expect_fail "a tag missing on the card" site
 site "$(both)" "$(both)" '["Pick · One"]';       expect_fail "a name missing in studies.json" site
 site "$(tag one "Pick · One"; tag one "Locate · Two")" "$(both)" "$json"; expect_fail "a link to another guide" site
+sed 's|user-guide/two.html||' tools/quarto/programs.json > list && mv list tools/quarto/programs.json
+page 'programs: ["Pick · One"]';                 expect_fail "a program without a guide in the list"
 echo "check_programs.sh: all cases behave"
