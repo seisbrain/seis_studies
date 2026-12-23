@@ -60,9 +60,14 @@ for _, program in ipairs(known) do
 end
 
 -- The tags of the programs that a page's front matter names: a div of links
--- to their guides. A name that is not in programs.json stops the render.
-function M.tags(names, where)
+-- to their guides, after the tag "Synthetic" of a study with made-up data. A
+-- name that is not in programs.json stops the render.
+function M.tags(names, where, synthetic)
   local out = pandoc.Inlines({})
+  if synthetic then
+    out:insert(pandoc.Span({ pandoc.Str("Synthetic") }, pandoc.Attr("", { "study-synthetic" })))
+    out:insert(pandoc.Space())
+  end
   for i, name in ipairs(names) do
     if guide[name] == nil then
       error(where .. ": programs: '" .. name .. "' is not in tools/quarto/programs.json")
@@ -108,6 +113,7 @@ function M.study(root, name)
     description = plain(meta.description),
     region = plain(meta.region),
     programs = list(meta.programs),
+    synthetic = meta.synthetic == true or nil,  -- made-up data, with a known truth
     run_date = value(env.run_date),
     recorded = value(env.recorded),
     seis_version = value(seis.version),

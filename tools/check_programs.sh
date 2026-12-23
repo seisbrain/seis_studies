@@ -7,7 +7,7 @@
 #   with at least one name, each in the list, none twice, in the list's order;
 # - with SITE, also: studies.json has the names of the front matter, and the
 #   study's page and its card on the landing page show them as tags, each
-#   linking to its guide.
+#   linking to its guide; "Synthetic" is on the pages with synthetic: true only.
 # Needs jq.
 #
 #   tools/check_programs.sh [SITE]   # SITE: the rendered site; run from the root
@@ -70,6 +70,11 @@ for page in studies/*/index.qmd; do
   want="$(jq -r --slurpfile list "$list" --arg guides "$guides" '
     .[] as $p | $list[0][] | select(.name == $p) | "\(.name)\t\($guides)\(.guide)"' <<< "$names")"
   [ "$(tags "" "$site/studies/$slug/index.html")" = "$want" ] || fail "$site/studies/$slug/index.html" "the tags are not the study's programs"
+  made_up="$(awk '/^---[ \t]*$/ { if (++fence == 2) exit; next } fence == 1 && /^synthetic:[ \t]*true[ \t]*$/ { print "true" }' "$page")"
+  [ "$(jq -r --arg s "$slug" '.studies[] | select(.slug == $s) | .synthetic // empty' "$site/studies.json")" = "$made_up" ] ||
+    fail "$site/studies.json" "synthetic of $slug is not that of its front matter"
+  shown="$(grep -q 'class="study-synthetic"' "$site/studies/$slug/index.html" && echo true || true)"
+  [ "$shown" = "$made_up" ] || fail "$site/studies/$slug/index.html" 'the tag "Synthetic" does not fit the front matter'
   [ "$(tags "$slug" "$site/index.html")" = "$want" ] || fail "$site/index.html" "the tags on the card of $slug are not its programs"
 done
 [ "$status" -eq 0 ] && echo "ok: the programs of $n pages${site:+, and their tags}"

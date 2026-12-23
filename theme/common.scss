@@ -105,6 +105,14 @@ html.seis-docs-warning .study-ai-warning { display: none !important; }
   text-decoration: none;
   &:is(:hover, :focus-visible) { border-color: $study-accent; color: $study-accent; }
 }
+// "Synthetic": made-up data with a known truth; no program, so no link
+.study-programs .study-synthetic {
+  border: 1px dashed $study-accent;
+  border-radius: 999px;
+  padding: .1rem .65rem;
+  font-size: .8rem;
+  color: $study-ink;
+}
 .study-card .study-programs { margin: .5rem 0; }
 
 // Landing page cards

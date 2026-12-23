@@ -72,7 +72,7 @@ function Pandoc(doc)
     end
     local programs = studies.programs(doc.meta)
     if #programs > 0 then
-      table.insert(top, studies.tags(programs, slug))
+      table.insert(top, studies.tags(programs, slug, doc.meta.synthetic == true))
     end
     for i, block in ipairs(top) do
       doc.blocks:insert(i, block)

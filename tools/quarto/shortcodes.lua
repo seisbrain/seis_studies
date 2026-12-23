@@ -47,7 +47,7 @@ local function study_card(s)
     table.insert(blocks, pandoc.Para(text(s.description)))
   end
   if #s.programs > 0 then
-    table.insert(blocks, studies.tags(s.programs, s.slug))
+    table.insert(blocks, studies.tags(s.programs, s.slug, s.synthetic))
   end
   table.insert(blocks, pandoc.Div({ pandoc.Plain(join(meta, " · ")) }, pandoc.Attr("", { "study-meta" })))
   return pandoc.Div(blocks, pandoc.Attr("", { "study-card" }))
