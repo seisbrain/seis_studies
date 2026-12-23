@@ -23,9 +23,9 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 - **Magnitudes.** seis ML is +0.09 relative to SCSN's magnitudes (median; MAD 0.05; 1,003 events). Spectral Mw ≈ 0.70 M + 0.84, with M from SCSN. 21.4 % of the spectral fits end with the corner frequency at its upper bound, and below about M 2 the stress drops are not reliable.
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: Hypoinverse 1.41, NonLinLoc 7.1.07 — differs: not explained
+## Oracle: hyp2000 1.41, NLLoc 7.1.07 — differs: documented deviation
 
-hyp2000's epicentres lie a median 0.40 km from SCSN's, as seis's do, with a median depth difference of −0.02 km (seis −0.01 km). Of the 2,657 events, 1,784 are within seis's tolerances, 867 differ through its rule for iterations that diverge or documented deviations, and 6, by up to 2.2 km in epicentre and 3.4 km in depth, are not explained: [seis#81](https://github.com/seisbrain/seis/issues/81). NLLoc's epicentres lie a median 0.26 km from seis Hypoinverse's, as seis's do. 149 of its 277 hypocentres are seis's in print; the others differ by up to 104 m horizontally and 211 m in depth, through seis's own travel-time grids (section 3's notes).
+hyp2000's epicentres lie a median 0.40 km from SCSN's, as seis's do, with a median depth difference of −0.02 km (seis −0.01 km). Of the 2,657 events, 1,784 are within seis's tolerances, 867 differ through its rule for iterations that diverge or documented deviations, and 6 differ by up to 2.2 km in epicentre and 3.4 km in depth because the original computes in single precision and truncates times to 0.01 s, so its iterations can stop at another step: [seis#81](https://github.com/seisbrain/seis/issues/81). NLLoc's epicentres lie a median 0.26 km from seis Hypoinverse's, as seis's do. 149 of its 277 hypocentres are seis's in print; the others differ by up to 104 m horizontally and 211 m in depth, through seis's own travel-time grids (section 3's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -41,9 +41,9 @@ The original HASH gives 737 mechanisms on the same polarities and GrowClust loca
 :::
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: not explained
+## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: seis defect
 
-SourceSpec's average of seis's channel magnitudes gives the same 1,003 event MLs, so the same +0.09. Its own fits of the spectra give Mw ≈ 0.70 M + 0.85, and a median fc of 5.20 Hz (seis 5.15) and stress drop of 0.016 MPa (the same). Where the programs' fits differ, seis's misfit is nearly always the smaller one; 9 fits where SourceSpec's is smaller, by at most 0.76 %, are not explained: [seis#85](https://github.com/seisbrain/seis/issues/85) (section 6's note).
+SourceSpec's average of seis's channel magnitudes gives the same 1,003 event MLs, so the same +0.09. Its own fits of the spectra give Mw ≈ 0.70 M + 0.85, and a median fc of 5.20 Hz (seis 5.15) and stress drop of 0.016 MPa (the same). Where the programs' fits differ, seis's misfit is nearly always the smaller one; 9 fits where SourceSpec's is smaller, by at most 0.76 %, come from a fault of this version of seis: [seis#85](https://github.com/seisbrain/seis/issues/85) (section 6's note).
 :::
 
 ## 1. Data
@@ -112,9 +112,9 @@ No seis program computes a number of this section: the counts, Mc, b, the rate a
 ![Hypoinverse − SCSN: epicentre shift, depth difference and depth distributions.](fig/hypo_vs_scsn.png){#fig-hypo-vs-scsn fig-alt="Histograms of Hypoinverse minus SCSN. Most epicentres lie within 1 km of SCSN. Depth differences are much broader, and Hypoinverse has a longer deep tail in the depth distributions."}
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: Hypoinverse 1.41 — differs: not explained
+## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The original hyp2000 1.41, on the picks, stations, model and settings seis got, locates the same 2,657 events, a median 14 m from seis in epicentre and 15 m in depth, at most 2.33 km and 7.01 km. 1,784 are within the tolerances of seis's tests (0.1 km, 0.015 s, RMS 0.006 s, and the rest of the solution), 82 of them identical in print, and 782 more within its rule for iterations that diverge ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md), "Tolerances"). Of the other 91, 6 settle on the files the original read, which round the input, 64 when `legacy_hypoinverse141=True` also reverts seis's documented deviations, and 15 against the original in double precision. The other 6 differ by up to 2.2 km in epicentre (ci40912311) and 3.4 km in depth (ci41588416), which is not explained: [seis#81](https://github.com/seisbrain/seis/issues/81).
+The original hyp2000 1.41, on the picks, stations, model and settings seis got, locates the same 2,657 events, a median 14 m from seis in epicentre and 15 m in depth, at most 2.33 km and 7.01 km. 1,784 are within the tolerances of seis's tests (0.1 km, 0.015 s, RMS 0.006 s, and the rest of the solution), 82 of them identical in print, and 782 more within its rule for iterations that diverge ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md), "Tolerances"). Of the other 91, 6 settle on the files the original read, which round the input, 64 when `legacy_hypoinverse141=True` also reverts seis's documented deviations, and 15 against the original in double precision. The other 6 differ by up to 2.2 km in epicentre (ci40912311) and 3.4 km in depth (ci41588416), through the original's single precision, enlarged where it truncates times to 0.01 s, or a station due south, whose azimuth it leaves at 0 ([seis#81](https://github.com/seisbrain/seis/issues/81)).
 
 The section's numbers from the original (seis's in brackets where they differ):
 
@@ -345,11 +345,11 @@ Source: [`results/oracle_polarity.json`](https://github.com/seisbrain/seis_studi
 ![seis ML vs SCSN magnitude; spectral Mw vs catalog M; fc against M0 with constant stress-drop lines.](fig/magnitudes_source.png){#fig-magnitudes-source fig-alt="Panels of seis ML against SCSN magnitude, slightly above the one-to-one line; spectral Mw against catalog magnitude, on a line shallower than one-to-one; and corner frequency against moment, where many small events share similar corner frequencies across the constant stress-drop lines."}
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: not explained
+## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: seis defect
 
 SourceSpec 1.8 ran in process on seis's input of each stage, and ObsPy 1.5.2 checked the records. The magnitudes are the same: SourceSpec's average of seis's channel magnitudes, which its formula gives too, is within 8.9e-16 of seis's for all 1,003 events (650 identical; tolerance 1e-9).
 
-Both programs fit 13,164 of seis's 13,334 good spectra, 9,135 of them alike within Mw 0.001, fc 0.5 % and t* 5e-4 s. The others differ by up to 0.231 in Mw, 379 % in fc and 0.095 s in t*. They search differently ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-source/PORTING.md), difference 7), and in all of these others seis's misfit is the smaller or equal one. Over all 17,021 spectra, also those that only one of them fits, SourceSpec's misfit is smaller by more than the tolerance (a relative 1e-6) in 9, by at most 0.76 % (WRV2, ci41141743), which is not explained: [seis#85](https://github.com/seisbrain/seis/issues/85). That issue also has two smaller differences beyond tolerance: 12 combined spectra that neither program fits, and 9 event stress drops (up to 5.1e-10, tolerance 1e-12).
+Both programs fit 13,164 of seis's 13,334 good spectra, 9,135 of them alike within Mw 0.001, fc 0.5 % and t* 5e-4 s. The others differ by up to 0.231 in Mw, 379 % in fc and 0.095 s in t*. They search differently ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-source/PORTING.md), difference 7), and in all of these others seis's misfit is the smaller or equal one. Over all 17,021 spectra, also those that only one of them fits, SourceSpec's misfit is smaller by more than the tolerance (a relative 1e-6) in 9, by at most 0.76 % (WRV2, ci41141743). That is a fault of this version of seis, which refines only the best cell of its grid search, so that it can miss the lower of two minima: [seis#85](https://github.com/seisbrain/seis/issues/85), whose correction is not in `main` yet. Two smaller differences are beyond tolerance: 12 combined spectra below the noise at every frequency, which seis weights by another rule and neither program fits, and 9 event stress drops (up to 5.1e-10, tolerance 1e-12), at the level of rounding.
 
 The section's numbers from SourceSpec's own fits of the spectra that both fit (seis's, over all its fits, in brackets):
 
