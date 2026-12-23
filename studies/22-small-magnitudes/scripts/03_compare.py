@@ -4,7 +4,7 @@
 give the truth back.
 
 Writes to results/: accuracy.csv (errors by cause, way and magnitude), few_stations.csv (ML of the
-small events by how many stations the default keeps, with it and without a least ratio),
+small events by how many stations the default averages, with it and without a least ratio),
 coverage.csv (stated errors), order.csv (which of two stress drops is larger), rules.csv (what
 is left when events of few stations or much noise go).
 Errors of corner frequency and stress drop are in log10: 0.3 is a factor of 2.
@@ -50,7 +50,7 @@ for what, allowed in (("mw", 0.1), ("fc", np.log10(1.15))):
     if not off <= allowed:
         raise SystemExit("clean records do not give the truth back")
 
-# ML of the small events by the number of stations that the default keeps
+# ML of the small events by the number of stations in the default's average
 pair = ml[ml["size"] <= SMALL].pivot_table(index=["cause", "draw", "event", "size"], columns="min_snr", values=["error", "kept"], dropna=False).reset_index()
 pair.columns = [a if b == "" else f"{a}_{b:g}" for a, b in pair.columns]
 pair = pair.dropna(subset=["kept_2"])

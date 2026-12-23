@@ -38,9 +38,8 @@ def local(records, labels):
             found = source.local_magnitudes(given, stations, wa, min_snr=min_snr)
             m = found.magnitudes.query("magnitude_type == 'ML'").set_index("event_id")
             rows = m.reindex("smi:local/" + group.event)
-            kept = found.amplitudes.groupby("event_id").station.nunique()
             out.append(pd.DataFrame(dict(labels, min_snr=min_snr, event=group.event.to_numpy(), ml=rows.mag.to_numpy(float),
-                                         uncertainty=rows.mag_uncertainty.to_numpy(float), kept=kept.reindex(rows.index).fillna(0).to_numpy(int))))
+                                         uncertainty=rows.mag_uncertainty.to_numpy(float), kept=rows.station_count.fillna(0).to_numpy(int))))
     return out
 
 

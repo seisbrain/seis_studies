@@ -44,7 +44,7 @@ def errors(data, theme):
 
 
 def few_stations(data, theme):
-    """ML of small events by the stations the default keeps: mean error with and without a limit."""
+    """ML of small events by the stations in the default's average: mean error with and without a limit."""
     t = THEMES[theme]
     fig, ax = plt.subplots(figsize=(7, 4), layout="constrained")
     x = np.arange(len(data))
@@ -53,8 +53,8 @@ def few_stations(data, theme):
                                           (0.1, "without", "No limit (min_snr=0)", "D", INK[theme][2])):
         ax.vlines(x + shift, 0, data[f"{name}_bias"], color=ink, lw=2)
         ax.plot(x + shift, data[f"{name}_bias"], mark, color=ink, ms=8, label=label)
-    ax.set_xticks(x, [f"{s}\n({n} event{'' if n == 1 else 's'})" for s, n in zip(data.stations, data.events)])
-    ax.set(xlabel="Stations that the default keeps", ylabel="Mean error of ML")
+    ax.set_xticks(x, [f"{s}\n({n} measured)" for s, n in zip(data.stations, data.events)])
+    ax.set(xlabel="Stations in the average, with the default", ylabel="Mean error of ML")
     ax.grid(axis="y", color=t["grid"])
     ax.set_axisbelow(True)
     ax.legend(frameon=False)
