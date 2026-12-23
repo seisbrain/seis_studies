@@ -34,6 +34,14 @@ def relative(table, events):
     return e.assign(across=found @ case.fault_axes()[2])
 
 
+def ellipse_ratio(table):
+    """The horizontal error divided by the stated ellipse in its direction: 1 on the ellipse."""
+    turn = np.radians(table.azimuth_max_horizontal_uncertainty)
+    along = table.east_error * np.sin(turn) + table.north_error * np.cos(turn)
+    across = table.east_error * np.cos(turn) - table.north_error * np.sin(turn)
+    return np.hypot(along / table.max_horizontal_uncertainty, across / table.min_horizontal_uncertainty)
+
+
 def faults(relative_table):
     """For each run: the distance between its two faults as found (m, medians of the events of
     each), the share of events nearer to their own fault than to the other (of those relocated),

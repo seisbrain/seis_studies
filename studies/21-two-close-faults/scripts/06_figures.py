@@ -42,9 +42,10 @@ def sections(data, theme):
         true = case.FAULTS[case.CASES[name][1]]
         column[0].set_title(f"{true:g} m apart\n{panels[0]}", loc="left")
         column[0].legend(frameon=False, loc="upper right")
-        column[-1].set(xlabel="Across the faults (m)", xlim=(-700, 1200))
+        column[-1].set(xlabel="From fault A, at a right angle to it (m)")
     for ax in axes[:, 0]:
-        ax.set(ylabel="Depth (km)", ylim=(8.8, 5.2))
+        ax.set(ylabel="Depth (km)")
+    axes[0, 0].invert_yaxis()
     return fig
 
 

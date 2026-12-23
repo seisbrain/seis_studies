@@ -5,12 +5,14 @@ programs. GrowClust with the bootstrap that its stated errors need in the mean m
 most of the time, and changes no place.
 
 Writes results/relocations.parquet (not committed): one row for each event of each run; and
-results/weight_zero.csv: the picks that Hypoinverse gave no weight in the first locations.
+results/weight_zero.csv: the picks that Hypoinverse gave no weight in the first locations; and
+results/warnings.csv: how many warnings of each kind seis gave.
 """
 
 import sys
 import time
 import warnings
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
@@ -23,7 +25,9 @@ import seis.io as sio  # noqa: E402
 STUDY = Path(__file__).resolve().parents[1]
 events = pd.read_csv(STUDY / "results" / "events.csv", parse_dates=["time"])
 stations = pd.read_csv(STUDY / "results" / "stations.csv")
-warnings.simplefilter("ignore")  # what became of each event is in the tables
+given_warnings = Counter()
+warnings.simplefilter("always")
+warnings.showwarning = lambda message, category, *_: given_warnings.update([category.__name__])
 
 out, unused, spent = [], [], {}
 for number in range(1, case.DRAWS + 1):
@@ -49,3 +53,4 @@ for number in range(1, case.DRAWS + 1):
     print(f"draw {number}:", {k: round(v, 1) for k, v in spent.items()}, "s so far", flush=True)
 pd.concat(out, ignore_index=True).to_parquet(STUDY / "results" / "relocations.parquet")
 pd.DataFrame(unused).to_csv(STUDY / "results" / "weight_zero.csv", index=False)
+pd.DataFrame(given_warnings.items(), columns=["warning", "times"]).to_csv(STUDY / "results" / "warnings.csv", index=False)

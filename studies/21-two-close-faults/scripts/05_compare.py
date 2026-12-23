@@ -30,16 +30,15 @@ found = runs.groupby(BY, sort=False).agg(
     shift_horizontal=("shift_horizontal", "median"), shift_depth=("shift_depth", "median")).reset_index()
 found.round(4).to_csv(STUDY / "results" / "faults.csv", index=False)
 
-accuracy(table, BY)[BY + ["events", "located", "horizontal_median", "horizontal_worst_tenth", "depth_median", "depth_worst_tenth"]].round(
-    1).to_csv(STUDY / "results" / "accuracy.csv", index=False)
+accuracy(table, BY).round(1).to_csv(STUDY / "results" / "accuracy.csv", index=False)
 
 # What is stated, relative to the cluster: HypoDD's errors hold 95 %, the horizontal ones as an
-# ellipse whose longer half-axis is given; GrowClust's depth error is a median deviation, 50 %,
+# ellipse; GrowClust's depth error is a median deviation, 50 %,
 # and its horizontal one has no level.
 stated = table[(table.model == "mean") & (table.program != "hypoinverse") & table.relocated]
 parts = [stated.assign(what="depth", ratio=stated.depth_error.abs() / stated.depth_uncertainty)]
 ellipse = stated[stated.program == "hypodd"]
-parts.append(ellipse.assign(what="epicentre", ratio=ellipse.horizontal_error / ellipse.horizontal_uncertainty))
+parts.append(ellipse.assign(what="epicentre", ratio=measures.ellipse_ratio(ellipse)))
 shares = coverage(pd.concat(parts), "ratio", ["case", "data", "program", "what"])
 shares["promised"] = shares.program.map({"hypodd": 0.95, "growclust": 0.5})
 shares.drop(columns="needed").round(4).to_csv(STUDY / "results" / "coverage.csv", index=False)

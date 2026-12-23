@@ -15,14 +15,15 @@ mkdir -p data results fig
 $PY scripts/01_travel_times.py    # results/{stations,events,travel_times}.csv, solver_check.json: the truth
 $PY scripts/02_picks.py           # data/{picks,delays}-*: what the user has in each draw; results/drawn.csv
 $PY scripts/03_baseline.py        # results/baseline.csv: stops if the right model does not give the faults back
-$PY scripts/04_relocate.py        # results/relocations.parquet (not committed), weight_zero.csv
+$PY scripts/04_relocate.py        # results/relocations.parquet (not committed), {weight_zero,warnings}.csv
 $PY scripts/05_compare.py         # results/{faults,accuracy,coverage}.csv
 $PY scripts/06_figures.py         # fig/
 
 # The oracles: the original programs on the first draw. SEIS_BIN_DIR is the folder of the programs
-# that seis's scripts/build_reference.sh builds with SEIS_HYPODD=ON (REPRODUCE.md).
-$PY scripts/40_oracles.py         # results/oracle_{events,faults,stated}.csv
-$PY scripts/41_layer_tops.py      # results/oracle_layer_tops.csv: why the depths of one case differ
+# that seis's scripts/build_reference.sh builds with SEIS_HYPODD=ON, and SEIS_SOURCE that seis
+# checkout, from whose vendored GrowClust an experiment in double precision is built (REPRODUCE.md).
+bash scripts/39_build_growclust_f64.sh   # build/growclust_f64/
+$PY scripts/40_oracles.py         # results/oracle_{events,summary,faults,stated}.csv
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
