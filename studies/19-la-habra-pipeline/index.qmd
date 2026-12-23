@@ -28,7 +28,7 @@ A network seismologist must produce, from raw records alone, a first catalog of 
 - **Acceptance.** 7 of 11 limits met. The misses are the depth, the relocated distance, and both mechanism limits.
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: SeisBench 0.13.0 to SourceSpec 1.8 — differs: documented deviation
+## Oracle: SeisBench to SourceSpec — differs: documented deviation
 
 The acceptance scored with each stage's original program in place of seis's, on seis's input of that stage: 7 of 11 limits met, the same ones as with seis (`met` and `same_verdicts` in [`results/oracle_acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_acceptance.json)). With the originals the catalog also departs first at location, in depth: a median 10.19 km from SCSN with both (limit 6.1 km).
 
@@ -134,7 +134,7 @@ Both limits of the study are missed with the original too, in every run:
 The mainshock is grade D in every run of both. The study's 67.7° is the 31st smallest of seis's 40 seeds: the typical answer of either program is some 62° away. The angle is known no better than that: seis gives the mainshock's planes an uncertainty of 44°, and two of its 40 seeds lie a median 25° apart (5–62° for nine pairs in ten) ([`results/oracle_mechanisms.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_mechanisms.csv)).
 :::
 
-`source.clipped_traces` flags 6 of the mainshock's HH traces ([its docs](https://github.com/seisbrain/seis/blob/32bcee6680254628d083cd4ec2ed1b3715aa16b4/src/seis/source/core.py#L413) list what it can miss). The study also leaves out HH traces reaching 8 million counts, an empirical cut for these recorders: with it 23 of the mainshock's traces are left out. The mainshock is scored on its HN Mw only, since SCSN's magnitude for it is an Mw.
+`source.clipped_traces` flags 6 of the mainshock's HH traces ([its docs](https://github.com/seisbrain/seis/blob/32bcee6680254628d083cd4ec2ed1b3715aa16b4/src/seis/source/core.py#L464) list what it can miss). The study also leaves out HH traces reaching 8 million counts, an empirical cut for these recorders: with it 23 of the mainshock's traces are left out. The mainshock is scored on its HN Mw only, since SCSN's magnitude for it is an Mw.
 
 ![Wood–Anderson ML against SCSN Ml for events with at least two usable stations; the dashed line is equality.](fig/magnitudes.png){#fig-magnitudes fig-alt="Most automatic magnitudes are slightly higher than SCSN, with substantial scatter for the smallest events."}
 
