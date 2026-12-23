@@ -4,7 +4,7 @@ finding: "From the event windows alone, the detector finds six of the eleven rev
 subtitle: "obsplus `bingham_test`: 11 UUSS events around the Manefay slide, April 2013"
 description: "A detector test on edited event windows: response removal, FilterPicker P picks, Octo association and Hypoinverse locations from the records alone, scored against the reviewed UUSS catalog."
 region: "Bingham Canyon, Utah, USA"
-programs: [FilterPicker, Octo, Hypoinverse, ObsPy, filterpicker (Python), PyOcto]
+programs: ["Process · Waveforms", "Process · Responses", "Pick · Classic pickers", "Associate · Octo", "Locate · Hypoinverse"]
 ---
 
 ::: {.callout-note appearance="simple"}
@@ -98,9 +98,9 @@ Response removal and band-pass match seis within tolerance (43,674 of 3,092,884 
 :::
 
 ::: {#moved-trials .callout-note .oracle collapse="true"}
-## Oracle: hyp2000 1.41, moved trials — differs: not explained
+## Oracle: hyp2000 1.41, moved trials — differs: documented deviation
 
-For the 15:10:58 event, the agreement above depends on the last digit of its trial hypocentre. From the 81 trials within one unit of the study's as the phase file holds it (0.01 s, 0.01′, 0.01 km), with both programs reading the same files, seis's default mode is within the tolerances of Hypoinverse 1.41 for 33, and 0.14 s and at most 150 m away for the other 48; legacy mode is within them for 72 ([`results/oracle_header_trials.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/oracle_header_trials.csv)). Why legacy mode stops at another iteration than Hypoinverse for the other 9 is not known: [seis#81](https://github.com/seisbrain/seis/issues/81).
+For the 15:10:58 event, the agreement above depends on the last digit of its trial hypocentre. From the 81 trials within one unit of the study's as the phase file holds it (0.01 s, 0.01′, 0.01 km), with both programs reading the same files, seis's default mode is within the tolerances of Hypoinverse 1.41 for 33, and 0.14 s and at most 150 m away for the other 48; legacy mode is within them for 72 ([`results/oracle_header_trials.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/oracle_header_trials.csv)). For the other 9 legacy mode stops at another iteration than Hypoinverse, which computes in single precision and truncates calculated times to 0.01 s. Against Hypoinverse in double precision, it stops at the same one in all 81 ([seis#81](https://github.com/seisbrain/seis/issues/81)).
 :::
 
 ## 3. Interpretation

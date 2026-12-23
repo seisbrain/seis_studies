@@ -37,9 +37,6 @@ local function study_card(s)
   if s.region then
     table.insert(meta, text(s.region))
   end
-  if #s.programs > 0 then
-    table.insert(meta, text(table.concat(s.programs, ", ")))
-  end
   local seis = studies.seis_label(s)
   if seis then
     local run = seis .. (s.run_date and (", run " .. s.run_date) or "")
@@ -48,6 +45,9 @@ local function study_card(s)
   local blocks = { pandoc.Header(3, { link }, pandoc.Attr("", { "unnumbered", "unlisted" })) }
   if s.description then
     table.insert(blocks, pandoc.Para(text(s.description)))
+  end
+  if #s.programs > 0 then
+    table.insert(blocks, studies.tags(s.programs, s.slug, s.synthetic))
   end
   table.insert(blocks, pandoc.Div({ pandoc.Plain(join(meta, " · ")) }, pandoc.Attr("", { "study-meta" })))
   return pandoc.Div(blocks, pandoc.Attr("", { "study-card" }))

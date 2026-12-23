@@ -4,11 +4,11 @@ finding: "Waveform delays do not put the Crandall Canyon collapse sequence at mi
 subtitle: "The 6 August 2007 collapse and seven nearby events, relocated relative to each other"
 description: "Catalog and cross-correlation differential times for eight UUSS events of the Crandall Canyon sequence, checked against ObsPy, then relocated with seis's GrowClust and HypoDD: what the default settings do with the collapse, how to keep the whole sequence, and what the relative depths show."
 region: "Crandall Canyon, Utah, USA"
-programs: [cross-correlation, GrowClust, HypoDD]
+programs: ["Process · Waveforms", "Process · Cross-correlation", "Relocate · GrowClust", "Relocate · HypoDD"]
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`a7a8943`](https://github.com/seisbrain/seis/commit/a7a89439b874649913c50de03e79bcd06cae4691) on 23 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`a7a8943`](https://github.com/seisbrain/seis/commit/a7a89439b874649913c50de03e79bcd06cae4691) on 23 December 2026, and is shown as it came out. The bug it found in seis and the friction it met are [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/12-crandall-canyon-relocation/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/12-crandall-canyon-relocation/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/data/SOURCE.md).
@@ -31,9 +31,9 @@ In 13 of the 16 GrowClust runs (both data sets: as specified, the collapse kept 
 :::
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: hypoDD 2.1b — differs: not explained
+## Oracle: hypoDD 2.1b — differs: documented deviation
 
-With catalog times alone and the default settings, seis keeps the collapse and 248882, where the original keeps none of the eight events; with the delays neither program keeps any. With the collapse kept both relocate all eight, within 2.9 m horizontally and 12.6 m in depth with catalog times and 6.0 m and 43.5 m with the delays; with LSQR within 0.4 m and 2.6 m, and 20 m and 578 m. seis's own tests on HypoDD's example 1 allow 0.69 m (LSQR 0.75 m) and 2.05 m. What causes this is not known: [seis#82](https://github.com/seisbrain/seis/issues/82).
+With catalog times alone and the default settings, seis keeps the collapse and 248882, where the original keeps none of the eight events; with the delays neither program keeps any. With the collapse kept both relocate all eight, within 2.9 m horizontally and 12.6 m in depth with catalog times and 6.0 m and 43.5 m with the delays; with LSQR within 0.4 m and 2.6 m, and 20 m and 578 m. seis's own tests on HypoDD's example 1 allow 0.69 m (LSQR 0.75 m) and 2.05 m. The causes are hypoDD's single precision (in double precision it keeps the same two events as seis) and three details of its distances, rays and steps: [seis#82](https://github.com/seisbrain/seis/issues/82).
 :::
 
 ## 1. Data
@@ -91,9 +91,9 @@ The controls behave alike, with two exceptions, both with catalog times. The ori
 :::
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: hypoDD 2.1b — differs: not explained
+## Oracle: hypoDD 2.1b — differs: documented deviation
 
-With catalog times alone seis keeps the collapse and 248882, where the original keeps none of the eight events; with the delays neither program keeps any ([`results/oracle_comparison.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_comparison.csv)). What causes the difference with catalog times is not known: [seis#82](https://github.com/seisbrain/seis/issues/82).
+With catalog times alone seis keeps the collapse and 248882, where the original keeps none of the eight events; with the delays neither program keeps any ([`results/oracle_comparison.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_comparison.csv)). The difference with catalog times comes from the original's single precision: hypoDD built in double precision keeps the same two events as seis, within 0.91 m horizontally and 7.2 m in depth ([seis#82](https://github.com/seisbrain/seis/issues/82)). A fault of this version of seis, a residual cutoff over too few differential times, has a small part in those: with the correction ([seis#203](https://github.com/seisbrain/seis/pull/203), not in the version used here) they are 0.14 and 5 m.
 :::
 
 ### Relocation with the collapse kept
@@ -141,9 +141,9 @@ With catalog times alone the original leaves 248828 and 248925 in a separate clu
 :::
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: hypoDD 2.1b — differs: not explained
+## Oracle: hypoDD 2.1b — differs: documented deviation
 
-Both programs relocate all eight events with the collapse kept, within 2.9 m horizontally and 12.6 m in depth of each other with catalog times and 6.0 m and 43.5 m with the delays, where seis's own tests on HypoDD's example 1 allow 0.69 m and 2.05 m. With LSQR they are within 0.4 m and 2.6 m with catalog times, and 20 m and 578 m with the delays (seven events). The table's HypoDD rows from the original differ by at most 0.04 km, and the acceptance is the same ([`results/oracle_comparison.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_comparison.csv), [`results/oracle_geometry.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_geometry.csv)). What causes the differences is not known: [seis#82](https://github.com/seisbrain/seis/issues/82).
+Both programs relocate all eight events with the collapse kept, within 2.9 m horizontally and 12.6 m in depth of each other with catalog times and 6.0 m and 43.5 m with the delays, where seis's own tests on HypoDD's example 1 allow 0.69 m and 2.05 m. With LSQR they are within 0.4 m and 2.6 m with catalog times, and 20 m and 578 m with the delays (seven events). The table's HypoDD rows from the original differ by at most 0.04 km, and the acceptance is the same ([`results/oracle_comparison.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_comparison.csv), [`results/oracle_geometry.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_geometry.csv)). The causes are in seis's [HypoDD port notes as corrected](https://github.com/seisbrain/seis/pull/203): with the delays, hypoDD's own builds in single and double precision differ by up to 387 m in depth, and its direct rays end up to 20 m from the station, seis's on it. With hypoDD's rays, distances and step to longitude put into seis, the two agree within 1 to 6 m in depth, against hypoDD in double precision ([seis#82](https://github.com/seisbrain/seis/issues/82)).
 :::
 
 ## 3. Interpretation
@@ -151,9 +151,9 @@ Both programs relocate all eight events with the collapse kept, within 2.9 m hor
 The delays are measured correctly, but for this edited set they are not clean: a fifth of the accepted lags exceed 0.2 s, about four times the reading uncertainty of the better analyst picks. With the defaults, both programs take the sequence apart for documented reasons (GrowClust's vertical-shift cap, HypoDD's above-surface rule), and both settings that keep it then show why: with eight events, regional stations and these delays, the depth spreads are 6.8 to 24.8 km. Neither the catalog times nor the added delays can place the sequence at mine level without the near-field stations Pechmann et al. had.
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
+## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: documented deviation
 
-The reading is the same with the original programs. The original GrowClust forms seis's clusters in 13 of 16 runs and also drops the collapse with the default settings; its differences are documented ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-growclust/PORTING.md), deviations 1 and 2). The original hypoDD keeps none of the eight events with the default settings, where seis keeps two with catalog times, and with the collapse kept its depth spreads are within 0.04 km of seis's. What causes hypoDD's differences is not known: [seis#82](https://github.com/seisbrain/seis/issues/82).
+The reading is the same with the original programs. The original GrowClust forms seis's clusters in 13 of 16 runs and also drops the collapse with the default settings; its differences are documented ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-growclust/PORTING.md), deviations 1 and 2). The original hypoDD keeps none of the eight events with the default settings, where seis keeps two with catalog times, and with the collapse kept its depth spreads are within 0.04 km of seis's. hypoDD's differences come from its single precision and three details of its distances, rays and steps: [seis#82](https://github.com/seisbrain/seis/issues/82).
 :::
 
 ## References
@@ -166,7 +166,9 @@ The reading is the same with the original programs. The original GrowClust forms
 
 ## Bugs and friction found in seis {#bugs}
 
-No bugs.
+### Bugs
+
+- HypoDD takes a residual cutoff given as a multiple of the MAD over too few differential times: it leaves out those that a distance cutoff removes in the same iteration (except in a cluster's first), and those of air quakes just removed, which hypoDD counts ([seis#82](https://github.com/seisbrain/seis/issues/82)). In this study, with catalog times and the default settings, the correction takes the largest differences from hypoDD in double precision from 0.91 to 0.14 m horizontally and from 7.2 to 5 m in depth. The correction ([seis#203](https://github.com/seisbrain/seis/pull/203)) is in neither the version used here nor `main` yet.
 
 ### Friction
 

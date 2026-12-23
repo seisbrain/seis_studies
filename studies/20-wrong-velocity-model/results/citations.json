@@ -1,0 +1,475 @@
+{
+  "files": [
+    "scripts/01_travel_times.py",
+    "scripts/02_picks.py",
+    "scripts/03_baseline.py",
+    "scripts/04_locate.py",
+    "scripts/05_compare.py",
+    "scripts/06_figures.py",
+    "scripts/40_oracles.py",
+    "scripts/case.py",
+    "scripts/figures.py",
+    "scripts/locating.py",
+    "scripts/raytimes.py",
+    "scripts/synthetic.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismology Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.0.1"
+      },
+      "uses": {
+        "seis.core.tables.to_tables": [
+          "scripts/03_baseline.py:22",
+          "scripts/03_baseline.py:38",
+          "scripts/40_oracles.py:36",
+          "scripts/40_oracles.py:64"
+        ],
+        "seis.io": [
+          "scripts/04_locate.py:19",
+          "scripts/40_oracles.py:32"
+        ],
+        "seis.io.read_events": [
+          "scripts/04_locate.py:27",
+          "scripts/40_oracles.py:57"
+        ],
+        "seis.locate.hypoinverse": [
+          "scripts/40_oracles.py:33",
+          "scripts/locating.py:11"
+        ],
+        "seis.locate.nonlinloc": [
+          "scripts/40_oracles.py:34",
+          "scripts/locating.py:12"
+        ],
+        "seis.test.reference.hypoinverse": [
+          "scripts/40_oracles.py:37"
+        ],
+        "seis.test.reference.nonlinloc": [
+          "scripts/40_oracles.py:38"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/40_oracles.py:75"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/40_oracles.py:76",
+          "scripts/40_oracles.py:77"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/40_oracles.py:78"
+        ],
+        "seis.test.reference.hypoinverse.locate": [
+          "scripts/40_oracles.py:92"
+        ],
+        "seis.test.reference.nonlinloc.locate": [
+          "scripts/40_oracles.py:111"
+        ],
+        "seis.locate.nonlinloc.io.read_control_inputs": [
+          "scripts/40_oracles.py:112"
+        ],
+        "seis.io.read_grid": [
+          "scripts/40_oracles.py:114"
+        ],
+        "seis.core.proj": [
+          "scripts/locating.py:13"
+        ],
+        "seis.core.velocity": [
+          "scripts/locating.py:13"
+        ],
+        "seis.core.proj.Projection.from_proj": [
+          "scripts/locating.py:32"
+        ],
+        "seis.core.velocity.velocity_grid": [
+          "scripts/locating.py:40"
+        ],
+        "seis.core.velocity.layered_model": [
+          "scripts/locating.py:50"
+        ],
+        "seis.locate.nonlinloc.travel_time_angle_grids": [
+          "scripts/locating.py:53",
+          "scripts/locating.py:56"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/locating.py:71"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/locating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "obspy": [
+          "scripts/02_picks.py:13",
+          "scripts/40_oracles.py:27"
+        ],
+        "obspy.core.event.Catalog": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:67"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:63"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:64"
+        ],
+        "obspy.core.event.QuantityError": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:66"
+        ],
+        "obspy.core.event.ResourceIdentifier": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:63",
+          "scripts/02_picks.py:64"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:65"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/02_picks.py:62"
+        ],
+        "obspy.read_events": [
+          "scripts/40_oracles.py:111"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "obspy": [
+          "scripts/02_picks.py:13",
+          "scripts/40_oracles.py:27"
+        ],
+        "obspy.core.event.Catalog": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:67"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:63"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:64"
+        ],
+        "obspy.core.event.QuantityError": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:66"
+        ],
+        "obspy.core.event.ResourceIdentifier": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:63",
+          "scripts/02_picks.py:64"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:65"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/02_picks.py:62"
+        ],
+        "obspy.read_events": [
+          "scripts/40_oracles.py:111"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "obspy": [
+          "scripts/02_picks.py:13",
+          "scripts/40_oracles.py:27"
+        ],
+        "obspy.core.event.Catalog": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:67"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:63"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:64"
+        ],
+        "obspy.core.event.QuantityError": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:66"
+        ],
+        "obspy.core.event.ResourceIdentifier": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:63",
+          "scripts/02_picks.py:64"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/02_picks.py:15",
+          "scripts/02_picks.py:65"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/02_picks.py:62"
+        ],
+        "obspy.read_events": [
+          "scripts/40_oracles.py:111"
+        ]
+      }
+    },
+    {
+      "key": "klein2002",
+      "type": "techreport",
+      "text": "Klein, F. W. (2002). User's Guide to HYPOINVERSE-2000, a Fortran Program to Solve for Earthquake Locations and Magnitudes (Open-File Report 2002-171). U.S. Geological Survey. https://doi.org/10.3133/ofr02171",
+      "fields": {
+        "author": "Klein, Fred W.",
+        "title": "User's Guide to {HYPOINVERSE-2000}, a {Fortran} Program to Solve for Earthquake Locations and Magnitudes",
+        "institution": "U.S. Geological Survey",
+        "type": "Open-File Report",
+        "number": "2002-171",
+        "year": "2002",
+        "doi": "10.3133/ofr02171"
+      },
+      "uses": {
+        "seis.locate.hypoinverse": [
+          "scripts/40_oracles.py:33",
+          "scripts/locating.py:11"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/40_oracles.py:75"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/40_oracles.py:76",
+          "scripts/40_oracles.py:77"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/40_oracles.py:78"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/locating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "lomax2000",
+      "type": "incollection",
+      "text": "Lomax, A., Virieux, J., Volant, P., & Berge-Thierry, C. (2000). Probabilistic Earthquake Location in 3D and Layered Models. In Thurber, C. H., & Rabinowitz, N. (Eds.), Advances in Seismic Event Location (pp. 101–134). Springer. https://doi.org/10.1007/978-94-015-9536-0_5",
+      "fields": {
+        "author": "Lomax, Anthony and Virieux, Jean and Volant, Philippe and Berge-Thierry, Catherine",
+        "title": "Probabilistic Earthquake Location in {3D} and Layered Models",
+        "booktitle": "Advances in Seismic Event Location",
+        "editor": "Thurber, Clifford H. and Rabinowitz, Nitzan",
+        "series": "Modern Approaches in Geophysics",
+        "publisher": "Springer",
+        "address": "Dordrecht",
+        "year": "2000",
+        "pages": "101--134",
+        "doi": "10.1007/978-94-015-9536-0_5"
+      },
+      "uses": {
+        "seis.locate.nonlinloc": [
+          "scripts/40_oracles.py:34",
+          "scripts/locating.py:12"
+        ],
+        "seis.locate.nonlinloc.io.read_control_inputs": [
+          "scripts/40_oracles.py:112"
+        ],
+        "seis.locate.nonlinloc.travel_time_angle_grids": [
+          "scripts/locating.py:53",
+          "scripts/locating.py:56"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/locating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "lomax2014",
+      "type": "incollection",
+      "text": "Lomax, A., Michelini, A., & Curtis, A. (2014). Earthquake Location, Direct, Global-Search Methods. In Meyers, R. A. (Ed.), Encyclopedia of Complexity and Systems Science (pp. 1–33). Springer. https://doi.org/10.1007/978-3-642-27737-5_150-2",
+      "fields": {
+        "author": "Lomax, Anthony and Michelini, Alberto and Curtis, Andrew",
+        "title": "Earthquake Location, Direct, Global-Search Methods",
+        "booktitle": "Encyclopedia of Complexity and Systems Science",
+        "editor": "Meyers, Robert A.",
+        "publisher": "Springer",
+        "address": "New York",
+        "year": "2014",
+        "pages": "1--33",
+        "doi": "10.1007/978-3-642-27737-5_150-2"
+      },
+      "uses": {
+        "seis.locate.nonlinloc": [
+          "scripts/40_oracles.py:34",
+          "scripts/locating.py:12"
+        ],
+        "seis.locate.nonlinloc.io.read_control_inputs": [
+          "scripts/40_oracles.py:112"
+        ],
+        "seis.locate.nonlinloc.travel_time_angle_grids": [
+          "scripts/locating.py:53",
+          "scripts/locating.py:56"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/locating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "podvin1991",
+      "type": "article",
+      "text": "Podvin, P., & Lecomte, I. (1991). Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools. Geophysical Journal International, 105(1), 271–284. https://doi.org/10.1111/j.1365-246X.1991.tb03461.x",
+      "fields": {
+        "author": "Podvin, Pascal and Lecomte, Isabelle",
+        "title": "Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools",
+        "journal": "Geophysical Journal International",
+        "year": "1991",
+        "volume": "105",
+        "number": "1",
+        "pages": "271--284",
+        "doi": "10.1111/j.1365-246X.1991.tb03461.x"
+      },
+      "uses": {
+        "seis.locate.nonlinloc.travel_time_angle_grids": [
+          "scripts/locating.py:53",
+          "scripts/locating.py:56"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/locating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "sethian1996",
+      "type": "article",
+      "text": "Sethian, J. A. (1996). A Fast Marching Level Set Method for Monotonically Advancing Fronts. Proceedings of the National Academy of Sciences, 93(4), 1591–1595. https://doi.org/10.1073/pnas.93.4.1591",
+      "fields": {
+        "author": "Sethian, James A.",
+        "title": "A Fast Marching Level Set Method for Monotonically Advancing Fronts",
+        "journal": "Proceedings of the National Academy of Sciences",
+        "year": "1996",
+        "volume": "93",
+        "number": "4",
+        "pages": "1591--1595",
+        "doi": "10.1073/pnas.93.4.1591"
+      },
+      "uses": {
+        "seis.locate.nonlinloc.travel_time_angle_grids": [
+          "scripts/locating.py:53",
+          "scripts/locating.py:56"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/locating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "fomel2009",
+      "type": "article",
+      "text": "Fomel, S., Luo, S., & Zhao, H. (2009). Fast Sweeping Method for the Factored Eikonal Equation. Journal of Computational Physics, 228(17), 6440–6455. https://doi.org/10.1016/j.jcp.2009.05.029",
+      "fields": {
+        "author": "Fomel, Sergey and Luo, Songting and Zhao, Hongkai",
+        "title": "Fast Sweeping Method for the Factored Eikonal Equation",
+        "journal": "Journal of Computational Physics",
+        "year": "2009",
+        "volume": "228",
+        "number": "17",
+        "pages": "6440--6455",
+        "doi": "10.1016/j.jcp.2009.05.029"
+      },
+      "uses": {
+        "seis.locate.nonlinloc.travel_time_angle_grids": [
+          "scripts/locating.py:53",
+          "scripts/locating.py:56"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/locating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "treister2016",
+      "type": "article",
+      "text": "Treister, E., & Haber, E. (2016). A Fast Marching Algorithm for the Factored Eikonal Equation. Journal of Computational Physics, 324, 210–225. https://doi.org/10.1016/j.jcp.2016.08.012",
+      "fields": {
+        "author": "Treister, Eran and Haber, Eldad",
+        "title": "A Fast Marching Algorithm for the Factored Eikonal Equation",
+        "journal": "Journal of Computational Physics",
+        "year": "2016",
+        "volume": "324",
+        "pages": "210--225",
+        "doi": "10.1016/j.jcp.2016.08.012"
+      },
+      "uses": {
+        "seis.locate.nonlinloc.travel_time_angle_grids": [
+          "scripts/locating.py:53",
+          "scripts/locating.py:56"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/locating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "tarantola1982",
+      "type": "article",
+      "text": "Tarantola, A., & Valette, B. (1982). Inverse Problems = Quest for Information. Journal of Geophysics, 50, 159–170.",
+      "fields": {
+        "author": "Tarantola, Albert and Valette, Bernard",
+        "title": "Inverse Problems = Quest for Information",
+        "journal": "Journal of Geophysics",
+        "year": "1982",
+        "volume": "50",
+        "pages": "159--170"
+      },
+      "uses": {
+        "seis.locate.nonlinloc.locate": [
+          "scripts/locating.py:71"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,5 +1,5 @@
 # Tests of tools/environment.py, tools/check_frozen.sh, tools/check_figures.sh,
-# tools/check_page_top.sh and tools/check_oracles.sh (the site build itself
+# tools/check_page_top.sh, tools/check_oracles.sh and tools/check_programs.sh (the site build itself
 # runs no Python).
 name: tools
 
@@ -36,3 +36,4 @@ jobs:
           bash tools/test_check_figures.sh
           bash tools/test_check_page_top.sh
           bash tools/test_check_oracles.sh
+          bash tools/test_check_programs.sh

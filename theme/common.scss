@@ -92,6 +92,29 @@ html.seis-docs-warning .study-ai-warning { display: none !important; }
 // Each study's finding, under the warning: a lead, smaller than the warning
 .study-finding p { font-size: 1.1rem; }
 
+// The seis programs a study runs, as tags that link to their guides: under the
+// finding, and on the study's card
+.study-programs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 1rem; }
+#quarto-document-content .study-programs a.study-program {
+  border: 1px solid $border-color;
+  border-radius: 999px;
+  padding: .1rem .65rem;
+  font-size: .8rem;
+  color: $study-ink;
+  background: $study-card-bg;
+  text-decoration: none;
+  &:is(:hover, :focus-visible) { border-color: $study-accent; color: $study-accent; }
+}
+// "Synthetic": made-up data with a known truth; no program, so no link
+.study-programs .study-synthetic {
+  border: 1px dashed $study-accent;
+  border-radius: 999px;
+  padding: .1rem .65rem;
+  font-size: .8rem;
+  color: $study-ink;
+}
+.study-card .study-programs { margin: .5rem 0; }
+
 // Landing page cards
 .study-list { display: grid; gap: 1rem; margin-top: 1.25rem; }
 .study-card {
@@ -151,6 +174,8 @@ html.study-embedded {
   body { padding-top: 0 !important; min-height: 0 !important; }
   #quarto-header, #title-block-header, footer.footer, .nav-footer, #quarto-margin-sidebar,
   #quarto-sidebar, .quarto-title-banner { display: none !important; }
+  // The docs page shows the program tags above the frame
+  main .study-programs { display: none; }
   #quarto-content { margin-top: 0 !important; padding-top: 0 !important; }
   // The study spans the whole frame, without Quarto's gutter columns, so its
   // text lines up with the docs page's title

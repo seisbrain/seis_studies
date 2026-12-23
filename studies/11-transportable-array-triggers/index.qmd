@@ -4,7 +4,7 @@ finding: "seis matches ObsPy's triggers exactly, runs the whole chain 21 times f
 subtitle: "obsplus `ta_test`: M11A and M14A, VH channels, 15–25 February 2007"
 description: "Response removal, filtering and recursive STA/LTA triggers on ten days of long-period records, compared sample by sample and timed against ObsPy, with a circular-shift test of coincident onsets."
 region: "Western United States (USArray Transportable Array)"
-programs: [response removal, STA/LTA triggers, ObsPy]
+programs: ["Process · Waveforms", "Process · Responses", "Pick · Classic pickers"]
 ---
 
 ::: {.callout-note appearance="simple"}
@@ -58,11 +58,11 @@ obsplus's `ta_test` dataset: the VHE, VHN and VHZ channels of USArray Transporta
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: ObsPy 1.5.2 — differs: documented deviation
 
-Each stage run by ObsPy 1.5.2 on exactly what seis's stage received: 2 of 5 stages identical on every sample, the taper and the response removal within 9.2 × 10⁻¹⁶ of the peak, and the band-pass within 5.9 × 10⁻⁵, against 10⁻¹² in seis's tests ([`results/oracle_stages.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_stages.csv)). The tolerances are those of seis's differential tests of each port against ObsPy, relative to ObsPy's largest absolute value ([`seis-waveform`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-waveform/PORTING.md) and [`seis-response`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-response/PORTING.md) PORTING.md, "Tolerances"; `tests/pick/test_pick_reference.py`).
+Each stage run by ObsPy 1.5.2 on exactly what seis's stage received: 2 of 5 stages identical on every sample, the taper and the response removal within 9.2 × 10⁻¹⁶ of the peak, and the band-pass within 5.9 × 10⁻⁵, against 10⁻¹² in seis's tests ([`results/oracle_stages.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/11-transportable-array-triggers/results/oracle_stages.csv)). The tolerances are those of seis's differential tests of each port against ObsPy, stricter for the taper (those tests allow 10⁻¹²), relative to ObsPy's largest absolute value ([`seis-waveform`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-waveform/PORTING.md) and [`seis-response`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-response/PORTING.md) PORTING.md, "Tolerances"; `tests/pick/test_pick_reference.py`).
 
 | Stage | ObsPy's input | Identical samples | Largest difference / ObsPy's peak | seis's tolerance |
 |---|---|---|---|---|
-| Mean removal, 1 % cosine taper | the counts | 514,204 of 518,400 | 1.8 × 10⁻¹⁷ (M11A VHE) | 10⁻¹² |
+| Mean removal, 1 % cosine taper | the counts | 514,204 of 518,400 | 1.8 × 10⁻¹⁷ (M11A VHE) | 10⁻¹⁵ |
 | Response removal to velocity | seis's tapered counts | 15,232 of 518,400 | 9.2 × 10⁻¹⁶ (M14A VHE) | 10⁻⁹ |
 | Four-pole zero-phase bandpass | seis's velocity | 13,903 of 518,400 | 5.9 × 10⁻⁵ (M11A VHE); 3.3 × 10⁻¹⁵ from SciPy's `sosfiltfilt` | 10⁻¹² |
 | Recursive STA/LTA, 60/600 s | seis's filtered VHZ | 172,800 of 172,800 | 0 | 10⁻⁹ |

@@ -98,8 +98,9 @@ for name, u in seis_pairs.items():
 # --- The oracle, stage by stage ----------------------------------------------------------------
 # Tolerances: seis's own differential tests against ObsPy, relative to the oracle's largest absolute
 # value (docs/about/waveform.qmd, "Validation", for the taper, the filter and the STA/LTA;
-# seis-response PORTING.md); the trigger is exact (integer samples).
-tolerance = dict(demean_taper=1e-12, response=1e-9, filter=1e-12, characteristic=1e-9, trigger=0)
+# seis-response PORTING.md); the trigger is exact (integer samples). The taper's limit is stricter
+# than those tests' 1e-12: the study's own since its first run.
+tolerance = dict(demean_taper=1e-15, response=1e-9, filter=1e-12, characteristic=1e-9, trigger=0)
 stages = []
 o_tapered = counts.copy().detrend("demean").taper(settings["taper_fraction"], type="cosine")
 o_velocity = tapered.copy().remove_response(inv, **RESPONSE)

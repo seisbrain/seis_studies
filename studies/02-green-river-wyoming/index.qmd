@@ -4,11 +4,11 @@ finding: "The network resolves no depth in the top 1.5 km and cannot tell collap
 subtitle: "1970 to 17 December 2026"
 description: "Mine collapses and a recurring cluster at the edge of the trona workings: depth resolution, relocation, what first-motion polarities can say about collapses, and magnitudes from clipped and regional records."
 region: "Green River trona district, Wyoming, USA"
-programs: [Hypoinverse, NonLinLoc, GrowClust, HypoDD, HASH, PhaseNet (SeisBench), polarities, cross-correlation, magnitudes and spectra, SourceSpec, ObsPy]
+programs: ["Process · Waveforms", "Process · Responses", "Process · Cross-correlation", "Pick · Classic pickers", "Pick · SeisBench", "Locate · Hypoinverse", "Locate · NonLinLoc", "Relocate · GrowClust", "Relocate · HypoDD", "Mechanisms · HASH", "Measure · Source"]
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`a7a8943`](https://github.com/seisbrain/seis/commit/a7a89439b874649913c50de03e79bcd06cae4691) on 23 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`a7a8943`](https://github.com/seisbrain/seis/commit/a7a89439b874649913c50de03e79bcd06cae4691) on 23 December 2026, and is shown as it came out. The bug it found in seis and the friction it met are [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/02-green-river-wyoming/scripts) (run in order by `scripts/run_all.sh`) and the JSON files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/02-green-river-wyoming/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/data/SOURCE.md); the scripts, sources and environment are also in the download at the bottom of this page.
@@ -45,9 +45,9 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
   - The 1995 and 2000 UUSS EH records are clipped. seis's clipping screen flags 24 of the 26 EH channels of 2000, which leaves two broadband P spectra and an Mw of 3.89 against the moment tensor's 4.27. The 1995 records give no usable magnitude of the ML 5.2 collapse: the screen flags 22 of the 30 EH channels, and most of the others are probably clipped too.
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: Hypoinverse 1.41 — differs: not explained
+## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The original hyp2000 1.41, on the inputs seis got, gives the same picture: with station terms, a median RMS above each event's best depth of at most 0.01 s from 0 to 1 km, 0.04 s at 3 km and 0.09 s at 6 km, an RMS cut from 0.32 to 0.10 s by the terms, and epicentres a median 1.01 km from UUSS (seis 1.06 km). Of the 4,783 solutions that both programs have, 25 differ for no known reason, the worst by 27.4 km: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's note).
+The original hyp2000 1.41, on the inputs seis got, gives the same picture: with station terms, a median RMS above each event's best depth of at most 0.01 s from 0 to 1 km, 0.04 s at 3 km and 0.09 s at 6 km, an RMS cut from 0.32 to 0.10 s by the terms, and epicentres a median 1.01 km from UUSS (seis 1.06 km). Of the 4,783 solutions that both programs have, 25 differ, the worst by 27.4 km; a later comparison points to its single precision: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's note).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -63,9 +63,9 @@ The correlation times and the SVWY family are seis's own (`wf.correlation_differ
 :::
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
+## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: seis defect
 
-hypoDD relocates the same 72 events as seis, up to 13.8 m apart against a cap of 6.7 m, which is not explained: [seis#82](https://github.com/seisbrain/seis/issues/82). The original GrowClust relocates 60 events (seis 62), a median 376 m and up to 1.7 km from seis's, through its single precision and its rounded model, which are documented deviations (section 4's notes). Both originals also shrink Little America, to 0.46 × 0.86 km in hypoDD and 0.41 × 0.88 km in GrowClust, and hypoDD draws the band along 109.886° W. GrowClust puts the cluster a median 0.43 km further east (seis 0.80 km).
+hypoDD relocates the same 72 events as seis, up to 13.8 m apart against a cap of 6.7 m, partly through a fault of this version of seis: [seis#82](https://github.com/seisbrain/seis/issues/82). The original GrowClust relocates 60 events (seis 62), a median 376 m and up to 1.7 km from seis's, through its single precision and its rounded model, which are documented deviations (section 4's notes). Both originals also shrink Little America, to 0.46 × 0.86 km in hypoDD and 0.41 × 0.88 km in GrowClust, and hypoDD draws the band along 109.886° W. GrowClust puts the cluster a median 0.43 km further east (seis 0.80 km).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -179,9 +179,9 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
 ![ComCat, seis Hypoinverse with terms, and NonLinLoc epicentres, with permit areas and mine sites; bottom panel: the Little America cluster with the NonLinLoc PDF samples. The Granger mine-site point is from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.](fig/locations_map.png){#fig-locations-map fig-alt="Two stacked maps. Top: UUSS, Hypoinverse and NonLinLoc epicentres since 2018 with the permit outlines, joined per event; the seis locations stay close to UUSS. Bottom: the Little America cluster, where both seis locators fall inside the cloud of NonLinLoc probability samples, several kilometres wide east to west."}
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: Hypoinverse 1.41 — differs: not explained
+## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The original hyp2000 1.41, on the picks, stations, model, delays and settings seis got, in all 40 runs of the section: 4,783 solutions that both programs have, of the 121 events with picks. 2,883 are within seis's tolerances (0.1 km, 0.015 s, RMS 0.006 s) and 1,616 more within its rule for iterations that diverge (1.5 km). Of the other 284, 259 settle with causes that [`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md) documents: the rounding of the original's files, the deviations that seis's legacy mode reverts, and the original's single precision and printed RMS. 25 do not, 7 of them among the 81 events here; the worst is 27.4 km from seis's (50152030, fixed at 1 km without terms): [seis#81](https://github.com/seisbrain/seis/issues/81).
+The original hyp2000 1.41, on the picks, stations, model, delays and settings seis got, in all 40 runs of the section: 4,783 solutions that both programs have, of the 121 events with picks. 2,883 are within seis's tolerances (0.1 km, 0.015 s, RMS 0.006 s) and 1,616 more within its rule for iterations that diverge (1.5 km). Of the other 284, 259 settle with causes that [`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md) documents: the rounding of the original's files, the deviations that seis's legacy mode reverts, and the original's single precision and printed RMS. 25 do not, 7 of them among the 81 events here; the worst is 27.4 km from seis's (50152030, fixed at 1 km without terms). A later comparison of the iterations ([seis#81](https://github.com/seisbrain/seis/issues/81)) points to the original's single precision: compiled in double precision, it stops at the same iteration as seis's legacy mode in 3,829 of 3,844 solutions, and in the other 15 differences of at most 2e-7 s at the first iteration grow from step to step. The 25 were not matched to it one by one.
 
 The section's numbers from the original, with terms: epicentres a median 1.01 km from UUSS (5–95 %: 0.25–3.28 km; seis 1.06 and 0.26–3.20 km), RMS 0.10 s (seis 0.101), median ERH 400 m and ERZ 830 m (seis 422 and 847), 25 "#" remarks (seis 25), and 10 of 81 events less than 50 m below the top (seis 14). Its own station terms are within 0.016 s of seis's.
 
@@ -266,9 +266,9 @@ The tolerances are those of seis's own tests (PORTING.md, "Tolerances"). Sources
 :::
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: hypoDD 2.1b — differs: not explained
+## Oracle: hypoDD 2.1b — differs: seis defect
 
-hypoDD of HypoDD 2.1b, run as a black box, on the same catalog and correlation times, model and settings. It relocates the same 72 events as seis, a median 0.46 m apart horizontally and 0.43 m in depth. The largest differences are 13.8 m horizontally (60017619), against 6.7 m, the cap of seis's own tests with LSQR on HypoDD's example 1, and 5.7 m in depth (60313967; cap 7.8 m). The cause is not known: [seis#82](https://github.com/seisbrain/seis/issues/82).
+hypoDD of HypoDD 2.1b, run as a black box, on the same catalog and correlation times, model and settings. It relocates the same 72 events as seis, a median 0.46 m apart horizontally and 0.43 m in depth. The largest differences are 13.8 m horizontally (60017619), against 6.7 m, the cap of seis's own tests with LSQR on HypoDD's example 1, and 5.7 m in depth (60313967; cap 7.8 m). Part of it is a fault of this version of seis, whose residual cutoff leaves out differential times that hypoDD counts ([seis#82](https://github.com/seisbrain/seis/issues/82)). With the correction ([seis#203](https://github.com/seisbrain/seis/pull/203), not in the version used here) the largest horizontal difference from hypoDD in double precision falls from 13.3 to 9.2 m. Those 9.2 m are a documented deviation: hypoDD counts rows of weight 0 in its damping, which seis drops, and two such rows are in a cluster of three events.
 
 The page's numbers from the original are seis's: none of the 72 above the input top, a median shift of 0.69 km and depth change of +18 m, and for Little America 43 events, 0.46 × 0.86 km across, a median longitude of 109.8864° W and 2.45 km from N to S (5th to 95th percentile).
 
@@ -419,15 +419,15 @@ Sources: [`results/oracle_sourcespec.json`](https://github.com/seisbrain/seis_st
 The observed values are in [`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/acceptance.json). The study's own count marks a channel as clipped when more than 20 of its samples are within 2 % of its peak; a channel it does not mark can be clipped as well (section 6).
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: Hypoinverse 1.41, NonLinLoc 7.1.07 — differs: not explained
+## Oracle: hyp2000 1.41, NLLoc 7.1.07 — differs: documented deviation
 
-The original programs reach the same picture of depth: hyp2000's median RMS above each event's best depth stays within its 0.01 s print unit from 0 to 1 km, and NLLoc prints seis's hypocentres, with a PDF as wide. 25 of hyp2000's 4,783 solutions, up to 27.4 km apart, are not explained: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's notes).
+The original programs reach the same picture of depth: hyp2000's median RMS above each event's best depth stays within its 0.01 s print unit from 0 to 1 km, and NLLoc prints seis's hypocentres, with a PDF as wide. 25 of hyp2000's 4,783 solutions are up to 27.4 km apart, which a later comparison traces to its single precision: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
+## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: seis defect
 
-The original relocators disagree with each other too: GrowClust's Little America lies a median 0.43 km east of hypoDD's over the 41 events in both (seis 0.80 km), so the alignment with the permit boundary stays open. The 60 events that both GrowClusts relocate lie a median 376 m apart, through documented deviations, and hypoDD's lie up to 13.8 m from seis's against a cap of 6.7 m, not explained: [seis#82](https://github.com/seisbrain/seis/issues/82) (section 4's notes).
+The original relocators disagree with each other too: GrowClust's Little America lies a median 0.43 km east of hypoDD's over the 41 events in both (seis 0.80 km), so the alignment with the permit boundary stays open. The 60 events that both GrowClusts relocate lie a median 376 m apart, through documented deviations, and hypoDD's lie up to 13.8 m from seis's against a cap of 6.7 m, partly through a fault of this version of seis: [seis#82](https://github.com/seisbrain/seis/issues/82) (section 4's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -472,6 +472,10 @@ Each DOI below resolved at doi.org (HTTP 302 to the publisher) and was checked a
 - Networks: UU https://doi.org/10.7914/SN/UU; US https://doi.org/10.7914/SN/US; IW https://doi.org/10.7914/SN/IW; IM https://doi.org/10.7914/vefq-vh75; TA https://doi.org/10.7914/SN/TA; C0 https://doi.org/10.7914/SN/C0; IU https://doi.org/10.7914/SN/IU; II https://doi.org/10.7914/SN/II; RE (US Bureau of Reclamation, no DOI); and, for the regional records of the 1995 and 2000 collapses, the further networks listed with their DOIs in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/data/SOURCE.md) (Networks in the downloaded waveforms).
 
 ## Bugs and friction found in seis {#bugs}
+
+### Bugs
+
+- HypoDD takes a residual cutoff given as a multiple of the MAD over too few differential times: it leaves out those that a distance cutoff removes in the same iteration (except in a cluster's first), and those of air quakes just removed, which hypoDD counts ([seis#82](https://github.com/seisbrain/seis/issues/82)). In this study it is part of the 13.8 m between the two programs (section 4's notes). The correction ([seis#203](https://github.com/seisbrain/seis/pull/203)) is in neither the version used here nor `main` yet.
 
 ### Friction
 

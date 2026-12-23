@@ -157,10 +157,12 @@ params = {k: source.source_parameters(v).set_index("event_id") for k, v in fits.
 # The same seis, the same results as the study's
 study = pickle.load(open(OUT / "source.pkl", "rb"))
 for ours, theirs in zip(spec_s + spec_p, study["spectra_S"] + study["spectra_P"], strict=True):
-    ours, theirs = vars(sso.arrays(ours)), vars(sso.arrays(theirs))
-    assert ours.keys() == theirs.keys()
-    for name in theirs:
-        np.testing.assert_array_equal(ours[name], theirs[name], err_msg=name)
+    assert ours.dims == theirs.dims and dict(ours.attrs) == dict(theirs.attrs)
+    assert dict(ours.coords.dim_map) == dict(theirs.coords.dim_map)  # the same coordinates on the same dimensions
+    np.testing.assert_array_equal(ours.data, theirs.data)
+    for name in theirs.coords:  # every coordinate
+        assert ours.get_coord(name).units == theirs.get_coord(name).units, name
+        np.testing.assert_array_equal(np.asarray(ours.get_array(name)), np.asarray(theirs.get_array(name)), err_msg=name)
 for k in FITS:
     pd.testing.assert_frame_equal(fits[k], study["fits"][k])
     pd.testing.assert_frame_equal(params[k], study["params"][k])

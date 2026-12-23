@@ -4,7 +4,7 @@ finding: "From two minutes of records, seis locates the Delta M4.2 5.49 km from 
 subtitle: "NCEDC event 73948665, 18 October 2023, M 4.2, at 12 stations"
 description: "A small real-time network test: response removal checked against ObsPy, FilterPicker P picks, Octo association and a Hypoinverse location, scored against the NCSN analysts."
 region: "Sacramento–San Joaquin Delta, California, USA"
-programs: [response removal, FilterPicker, Octo, Hypoinverse, ObsPy, filterpicker (Python), PyOcto]
+programs: ["Process · Waveforms", "Process · Responses", "Pick · Classic pickers", "Associate · Octo", "Locate · Hypoinverse"]
 ---
 
 ::: {.callout-note appearance="simple"}
@@ -33,7 +33,7 @@ ObsPy 1.5.2's response removal of all 69 traces agrees with seis's to 1.8 × 10�
 
 **Location.** Hypoinverse 1.41 reads at most 20 layers of a crust model and drops the rest without a warning; seis reads all 21 of this model ([seis-hypoinverse PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md), "No fixed array limits"). On the first 20, Hypoinverse puts the event at about 30.3 km depth and seis at 9.4 km (the analysts: 8.5 km), 3.6 km apart sideways. The trial depth lies close to a layer top, where Hypoinverse's first step is nearly arbitrary; seis starts such an event below the top (PORTING.md, "A free trial depth near a layer top starts below it"). With `legacy_hypoinverse141=True`, which reverts this and the port's other deviations, seis is 3.2 m, 2.0 m in depth and 0.005 s from Hypoinverse.
 
-**End to end.** The originals, chained, find the same one event, 1.97 s early and at 30.4 km depth, and seis's own chain with its legacy modes is 122 m in depth from it, which is not explained: a [callout of its own](#moved-trials) under the results.
+**End to end.** The originals, chained, find the same one event, 1.97 s early and at 30.4 km depth, and seis's own chain with its legacy modes is 122 m in depth from it, through Hypoinverse's single precision: a [callout of its own](#moved-trials) under the results.
 :::
 
 ## 1. Data
@@ -90,9 +90,9 @@ Response removal and band-pass match seis within tolerance (13,899 of 828,000 an
 :::
 
 ::: {#moved-trials .callout-note .oracle collapse="true"}
-## Oracle: hyp2000 1.41, end to end — differs: not explained
+## Oracle: hyp2000 1.41, end to end — differs: documented deviation
 
-ObsPy, filterpicker 1.1.0, PyOcto 0.2.2 (its core inside seis's `octo.associate` front end, on seis's travel-time tables) and Hypoinverse 1.41, chained, find the same one event, with 10 picks matching the analysts'. seis's chain with its legacy picker makes the same 25 picks and the same event; on the files Hypoinverse read, its location is 19 m, 148 m in depth and 0.014 s from Hypoinverse's, and in legacy mode 2.7 m, 122 m and 0.008 s (tolerance 50 m, 100 m and 0.015 s). From the 81 trial hypocentres within one unit of the files' last digit, legacy mode is outside the tolerances for 16 on seis's picks and 10 on the originals' ([`results/oracle_header_trials.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/oracle_header_trials.csv)). What parts the two programs is not known: [seis#81](https://github.com/seisbrain/seis/issues/81).
+ObsPy, filterpicker 1.1.0, PyOcto 0.2.2 (its core inside seis's `octo.associate` front end, on seis's travel-time tables) and Hypoinverse 1.41, chained, find the same one event, with 10 picks matching the analysts'. seis's chain with its legacy picker makes the same 25 picks and the same event; on the files Hypoinverse read, its location is 19 m, 148 m in depth and 0.014 s from Hypoinverse's, and in legacy mode 2.7 m, 122 m and 0.008 s (tolerance 50 m, 100 m and 0.015 s). From the 81 trial hypocentres within one unit of the files' last digit, legacy mode is outside the tolerances for 16 on seis's picks and 10 on the originals' ([`results/oracle_header_trials.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/08-delta-waveforms-to-catalog/results/oracle_header_trials.csv)). What parts the two programs is Hypoinverse's single precision: it truncates calculated times to 0.01 s, and a time next to a hundredth falls on the other side, which can move the iteration where it stops. Against Hypoinverse in double precision, legacy mode stops at the same iteration in all these trials ([seis#81](https://github.com/seisbrain/seis/issues/81)).
 :::
 
 ## 3. Interpretation

@@ -6,7 +6,8 @@
 --   california/index.qmd is "1. Trona: two years of seismicity". The front
 --   matter, and so studies.json, keep the unnumbered title (see studies.lua);
 -- - a study page opens with the warning that an AI agent conducted it and no
---   human has reviewed it, then its finding (the front matter's `finding`);
+--   human has reviewed it, then its finding (the front matter's `finding`)
+--   and the seis programs it runs, as tags (`programs`; see studies.lua);
 -- - the landing page opens with the same warning, for all the studies.
 -- Inside the seis documentation, which shows the warning above the frame,
 -- theme/embed.html hides the page's own once the documentation has set the
@@ -68,6 +69,10 @@ function Pandoc(doc)
       local lead = pandoc.Inlines({ pandoc.Strong(inlines("Finding:")), pandoc.Space() })
       lead:extend(pandoc.Inlines(finding))
       table.insert(top, pandoc.Div({ pandoc.Para(lead) }, pandoc.Attr("", { "study-finding" })))
+    end
+    local programs = studies.programs(doc.meta)
+    if #programs > 0 then
+      table.insert(top, studies.tags(programs, slug, doc.meta.synthetic == true))
     end
     for i, block in ipairs(top) do
       doc.blocks:insert(i, block)
