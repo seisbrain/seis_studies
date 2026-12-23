@@ -180,7 +180,7 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
     folder = HYP2000 / build
     saved = os.environ.get("SEIS_BIN_DIR", ""), hypo_formats.MAX_CRH_LAYERS
     os.environ["SEIS_BIN_DIR"] = os.pathsep.join([str(folder), saved[0]])
-    hypo_formats.MAX_CRH_LAYERS = 64 if build == "nlyr64" else 20
+    hypo_formats.MAX_CRH_LAYERS = 20 if build == "nlyr20" else 64
     try:
         assert program_path("hyp2000").resolve().parent == folder.resolve()
         return co.hypoinverse(catalog, inv, model if velocity_model is None else velocity_model, workdir=workdir)
@@ -191,12 +191,15 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
 # The verdict is that of seis on every input as Hypoinverse read it: the pick times, the trial origins,
 # the stations and the model of the wrapper's files (chain_oracle.locate_on_files), the only runs in
 # which both programs have the same input; in the default mode, and in legacy mode, which reverts the
-# documented deviations. Beside them the study's own run, on seis's inputs in full: how far the
+# documented deviations. An event beyond the tolerances is explained if legacy mode is within them of
+# the original, or of the original compiled in double precision. Beside them the study's own run, on seis's inputs in full: how far the
 # published locations are from the original's.
 catalog = core.to_catalog(events)
 EVERY = "every input as Hypoinverse read it"
+DOUBLE = f"{EVERY}, legacy, against the original in double precision"
 with tempfile.TemporaryDirectory() as wd:
     oracle_located = hyp2000(catalog, workdir=wd)
+    double_located = hyp2000(catalog, build="double")
     runs = {("seis's own inputs", "default"): hypo.locate(catalog, inv, model),
             (EVERY, "default"): co.locate_on_files(catalog, inv, model, wd),
             (EVERY, "legacy"): co.locate_on_files(catalog, inv, model, wd, legacy_hypoinverse141=True)}
@@ -208,14 +211,18 @@ for (inputs, mode), result in runs.items():
     arrivals.append(co.arrivals_table(result, oracle_located).assign(inputs=inputs, mode=mode))
 location["seis's own inputs, default"].update(
     verdict="none: not the original's input (its phase cards hold 0.01 s, and its trials and model are rounded)")
-every, legacy = location[f"{EVERY}, default"], location[f"{EVERY}, legacy"]
+every = location[f"{EVERY}, default"]
+rows, location[DOUBLE] = co.compare_locations(runs[EVERY, "legacy"], double_located, legacy=True)
+per_event.append(rows.assign(inputs=EVERY, mode="legacy, against double precision"))
+within = {r["mode"].iloc[0] if r["inputs"].iloc[0] == EVERY else "own": set(r.event_id[r.within]) for r in per_event}
+open_events = sorted(set(per_event[0].event_id) - within["default"] - within["legacy"] - within["legacy, against double precision"])
+location["explained"] = dict(events=len(catalog), within_default=len(within["default"]), within_legacy=len(within["legacy"]),
+                             within_legacy_double_precision=len(within["legacy, against double precision"]), not_explained=open_events)
 location["verdict"] = (
     every["verdict"] if not every["verdict"].startswith("differs") else
-    "differs: documented deviation (seis-hypoinverse PORTING.md, the deviations that legacy mode reverts)"
-    if legacy["verdict"] == "agrees within tolerance" else
-    "differs: documented deviation (seis-hypoinverse PORTING.md, legacy mode and the original's single precision: "
-    f"{every['events'] - every['events_within']} of {every['events']} events beyond the oracle "
-    f"test's tolerances on every input as Hypoinverse read it, {legacy['events'] - legacy['events_within']} in legacy mode)")
+    f"differs: not explained ({len(open_events)} events beyond the oracle test's tolerances in every comparison)" if open_events else
+    "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in "
+    "default mode, in legacy mode, or in legacy mode against the original in double precision)")
 # The rebuild changes nothing else: on the model's top 20 layers, the unchanged build (as seis's
 # scripts/build_reference.sh builds it and as 41_ builds it) and the NLYR=64 build write the same archive.
 top20 = model.iloc[:20]
