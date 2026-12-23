@@ -14,6 +14,20 @@ This study ran on seis 0.0.1 at commit [`32bcee6`](https://github.com/seisbrain/
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/20-wrong-velocity-model/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/20-wrong-velocity-model/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/data/SOURCE.md).
 
+**With the mean velocity of each depth as the model, the true epicentre is inside the stated error in 4 % (Hypoinverse) and 10 % (NonLinLoc) of the locations under and near the network, not in 68 %.** The 68 % are what NonLinLoc's errors promise; for Hypoinverse, which states another measure, they are only a mark to compare with.
+
+| Inside the stated error, % | Hypoinverse: epicentre | depth | NonLinLoc: epicentre | depth |
+|---|---|---|---|---|
+| Default settings | 4 | 28 | 10 | 45 |
+| Larger assumed errors | 7 | 41 | 18 | 62 |
+| Station delays from 40 other events | 6 | 36 | 23 | 64 |
+
+: The mean model, events under and near the network. By group and with ranges: [section 4](#tbl-coverage).
+
+**No warning proves nothing:** of 715 locations more than 5 km off, horizontally or in depth, 687 had none.
+
+This is one made-up network with one structure: the sizes are its own, not a rule for others.
+
 ## The question
 
 A velocity model is always wrong: it leaves out the basin under some stations, the fault, the hills. How far off are the locations then, and do the stated errors say so? With real earthquakes nobody knows, as the true places are unknown. Here they are known.
@@ -22,11 +36,8 @@ The programs are seis's own versions of Hypoinverse and NonLinLoc. The folded no
 
 ## Summary
 
-This is one made-up network with one structure: the sizes below are its own, not a rule for others.
-
 - **How far off.** With the mean velocity of each depth as the model, the median errors under and near the network are 1.1 km (Hypoinverse) and 1.3 km (NonLinLoc) horizontally, and 1.1 and 1.0 km in depth. With the true 3D model and the same picks NonLinLoc's are 0.2 and 0.3 km.
-- **Stated errors.** They do not show it. With default settings the true epicentre is inside the stated error for 4 % of the locations with Hypoinverse and 10 % with NonLinLoc, where NonLinLoc's should hold 68 %. Larger assumed errors in the settings raise that to 7 % and 18 %.
-- **Warnings.** Of 715 locations more than 5 km off, horizontally or in depth, 28 had one.
+- **Stated errors.** They do not show it (table above): to hold 68 % of the epicentres they would have to be 4.7 times as large with Hypoinverse and 2.9 times with NonLinLoc.
 - **Station delays** measured on 40 other events take a third to a half off the median epicentre error. The stated errors stay too small.
 - **The two programs** are about equally far off: under and near the network, their medians are within 0.3 km of each other with every model of layers.
 
@@ -197,7 +208,7 @@ For the mean model, with default settings, with larger assumed errors ("advised"
 
 : Share (%) of the locations with the mean model whose true place is inside the stated error, and its 95 % range when other events are drawn. {#tbl-coverage}
 
-- **What is stated.** NonLinLoc's ellipse should hold 68 % of the epicentres, and its depth error, one standard deviation, 68 % of the depths. Hypoinverse's ERH and ERZ are the largest reach of one axis of its error ellipsoid. A true standard deviation is up to 1.7 times that, so there 68 % is a mark to compare with, not a promise.
+- **What is stated.** NonLinLoc: the 68 % ellipse of the epicentre, and one standard deviation of the depth. Hypoinverse: ERH and ERZ, the largest reach of one axis of its error ellipsoid; a true standard deviation is up to 1.7 times that.
 - **Larger assumed errors.** For Hypoinverse `reading_error=0.2` s (`rms_error_factor=1.0` is its default): this changes the stated errors only, not the places. For NonLinLoc `gau2=(0.05, 0.1, 2.0)`, as its guide says for a poor model: 5 % of each time in place of 2 %, and at least 0.1 s in place of 0.05 s. That also moves the places: the median epicentre error falls from 1.28 to 1.25 km.
 - **How much too small.** To hold 68 % of the true epicentres, the default errors would have to be 4.7 times as large with Hypoinverse and 2.9 times with NonLinLoc; for the depths 2.6 and 1.7 times (`needed` in the same file).
 - **A large share is not always good news.** With the textbook's model and station delays, 78 % of the locations of shallow events have the true depth inside Hypoinverse's error. But half of these errors are above 9 km: they say that the depth is not resolved, which is right, but of little use.
