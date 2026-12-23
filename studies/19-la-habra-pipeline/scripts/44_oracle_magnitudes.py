@@ -32,7 +32,6 @@ import warnings
 import numpy as np
 import obspy
 import pandas as pd
-from obspy import UTCDateTime
 from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
 import seis
 from seis import core, source
@@ -41,7 +40,6 @@ from seis.core import velocity
 from seis.source import _catalog as C
 import seis.associate.octo as octo
 import seis.locate.hypoinverse as hypo
-import seis.waveform as wf
 
 sys.path.insert(0, str(Path(__file__).parent))
 import sourcespec_oracle as sso  # noqa: E402
@@ -65,37 +63,47 @@ z, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
 model = velocity.layered_model(z, vp, vp / 1.73)
 picks = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location": str}, parse_dates=["time"],
                     usecols=["resource_id", "network", "station", "location", "channel", "phase_hint", "time"])
-events = octo.associate(picks, inv, model, depth_range=(0.0, 25000.0), n_picks=8, n_p_picks=4, n_s_picks=2,
-                        n_p_and_s_picks=2)
+events = octo.associate(picks, inv, model, depth_range=(0.0, 25000.0), min_picks=8, min_p_picks=4, min_s_picks=2,
+                        min_p_and_s_picks=2)
 located = hypo.locate(events, inv, model, trial_depth=6000.0)
-st = seis.read(DATA / "waveforms.mseed")
+st = seis.spool(DATA / "waveforms.mseed")
 
 
 def velocity_records(raw, inventory, hh=False):
-    clips = source.clipped_traces(raw)
-    mask = clips.clipped.to_numpy().copy()
-    if hh:
-        mask |= np.array([np.max(np.abs(t.data)) >= 8e6 for t in raw])
-    good = seis.Stream([t for t, bad in zip(raw, mask) if not bad])
-    return good, good.remove_response(inventory, **RESPONSE), int(mask.sum()), int(clips.clipped.sum())
+    good, clipped, flat = [], 0, 0
+    for patch in raw:
+        flat_tops = source.clipped_traces(patch).clipped.to_numpy()
+        bad = flat_tops | (hh and np.abs(patch.data).max(axis=1) >= 8e6)
+        clipped, flat = clipped + int(bad.sum()), flat + int(flat_tops.sum())
+        if not bad.all():
+            good.append(patch.select(channel=~bad))
+    good = seis.Spool(good)
+    return good, good.remove_response(inventory, **RESPONSE).load(), clipped, flat
+
+
+def traces(spool):
+    """ObsPy's traces of a spool, for the oracles."""
+    return spool.to_obspy().sort()
 
 
 runs, rows = [], []
 for e in core.to_catalog(located):
     t = e.preferred_origin().time
-    good, vel, bad, flat = velocity_records(st.slice(t - 15, t + 45), inv, hh=True)
+    # The samples nearest to the ends, as ObsPy's `slice` takes them (100 Hz records).
+    good, vel, bad, flat = velocity_records(
+        st.select(time=tuple(np.datetime64((t + s).ns, "ns") for s in (-15.005, 45.005))), inv, hh=True)
     wa = source.wood_anderson(vel)
     ml = source.local_magnitudes(e, inv, wa)
     m = next((m for m in ml.magnitudes if m.magnitude_type == "ML"), None)
     rows.append(dict(event_id=str(e.resource_id), clipped=bad, flat=flat, ml=m.mag if m else None,
                      stations=m.station_count if m else 0))
-    runs.append(dict(event=e, good=good, vel=vel, wa=wa, ml=ml))
+    runs.append(dict(event=e, good=traces(good), vel=traces(vel), wa=traces(wa), ml=ml))
 assert pd.DataFrame(rows).to_csv(index=False) == (OUT / "ml.csv").read_text()
-hn = seis.read(DATA / "waveforms_hn_mainshock.mseed")
+hn = seis.spool(DATA / "waveforms_hn_mainshock.mseed")
 hn_inv = seis.read_inventory(DATA / "stations_hn.xml")
+record = hn.get_channels().iloc[0]
 subset = located.origins.query("preferred").set_index("event_id")
-inside = [r for r in rows if hn[0].stats.starttime
-          < UTCDateTime(subset.loc[r["event_id"], "time"].to_pydatetime(warn=False)) < hn[0].stats.endtime
+inside = [r for r in rows if record.starttime < subset.loc[r["event_id"], "time"] < record.endtime
           and r["ml"] is not None]
 main = located.select([max(inside, key=lambda r: r["ml"])["event_id"]])
 hn_good, hn_vel, _, _ = velocity_records(hn, hn_inv)
@@ -104,6 +112,7 @@ fits = source.fit_spectra(main, hn_inv, model, spec)
 assert fits.to_csv(index=False) == (OUT / "fits.csv").read_text()
 params = source.source_parameters(fits)
 assert params.to_csv(index=False) == (OUT / "mw.csv").read_text()
+hn_good, hn_vel = traces(hn_good), traces(hn_vel)
 del st
 
 
@@ -124,7 +133,7 @@ obspy_hn_inv = obspy.read_inventory(str(DATA / "stations_hn.xml"))
 response_rows, wa_rows = [], []
 for r in runs:
     eid = str(r["event"].resource_id)
-    theirs = wf.to_obspy(r["good"]).remove_response(inventory=obspy_inv, **RESPONSE)
+    theirs = r["good"].copy().remove_response(inventory=obspy_inv, **RESPONSE)
     response_rows += compare_traces(r["vel"], theirs, event_id=eid, channels="HH")
     oracle_wa = obspy.Stream()
     for tr in r["vel"]:
@@ -136,7 +145,7 @@ for r in runs:
                                                    sampling_rate=tr.stats.sampling_rate))
     wa_rows += compare_traces(r["wa"], oracle_wa, event_id=eid)
     r["oracle_wa"] = oracle_wa
-theirs_hn = wf.to_obspy(hn_good).remove_response(inventory=obspy_hn_inv, **RESPONSE)
+theirs_hn = hn_good.copy().remove_response(inventory=obspy_hn_inv, **RESPONSE)
 response_rows += compare_traces(hn_vel, theirs_hn, event_id=str(main.events.event_id.iloc[0]), channels="HN")
 response_rows, wa_rows = pd.DataFrame(response_rows), pd.DataFrame(wa_rows)
 response_rows.to_csv(OUT / "oracle_response.csv", index=False)
@@ -265,7 +274,7 @@ summary = dict(
                  fewest_frequencies=int(min(w.frequencies.min(),
                                             g[[c for c in g.columns if c.endswith("_frequencies")]].min().min())),
                  smoothing_on_sourcespecs_own_grid=smoothing,
-                 grid=dict(seis_first=float(spec.frequency.values[0]),
+                 grid=dict(seis_first=float(spec.get_array("frequency")[0]),
                            sourcespec_first=[float(x) for x in (min(first), max(first))])),
     fits=dict(compared=len(oracle_fits), fitted_by_seis=int((fits.status == 0).sum()),
               fitted_by_sourcespec=int((oracle_fits.oracle_status == "fitted").sum()), mw=float(oracle_fits.mw_difference.max()),
