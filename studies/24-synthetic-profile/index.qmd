@@ -167,6 +167,7 @@ They are not identical, as seis follows a ridge and takes the top between the tr
 
 - **What limits it.** The draws give nearly the same profile. What is off is that the profile is smooth and the ground has steps. Even from the exact curve, for waves of 4 to 153 m, the median layer is 5 % off at the first site and 20 % at the second. There that curve holds short waves that run in the soft layer and hardly show at the surface. A soft layer on top fits them as well: the profile puts it there, 44 % off in the top 19 m, with a stated error of 10 % and no warning.
 - **How deep.** With a day of noise the median error is 15 to 16 % between a quarter and half of the longest wave (38 to 75 m), 7 to 10 % between an eighth and a quarter, and 11 to 16 % above that, where the shots help: with them it is 3 to 7 %.
+- **An hour of noise from the straight line** is far off because the search stopped too early in 14 of 20 cases, at a misfit near 16, with a `PoorFitWarning` ([`results/searches.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/searches.csv)). With the ground below the last layer 1.2 times as fast at the start it stopped in 1 of 20, and the median layer was 15 and 17 % off instead of 35 and 40 % ([more below](#bugs)).
 - **The stated errors** are wide: the inversion doubts its start by 40 %, and the curve takes only a little off that for any one layer. They fail near the surface at the second site: with shots and noise together, 60 % of the layers in the top 18 m are inside, and the errors would have to be 1.9 times as large to hold 68 %.
 - **The mean over depth** is much better known. From shots and noise together the mean of the top 30 m was within 2 % in all 20 cases with the start from the curve ([`results/vs30.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/vs30.csv)). The shots alone say nothing of the ground below 15 m; there the lowest layer goes on.
 - **A longer smoothing length** (a sixth of the profile's depth) brings the stated errors down to 16 to 27 %. With the start from the curve, 80 to 90 % of the layers from a day of noise and from both are still inside.
@@ -234,7 +235,7 @@ From this study's numbers alone, for ground like this:
 | You want one number, such as the mean of the top 30 m | Shots and noise together: within 2 % here. |
 | You want the velocity of one layer | Expect 6 to 15 % off, and state seis's error, 25 to 35 %. |
 | There may be a soft layer under a stiff one | Do not rely on shots alone. Run the inversion from two start models. |
-| A `PoorFitWarning` comes | Do not use the profile: 34 of the 37 with one had a median layer more than 20 % off. |
+| A `PoorFitWarning` comes | Do not use the profile: 34 of the 37 with one had a median layer more than 20 % off. Try a start model with faster ground at the bottom. |
 | All the noise may come from one side, such as a road or a coast | Do not trust the curve: nothing warns, and a longer record does not help. |
 | You have only two stations on soil | Expect next to nothing from `measure_dispersion`. |
 
@@ -254,7 +255,9 @@ Each row repeats a number of sections 3 to 5, whose callouts compare them with o
 
 ## Bugs and friction found in seis {#bugs}
 
-No wrong result was found.
+### The search for the profile can stop far from its best model
+
+`invert_dispersion` stopped at a misfit near 16 in 14 of 20 cases with an hour of noise and the straight line as the start, though a model with a misfit below 1 exists ([section 4](#profiles)). It says so with a `PoorFitWarning`, whose advice, "try another start model", does not say what to change. It happens without noise too, with the exact curve of the first site from 0.18 to 0.27 s ([`results/stopped_search.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/stopped_search.csv)): the search ends at a misfit of 18.6, and at 0.2 from a start with ground 1.2 times as fast below the last layer. In the first case the velocity of that ground falls from 700 to 544 m/s in the first steps. In slower ground the longest waves would no longer exist, a step that loses a wave is not taken, and the search stays where it is.
 
 ### Friction
 

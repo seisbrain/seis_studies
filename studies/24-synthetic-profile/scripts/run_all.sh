@@ -21,8 +21,9 @@ $PY scripts/01_truth.py           # data/{shots,noise}-*.npz; results/true_curve
 $PY scripts/02_baseline.py        # results/baseline.csv: stops if clean records do not give the truth
 $PY scripts/03_measure.py         # results/{curves,measured}.csv, data/stacks.npz
 $PY scripts/04_profiles.py        # results/{profiles,runs}.csv
-$PY scripts/05_compare.py         # results/{curve_accuracy,profile_accuracy,vs30,signs}.csv
+$PY scripts/05_compare.py         # results/{curve_accuracy,profile_accuracy,vs30,searches,signs,vp_rule}.csv
 $PY scripts/06_figures.py         # fig/
+$PY scripts/07_stopped_search.py  # results/stopped_search.csv
 
 # The original programs and other packages on the first draw.
 $PY scripts/40_oracles.py         # results/oracle_{summary,image,pair,models}.csv

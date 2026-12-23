@@ -16,6 +16,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import measuring  # noqa: E402
+from seis.core import velocity  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 DAY = 60 * case.HOURS
@@ -26,6 +27,9 @@ WAYS = {
 }
 SETTINGS = ("default", "smoother", "vp known")
 SMOOTHER = ("shots", "line, day", "shots and line")  # the ways that are also run with other settings
+#: The search often stops too early from the straight line with an hour of noise (section 4 of the
+#: page): the same with the ground below the last layer 1.2 times as fast at the start.
+FASTER = ("line, 1 h",)
 EXACT = "exact curve"  # the true curve for all waves of the shots and the line: what is left is the method's
 
 
@@ -51,6 +55,11 @@ def one(site, way, draw, start, setting, curve):
     options = measuring.smoother(model) if setting == "smoother" else {}
     if setting == "vp known":
         model, options = known(model, site), dict(vp_rule="fixed")
+    if setting == "faster below":
+        vs = model.vs.to_numpy(copy=True)
+        vs[-1] *= 1.2
+        vp = velocity.vp_from_vs(vs)
+        model = velocity.layered_model(model.depth, vp, vs, density=velocity.density_from_vp(vp))
     found, said = measuring.caught(lambda: measuring.inverted(curve, model, **options))
     labels = dict(site=site, way=way, draw=draw, start=start, setting=setting)
     tops = found.depth.to_numpy()
@@ -79,7 +88,7 @@ def main():
                 if len(line) < 5 and kind:
                     print(f"{site}, {way}, draw {draw}: no curve")
                     continue
-                settings = SETTINGS if way in SMOOTHER else SETTINGS[:1]
+                settings = SETTINGS if way in SMOOTHER else ("default", "faster below") if way in FASTER else SETTINGS[:1]
                 jobs += [(site, way, draw, start, setting, curve) for start in measuring.STARTS for setting in settings]
     with ProcessPoolExecutor(case.WORKERS) as pool:
         layers, runs = zip(*pool.map(one, *zip(*jobs)))

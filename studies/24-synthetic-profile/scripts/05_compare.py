@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Compare curves and profiles with the truth.
 
-Writes results/curve_accuracy.csv, profile_accuracy.csv, vs30.csv, signs.csv and vp_rule.csv. Errors
-are in % of the true velocity; the ranges are those of other draws of the noise (synthetic.coverage).
+Writes results/curve_accuracy.csv, profile_accuracy.csv, vs30.csv, searches.csv, signs.csv and
+vp_rule.csv. Errors are in % of the true velocity; the ranges are those of other draws of the
+noise (synthetic.coverage).
 """
 
 import sys
@@ -55,8 +56,13 @@ runs.assign(off=off, size=off.abs()).groupby(["site", "way", "setting", "start"]
     runs=("off", "size"), true=("true_vs30", "first"), median=("vs30", "median"), off=("off", "median"), largest=("size", "max"),
 ).round(1).reset_index().to_csv(RESULTS / "vs30.csv", index=False)
 
+# where the search for the best model stopped before it had it
+runs.assign(stopped=~runs.converged).groupby(["site", "way", "setting", "start"], sort=False).agg(
+    runs=("stopped", "size"), stopped=("stopped", "sum"), misfit=("misfit", "median"), largest_misfit=("misfit", "max"),
+).round(2).reset_index().to_csv(RESULTS / "searches.csv", index=False)
+
 # how far the rule for the P velocities moves the S velocities
-rule = layers[layers.depth == "all"].pivot(index=["site", "way", "start", "draw", "layer"], columns="setting", values="velocity").dropna()
+rule = layers[layers.depth == "all"].pivot(index=["site", "way", "start", "draw", "layer"], columns="setting", values="velocity").dropna(subset=["default", "vp known"])
 moved = 100 * (rule["default"] / rule["vp known"] - 1).abs()
 moved.groupby(level=["site", "way", "start"], sort=False).agg(["median", "max"]).round(2).reset_index().to_csv(RESULTS / "vp_rule.csv", index=False)
 
