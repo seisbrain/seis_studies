@@ -34,14 +34,17 @@ def main():
         for array in case.ARRAYS:
             x, data, step = records.read(records.path(array, source, offset))
             on = x <= case.LINE + 0.1
-            clipped = np.abs(data[on]) > case.CLIPPED if array == "geophones" else np.zeros((1, 1))
+            about = dict(array=array, source=source, offset=offset, channels=int(on.sum()), seconds=data.shape[1] * step)
+            held.append(about)
+            if array != "geophones":  # the cables' records were not checked for clipping
+                continue
+            clipped = np.abs(data[on]) > case.CLIPPED
             hit = clipped.any(axis=1)
-            held.append(dict(array=array, source=source, offset=offset, channels=int(on.sum()), seconds=data.shape[1] * step,
-                             clipped_channels=int(hit.sum()), clipped_to=x[on][hit].max() if hit.any() else np.nan,
-                             clipped_percent=100 * clipped.mean(), worst_channel_percent=100 * clipped.mean(axis=1).max()))
+            about |= dict(clipped_channels=int(hit.sum()), clipped_to=x[on][hit].max() if hit.any() else np.nan,
+                          clipped_percent=100 * clipped.mean(), worst_channel_percent=100 * clipped.mean(axis=1).max())
         image = records.shot("geophones", source, offset).dispersion_phase_shift(case.SPEEDS, normalize=None, **case.IMAGE)
         images.append(image.data / image.data.max(axis=0))  # each frequency to 1, as the picker does
-    pd.DataFrame(held).round(2).to_csv(RESULTS / "records.csv", index=False)
+    pd.DataFrame(held).round(2).astype({"clipped_channels": "Int64"}).to_csv(RESULTS / "records.csv", index=False)
     waves = np.array([20.0, 10.0, 5.0, 3.4, 3.0, 2.5, case.GAUGE])  # m; a cable gives the mean strain over its gauge length
     pd.DataFrame(dict(wave=waves, part_recorded=np.abs(np.sinc(case.GAUGE / waves)))).round(2).to_csv(RESULTS / "gauge.csv", index=False)
 

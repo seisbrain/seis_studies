@@ -105,7 +105,7 @@ def profiles():
         fig, axes = plt.subplots(1, 3, figsize=(8.0, 5.6), sharex=True, sharey=True, layout="constrained")
         hole, paper = data["borehole"], data["paper"]
         for ax, (modes, start_vp, name) in zip(axes, panels):
-            ax.fill_betweenx(paper.depth, paper.vs / 1.2, paper.vs * 1.2, color=t["muted"], alpha=0.25, lw=0, label="paper, and its scatter")
+            ax.fill_betweenx(paper.depth, paper.vs / 1.2, paper.vs * 1.2, color=t["muted"], alpha=0.25, lw=0, label="paper, within a factor of 1.2")
             ax.plot(paper.vs, paper.depth, color=t["muted"], lw=1.4)
             ax.step(np.r_[hole.vs, hole.vs.iloc[-1]], np.r_[hole.top, 21.0], where="pre", color=t["text"], lw=2.2, label="borehole")
             for start, line, label in (("curve", "-", "seis, start from the curve"), ("line", "--", "seis, start from a straight line")):

@@ -23,8 +23,10 @@ SPEEDS = 1 / np.linspace(1 / 100, 1 / 900, 300)  # m/s, evenly spaced in slownes
 IMAGE = dict(approx_resolution=0.5, approx_freq=(5.0, 90.0))  # Hz
 
 #: The frequencies of the paper's curves, 20 a decade (Hz), and the least number of shots for a mean.
+#: The paper asks for five values, of its 32 images a line (two kinds of image of each stacked shot).
 FREQUENCIES = 10 ** (np.arange(14, 37) / 20)
 LEAST_SHOTS = 3
+PAPERS_LEAST = 5
 
 #: A point (Hz, m/s) on the ridge of each mode, read once from the mean image of the geophones' shots
 #: (02_guide_points.py). The trial used points from the paper's Figure 9, so that figure was known by

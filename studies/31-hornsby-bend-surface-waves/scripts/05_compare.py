@@ -6,6 +6,7 @@ the borehole's.
 results/curve_accuracy.csv, defaults.csv, clipping.csv, profile_accuracy.csv.
 """
 
+import importlib
 import sys
 from pathlib import Path
 
@@ -14,6 +15,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
+
+three = importlib.import_module("03_curves")
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "results"
@@ -28,12 +31,16 @@ def beside(curves, other, on=KEYS):
     return both.assign(off=100 * (both.velocity / both.velocity_other - 1))
 
 
-def curve_accuracy(curves):
+def curve_accuracy(curves, picks):
     rows = []
+    each = pd.to_numeric(curves.shots, errors="coerce")  # how many; none where all are picked at once
+    curves = curves.assign(enough=each >= case.PAPERS_LEAST)
     curves = curves.assign(shots=np.where(curves.shots == "all", "all at once", "each, then the mean"))
     for (shots, way, array, mode), mine in curves.groupby(["shots", "way", "array", "mode"], sort=False):
         row = dict(shots=shots, way=way, array=array, mode=mode, frequencies=len(mine), first=mine.frequency.min(), last=mine.frequency.max(),
-                   shortest_wave=(mine.velocity / mine.frequency).min(), scatter_percent=(100 * mine["std"] / mine.velocity).median())
+                   shortest_wave=(mine.velocity / mine.frequency).min(),
+                   shortest_wave_5_shots=(mine.velocity / mine.frequency)[mine.enough].min(),
+                   scatter_percent=(100 * mine["std"] / mine.velocity).median())
         theirs = beside(mine, PUBLISHED)
         row |= dict(published=len(PUBLISHED.query("array == @array and mode == @mode")), in_common=len(theirs),
                     median_size=theirs.off.abs().median(), mean_size=theirs.off.abs().mean(), mean_off=theirs.off.mean(), largest=theirs.off.abs().max(),
@@ -42,6 +49,10 @@ def curve_accuracy(curves):
         if array != "geophones":
             line = beside(mine, curves[(curves.shots == shots) & (curves.way == way) & (curves.array == "geophones")], on=["mode", "frequency"])
             row |= dict(with_geophones=len(line), geophones_mean_size=line.off.abs().mean(), geophones_mean_off=line.off.mean(), geophones_largest=line.off.abs().max())
+            if shots != "all at once":  # the same over the shots that both lines have
+                alone = picks[(picks.way == way) & (picks["mode"] == mode)]
+                same = three.over_shared_shots(alone[alone.array == array], alone[alone.array == "geophones"])
+                row |= dict(same_shots=len(same), same_shots_mean_size=same.off.mean(), same_shots_largest=same.off.max())
         rows.append(row)
     return pd.DataFrame(rows).round(2)
 
@@ -62,8 +73,8 @@ def defaults(picks):
 
 
 def clipping(picks):
-    """The cables do not clip: the geophones' picks against theirs, shot by shot, beside how much of
-    the geophones' records is clipped."""
+    """The geophones' picks against the cables', shot by shot, beside how much of the geophones' records
+    is clipped. The cables' records were not checked."""
     mine = picks[picks.way == "guided, amplitudes"]
     keys = ["source", "offset", "mode", "frequency"]
     cable = mine[mine.array != "geophones"].groupby(keys, sort=False).velocity.mean().reset_index()
@@ -110,7 +121,7 @@ def profile_accuracy():
 
 def main():
     curves, picks = pd.read_csv(RESULTS / "curves.csv", dtype={"shots": str}), pd.read_csv(RESULTS / "picks.csv")
-    for name, table in (("curve_accuracy", curve_accuracy(curves)), ("defaults", defaults(picks)), ("clipping", clipping(picks)),
+    for name, table in (("curve_accuracy", curve_accuracy(curves, picks)), ("defaults", defaults(picks)), ("clipping", clipping(picks)),
                         ("profile_accuracy", profile_accuracy())):
         table.to_csv(RESULTS / f"{name}.csv", index=False)
         print(f"\n{name}\n{table.to_string(index=False)}")

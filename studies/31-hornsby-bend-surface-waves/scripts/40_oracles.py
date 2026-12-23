@@ -3,7 +3,8 @@
 """Other programs on the same records and models.
 
 1. swprocess images the same files with the authors' method. Its peaks are followed from the same
-   guide points, from each frequency to the nearest peak at the next, and averaged like seis's picks.
+   guide points, from each frequency to the nearest peak at the next, and averaged like seis's picks:
+   over all shots that each has, as laid down before the run, and over the shots that both have.
    results/oracle_image.csv, oracle_curves.csv.
 2. srfdis96 of Computer Programs in Seismology on the profiles that seis found: do they have the
    curves that seis says they have? results/oracle_models.csv.
@@ -33,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "results"
 SWPROCESS = 2.0     # %: the median difference of two mean curves, chosen before the run
 SRFDIS96 = 0.0003   # %: the largest difference of a velocity, the tolerance of seis's PORTING.md for it
-STEP = 0.06  # the most that a followed curve may change its velocity between two frequencies, 0.5 Hz apart
+STEP = 0.06  # our choice, not swprocess's: the most that a followed curve may change its velocity between two frequencies, 0.5 Hz apart
 
 
 def same_as_written():
@@ -70,7 +71,9 @@ def followed(found, point, shortest):
 def images():
     files = [(str(records.path(array, *shot)), case.LINE + 0.5 + shot[1]) for array in case.ARRAYS for shot in case.shots()]
     asked = dict(files=files, band=case.IMAGE["approx_freq"], speeds=(100.0, 900.0, 401))
-    run = subprocess.run([os.environ["SEIS_DISPERSION_PYTHON"], "-I", str(HERE / "elsewhere.py")], input=json.dumps(asked), capture_output=True, text=True)
+    alone = os.environ | {k: "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")}  # many threads only slow it down
+    run = subprocess.run([os.environ["SEIS_DISPERSION_PYTHON"], "-I", str(HERE / "elsewhere.py")], input=json.dumps(asked),
+                         capture_output=True, text=True, env=alone)
     if run.returncode:
         sys.exit(run.stderr[-2000:])
     answers = iter(json.loads(run.stdout.splitlines()[-1]))
@@ -118,23 +121,29 @@ def main():
             paper = b.merge(p, on="frequency", suffixes=("", "_p"))
             off, middle, each, far = (100 * (t[c] / t[d] - 1).abs() for t, c, d in (
                 (curves, "velocity_s", "velocity"), (curves, "median_s", "median"), (shots, "velocity_s", "velocity"), (paper, "velocity", "velocity_p")))
+            same = ours.over_shared_shots(on(mine), on(theirs)).off
             rows.append(dict(program="swprocess", array=array, mode=mode, frequencies=len(off), median=off.median(), largest=off.max(),
+                             same_shots=len(same), same_shots_median=same.median(), same_shots_largest=same.max(),
                              median_over_shots=middle.median(),
                              single_values=len(each), single_median=each.median(), single_over_5_percent=int((each > 5).sum()),
                              against_paper=len(far), paper_median=far.median(), shortest_wave=(b.velocity / b.frequency).min()))
     model = models()
-    model.round(4).to_csv(RESULTS / "oracle_models.csv", index=False)
+    saved = model.round(4)
+    saved.to_csv(RESULTS / "oracle_models.csv", index=False)
     off = 100 * (model.velocity / model.velocity_srfdis96 - 1).abs()
     rows.append(dict(program="srfdis96", array="profiles", frequencies=len(off), median=off.median(), largest=off.max()))
     out = pd.DataFrame(rows).round(5)
-    for c in ("mode", "single_values", "single_over_5_percent", "against_paper"):
+    for c in ("mode", "same_shots", "single_values", "single_over_5_percent", "against_paper"):
         out[c] = out[c].astype("Int64")
     out.to_csv(RESULTS / "oracle_summary.csv", index=False)
     curves = out[out.program == "swprocess"]
     held = {"swprocess": dict(what="median difference of a mean curve (%)", tolerance=SWPROCESS, largest=float(curves["median"].max()),
-                              curves=int(curves["median"].notna().sum()), curves_within=int((curves["median"] < SWPROCESS).sum())),
+                              curves=int(curves["median"].notna().sum()), curves_within=int((curves["median"] < SWPROCESS).sum()),
+                              largest_over_the_same_shots=float(curves.same_shots_median.max())),
             "srfdis96": dict(what="largest difference of a phase velocity (%)", tolerance=SRFDIS96, largest=float(out.largest.iloc[-1]),
                              velocities=len(model), velocities_within=int((off < SRFDIS96).sum()),
+                             same_at_four_decimals=int(((saved.velocity - saved.velocity_srfdis96).abs() < 5e-5).sum()),
+                             largest_m_per_s=round(float((model.velocity - model.velocity_srfdis96).abs().max()), 5),
                              # within 3 % of a mode's longest period it can miss the mode (PORTING.md)
                              not_found_by_srfdis96=int(model.velocity_srfdis96.isna().sum()))}
     (RESULTS / "oracle_tolerances.json").write_text(json.dumps(held, indent=2) + "\n")

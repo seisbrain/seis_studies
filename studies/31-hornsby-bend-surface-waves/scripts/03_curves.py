@@ -70,6 +70,15 @@ def mean_curves(picks):
     return mean[mean.shots >= case.LEAST_SHOTS]
 
 
+def over_shared_shots(picks, other):
+    """The means of two tables of picks over the shots that both have, and how far apart they are (%)."""
+    keys = ["mode", "frequency"]
+    both = picks.assign(frequency=picks.frequency.round(2)).merge(
+        other.assign(frequency=other.frequency.round(2)), on=["source", "offset", *keys], suffixes=("", "_other"))
+    mean = both.groupby(keys).agg(velocity=("velocity", "mean"), velocity_other=("velocity_other", "mean"), shots=("velocity", "size")).reset_index()
+    return mean[mean.shots >= case.LEAST_SHOTS].assign(off=lambda t: 100 * (t.velocity / t.velocity_other - 1).abs())
+
+
 def short_waves(images, array):
     """In how many shots the published fundamental mode has a peak within 5 %, and how high it is;
     and the same 12 % beside it, where no wave is expected."""
