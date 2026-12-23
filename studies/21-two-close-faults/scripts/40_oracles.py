@@ -1,12 +1,14 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""The oracles: the original hypoDD and GrowClust on the first draw, for each of the 8 default runs.
+"""The oracles: the original hypoDD and GrowClust on the first draw, for each of the 8 runs.
 
 Both get the inputs that seis's version got: the same first locations, model and differential
 times. The original hypoDD is a black box: its source is not read.
 
-Writes results/oracle_faults.csv (the page's numbers from each program) and oracle_events.csv
-(how far each event is from seis's place, once the shift of all is taken off both).
+Writes results/oracle_faults.csv (the page's numbers from each program), oracle_events.csv (how far
+each event is from seis's place, once the shift of all is taken off both; HypoDD's stated errors,
+seis's over the original's) and oracle_stated.csv (how often each program's stated errors of HypoDD
+hold the truth).
 """
 
 import os
@@ -52,15 +54,18 @@ def original(program, located, model, given):
             rows = hdd.ph2dt_differential_times(located, stations)
             ref_hdd.relocate(objects, stations, model, catalog_dt=rows, cross_dt=given, workdir=work)
             out = _read_reloc(Path(work) / "hypoDD.reloc")
-            out = out.assign(event_id=out.number.map(names), relocated=True)
+            wide = np.sqrt(-2 * np.log(0.05)) / 1.96  # of the error in each direction, to hold 95 % of a plane
+            out = out.assign(event_id=out.number.map(names), relocated=True, depth_uncertainty=out.z_error,
+                             horizontal_uncertainty=out[["x_error", "y_error"]].max(axis=1) * wide)
         else:
             rows = locate.catalog_differential_times(located)
             if given is not None:
-                rows = pd.concat([rows.assign(cc=0.0), given], ignore_index=True)
-            ref_grow.relocate(objects, stations, model, differential_times=rows, workdir=work)
+                rows = pd.concat([rows, given], ignore_index=True)
+            ref_grow.relocate(objects, stations, model, differential_times=rows, fill_cc=relocating.fill_cc(given), workdir=work)
             out = read_catalog(Path(work) / "out.growclust_cat")
             out = out.assign(event_id=out.evid.map(names), relocated=out.n_branch > 1)
-    out = out.set_index("event_id")[["latitude", "longitude", "depth", "relocated", "cluster"]].reindex(start.index)
+    keep = [c for c in ("latitude", "longitude", "depth", "relocated", "cluster", "horizontal_uncertainty", "depth_uncertainty") if c in out]
+    out = out.set_index("event_id")[keep].reindex(start.index)
     out["depth"] *= 1000.0
     return out.assign(relocated=out.relocated.eq(True), time=start.time).reset_index()
 
@@ -76,18 +81,26 @@ for model_name in case.given_models():
         for data, given in (("picks", None), ("picks and delays", measured[both])):
             for program in relocating.PROGRAMS:
                 labels = dict(case=name, model=model_name, data=data, program=program)
-                out.append(relocating.rows(relocating.relocate(program, some, stations, model, given), **labels, settings="seis"))
-                out.append(relocating.rows(original(program, some, model, given), **labels, settings="original"))
-table = measures.relative(pd.concat(out, ignore_index=True), events)
-found = measures.faults(table)
+                out.append(relocating.rows(relocating.relocate(program, some, stations, model, given), **labels, by="seis"))
+                out.append(relocating.rows(original(program, some, model, given), **labels, by="original"))
+out = pd.concat(out, ignore_index=True)
+table = pd.concat([measures.relative(g, events).assign(by=who) for who, g in out.groupby("by", sort=False)], ignore_index=True)
+found = pd.concat([measures.faults(g).assign(by=who) for who, g in table.groupby("by", sort=False)], ignore_index=True)
 found.round(4).to_csv(STUDY / "results" / "oracle_faults.csv", index=False)
 
 by = ["case", "model", "data", "program", "event"]
-ours, theirs = (table[table.settings == s].set_index(by) for s in ("seis", "original"))
+ours, theirs = (table[table.by == s].set_index(by) for s in ("seis", "original"))
 theirs = theirs.loc[ours.index]
 apart = pd.DataFrame(dict(
     horizontal=np.hypot(ours.east_error - theirs.east_error, ours.north_error - theirs.north_error),
-    depth=(ours.depth_error - theirs.depth_error).abs(), seis_relocated=ours.relocated, original_relocated=theirs.relocated))
-apart.round(2).reset_index().to_csv(STUDY / "results" / "oracle_events.csv", index=False)
-print(found[measures.RUN[:-1] + ["distance", "own_fault", "lost", "other_clusters"]].round(3).to_string())
+    depth=(ours.depth_error - theirs.depth_error).abs(), seis_relocated=ours.relocated, original_relocated=theirs.relocated,
+    **{f"{c}_ratio": ours[c] / theirs[c] for c in ("horizontal_uncertainty", "depth_uncertainty")}))
+apart.round(4).reset_index().to_csv(STUDY / "results" / "oracle_events.csv", index=False)
+hypodd = table[(table.program == "hypodd") & table.relocated]
+stated = hypodd.assign(depth_in=hypodd.depth_error.abs() <= hypodd.depth_uncertainty, epicentre_in=hypodd.horizontal_error <= hypodd.horizontal_uncertainty)
+stated = stated.groupby(["case", "model", "data", "by"], sort=False)[["epicentre_in", "depth_in"]].mean().reset_index()
+stated.round(4).to_csv(STUDY / "results" / "oracle_stated.csv", index=False)
+print(stated.round(3).to_string())
+print(apart.filter(like="ratio").groupby(by[:-1], sort=False).describe(percentiles=[0.5]).round(4).to_string())
+print(found[measures.RUN[:-1] + ["by", "distance", "own_fault", "lost", "other_clusters"]].round(3).to_string())
 print(apart.groupby(by[:-1], sort=False)[["horizontal", "depth"]].describe(percentiles=[0.5, 0.9]).round(1).to_string())

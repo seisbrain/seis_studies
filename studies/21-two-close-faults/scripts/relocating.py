@@ -18,8 +18,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 
 PROGRAMS = ("hypodd", "growclust")
-#: The settings with which each program states errors.
-STATING = {"hypodd": dict(solver="svd"), "growclust": dict(n_bootstrap=100, seed=1)}
 
 
 def layered(name):
@@ -51,17 +49,24 @@ def measured_delays(delays, located, number):
     return out.assign(dt=dt)
 
 
-def relocate(program, located, stations, model, delays=None, **settings):
+def relocate(program, located, stations, model, delays=None, n_bootstrap=0):
     """One row for each event, by the guide of each program: with the pick times it pairs
-    itself, and with `delays` too if given."""
+    itself, and with `delays` too if given. GrowClust states errors only with a bootstrap."""
     if program == "hypodd":
         times = hdd.ph2dt_differential_times(located, stations)
         times = times if delays is None else pd.concat([times, delays], ignore_index=True)
-        return hdd.relocate_tables(located, stations, model, differential_times=times, **settings)
+        return hdd.relocate_tables(located, stations, model, differential_times=times)
     times = locate.catalog_differential_times(located)
     if delays is not None:  # the coefficients alone say which events are joined first
-        times = pd.concat([times.assign(cc=0.0), delays], ignore_index=True)
-    return grow.relocate_tables(locate.events_table(located), stations, model, differential_times=times, **settings)
+        times = pd.concat([times, delays], ignore_index=True)
+    return grow.relocate_tables(locate.events_table(located), stations, model, differential_times=times,
+                                fill_cc=fill_cc(delays), n_bootstrap=n_bootstrap)
+
+
+def fill_cc(delays):
+    """What the pick times count as in GrowClust, which have no coefficient: alone all the same,
+    beside delays less than those."""
+    return 1.0 if delays is None else 0.0
 
 
 def rows(table, **labels):

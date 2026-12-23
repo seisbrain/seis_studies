@@ -17,7 +17,7 @@ import measures  # noqa: E402
 from synthetic import accuracy, coverage  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
-BY = ["case", "model", "data", "program", "settings"]
+BY = ["case", "model", "data", "program"]
 events = pd.read_csv(STUDY / "results" / "events.csv", parse_dates=["time"])
 table = measures.relative(pd.read_parquet(STUDY / "results" / "relocations.parquet"), events)
 table.to_parquet(STUDY / "results" / "relative.parquet")
@@ -36,7 +36,7 @@ accuracy(table, BY)[BY + ["events", "located", "horizontal_median", "horizontal_
 # What is stated, relative to the cluster: HypoDD's errors hold 95 %, the horizontal ones as an
 # ellipse whose longer half-axis is given; GrowClust's depth error is a median deviation, 50 %,
 # and its horizontal one has no level.
-stated = table[(table.settings == "stating errors") & table.relocated]
+stated = table[(table.model == "mean") & (table.program != "hypoinverse") & table.relocated]
 parts = [stated.assign(what="depth", ratio=stated.depth_error.abs() / stated.depth_uncertainty)]
 ellipse = stated[stated.program == "hypodd"]
 parts.append(ellipse.assign(what="epicentre", ratio=ellipse.horizontal_error / ellipse.horizontal_uncertainty))

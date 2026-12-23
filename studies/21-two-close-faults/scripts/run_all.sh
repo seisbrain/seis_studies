@@ -21,7 +21,7 @@ $PY scripts/06_figures.py         # fig/
 
 # The oracles: the original programs on the first draw. SEIS_BIN_DIR is the folder of the programs
 # that seis's scripts/build_reference.sh builds with SEIS_HYPODD=ON (REPRODUCE.md).
-$PY scripts/40_oracles.py         # results/oracle_{events,faults}.csv
+$PY scripts/40_oracles.py         # results/oracle_{events,faults,stated}.csv
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
@@ -37,5 +37,5 @@ fi
 
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "32bcee6680254628d083cd4ec2ed1b3715aa16b4" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "b0391ef01b225ad7b4bc9e25f64b84ac901086ca" \
   --program "ttcrpy=1.6.0" --program "GrowClust=53226cf" --program "HypoDD=2.1b"

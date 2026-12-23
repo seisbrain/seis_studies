@@ -74,7 +74,7 @@ if "--redraw" in sys.argv:
     raise SystemExit
 
 r = pd.read_parquet(RESULTS / "relative.parquet")
-r = r[(r.draw == 1) & (r.model == "mean") & (r.settings == "default") & r.relocated]
+r = r[(r.draw == 1) & (r.model == "mean") & r.relocated]
 true = pd.read_csv(RESULTS / "events.csv").set_index("event")
 r["depth"] = true.depth[r.event].to_numpy() + r.depth_error.to_numpy()
 truth = r[r.program == "hypoinverse"].drop_duplicates(["case", "event"]).assign(panel="The truth")
@@ -86,6 +86,6 @@ for panel, program, data in (("First locations (Hypoinverse)", "hypoinverse", "p
     panels.append(r[(r.program == program) & (r.data == data)].assign(panel=panel))
 save_figure("sections", sections, pd.concat(panels)[["case", "panel", "event", "fault", "across", "depth"]].round(1))
 
-f = pd.read_csv(RESULTS / "faults.csv").query("settings == 'default'")
+f = pd.read_csv(RESULTS / "faults.csv")
 f["row"] = [f"{'First locations' if p == 'hypoinverse' else DATA[d]},\n{MODEL[m]}" for p, d, m in zip(f.program, f.data, f.model)]
 save_figure("told_apart", told_apart, f[["case", "row", "program", "own_fault", "own_fault_least", "own_fault_most"]])

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 from synthetic import errors  # noqa: E402
 
-RUN = ["case", "model", "data", "program", "settings", "draw"]
+RUN = ["case", "model", "data", "program", "draw"]
 
 
 def relative(table, events):

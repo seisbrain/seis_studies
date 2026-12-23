@@ -36,7 +36,7 @@ out = []
 located = relocating.first_locations(tables, stations, model)
 for name, pair in case.CASES.items():
     some = relocating.some_of(located, pair, events)
-    labels = dict(case=name, model="right", data="exact", settings="default")
+    labels = dict(case=name, model="right", data="exact")
     out.append(relocating.start_rows(some, **labels, program="hypoinverse"))
     for program in relocating.PROGRAMS:
         out.append(relocating.rows(relocating.relocate(program, some, stations, model), **labels, program=program))
@@ -44,7 +44,7 @@ table = measures.relative(pd.concat(out), events)
 found = measures.faults(table)
 size = table.groupby(["case", "program"], sort=False)[["horizontal_error", "depth_error"]].agg(lambda e: e.abs().median())
 found = found.merge(size.reset_index(), on=["case", "program"])
-found.round(3).drop(columns=["model", "data", "settings", "draw"]).to_csv(STUDY / "results" / "baseline.csv", index=False)
+found.round(3).drop(columns=["model", "data", "draw"]).to_csv(STUDY / "results" / "baseline.csv", index=False)
 print(found.round(2).to_string())
 relocated = found[found.program != "hypoinverse"]
 if (relocated.distance - relocated.true_distance).abs().max() > LIMIT or relocated.lost.any():

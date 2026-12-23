@@ -1,7 +1,8 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """Every draw located, then relocated: two cases, two models, picks alone or with delays, two
-programs. The mean model once more with the settings that state errors.
+programs. GrowClust with the bootstrap that its stated errors need in the mean model only: it takes
+most of the time, and changes no place.
 
 Writes results/relocations.parquet (not committed): one row for each event of each run; and
 results/weight_zero.csv: the picks that Hypoinverse gave no weight in the first locations.
@@ -38,15 +39,13 @@ for number in range(1, case.DRAWS + 1):
             some = relocating.some_of(located, pair, events)
             both = measured.event_id_1.isin(some.events.event_id) & measured.event_id_2.isin(some.events.event_id)
             labels = dict(case=name, model=model_name)
-            out.append(relocating.start_rows(some, **labels, data="picks", program="hypoinverse", settings="default"))
+            out.append(relocating.start_rows(some, **labels, data="picks", program="hypoinverse"))
             for data, given in (("picks", None), ("picks and delays", measured[both])):
                 for program in relocating.PROGRAMS:
-                    runs = {"default": {}} | ({"stating errors": relocating.STATING[program]} if model_name == "mean" else {})
-                    for settings, options in runs.items():
-                        start = time.perf_counter()
-                        table = relocating.relocate(program, some, stations, model, given, **options)
-                        spent[program, settings] = spent.get((program, settings), 0) + time.perf_counter() - start
-                        out.append(relocating.rows(table, **labels, data=data, program=program, settings=settings))
-    print(f"draw {number}:", {" ".join(k): round(v, 1) for k, v in spent.items()}, "s so far", flush=True)
+                    start = time.perf_counter()
+                    table = relocating.relocate(program, some, stations, model, given, n_bootstrap=100 if model_name == "mean" else 0)
+                    spent[program] = spent.get(program, 0) + time.perf_counter() - start
+                    out.append(relocating.rows(table, **labels, data=data, program=program))
+    print(f"draw {number}:", {k: round(v, 1) for k, v in spent.items()}, "s so far", flush=True)
 pd.concat(out, ignore_index=True).to_parquet(STUDY / "results" / "relocations.parquet")
 pd.DataFrame(unused).to_csv(STUDY / "results" / "weight_zero.csv", index=False)
