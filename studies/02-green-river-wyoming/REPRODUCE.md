@@ -32,7 +32,7 @@ The study ran on seis 0.0.1 at commit 7b33ba50f331f06ae796c0f90014bcf1226708f7. 
 
    `scripts/run_all.sh` builds two more programs from `SEIS_SOURCE` into `build/`, experiments, not oracles, that test explanations of the differences:
 
-   - `scripts/39_build_hyp2000_double.sh`: hyp2000 with every real in double precision (`-freal-4-real-8`);
+   - `scripts/39_build_hyp2000_double.sh`: hyp2000 with every real in double precision (`-freal-4-real-8`) and its angle constants in full;
    - `scripts/47_build_growclust_f64.sh`: GrowClust the same way (`-fdefault-real-8 -fdefault-double-8`, with the two edits seis's own double-precision test build makes).
 
    `HYPODD_F64_BIN_DIR` names a hypoDD with every real in double precision, built with the same two compiler flags (its source is not read or changed; keep the build output out of view, since compiler messages quote source lines):

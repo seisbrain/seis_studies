@@ -45,9 +45,9 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
   - The 1995 and 2000 UUSS EH records are clipped: 27 of the 30 EH channels of 1995 and all 26 of 2000. That leaves two broadband P spectra for 2000, with an Mw of 3.89 against the moment tensor's 4.27, and no usable magnitude for the ML 5.2 collapse of 1995.
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: Hypoinverse 1.41 — differs: not explained
+## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The original hyp2000 1.41, on the inputs seis got, gives the same picture: with station terms, a median RMS above each event's best depth of at most 0.01 s from 0 to 1 km, 0.04 s at 3 km and 0.09 s at 6 km, an RMS cut from 0.32 to 0.10 s by the terms, and epicentres a median 1.01 km from UUSS (seis 1.06 km). Of the 4,783 solutions that both programs have, 4,499 are within seis's tolerances or its rule for iterations that diverge, 259 differ through documented causes, and 25, up to 27.4 km apart, are not explained ([seis#81](https://github.com/seisbrain/seis/issues/81); section 3's note).
+The original hyp2000 1.41, on the inputs seis got, gives the same picture: with station terms, a median RMS above each event's best depth of at most 0.01 s from 0 to 1 km, 0.04 s at 3 km and 0.09 s at 6 km, an RMS cut from 0.32 to 0.10 s by the terms, and epicentres a median 1.01 km from UUSS (seis 1.06 km). Of the 4,783 solutions that both programs have, 4,499 are within seis's tolerances or its rule for iterations that diverge, and the other 284 differ through documented causes (section 3's note).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -183,9 +183,20 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
 ![ComCat, seis Hypoinverse with terms, and NonLinLoc epicentres, with permit areas and mine sites; bottom panel: the Little America cluster with the NonLinLoc PDF samples. The Granger mine-site point is from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.](fig/locations_map.png){#fig-locations-map fig-alt="Two stacked maps. Top: UUSS, Hypoinverse and NonLinLoc epicentres since 2018 with the permit outlines, joined per event; the seis locations stay close to UUSS. Bottom: the Little America cluster, where both seis locators fall inside the cloud of NonLinLoc probability samples, several kilometres wide east to west."}
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: Hypoinverse 1.41 — differs: not explained
+## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The original hyp2000 1.41, on the picks, stations, model, delays and settings seis got, in all 40 settings of the section: 4,783 solutions that both programs have, of the 121 events with picks. 2,883 are within seis's tolerances (0.1 km, 0.015 s, RMS 0.006 s; those for free depths, used for all runs) and 1,616 more within its rule for iterations that diverge (1.5 km). Of the other 284, 259 (up to 268 km apart) settle with causes that [`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hypoinverse/PORTING.md) documents: the rounding of the original's files, the deviations that seis's legacy mode reverts, and the original's single precision and printed RMS. The other 25 are not explained, 7 of them among the 81 events here; the worst is 27.4 km from seis's (50152030, fixed at 1 km without terms). The original's single precision may be behind them too ([seis#81](https://github.com/seisbrain/seis/issues/81)), but they were not traced one by one.
+The original hyp2000 1.41, on the picks, stations, model, delays and settings seis got, in all 40 settings of the section: 4,783 solutions that both programs have, of the 121 events with picks. 3,189 are within the tolerances of seis's own tests, which are 0.1 km, 0.015 s and an RMS 0.006 s apart (0.012 s for fixed depths), and 1,310 more within its rule for iterations that diverge (1.5 km). The other 284, up to 268 km apart, all settle with causes that [`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hypoinverse/PORTING.md) documents, one step at a time:
+
+| What is taken away | Solutions it settles |
+|---|---|
+| The rounding of the original's files (seis reads the same files) | 36 |
+| That and the deviations that seis's legacy mode reverts | 178 |
+| Those and the original's single precision (compiled in double precision) | 57 |
+| A tie of the RMS that the original prints to 0.01 s, by which the best trial depth is chosen | 13 |
+
+Double precision needs the constants for angles in full, too: the original writes them with six digits, and with those left as they are 25 solutions stayed unexplained, up to 27.4 km apart. That is the cause known from [seis#81](https://github.com/seisbrain/seis/issues/81).
+
+Some limits were made wider after a first look at the results, to those that seis's tests state for fixed depths: RMS from 0.006 to 0.012 s, a reading's residual from 0.025 to 0.03 s and its weight from 0.04 to 0.12. With the earlier ones 2,883 solutions are within the tolerances and 1,616 more within the rule for diverging iterations, the same 4,499 together. And one solution (80146951) counts as documented only since the check looks for ties of the printed RMS among the depths of the double-precision original, too.
 
 The section's numbers from the original, with terms: epicentres a median 1.01 km from UUSS (5–95 %: 0.25–3.28 km; seis 1.06 and 0.26–3.20 km), RMS 0.10 s (seis 0.101), median ERH 400 m and ERZ 830 m (seis 422 and 847), 25 "#" remarks (seis 25), and 10 of 81 events less than 50 m below the top (seis 14). Its own station terms are within 0.016 s of seis's.
 
@@ -424,9 +435,9 @@ Sources: [`results/oracle_sourcespec.json`](https://github.com/seisbrain/seis_st
 The observed values are in [`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/acceptance.json). The study's own count marks a channel as clipped when more than 20 of its samples are within 2 % of its peak; a channel it does not mark can be clipped as well (section 6).
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: hyp2000 1.41, NLLoc 7.1.07 — differs: not explained
+## Oracle: hyp2000 1.41, NLLoc 7.1.07 — differs: documented deviation
 
-The original programs reach the same picture of depth: hyp2000's median RMS above each event's best depth stays within its 0.01 s print unit from 0 to 1 km, and NLLoc prints seis's hypocentres, with a PDF as wide. 25 of hyp2000's 4,783 solutions, up to 27.4 km apart, are not explained: [seis#81](https://github.com/seisbrain/seis/issues/81) (section 3's notes).
+The original programs reach the same picture of depth: hyp2000's median RMS above each event's best depth stays within its 0.01 s print unit from 0 to 1 km, and NLLoc prints seis's hypocentres, with a PDF as wide. Where hyp2000's 4,783 solutions differ by more than seis's tests allow, documented causes account for it (section 3's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
