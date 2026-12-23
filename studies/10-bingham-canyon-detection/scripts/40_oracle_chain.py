@@ -27,7 +27,7 @@ import obsplus
 import obspy
 import pandas as pd
 from obspy.geodetics import gps2dist_azimuth
-import seis.waveform as wf
+import seis
 from seis import core, pick
 from seis.core import velocity
 import seis.associate.octo as octo
@@ -73,18 +73,19 @@ for tr in records:  # 01_bingham.py's merge of identical overlaps (it checked th
             pieces[-1] = a + tr
             continue
     pieces.append(tr)
-st = wf.from_obspy(obspy.Stream(pieces))
+st = seis.spool(obspy.Stream(pieces))
 minimum = 4
 zlim = (-3000, 20000)
 vp = np.array([3400, 5900, 6400, 7500, 7900])
 model = velocity.layered_model(np.array([0, 1400, 15500, 25400, 42000]) - 1500, vp, vp / 1.74)
-table = octo.station_tables(model, inv, xdist=200000, depth_range=zlim)
+table = octo.station_tables(model, inv, max_distance=200000, depth_range=zlim)
 response = dict(output="VEL", pre_filt=(.3, .6, 25, 40), water_level=60, zero_mean=False, taper=False)
 band = dict(freqmin=2, freqmax=15, corners=4, zerophase=False)
-association = dict(depth_range=zlim, n_picks=minimum, n_p_picks=minimum, n_s_picks=0, n_p_and_s_picks=0)
-vel = st.detrend("linear").taper(.05, max_length=1).remove_response(inv, **response)
+association = dict(depth_range=zlim, min_picks=minimum, min_p_picks=minimum, min_s_picks=0, min_p_and_s_picks=0)
+# (A taper of 0.99 s has 100 samples at each end, those of ObsPy's max_length=1.)
+vel = co.as_obspy(st.detrend("time").taper(time=(.99, "s")).remove_response(inv, **response)).sort()
 vertical = vel.select(component="Z")
-filtered = vertical.filter("bandpass", **band)
+filtered = seis.spool(vertical).tr.filter("bandpass", **band)
 raw = pick.filterpicker(filtered).sort_values("time").reset_index(drop=True)
 triggers = pd.read_csv(OUT / "triggers.csv", dtype={"location": str}, keep_default_na=False)
 codes = ["network", "station", "location", "channel", "phase_hint"]
@@ -110,11 +111,11 @@ response_rows = co.compare_traces(vel, theirs)
 response_rows.to_csv(OUT / "oracle_response.csv", index=False)
 
 # --- Stage 2: band-pass of seis's verticals ------------------------------------------------------
-bandpass_rows = co.compare_traces(filtered, co.obspy_bandpass(vertical, **band))
+bandpass_rows = co.compare_traces(co.as_obspy(filtered), co.obspy_bandpass(vertical, **band))
 bandpass_rows.to_csv(OUT / "oracle_bandpass.csv", index=False)
 
 # --- Stage 3: FilterPicker on seis's filtered verticals -----------------------------------------
-picks = co.filterpicker(filtered)
+picks = co.filterpicker(co.as_obspy(filtered))
 seis_picks = picks[picks.source == "seis"]
 assert (np.sort(seis_picks.time.to_numpy()) == np.sort(pd.to_datetime(triggers.time).to_numpy())).all()  # the same picks as the study's
 picks.to_csv(OUT / "oracle_picks.csv", index=False)
@@ -345,7 +346,7 @@ def within(observed, tolerance):
 fp = pick_summary["default"]
 summary = dict(
     oracles=dict(response="ObsPy 1.5.2", picks="filterpicker 1.1.0 (Bagagli's NumPy reimplementation of FilterPicker)",
-                 association="PyOcto 0.2.2", location="Hypoinverse 1.41 (hyp2000, seis 12fec0c vendor/, line endings only)"),
+                 association="PyOcto 0.2.2", location="Hypoinverse 1.41 (hyp2000, seis a7a8943 vendor/, line endings only)"),
     response=dict(tolerance=1e-9, traces=len(response_rows), observed=float(response_rows.relative.max()),
                   identical_samples=int(response_rows.identical.sum()), samples=int(response_rows.samples.sum()),
                   verdict=within(float(response_rows.relative.max()), 1e-9)),

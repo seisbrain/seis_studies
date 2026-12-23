@@ -103,17 +103,14 @@ def obspy_velocity(raw: obspy.Stream, inventory, response: dict) -> obspy.Stream
     return st
 
 
-def as_obspy(stream) -> obspy.Stream:
-    """seis's traces as ObsPy traces (copies of the data, the same header codes and times)."""
-    return obspy.Stream([obspy.Trace(np.array(tr.data, dtype=float), header=dict(
-        network=tr.stats.network, station=tr.stats.station, location=tr.stats.location,
-        channel=tr.stats.channel, starttime=tr.stats.starttime, sampling_rate=tr.stats.sampling_rate))
-        for tr in stream])
+def as_obspy(spool) -> obspy.Stream:
+    """seis's samples, a spool as ObsPy's stream."""
+    return spool.to_obspy()
 
 
 def obspy_bandpass(stream, **band) -> obspy.Stream:
-    """ObsPy's `filter("bandpass", ...)` of seis's traces."""
-    st = as_obspy(stream)
+    """ObsPy's `filter("bandpass", ...)` of the traces of `stream`, on a copy."""
+    st = stream.copy()
     st.filter("bandpass", **band)
     return st
 
@@ -126,7 +123,7 @@ def _times(tr, index):
 
 def filterpicker(stream):
     """seis's FilterPicker (default and `legacy_filterpicker110=True`) and filterpicker 1.1.0 on
-    every trace of `stream` (seis's defaults; 1.1.0 with the same settings): one row per pick and
+    every trace of `stream`, an ObsPy stream (seis's defaults; 1.1.0 with the same settings): one row per pick and
     source, with its sample, time, uncertainty and band."""
     rows = []
     for tr in stream:
@@ -225,14 +222,14 @@ class Octo:
             # checked against the model seis searched with on a grid of sources and stations.
             assert model.datum == 0.0, "PyOcto's tables start at sea level"
             r = call["resolve"]
-            table = octo.travel_time_table(source, delta=float(octo_core.DEFAULTS.value("table_spacing", r["table_spacing"])),
-                                           xdist=r["xdist"], zdist=r["zdist"],
+            table = octo.travel_time_table(source, grid_spacing=float(octo_core.DEFAULTS.value("grid_spacing", r["grid_spacing"])),
+                                           max_distance=r["max_distance"], max_depth=r["max_depth"],
                                            solver=octo_core.DEFAULTS.value("solver", r["solver"]))
             surface = [float(velocity_at(source, 0.0, phase)) for phase in "PS"]
             again = octo.TravelTimeModel.table(table, tolerance, surface_p_velocity=surface[0],
                                                surface_s_velocity=surface[1])
-            x = np.linspace(0, r["xdist"] * 0.7, 15)
-            zz = np.linspace(0, r["zdist"] * 0.9, 15)
+            x = np.linspace(0, r["max_distance"] * 0.7, 15)
+            zz = np.linspace(0, r["max_depth"] * 0.9, 15)
             gx, gz = (np.ascontiguousarray(g.ravel()) for g in np.meshgrid(x, zz))
             for phase in "PS":
                 for station_depth in (-2000.0, 0.0):
@@ -253,10 +250,13 @@ class Octo:
         settings = {k: v for k, v in kw.items() if k in octo_core._SETTINGS and v is not None}  # the core's
         assert not settings.get("legacy_pyocto"), "PyOcto has no legacy mode"
         settings.pop("legacy_pyocto", None)
+        for k in ("picks", "p_picks", "s_picks", "p_and_s_picks"):  # PyOcto's names
+            if f"min_{k}" in settings:
+                settings[f"n_{k}"] = settings.pop(f"min_{k}")
         for k in ("min_node_size", "min_node_size_location"):
             if k in settings:
                 settings[k] /= 1000
-        assert kw.get("station_p_residual") is None and kw.get("station_s_residual") is None
+        assert kw.get("station_p_delay") is None and kw.get("station_s_delay") is None
         ids = np.asarray(call["ids"], dtype=object)
         stations = pd.DataFrame({"id": ids, "x": sx / 1000, "y": sy / 1000, "z": sz / 1000})
         rows = np.flatnonzero(station >= 0)
