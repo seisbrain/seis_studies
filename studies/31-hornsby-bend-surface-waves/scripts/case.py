@@ -27,7 +27,8 @@ FREQUENCIES = 10 ** (np.arange(14, 37) / 20)
 LEAST_SHOTS = 3
 
 #: A point (Hz, m/s) on the ridge of each mode, read once from the mean image of the geophones' shots
-#: (02_guide_points.py), not from the paper. The same for every shot and all three lines.
+#: (02_guide_points.py). The trial used points from the paper's Figure 9, so that figure was known by
+#: then. The same for every shot and all three lines.
 GUIDE = {0: (15.0, 207.0), 1: (22.0, 277.0), 2: (25.0, 399.0)}
 
 GAUGE = 2.04      # m, of both cables

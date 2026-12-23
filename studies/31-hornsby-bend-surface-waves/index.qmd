@@ -1,6 +1,6 @@
 ---
 title: "Hornsby Bend: geophones and fibre cables"
-finding: "Told to keep the amplitudes, seis gives the published velocities of three wave modes on geophones and on two fibre cables within 3 % (medians), but only down to waves of 3 to 5 m, where the paper reaches 2 to 3.4 m; the S velocities found from them were up to 2 times off with the default P velocities."
+finding: "Told to keep the amplitudes, seis gives the published velocities of three wave modes on geophones and on two fibre cables within 3 % (medians), but only down to waves of 3 to 5 m, where the paper reaches 2 to 3.4 m; the S velocities found from them were up to 2 times off when the start model had P velocities for rock."
 subtitle: "Hammer and vibrator shots of 18 December 2020"
 description: "Phase velocities of surface waves from the same shots on a line of geophones and on two fibre cables, and the S velocities below, against a published study and a borehole."
 region: "Austin, Texas, USA"
@@ -33,12 +33,12 @@ You strike the ground beside a line of geophones, or beside a fibre cable, and w
 - **Give `normalize=None` and all shots at once.** That was the largest gain, and seis then took mode 0 on all three lines without being told where it is.
 - **Geophones and cables agree** within 1.4 to 2.6 % for each mode, and nothing had to be converted.
 - **The shortest waves are missing.** So seis says less about the first metre than the paper does.
-- **The S velocities depend on the P velocities you give.** With seis's default, three modes gave a profile up to 2 times off. Mode 0 alone, with P velocities from a borehole, came within 8 and 14 % of the borehole in the median.
+- **The S velocities depend on the P velocities of the start model.** With those of `vp_from_vs()`, a rule for rock, three modes gave a profile up to 2 times off. Mode 0 alone, with P velocities from a borehole, came within 8 to 14 % of the borehole in the median.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: srfdis96 of CPS 3.30 — agrees within tolerance
 
-seis and the original compute the same curves for the profiles found here: 1,301 of 1,302 velocities, the largest difference 0.0001 % where 0.0003 % is allowed, and one that `srfdis96` does not find ([section 4](#profiles)). The images, the picks and the search for the profile are seis's own methods. swprocess, the authors' program, was run on the same files as a second opinion ([section 3](#curves)).
+seis and the original compute the same curves for the profiles found here: 2,610 of 2,612 velocities, the largest difference 0.0001 % where 0.0003 % is allowed, and two that `srfdis96` does not find ([section 4](#profiles)). The images, the picks and the search for the profile are seis's own methods. swprocess, the authors' program, was run on the same files as a second opinion ([section 3](#curves)).
 :::
 
 ## 1. Data
@@ -56,12 +56,12 @@ The records are published [2]: 48 geophones 2 m apart, and two cables beside the
 
 ![Mean images of the 16 shots: dark where the channels agree on a velocity. Dots are what seis picks from all shots at once, above without options (nothing on the geophones), below with `normalize=None`, and with a point given for each mode.](fig/images.png){#fig-images fig-alt="Six panels of phase velocity (100 to 600 m/s) over frequency (5 to 60 Hz): the three lines, without options in the top row and with normalize=None in the bottom row. In the top row the ridge of mode 0 fades above 25 Hz, and picks lie on it only from 9.5 to 15.5 Hz on the two cables. In the bottom row the ridge goes on to 40 Hz and more. Picks follow mode 0 from 340 m/s at 8 Hz to 155 m/s at 31 to 37 Hz on all three lines, and mode 1 above it. Mode 2 is picked on the geophones and the AFL cable but not on the NanZee cable."}
 
-The steps are those of seis's guide: 300 trial velocities, evenly spaced in slowness, and one image for each shot, from 5 to 90 Hz. The options were settled in a trial on 11 of the 16 shots, and not changed after the first run on all of them. The picks from all shots at once, which is how the guide does it, were added after that run.
+The steps are those of seis's guide: 300 trial velocities, evenly spaced in slowness, and one image for each shot, from 5 to 90 Hz. The options were settled in a trial on 11 of the 16 shots, and not changed after the first run on all of them. The trial used points from the paper's Figure 9, so that figure was known when the points below were read from the study's own image. The picks from all shots at once, which is how the guide does it, were added after that run.
 
 - **Why the defaults stop early.** They count every channel alike. The slow, short waves fade along the line: at 30 to 45 Hz the far end moves 0.2 to 12 % as much as the near end ([`results/far_end.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/far_end.csv)). What is left there still counts fully, and it hides them. On the first 30 m alone, the median shot reaches 4.8 to 5.7 m with all channels counted alike too, against 7.8 to 9.4 m on the whole line ([`results/near_and_far.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/near_and_far.csv)). With `normalize=None` a strong channel counts more.
 - **What it costs.** The height of a peak is then no longer a measure of how well the channels agree: in each image the best at each frequency is 1. So `min_height` can't keep noise out. Draw the picks on the image.
 - **The strongest mode isn't always the lowest.** For single shots without options it was mode 1 or 2 in 14 of 48 cases, mostly with the source 40 m away. seis warned of a second curve in 9 of them ([`results/defaults.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/defaults.csv)).
-- **Points for the modes.** The mean image of the geophones shows three ridges. One point on each was read from it, once, and not from the paper: 207 m/s at 15 Hz, 277 at 22 Hz, 399 at 25 Hz ([`results/guide_points.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/guide_points.csv)). They serve as `guide` for all shots and all three lines, with `min_height=0.3`, as in seis's guide, and `wavelengths` from 2 m (geophones) or 2.5 m (cables) to 47 m, half the line. With all shots at once, mode 1 is then 0.5 to 1.0 % off the paper in the median. Mode 2 is 0.6 % off on the geophones and 3.9 % on the AFL cable, and is not found on the NanZee cable.
+- **Points for the modes.** The mean image of the geophones shows three ridges. One point on each was read from it, once: 207 m/s at 15 Hz, 277 at 22 Hz, 399 at 25 Hz ([`results/guide_points.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/guide_points.csv)). They serve as `guide` for all shots and all three lines, with `min_height=0.3`, as in seis's guide, and `wavelengths` from 2 m (geophones) or 2.5 m (cables) to 47 m, half the line. With all shots at once, mode 1 is then 0.5 to 1.0 % off the paper in the median. Mode 2 is 0.6 % off on the geophones and 3.9 % on the AFL cable, and is not found on the NanZee cable.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — seis's own way to pick; compared in section 3
@@ -104,22 +104,31 @@ The 3.5 % of mode 0 on the geophones, over the 2 % allowed, comes from which sho
 
 ## 4. The S velocities below {#profiles}
 
-![S velocity by depth from the curves of the NanZee cable, from two start models, against the borehole and the paper's median profile with its scatter, a factor of 1.2.](fig/profiles.png){#fig-profiles fig-alt="Three panels of S velocity over depth to 30 m. With three modes and default P velocities, the profile jumps to 465 m/s at 5 m and falls back to 220 m/s at 10 m, far below the borehole and the paper. With three modes and measured P velocities it still jumps, between 110 and 370 m/s at 3 to 4 m, and is close to the borehole below 11 m. With mode 0 alone and measured P velocities it rises smoothly from 160 to 440 m/s and stays close to the borehole down to 20 m. Below 20 m the two start models part."}
+![S velocity by depth from the curves of the NanZee cable, from two start models, against the borehole and the paper's median profile with its scatter, a factor of 1.2. All with the default `vp_rule`.](fig/profiles.png){#fig-profiles fig-alt="Three panels of S velocity over depth to 30 m. With three modes and a start model with P velocities for rock, the profile jumps to 465 m/s at 5 m and falls back to 220 m/s at 10 m, far below the borehole and the paper. With three modes and measured P velocities it still jumps, from 130 to 310 m/s at 3.5 m, falls back to 240 m/s at 8 m, and is close to the borehole below 11 m. With mode 0 alone and measured P velocities it rises smoothly from 160 to 430 m/s and stays close to the borehole down to 20 m. Below 20 m the two start models part."}
 
-`invert_dispersion` gets the mean curves of the NanZee cable, as in the paper, and 20 layers down to 30 m. It starts from the two models of seis's documentation: one made from the curve, and one straight line. What should have come out was a profile within a factor of 1.2 of the paper's from 1 to 20 m. **None did** ([`results/profile_accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/profile_accuracy.csv)):
+`invert_dispersion` gets the mean curves of the NanZee cable, as in the paper, and 20 layers down to 30 m. It starts from the two models of seis's documentation: one made from the curve, and one straight line. What should have come out was a profile within a factor of 1.2 of the paper's from 1 to 20 m. **None did;** the best was at 54 % of the depths, the worst at 13 % ([`results/profile_accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/profile_accuracy.csv)). Against the borehole:
 
-- **Three modes, default P velocities:** up to 2.0 times off the paper, and within 1.2 at 13 to 31 % of the depths. The default takes P velocities from S velocities by a rule for rock, which gives 1,200 m/s and more. The borehole has 305 to 989 m/s. The curves are fitted well, and both start models give the same wrong profile. The only warning comes earlier, from the function that makes the start model: its P velocities are outside the range of the rule.
-- **Three modes, measured P velocities** (`vp_rule="fixed"`): within 1.2 at 38 to 49 % of the depths. The jumps at 3 to 4 m stay, so they come with the higher modes.
-- **Mode 0 alone, measured P velocities:** smooth, and the nearest to the borehole. It is 8 and 14 % off in the median, for the two starts, and at most 1.5 times, at 6.5 m, where the borehole has a step. With the default P velocities it is 18 and 22 % off.
+| P velocities of the start model | `vp_rule` | Three modes | Mode 0 alone |
+|---|---|---|---|
+| `vp_from_vs()` | default | 26, 21 % (2.0) | 18, 22 % (1.6) |
+| `vp_from_vs()` | `"fixed"` | 26, 20 % (2.1) | 17, 22 % (1.6) |
+| **measured in the borehole** | default | **11, 13 % (1.5)** | **8, 12 % (1.5)** |
+| measured in the borehole | `"fixed"` | 15, 21 % (1.6) | 8, 14 % (1.5) |
 
-The paper's own curves give the same picture, so the picks are not to blame. The authors too could not match all three modes at every frequency, and name ground that changes along the line as a possible reason.
+: How far the S velocities are from the borehole's between 1 and 20 m: the median for the start from the curve and from the straight line, and the largest factor. {#tbl-profiles}
+
+- **The P velocities of the start model decide.** `vp_from_vs()` is a rule for rock and gives 1,200 m/s and more, where the borehole has 305 to 989 m/s. Both starts then lead to much the same wrong profile, and it fits the curves well. `density_from_vp()` does warn that these velocities are outside its range.
+- **`vp_rule` comes second.** The default passes through the start model's P velocities, so it keeps what is wrong in them.
+- **The higher modes bring a jump at 3 to 5 m and a fall below it,** with either kind of P velocities. Mode 0 alone gives a smooth profile, the nearest to the borehole.
+
+With the paper's own curves, three modes are 27 to 34 % off the paper's profile with `vp_from_vs()`, and 12 to 14 % with measured P velocities, so the picks are not to blame. The authors too could not match all three modes at every frequency, and name ground that changes along the line as a possible reason.
 
 **Neither yardstick is the truth.** Between 20 and 45 Hz the borehole's layers would make mode 0 13 to 16 % slower than it was measured, and the paper's median profile 8 to 13 % faster ([`results/references.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/references.csv)). A borehole is one place, and a line averages over 94 m. The paper's profile is the median of 1,000, which need not fit the curves itself. The two are 15 % apart in the median.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: srfdis96 of CPS 3.30 — agrees within tolerance
 
-The first three modes of all 16 profiles between 6 and 60 Hz, 1,302 velocities: at 1,301 the largest difference is 0.0001 %, where [seis's PORTING.md](https://github.com/seisbrain/seis/blob/1e99bfe49926b8dd5e358d983ac52949eb7a425a/crates/seis-surface/PORTING.md) allows 0.0003 %, as `srfdis96` stops its search at one part in a million. At one, 0.2 % short of the longest period of its mode, `srfdis96` finds no mode, as that document says can happen ([`results/oracle_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/oracle_models.csv)). `srfdis96` [5] ran with steps of 0.25 m/s, as with its usual 5 m/s it can miss modes that lie close together.
+The first three modes of all 32 profiles between 6 and 60 Hz, 2,612 velocities: at 2,610 the largest difference is 0.0001 %, where [seis's PORTING.md](https://github.com/seisbrain/seis/blob/1e99bfe49926b8dd5e358d983ac52949eb7a425a/crates/seis-surface/PORTING.md) allows 0.0003 %, as `srfdis96` stops its search at one part in a million. At two, less than 0.5 % short of the longest period of their mode, `srfdis96` finds no mode, as that document says can happen ([`results/oracle_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/oracle_models.csv)). `srfdis96` [5] ran with steps of 0.25 m/s, as with its usual 5 m/s it can miss modes that lie close together.
 
 The search for a profile is seis's own and has no original. The paper searched 300 million models with another program.
 :::
@@ -139,7 +148,7 @@ higher = surface.pick_dispersion(
 ```
 
 - **On a cable,** convert nothing, and give `wavelengths` from one and a half times the gauge length on.
-- **On soil,** give the P velocities if you have them, with `vp_rule="fixed"`, and begin with mode 0 alone. Distrust the profile where two start models disagree. That they agree is no proof: here they agreed on the worst one.
+- **On soil,** put measured P velocities into the start model. `vp_from_vs()` is for rock; `vp_rule` comes second. Begin with mode 0 alone. Distrust the profile where two start models disagree. That they agree is no proof: here they agreed on the worst one.
 
 What this does not show: other ground, weak sources such as traffic, or a cable that lies loose in a duct.
 
@@ -161,9 +170,9 @@ Each line repeats a result of sections 2 to 4, whose callouts compare them with 
 
 No bugs. Friction:
 
-- seis's guide doesn't mention `normalize=None`, which made the largest difference here.
+- seis's guide didn't mention `normalize=None`, which made the largest difference here. Since added to the guide.
 - The default shortest wave of the picker, twice the distance of the channels, is the gauge length of these cables, where they record nothing.
-- `invert_dispersion` gave a profile 2 times off, on soil and with its default rule for P velocities, and warned of nothing. Its documentation does advise `vp_rule="fixed"` on soft ground.
+- The documented way to a start model, `vp_from_vs()`, led to a profile 2 times off here, as it is for rock and this is soil. `density_from_vp()` does warn. Since added to the guide.
 - seis doesn't read Seismic Unix files, the usual format of such surveys. [`scripts/records.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/scripts/records.py) does it with NumPy in a few lines.
 
 {{< study-footer >}}

@@ -96,20 +96,20 @@ def curves():
 
 
 def profiles():
-    p = pd.read_csv(RESULTS / "profiles.csv").query("curves == 'this study'")
-    panels = (("all", "brocher", "Three modes,\ndefault P velocities"), ("all", "fixed", "Three modes,\nmeasured P velocities"),
-              ("fundamental", "fixed", "Mode 0 alone,\nmeasured P velocities"))
+    p = pd.read_csv(RESULTS / "profiles.csv").query("curves == 'this study' and vp_rule == 'brocher'")  # the default
+    panels = (("all", "rock", "Three modes,\nstart with P for rock"), ("all", "measured", "Three modes,\nstart with measured P"),
+              ("fundamental", "measured", "Mode 0 alone,\nstart with measured P"))
 
     def draw(data, theme):
         t = THEMES[theme]
         fig, axes = plt.subplots(1, 3, figsize=(8.0, 5.6), sharex=True, sharey=True, layout="constrained")
         hole, paper = data["borehole"], data["paper"]
-        for ax, (modes, rule, name) in zip(axes, panels):
+        for ax, (modes, start_vp, name) in zip(axes, panels):
             ax.fill_betweenx(paper.depth, paper.vs / 1.2, paper.vs * 1.2, color=t["muted"], alpha=0.25, lw=0, label="paper, and its scatter")
             ax.plot(paper.vs, paper.depth, color=t["muted"], lw=1.4)
             ax.step(np.r_[hole.vs, hole.vs.iloc[-1]], np.r_[hole.top, 21.0], where="pre", color=t["text"], lw=2.2, label="borehole")
             for start, line, label in (("curve", "-", "seis, start from the curve"), ("line", "--", "seis, start from a straight line")):
-                m = data["seis"].query("modes == @modes and vp_rule == @rule and start == @start")
+                m = data["seis"].query("modes == @modes and start_vp == @start_vp and start == @start")
                 ax.step(np.r_[m.vs, m.vs.iloc[-1]], np.r_[m.top, 32.0], where="pre", color=colour("seis", theme), lw=1.5, ls=line, label=label)
             ax.set(ylim=(30, 0), xlim=(0, 750), title=name, xlabel="S velocity (m/s)")
             ax.grid(True)
@@ -117,7 +117,7 @@ def profiles():
         fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=2)
         return fig
 
-    save_figure("profiles", draw, {"seis": p[["modes", "vp_rule", "start", "top", "bottom", "vs", "vs_uncertainty"]].round(1),
+    save_figure("profiles", draw, {"seis": p[["modes", "start_vp", "start", "top", "bottom", "vs", "vs_uncertainty"]].round(1),
                                    "borehole": pd.read_csv(HERE / "borehole.csv"), "paper": pd.read_csv(HERE / "published_vs.csv")})
 
 

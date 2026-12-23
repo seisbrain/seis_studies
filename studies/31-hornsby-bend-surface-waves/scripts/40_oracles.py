@@ -86,7 +86,8 @@ def images():
 
 def models():
     rows = []
-    for (origin, modes, rule, start), t in pd.read_csv(RESULTS / "profiles.csv").groupby(["curves", "modes", "vp_rule", "start"], sort=False):
+    by = ["curves", "modes", "start_vp", "vp_rule", "start"]
+    for which, t in pd.read_csv(RESULTS / "profiles.csv").groupby(by, sort=False):
         model = t[["top", "vp", "vs", "density"]].reset_index(drop=True)
         periods = np.geomspace(1 / 60, 1 / 6, 30)
         mine = surface.dispersion(model, periods, n_modes=3).query("velocity_type == 'phase'").dropna(subset="velocity")
@@ -94,7 +95,7 @@ def models():
         theirs = cps.dispersion(model, periods, n_modes=3, velocity_step=0.25)
         theirs = theirs[theirs.velocity_type == "phase"] if "velocity_type" in theirs else theirs
         both = mine[["mode", "period", "velocity"]].merge(theirs[["mode", "period", "velocity"]], on=["mode", "period"], suffixes=("", "_srfdis96"))
-        rows.append(both.assign(curves=origin, modes=modes, vp_rule=rule, start=start))
+        rows.append(both.assign(**dict(zip(by, which))))
     return pd.concat(rows, ignore_index=True)
 
 
