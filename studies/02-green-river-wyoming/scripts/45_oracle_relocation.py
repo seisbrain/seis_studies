@@ -325,10 +325,15 @@ def growclust_run(work, binary=None):
     return moved(result, "growclust")
 
 
-def hypodd_run(work):
+def hypodd_run(work, binary=None):
+    """hypoDD through the wrapper; ``binary``: that folder."""
     work.mkdir()
-    return moved(ref_hdd.relocate(objects, inv, model, catalog_dt=ct, cross_dt=cc, max_centroid_distance=200000.0, solver="lsqr",
-                                  workdir=work), "hypodd")
+    os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
+    try:
+        return moved(ref_hdd.relocate(objects, inv, model, catalog_dt=ct, cross_dt=cc, max_centroid_distance=200000.0,
+                                      solver="lsqr", workdir=work), "hypodd")
+    finally:
+        os.environ["SEIS_BIN_DIR"] = str(BIN)
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -349,6 +354,8 @@ with tempfile.TemporaryDirectory() as tmp:
             (tmp / "f64" / "growclust").symlink_to(F64)
             runs["GrowClust, double-precision original"] = growclust_run(tmp / "gc-f64", tmp / "f64")
         runs["HypoDD, original"] = hypodd_run(tmp / "dd")
+        if os.environ.get("HYPODD_F64_BIN_DIR"):  # the same source built in double precision (REPRODUCE.md), an experiment
+            runs["HypoDD, double-precision original"] = hypodd_run(tmp / "dd-f64", os.environ["HYPODD_F64_BIN_DIR"])
 start = o.loc[ids]
 
 
@@ -459,7 +466,8 @@ report["comparison"] = [pairwise(a, b) for a, b in (
     ("GrowClust, seis on the original's rounded model", "GrowClust, seis"),
     ("GrowClust, original", "GrowClust, seis on the original's rounded model"),
     ("GrowClust, double-precision original", "GrowClust, seis on the original's rounded model"),
-    ("HypoDD, original", "HypoDD, seis"))
+    ("HypoDD, original", "HypoDD, seis"),
+    ("HypoDD, double-precision original", "HypoDD, seis"))
     if a in runs and b in runs]
 by = {(c["run"], c["against"]): c for c in report["comparison"]}
 gc = by[("GrowClust, original", "GrowClust, seis")]
@@ -476,8 +484,8 @@ report["tolerances"] = [
     dict(criterion="HypoDD: same events relocated", tolerance="all", observed=dd["same_relocated"],
          met=dd["same_relocated"])] + [
     dict(criterion=f"HypoDD: {k}", tolerance=t, observed=dd.get(key), met=bool(dd.get(key, np.inf) < cap))
-    for k, key, t, cap in (("largest horizontal", "largest_horizontal_m", "< 6.7 m", 6.7),
-                           ("largest depth", "largest_depth_m", "< 7.8 m", 7.8))]
+    for k, key, t, cap in (("largest horizontal", "largest_horizontal_m", "< 0.75 m", 0.75),
+                           ("largest depth", "largest_depth_m", "< 2.05 m", 2.05))]
 met = {t["criterion"]: t["met"] for t in report["tolerances"]}
 # Deviations 1 and 2 of seis's GrowClust together: the original with every real in double precision
 # against seis on the original's rounded fine model, within a printed unit (1 m in depth; 1e-5 degrees each way,
@@ -487,12 +495,17 @@ f64_ok = bool(f64 and f64["same_relocated"] and f64.get("largest_horizontal_m", 
               and f64.get("largest_depth_m", 0) <= 1.0)
 gc_ok = all(v for k, v in met.items() if k.startswith("GrowClust"))
 dd_ok = all(v for k, v in met.items() if k.startswith("HypoDD"))
+# hypoDD in double precision under the same limits (PORTING.md, "Single vs double precision")
+dd_f64 = by.get(("HypoDD, double-precision original", "HypoDD, seis"))
+dd_f64_ok = bool(dd_f64 and dd_f64["same_relocated"] and dd_f64["largest_horizontal_m"] < 0.75
+                 and dd_f64["largest_depth_m"] < 2.05)
 report["verdicts"] = {
     "correlation delays": "none: no original program",
     "families": "none: no original program",
     "growclust": "agrees within tolerance" if gc_ok else "differs: documented deviation" if f64_ok
     else "differs: not explained",
-    "hypodd": "agrees within tolerance" if dd_ok else "differs: not explained"}
+    "hypodd": "agrees within tolerance" if dd_ok else "differs: documented deviation" if dd_f64_ok
+    else "differs: not explained"}
 report["builds"] = dict(
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
     double_precision=(STUDY / "build/growclust_f64/flags.txt").read_text().strip() if F64.is_file() else None,

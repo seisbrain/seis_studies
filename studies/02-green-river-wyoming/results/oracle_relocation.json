@@ -156,6 +156,24 @@
    ],
    "little_america_longitude_median": -109.885091,
    "little_america_north_south_p5_p95_km": 2.469685428000176
+  },
+  "HypoDD, double-precision original": {
+   "relocated": 74,
+   "above_input_top": 0,
+   "most_above_m": 0.0,
+   "shift_km_median": 0.6025484879220442,
+   "depth_change_m_median": 10.0,
+   "little_america_n": 43,
+   "little_america_iqr_km_before": [
+    0.759867592337736,
+    0.8461855163763206
+   ],
+   "little_america_iqr_km_after": [
+    0.3752207316365954,
+    0.8422465274996593
+   ],
+   "little_america_longitude_median": -109.885092,
+   "little_america_north_south_p5_p95_km": 2.4697855034999234
   }
  },
  "comparison": [
@@ -450,6 +468,45 @@
    "largest_depth_m": 0.756226511000591,
    "largest_horizontal_at": "uu80156391",
    "largest_depth_at": "uu60017619"
+  },
+  {
+   "run": "HypoDD, double-precision original",
+   "against": "HypoDD, seis",
+   "identical_to_the_print": [
+    "uu60424377",
+    "uu60448447",
+    "uu60470107",
+    "uu60503837",
+    "uu60505122",
+    "uu80097596",
+    "uu80099071",
+    "uu80100101",
+    "uu80102416",
+    "uu80111481",
+    "uu80112546",
+    "uu80145401",
+    "uu80149666",
+    "uu80156956",
+    "uu80157966"
+   ],
+   "relocated": 74,
+   "against_relocated": 74,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.11189692304581138,
+   "all_events_p90_horizontal_m": 0.7249999492256636,
+   "all_events_p99_horizontal_m": 1.836069087932961,
+   "all_events_p50_depth_m": 0.22071767178204027,
+   "all_events_p90_depth_m": 0.45800668837205194,
+   "all_events_p99_depth_m": 0.5244696228541897,
+   "median_horizontal_m": 0.12280071976458504,
+   "largest_horizontal_m": 2.1130727142714076,
+   "median_depth_m": 0.22758099536883947,
+   "largest_depth_m": 0.5283714913279027,
+   "largest_horizontal_at": "uu60481287",
+   "largest_depth_at": "uu80156391"
   }
  ],
  "tolerances": [
@@ -503,13 +560,13 @@
   },
   {
    "criterion": "HypoDD: largest horizontal",
-   "tolerance": "< 6.7 m",
+   "tolerance": "< 0.75 m",
    "observed": 1.8189661103993096,
-   "met": true
+   "met": false
   },
   {
    "criterion": "HypoDD: largest depth",
-   "tolerance": "< 7.8 m",
+   "tolerance": "< 2.05 m",
    "observed": 0.756226511000591,
    "met": true
   }
@@ -518,7 +575,7 @@
   "correlation delays": "none: no original program",
   "families": "none: no original program",
   "growclust": "differs: documented deviation",
-  "hypodd": "agrees within tolerance"
+  "hypodd": "differs: not explained"
  },
  "builds": {
   "growclust": "SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
