@@ -12,7 +12,7 @@ them and seis's two relocations against results/relocation.pkl, and then:
   again with ObsPy's correlate_template (normalize="full", demeaned) on the same filtered samples:
   event 1's window (0.2 s before to 1 s after its pick, around the pick's nearest sample) against
   event 2's trace within 0.3 s of its pick, on the trace seis's docs name (of overlapping traces,
-  the one in which the pick is farthest from the ends), the horizontals of an S pick averaged after
+  the first that holds all the samples needed, of the instrument seis names in the row), the horizontals of an S pick averaged after
   moving each onto the first's lag grid. Its peak is refined here by the cosine of seis's docs
   (Cespedes et al. 1995; the parabola where the cosine would peak above 1.01) and the picks'
   offsets from their nearest samples added: lag and cc must equal seis's within 1e-9 (s). The
@@ -115,7 +115,7 @@ with warnings.catch_warnings():
     cc = wf.correlation_differential_times(sub, stream, max_separation=10000.0, pre=PRE, post=POST, max_lag=MAX_LAG)
 pd.testing.assert_frame_equal(ct, committed["ct"])
 pd.testing.assert_frame_equal(cc, committed["cc"])
-dt_all = pd.concat([ct.assign(cc=0.0), cc], ignore_index=True)
+dt_all = pd.concat([ct, cc], ignore_index=True)
 
 
 def moved(result, name):
@@ -128,10 +128,9 @@ def moved(result, name):
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     runs = {
-        "GrowClust, seis": moved(grow.relocate(sub, inv, model, differential_times=dt_all, min_cc=0.7,
+        "GrowClust, seis": moved(grow.relocate(sub, inv, model, differential_times=dt_all, fill_cc=0.0, min_cc=0.7,
                                                max_pair_station_distance=200000.0), "growclust"),
-        "HypoDD, seis": moved(hdd.relocate(sub, inv, model, differential_times=dt_all.assign(
-            cc=dt_all.cc.where(dt_all.kind == "cc")), max_centroid_distance=200000.0), "hypodd"),
+        "HypoDD, seis": moved(hdd.relocate(sub, inv, model, differential_times=dt_all, max_centroid_distance=200000.0, solver="lsqr"), "hypodd"),
     }
 for name, key in (("GrowClust, seis", "growclust"), ("HypoDD, seis", "hypodd")):
     want = committed["results"][key]
@@ -167,24 +166,17 @@ def refine(f, k):
     return 0.0, c0, "sample"
 
 
-def window(pick, component, padding):
-    """The samples around ``pick`` on ``component``, its fractional offset, the rate and the padding
-    (samples), from the trace seis's docs name: of the channel's traces that hold the pick's time,
-    the one in which it is farthest from the ends (the first of equals); None when the window
-    leaves that trace."""
-    seed = pick.waveform_id.get_seed_string()[:-1] + component
-    held = [tr for tr in by_channel.get(seed, []) if tr.stats.starttime <= pick.time <= tr.stats.endtime]
-    if not held:
-        return None
-    margins = [min(pick.time - tr.stats.starttime, tr.stats.endtime - pick.time) for tr in held]
-    tr = held[margins.index(max(margins))]
-    rate = tr.stats.sampling_rate
-    centre = (pick.time.ns - tr.stats.starttime.ns) * rate / 1e9
-    k = int(np.floor(centre + 0.5))
-    pad = round(padding * rate)
-    lo, hi = k - round(PRE * rate) - pad, k + round(POST * rate) + pad + 1
-    if lo >= 0 and hi <= len(tr):
-        return np.asarray(tr.data[lo:hi], dtype=float), centre - k, rate, pad
+def window(pick, channel, padding):
+    """The samples around ``pick`` on ``channel`` (its code), its fractional offset, the rate and the
+    padding (samples), from the first trace of the channel that holds them all."""
+    for tr in by_channel.get(channel, []):
+        rate = tr.stats.sampling_rate
+        centre = (pick.time.ns - tr.stats.starttime.ns) * rate / 1e9
+        k = int(np.floor(centre + 0.5))
+        pad = round(padding * rate)
+        lo, hi = k - round(PRE * rate) - pad, k + round(POST * rate) + pad + 1
+        if lo >= 0 and hi <= len(tr):
+            return np.asarray(tr.data[lo:hi], dtype=float), centre - k, rate, pad
     return None
 
 
@@ -194,8 +186,9 @@ def obspy_lag(row):
     functions, shifts, rates = [], [], set()
     pad = rate = None
     for component in COMPONENTS[row.phase]:
-        one = window(pick_objects[row.pick_id_1], component, 0)
-        two = window(pick_objects[row.pick_id_2], component, MAX_LAG)
+        channel = f"{row.network}.{row.station}.{row.location}.{row.channel[:2]}{component}"
+        one = window(pick_objects[row.pick_id_1], channel, 0)
+        two = window(pick_objects[row.pick_id_2], channel, MAX_LAG)
         if one is None or two is None:
             continue
         rates |= {one[2], two[2]}
@@ -324,7 +317,7 @@ def growclust_run(work, binary=None):
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
     try:
-        result = ref_grow.relocate(objects, inv, model, differential_times=dt_all, min_cc=0.7,
+        result = ref_grow.relocate(objects, inv, model, differential_times=dt_all, fill_cc=0.0, min_cc=0.7,
                                    max_pair_station_distance=200000.0, workdir=work)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
@@ -333,7 +326,7 @@ def growclust_run(work, binary=None):
 
 def hypodd_run(work):
     work.mkdir()
-    return moved(ref_hdd.relocate(objects, inv, model, catalog_dt=ct, cross_dt=cc, max_centroid_distance=200000.0,
+    return moved(ref_hdd.relocate(objects, inv, model, catalog_dt=ct, cross_dt=cc, max_centroid_distance=200000.0, solver="lsqr",
                                   workdir=work), "hypodd")
 
 
@@ -349,7 +342,7 @@ with tempfile.TemporaryDirectory() as tmp:
         rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", format="growclust.vzmodel", datum=datum,
                                           vp_vs_ratio=1.74)
         runs["GrowClust, seis on the original's rounded model"] = moved(grow.relocate(
-            sub, inv, rounded, differential_times=dt_all, min_cc=0.7, max_pair_station_distance=200000.0), "growclust")
+            sub, inv, rounded, differential_times=dt_all, fill_cc=0.0, min_cc=0.7, max_pair_station_distance=200000.0), "growclust")
         if F64.is_file():
             (tmp / "f64").mkdir()
             (tmp / "f64" / "growclust").symlink_to(F64)
@@ -472,7 +465,7 @@ gc = by[("GrowClust, original", "GrowClust, seis")]
 dd = by[("HypoDD, original", "HypoDD, seis")]
 # The tolerances: seis's GrowClust tests against the single-precision original on its EXAMPLE
 # (PORTING.md, "Tolerances": percentiles over all events, relocated or not), and seis's HypoDD tests'
-# LSQR caps on HypoDD's example 1 (the study's 81 events take LSQR, as both programs choose above 50)
+# LSQR caps on HypoDD's example 1
 report["tolerances"] = [
     dict(criterion=f"GrowClust: {k}", tolerance=t, observed=v, met=bool(ok)) for k, t, v, ok in (
         ("same events relocated", "all", gc["same_relocated"], gc["same_relocated"]),

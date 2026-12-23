@@ -20,6 +20,7 @@ from common import (
     OUT,
     load_tables,
     load_wf_inventory,
+    one_sensor,
     p_picks_with_phase,
     read_event_stream,
     uuss_model,
@@ -46,7 +47,7 @@ for ev in H.index[H.time >= DETAIL_START]:
     st = read_event_stream(cid[ev])
     if st is None:
         continue
-    st = st.select(channel="[HBE]H?")
+    st = one_sensor(st).select(channel="[HBE]H?")
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
         pk = seisbench.pick(model_pn, st, P_threshold=0.3, S_threshold=0.3)

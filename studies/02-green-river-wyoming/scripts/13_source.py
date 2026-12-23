@@ -19,6 +19,7 @@ from seis import source
 from common import (
     DETAIL_START,
     OUT,
+    clipped,
     load_tables,
     load_wf_inventory,
     p_picks_with_phase,
@@ -90,8 +91,7 @@ for ev in ids:
     if not keep:
         continue
     st = obspy.Stream(keep).select(channel="[HBE]H?").merge(fill_value=0)
-    flags = source.clipped_traces(st)
-    st = obspy.Stream([tr for tr, bad in zip(st, flags.clipped, strict=True) if not bad])
+    st = obspy.Stream([tr for tr, bad in zip(st, clipped(st, cid[ev]), strict=True) if not bad])
     if not len(st):
         continue
     with warnings.catch_warnings(record=True) as w:

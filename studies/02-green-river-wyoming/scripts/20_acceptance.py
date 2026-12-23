@@ -56,7 +56,7 @@ score(
 )
 rel = load("relocation_summary")
 msg = next(
-    s for k, s in rel["warnings"] if k == "OutsideModelWarning" and "above the top" in s
+    s for _, s in rel["warnings"] if "relocated above the top" in s
 )
 top = float(re.search(r"\((-?[0-9.]+) m", msg)[1])
 frames = pickle.load(open(OUT / "relocation.pkl", "rb"))["results"]

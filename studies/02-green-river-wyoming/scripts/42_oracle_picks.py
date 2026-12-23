@@ -44,7 +44,7 @@ from seis import core, pick  # noqa: E402
 from seis.core import geo, traveltime  # noqa: E402
 from seis.pick import seisbench as sb  # noqa: E402
 from common import (  # noqa: E402
-    DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, p_picks_with_phase, read_event_stream, tapered,
+    DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, one_sensor, p_picks_with_phase, read_event_stream, tapered,
     uuss_model)
 
 warnings.simplefilter("ignore")
@@ -103,9 +103,9 @@ for ev in H.index[H.time >= DETAIL_START]:
     st = read_event_stream(cid[ev])
     if st is None:
         continue
-    pk = sb.pick(model, st.select(channel="[HBE]H?"), **ARGS)
+    pk = sb.pick(model, one_sensor(st).select(channel="[HBE]H?"), **ARGS)
     mine.append(pk[["network", "station", "location", "channel", "phase_hint", "time", "strength"]].assign(event_id=ev))
-    out = oracle_model.classify(obspy.read(mseed(cid[ev])).select(channel="[HBE]H?"), **ARGS)
+    out = oracle_model.classify(one_sensor(obspy.read(mseed(cid[ev]))).select(channel="[HBE]H?"), **ARGS)
     codes = [p.trace_id.split(".") for p in out.picks]
     theirs.append(pd.DataFrame(dict(
         event_id=ev, network=[c[0] for c in codes], station=[c[1] for c in codes], location=[c[2] for c in codes],
@@ -224,9 +224,9 @@ for ev, g in picks[picks.event_id.isin(keep_ev) & (picks.phase_hint == "P")].gro
     st = read_event_stream(cid[ev])
     if st is None:
         continue
-    seis_st = tapered(seis.spool(st.select(channel="??Z")).detrend("time")).tr.filter("highpass", freq=1.0).load()
+    seis_st = tapered(seis.spool(one_sensor(st).select(channel="??Z")).detrend("time")).tr.filter("highpass", freq=1.0).load()
     # without network XH, as read_event_stream (data/SOURCE.md)
-    ob_st = preprocess_obspy(obspy.Stream([tr for tr in obspy.read(mseed(cid[ev])) if tr.stats.network != "XH"]))
+    ob_st = preprocess_obspy(one_sensor(tr for tr in obspy.read(mseed(cid[ev])) if tr.stats.network != "XH"))
     # (seis's records in ObsPy's order; the trace of no samples is not in seis's)
     ours = {}
     for tr in seis_st.to_obspy():
