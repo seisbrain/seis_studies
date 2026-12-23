@@ -1,0 +1,161 @@
+---
+title: "Utah: phase velocities from noise"
+finding: "At periods of 8 to 20 s, seis's phase velocities from a year of noise differ from the published ones by about 0.1 % in the median, with a scatter of 0.1 to 0.3 %; but it is sure of only 162 of the 402 published values there (210 of 686 at 5 to 40 s), and its year is part of the author's data."
+subtitle: "November 2007 to October 2008"
+description: "A year of noise at 20 stations around a mine in Utah, turned into the phase velocity of each pair of stations and compared with the published velocity of the same pair."
+region: "Utah, United States"
+programs: ["Process · Waveforms", "Process · Responses", "Process · Cross-correlation", "Surface waves · Dispersion"]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.0.1 at commit [`1e99bfe`](https://github.com/seisbrain/seis/commit/1e99bfe49926b8dd5e358d983ac52949eb7a425a) on 23 December 2026, and is shown as it came out. What it met in seis is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/32-utah-ambient-noise/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/32-utah-ambient-noise/results). Sources and terms of the data are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/data/SOURCE.md).
+
+## The question
+
+Correlate the noise that two stations record for long enough, and a wave appears that runs from one to the other. Its *phase velocity*, the speed of a single crest, tells how stiff the ground between them is. Ekström (2017) [1] published this velocity for each pair of stations across the United States, at periods of 5 to 40 s. Does seis get the same number for the same pair?
+
+**This tests the method, not the Earth.** Our year lies inside the author's data, which have a median of 3,387 windows of four hours for these pairs. Our year has 2,196 possible ones; a station has 2,173 of them on average, and 1,861 are used. Where the two agree, two ways of reading much the same noise agree. If the noise comes mostly from one side, both can be wrong together.
+
+## Data
+
+![The 20 stations, and the 119 pairs with a velocity that seis is sure of, at one period or more. The star is the Crandall Canyon mine, the middle of the area.](fig/map.png){#fig-map fig-alt="Map of Utah with 20 stations as triangles, sixteen of them within 160 km of a mine in the centre of the state, and four farther off to the north, north-east and south-east. Thin lines join the pairs with a velocity."}
+
+- **Published velocities:** Rayleigh waves at 11 periods, from all data and from the summers and the winters alone. 169 of our 190 pairs have a value at one period or more, 686 values in all. The author names no licence, so this repository holds no velocity of a single pair, also not seis's own: the published one could be worked out from it. [`scripts/03_measure.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/scripts/03_measure.py) makes them.
+- **The published error is no measured one:** it is 1 % of the velocity for 664 of the 686 values ([`results/population.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/population.json)). A better measure of how well the author's method repeats is how far the summers are from the winters.
+- **Records:** the vertical component at one sample a second (LHZ), of 19 stations of the Transportable Array and US.DUG. They hold 99 % of the year.
+
+## Methods
+
+The recipe is that of seis's guides, with their defaults. What they leave open is set at the top of [`scripts/02_stacks.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/scripts/02_stacks.py).
+
+1. **Correlations.** Windows of 4.5 hours, one every 4 hours, as the author has them. Then the response is taken out, windows with large bursts are rejected (14 %), and the rest is whitened, reduced to its signs, correlated and stacked. The author neither whitens nor rejects.
+2. **Velocities.** `measure_dispersion` filters each stack around each period and reads the wave's arrival and phase. It leaves out what looks like noise or like more than one wave.
+3. **Counting cycles.** A phase is known only up to whole turns, so a rough model must tell how many waves fit between the stations. It is the three layers of Song et al. (1996) [2], as Ford et al. (2008) [3] print them for this mine. Nothing published by Ekström goes in. seis says for each pair whether the model settles the number (`cycles_settled`). The numbers below are for the pairs that it settles, unless they say otherwise. *A cycle off* means here that seis and the author differ by more than half a cycle between the two stations.
+
+**What counts as agreement** was written down before the first run, for periods with 20 pairs or more: a median difference within 0.5 %, 68 % of the pairs within 1 % and 90 % within 2 %, and at most 2 % of the pairs a cycle off.
+
+## Difference by period {#difference}
+
+![Above: seis minus the published velocity, and the author's summers minus winters; the median, with the scatter as a bar. Below: how many pairs have a published velocity, one from seis, and one that seis is sure of.](fig/by_period.png){#fig-by-period fig-alt="Two panels over period from 5 to 40 s. Above, seis minus published is about 0.1 percent or less from 6 to 20 s, with bars shorter than those of summer minus winter; at 25 s it is 0.6 percent too high, and from 30 s the bars reach one percent. Below, seis gives a velocity for about half of the published pairs from 8 to 20 s and for few at 5 and 6 s."}
+
+| Period (s) | Published pairs | seis gives | and is sure | Median difference (%) | Scatter (%) | Within 1 % | Summer minus winter: scatter (%) |
+|---|---|---|---|---|---|---|---|
+| 5 | 59 | 4 | 0 | | | | 0.89 |
+| 6 | 83 | 19 | 12 | 0.00 | 0.13 | 100 % | 0.58 |
+| 8 | 80 | 41 | 29 | −0.06 | 0.11 | 100 % | 0.29 |
+| 10 | 74 | 40 | 31 | −0.06 | 0.19 | 94 % | 0.32 |
+| 12 | 92 | 50 | 37 | −0.06 | 0.27 | 95 % | 0.51 |
+| 15 | 100 | 57 | 39 | −0.10 | 0.30 | 97 % | 0.74 |
+| 20 | 56 | 37 | 26 | −0.10 | 0.34 | 92 % | 0.53 |
+| 25 | 50 | 17 | 12 | +0.61 | 0.27 | 92 % | 0.72 |
+| 30 | 43 | 12 | 8 | +0.17 | 1.38 | 75 % | 0.92 |
+| 35 | 28 | 12 | 11 | −0.25 | 0.89 | 73 % | 0.92 |
+| 40 | 21 | 6 | 5 | −0.52 | 0.63 | 100 % | 1.03 |
+
+: seis against the published velocities, from the whole year with the defaults ([`results/by_period.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/by_period.csv)). The scatter is 1.4826 times the median distance from the median. For normally distributed values that is the standard deviation, and a few values far off hardly move it. The last column is for all pairs that have both seasons. {#tbl-by-period}
+
+- **At 8 to 20 s all limits are met,** with room to spare. The other six periods have fewer than 20 pairs and are not judged.
+- **The author's own seasons differ more.** seis keeps the good pairs, which could flatter it. But at the same 135 values at 8 to 20 s, seis is off by a scatter of 0.20 % and summer minus winter by 0.44 % ([`results/halves.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/halves.csv)). That is no surprise: seis's year is part of the published value, while a summer and a winter share nothing, and the noise itself changes with the season.
+- **At 25 s seis is 0.6 % faster** than the author over 12 pairs. SeisLib shows it too, with 0.5 % from the same stacks.
+- **Most published values are missing.** Of all 190 pairs at 11 periods, seis leaves out 1,619 of 2,090: 1,237 lie beyond a period where the wave does not look like a single one, 199 are too weak, and 183 are at pairs closer than three wavelengths. With two wavelengths as the limit, as the author has, seis gives 73 more over all pairs and is sure of 49 more. But where there is a published value it is only 10 more, and still 210 that seis is sure of ([`results/agreement.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/agreement.json)).
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — seis's own method; SeisLib as a second opinion
+
+SeisLib 1.2.1 [4] reads the same stacks with the same model in the author's way: it compares the zeros of the spectrum with those of a Bessel function. At the 209 published values where SeisLib has one and seis is sure of its own, it is 0.14 % faster than seis in the median, with a scatter of 0.52 %; 185 are within 1 % of seis's, 206 within 2 %, and none is a cycle off. No tolerance was set for this beforehand.
+
+| At the same pairs, against the published | Median (%) | Scatter (%) |
+|---|---|---|
+| seis | −0.05 | 0.30 |
+| SeisLib | +0.16 | 0.44 |
+
+seis is the nearer one at 138 of the 209. This leaves out 85 values that both give but seis is not sure of; with them, seis is nearer at 176 of 294. But SeisLib gives 644 of the 686 published values, and 86 % of them are within 1 %; 4 are a cycle off, all at 5 s (the file's medians and scatters of the values that seis does not give or is not sure of leave these 4 out). So most of what seis leaves out can be measured in these stacks. ([`results/oracle_seislib.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/oracle_seislib.csv), [`results/oracle_seislib.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/oracle_seislib.json))
+
+The two ways ask for the same quantity: beyond two wavelengths, the phase of the Bessel function and the one that seis uses differ by less than 0.1 %.
+:::
+
+## How many months? {#months}
+
+![The scatter against the published velocities, and the share of the published values that seis gives and is sure of, for stacks of 1, 3, 6 and 12 months. The lines for 5 and 6 s rest on few pairs, 12 in the whole year.](fig/by_length.png){#fig-by-length fig-alt="Two panels over the months in the stack. The scatter at 8 to 20 s falls from 0.55 percent with one month to 0.22 percent with twelve, and at 25 to 40 s from 1.2 to 0.85 percent. The share of values given rises from 34 to 40 percent at 8 to 20 s and hardly changes after three months."}
+
+- **More months make the velocities better, not many more of them.** At 8 to 20 s, one month gives 34 % of the published values and the year 40 %.
+- **The scatter falls by a factor of nearly three.** Each length is compared with the year at the values that both have, so the sample is not one and the same. At 8 to 20 s one month scatters by 0.53 %, three by 0.40 % and six by 0.37 %; the year by 0.19 % at each of these ([`results/by_length.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/by_length.csv)). In the figure the year has 0.22 %: that is over all its values, while here a value counts once for each short stack that has it.
+- **Part of this is built in:** the longer the stack, the more of the author's own data is in it.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — the published velocities are the comparison
+
+No original program goes with this question. SeisLib was run on the stack of the whole year only.
+:::
+
+## Counting the cycles {#cycles}
+
+**None of the 210 values that seis is sure of is a cycle off.** The model alone would not do: it is 4 % too fast at 5 s and 3 % at 30 to 40 s, in the median, and more than half a cycle off for 31 of the 59 pairs at 5 s and 17 of the 83 at 6 s ([`results/by_period.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/by_period.csv)). At 5 s, the hardest case, seis is sure of no pair.
+
+seis was not sure of 27 of 123 curves. 8 of these are a cycle off, and 19 agree with the author on the number of cycles.
+
+**A second round helps.** A profile from seis's own first velocities ([`results/second_model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/second_model.csv)) is a better model. With it, seis is sure of 268 values instead of 209, still with none a cycle off, and of all but 13 of 117 curves. Both numbers are with pairs from two wavelengths on and waves down to 1.5 km/s, not the defaults ([`results/cycles.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/cycles.csv)).
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — seis's own rule; SeisLib as a second opinion
+
+At the 85 published values of the curves that seis is not sure of, seis is a cycle off at 18 and SeisLib at none, with the same stacks and the same model. Why was not looked into.
+:::
+
+## A profile {#profile}
+
+The mean velocities over the pairs that seis is sure of give the S velocity, the speed of shear waves, under the area, with `invert_dispersion`. The published velocities of the same pairs go through the same step. Here pairs count from two wavelengths on, so that the long periods have ten pairs or more.
+
+![Left: S velocity over depth, from seis's mean velocities and from the published ones. Thick lines start from the model of Song et al., thin ones from a straight line; the band is the error that seis states for the first. Right: the mean velocities, and what the profiles predict.](fig/profile.png){#fig-profile fig-alt="Two panels. Left, S velocity from the surface to 60 km depth: the profiles from seis and from the published velocities lie on each other, but those from the two start models differ by up to 0.8 km/s in the top 6 km and by up to 0.5 km/s around 35 km. Right, the mean phase velocities rise from 3.0 km/s at 6 s to 3.8 km/s at 40 s and are the same within their errors."}
+
+- **It hardly matters whose velocities are used:** the profiles differ by at most 36 m/s, where seis states errors of 190 to 290 m/s for most layers. But both come from much the same noise.
+- **The start model makes a large one:** up to 800 m/s in the top 4 km. In 9 of 30 layers it is more than the stated error. Both starts fit the curve equally well. So the jumps at 4 and 36 km come from the model of Song et al., not from the noise.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: CPS 3.30 — agrees within tolerance
+
+Only the curves that the four profiles predict were checked. Computer Programs in Seismology [5] computed them again, for a round Earth: all 40 velocities agree within 0.0002 %, where 0.001 % is allowed. They are not identical. Part of it is that the file has them rounded to 0.01 m/s; without that, 0.0001 % remains, and its cause was not looked into ([`results/oracle_srfdis96.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/oracle_srfdis96.csv)). The inversion was not compared with another program.
+:::
+
+## What was expected {#expected}
+
+The left column was written before the first run.
+
+| Expected | What came out |
+|---|---|
+| At 8 to 20 s a median difference under 0.3 % and a scatter of 0.5 to 0.8 %. | **Better:** about 0.1 %, and 0.1 to 0.3 %. |
+| A scatter over 1 % at 5 to 6 s and from 30 s on. | **Mostly wrong.** Only at 30 s, with 8 pairs. At 6 s it is 0.13 %; at 5 s seis is sure of no pair. |
+| 15 to 30 % of the curves unsure, mostly those through the slow Uinta Basin. | **Right** in number, 22 %. Where they lie was not checked. |
+| One month scatters about twice as much as twelve, six hardly more. | **Partly.** One month 2.7 times as much, but six still twice, at the pairs that the year has too. |
+| The two profiles agree within their errors. | **Right.** |
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — a comparison with expectations, not a computation
+
+No program computes an expectation. The numbers are those of the sections above.
+:::
+
+## References
+
+1. Ekström, G. (2017). Short-period surface-wave phase velocities across the conterminous United States. *Physics of the Earth and Planetary Interiors*, 270, 168–175. <https://doi.org/10.1016/j.pepi.2017.07.010>. The method is that of Ekström, G. (2014). Love and Rayleigh phase-velocity maps, 5–40 s, of the western and central USA from USArray data. *Earth and Planetary Science Letters*, 402, 42–49. <https://doi.org/10.1016/j.epsl.2013.11.022>; it was read there, as no open copy of the 2017 paper was found.
+2. Song, X. J., Helmberger, D. V., & Zhao, L. (1996). Broad-band modelling of regional seismograms: the Basin and Range crustal structure. *Geophysical Journal International*, 125, 15–29. <https://doi.org/10.1111/j.1365-246X.1996.tb06531.x>
+3. Ford, S. R., Dreger, D. S., & Walter, W. R. (2008). Source characterization of the 6 August 2007 Crandall Canyon Mine seismic event in central Utah. *Seismological Research Letters*, 79(5), 637–644. <https://doi.org/10.1785/gssrl.79.5.637>
+4. Magrini, F., Lauro, S., Kästle, E., & Boschi, L. (2022). Surface-wave tomography using SeisLib: a Python package for multiscale seismic imaging. *Geophysical Journal International*, 231(2), 1011–1030. <https://doi.org/10.1093/gji/ggac236>
+5. Herrmann, R. B. (2013). Computer Programs in Seismology: An evolving tool for instruction and research. *Seismological Research Letters*, 84(6), 1081–1088. <https://doi.org/10.1785/0220110096>
+
+Networks: USArray Transportable Array (<https://doi.org/10.7914/SN/TA>) and United States National Seismic Network (<https://doi.org/10.7914/SN/US>).
+
+## Bugs and friction found in seis {#bugs}
+
+No wrong result was found. Friction:
+
+- **`measure_dispersion` leaves out much that can be measured** ([above](#difference)). A curve ends where the squared width of the wave's envelope is more than 30 % off that of a single wave. There is no setting for this.
+- **How to save a stack of correlations was not said.** `write` knows miniSEED and SAC, which do not hold a row and a column of stations, so this study pickles them. The way to save them, by DASCore, has since been added to the guide.
+- **The order of steps is not free:** cut the records with `chunk` first, then take out the response. The other way round is refused.
+- **`get_array("seed_id")` gives texts that cannot be sorted or compared** until `.tolist()` is called.
+- **The units of the stack are those of velocity squared,** though the records were reduced to their signs, which have none.
+
+{{< study-footer >}}
