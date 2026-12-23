@@ -11,7 +11,7 @@ from obspy.clients.fdsn import Client
 
 FOLDER = Path(__file__).resolve().parents[1] / "data" / "lahabra"
 SPAN = dict(starttime=UTCDateTime("2014-03-29T03:00:00"), endtime=UTCDateTime("2014-03-29T07:00:00"))
-if (FOLDER / "waveforms.mseed").exists():
+if all((FOLDER / f).exists() for f in ("scsn_events.xml", "waveforms.mseed")):
     raise SystemExit
 FOLDER.mkdir(parents=True, exist_ok=True)
 client = Client("SCEDC", timeout=600, user_agent="generic-research-client/1.0")

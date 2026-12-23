@@ -89,8 +89,9 @@ def made(strength, decay):
 
 found = real()
 measured = np.log10(found[RATIOS]).median()
-spread = np.log10(found.groupby("station").after_S.agg(["median", "size"]).query("size >= 3")["median"]).std()
-rows = [dict(records="real", count=len(found), **found[RATIOS].median())]
+spread = np.log10(found.groupby("station").after_S.agg(["median", "count"]).query("count >= 3")["median"]).std()
+counts = {f"{r}_count": int(found[r].count()) for r in RATIOS}  # records whose noise and S leave the ratio
+rows = [dict(records="real", count=len(found), **counts, **found[RATIOS].median())]
 for strength in (0.0, 1.0, 2.0, 3.0, 4.0, 6.0):
     for decay in (6.0, 8.0, 10.0, 12.0, 16.0) if strength else (np.nan,):
         r = made(strength, decay)
@@ -98,4 +99,4 @@ for strength in (0.0, 1.0, 2.0, 3.0, 4.0, 6.0):
         rows.append(dict(records="made up", strength=strength, decay=decay, count=len(r), **r[RATIOS].median(), off=off))
 table = pd.DataFrame(rows)
 table.round(4).to_csv(STUDY / "results" / "scatter.csv", index=False)
-print(table.round(3).to_string(), f"spread of log10(after_S) between stations: {spread:.2f}", found[RATIOS].notna().sum().to_dict(), sep="\n")
+print(table.round(3).to_string(), f"spread of log10(after_S) between stations: {spread:.2f}", sep="\n")

@@ -18,7 +18,7 @@ $PY scripts/00_fetch_records.py   # data/lahabra/: real records, for 02 only
 $PY scripts/01_greens.py          # data/basis.npz, results/{arrivals.csv,check.json}: stops if a check fails
 $PY scripts/02_scatter.py         # results/scatter.csv: how strong the scattered waves are
 $PY scripts/03_pick.py            # results/{picks,arrivals}.parquet (not committed)
-$PY scripts/04_associate.py       # results/{catalog,located}.parquet (not committed): stops if the baseline fails
+$PY scripts/04_associate.py       # results/{catalog,located}.parquet (not committed), shifted.csv: stops if the baseline fails
 $PY scripts/05_compare.py         # results/{pickers,picks_by_snr,stated,chains,events_by_size,accuracy,coverage}.csv
 $PY scripts/06_figures.py         # fig/
 

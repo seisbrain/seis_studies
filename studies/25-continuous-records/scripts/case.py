@@ -68,7 +68,8 @@ def hour_of_events(kind, rng):
 # --- What the user does not know -------------------------------------------------------------------
 #: The scattered waves: after each wave, random ones that die away as exp(-t / SCATTER_DECAY). Their
 #: energy, in units of that of the wave itself, and the scatter of its log10 between stations.
-#: From real records: scripts/02_scatter.py, results/scatter.csv.
+#: From real records: scripts/02_scatter.py, results/scatter.csv. The scatter is that of the ratio
+#: `after_S` between the real stations, taken as that of the energy.
 SCATTER, SCATTER_DECAY, SCATTER_SPREAD = 6.0, 8.0, 0.24
 SCATTER_LENGTH = 40.0  # s
 DELAY = {"P": 0.10, "S": 0.17}  # s: standard deviation of a station's delay; S follows P

@@ -11,8 +11,11 @@
 - Hypoinverse 1.41, on the events of PhaseNet and Octo; then seis in legacy mode on the original's
   files, which round the input.
 
-Every run of seis is made again and has to give the study's own result. Writes
-results/oracle_picks.csv, oracle_events.csv and oracle_locations.csv.
+Every run of seis is made again and has to give the study's own result, in all columns used. Only
+the first of the ten draws is compared. `same`: picks or events that both have; `within`: of these,
+those within the tolerances below. `found` and `false`: the true events that each program's catalog
+has, and its events that are none. Writes results/oracle_picks.csv, oracle_events.csv and
+oracle_locations.csv.
 """
 
 import sys
@@ -27,6 +30,7 @@ import seisbench.models as sbm
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import chains  # noqa: E402
+import matching  # noqa: E402
 import records  # noqa: E402
 import seis.associate.octo as octo  # noqa: E402
 import seis.associate.octo.core as octo_core  # noqa: E402
@@ -43,18 +47,24 @@ from seis.test.reference import real as original_real  # noqa: E402
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 KEY = ["station", "channel", "phase_hint", "time"]
 START = np.datetime64(case.START, "ns")
-#: Of seis's oracle test: a few units of the original's archive. Epicentre and depth (m), time and RMS (s).
-HYPOINVERSE = (50.0, 100.0, 0.015, 0.011)
+#: The tolerances of seis's own comparisons: a picker's probability (tests/oracle_tests/test_ml.py), Octo's
+#: times (s) and places (m) (PORTING.md of seis-octo), and Hypoinverse's epicentre and depth (m), time and
+#: RMS (s) (PORTING.md of seis-hypoinverse); stated errors, 15 m and 3 %.
+PROBABILITY, OCTO = 5e-5, dict(time=1e-6, x=1e-3, y=1e-3, depth=1e-3)
+HYPOINVERSE = {"as the study ran it": (100.0, 100.0, 0.015, 0.006), "legacy mode, on the original's files": (50.0, 100.0, 0.010, 0.006)}
+STATED = 15.0, 0.03
 
 
-def compared(ours, theirs, on, values):
-    """How many rows both have, only one has, and the largest difference of each of `values`."""
+def compared(ours, theirs, on, limits):
+    """How many rows both have, only one has, and how many of both are within `limits` (column to
+    tolerance), with the largest difference of each."""
     ours, theirs = (t.assign(copy=t.groupby(on).cumcount()) for t in (ours, theirs))  # (of equal rows, one to one)
     m = ours.merge(theirs, on=[*on, "copy"], how="outer", suffixes=("", "_original"), indicator="where")
     both = m[m["where"] == "both"]
-    return dict(seis=len(ours), original=len(theirs), same=len(both), only_seis=int((m["where"] == "left_only").sum()),
+    apart = pd.DataFrame({v: (both[v] - both[f"{v}_original"]).abs() for v in limits}, index=both.index)
+    return dict(seis=len(ours), original=len(theirs), same=len(both), within=int((apart <= pd.Series(limits, dtype=float)).all(axis=1).sum()), only_seis=int((m["where"] == "left_only").sum()),
                 only_original=int((m["where"] == "right_only").sum()),
-                **{f"{v}_difference": float((both[v] - both[f"{v}_original"]).abs().max()) for v in values})
+                **{f"{v}_difference": float(apart[v].max()) for v in limits})
 
 
 # --- Pickers
@@ -80,34 +90,57 @@ def sta_lta(x):
 
 def pickers(hour, waves):
     studied = pd.read_parquet(RESULTS / "picks.parquet").query("hour == @hour and draw == 1")
-    for picker, cls in (("PhaseNet", sbm.PhaseNet), ("EQTransformer", sbm.EQTransformer)):
+    for picker, cls, version in (("PhaseNet", sbm.PhaseNet, "2"), ("EQTransformer", sbm.EQTransformer, "3")):  # the versions seis takes
         ours = chains.PICKERS[picker](waves)
         same_as_studied(ours, studied, picker)
-        model = cls.from_pretrained("original", update=False)
+        model = cls.from_pretrained("original", version_str=version)
         yield dict(hour=hour, picker=picker, mode="as the study ran it",
-                   **compared(ours, seisbench(model, waves), ["station", "phase_hint", "time"], ["strength"]))
+                   **compared(ours, seisbench(model, waves), ["station", "phase_hint", "time"], dict(strength=PROBABILITY)))
     ours = chains.PICKERS["FilterPicker"](waves)
     same_as_studied(ours, studied, "FilterPicker")
     theirs = by_trace(waves, lambda x: original_pick.filterpicker110(x, case.RATE)[0]["index"])
     legacy = pick.filterpicker(waves, phases=case.PHASES, legacy_filterpicker110=True)
     for mode, mine in (("as the study ran it", ours), ("legacy mode", legacy)):
-        yield dict(hour=hour, picker="FilterPicker", mode=mode, **compared(mine[KEY], theirs, KEY, []))
+        yield dict(hour=hour, picker="FilterPicker", mode=mode, **compared(mine[KEY], theirs, KEY, {}))
     ours = chains.PICKERS["STA/LTA"](waves)
     same_as_studied(ours, studied, "STA/LTA")
-    yield dict(hour=hour, picker="STA/LTA", mode="as the study ran it", **compared(ours[KEY], by_trace(waves, sta_lta), KEY, []))
+    yield dict(hour=hour, picker="STA/LTA", mode="as the study ran it", **compared(ours[KEY], by_trace(waves, sta_lta), KEY, {}))
 
 
 def same_as_studied(ours, studied, picker):
     kept = studied[studied.picker == picker]
-    assert ours[KEY].reset_index(drop=True).equals(kept[KEY].reset_index(drop=True)), f"{picker}: not the study's picks"
+    columns = [*KEY, "strength", "uncertainty"]
+    pd.testing.assert_frame_equal(ours[columns].reset_index(drop=True), kept[columns].reset_index(drop=True), check_dtype=False, check_exact=True)
 
 
 # --- Associators. An event is the set of its picks, by station, phase and time: where both horizontals of a
 # station have an S pick at the same time, a program may take either.
-def sets(event, *parts):
+def texts(picks):
+    phase = picks.phase_hint if "phase_hint" in picks else picks.phase
+    return (picks.station + "|" + phase + "|" + picks.time.dt.round("10ms").dt.strftime("%H:%M:%S.%f")).to_numpy(str)
+
+
+def sets(event, text):
     """The picks of each event as one text, in the order of the events."""
-    p = pd.DataFrame(dict(event=np.asarray(event), pick=["|".join(map(str, r)) for r in zip(*parts)]))
-    return p.sort_values(["event", "pick"]).groupby("event").pick.agg(" ".join)
+    p = pd.DataFrame(dict(event=np.asarray(event), pick=text)).sort_values(["event", "pick"])
+    return p.groupby("event").pick.agg(" ".join)
+
+
+def of_study(hour, picker, associator, events, matched):
+    """Whether `events` are the study's, and the true event of each pick as sets() writes it."""
+    kept = pd.read_parquet(RESULTS / "catalog.parquet").query("hour == @hour and draw == 1 and picker == @picker and associator == @associator")
+    columns = ["picks", "event", "right", "merged", "split"]
+    pd.testing.assert_frame_equal(matching.match_events(events, matched)[columns], kept[columns].reset_index(drop=True))
+
+
+def score(events, matched, name):
+    """How many true events a catalog has, by the rule of matching.match_events, and how many false ones."""
+    own = []
+    for picks in events.picks:
+        counts = matched.reindex(picks.split(" ")).value_counts()
+        real = counts.drop("", errors="ignore")
+        own.append(real.index[0] if len(real) and real.iloc[0] > counts.sum() / 2 else "")
+    return {f"{name}found": len(set(own) - {""}), f"{name}false": own.count("")}
 
 
 def of_octo(picks):
@@ -120,14 +153,16 @@ def of_octo(picks):
         return _original(source, station_ids, **kwargs)
 
     def both(*arrays, **settings):
-        got["picks"] = pd.DataFrame(dict(station=arrays[4], phase=arrays[5], time=arrays[3])).astype(str).agg("/".join, axis=1).to_numpy()
+        given = (picks.time - START).dt.total_seconds()
+        assert np.allclose(arrays[3] - arrays[3][0], given - given.iloc[0], rtol=0, atol=1e-6)  # the picks, in their order
+        got["picks"] = texts(picks)
         got["ours"] = core(*arrays, **settings)
         got["theirs"] = pyocto(model, asked, arrays, settings)
         return got["ours"]
 
     with mock.patch.object(octo_core, "resolve_model", resolve), mock.patch.object(octo_core, "associate_arrays", both):
-        chains.ASSOCIATORS["Octo"](picks)
-    return tuple(pd.DataFrame(dict(picks=sets(o["event"], got["picks"][o["pick"]]).to_numpy(), time=o["time"], x=o["x"], y=o["y"], depth=o["depth"]))
+        studied = chains.ASSOCIATORS["Octo"](picks)
+    return studied, *(pd.DataFrame(dict(picks=sets(o["event"], got["picks"][o["pick"]]).to_numpy(), time=o["time"], x=o["x"], y=o["y"], depth=o["depth"]))
                  for o in (events_of(got["ours"]), got["theirs"]))
 
 
@@ -187,28 +222,32 @@ def of_real(picks):
     out = []
     for text in (legacy, theirs):
         events, taken = real.io.read_phase_sel(text=text["phase_sel.txt"])
-        near = taken.time.dt.round("10ms").astype(str)
-        out.append(pd.DataFrame(dict(picks=sets(taken.event_idx, taken.station, taken.phase, near).to_numpy(),
+        out.append(pd.DataFrame(dict(picks=sets(taken.event_idx, texts(taken)).to_numpy(),
                                      time=(events.time - pd.Timestamp(day)).dt.total_seconds(), latitude=events.latitude,
                                      longitude=events.longitude, depth=events.depth)))
     mine = chains.ASSOCIATORS["REAL"](picks)
-    p = mine.picks
-    studied = pd.DataFrame(dict(picks=sets(p.event_id, p.station, p.phase_hint, p.time.dt.round("10ms").astype(str)).to_numpy()))
-    return studied, *out
+    return mine, pd.DataFrame(dict(picks=sets(mine.picks.event_id, texts(mine.picks)).to_numpy())), *out
 
 
-def associators(hour):
+def associators(hour, arrivals):
     kept = pd.read_parquet(RESULTS / "picks.parquet").query("hour == @hour and draw == 1")
     for picker, p in kept.groupby("picker", sort=False):
         print(hour, picker, len(p), "picks", flush=True)
         p = p.drop(columns=["hour", "draw", "picker"])
-        ours, theirs = of_octo(p)
+        matched = matching.match_picks(p, arrivals)
+        true = pd.Series(matched.event.to_numpy(), index=texts(matched))
+        true = true[~true.index.duplicated()]  # both horizontals at the same time: the same arrival
+        events, ours, theirs = of_octo(p)
+        of_study(hour, picker, "Octo", events, matched)
         yield dict(hour=hour, picker=picker, associator="Octo", mode="as the study ran it",
-                   **compared(ours, theirs, ["picks"], ["time", "x", "y", "depth"]))
-        studied, legacy, theirs = of_real(p)
-        yield dict(hour=hour, picker=picker, associator="REAL", mode="as the study ran it", **compared(studied, theirs, ["picks"], []))
-        yield dict(hour=hour, picker=picker, associator="REAL", mode="legacy mode, on REAL's files",
-                   **compared(legacy, theirs, ["picks"], ["time", "latitude", "longitude", "depth"]))
+                   **compared(ours, theirs, ["picks"], OCTO), **score(ours, true, ""), **score(theirs, true, "original_"))
+        events, studied, legacy, theirs = of_real(p)
+        of_study(hour, picker, "REAL", events, matched)
+        yield dict(hour=hour, picker=picker, associator="REAL", mode="as the study ran it", **compared(studied, theirs, ["picks"], {}),
+                   **score(studied, true, ""), **score(theirs, true, "original_"))
+        yield dict(hour=hour, picker=picker, associator="REAL", mode="legacy mode, on REAL's files",  # as printed: equal
+                   **compared(legacy, theirs, ["picks"], dict.fromkeys(["time", "latitude", "longitude", "depth"], 0.0)),
+                   **score(legacy, true, ""), **score(theirs, true, "original_"))
 
 
 # --- Hypoinverse
@@ -219,14 +258,16 @@ def locations(hour):
     order = events.events.event_id
 
     def rows(out):
-        o = out.origins[out.origins.preferred].set_index("event_id").reindex(order)
+        o = hypo.origin_table(out).set_index("event_id").reindex(order)  # (not located: empty)
         return pd.DataFrame(dict(time=o.time.to_numpy(), latitude=o.latitude.to_numpy(), longitude=o.longitude.to_numpy(),
                                  depth=o.depth.to_numpy(), rms=o.standard_error.to_numpy(), epicentre_stated=o.horizontal_uncertainty.to_numpy(),
                                  depth_stated=o.depth_uncertainty.to_numpy()))
 
     ours = rows(hypo.locate(events, stations, model))
     kept = pd.read_parquet(RESULTS / "located.parquet").query("hour == @hour and draw == 1 and times == 'picked'")
-    assert np.array_equal(ours.depth, kept.depth, equal_nan=True), "not the study's places"
+    for mine, study in (("time", "time"), ("latitude", "latitude"), ("longitude", "longitude"), ("depth", "depth"),
+                        ("epicentre_stated", "horizontal_uncertainty"), ("depth_stated", "depth_uncertainty")):
+        pd.testing.assert_series_equal(ours[mine], kept[study].reset_index(drop=True), check_names=False, check_exact=True)
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         theirs = rows(original_hypoinverse.locate(events, stations, model, workdir=folder))
@@ -240,18 +281,19 @@ def locations(hour):
         x0, y0 = case.to_xy(theirs.latitude, theirs.longitude)
         apart = pd.DataFrame(dict(horizontal=np.hypot(x - x0, y - y0), depth=(mine.depth - theirs.depth).abs(),
                                   time=(mine.time - theirs.time).dt.total_seconds().abs(), rms=(mine.rms - theirs.rms).abs()))
-        near = (apart <= np.array(HYPOINVERSE)).all(axis=1)
-        yield dict(hour=hour, mode=mode, events=len(apart), within=int(near.sum()),
+        near = (apart <= np.array(HYPOINVERSE[mode])).all(axis=1)
+        stated = pd.DataFrame({c: (mine[c] - theirs[c]).abs() - STATED[1] * theirs[c] for c in ("epicentre_stated", "depth_stated")})
+        yield dict(hour=hour, mode=mode, events=len(apart), located=int(mine.depth.notna().sum()), original_located=int(theirs.depth.notna().sum()),
+                   within=int(near.sum()), stated_within=int((stated <= STATED[0]).all(axis=1).sum()),
                    **{f"{c}_median": apart[c].median() for c in apart}, **{f"{c}_largest": apart[c].max() for c in apart},
-                   epicentre_stated_ratio=(mine.epicentre_stated / theirs.epicentre_stated).median(),
-                   depth_stated_ratio=(mine.depth_stated / theirs.depth_stated).median())
+                   **{f"{c}_largest_difference": (mine[c] - theirs[c]).abs().max() for c in stated})
 
 
 tables = {"oracle_picks": [], "oracle_events": [], "oracle_locations": []}
 for name in ("quiet", "busy"):
-    motion, _, _ = records.hour(name, 1)
+    motion, _, arrivals = records.hour(name, 1)
     tables["oracle_picks"] += pickers(name, records.stream(motion))
-    tables["oracle_events"] += associators(name)
+    tables["oracle_events"] += associators(name, arrivals)
     tables["oracle_locations"] += locations(name)
 for name, rows in tables.items():
     table = pd.DataFrame(rows)

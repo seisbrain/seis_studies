@@ -50,7 +50,13 @@ def scattered(motion, strength, decay, rng):
 def delayed(motion, p, s, delay_p, delay_s):
     """`motion` with its P wave later by delay_p and its S wave by delay_s, and evenly in between."""
     t = np.arange(motion.shape[1]) / case.RATE
-    return CubicSpline(t, motion, axis=1)(np.clip(t - np.interp(t, [p, s], [delay_p, delay_s]), 0, t[-1]))
+    return CubicSpline(t, motion, axis=1)(np.clip(t - np.interp(t, [p + delay_p, s + delay_s], [delay_p, delay_s]), 0, t[-1]))
+
+
+def at_site(motion, site):
+    """`motion` as the ground below the station makes it: times its factor, and attenuated."""
+    f = np.fft.rfftfreq(motion.shape[1], 1 / case.RATE)
+    return np.fft.irfft(np.fft.rfft(motion) * 10**site.factor * np.exp(-np.pi * site.kappa * f), motion.shape[1])
 
 
 def truth(kind, draw):
@@ -92,8 +98,8 @@ def hour(kind, draw, scatter=1.0, clean=False):
     """The records (station, Z N E, time) of an hour, with its events and arrivals. `scatter`: times the
     usual energy of the scattered waves. `clean`: without noise and bursts.
 
-    The arrivals get `snr`: the largest motion in the second after the arrival, on any component,
-    over the noise (its standard deviation), both from 2 to 15 Hz."""
+    The arrivals get `snr`: the largest motion in the second after the arrival (P: until S), on any
+    component, over the station's usual noise (standard deviation, without bursts), both from 2 to 15 Hz."""
     events, sites, arrivals = truth(kind, draw)
     seeds = np.random.default_rng([case.SEED, 10 + NUMBER[kind], draw]).spawn(len(events) + 1)
     out = np.zeros((len(STATIONS), 3, SAMPLES))
@@ -103,19 +109,18 @@ def hour(kind, draw, scatter=1.0, clean=False):
         for i, s in enumerate(sites.itertuples()):
             p, sw = travel.loc[(e.event, s.station)][["P", "S"]]
             motion = scattered(seismogram(e, i), case.SCATTER * s.scatter * scatter, case.SCATTER_DECAY, rng)
-            motion = delayed(motion, p, sw, s.delay_P, s.delay_S)
+            motion = at_site(delayed(motion, p, sw, s.delay_P, s.delay_S), s)
             first = e.seconds * case.RATE
             start, part = int(np.ceil(first)), np.ceil(first) - first
             t = np.arange(motion.shape[1] - 1)
             motion = CubicSpline(np.arange(motion.shape[1]), motion, axis=1)(t + part)[:, : max(0, SAMPLES - start)]
             out[i, :, start : start + motion.shape[1]] += motion
             seen = np.abs(sosfiltfilt(AUDIBLE, motion)) if motion.shape[1] > 100 else np.zeros((3, 1))
-            for phase, at in (("P", p + s.delay_P), ("S", sw + s.delay_S)):
-                window = seen[:, round(at * case.RATE) : round((at + 1) * case.RATE)]
-                largest[e.event, s.station, phase] = window.max(initial=0) * 10**s.factor
+            p, sw = p + s.delay_P, sw + s.delay_S
+            for phase, at, end in (("P", p, min(p + 1, sw)), ("S", sw, sw + 1)):
+                largest[e.event, s.station, phase] = seen[:, round(at * case.RATE) : round(end * case.RATE)].max(initial=0)
     f = np.fft.rfftfreq(SAMPLES, 1 / case.RATE)
-    through = 10 ** sites.factor.to_numpy()[:, None] * np.exp(-np.pi * sites.kappa.to_numpy()[:, None] * f)
-    spectrum = np.fft.rfft(out) * through[:, None]
+    spectrum = np.fft.rfft(out)
     ground = noise(sites, seeds[-1], bursts=False if clean else True)
     usual = dict(zip(STATIONS, np.median(np.abs(sosfiltfilt(AUDIBLE, ground[:, 0])), axis=-1) / 0.6745))
     if not clean:
