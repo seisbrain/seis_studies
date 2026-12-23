@@ -166,6 +166,8 @@ html.study-embedded {
   body { padding-top: 0 !important; min-height: 0 !important; }
   #quarto-header, #title-block-header, footer.footer, .nav-footer, #quarto-margin-sidebar,
   #quarto-sidebar, .quarto-title-banner { display: none !important; }
+  // The docs page shows the program tags above the frame
+  main .study-programs { display: none; }
   #quarto-content { margin-top: 0 !important; padding-top: 0 !important; }
   // The study spans the whole frame, without Quarto's gutter columns, so its
   // text lines up with the docs page's title
