@@ -92,7 +92,7 @@ tops = np.array([0, 100, 360, 2040, 2480, 3880, 4140, 30700, 45000])
 vp = np.array([3500, 4000, 4300, 4400, 4840, 5810, 6200, 6800, 7900])
 vs = np.array([1780, 2040, 2190, 2530, 2780, 3340, 3560, 3910, 4540])
 model = velocity.layered_model(tops - 3100, vp, vs)
-model.to_dataframe().assign(top_below_datum=tops, vp_vs=vp / vs).to_csv(OUT / "model.csv")
+model.assign(top_below_datum=tops, vp_vs=vp / vs).to_csv(OUT / "model.csv", index=False)
 
 # Pechmann et al. (2008), Table 3. Preserve the printed minutes and depths.
 paper = pd.DataFrame([
