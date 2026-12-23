@@ -92,8 +92,8 @@ def found(data, theme):
 
 
 PANEL = {"truth": "Truth", "known": "Triggers, as located", "known_dd": "Triggers, relocated",
-         "subspace_dd": "Subspace detection, relocated", "used_dd": "... without the rejected picks",
-         "used_dd8": "... and only pairs that 8 good times link"}
+         "subspace_dd": "Subspace detection, relocated", "subspace_dd_all": "... with all correlation times",
+         "subspace_dd_0": "... every event linked"}
 
 
 def planes(data, theme):
@@ -101,12 +101,11 @@ def planes(data, theme):
     fig, axes = plt.subplots(3, 2, figsize=(8, 10.5), layout="constrained", sharex=True, sharey=True)
     for ax, (name, title) in zip(axes.flat, PANEL.items()):
         g = data["events"][data["events"].catalog == name]
-        for plane, marker, ink in (("main", "o", INK[theme]["subspace"]), ("second", "x", INK[theme]["triggers"]),
-                                   ("none", "+", THEMES[theme]["muted"])):
+        for plane, marker, ink in (("main", "o", INK[theme]["subspace"]), ("second", "x", INK[theme]["triggers"])):
             p = g[g.plane == plane]
             if len(p):
                 ax.plot(p.across, p.down, marker, ms=4, mfc="none", color=ink,
-                        label={"main": "Of the main fault", "second": "Of the second fault", "none": "Not a true event"}[plane])
+                        label={"main": "Of the main fault", "second": "Of the second fault"}[plane])
         for _, side in data["faults"].groupby("plane"):
             ax.plot(side.across, side.down, color=THEMES[theme]["text"], lw=1)
         outside = int((~(g.across.between(-1000, 1000) & g.down.between(-1000, 1000))).sum())
@@ -176,9 +175,12 @@ rows = [pd.DataFrame({"catalog": "truth", "plane": true.plane, "across": across(
 for name in list(PANEL)[1:]:
     c = of[name]
     c = c[c.method_id.str.contains("hypodd")] if "_dd" in name else c
-    x, y = case.to_xy(c.latitude, c.longitude)
-    plane = np.where(c.true >= 0, true.plane.to_numpy()[c.true], "none")
-    rows.append(pd.DataFrame({"catalog": name, "plane": plane, "across": across(x, y), "down": c.depth - MAIN.z}))
+    c = c[c.true >= 0]
+    t = true.iloc[c.true]
+    # Without the shift that all events of a catalog share (places.csv has it).
+    error = pd.DataFrame({"across": across(*case.to_xy(c.latitude, c.longitude)) - across(t.x, t.y), "down": c.depth.to_numpy() - t.z.to_numpy()})
+    place = pd.DataFrame({"across": across(t.x, t.y), "down": t.z.to_numpy() - MAIN.z}) + error - error.median()
+    rows.append(place.assign(catalog=name, plane=t.plane.to_numpy())[["catalog", "plane", "across", "down"]])
 outline = []
 for fault in case.PLANES.itertuples():
     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)):

@@ -63,7 +63,7 @@ def places(catalog, true):
 
 def planes(catalog, true, max_separation=150, horizontal_uncertainty=15, depth_uncertainty=25):
     """`seis.catalog.event_planes` of the relocated events, and the angle of each to the true plane of
-    its event. The errors are stated, as HypoDD gives none for so many events."""
+    its event. The errors are given: those that HypoDD states are far too small (its guide)."""
     from seis.catalog import event_planes
 
     moved = catalog[catalog.method_id.str.contains("hypodd")]

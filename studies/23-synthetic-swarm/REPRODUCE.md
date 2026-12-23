@@ -2,19 +2,19 @@
 
 These are the scripts and the environment record of the case study at https://seisbrain.github.io/seis_studies/studies/23-synthetic-swarm/. The scripts make all data.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 8b45522c191b24295ecdd9acae21d8bec920b3eb; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 369dcf817d08405fe7d8a635788a53ce9a86b091; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@8b45522c191b24295ecdd9acae21d8bec920b3eb" matplotlib pyproj scipy pyocto==0.2.2 filterpicker==1.1.0
+   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@369dcf817d08405fe7d8a635788a53ce9a86b091" matplotlib pyproj scipy pyocto==0.2.2 filterpicker==1.1.0
    ```
 
 2. Build the original programs, from the seis sources at the same commit, which vendor them or say where to get them (this needs CMake, Ninja, gfortran and a C compiler):
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src checkout 8b45522c191b24295ecdd9acae21d8bec920b3eb
+   git -C seis-src checkout 369dcf817d08405fe7d8a635788a53ce9a86b091
    bash seis-src/scripts/build_reference.sh
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    ```

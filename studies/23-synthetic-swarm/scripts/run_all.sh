@@ -22,7 +22,7 @@ $PY scripts/01_swarm.py           # results/truth.csv: the events of each draw
 $PY scripts/02_records.py         # data/records/<draw>/*.mseed, data/stations.xml
 $PY scripts/03_baseline.py        # results/baseline.json: stops if records without noise do not give the truth
 $PY scripts/04_catalogs.py        # data/catalogs/*: the catalogs of each draw
-$PY scripts/05_compare.py         # results/{found,found_by_magnitude,found_by_hour,magnitudes,places,planes,orientations,statistics,runs}.csv, picks.json
+$PY scripts/05_compare.py         # results/{found,found_by_magnitude,found_by_hour,magnitudes,places,planes,orientations,statistics,runs}.csv
 $PY scripts/06_figures.py         # fig/
 
 # The oracles: other programs on the first draw.
@@ -42,7 +42,7 @@ fi
 
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "8b45522c191b24295ecdd9acae21d8bec920b3eb" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "369dcf817d08405fe7d8a635788a53ce9a86b091" \
   --program "QSEIS=2006a" --program "hspec96=3.30" --program "etas=4.1.0" --program "PyOcto=0.2.2" \
   --program "FilterPicker=1.1.0" --program "Hypoinverse=1.41" --program "HypoDD=2.1b" \
   --program "EQcorrscan=0.5.2" --program "SeismoStats=1.0.1" --program "hypo_fault_imaging=0.1.1" --program "FaultNVC=0.2.0"

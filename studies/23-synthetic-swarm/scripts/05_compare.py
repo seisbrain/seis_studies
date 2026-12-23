@@ -12,12 +12,10 @@ Writes in results/:
                              fault that most of their events are of
     orientations.csv         how many events have a plane of their own (`event_planes`), and how far off it is
     statistics.csv           completeness, b, aftershocks (ETAS), of each catalog and of the truth
-    picks.json               how many picks of the new events of the first draw are more than 1 s off
     runs.csv                 what each draw took: detectors, times, warnings, seconds
 """
 
 import json
-import pickle
 import sys
 import warnings
 from pathlib import Path
@@ -28,14 +26,13 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import truth  # noqa: E402
-import workflow  # noqa: E402
 from seis import catalog as statistics  # noqa: E402
-from seis.core.traveltime import first_arrival  # noqa: E402
 
 RESULTS = case.STUDY / "results"
-FOUND = ["triggers", "known", "single", "subspace", "many", "used"]
-MOVED = [f"{name}{way}" for name in ("known", "subspace", "used") for way in ("", "_dd", "_dd4", "_dd8")]
-#: Stated errors (m) for the planes, as HypoDD gives none for more than 50 events.
+FOUND = ["triggers", "known", "single", "subspace", "many"]
+MOVED = [f"{name}{way}" for name in ("known", "subspace") for way in ("", "_dd", "_dd_all", "_dd_0")]
+#: Errors (m) for the planes, the same for all catalogs: those that HypoDD states are far too small (its
+#: guide), and with LSQR it states none.
 ERRORS = {"horizontal_uncertainty": 15.0, "depth_uncertainty": 25.0}
 
 
@@ -64,7 +61,8 @@ def places(name, c, true):
     shift = error.median()
     away = np.sqrt(((error - shift) ** 2).sum(axis=1))
     return {"events": events, "used": len(c), "east_shift": shift.east_error, "north_shift": shift.north_error,
-            "depth_shift": shift.depth_error, "relative_median": away.median(), "relative_worst_tenth": away.quantile(0.9)}
+            "depth_shift": shift.depth_error, "relative_median": away.median(), "relative_worst_tenth": away.quantile(0.9),
+            "stated_horizontal": c.horizontal_uncertainty.median(), "stated_depth": c.depth_uncertainty.median()}
 
 
 def moved(c):
@@ -115,22 +113,6 @@ def numbers(events, whole=False):
     return out
 
 
-def picks_off(name, true):
-    """Of the new events of a catalog of the first draw: the picks more than 1 s from the time at which the
-    wave of the true event comes, and the events that have such a pick."""
-    kept = pickle.loads((case.WORK / "catalogs" / "kept" / f"{name}.pkl").read_bytes())
-    known = pickle.loads((case.WORK / "catalogs" / "kept" / "known.pkl").read_bytes()).events.event_id
-    c = truth.matched(workflow.rows(kept), true)
-    c = c[(c.true >= 0) & ~c.event_id.isin(known)].set_index("event_id").true
-    p = kept.picks[kept.picks.event_id.isin(c.index)]
-    of, at = true.iloc[c[p.event_id]], case.STATIONS.set_index("station").loc[p.station]
-    away = np.hypot(at.x.to_numpy() - of.x.to_numpy(), at.y.to_numpy() - of.y.to_numpy())
-    model = workflow.velocity.layered_model(case.TRUE_MODEL.top, case.TRUE_MODEL.vp, case.TRUE_MODEL.vs)
-    travel = np.array([first_arrival(model, z, d, phase)[0] for z, d, phase in zip(of.z, away, p.phase_hint)], float)
-    off = np.abs((p.time.to_numpy() - of.time.to_numpy()) / np.timedelta64(1, "s") - travel) > 1
-    return {"new_events": len(c), "picks": len(p), "picks_off": int(off.sum()), "events_with_one": int(p.event_id[off].nunique())}
-
-
 tables = {n: [] for n in ("found", "by_magnitude", "magnitudes", "places", "planes", "orientations", "statistics", "runs")}
 for draw in range(1, case.DRAWS + 1):
     true = truth.truth(draw)
@@ -149,8 +131,7 @@ for draw in range(1, case.DRAWS + 1):
                 tables["planes"] += [{"draw": draw, "catalog": name} | row for row in faults(of[name], true)]
                 tables["orientations"].append({"draw": draw, "catalog": name} | orientations(of[name], true))
     whole = true.rename(columns={"event": "event_id", "z": "depth"})
-    for name, c in {"truth": whole, "known": of["known_dd"], "single": of["single"], "subspace": of["subspace_dd"],
-                    "used": of["used_dd"]}.items():
+    for name, c in {"truth": whole, "known": of["known_dd"], "single": of["single"], "subspace": of["subspace_dd"]}.items():
         tables["statistics"].append({"draw": draw, "catalog": name} | numbers(c, name == "truth"))
         tables["statistics"][-1]["true_aftershocks"] = (true.parent != "").mean()
     facts = json.loads((case.WORK / "catalogs" / f"{draw:02d}.json").read_text())
@@ -165,11 +146,8 @@ for name, rows in tables.items():
     table = pd.DataFrame(rows)
     if name == "found_by_magnitude":
         table = table.sort_values(["catalog", "magnitude"])
-    metres = [c for c in table if c.endswith("shift") or c.startswith("relative") or c in ("length", "width", "thickness")]
+    metres = [c for c in table if c.endswith("shift") or c.startswith(("relative", "stated_h", "stated_d")) or c in ("length", "width", "thickness")]
     table[metres] = table[metres].round(1)
     table.round(4).to_csv(RESULTS / f"{name}.csv", index=False)
     print(name, table.drop(columns="draw", errors="ignore").groupby("catalog").median(numeric_only=True).round(2).to_string()
           if "catalog" in table else table.to_string(), sep="\n")
-off = {name: picks_off(name, truth.truth(1)) for name in ("subspace", "used")}
-(RESULTS / "picks.json").write_text(json.dumps(off, indent=1) + "\n")
-print(off)

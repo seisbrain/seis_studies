@@ -19,6 +19,7 @@ Writes results/oracle_<name>.json.
 import json
 import os
 import pickle
+import re
 import subprocess
 import sys
 import tempfile
@@ -34,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import seis  # noqa: E402
 import seis.associate.octo as octo  # noqa: E402
+import seis.locate.hypodd as hdd  # noqa: E402
 import seis.locate.hypoinverse as hypo  # noqa: E402
 import truth  # noqa: E402
 import workflow as w  # noqa: E402
@@ -231,29 +233,61 @@ def grouped(at, station, least=3, apart=1.0):
         left &= np.abs(at - middle) > apart
 
 
+def used(catalog):
+    """How many differential times HypoDD or seis used to the end, as the comments on their origins say."""
+    text = " ".join(c.text for e in catalog for c in e.preferred_origin().comments if "HypoDD" in (c.text or ""))
+    return sum(int(p) + int(s) for p, s in re.findall(r"(\d+) P and (\d+) S cross-correlation", text)) // 2
+
+
+def among(times, events):
+    return times[times["event_id_1"].isin(events) & times["event_id_2"].isin(events)]
+
+
 def relocation():
+    """The original takes at most 215 events with SVD, those without a link among them, so it gets the events
+    that are linked; seis on these gives what it gave for all. The detection with all times is left out: with
+    SVD the original needs a quarter of an hour for its 145 events. `subspace_dd_uncut` is no run of the study:
+    without cutoffs of the residuals both programs use the same times to the end."""
     from seis.test.reference import hypodd as original
 
-    out = {}
-    for name, of, times, options in (
-            ("known_dd", "known", KEPT["known_times"], {}), ("subspace_dd", "subspace", KEPT["subspace_times"], {}),
-            ("used_dd", "used", KEPT["used_times"], {}),
-            ("used_dd8", "used", KEPT["used_times"].query(f"cc >= {KEPT['used_floor']}"), {"min_obs_cc": 8})):
-        begin = time.time()
-        theirs = original.relocate(to_obspy(KEPT[of]), obspy.read_inventory(str(case.WORK / "stations.xml")), MODEL,
-                                   cross_dt=times, use_catalog=False, **options)
-        ours, theirs = w.rows(KEPT[name]).set_index("event_id"), w.rows(to_tables(theirs)).set_index("event_id")
+    uncut = hdd.DEFAULTS["iterations"].copy()
+    uncut[:, [3, 7]] = np.inf
+    inventory, columns, out = obspy.read_inventory(str(case.WORK / "stations.xml")), ["time", "latitude", "longitude", "depth"], {}
+    for name, of, options in (("known_dd", "known", {}), ("known_dd_all", "known", {}), ("subspace_dd", "subspace", {}),
+                              ("subspace_dd_uncut", "subspace", {"iterations": uncut}),
+                              ("subspace_dd_0", "subspace", {"min_obs": 0, "solver": "lsqr"})):
+        begin, times, options = time.time(), KEPT[f"{of}_times"], {"differential_times": KEPT[f"{of}_times"], **options}
+        if not name.endswith("all"):
+            options["differential_times"] = times[times["cc"] >= KEPT[f"{of}_floor"]]
+        table = hdd.relocate_tables(KEPT[of], INVENTORY, MODEL, **options)
+        linked, lost = table["cluster"] >= 0, table["event_id"][(table["cluster"] >= 0) & ~table["relocated"]]
+        catalog, times = KEPT[of].select(table["event_id"][linked].tolist()), among(options.pop("differential_times"), table["event_id"][linked])
+        seis_run = hdd.relocate(catalog, INVENTORY, MODEL, differential_times=times, **options)
+        ours = w.rows(seis_run).set_index("event_id")
+        if name != "subspace_dd_uncut" and not w.rows(KEPT[name]).set_index("event_id").loc[ours.index, columns].equals(ours[columns]):
+            raise RuntimeError(f"{name}: seis on the linked events alone gives other places")
+        original_run = original.relocate(to_obspy(catalog), inventory, MODEL, cross_dt=times, use_catalog=False, **options)
+        theirs = w.rows(to_tables(original_run)).set_index("event_id")
         both = ours.join(theirs, rsuffix="_there", how="inner")
         moved = both.method_id.str.contains("hypodd") & both.method_id_there.str.contains("hypodd")
         b = both[moved]
         xy = [np.stack([*case.to_xy(b[f"latitude{s}"], b[f"longitude{s}"]), b[f"depth{s}"]]) for s in ("", "_there")]
         d = xy[0] - xy[1]
+        apart = np.sqrt(((d - np.median(d, axis=1)[:, None])**2).sum(axis=0))
         out[name] = {"events": len(both), "moved_by_both": int(moved.sum()),
                      "moved_by_seis": int(both.method_id.str.contains("hypodd").sum()),
                      "moved_by_the_original": int(both.method_id_there.str.contains("hypodd").sum()),
+                     "times_used_by_seis": used(to_obspy(seis_run)), "times_used_by_the_original": used(original_run),
                      "difference_m": spread(np.sqrt((d**2).sum(axis=0))),
-                     "difference_without_the_common_shift_m": spread(np.sqrt(((d - np.median(d, axis=1)[:, None])**2).sum(axis=0))),
-                     "seconds": round(time.time() - begin)}
+                     "difference_without_the_common_shift_m": spread(apart) | {"events_above_3_m": int((apart > 3).sum())}}
+        # How far the whole group moved down, and how far if the events that lose all their times are left out before.
+        start = w.rows(catalog).set_index("event_id").depth
+        down = {"seis": (b.depth - start[b.index]).median(), "original": (b.depth_there - start[b.index]).median()}
+        if len(lost):
+            rest = w.rows(hdd.relocate(catalog, INVENTORY, MODEL, differential_times=among(times, set(start.index) - set(lost)), **options))
+            rest = rest.set_index("event_id").loc[b.index]
+            down |= {"events_lost": len(lost), "seis_without_these": (rest.depth - start[b.index]).median()}
+        out[name] |= {"group_moved_down_m": down, "seconds": round(time.time() - begin)}
         for who, table in (("seis", ours), ("original", theirs)):
             c = truth.matched(table.reset_index(), TRUE)
             c = c[c.method_id.str.contains("hypodd") & (c.true >= 0)]
@@ -262,7 +296,7 @@ def relocation():
             p = truth.planes(c, TRUE)
             out[name][f"against_the_truth_{who}"] = {
                 "relative_median": away.median(), "relative_worst_tenth": away.quantile(0.9),
-                "with_a_plane": int(p.strike.notna().sum()), "median_angle": p.angle.median()}
+                "with_a_plane": int(p.strike.notna().sum()), "median_angle": p.angle.median() if p.strike.notna().any() else None}
     return out
 
 
@@ -296,7 +330,7 @@ def planes():
     imaging = str(Path(os.environ["SEIS_FAULT_IMAGING_PYTHON"]).parents[1] / "hypo_fault_imaging-0.1.1" / "src")
     faultnvc = str(Path(os.environ["SEIS_FAULTNVC_PYTHON"]).parents[1] / "FaultNVC_v0.2.0" / "FaultNVC")
     out = {}
-    for name in ("known_dd", "subspace_dd", "used_dd", "used_dd8"):
+    for name in ("known_dd", "subspace_dd", "subspace_dd_all", "subspace_dd_0"):
         c = w.rows(KEPT[name])
         c = c[c.method_id.str.contains("hypodd")].drop(columns=["horizontal_uncertainty", "depth_uncertainty"]).reset_index(drop=True)
         x, y = case.to_xy(c.latitude, c.longitude)

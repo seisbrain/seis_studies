@@ -76,13 +76,6 @@ def well_located(tables):
     return tables.select(grade["event_id"][grade["quality"].isin(["A", "B"])].tolist())
 
 
-def with_used_picks(tables):
-    """Without the picks that the location gave no weight, as they fit no place near the others."""
-    at = tables.origins["resource_id"][tables.origins["preferred"]]
-    used = tables.arrivals[tables.arrivals["origin_id"].isin(at) & (tables.arrivals["time_weight"] > 0)]
-    return tables.replace(picks=tables.picks[tables.picks["resource_id"].isin(used["pick_id"])])
-
-
 def filtered(raw):
     """The records that detection and correlation take; seis reads them a part at a time."""
     return raw.chunk(time=None).pass_filter(time=BAND)
@@ -98,7 +91,7 @@ def detected(known, records, before, false_alarm_rate=1.0, **options):
 
 def differential_times(catalog, records):
     """Those of the correlation, and the correlation that noise gives in one of a hundred cases
-    ("Cross-correlate and cluster": check the measurements)."""
+    ("Find small earthquakes": relocate them)."""
     times = wf.correlation_differential_times(catalog, records)
     origin = catalog.origins[catalog.origins["preferred"]].set_index("event_id")["time"]
     early = catalog.picks["event_id"].map(origin) - pd.Timedelta(3, "s")
@@ -107,7 +100,15 @@ def differential_times(catalog, records):
 
 
 def relocated(catalog, times, inventory, model, **options):
-    return hdd.relocate(catalog, inventory, model, differential_times=times, **options)
+    """With SVD, the default, up to 200 events in a cluster. Of more it is an error, which says to take
+    LSQR ("HypoDD": more than 200 events). Its default damping gives condition numbers of 67 to 89
+    here, near the 40 to 80 of the guide."""
+    try:
+        return hdd.relocate(catalog, inventory, model, differential_times=times, **options)
+    except ValueError as error:
+        if 'solver="lsqr"' not in str(error):
+            raise
+        return hdd.relocate(catalog, inventory, model, differential_times=times, solver="lsqr", **options)
 
 
 def rows(tables):
