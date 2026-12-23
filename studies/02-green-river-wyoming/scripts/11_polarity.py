@@ -11,6 +11,7 @@ sys.path.insert(
     0, str(__import__("pathlib").Path(__file__).resolve().parent)
 )  # scripts dir (python -I)
 import pandas as pd
+import seis
 from seis import pick
 from common import (
     DETAIL_START,
@@ -19,6 +20,7 @@ from common import (
     load_wf_inventory,
     p_picks_with_phase,
     read_event_stream,
+    tapered,
 )
 from seis import core
 
@@ -49,12 +51,8 @@ for ev, g in picks[picks.event_id.isin(keep_ev) & (picks.phase_hint == "P")].gro
     st = read_event_stream(cid[ev])
     if st is None:
         continue
-    st = st.select(channel="??Z")
-    st = (
-        st.split()
-        .detrend("linear")
-        .taper(0.05, max_length=1.0)
-        .filter("highpass", freq=1.0)
+    st = tapered(seis.spool(st.select(channel="??Z")).detrend("time")).tr.filter(
+        "highpass", freq=1.0
     )
     # the pick's own channel may be absent (EH picked, HH archived): use the station's vertical
     g = g.assign(uu_polarity=g.polarity, polarity=None, channel="", location="")

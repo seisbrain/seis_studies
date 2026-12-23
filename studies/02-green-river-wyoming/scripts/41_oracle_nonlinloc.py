@@ -98,7 +98,7 @@ try:
     arrays = nll.locate_arrays(
         [G.station_label(*c) for c in zip(picks.network, picks.station, picks.location)], picks["phase_hint"].tolist(),
         times.epoch_seconds(picks["time"]), picks["uncertainty"].fillna(0.05).to_numpy(),
-        np.concatenate([[0], np.cumsum(n)]), grids, SEARCH, projection=P, stream=ctables.stream_ids(rec),
+        np.concatenate([[0], np.cumsum(n)]), grids, SEARCH, projection=P, random_stream=ctables.stream_ids(rec),
         keep_scatter=True, delays=DELAYS)
 finally:
     nll_core._locate = _locate
@@ -142,11 +142,11 @@ def control(params, stations, search, phase="P", seed=None):
         "LOCSIG seis_studies oracle",
         "LOCFILES ./seis.obs NLLOC_OBS ./time/layer ./loc/seis",
         "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2 FILENAME_PUBLIC_ID",
-        f"LOCSEARCH OCT {oct_[0]} {oct_[1]} {oct_[2]} {oct_[3] / 1000} {oct_[4]} {params['num_scatter']} 0 {int(oct_[5])}",
+        f"LOCSEARCH OCT {oct_[0]} {oct_[1]} {oct_[2]} {oct_[3] / 1000} {oct_[4]} {params['n_samples']} 0 {int(oct_[5])}",
         f"LOCGRID {shape[0]} {shape[1]} {shape[2]} {origin[0] / 1000} {origin[1] / 1000} {origin[2] / 1000} "
         f"{spacing[0] / 1000} {spacing[1] / 1000} {spacing[2] / 1000} PROB_DENSITY SAVE",
-        f"LOCMETH {params['method']} {params['max_station_distance'] / 1000} {params['min_phases']} -1 "
-        f"{params['min_s_phases'] or -1} -1 6 {params['min_station_distance'] / 1000} {int(params['duplicates'] == 'reject')}",
+        f"LOCMETH {params['method']} {min(params['max_station_grid_distance'] / 1000, 9999.0)} {params['min_picks']} -1 "
+        f"{params['min_s_picks'] or -1} -1 6 {params['min_station_grid_distance'] / 1000 or -1.0} {int(params['duplicates'] == 'reject')}",
         f"LOCGAU {params['sigma_time']} {params['correlation_length'] / 1000}",
         "LOCGAU2 {} {} {}".format(*params["gau2"]),
         *(f"LOCPHASEID {p} {' '.join(ids_)}" for p, ids_ in params["phase_ids"]),
@@ -166,15 +166,15 @@ def run(work, program, ctl):
 
 
 # the settings the control file states; any other setting must be the default
-STATED = {"projection", "seed", "octree", "num_scatter", "method", "max_station_distance", "min_phases",
-          "min_s_phases", "min_station_distance", "duplicates", "sigma_time", "correlation_length", "gau2",
+STATED = {"projection", "seed", "octree", "n_samples", "method", "max_station_grid_distance", "min_picks",
+          "min_s_picks", "min_station_grid_distance", "duplicates", "sigma_time", "correlation_length", "gau2",
           "phase_ids", "qual2err", "delays", "keep_scatter"}
 
 
 def params_of(call):
     args, kwargs = call
     params = dict(nll.DEFAULTS) | {k: v for k, v in kwargs.items()
-                                   if k not in ("weight", "instrument", "stream", "_debug_input_addresses")}
+                                   if k not in ("weight", "instrument", "random_stream", "_debug_input_addresses")}
     assert kwargs.get("weight") is None and kwargs.get("instrument") is None
     defaults = dict(nll.DEFAULTS)
     other = {k for k in params if k not in STATED and params[k] != defaults.get(k)}
@@ -182,8 +182,8 @@ def params_of(call):
     return params
 
 
-GEOMETRY = nll_core.geometry(next(iter(grids.values())))
-assert all(nll_core.geometry(g) == GEOMETRY for g in grids.values())
+GEOMETRY = nll_core.geometry(grids[0])
+assert all(nll_core.geometry(g) == GEOMETRY for g in grids)
 channels = core.channel_table(inv)
 used = sorted({label for args, _ in calls.values() for label in args[0]})
 STATIONS = {}
@@ -274,8 +274,8 @@ COMPARISONS = ("seis", THEIRS)
 reports = {}
 with tempfile.TemporaryDirectory() as tmp:
     gridwork = grids_folder(tmp)
-    original_grids = [sio.read_grid(h) for h in sorted((gridwork / "time").glob("layer.*.time.hdr"))]
-    by_key = {(g["time"].attrs["station"], g["time"].attrs["phase"]): g for g in original_grids}
+    original_grids = [sio.read_grid(h)[0] for h in sorted((gridwork / "time").glob("layer.*.time.hdr"))]
+    by_key, seis_by_key = ({(g.attrs["station"], g.attrs["phase"]): g for g in some if g.attrs["grid_type"].startswith("TIME")} for some in (original_grids, grids))
     hyps, tabs = {}, {}
     for name, call in calls.items():
         hyps[name] = nlloc(tmp, name, call, gridwork)
@@ -300,19 +300,19 @@ with tempfile.TemporaryDirectory() as tmp:
         for j in range(args[4][k], args[4][k + 1]):
             key = (args[0][j], "S" if args[1][j].startswith("S") else "P")
             pick_times.append(dict(event_id=EVENT_IDS[k], station=key[0], phase=key[1],
-                                   seis_s=float(G.travel_time(grids[key], v["HYPOCENTER.x"], v["HYPOCENTER.y"], v["HYPOCENTER.z"])),
+                                   seis_s=float(G.travel_time(seis_by_key[key], v["HYPOCENTER.x"], v["HYPOCENTER.y"], v["HYPOCENTER.z"])),
                                    original_s=float(G.travel_time(by_key[key], v["HYPOCENTER.x"], v["HYPOCENTER.y"],
                                                                    v["HYPOCENTER.z"]))))
     # the grids themselves: the station positions and the times, node by node
     grid_rows = []
     for key, g in by_key.items():
-        a = np.asarray(grids[key]["time"].values, float)
-        b = np.asarray(g["time"].values, float).reshape(a.shape)
+        a = np.asarray(seis_by_key[key].data, float)
+        b = np.asarray(g.data, float).reshape(a.shape)
         rel = np.abs(a - b) / (1 + b)
         grid_rows.append(dict(station=key[0], phase=key[1], largest_rel=float(np.nanmax(rel)), mean_rel=float(np.nanmean(rel)),
                               largest_s=float(np.nanmax(np.abs(a - b))),
-                              source_difference_m=float(np.abs(np.asarray(grids[key].attrs["source"])
-                                                               - np.asarray(g["time"].attrs["source"])).max())))
+                              source_difference_m=float(np.abs(np.asarray(seis_by_key[key].attrs["source"])
+                                                               - np.asarray(g.attrs["source"])).max())))
     control_text = (gridwork / "grid_P.in").read_text().splitlines()
 
 # --- Event by event -----------------------------------------------------------------------------

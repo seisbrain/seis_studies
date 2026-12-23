@@ -36,6 +36,7 @@ import numpy as np  # noqa: E402
 import obspy  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy.special import erf, ndtr  # noqa: E402
+import seis  # noqa: E402
 import seisbench  # noqa: E402  (reads SEISBENCH_CACHE_ROOT on import)
 import seisbench.models as sbm  # noqa: E402
 import torch  # noqa: E402
@@ -43,7 +44,8 @@ from seis import core, pick  # noqa: E402
 from seis.core import geo, traveltime  # noqa: E402
 from seis.pick import seisbench as sb  # noqa: E402
 from common import (  # noqa: E402
-    DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, p_picks_with_phase, read_event_stream, uuss_model)
+    DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, p_picks_with_phase, read_event_stream, tapered,
+    uuss_model)
 
 warnings.simplefilter("ignore")
 tables, cid = load_tables()
@@ -217,16 +219,23 @@ def trace_of(st, net, sta, t):
     return held[margins.index(best)], sum(abs(mg - best) < 1e-9 for mg in margins)
 
 
-pre, rows, rerun = [], [], []
+pre, rows, rerun, empty = [], [], [], 0
 for ev, g in picks[picks.event_id.isin(keep_ev) & (picks.phase_hint == "P")].groupby("event_id"):
     st = read_event_stream(cid[ev])
     if st is None:
         continue
-    seis_st = st.select(channel="??Z").split().detrend("linear").taper(0.05, max_length=1.0).filter("highpass", freq=1.0)
+    seis_st = tapered(seis.spool(st.select(channel="??Z")).detrend("time")).tr.filter("highpass", freq=1.0).load()
     # without network XH, as read_event_stream (data/SOURCE.md)
     ob_st = preprocess_obspy(obspy.Stream([tr for tr in obspy.read(mseed(cid[ev])) if tr.stats.network != "XH"]))
-    assert len(seis_st) == len(ob_st)
-    for a_tr, b_tr in zip(seis_st, ob_st, strict=True):
+    # (seis's records in ObsPy's order; the trace of no samples is not in seis's)
+    ours = {}
+    for tr in seis_st.to_obspy():
+        ours.setdefault((tr.id, tr.stats.starttime.ns), []).append(tr)
+    filled = [tr for tr in ob_st if tr.stats.npts]
+    assert sum(map(len, ours.values())) == len(filled)
+    empty += len(ob_st) - len(filled)
+    for b_tr in filled:
+        a_tr = ours[b_tr.id, b_tr.stats.starttime.ns].pop(0)
         assert a_tr.id == b_tr.id and a_tr.stats.starttime == b_tr.stats.starttime and len(a_tr.data) == len(b_tr.data)
         a, b = np.asarray(a_tr.data, float), np.asarray(b_tr.data, float)
         scale = np.abs(b).max() if len(b) else 0.0
@@ -307,7 +316,7 @@ preprocessing = dict(
     median_largest_relative_difference=float(pre.largest_relative.median()),
     tolerance="each trace's largest difference within 1e-9 of its largest ObsPy sample (double precision, "
               "two implementations of the same filters)",
-    empty_traces=int((pre.samples == 0).sum()))
+    empty_traces=empty)
 report = dict(phasenet=phasenet, preprocessing=preprocessing, polarity=polarity)
 report["verdicts"] = {
     "phasenet": phasenet["verdict"],

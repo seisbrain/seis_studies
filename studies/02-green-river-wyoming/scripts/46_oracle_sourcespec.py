@@ -40,10 +40,8 @@ import numpy as np
 import obspy
 import pandas as pd
 import seis
-import seis.waveform as wf
 import sourcespec_oracle as sso
-import xarray as xr
-from common import DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, p_picks_with_phase, read_event_stream, uuss_model
+from common import DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, p_picks_with_phase, read_event_stream, tapered, uuss_model
 from obspy.geodetics import gps2dist_azimuth
 from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
 from sourcespec import clipping_detection
@@ -96,7 +94,7 @@ sta = core.station_table(inv).drop_duplicates(["network", "station"]).set_index(
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
 cat = hyp["catalogs"]["fixed_terms"]
 model = uuss_model(datum=1990.0)
-assert np.array_equal(model.depth.values, TOPS) and np.array_equal(model.vp.values, VP)
+assert np.array_equal(model.depth, TOPS) and np.array_equal(model.vp, VP)
 pn = pd.read_pickle(OUT / "phasenet_picks.pkl")
 MAXD = 150000.0
 E2000 = next(e for e, c in cid.items() if c == "uu50194715")
@@ -128,13 +126,13 @@ for ev in ids:
                 keep.append(tr)
     if not keep:
         continue
-    st = wf.Stream(keep).select(channel="[HBE]H?").merge(fill_value=0)
+    st = obspy.Stream(keep).select(channel="[HBE]H?").merge(fill_value=0)
     flags = source.clipped_traces(st)
-    st = wf.Stream([tr for tr, bad in zip(st, flags.clipped) if not bad])
+    st = obspy.Stream([tr for tr, bad in zip(st, flags.clipped, strict=True) if not bad])
     if not len(st):
         continue
-    pre = st.detrend("demean").taper(0.05)
-    vel = pre.remove_response(inv, **RESPONSE)
+    pre = tapered(seis.spool(st).demean("time"), None).load()
+    vel = pre.remove_response(inv, **RESPONSE).load()
     one = cat_s.select([ev])
     wa = source.wood_anderson(vel)
     out = source.local_magnitudes(one, inv, wa)
@@ -145,20 +143,24 @@ for ev in ids:
     m = m[m.method_id.astype(str).str.contains("seis")]
     if len(m):
         ml_rows.append({"event_id": ev, "ml_seis": float(m.mag.iloc[0]), "n_sta": int(m.station_count.iloc[0])})
-    runs[ev] = dict(pre=pre, vel=vel, wa=wa, one=one, local=out, S=s_ev, P=p_ev,
+    # (The oracles work on ObsPy's traces of seis's samples.)
+    pre, vel, wa_traces = (s.to_obspy().sort() for s in (pre, vel, wa))
+    runs[ev] = dict(pre=pre, vel=vel, wa=wa_traces, wa_spool=wa, one=one, local=out, S=s_ev, P=p_ev,
                     ml=float(m.mag.iloc[0]) if len(m) else np.nan)
-S = xr.concat(spec_s, dim="spectrum")
-P = xr.concat(spec_p, dim="spectrum")
 FITS = {"S_brune": ("S", {}), "S_madariaga": ("S", dict(radius_constant=0.21)),
         "S_tstar0.02": ("S", dict(t_star_min=0.02, t_star_max=0.02)), "P_kaneko": ("P", {}),
         "P_madariaga": ("P", dict(radius_constant=0.32))}
-fits = {k: source.fit_spectra(cat_s, inv, model, S if ph == "S" else P, **kw) for k, (ph, kw) in FITS.items()}
+fits = {k: pd.concat([source.fit_spectra(cat_s, inv, model, one, **kw) for one in (spec_s if ph == "S" else spec_p)],
+                     ignore_index=True) for k, (ph, kw) in FITS.items()}
 params = {k: source.source_parameters(v).set_index("event_id") for k, v in fits.items()}
 
 # The same seis, the same results as the study's
 study = pickle.load(open(OUT / "source.pkl", "rb"))
-xr.testing.assert_identical(S, study["spectra_S"])
-xr.testing.assert_identical(P, study["spectra_P"])
+for ours, theirs in zip(spec_s + spec_p, study["spectra_S"] + study["spectra_P"], strict=True):
+    ours, theirs = vars(sso.arrays(ours)), vars(sso.arrays(theirs))
+    assert ours.keys() == theirs.keys()
+    for name in theirs:
+        np.testing.assert_array_equal(ours[name], theirs[name], err_msg=name)
 for k in FITS:
     pd.testing.assert_frame_equal(fits[k], study["fits"][k])
     pd.testing.assert_frame_equal(params[k], study["params"][k])
@@ -186,7 +188,7 @@ def wood_anderson_oracle(ev, vel, wa):
 
 response_rows, wa_rows = [], []
 for ev, r in runs.items():
-    theirs = wf.to_obspy(r["pre"]).remove_response(obspy_inv, **RESPONSE)
+    theirs = r["pre"].copy().remove_response(obspy_inv, **RESPONSE)
     for ours, them in zip(r["vel"], theirs, strict=True):
         assert ours.id == them.id and ours.stats.starttime.ns == them.stats.starttime.ns
         u = np.asarray(ours.data, float)
@@ -299,7 +301,7 @@ def local_ml_oracle(ev, one, inventory, wa, oracle_wa, ml_, hypocentres=None, ob
 
 amp_rows, station_ml = [], []
 for ev, r in runs.items():
-    more, event_row = local_ml_oracle(ev, r["one"], inv, r["wa"], r["oracle_wa"], r["ml"])
+    more, event_row = local_ml_oracle(ev, r["one"], inv, r["wa_spool"], r["oracle_wa"], r["ml"])
     amp_rows += more
     station_ml += [event_row] if event_row else []
 amp_rows, station_ml = pd.DataFrame(amp_rows), pd.DataFrame(station_ml)
@@ -351,14 +353,14 @@ fit_rows, energy_rows, average_rows, own = [], [], [], {}
 for name, (ph, _) in FITS.items():
     cfg = run_config(name)
     kept = {}
-    f = sso.fits(S if ph == "S" else P, fits[name], cfg, events=events, receivers=receivers, phase=ph, keep=kept)
+    f = sso.fits(spec_s if ph == "S" else spec_p, fits[name], cfg, events=events, receivers=receivers, phase=ph, keep=kept)
     own[name] = kept
     fit_rows.append(f.assign(run=name))
     en = sso.energies(fits[name], objects[ph], cfg, phase=ph, events=events, receivers=receivers)
     # the same on SourceSpec's spectra from seis's FFT, which are seis's: the integration rule alone
     en["oracle_energy_seis_fft"] = sso.energies(fits[name], objects_seis_fft[ph], cfg, phase=ph, events=events,
                                                 receivers=receivers).oracle_energy
-    en = pd.concat([en, sso.trapezoid_energy(S if ph == "S" else P, fits[name], cfg, phase=ph, events=events,
+    en = pd.concat([en, sso.trapezoid_energy(spec_s if ph == "S" else spec_p, fits[name], cfg, phase=ph, events=events,
                                              receivers=receivers)], axis=1)
     energy_rows.append(en.assign(run=name))
     average_rows.append(sso.averages(fits[name], cfg).merge(params[name].reset_index(), on="event_id").assign(run=name))
@@ -383,7 +385,7 @@ for c in COLLAPSES:
     r0 = co.loc[ev]
     near = {k for k in coll_sta.index if geo.gps2dist_azimuth(r0.latitude, r0.longitude, coll_sta.loc[k].latitude,
                                                               coll_sta.loc[k].longitude)[0] <= 450000.0}
-    raw = wf.Stream([tr for tr in read_event_stream(c) if (tr.stats.network, tr.stats.station) in near]).select(
+    raw = obspy.Stream([tr for tr in read_event_stream(c) if (tr.stats.network, tr.stats.station) in near]).select(
         channel="[HBES]H?").merge(fill_value=0)
     flags = source.clipped_traces(raw)
     for tr, bad in zip(raw, flags.clipped):
@@ -391,18 +393,20 @@ for c in COLLAPSES:
         score = float(clipping_detection.compute_clipping_score(plain))
         clip_rows.append(dict(collapse=c, trace=tr.id, seis_clipped=bool(bad), sourcespec_score=score,
                               sourcespec_clipped=score > 10.0, clipping_peaks=bool(clipping_detection.clipping_peaks(plain)[0])))
-    clean = wf.Stream([tr for tr, bad in zip(raw.detrend("demean").taper(0.05), flags.clipped) if not bad])
-    vel = clean.remove_response(coll_inv, output="VEL", pre_filt=(0.05, 0.1, 8.0, 9.5), water_level=60)
+    clean = obspy.Stream([tr for tr, bad in zip(raw, flags.clipped, strict=True) if not bad])
+    vel = tapered(seis.spool(clean).demean("time"), None).remove_response(
+        coll_inv, output="VEL", pre_filt=(0.05, 0.1, 8.0, 9.5), water_level=60).load()
     sp = source.spectra(one, vel, phase="P", window_length=10.0, freqmin=0.1, freqmax=8.0)
     cspec = dict(freqmin=0.1, freqmax=8.0, taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
-    w, g, _, check = sso.spectra(sp, vel, **cspec)
-    w2, g2, _, _ = sso.spectra(sp, vel, **cspec, every_sample=True)
+    traces = vel.to_obspy().sort()
+    w, g, _, check = sso.spectra(sp, traces, **cspec)
+    w2, g2, _, _ = sso.spectra(sp, traces, **cspec, every_sample=True)
     windows.append(w.assign(phase="P, collapse", **seis_fft(w, w2, ("relative",))))
     groups.append(g.assign(phase="P, collapse", **seis_fft(g, g2, RELATIVE)))
     smoothing.append(check)
     cev = {ev: (float(r0.latitude), float(r0.longitude), float(r0.depth))}
     cwa = source.wood_anderson(vel)
-    cwa_oracle, records = wood_anderson_oracle(ev, vel, cwa)
+    cwa_oracle, records = wood_anderson_oracle(ev, traces, cwa.to_obspy())
     more, event_row = local_ml_oracle(ev, one, coll_inv, cwa, cwa_oracle, collapse_committed[c]["ml_seis"], cev, coll_obspy)
     assert event_row["stations"] == collapse_committed[c]["ml_seis_stations"], c
     collapse_ml[c] = dict(**{k: v for k, v in event_row.items() if k != "event_id"}, amplitudes=len(more),

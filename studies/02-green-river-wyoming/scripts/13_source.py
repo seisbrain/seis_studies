@@ -13,8 +13,9 @@ sys.path.insert(
 )  # scripts dir (python -I)
 import numpy as np
 import pandas as pd
+import obspy
+import seis
 from seis import source
-import seis.waveform as wf
 from common import (
     DETAIL_START,
     OUT,
@@ -22,6 +23,7 @@ from common import (
     load_wf_inventory,
     p_picks_with_phase,
     read_event_stream,
+    tapered,
     uuss_model,
 )
 from seis import core
@@ -87,17 +89,17 @@ for ev in ids:
                 keep.append(tr)
     if not keep:
         continue
-    st = wf.Stream(keep).select(channel="[HBE]H?").merge(fill_value=0)
+    st = obspy.Stream(keep).select(channel="[HBE]H?").merge(fill_value=0)
     flags = source.clipped_traces(st)
-    st = wf.Stream([tr for tr, bad in zip(st, flags.clipped) if not bad])
+    st = obspy.Stream([tr for tr, bad in zip(st, flags.clipped, strict=True) if not bad])
     if not len(st):
         continue
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        st = st.detrend("demean").taper(0.05)
+        st = tapered(seis.spool(st).demean("time"), None)
         vel = st.remove_response(
             inv, output="VEL", pre_filt=(0.2, 0.4, 35.0, 45.0), water_level=60
-        )
+        ).load()
         one = cat_s.select([ev])
         wa = source.wood_anderson(vel)
         out = source.local_magnitudes(one, inv, wa)
@@ -125,24 +127,27 @@ for t in ("Ml", "Md", "Mw"):
 ml["comcat_id"] = ml.index.map(cid)
 ml.to_csv(OUT / "ml_seis.csv")
 
-import xarray as xr
 
-S = xr.concat(spec_s, dim="spectrum") if spec_s else None
-P = xr.concat(spec_p, dim="spectrum") if spec_p else None
+def fit(spectra, **options):
+    """The fits of every event's spectra."""
+    return pd.concat(
+        [source.fit_spectra(cat_s, inv, model, spec, **options) for spec in spectra],
+        ignore_index=True,
+    )
+
+
 fits = {}
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
-    fits["S_brune"] = source.fit_spectra(cat_s, inv, model, S)
-    fits["S_madariaga"] = source.fit_spectra(cat_s, inv, model, S, radius_constant=0.21)
-    fits["S_tstar0.02"] = source.fit_spectra(
-        cat_s, inv, model, S, t_star_min=0.02, t_star_max=0.02
-    )
-    fits["P_kaneko"] = source.fit_spectra(cat_s, inv, model, P)
-    fits["P_madariaga"] = source.fit_spectra(cat_s, inv, model, P, radius_constant=0.32)
+    fits["S_brune"] = fit(spec_s)
+    fits["S_madariaga"] = fit(spec_s, radius_constant=0.21)
+    fits["S_tstar0.02"] = fit(spec_s, t_star_min=0.02, t_star_max=0.02)
+    fits["P_kaneko"] = fit(spec_p)
+    fits["P_madariaga"] = fit(spec_p, radius_constant=0.32)
 caught += [(x.category.__name__, str(x.message)[:160]) for x in w]
 params = {k: source.source_parameters(v).set_index("event_id") for k, v in fits.items()}
 pickle.dump(
-    {"ml": ml, "spectra_S": S, "spectra_P": P, "fits": fits, "params": params},
+    {"ml": ml, "spectra_S": spec_s, "spectra_P": spec_p, "fits": fits, "params": params},
     open(OUT / "source.pkl", "wb"),
 )
 

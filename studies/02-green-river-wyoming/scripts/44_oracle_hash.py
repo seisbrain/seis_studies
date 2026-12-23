@@ -67,8 +67,8 @@ REALIZATIONS = 8
 LEAST = 10  # the events diff_mc.rs needs in every realization before its limits decide
 MANY = 48  # one-trial realizations of a run with fewer
 DEC = ["positive", "negative"]
-KW = dict(max_azimuthal_gap=180.0, max_takeoff_gap=90.0, max_distance=300000.0, min_observations=6)
-RELAXED = dict(max_azimuthal_gap=300.0, max_takeoff_gap=90.0, max_distance=450000.0, min_observations=6)
+KW = dict(max_azimuthal_gap=180.0, max_takeoff_gap=90.0, max_station_distance=300000.0, min_observations=6)
+RELAXED = dict(max_azimuthal_gap=300.0, max_takeoff_gap=90.0, max_station_distance=450000.0, min_observations=6)
 COLLAPSES = ("uu50109970", "uu50194715")
 
 

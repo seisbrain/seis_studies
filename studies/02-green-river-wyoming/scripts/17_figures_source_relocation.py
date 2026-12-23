@@ -11,7 +11,6 @@ sys.path.insert(
 )  # scripts dir (python -I)
 
 import numpy as np
-import pandas as pd
 from seis import source
 from common import plot_data, OUT, km_xy, load_tables, permit_polygons
 
@@ -27,26 +26,23 @@ fits = src["fits"]
 j = ml.dropna(subset=["ml_seis", "uu_ml"])
 q = P["S_brune"][["fc", "t_star"]].join(P["S_tstar0.02"][["fc"]], rsuffix="_fixed")
 example = {}
-S = src["spectra_S"]
 f = fits["S_brune"]
 ok = f[(f.status == 0) & (f.station == "SVWY")].sort_values("snr", ascending=False)
 if len(ok):
     r = ok.iloc[0]
-    k = np.where(
-        (S.event_id.values == r.event_id)
-        & (S.station.values == "SVWY")
-        & S.combined.values
-    )[0][0]
-    fr = S.frequency.values
+    (S,) = [s for s in src["spectra_S"] if r.event_id in s.get_array("event_id").to_pylist()]
+    S = S.select(combined=S.get_array("combined")).select(station="SVWY")
+    signal, noise = S.data[0], S.get_array("noise")[0]
+    fr = S.get_array("frequency")
     mod = source.source_spectrum(fr, r.mw, r.fc, r.t_star)
     m0f = 10 ** (1.5 * (mod + 6.07))
-    good = np.isfinite(S.signal.values[k])
-    scale = np.nanmedian(S.signal.values[k][good][:5]) / np.nanmedian(m0f[good][:5])
+    good = np.isfinite(signal)
+    scale = np.nanmedian(signal[good][:5]) / np.nanmedian(m0f[good][:5])
 
     example = dict(
         f=fr,
-        signal=S.signal.values[k],
-        noise=S.noise.values[k],
+        signal=signal,
+        noise=noise,
         model=m0f * scale,
         event=cid[r.event_id],
         distance=r.distance,
@@ -77,15 +73,12 @@ for name, oo in {"start": H[H.index.isin(rel["ids"])], **rel["results"]}.items()
 traces = []
 fam = rel["family"]
 win = rel["windows"]
-big = pd.Series(fam.cluster.values).value_counts().index[0]
-members = [i for i in range(len(win)) if fam.cluster.values[i] == big]
+big = fam.traces.cluster.value_counts().index[0]
+members = [i for i in range(len(win)) if fam.traces.cluster[i] == big]
 for n, i in enumerate(members):
     w_ = win[i]
-    d = w_.data / np.abs(w_.data).max()
-    ref = pd.Timestamp(fam.reference_time.values[i])
-    t = (pd.Timestamp(w_.stats.starttime.datetime) - ref).total_seconds() + np.arange(
-        len(d)
-    ) / w_.stats.sampling_rate
+    d = w_.data[0] / np.abs(w_.data[0]).max()
+    t = (w_.get_array("time") - fam.traces.reference_time[i].to_datetime64()) / np.timedelta64(1, "s")
 
     traces.append([t, d * 0.6 + n])
 plot_data(

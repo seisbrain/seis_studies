@@ -33,19 +33,19 @@
     {
       "key": "seis",
       "type": "software",
-      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
       "fields": {
         "author": "Chambers, Derrick",
         "title": "{seis}: Seismology Environment of Integrated Software",
         "year": "2026",
         "url": "https://github.com/seisbrain/seis",
-        "version": "0.1.0"
+        "version": "0.0.1"
       },
       "uses": {
         "seis.io": [
           "scripts/03_read_events.py:12",
           "scripts/41_oracle_nonlinloc.py:42",
-          "scripts/45_oracle_relocation.py:50"
+          "scripts/45_oracle_relocation.py:52"
         ],
         "seis.core": [
           "scripts/03_read_events.py:14",
@@ -53,18 +53,18 @@
           "scripts/08_nonlinloc.py:17",
           "scripts/09_location_figures.py:24",
           "scripts/10_hash_uu.py:17",
-          "scripts/11_polarity.py:23",
+          "scripts/11_polarity.py:25",
           "scripts/12_phasenet.py:27",
-          "scripts/13_source.py:27",
-          "scripts/14_relocation.py:29",
+          "scripts/13_source.py:29",
+          "scripts/14_relocation.py:32",
           "scripts/15_polarity_mechanisms.py:23",
-          "scripts/16_source_collapses.py:26",
+          "scripts/16_source_collapses.py:27",
           "scripts/40_oracle_hypoinverse.py:55",
           "scripts/41_oracle_nonlinloc.py:45",
-          "scripts/42_oracle_picks.py:42",
+          "scripts/42_oracle_picks.py:43",
           "scripts/44_oracle_hash.py:61",
-          "scripts/45_oracle_relocation.py:58",
-          "scripts/46_oracle_sourcespec.py:50",
+          "scripts/45_oracle_relocation.py:60",
+          "scripts/46_oracle_sourcespec.py:48",
           "scripts/repro/f_hash_implosion.py:10"
         ],
         "seis.core.concat_tables": [
@@ -83,12 +83,12 @@
         "seis.core.station_table": [
           "scripts/07_hypoinverse.py:28",
           "scripts/12_phasenet.py:33",
-          "scripts/13_source.py:33",
-          "scripts/16_source_collapses.py:34",
+          "scripts/13_source.py:35",
+          "scripts/16_source_collapses.py:35",
           "scripts/40_oracle_hypoinverse.py:92",
-          "scripts/42_oracle_picks.py:65",
-          "scripts/46_oracle_sourcespec.py:95",
-          "scripts/46_oracle_sourcespec.py:372"
+          "scripts/42_oracle_picks.py:67",
+          "scripts/46_oracle_sourcespec.py:93",
+          "scripts/46_oracle_sourcespec.py:374"
         ],
         "seis.locate.hypoinverse.locate": [
           "scripts/07_hypoinverse.py:51",
@@ -104,7 +104,7 @@
           "scripts/07_hypoinverse.py:70",
           "scripts/09_location_figures.py:35",
           "scripts/10_hash_uu.py:40",
-          "scripts/14_relocation.py:122",
+          "scripts/14_relocation.py:126",
           "scripts/15_polarity_mechanisms.py:128",
           "scripts/15_polarity_mechanisms.py:174",
           "scripts/40_oracle_hypoinverse.py:121",
@@ -114,7 +114,7 @@
           "scripts/41_oracle_nonlinloc.py:119",
           "scripts/44_oracle_hash.py:513",
           "scripts/44_oracle_hash.py:145",
-          "scripts/45_oracle_relocation.py:122",
+          "scripts/45_oracle_relocation.py:123",
           "scripts/repro/f_hash_implosion.py:25"
         ],
         "seis.locate.nonlinloc": [
@@ -145,7 +145,7 @@
         ],
         "seis.core.channel_table": [
           "scripts/08_nonlinloc.py:34",
-          "scripts/11_polarity.py:27",
+          "scripts/11_polarity.py:29",
           "scripts/41_oracle_nonlinloc.py:73",
           "scripts/41_oracle_nonlinloc.py:187"
         ],
@@ -184,11 +184,11 @@
         ],
         "seis.source": [
           "scripts/10_hash_uu.py:15",
-          "scripts/13_source.py:16",
-          "scripts/16_source_collapses.py:16",
-          "scripts/17_figures_source_relocation.py:15",
+          "scripts/13_source.py:18",
+          "scripts/16_source_collapses.py:17",
+          "scripts/17_figures_source_relocation.py:14",
           "scripts/44_oracle_hash.py:61",
-          "scripts/46_oracle_sourcespec.py:50"
+          "scripts/46_oracle_sourcespec.py:48"
         ],
         "seis.source.hash.focal_mechanisms": [
           "scripts/10_hash_uu.py:35",
@@ -208,171 +208,168 @@
           "scripts/44_oracle_hash.py:431",
           "scripts/44_oracle_hash.py:215"
         ],
-        "seis.pick": [
+        "seis": [
           "scripts/11_polarity.py:14",
-          "scripts/42_oracle_picks.py:42"
+          "scripts/13_source.py:17",
+          "scripts/14_relocation.py:17",
+          "scripts/16_source_collapses.py:16",
+          "scripts/42_oracle_picks.py:39",
+          "scripts/45_oracle_relocation.py:51",
+          "scripts/46_oracle_sourcespec.py:42",
+          "scripts/common.py:94",
+          "scripts/common.py:100",
+          "scripts/common.py:134"
+        ],
+        "seis.pick": [
+          "scripts/11_polarity.py:15",
+          "scripts/42_oracle_picks.py:43"
+        ],
+        "seis.spool": [
+          "scripts/11_polarity.py:54",
+          "scripts/13_source.py:99",
+          "scripts/14_relocation.py:73",
+          "scripts/16_source_collapses.py:66",
+          "scripts/16_source_collapses.py:69",
+          "scripts/42_oracle_picks.py:227",
+          "scripts/45_oracle_relocation.py:110",
+          "scripts/46_oracle_sourcespec.py:134",
+          "scripts/46_oracle_sourcespec.py:397"
         ],
         "seis.pick.polarity": [
-          "scripts/11_polarity.py:63",
-          "scripts/42_oracle_picks.py:235"
+          "scripts/11_polarity.py:61",
+          "scripts/42_oracle_picks.py:244"
         ],
         "seis.pick.seisbench": [
           "scripts/12_phasenet.py:16",
-          "scripts/42_oracle_picks.py:44"
+          "scripts/42_oracle_picks.py:45"
         ],
         "seis.core.geo": [
           "scripts/12_phasenet.py:28",
-          "scripts/13_source.py:28",
-          "scripts/16_source_collapses.py:27",
-          "scripts/42_oracle_picks.py:43",
-          "scripts/46_oracle_sourcespec.py:51"
+          "scripts/13_source.py:30",
+          "scripts/16_source_collapses.py:28",
+          "scripts/42_oracle_picks.py:44",
+          "scripts/46_oracle_sourcespec.py:49"
         ],
         "seis.core.traveltime": [
           "scripts/12_phasenet.py:28",
-          "scripts/42_oracle_picks.py:43"
+          "scripts/42_oracle_picks.py:44"
         ],
         "seis.pick.seisbench.pick": [
           "scripts/12_phasenet.py:52",
-          "scripts/42_oracle_picks.py:104"
+          "scripts/42_oracle_picks.py:106"
         ],
         "seis.core.geo.gps2dist_azimuth": [
           "scripts/12_phasenet.py:61",
-          "scripts/13_source.py:83",
-          "scripts/16_source_collapses.py:55",
-          "scripts/42_oracle_picks.py:78",
-          "scripts/46_oracle_sourcespec.py:126",
-          "scripts/46_oracle_sourcespec.py:384"
+          "scripts/13_source.py:85",
+          "scripts/16_source_collapses.py:56",
+          "scripts/42_oracle_picks.py:80",
+          "scripts/46_oracle_sourcespec.py:124",
+          "scripts/46_oracle_sourcespec.py:386"
         ],
         "seis.core.traveltime.first_arrival": [
           "scripts/12_phasenet.py:65",
-          "scripts/42_oracle_picks.py:80"
-        ],
-        "seis.waveform": [
-          "scripts/13_source.py:17",
-          "scripts/14_relocation.py:18",
-          "scripts/16_source_collapses.py:17",
-          "scripts/45_oracle_relocation.py:53",
-          "scripts/46_oracle_sourcespec.py:43"
+          "scripts/42_oracle_picks.py:82"
         ],
         "seis.core.EventTables": [
-          "scripts/13_source.py:69",
-          "scripts/14_relocation.py:55",
+          "scripts/13_source.py:71",
+          "scripts/14_relocation.py:58",
           "scripts/15_polarity_mechanisms.py:55",
-          "scripts/16_source_collapses.py:44",
+          "scripts/16_source_collapses.py:45",
           "scripts/40_oracle_hypoinverse.py:56",
           "scripts/40_oracle_hypoinverse.py:189",
           "scripts/44_oracle_hash.py:104",
           "scripts/44_oracle_hash.py:514",
           "scripts/44_oracle_hash.py:140",
           "scripts/44_oracle_hash.py:199",
-          "scripts/45_oracle_relocation.py:101",
-          "scripts/46_oracle_sourcespec.py:112",
-          "scripts/46_oracle_sourcespec.py:376"
-        ],
-        "seis.waveform.Stream": [
-          "scripts/13_source.py:90",
-          "scripts/13_source.py:92",
-          "scripts/14_relocation.py:72",
-          "scripts/16_source_collapses.py:60",
-          "scripts/16_source_collapses.py:66",
-          "scripts/45_oracle_relocation.py:109",
-          "scripts/46_oracle_sourcespec.py:131",
-          "scripts/46_oracle_sourcespec.py:133",
-          "scripts/46_oracle_sourcespec.py:386",
-          "scripts/46_oracle_sourcespec.py:394"
+          "scripts/45_oracle_relocation.py:103",
+          "scripts/46_oracle_sourcespec.py:110",
+          "scripts/46_oracle_sourcespec.py:378"
         ],
         "seis.source.clipped_traces": [
-          "scripts/13_source.py:91",
-          "scripts/16_source_collapses.py:64",
-          "scripts/46_oracle_sourcespec.py:132",
-          "scripts/46_oracle_sourcespec.py:388"
+          "scripts/13_source.py:93",
+          "scripts/16_source_collapses.py:65",
+          "scripts/46_oracle_sourcespec.py:130",
+          "scripts/46_oracle_sourcespec.py:390"
         ],
         "seis.source.wood_anderson": [
-          "scripts/13_source.py:102",
-          "scripts/16_source_collapses.py:129",
-          "scripts/46_oracle_sourcespec.py:139",
-          "scripts/46_oracle_sourcespec.py:404"
+          "scripts/13_source.py:104",
+          "scripts/16_source_collapses.py:134",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:408"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/13_source.py:103",
-          "scripts/16_source_collapses.py:130",
-          "scripts/46_oracle_sourcespec.py:140",
-          "scripts/46_oracle_sourcespec.py:268"
+          "scripts/13_source.py:105",
+          "scripts/16_source_collapses.py:135",
+          "scripts/46_oracle_sourcespec.py:138",
+          "scripts/46_oracle_sourcespec.py:270"
         ],
         "seis.source.spectra": [
-          "scripts/13_source.py:104",
-          "scripts/13_source.py:105",
-          "scripts/16_source_collapses.py:108",
-          "scripts/46_oracle_sourcespec.py:141",
-          "scripts/46_oracle_sourcespec.py:396"
-        ],
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
+          "scripts/13_source.py:106",
+          "scripts/13_source.py:107",
+          "scripts/16_source_collapses.py:113",
+          "scripts/46_oracle_sourcespec.py:139",
+          "scripts/46_oracle_sourcespec.py:399"
         ],
         "seis.source.source_parameters": [
-          "scripts/13_source.py:143",
-          "scripts/16_source_collapses.py:115",
-          "scripts/46_oracle_sourcespec.py:156",
-          "scripts/46_oracle_sourcespec.py:413"
+          "scripts/13_source.py:148",
+          "scripts/16_source_collapses.py:120",
+          "scripts/46_oracle_sourcespec.py:155",
+          "scripts/46_oracle_sourcespec.py:417"
+        ],
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
         ],
         "seis.locate.growclust": [
-          "scripts/14_relocation.py:16",
-          "scripts/45_oracle_relocation.py:51"
+          "scripts/14_relocation.py:18",
+          "scripts/45_oracle_relocation.py:53"
         ],
         "seis.locate.hypodd": [
-          "scripts/14_relocation.py:17",
-          "scripts/45_oracle_relocation.py:52"
+          "scripts/14_relocation.py:19",
+          "scripts/45_oracle_relocation.py:54"
+        ],
+        "seis.waveform": [
+          "scripts/14_relocation.py:20",
+          "scripts/45_oracle_relocation.py:55"
         ],
         "seis.locate": [
-          "scripts/14_relocation.py:29",
-          "scripts/45_oracle_relocation.py:58"
+          "scripts/14_relocation.py:32",
+          "scripts/45_oracle_relocation.py:60"
         ],
         "seis.locate.catalog_differential_times": [
-          "scripts/14_relocation.py:76",
-          "scripts/45_oracle_relocation.py:113"
-        ],
-        "seis.waveform.correlation_differential_times": [
-          "scripts/14_relocation.py:77",
+          "scripts/14_relocation.py:80",
           "scripts/45_oracle_relocation.py:114"
         ],
+        "seis.waveform.correlation_differential_times": [
+          "scripts/14_relocation.py:81",
+          "scripts/45_oracle_relocation.py:115"
+        ],
         "seis.locate.growclust.relocate": [
-          "scripts/14_relocation.py:100",
-          "scripts/45_oracle_relocation.py:130",
-          "scripts/45_oracle_relocation.py:354"
+          "scripts/14_relocation.py:104",
+          "scripts/45_oracle_relocation.py:131",
+          "scripts/45_oracle_relocation.py:351"
         ],
         "seis.locate.hypodd.relocate": [
-          "scripts/14_relocation.py:111",
-          "scripts/45_oracle_relocation.py:132"
+          "scripts/14_relocation.py:115",
+          "scripts/45_oracle_relocation.py:133"
         ],
         "seis.waveform.trim_to": [
-          "scripts/14_relocation.py:164"
+          "scripts/14_relocation.py:168"
         ],
         "seis.waveform.cluster": [
-          "scripts/14_relocation.py:166",
-          "scripts/45_oracle_relocation.py:246"
-        ],
-        "seis": [
-          "scripts/16_source_collapses.py:15",
-          "scripts/46_oracle_sourcespec.py:42",
-          "scripts/common.py:94",
-          "scripts/common.py:100",
-          "scripts/common.py:120"
+          "scripts/14_relocation.py:170",
+          "scripts/45_oracle_relocation.py:247"
         ],
         "seis.read_inventory": [
-          "scripts/16_source_collapses.py:30",
-          "scripts/46_oracle_sourcespec.py:370",
+          "scripts/16_source_collapses.py:31",
+          "scripts/46_oracle_sourcespec.py:372",
           "scripts/common.py:96",
           "scripts/common.py:102"
         ],
         "seis.source.source_spectrum": [
-          "scripts/17_figures_source_relocation.py:41"
+          "scripts/17_figures_source_relocation.py:37"
         ],
         "seis.locate.hypoinverse.DEFAULTS": [
           "scripts/40_oracle_hypoinverse.py:57"
@@ -456,50 +453,47 @@
           "scripts/repro/f_hash_implosion.py:12"
         ],
         "seis.core.to_obspy": [
-          "scripts/45_oracle_relocation.py:59",
-          "scripts/45_oracle_relocation.py:143",
-          "scripts/45_oracle_relocation.py:323",
-          "scripts/46_oracle_sourcespec.py:51",
-          "scripts/46_oracle_sourcespec.py:268",
+          "scripts/45_oracle_relocation.py:61",
+          "scripts/45_oracle_relocation.py:144",
+          "scripts/45_oracle_relocation.py:320",
+          "scripts/46_oracle_sourcespec.py:49",
+          "scripts/46_oracle_sourcespec.py:270",
           "scripts/repro/f_hash_implosion.py:16"
         ],
         "seis.test.reference.growclust": [
-          "scripts/45_oracle_relocation.py:60"
+          "scripts/45_oracle_relocation.py:62"
         ],
         "seis.test.reference.hypodd": [
-          "scripts/45_oracle_relocation.py:61"
+          "scripts/45_oracle_relocation.py:63"
         ],
         "seis.io.read_velocity_model": [
-          "scripts/45_oracle_relocation.py:352"
+          "scripts/45_oracle_relocation.py:349"
         ],
         "seis.test.reference.growclust.relocate": [
-          "scripts/45_oracle_relocation.py:330"
+          "scripts/45_oracle_relocation.py:327"
         ],
         "seis.test.reference.hypodd.relocate": [
-          "scripts/45_oracle_relocation.py:339"
+          "scripts/45_oracle_relocation.py:336"
         ],
         "seis.core.velocity.velocity_at": [
-          "scripts/46_oracle_sourcespec.py:52",
-          "scripts/46_oracle_sourcespec.py:246",
-          "scripts/46_oracle_sourcespec.py:247",
-          "scripts/46_oracle_sourcespec.py:252",
-          "scripts/46_oracle_sourcespec.py:253"
+          "scripts/46_oracle_sourcespec.py:50",
+          "scripts/46_oracle_sourcespec.py:248",
+          "scripts/46_oracle_sourcespec.py:249",
+          "scripts/46_oracle_sourcespec.py:254",
+          "scripts/46_oracle_sourcespec.py:255"
         ],
         "seis.source.DEFAULTS": [
-          "scripts/46_oracle_sourcespec.py:72",
-          "scripts/46_oracle_sourcespec.py:73",
-          "scripts/46_oracle_sourcespec.py:262",
-          "scripts/46_oracle_sourcespec.py:397",
-          "scripts/46_oracle_sourcespec.py:338",
+          "scripts/46_oracle_sourcespec.py:70",
+          "scripts/46_oracle_sourcespec.py:71",
+          "scripts/46_oracle_sourcespec.py:264",
+          "scripts/46_oracle_sourcespec.py:400",
           "scripts/46_oracle_sourcespec.py:340",
-          "scripts/46_oracle_sourcespec.py:341",
           "scripts/46_oracle_sourcespec.py:342",
           "scripts/46_oracle_sourcespec.py:343",
           "scripts/46_oracle_sourcespec.py:344",
-          "scripts/46_oracle_sourcespec.py:345"
-        ],
-        "seis.waveform.to_obspy": [
-          "scripts/46_oracle_sourcespec.py:189"
+          "scripts/46_oracle_sourcespec.py:345",
+          "scripts/46_oracle_sourcespec.py:346",
+          "scripts/46_oracle_sourcespec.py:347"
         ],
         "seis.core.velocity": [
           "scripts/common.py:77"
@@ -507,11 +501,8 @@
         "seis.core.velocity.layered_model": [
           "scripts/common.py:83"
         ],
-        "seis.Stream": [
-          "scripts/common.py:127"
-        ],
-        "seis.read": [
-          "scripts/common.py:127"
+        "seis.Spool": [
+          "scripts/common.py:145"
         ]
       }
     },
@@ -948,6 +939,394 @@
       }
     },
     {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/11_polarity.py:54",
+          "scripts/13_source.py:99",
+          "scripts/14_relocation.py:73",
+          "scripts/16_source_collapses.py:66",
+          "scripts/16_source_collapses.py:69",
+          "scripts/42_oracle_picks.py:227",
+          "scripts/45_oracle_relocation.py:110",
+          "scripts/46_oracle_sourcespec.py:134",
+          "scripts/46_oracle_sourcespec.py:397"
+        ],
+        "obspy": [
+          "scripts/13_source.py:16",
+          "scripts/14_relocation.py:16",
+          "scripts/16_source_collapses.py:15",
+          "scripts/42_oracle_picks.py:36",
+          "scripts/45_oracle_relocation.py:49",
+          "scripts/46_oracle_sourcespec.py:40",
+          "scripts/common.py:121"
+        ],
+        "obspy.Stream": [
+          "scripts/13_source.py:92",
+          "scripts/13_source.py:94",
+          "scripts/14_relocation.py:73",
+          "scripts/16_source_collapses.py:61",
+          "scripts/16_source_collapses.py:67",
+          "scripts/42_oracle_picks.py:229",
+          "scripts/42_oracle_picks.py:160",
+          "scripts/45_oracle_relocation.py:110",
+          "scripts/46_oracle_sourcespec.py:129",
+          "scripts/46_oracle_sourcespec.py:131",
+          "scripts/46_oracle_sourcespec.py:388",
+          "scripts/46_oracle_sourcespec.py:396",
+          "scripts/common.py:128"
+        ],
+        "seis.source.wood_anderson": [
+          "scripts/13_source.py:104",
+          "scripts/16_source_collapses.py:134",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:408"
+        ],
+        "seis.source.local_magnitudes": [
+          "scripts/13_source.py:105",
+          "scripts/16_source_collapses.py:135",
+          "scripts/46_oracle_sourcespec.py:138",
+          "scripts/46_oracle_sourcespec.py:270"
+        ],
+        "seis.read_inventory": [
+          "scripts/16_source_collapses.py:31",
+          "scripts/46_oracle_sourcespec.py:372",
+          "scripts/common.py:96",
+          "scripts/common.py:102"
+        ],
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/40_oracle_hypoinverse.py:53",
+          "scripts/40_oracle_hypoinverse.py:289",
+          "scripts/40_oracle_hypoinverse.py:568",
+          "scripts/40_oracle_hypoinverse.py:359",
+          "scripts/40_oracle_hypoinverse.py:421",
+          "scripts/46_oracle_sourcespec.py:45",
+          "scripts/46_oracle_sourcespec.py:424",
+          "scripts/46_oracle_sourcespec.py:228"
+        ],
+        "obspy.read": [
+          "scripts/42_oracle_picks.py:108",
+          "scripts/42_oracle_picks.py:229",
+          "scripts/common.py:128"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/42_oracle_picks.py:247",
+          "scripts/46_oracle_sourcespec.py:209"
+        ],
+        "obspy.__version__": [
+          "scripts/42_oracle_picks.py:312",
+          "scripts/46_oracle_sourcespec.py:534"
+        ],
+        "obspy.signal.cross_correlation.correlate_template": [
+          "scripts/45_oracle_relocation.py:57",
+          "scripts/45_oracle_relocation.py:267",
+          "scripts/45_oracle_relocation.py:205"
+        ],
+        "obspy.signal.invsim.WOODANDERSON": [
+          "scripts/46_oracle_sourcespec.py:46",
+          "scripts/46_oracle_sourcespec.py:181"
+        ],
+        "obspy.signal.invsim.simulate_seismometer": [
+          "scripts/46_oracle_sourcespec.py:46",
+          "scripts/46_oracle_sourcespec.py:180"
+        ],
+        "obspy.read_inventory": [
+          "scripts/46_oracle_sourcespec.py:92",
+          "scripts/46_oracle_sourcespec.py:373"
+        ],
+        "obspy.Trace": [
+          "scripts/46_oracle_sourcespec.py:392",
+          "scripts/sourcespec_oracle.py:43",
+          "scripts/sourcespec_oracle.py:150"
+        ],
+        "seis.Spool": [
+          "scripts/common.py:145"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/11_polarity.py:54",
+          "scripts/13_source.py:99",
+          "scripts/14_relocation.py:73",
+          "scripts/16_source_collapses.py:66",
+          "scripts/16_source_collapses.py:69",
+          "scripts/42_oracle_picks.py:227",
+          "scripts/45_oracle_relocation.py:110",
+          "scripts/46_oracle_sourcespec.py:134",
+          "scripts/46_oracle_sourcespec.py:397"
+        ],
+        "obspy": [
+          "scripts/13_source.py:16",
+          "scripts/14_relocation.py:16",
+          "scripts/16_source_collapses.py:15",
+          "scripts/42_oracle_picks.py:36",
+          "scripts/45_oracle_relocation.py:49",
+          "scripts/46_oracle_sourcespec.py:40",
+          "scripts/common.py:121"
+        ],
+        "obspy.Stream": [
+          "scripts/13_source.py:92",
+          "scripts/13_source.py:94",
+          "scripts/14_relocation.py:73",
+          "scripts/16_source_collapses.py:61",
+          "scripts/16_source_collapses.py:67",
+          "scripts/42_oracle_picks.py:229",
+          "scripts/42_oracle_picks.py:160",
+          "scripts/45_oracle_relocation.py:110",
+          "scripts/46_oracle_sourcespec.py:129",
+          "scripts/46_oracle_sourcespec.py:131",
+          "scripts/46_oracle_sourcespec.py:388",
+          "scripts/46_oracle_sourcespec.py:396",
+          "scripts/common.py:128"
+        ],
+        "seis.source.wood_anderson": [
+          "scripts/13_source.py:104",
+          "scripts/16_source_collapses.py:134",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:408"
+        ],
+        "seis.source.local_magnitudes": [
+          "scripts/13_source.py:105",
+          "scripts/16_source_collapses.py:135",
+          "scripts/46_oracle_sourcespec.py:138",
+          "scripts/46_oracle_sourcespec.py:270"
+        ],
+        "seis.read_inventory": [
+          "scripts/16_source_collapses.py:31",
+          "scripts/46_oracle_sourcespec.py:372",
+          "scripts/common.py:96",
+          "scripts/common.py:102"
+        ],
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/40_oracle_hypoinverse.py:53",
+          "scripts/40_oracle_hypoinverse.py:289",
+          "scripts/40_oracle_hypoinverse.py:568",
+          "scripts/40_oracle_hypoinverse.py:359",
+          "scripts/40_oracle_hypoinverse.py:421",
+          "scripts/46_oracle_sourcespec.py:45",
+          "scripts/46_oracle_sourcespec.py:424",
+          "scripts/46_oracle_sourcespec.py:228"
+        ],
+        "obspy.read": [
+          "scripts/42_oracle_picks.py:108",
+          "scripts/42_oracle_picks.py:229",
+          "scripts/common.py:128"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/42_oracle_picks.py:247",
+          "scripts/46_oracle_sourcespec.py:209"
+        ],
+        "obspy.__version__": [
+          "scripts/42_oracle_picks.py:312",
+          "scripts/46_oracle_sourcespec.py:534"
+        ],
+        "obspy.signal.cross_correlation.correlate_template": [
+          "scripts/45_oracle_relocation.py:57",
+          "scripts/45_oracle_relocation.py:267",
+          "scripts/45_oracle_relocation.py:205"
+        ],
+        "obspy.signal.invsim.WOODANDERSON": [
+          "scripts/46_oracle_sourcespec.py:46",
+          "scripts/46_oracle_sourcespec.py:181"
+        ],
+        "obspy.signal.invsim.simulate_seismometer": [
+          "scripts/46_oracle_sourcespec.py:46",
+          "scripts/46_oracle_sourcespec.py:180"
+        ],
+        "obspy.read_inventory": [
+          "scripts/46_oracle_sourcespec.py:92",
+          "scripts/46_oracle_sourcespec.py:373"
+        ],
+        "obspy.Trace": [
+          "scripts/46_oracle_sourcespec.py:392",
+          "scripts/sourcespec_oracle.py:43",
+          "scripts/sourcespec_oracle.py:150"
+        ],
+        "seis.Spool": [
+          "scripts/common.py:145"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/11_polarity.py:54",
+          "scripts/13_source.py:99",
+          "scripts/14_relocation.py:73",
+          "scripts/16_source_collapses.py:66",
+          "scripts/16_source_collapses.py:69",
+          "scripts/42_oracle_picks.py:227",
+          "scripts/45_oracle_relocation.py:110",
+          "scripts/46_oracle_sourcespec.py:134",
+          "scripts/46_oracle_sourcespec.py:397"
+        ],
+        "obspy": [
+          "scripts/13_source.py:16",
+          "scripts/14_relocation.py:16",
+          "scripts/16_source_collapses.py:15",
+          "scripts/42_oracle_picks.py:36",
+          "scripts/45_oracle_relocation.py:49",
+          "scripts/46_oracle_sourcespec.py:40",
+          "scripts/common.py:121"
+        ],
+        "obspy.Stream": [
+          "scripts/13_source.py:92",
+          "scripts/13_source.py:94",
+          "scripts/14_relocation.py:73",
+          "scripts/16_source_collapses.py:61",
+          "scripts/16_source_collapses.py:67",
+          "scripts/42_oracle_picks.py:229",
+          "scripts/42_oracle_picks.py:160",
+          "scripts/45_oracle_relocation.py:110",
+          "scripts/46_oracle_sourcespec.py:129",
+          "scripts/46_oracle_sourcespec.py:131",
+          "scripts/46_oracle_sourcespec.py:388",
+          "scripts/46_oracle_sourcespec.py:396",
+          "scripts/common.py:128"
+        ],
+        "seis.source.wood_anderson": [
+          "scripts/13_source.py:104",
+          "scripts/16_source_collapses.py:134",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:408"
+        ],
+        "seis.source.local_magnitudes": [
+          "scripts/13_source.py:105",
+          "scripts/16_source_collapses.py:135",
+          "scripts/46_oracle_sourcespec.py:138",
+          "scripts/46_oracle_sourcespec.py:270"
+        ],
+        "seis.read_inventory": [
+          "scripts/16_source_collapses.py:31",
+          "scripts/46_oracle_sourcespec.py:372",
+          "scripts/common.py:96",
+          "scripts/common.py:102"
+        ],
+        "obspy.geodetics.gps2dist_azimuth": [
+          "scripts/40_oracle_hypoinverse.py:53",
+          "scripts/40_oracle_hypoinverse.py:289",
+          "scripts/40_oracle_hypoinverse.py:568",
+          "scripts/40_oracle_hypoinverse.py:359",
+          "scripts/40_oracle_hypoinverse.py:421",
+          "scripts/46_oracle_sourcespec.py:45",
+          "scripts/46_oracle_sourcespec.py:424",
+          "scripts/46_oracle_sourcespec.py:228"
+        ],
+        "obspy.read": [
+          "scripts/42_oracle_picks.py:108",
+          "scripts/42_oracle_picks.py:229",
+          "scripts/common.py:128"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/42_oracle_picks.py:247",
+          "scripts/46_oracle_sourcespec.py:209"
+        ],
+        "obspy.__version__": [
+          "scripts/42_oracle_picks.py:312",
+          "scripts/46_oracle_sourcespec.py:534"
+        ],
+        "obspy.signal.cross_correlation.correlate_template": [
+          "scripts/45_oracle_relocation.py:57",
+          "scripts/45_oracle_relocation.py:267",
+          "scripts/45_oracle_relocation.py:205"
+        ],
+        "obspy.signal.invsim.WOODANDERSON": [
+          "scripts/46_oracle_sourcespec.py:46",
+          "scripts/46_oracle_sourcespec.py:181"
+        ],
+        "obspy.signal.invsim.simulate_seismometer": [
+          "scripts/46_oracle_sourcespec.py:46",
+          "scripts/46_oracle_sourcespec.py:180"
+        ],
+        "obspy.read_inventory": [
+          "scripts/46_oracle_sourcespec.py:92",
+          "scripts/46_oracle_sourcespec.py:373"
+        ],
+        "obspy.Trace": [
+          "scripts/46_oracle_sourcespec.py:392",
+          "scripts/sourcespec_oracle.py:43",
+          "scripts/sourcespec_oracle.py:150"
+        ],
+        "seis.Spool": [
+          "scripts/common.py:145"
+        ]
+      }
+    },
+    {
+      "key": "virtanen2020",
+      "type": "article",
+      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
+      "fields": {
+        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
+        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
+        "journal": "Nature Methods",
+        "volume": "17",
+        "pages": "261--272",
+        "year": "2020",
+        "doi": "10.1038/s41592-019-0686-2"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/11_polarity.py:54",
+          "scripts/13_source.py:99",
+          "scripts/14_relocation.py:73",
+          "scripts/16_source_collapses.py:66",
+          "scripts/16_source_collapses.py:69",
+          "scripts/42_oracle_picks.py:227",
+          "scripts/45_oracle_relocation.py:110",
+          "scripts/46_oracle_sourcespec.py:134",
+          "scripts/46_oracle_sourcespec.py:397"
+        ],
+        "seis.waveform.cluster": [
+          "scripts/14_relocation.py:170",
+          "scripts/45_oracle_relocation.py:247"
+        ],
+        "seis.Spool": [
+          "scripts/common.py:145"
+        ]
+      }
+    },
+    {
       "key": "pugh2016",
       "type": "article",
       "text": "Pugh, D. J., White, R. S., & Christie, P. A. F. (2016). Automatic Bayesian Polarity Determination. Geophysical Journal International, 206(1), 275–291. https://doi.org/10.1093/gji/ggw146",
@@ -963,8 +1342,8 @@
       },
       "uses": {
         "seis.pick.polarity": [
-          "scripts/11_polarity.py:63",
-          "scripts/42_oracle_picks.py:235"
+          "scripts/11_polarity.py:61",
+          "scripts/42_oracle_picks.py:244"
         ]
       }
     },
@@ -984,8 +1363,8 @@
       },
       "uses": {
         "seis.pick.polarity": [
-          "scripts/11_polarity.py:63",
-          "scripts/42_oracle_picks.py:235"
+          "scripts/11_polarity.py:61",
+          "scripts/42_oracle_picks.py:244"
         ]
       }
     },
@@ -1007,11 +1386,11 @@
       "uses": {
         "seis.pick.seisbench": [
           "scripts/12_phasenet.py:16",
-          "scripts/42_oracle_picks.py:44"
+          "scripts/42_oracle_picks.py:45"
         ],
         "seis.pick.seisbench.pick": [
           "scripts/12_phasenet.py:52",
-          "scripts/42_oracle_picks.py:104"
+          "scripts/42_oracle_picks.py:106"
         ]
       }
     },
@@ -1032,390 +1411,11 @@
       "uses": {
         "seis.core.geo.gps2dist_azimuth": [
           "scripts/12_phasenet.py:61",
-          "scripts/13_source.py:83",
-          "scripts/16_source_collapses.py:55",
-          "scripts/42_oracle_picks.py:78",
-          "scripts/46_oracle_sourcespec.py:126",
-          "scripts/46_oracle_sourcespec.py:384"
-        ]
-      }
-    },
-    {
-      "key": "virtanen2020",
-      "type": "article",
-      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
-      "fields": {
-        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
-        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
-        "journal": "Nature Methods",
-        "volume": "17",
-        "pages": "261--272",
-        "year": "2020",
-        "doi": "10.1038/s41592-019-0686-2"
-      },
-      "uses": {
-        "seis.waveform": [
-          "scripts/13_source.py:17",
-          "scripts/14_relocation.py:18",
-          "scripts/16_source_collapses.py:17",
-          "scripts/45_oracle_relocation.py:53",
-          "scripts/46_oracle_sourcespec.py:43"
-        ],
-        "seis.waveform.Stream": [
-          "scripts/13_source.py:90",
-          "scripts/13_source.py:92",
-          "scripts/14_relocation.py:72",
-          "scripts/16_source_collapses.py:60",
-          "scripts/16_source_collapses.py:66",
-          "scripts/45_oracle_relocation.py:109",
-          "scripts/46_oracle_sourcespec.py:131",
-          "scripts/46_oracle_sourcespec.py:133",
-          "scripts/46_oracle_sourcespec.py:386",
-          "scripts/46_oracle_sourcespec.py:394"
-        ],
-        "seis.waveform.correlation_differential_times": [
-          "scripts/14_relocation.py:77",
-          "scripts/45_oracle_relocation.py:114"
-        ],
-        "seis.waveform.trim_to": [
-          "scripts/14_relocation.py:164"
-        ],
-        "seis.waveform.cluster": [
-          "scripts/14_relocation.py:166",
-          "scripts/45_oracle_relocation.py:246"
-        ],
-        "seis.waveform.to_obspy": [
-          "scripts/46_oracle_sourcespec.py:189"
-        ],
-        "seis.Stream": [
-          "scripts/common.py:127"
-        ],
-        "seis.read": [
-          "scripts/common.py:127"
-        ]
-      }
-    },
-    {
-      "key": "beyreuther2010",
-      "type": "article",
-      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
-      "fields": {
-        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
-        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
-        "journal": "Seismological Research Letters",
-        "year": "2010",
-        "volume": "81",
-        "number": "3",
-        "pages": "530--533",
-        "doi": "10.1785/gssrl.81.3.530"
-      },
-      "uses": {
-        "seis.waveform.Stream": [
-          "scripts/13_source.py:90",
-          "scripts/13_source.py:92",
-          "scripts/14_relocation.py:72",
-          "scripts/16_source_collapses.py:60",
-          "scripts/16_source_collapses.py:66",
-          "scripts/45_oracle_relocation.py:109",
-          "scripts/46_oracle_sourcespec.py:131",
-          "scripts/46_oracle_sourcespec.py:133",
-          "scripts/46_oracle_sourcespec.py:386",
-          "scripts/46_oracle_sourcespec.py:394"
-        ],
-        "seis.source.wood_anderson": [
-          "scripts/13_source.py:102",
-          "scripts/16_source_collapses.py:129",
-          "scripts/46_oracle_sourcespec.py:139",
-          "scripts/46_oracle_sourcespec.py:404"
-        ],
-        "seis.source.local_magnitudes": [
-          "scripts/13_source.py:103",
-          "scripts/16_source_collapses.py:130",
-          "scripts/46_oracle_sourcespec.py:140",
-          "scripts/46_oracle_sourcespec.py:268"
-        ],
-        "seis.read_inventory": [
-          "scripts/16_source_collapses.py:30",
-          "scripts/46_oracle_sourcespec.py:370",
-          "scripts/common.py:96",
-          "scripts/common.py:102"
-        ],
-        "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/40_oracle_hypoinverse.py:53",
-          "scripts/40_oracle_hypoinverse.py:289",
-          "scripts/40_oracle_hypoinverse.py:568",
-          "scripts/40_oracle_hypoinverse.py:359",
-          "scripts/40_oracle_hypoinverse.py:421",
-          "scripts/46_oracle_sourcespec.py:47",
-          "scripts/46_oracle_sourcespec.py:420",
-          "scripts/46_oracle_sourcespec.py:226"
-        ],
-        "obspy": [
-          "scripts/42_oracle_picks.py:36",
-          "scripts/46_oracle_sourcespec.py:40"
-        ],
-        "obspy.read": [
-          "scripts/42_oracle_picks.py:106",
-          "scripts/42_oracle_picks.py:227"
-        ],
-        "obspy.Stream": [
-          "scripts/42_oracle_picks.py:227",
-          "scripts/42_oracle_picks.py:158"
-        ],
-        "obspy.UTCDateTime": [
-          "scripts/42_oracle_picks.py:238",
-          "scripts/46_oracle_sourcespec.py:207"
-        ],
-        "obspy.__version__": [
-          "scripts/42_oracle_picks.py:303",
-          "scripts/46_oracle_sourcespec.py:530"
-        ],
-        "obspy.signal.cross_correlation.correlate_template": [
-          "scripts/45_oracle_relocation.py:55",
-          "scripts/45_oracle_relocation.py:270",
-          "scripts/45_oracle_relocation.py:204"
-        ],
-        "obspy.signal.invsim.WOODANDERSON": [
-          "scripts/46_oracle_sourcespec.py:48",
-          "scripts/46_oracle_sourcespec.py:179"
-        ],
-        "obspy.signal.invsim.simulate_seismometer": [
-          "scripts/46_oracle_sourcespec.py:48",
-          "scripts/46_oracle_sourcespec.py:178"
-        ],
-        "obspy.read_inventory": [
-          "scripts/46_oracle_sourcespec.py:94",
-          "scripts/46_oracle_sourcespec.py:371"
-        ],
-        "seis.waveform.to_obspy": [
-          "scripts/46_oracle_sourcespec.py:189"
-        ],
-        "obspy.Trace": [
-          "scripts/46_oracle_sourcespec.py:390",
-          "scripts/sourcespec_oracle.py:42",
-          "scripts/sourcespec_oracle.py:149"
-        ],
-        "seis.Stream": [
-          "scripts/common.py:127"
-        ],
-        "seis.read": [
-          "scripts/common.py:127"
-        ]
-      }
-    },
-    {
-      "key": "megies2011",
-      "type": "article",
-      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
-      "fields": {
-        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
-        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
-        "journal": "Annals of Geophysics",
-        "year": "2011",
-        "volume": "54",
-        "number": "1",
-        "pages": "47--58",
-        "doi": "10.4401/ag-4838"
-      },
-      "uses": {
-        "seis.waveform.Stream": [
-          "scripts/13_source.py:90",
-          "scripts/13_source.py:92",
-          "scripts/14_relocation.py:72",
-          "scripts/16_source_collapses.py:60",
-          "scripts/16_source_collapses.py:66",
-          "scripts/45_oracle_relocation.py:109",
-          "scripts/46_oracle_sourcespec.py:131",
-          "scripts/46_oracle_sourcespec.py:133",
-          "scripts/46_oracle_sourcespec.py:386",
-          "scripts/46_oracle_sourcespec.py:394"
-        ],
-        "seis.source.wood_anderson": [
-          "scripts/13_source.py:102",
-          "scripts/16_source_collapses.py:129",
-          "scripts/46_oracle_sourcespec.py:139",
-          "scripts/46_oracle_sourcespec.py:404"
-        ],
-        "seis.source.local_magnitudes": [
-          "scripts/13_source.py:103",
-          "scripts/16_source_collapses.py:130",
-          "scripts/46_oracle_sourcespec.py:140",
-          "scripts/46_oracle_sourcespec.py:268"
-        ],
-        "seis.read_inventory": [
-          "scripts/16_source_collapses.py:30",
-          "scripts/46_oracle_sourcespec.py:370",
-          "scripts/common.py:96",
-          "scripts/common.py:102"
-        ],
-        "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/40_oracle_hypoinverse.py:53",
-          "scripts/40_oracle_hypoinverse.py:289",
-          "scripts/40_oracle_hypoinverse.py:568",
-          "scripts/40_oracle_hypoinverse.py:359",
-          "scripts/40_oracle_hypoinverse.py:421",
-          "scripts/46_oracle_sourcespec.py:47",
-          "scripts/46_oracle_sourcespec.py:420",
-          "scripts/46_oracle_sourcespec.py:226"
-        ],
-        "obspy": [
-          "scripts/42_oracle_picks.py:36",
-          "scripts/46_oracle_sourcespec.py:40"
-        ],
-        "obspy.read": [
-          "scripts/42_oracle_picks.py:106",
-          "scripts/42_oracle_picks.py:227"
-        ],
-        "obspy.Stream": [
-          "scripts/42_oracle_picks.py:227",
-          "scripts/42_oracle_picks.py:158"
-        ],
-        "obspy.UTCDateTime": [
-          "scripts/42_oracle_picks.py:238",
-          "scripts/46_oracle_sourcespec.py:207"
-        ],
-        "obspy.__version__": [
-          "scripts/42_oracle_picks.py:303",
-          "scripts/46_oracle_sourcespec.py:530"
-        ],
-        "obspy.signal.cross_correlation.correlate_template": [
-          "scripts/45_oracle_relocation.py:55",
-          "scripts/45_oracle_relocation.py:270",
-          "scripts/45_oracle_relocation.py:204"
-        ],
-        "obspy.signal.invsim.WOODANDERSON": [
-          "scripts/46_oracle_sourcespec.py:48",
-          "scripts/46_oracle_sourcespec.py:179"
-        ],
-        "obspy.signal.invsim.simulate_seismometer": [
-          "scripts/46_oracle_sourcespec.py:48",
-          "scripts/46_oracle_sourcespec.py:178"
-        ],
-        "obspy.read_inventory": [
-          "scripts/46_oracle_sourcespec.py:94",
-          "scripts/46_oracle_sourcespec.py:371"
-        ],
-        "seis.waveform.to_obspy": [
-          "scripts/46_oracle_sourcespec.py:189"
-        ],
-        "obspy.Trace": [
-          "scripts/46_oracle_sourcespec.py:390",
-          "scripts/sourcespec_oracle.py:42",
-          "scripts/sourcespec_oracle.py:149"
-        ],
-        "seis.Stream": [
-          "scripts/common.py:127"
-        ],
-        "seis.read": [
-          "scripts/common.py:127"
-        ]
-      }
-    },
-    {
-      "key": "krischer2015",
-      "type": "article",
-      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
-      "fields": {
-        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
-        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
-        "journal": "Computational Science \\& Discovery",
-        "volume": "8",
-        "number": "1",
-        "pages": "014003",
-        "year": "2015",
-        "doi": "10.1088/1749-4699/8/1/014003"
-      },
-      "uses": {
-        "seis.waveform.Stream": [
-          "scripts/13_source.py:90",
-          "scripts/13_source.py:92",
-          "scripts/14_relocation.py:72",
-          "scripts/16_source_collapses.py:60",
-          "scripts/16_source_collapses.py:66",
-          "scripts/45_oracle_relocation.py:109",
-          "scripts/46_oracle_sourcespec.py:131",
-          "scripts/46_oracle_sourcespec.py:133",
-          "scripts/46_oracle_sourcespec.py:386",
-          "scripts/46_oracle_sourcespec.py:394"
-        ],
-        "seis.source.wood_anderson": [
-          "scripts/13_source.py:102",
-          "scripts/16_source_collapses.py:129",
-          "scripts/46_oracle_sourcespec.py:139",
-          "scripts/46_oracle_sourcespec.py:404"
-        ],
-        "seis.source.local_magnitudes": [
-          "scripts/13_source.py:103",
-          "scripts/16_source_collapses.py:130",
-          "scripts/46_oracle_sourcespec.py:140",
-          "scripts/46_oracle_sourcespec.py:268"
-        ],
-        "seis.read_inventory": [
-          "scripts/16_source_collapses.py:30",
-          "scripts/46_oracle_sourcespec.py:370",
-          "scripts/common.py:96",
-          "scripts/common.py:102"
-        ],
-        "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/40_oracle_hypoinverse.py:53",
-          "scripts/40_oracle_hypoinverse.py:289",
-          "scripts/40_oracle_hypoinverse.py:568",
-          "scripts/40_oracle_hypoinverse.py:359",
-          "scripts/40_oracle_hypoinverse.py:421",
-          "scripts/46_oracle_sourcespec.py:47",
-          "scripts/46_oracle_sourcespec.py:420",
-          "scripts/46_oracle_sourcespec.py:226"
-        ],
-        "obspy": [
-          "scripts/42_oracle_picks.py:36",
-          "scripts/46_oracle_sourcespec.py:40"
-        ],
-        "obspy.read": [
-          "scripts/42_oracle_picks.py:106",
-          "scripts/42_oracle_picks.py:227"
-        ],
-        "obspy.Stream": [
-          "scripts/42_oracle_picks.py:227",
-          "scripts/42_oracle_picks.py:158"
-        ],
-        "obspy.UTCDateTime": [
-          "scripts/42_oracle_picks.py:238",
-          "scripts/46_oracle_sourcespec.py:207"
-        ],
-        "obspy.__version__": [
-          "scripts/42_oracle_picks.py:303",
-          "scripts/46_oracle_sourcespec.py:530"
-        ],
-        "obspy.signal.cross_correlation.correlate_template": [
-          "scripts/45_oracle_relocation.py:55",
-          "scripts/45_oracle_relocation.py:270",
-          "scripts/45_oracle_relocation.py:204"
-        ],
-        "obspy.signal.invsim.WOODANDERSON": [
-          "scripts/46_oracle_sourcespec.py:48",
-          "scripts/46_oracle_sourcespec.py:179"
-        ],
-        "obspy.signal.invsim.simulate_seismometer": [
-          "scripts/46_oracle_sourcespec.py:48",
-          "scripts/46_oracle_sourcespec.py:178"
-        ],
-        "obspy.read_inventory": [
-          "scripts/46_oracle_sourcespec.py:94",
-          "scripts/46_oracle_sourcespec.py:371"
-        ],
-        "seis.waveform.to_obspy": [
-          "scripts/46_oracle_sourcespec.py:189"
-        ],
-        "obspy.Trace": [
-          "scripts/46_oracle_sourcespec.py:390",
-          "scripts/sourcespec_oracle.py:42",
-          "scripts/sourcespec_oracle.py:149"
-        ],
-        "seis.Stream": [
-          "scripts/common.py:127"
-        ],
-        "seis.read": [
-          "scripts/common.py:127"
+          "scripts/13_source.py:85",
+          "scripts/16_source_collapses.py:56",
+          "scripts/42_oracle_picks.py:80",
+          "scripts/46_oracle_sourcespec.py:124",
+          "scripts/46_oracle_sourcespec.py:386"
         ]
       }
     },
@@ -1434,16 +1434,16 @@
       },
       "uses": {
         "seis.source.wood_anderson": [
-          "scripts/13_source.py:102",
-          "scripts/16_source_collapses.py:129",
-          "scripts/46_oracle_sourcespec.py:139",
-          "scripts/46_oracle_sourcespec.py:404"
+          "scripts/13_source.py:104",
+          "scripts/16_source_collapses.py:134",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:408"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/13_source.py:103",
-          "scripts/16_source_collapses.py:130",
-          "scripts/46_oracle_sourcespec.py:140",
-          "scripts/46_oracle_sourcespec.py:268"
+          "scripts/13_source.py:105",
+          "scripts/16_source_collapses.py:135",
+          "scripts/46_oracle_sourcespec.py:138",
+          "scripts/46_oracle_sourcespec.py:270"
         ]
       }
     },
@@ -1463,10 +1463,10 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/13_source.py:103",
-          "scripts/16_source_collapses.py:130",
-          "scripts/46_oracle_sourcespec.py:140",
-          "scripts/46_oracle_sourcespec.py:268"
+          "scripts/13_source.py:105",
+          "scripts/16_source_collapses.py:135",
+          "scripts/46_oracle_sourcespec.py:138",
+          "scripts/46_oracle_sourcespec.py:270"
         ]
       }
     },
@@ -1486,10 +1486,10 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/13_source.py:103",
-          "scripts/16_source_collapses.py:130",
-          "scripts/46_oracle_sourcespec.py:140",
-          "scripts/46_oracle_sourcespec.py:268"
+          "scripts/13_source.py:105",
+          "scripts/16_source_collapses.py:135",
+          "scripts/46_oracle_sourcespec.py:138",
+          "scripts/46_oracle_sourcespec.py:270"
         ]
       }
     },
@@ -1506,20 +1506,16 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/13_source.py:103",
-          "scripts/16_source_collapses.py:130",
-          "scripts/46_oracle_sourcespec.py:140",
-          "scripts/46_oracle_sourcespec.py:268"
+          "scripts/13_source.py:105",
+          "scripts/16_source_collapses.py:135",
+          "scripts/46_oracle_sourcespec.py:138",
+          "scripts/46_oracle_sourcespec.py:270"
         ],
         "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
         ]
       }
     },
@@ -1537,464 +1533,23 @@
       },
       "uses": {
         "seis.source.spectra": [
-          "scripts/13_source.py:104",
-          "scripts/13_source.py:105",
-          "scripts/16_source_collapses.py:108",
-          "scripts/46_oracle_sourcespec.py:141",
-          "scripts/46_oracle_sourcespec.py:396"
-        ],
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
+          "scripts/13_source.py:106",
+          "scripts/13_source.py:107",
+          "scripts/16_source_collapses.py:113",
+          "scripts/46_oracle_sourcespec.py:139",
+          "scripts/46_oracle_sourcespec.py:399"
         ],
         "seis.source.source_parameters": [
-          "scripts/13_source.py:143",
-          "scripts/16_source_collapses.py:115",
-          "scripts/46_oracle_sourcespec.py:156",
-          "scripts/46_oracle_sourcespec.py:413"
-        ]
-      }
-    },
-    {
-      "key": "prieto2004",
-      "type": "article",
-      "text": "Prieto, G. A., Shearer, P. M., Vernon, F. L., & Kilb, D. (2004). Earthquake Source Scaling and Self-Similarity Estimation from Stacking P and S Spectra. Journal of Geophysical Research: Solid Earth, 109(B8), B08310. https://doi.org/10.1029/2004JB003084",
-      "fields": {
-        "author": "Prieto, Germ{\\'a}n A. and Shearer, Peter M. and Vernon, Frank L. and Kilb, Debi",
-        "title": "Earthquake Source Scaling and Self-Similarity Estimation from Stacking {P} and {S} Spectra",
-        "journal": "Journal of Geophysical Research: Solid Earth",
-        "year": "2004",
-        "volume": "109",
-        "number": "B8",
-        "pages": "B08310",
-        "doi": "10.1029/2004JB003084"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
+          "scripts/13_source.py:148",
+          "scripts/16_source_collapses.py:120",
           "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
+          "scripts/46_oracle_sourcespec.py:417"
         ],
-        "seis.source.source_spectrum": [
-          "scripts/17_figures_source_relocation.py:41"
-        ]
-      }
-    },
-    {
-      "key": "brune1970",
-      "type": "article",
-      "text": "Brune, J. N. (1970). Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes. Journal of Geophysical Research, 75(26), 4997–5009. https://doi.org/10.1029/JB075i026p04997",
-      "fields": {
-        "author": "Brune, James N.",
-        "title": "Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes",
-        "journal": "Journal of Geophysical Research",
-        "year": "1970",
-        "volume": "75",
-        "number": "26",
-        "pages": "4997--5009",
-        "doi": "10.1029/JB075i026p04997"
-      },
-      "uses": {
         "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ],
-        "seis.source.source_spectrum": [
-          "scripts/17_figures_source_relocation.py:41"
-        ]
-      }
-    },
-    {
-      "key": "boatwright1980",
-      "type": "article",
-      "text": "Boatwright, J. (1980). A Spectral Theory for Circular Seismic Sources; Simple Estimates of Source Dimension, Dynamic Stress Drop, and Radiated Seismic Energy. Bulletin of the Seismological Society of America, 70(1), 1–27.",
-      "fields": {
-        "author": "Boatwright, John",
-        "title": "A Spectral Theory for Circular Seismic Sources; Simple Estimates of Source Dimension, Dynamic Stress Drop, and Radiated Seismic Energy",
-        "journal": "Bulletin of the Seismological Society of America",
-        "year": "1980",
-        "volume": "70",
-        "number": "1",
-        "pages": "1--27"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ],
-        "seis.source.source_spectrum": [
-          "scripts/17_figures_source_relocation.py:41"
-        ]
-      }
-    },
-    {
-      "key": "aki2002",
-      "type": "book",
-      "text": "Aki, K., & Richards, P. G. (2002). Quantitative Seismology (2nd ed.). University Science Books.",
-      "fields": {
-        "author": "Aki, Keiiti and Richards, Paul G.",
-        "title": "Quantitative Seismology",
-        "edition": "2",
-        "publisher": "University Science Books",
-        "address": "Sausalito, CA",
-        "year": "2002"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "boore1984",
-      "type": "article",
-      "text": "Boore, D. M., & Boatwright, J. (1984). Average Body-Wave Radiation Coefficients. Bulletin of the Seismological Society of America, 74(5), 1615–1621. https://doi.org/10.1785/BSSA0740051615",
-      "fields": {
-        "author": "Boore, David M. and Boatwright, John",
-        "title": "Average Body-Wave Radiation Coefficients",
-        "journal": "Bulletin of the Seismological Society of America",
-        "year": "1984",
-        "volume": "74",
-        "number": "5",
-        "pages": "1615--1621",
-        "doi": "10.1785/BSSA0740051615"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "hanks1979",
-      "type": "article",
-      "text": "Hanks, T. C., & Kanamori, H. (1979). A Moment Magnitude Scale. Journal of Geophysical Research: Solid Earth, 84(B5), 2348–2350. https://doi.org/10.1029/JB084iB05p02348",
-      "fields": {
-        "author": "Hanks, Thomas C. and Kanamori, Hiroo",
-        "title": "A Moment Magnitude Scale",
-        "journal": "Journal of Geophysical Research: Solid Earth",
-        "year": "1979",
-        "volume": "84",
-        "number": "B5",
-        "pages": "2348--2350",
-        "doi": "10.1029/JB084iB05p02348"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "kaneko2014",
-      "type": "article",
-      "text": "Kaneko, Y., & Shearer, P. M. (2014). Seismic Source Spectra and Estimated Stress Drop Derived from Cohesive-Zone Models of Circular Subshear Rupture. Geophysical Journal International, 197(2), 1002–1015. https://doi.org/10.1093/gji/ggu030",
-      "fields": {
-        "author": "Kaneko, Yoshihiro and Shearer, Peter M.",
-        "title": "Seismic Source Spectra and Estimated Stress Drop Derived from Cohesive-Zone Models of Circular Subshear Rupture",
-        "journal": "Geophysical Journal International",
-        "year": "2014",
-        "volume": "197",
-        "number": "2",
-        "pages": "1002--1015",
-        "doi": "10.1093/gji/ggu030"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "madariaga1976",
-      "type": "article",
-      "text": "Madariaga, R. (1976). Dynamics of an Expanding Circular Fault. Bulletin of the Seismological Society of America, 66(3), 639–666. https://doi.org/10.1785/BSSA0660030639",
-      "fields": {
-        "author": "Madariaga, Raul",
-        "title": "Dynamics of an Expanding Circular Fault",
-        "journal": "Bulletin of the Seismological Society of America",
-        "year": "1976",
-        "volume": "66",
-        "number": "3",
-        "pages": "639--666",
-        "doi": "10.1785/BSSA0660030639"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "eshelby1957",
-      "type": "article",
-      "text": "Eshelby, J. D. (1957). The Determination of the Elastic Field of an Ellipsoidal Inclusion, and Related Problems. Proceedings of the Royal Society of London. Series A, 241(1226), 376–396. https://doi.org/10.1098/rspa.1957.0133",
-      "fields": {
-        "author": "Eshelby, J. D.",
-        "title": "The Determination of the Elastic Field of an Ellipsoidal Inclusion, and Related Problems",
-        "journal": "Proceedings of the Royal Society of London. Series A",
-        "year": "1957",
-        "volume": "241",
-        "number": "1226",
-        "pages": "376--396",
-        "doi": "10.1098/rspa.1957.0133"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "lancieri2012",
-      "type": "article",
-      "text": "Lancieri, M., Madariaga, R., & Bonilla, F. (2012). Spectral Scaling of the Aftershocks of the Tocopilla 2007 Earthquake in Northern Chile. Geophysical Journal International, 189(1), 469–480. https://doi.org/10.1111/j.1365-246X.2011.05327.x",
-      "fields": {
-        "author": "Lancieri, M. and Madariaga, R. and Bonilla, F.",
-        "title": "Spectral Scaling of the Aftershocks of the {Tocopilla} 2007 Earthquake in Northern {Chile}",
-        "journal": "Geophysical Journal International",
-        "year": "2012",
-        "volume": "189",
-        "number": "1",
-        "pages": "469--480",
-        "doi": "10.1111/j.1365-246X.2011.05327.x"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "boatwright2002",
-      "type": "article",
-      "text": "Boatwright, J., Choy, G. L., & Seekins, L. C. (2002). Regional Estimates of Radiated Seismic Energy. Bulletin of the Seismological Society of America, 92(4), 1241–1255. https://doi.org/10.1785/0120000932",
-      "fields": {
-        "author": "Boatwright, John and Choy, George L. and Seekins, Linda C.",
-        "title": "Regional Estimates of Radiated Seismic Energy",
-        "journal": "Bulletin of the Seismological Society of America",
-        "year": "2002",
-        "volume": "92",
-        "number": "4",
-        "pages": "1241--1255",
-        "doi": "10.1785/0120000932"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "boatwright1984",
-      "type": "article",
-      "text": "Boatwright, J., & Fletcher, J. B. (1984). The Partition of Radiated Energy between P and S Waves. Bulletin of the Seismological Society of America, 74(2), 361–376. https://doi.org/10.1785/BSSA0740020361",
-      "fields": {
-        "author": "Boatwright, John and Fletcher, Joe B.",
-        "title": "The Partition of Radiated Energy between {P} and {S} Waves",
-        "journal": "Bulletin of the Seismological Society of America",
-        "year": "1984",
-        "volume": "74",
-        "number": "2",
-        "pages": "361--376",
-        "doi": "10.1785/BSSA0740020361"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "boatwright1986",
-      "type": "article",
-      "text": "Boatwright, J., & Choy, G. L. (1986). Teleseismic Estimates of the Energy Radiated by Shallow Earthquakes. Journal of Geophysical Research: Solid Earth, 91(B2), 2095–2112. https://doi.org/10.1029/JB091iB02p02095",
-      "fields": {
-        "author": "Boatwright, John and Choy, George L.",
-        "title": "Teleseismic Estimates of the Energy Radiated by Shallow Earthquakes",
-        "journal": "Journal of Geophysical Research: Solid Earth",
-        "year": "1986",
-        "volume": "91",
-        "number": "B2",
-        "pages": "2095--2112",
-        "doi": "10.1029/JB091iB02p02095"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "dibona1988",
-      "type": "article",
-      "text": "Di Bona, M., & Rovelli, A. (1988). Effects of the Bandwidth Limitation on Stress Drops Estimated from Integrals of the Ground Motion. Bulletin of the Seismological Society of America, 78(5), 1818–1825.",
-      "fields": {
-        "author": "Di Bona, Massimo and Rovelli, Antonio",
-        "title": "Effects of the Bandwidth Limitation on Stress Drops Estimated from Integrals of the Ground Motion",
-        "journal": "Bulletin of the Seismological Society of America",
-        "year": "1988",
-        "volume": "78",
-        "number": "5",
-        "pages": "1818--1825"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "ide2001",
-      "type": "article",
-      "text": "Ide, S., & Beroza, G. C. (2001). Does Apparent Stress Vary with Earthquake Size? Geophysical Research Letters, 28(17), 3349–3352. https://doi.org/10.1029/2001GL013106",
-      "fields": {
-        "author": "Ide, Satoshi and Beroza, Gregory C.",
-        "title": "Does Apparent Stress Vary with Earthquake Size?",
-        "journal": "Geophysical Research Letters",
-        "year": "2001",
-        "volume": "28",
-        "number": "17",
-        "pages": "3349--3352",
-        "doi": "10.1029/2001GL013106"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ]
-      }
-    },
-    {
-      "key": "wyss1968",
-      "type": "article",
-      "text": "Wyss, M., & Brune, J. N. (1968). Seismic Moment, Stress, and Source Dimensions for Earthquakes in the California-Nevada Region. Journal of Geophysical Research, 73(14), 4681–4694. https://doi.org/10.1029/JB073i014p04681",
-      "fields": {
-        "author": "Wyss, Max and Brune, James N.",
-        "title": "Seismic Moment, Stress, and Source Dimensions for Earthquakes in the {California-Nevada} Region",
-        "journal": "Journal of Geophysical Research",
-        "year": "1968",
-        "volume": "73",
-        "number": "14",
-        "pages": "4681--4694",
-        "doi": "10.1029/JB073i014p04681"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
         ]
       }
     },
@@ -2013,21 +1568,17 @@
         "doi": "10.1029/95JB01969"
       },
       "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ],
         "seis.source.source_parameters": [
-          "scripts/13_source.py:143",
-          "scripts/16_source_collapses.py:115",
-          "scripts/46_oracle_sourcespec.py:156",
-          "scripts/46_oracle_sourcespec.py:413"
+          "scripts/13_source.py:148",
+          "scripts/16_source_collapses.py:120",
+          "scripts/46_oracle_sourcespec.py:155",
+          "scripts/46_oracle_sourcespec.py:417"
+        ],
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
         ]
       }
     },
@@ -2047,21 +1598,17 @@
         "doi": "10.2312/GFZ.NMSOP-2_IS_3.6"
       },
       "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ],
         "seis.source.source_parameters": [
-          "scripts/13_source.py:143",
-          "scripts/16_source_collapses.py:115",
-          "scripts/46_oracle_sourcespec.py:156",
-          "scripts/46_oracle_sourcespec.py:413"
+          "scripts/13_source.py:148",
+          "scripts/16_source_collapses.py:120",
+          "scripts/46_oracle_sourcespec.py:155",
+          "scripts/46_oracle_sourcespec.py:417"
+        ],
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
         ]
       }
     },
@@ -2080,21 +1627,390 @@
         "doi": "10.1111/j.1365-246X.2009.04416.x"
       },
       "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:135",
-          "scripts/13_source.py:136",
-          "scripts/13_source.py:137",
-          "scripts/13_source.py:140",
-          "scripts/13_source.py:141",
-          "scripts/16_source_collapses.py:112",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:412"
-        ],
         "seis.source.source_parameters": [
-          "scripts/13_source.py:143",
-          "scripts/16_source_collapses.py:115",
-          "scripts/46_oracle_sourcespec.py:156",
-          "scripts/46_oracle_sourcespec.py:413"
+          "scripts/13_source.py:148",
+          "scripts/16_source_collapses.py:120",
+          "scripts/46_oracle_sourcespec.py:155",
+          "scripts/46_oracle_sourcespec.py:417"
+        ],
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "prieto2004",
+      "type": "article",
+      "text": "Prieto, G. A., Shearer, P. M., Vernon, F. L., & Kilb, D. (2004). Earthquake Source Scaling and Self-Similarity Estimation from Stacking P and S Spectra. Journal of Geophysical Research: Solid Earth, 109(B8), B08310. https://doi.org/10.1029/2004JB003084",
+      "fields": {
+        "author": "Prieto, Germ{\\'a}n A. and Shearer, Peter M. and Vernon, Frank L. and Kilb, Debi",
+        "title": "Earthquake Source Scaling and Self-Similarity Estimation from Stacking {P} and {S} Spectra",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "2004",
+        "volume": "109",
+        "number": "B8",
+        "pages": "B08310",
+        "doi": "10.1029/2004JB003084"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ],
+        "seis.source.source_spectrum": [
+          "scripts/17_figures_source_relocation.py:37"
+        ]
+      }
+    },
+    {
+      "key": "brune1970",
+      "type": "article",
+      "text": "Brune, J. N. (1970). Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes. Journal of Geophysical Research, 75(26), 4997–5009. https://doi.org/10.1029/JB075i026p04997",
+      "fields": {
+        "author": "Brune, James N.",
+        "title": "Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes",
+        "journal": "Journal of Geophysical Research",
+        "year": "1970",
+        "volume": "75",
+        "number": "26",
+        "pages": "4997--5009",
+        "doi": "10.1029/JB075i026p04997"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ],
+        "seis.source.source_spectrum": [
+          "scripts/17_figures_source_relocation.py:37"
+        ]
+      }
+    },
+    {
+      "key": "boatwright1980",
+      "type": "article",
+      "text": "Boatwright, J. (1980). A Spectral Theory for Circular Seismic Sources; Simple Estimates of Source Dimension, Dynamic Stress Drop, and Radiated Seismic Energy. Bulletin of the Seismological Society of America, 70(1), 1–27.",
+      "fields": {
+        "author": "Boatwright, John",
+        "title": "A Spectral Theory for Circular Seismic Sources; Simple Estimates of Source Dimension, Dynamic Stress Drop, and Radiated Seismic Energy",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1980",
+        "volume": "70",
+        "number": "1",
+        "pages": "1--27"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ],
+        "seis.source.source_spectrum": [
+          "scripts/17_figures_source_relocation.py:37"
+        ]
+      }
+    },
+    {
+      "key": "aki2002",
+      "type": "book",
+      "text": "Aki, K., & Richards, P. G. (2002). Quantitative Seismology (2nd ed.). University Science Books.",
+      "fields": {
+        "author": "Aki, Keiiti and Richards, Paul G.",
+        "title": "Quantitative Seismology",
+        "edition": "2",
+        "publisher": "University Science Books",
+        "address": "Sausalito, CA",
+        "year": "2002"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "boore1984",
+      "type": "article",
+      "text": "Boore, D. M., & Boatwright, J. (1984). Average Body-Wave Radiation Coefficients. Bulletin of the Seismological Society of America, 74(5), 1615–1621. https://doi.org/10.1785/BSSA0740051615",
+      "fields": {
+        "author": "Boore, David M. and Boatwright, John",
+        "title": "Average Body-Wave Radiation Coefficients",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1984",
+        "volume": "74",
+        "number": "5",
+        "pages": "1615--1621",
+        "doi": "10.1785/BSSA0740051615"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "hanks1979",
+      "type": "article",
+      "text": "Hanks, T. C., & Kanamori, H. (1979). A Moment Magnitude Scale. Journal of Geophysical Research: Solid Earth, 84(B5), 2348–2350. https://doi.org/10.1029/JB084iB05p02348",
+      "fields": {
+        "author": "Hanks, Thomas C. and Kanamori, Hiroo",
+        "title": "A Moment Magnitude Scale",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1979",
+        "volume": "84",
+        "number": "B5",
+        "pages": "2348--2350",
+        "doi": "10.1029/JB084iB05p02348"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "kaneko2014",
+      "type": "article",
+      "text": "Kaneko, Y., & Shearer, P. M. (2014). Seismic Source Spectra and Estimated Stress Drop Derived from Cohesive-Zone Models of Circular Subshear Rupture. Geophysical Journal International, 197(2), 1002–1015. https://doi.org/10.1093/gji/ggu030",
+      "fields": {
+        "author": "Kaneko, Yoshihiro and Shearer, Peter M.",
+        "title": "Seismic Source Spectra and Estimated Stress Drop Derived from Cohesive-Zone Models of Circular Subshear Rupture",
+        "journal": "Geophysical Journal International",
+        "year": "2014",
+        "volume": "197",
+        "number": "2",
+        "pages": "1002--1015",
+        "doi": "10.1093/gji/ggu030"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "madariaga1976",
+      "type": "article",
+      "text": "Madariaga, R. (1976). Dynamics of an Expanding Circular Fault. Bulletin of the Seismological Society of America, 66(3), 639–666. https://doi.org/10.1785/BSSA0660030639",
+      "fields": {
+        "author": "Madariaga, Raul",
+        "title": "Dynamics of an Expanding Circular Fault",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1976",
+        "volume": "66",
+        "number": "3",
+        "pages": "639--666",
+        "doi": "10.1785/BSSA0660030639"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "eshelby1957",
+      "type": "article",
+      "text": "Eshelby, J. D. (1957). The Determination of the Elastic Field of an Ellipsoidal Inclusion, and Related Problems. Proceedings of the Royal Society of London. Series A, 241(1226), 376–396. https://doi.org/10.1098/rspa.1957.0133",
+      "fields": {
+        "author": "Eshelby, J. D.",
+        "title": "The Determination of the Elastic Field of an Ellipsoidal Inclusion, and Related Problems",
+        "journal": "Proceedings of the Royal Society of London. Series A",
+        "year": "1957",
+        "volume": "241",
+        "number": "1226",
+        "pages": "376--396",
+        "doi": "10.1098/rspa.1957.0133"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "lancieri2012",
+      "type": "article",
+      "text": "Lancieri, M., Madariaga, R., & Bonilla, F. (2012). Spectral Scaling of the Aftershocks of the Tocopilla 2007 Earthquake in Northern Chile. Geophysical Journal International, 189(1), 469–480. https://doi.org/10.1111/j.1365-246X.2011.05327.x",
+      "fields": {
+        "author": "Lancieri, M. and Madariaga, R. and Bonilla, F.",
+        "title": "Spectral Scaling of the Aftershocks of the {Tocopilla} 2007 Earthquake in Northern {Chile}",
+        "journal": "Geophysical Journal International",
+        "year": "2012",
+        "volume": "189",
+        "number": "1",
+        "pages": "469--480",
+        "doi": "10.1111/j.1365-246X.2011.05327.x"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "boatwright2002",
+      "type": "article",
+      "text": "Boatwright, J., Choy, G. L., & Seekins, L. C. (2002). Regional Estimates of Radiated Seismic Energy. Bulletin of the Seismological Society of America, 92(4), 1241–1255. https://doi.org/10.1785/0120000932",
+      "fields": {
+        "author": "Boatwright, John and Choy, George L. and Seekins, Linda C.",
+        "title": "Regional Estimates of Radiated Seismic Energy",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2002",
+        "volume": "92",
+        "number": "4",
+        "pages": "1241--1255",
+        "doi": "10.1785/0120000932"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "boatwright1984",
+      "type": "article",
+      "text": "Boatwright, J., & Fletcher, J. B. (1984). The Partition of Radiated Energy between P and S Waves. Bulletin of the Seismological Society of America, 74(2), 361–376. https://doi.org/10.1785/BSSA0740020361",
+      "fields": {
+        "author": "Boatwright, John and Fletcher, Joe B.",
+        "title": "The Partition of Radiated Energy between {P} and {S} Waves",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1984",
+        "volume": "74",
+        "number": "2",
+        "pages": "361--376",
+        "doi": "10.1785/BSSA0740020361"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "boatwright1986",
+      "type": "article",
+      "text": "Boatwright, J., & Choy, G. L. (1986). Teleseismic Estimates of the Energy Radiated by Shallow Earthquakes. Journal of Geophysical Research: Solid Earth, 91(B2), 2095–2112. https://doi.org/10.1029/JB091iB02p02095",
+      "fields": {
+        "author": "Boatwright, John and Choy, George L.",
+        "title": "Teleseismic Estimates of the Energy Radiated by Shallow Earthquakes",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1986",
+        "volume": "91",
+        "number": "B2",
+        "pages": "2095--2112",
+        "doi": "10.1029/JB091iB02p02095"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "dibona1988",
+      "type": "article",
+      "text": "Di Bona, M., & Rovelli, A. (1988). Effects of the Bandwidth Limitation on Stress Drops Estimated from Integrals of the Ground Motion. Bulletin of the Seismological Society of America, 78(5), 1818–1825.",
+      "fields": {
+        "author": "Di Bona, Massimo and Rovelli, Antonio",
+        "title": "Effects of the Bandwidth Limitation on Stress Drops Estimated from Integrals of the Ground Motion",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1988",
+        "volume": "78",
+        "number": "5",
+        "pages": "1818--1825"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "ide2001",
+      "type": "article",
+      "text": "Ide, S., & Beroza, G. C. (2001). Does Apparent Stress Vary with Earthquake Size? Geophysical Research Letters, 28(17), 3349–3352. https://doi.org/10.1029/2001GL013106",
+      "fields": {
+        "author": "Ide, Satoshi and Beroza, Gregory C.",
+        "title": "Does Apparent Stress Vary with Earthquake Size?",
+        "journal": "Geophysical Research Letters",
+        "year": "2001",
+        "volume": "28",
+        "number": "17",
+        "pages": "3349--3352",
+        "doi": "10.1029/2001GL013106"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
+        ]
+      }
+    },
+    {
+      "key": "wyss1968",
+      "type": "article",
+      "text": "Wyss, M., & Brune, J. N. (1968). Seismic Moment, Stress, and Source Dimensions for Earthquakes in the California-Nevada Region. Journal of Geophysical Research, 73(14), 4681–4694. https://doi.org/10.1029/JB073i014p04681",
+      "fields": {
+        "author": "Wyss, Max and Brune, James N.",
+        "title": "Seismic Moment, Stress, and Source Dimensions for Earthquakes in the {California-Nevada} Region",
+        "journal": "Journal of Geophysical Research",
+        "year": "1968",
+        "volume": "73",
+        "number": "14",
+        "pages": "4681--4694",
+        "doi": "10.1029/JB073i014p04681"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:117",
+          "scripts/46_oracle_sourcespec.py:153",
+          "scripts/46_oracle_sourcespec.py:416"
         ]
       }
     },
@@ -2114,13 +2030,13 @@
       },
       "uses": {
         "seis.locate.growclust": [
-          "scripts/14_relocation.py:16",
-          "scripts/45_oracle_relocation.py:51"
+          "scripts/14_relocation.py:18",
+          "scripts/45_oracle_relocation.py:53"
         ],
         "seis.locate.growclust.relocate": [
-          "scripts/14_relocation.py:100",
-          "scripts/45_oracle_relocation.py:130",
-          "scripts/45_oracle_relocation.py:354"
+          "scripts/14_relocation.py:104",
+          "scripts/45_oracle_relocation.py:131",
+          "scripts/45_oracle_relocation.py:351"
         ]
       }
     },
@@ -2140,13 +2056,13 @@
       },
       "uses": {
         "seis.locate.growclust": [
-          "scripts/14_relocation.py:16",
-          "scripts/45_oracle_relocation.py:51"
+          "scripts/14_relocation.py:18",
+          "scripts/45_oracle_relocation.py:53"
         ],
         "seis.locate.growclust.relocate": [
-          "scripts/14_relocation.py:100",
-          "scripts/45_oracle_relocation.py:130",
-          "scripts/45_oracle_relocation.py:354"
+          "scripts/14_relocation.py:104",
+          "scripts/45_oracle_relocation.py:131",
+          "scripts/45_oracle_relocation.py:351"
         ]
       }
     },
@@ -2166,12 +2082,12 @@
       },
       "uses": {
         "seis.locate.hypodd": [
-          "scripts/14_relocation.py:17",
-          "scripts/45_oracle_relocation.py:52"
+          "scripts/14_relocation.py:19",
+          "scripts/45_oracle_relocation.py:54"
         ],
         "seis.locate.hypodd.relocate": [
-          "scripts/14_relocation.py:111",
-          "scripts/45_oracle_relocation.py:132"
+          "scripts/14_relocation.py:115",
+          "scripts/45_oracle_relocation.py:133"
         ]
       }
     },
@@ -2190,12 +2106,12 @@
       },
       "uses": {
         "seis.locate.hypodd": [
-          "scripts/14_relocation.py:17",
-          "scripts/45_oracle_relocation.py:52"
+          "scripts/14_relocation.py:19",
+          "scripts/45_oracle_relocation.py:54"
         ],
         "seis.locate.hypodd.relocate": [
-          "scripts/14_relocation.py:111",
-          "scripts/45_oracle_relocation.py:132"
+          "scripts/14_relocation.py:115",
+          "scripts/45_oracle_relocation.py:133"
         ]
       }
     },
@@ -2215,12 +2131,12 @@
       },
       "uses": {
         "seis.waveform.correlation_differential_times": [
-          "scripts/14_relocation.py:77",
-          "scripts/45_oracle_relocation.py:114"
+          "scripts/14_relocation.py:81",
+          "scripts/45_oracle_relocation.py:115"
         ],
         "seis.waveform.cluster": [
-          "scripts/14_relocation.py:166",
-          "scripts/45_oracle_relocation.py:246"
+          "scripts/14_relocation.py:170",
+          "scripts/45_oracle_relocation.py:247"
         ]
       }
     },
@@ -2240,12 +2156,12 @@
       },
       "uses": {
         "seis.waveform.correlation_differential_times": [
-          "scripts/14_relocation.py:77",
-          "scripts/45_oracle_relocation.py:114"
+          "scripts/14_relocation.py:81",
+          "scripts/45_oracle_relocation.py:115"
         ],
         "seis.waveform.cluster": [
-          "scripts/14_relocation.py:166",
-          "scripts/45_oracle_relocation.py:246"
+          "scripts/14_relocation.py:170",
+          "scripts/45_oracle_relocation.py:247"
         ]
       }
     },
@@ -2265,8 +2181,8 @@
       },
       "uses": {
         "seis.locate.hypodd.relocate": [
-          "scripts/14_relocation.py:111",
-          "scripts/45_oracle_relocation.py:132"
+          "scripts/14_relocation.py:115",
+          "scripts/45_oracle_relocation.py:133"
         ]
       }
     },
@@ -2284,8 +2200,8 @@
       },
       "uses": {
         "seis.waveform.cluster": [
-          "scripts/14_relocation.py:166",
-          "scripts/45_oracle_relocation.py:246"
+          "scripts/14_relocation.py:170",
+          "scripts/45_oracle_relocation.py:247"
         ]
       }
     }

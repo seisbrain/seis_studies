@@ -13,6 +13,8 @@ sys.path.insert(
 )  # scripts dir (python -I)
 import numpy as np
 import pandas as pd
+import obspy
+import seis
 import seis.locate.growclust as grow
 import seis.locate.hypodd as hdd
 import seis.waveform as wf
@@ -24,6 +26,7 @@ from common import (
     load_tables,
     p_picks_with_phase,
     read_event_stream,
+    tapered,
     uuss_model,
 )
 from seis import core, locate
@@ -64,12 +67,13 @@ for ev in ids:
     st = (
         st.select(channel="[HBE]H?")
         .merge(fill_value=0)
-        .detrend("demean")
-        .taper(0.05)
-        .filter("bandpass", freqmin=2.0, freqmax=15.0, zerophase=True)
     )
     traces += list(st)
-stream = wf.Stream(traces)
+stream = (
+    tapered(seis.spool(obspy.Stream(traces)).demean("time"), None)
+    .pass_filter(time=(2.0, 15.0))
+    .load()
+)
 model = uuss_model(datum=1990.0)
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
@@ -103,7 +107,7 @@ with warnings.catch_warnings(record=True) as w:
             model,
             differential_times=dt_all,
             min_cc=0.7,
-            max_station_distance=200000.0,
+            max_pair_station_distance=200000.0,
         )
     except Exception as e:  # report and go on
         summ["growclust_error"] = f"{type(e).__name__}: {e}"[:400]
@@ -113,7 +117,7 @@ with warnings.catch_warnings(record=True) as w:
             inv,
             model,
             differential_times=dt_all.assign(cc=dt_all.cc.where(dt_all.kind == "cc")),
-            max_distance=200000.0,
+            max_centroid_distance=200000.0,
         )
     except Exception as e:
         summ["hypodd_error"] = f"{type(e).__name__}: {e}"[:400]
@@ -166,19 +170,16 @@ with warnings.catch_warnings(record=True) as w:
         fam = wf.cluster(win, max_lag=0.3, linkage="average", min_cc=0.7)
 caught += [(x.category.__name__, str(x.message)[:240]) for x in w]
 if fam is not None:
-    ccm = fam.cc.values
+    ccm = fam.pairs.data
     off = ccm[~np.eye(len(ccm), dtype=bool)]
     summ["svwy_family"] = {
         "traces": int(len(ccm)),
         "pair_cc_median": round(float(np.nanmedian(off)), 3),
         "pairs_cc_ge_0.7": float(np.mean(off >= 0.7)),
-        "vars": list(fam.data_vars),
     }
-    for v in ("cluster", "family", "label"):
-        if v in fam:
-            summ["svwy_family"]["clusters"] = (
-                pd.Series(fam[v].values).value_counts().head(8).to_dict()
-            )
+    summ["svwy_family"]["clusters"] = (
+        fam.traces.cluster.value_counts().head(8).to_dict()
+    )
 summ["warnings"] = sorted(set(caught))[:15]
 pickle.dump(
     {"ct": ct, "cc": cc, "results": res, "family": fam, "ids": ids, "windows": win},
