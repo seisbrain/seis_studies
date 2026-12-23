@@ -109,7 +109,7 @@ rows = [("ML of an event", len(ml), "1e-9", (apart <= 1e-9).sum(), f"{apart.max(
         ("fit of a station that seis averages", used.sum(), "Mw 0.001, fc 0.005, t* 0.0005 s", (near & used).sum(),
          largest(both[used].max(numeric_only=True))),
         ("fits further apart: seis has the smaller misfit", (~near).sum(), "", (both.misfit_seis < both.misfit_oracle)[~near].sum(), "")]
-rows += [(f"average {q} of the same fits, relative", len(averages), "1e-9", (r <= 1e-9).sum(), f"{r.max():.2g}") for q, r in relative.items()]
+rows += [(f"average {q} of the same fits, relative", len(averages), "1e-12", (r <= 1e-12).sum(), f"{r.max():.2g}") for q, r in relative.items()]
 summary = pd.DataFrame(rows, columns=["what", "compared", "tolerance", "within", "largest"])
 summary.to_csv(RESULTS / "oracle_summary.csv", index=False)
 print(summary.to_string(), accuracy.round(3).to_string(), sep="\n")

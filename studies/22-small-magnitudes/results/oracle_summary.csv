@@ -1,8 +1,11 @@
-what,compared,tolerance,within
-ML of an event,84,1e-9,84
-"spectrum of a station, relative",504,1e-9,504
-fit of a station,496,Mw 0.02 and fc 5 %,289
-fits further apart: seis has the smaller misfit,207,,207
-"average mw of an event, relative",42,1e-9,42
-"average fc of an event, relative",42,1e-9,42
-"average stress_drop of an event, relative",42,1e-9,42
+what,compared,tolerance,within,largest
+ML of an event,84,1e-9,84,9.8e-15
+stations in ML,84,0,84,
+"spectrum of a station, relative",504,1e-9,504,1.1e-13
+"the smoothing here against SourceSpec's, relative",3,,,0
+fit of a station,496,"Mw 0.001, fc 0.005, t* 0.0005 s",151,"Mw 0.73, fc 7.4, t* 0.05 s"
+fit of a station that seis averages,426,"Mw 0.001, fc 0.005, t* 0.0005 s",151,"Mw 0.34, fc 4.5, t* 0.036 s"
+fits further apart: seis has the smaller misfit,345,,345,
+"average mw of the same fits, relative",42,1e-12,42,3.6e-15
+"average fc of the same fits, relative",42,1e-12,42,3.1e-15
+"average stress_drop of the same fits, relative",42,1e-12,42,1.2e-14
