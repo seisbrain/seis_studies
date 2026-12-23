@@ -108,7 +108,7 @@ def on_files(work, legacy):
     data, _ = hypo.io.read_inputs(work / "seis.sta", work / "seis.phs", trials="header")
     _, p_model = hypo.io.read_crh(work / "seis_p.crh")
     _, s_model = hypo.io.read_crh(work / "seis_s.crh")
-    out = hypo.locate_arrays(**data, p_model=p_model, s_model=s_model, trial_depth=5000.0, min_stations=4,
+    out = hypo.locate_arrays(**data, p_model=p_model, s_model=s_model, trial_depth=5000.0, min_picks=4,
                              reading_error=0.1, legacy_hypoinverse141=legacy)
     tab = pd.DataFrame(dict(
         time=pd.to_datetime(np.round(out["origin_time"] * 1e6).astype("int64"), unit="us"), latitude=out["latitude"],

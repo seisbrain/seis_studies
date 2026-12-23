@@ -191,8 +191,48 @@ def batches(size=32):
     paths = sorted((ROOT / "data/waveforms/events").glob("req_*.mseed"))
     assert len(paths) == len(ids)
     for start in range(0, len(ids), size):
-        traces = []
+        patches = []
         for i, path in enumerate(paths[start : start + size], start):
             assert path.stem == f"req_{i // 50:03d}_{i % 50:03d}"
-            traces.extend(seis.read(path))
-        yield ids[start : start + size], seis.Stream(traces).split()
+            patches.extend(seis.spool(str(path)))
+        yield ids[start : start + size], seis.Spool(patches)
+
+
+def without_clipped(spool, flags):
+    """The records that `seis.source.clipped_traces` does not flag (the patches hold no gaps: its
+    table has one row for each channel of each patch, in their order)."""
+    kept = []
+    for i, patch in enumerate(spool):
+        bad = flags.clipped[flags.patch == i].to_numpy()
+        kept.append(patch.select(channel=~bad) if bad.any() else patch)
+    return seis.Spool(kept)
+
+
+def tapered(spool, max_length=1.0):
+    """Every record with its ends tapered over 5 % of its length, `max_length` (s) at most, as
+    ObsPy's `taper(0.05, max_length=max_length)` does, whose tapers of n samples span n - 1 steps."""
+
+    def taper(patch):
+        time = patch.get_coord("time")
+        rate = np.timedelta64(1, "s") / time.step
+        samples = int(len(time) * 0.05)
+        if max_length is not None:
+            samples = min(samples, int(max_length * rate))
+        # A taper of one sample sets the end to zero; seis takes no taper of length zero.
+        return patch.taper(time=(max(samples - 1, 0.001) / rate, "s")) if samples else patch
+
+    return seis.Spool(taper(p) for p in spool if p.size)
+
+
+def band_passed(spool, low, high):
+    """Every record filtered forward and back (four corners, no shift of phase) from zero at both
+    ends, as ObsPy's `filter("bandpass", zerophase=True)` does. `pass_filter` pads the ends, and so
+    takes no record of 27 samples or fewer, of which these files have some."""
+
+    def both_ways(patch):
+        for _ in range(2):
+            patch = patch.tr.filter("bandpass", freqmin=low, freqmax=high)
+            patch = patch.update(patch.data[..., ::-1])
+        return patch
+
+    return seis.Spool(both_ways(p) for p in spool)

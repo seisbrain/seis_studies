@@ -81,7 +81,9 @@ pd.testing.assert_frame_equal(SEIS[COLS], preferred(load_tables("tables_nll"))[C
 # the events the locator got, in its order: seis skips one without usable picks, which keeps its SCSN origin
 EVENT_IDS = [e for e in sub.events.event_id if "nonlinloc" in str(SEIS.method_id[e])]
 args, kwargs = CALL
-GRIDS, SEARCH, P = args[5], args[6], kwargs["projection"]
+GRIDS = [g for pair in args[5] for g in pair if g is not None]  # the times and their takeoff angles
+TIMES = [times for times, _ in args[5]]
+SEARCH, P = args[6], kwargs["projection"]
 assert len(args[4]) - 1 == len(EVENT_IDS), (len(args[4]) - 1, len(EVENT_IDS), len(ids))
 
 
@@ -105,11 +107,11 @@ def control(params, stations, phase="P", seed=None):
         "LOCSIG seis_studies oracle",
         "LOCFILES ./seis.obs NLLOC_OBS ./time/layer ./loc/seis",
         "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2 FILENAME_PUBLIC_ID",
-        f"LOCSEARCH OCT {oct_[0]} {oct_[1]} {oct_[2]} {oct_[3] / 1000} {oct_[4]} {params['num_scatter']} 0 {int(oct_[5])}",
+        f"LOCSEARCH OCT {oct_[0]} {oct_[1]} {oct_[2]} {oct_[3] / 1000} {oct_[4]} {params['n_samples']} 0 {int(oct_[5])}",
         f"LOCGRID {shape[0]} {shape[1]} {shape[2]} {origin[0] / 1000} {origin[1] / 1000} {origin[2] / 1000} "
         f"{spacing[0] / 1000} {spacing[1] / 1000} {spacing[2] / 1000} PROB_DENSITY SAVE",
-        f"LOCMETH {params['method']} {params['max_station_distance'] / 1000} {params['min_phases']} -1 "
-        f"{params['min_s_phases'] or -1} -1 6 {params['min_station_distance'] / 1000} {int(params['duplicates'] == 'reject')}",
+        f"LOCMETH {params['method']} {min(params['max_station_grid_distance'] / 1000, 9999.0)} {params['min_picks']} -1 "
+        f"{params['min_s_picks'] or -1} -1 6 {params['min_station_grid_distance'] / 1000 or -1.0} {int(params['duplicates'] == 'reject')}",
         f"LOCGAU {params['sigma_time']} {params['correlation_length'] / 1000}",
         "LOCGAU2 {} {} {}".format(*params["gau2"]),
         *(f"LOCPHASEID {p} {' '.join(x)}" for p, x in params["phase_ids"]),
@@ -126,18 +128,18 @@ def run(work, program, ctl):
 
 
 # the settings the control file states; any other setting must be the default
-STATED = {"projection", "seed", "octree", "num_scatter", "method", "max_station_distance", "min_phases",
-          "min_s_phases", "min_station_distance", "duplicates", "sigma_time", "correlation_length", "gau2",
+STATED = {"projection", "seed", "octree", "n_samples", "method", "max_station_grid_distance", "min_picks",
+          "min_s_picks", "min_station_grid_distance", "duplicates", "sigma_time", "correlation_length", "gau2",
           "phase_ids", "qual2err", "keep_scatter"}
 PARAMS = dict(nll.DEFAULTS) | {k: v for k, v in kwargs.items()
-                               if k not in ("weight", "instrument", "stream", "_debug_input_addresses")}
+                               if k not in ("weight", "instrument", "random_stream", "_debug_input_addresses")}
 assert kwargs.get("weight") is None and kwargs.get("instrument") is None and not kwargs.get("delays")
 other = {k for k in PARAMS if k not in STATED | {"delays"} and PARAMS[k] != dict(nll.DEFAULTS).get(k)}
 assert not other, f"settings the control file does not state: {sorted(other)}"
-GEOMETRY = nll_core.geometry(GRIDS[0])
-assert all(nll_core.geometry(g) == GEOMETRY for g in GRIDS)
-BY_STATION = {(g["time"].attrs["station"], g["time"].attrs["phase"]): g for g in GRIDS}
-assert len(BY_STATION) == len(GRIDS)
+GEOMETRY = nll_core.geometry(TIMES[0])
+assert all(nll_core.geometry(g) == GEOMETRY for g in TIMES)
+BY_STATION = {(g.attrs["station"], g.attrs["phase"]): g for g in TIMES}
+assert len(BY_STATION) == len(TIMES)
 channels = core.channel_table(inv)
 STATIONS = {}
 for label in sorted(set(args[0])):
@@ -216,7 +218,7 @@ with tempfile.TemporaryDirectory() as tmp:
     run(gridwork, "Vel2Grid", "grid_P.in")
     for ph in ("P", "S"):
         run(gridwork, "Grid2Time", f"grid_{ph}.in")
-    original_grids = [sio.read_grid(h) for h in sorted((gridwork / "time").glob("layer.*.time.hdr"))]
+    original_grids = [sio.read_grid(h)[0] for h in sorted((gridwork / "time").glob("layer.*.time.hdr"))]
     with ThreadPoolExecutor(3) as pool:  # NLLoc is serial: the study's seed and the others side by side
         jobs = {seed: pool.submit(nlloc, tmp, f"seed-{seed}", gridwork, seed) for seed in (None, *SEEDS)}
         hyps = {seed: located_original(job.result()) for seed, job in jobs.items()}
@@ -227,9 +229,9 @@ with tempfile.TemporaryDirectory() as tmp:
         seeds[("seis", seed)] = located_seis(seis_run(GRIDS, seed))
     grid_rows = []
     for g in original_grids:
-        key = (g["time"].attrs["station"], g["time"].attrs["phase"])
-        a = np.asarray(BY_STATION[key]["time"].values, float)
-        b = np.asarray(g["time"].values, float).reshape(a.shape)
+        key = (g.attrs["station"], g.attrs["phase"])
+        a = np.asarray(BY_STATION[key].data, float)
+        b = np.asarray(g.data, float).reshape(a.shape)
         rel = np.abs(a - b) / (1 + b)
         grid_rows.append(dict(station=key[0], phase=key[1], largest_rel=float(np.nanmax(rel)),
                               mean_rel=float(np.nanmean(rel)), largest_s=float(np.nanmax(np.abs(a - b)))))

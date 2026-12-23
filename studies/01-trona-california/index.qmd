@@ -8,7 +8,7 @@ programs: [Hypoinverse, NonLinLoc, GrowClust, HypoDD, HASH, polarities, cross-co
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.1.0 at commit [`12fec0c`](https://github.com/seisbrain/seis/commit/12fec0c42d1641ef5de059da12d05f4818e26159) on 19 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`a7a8943`](https://github.com/seisbrain/seis/commit/a7a89439b874649913c50de03e79bcd06cae4691) on 23 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/scripts) (run in order by `scripts/run_all.sh`) and the JSON files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/data/SOURCE.md); the scripts, sources and environment are also in the download at the bottom of this page.
@@ -43,7 +43,7 @@ The original HASH gives 737 mechanisms on the same polarities and GrowClust loca
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: not explained
 
-SourceSpec's average of seis's channel magnitudes gives the same 1,003 event MLs, so the same +0.09. Its own fits of the spectra give Mw ≈ 0.70 M + 0.85, and a median fc of 5.22 Hz (seis 5.15) and stress drop of 0.016 MPa (the same). Where the programs' fits differ, seis's misfit is nearly always the smaller one; 10 fits where SourceSpec's is smaller, by at most 0.40 %, are not explained: [seis#85](https://github.com/seisbrain/seis/issues/85) (section 6's note).
+SourceSpec's average of seis's channel magnitudes gives the same 1,003 event MLs, so the same +0.09. Its own fits of the spectra give Mw ≈ 0.70 M + 0.85, and a median fc of 5.20 Hz (seis 5.15) and stress drop of 0.016 MPa (the same). Where the programs' fits differ, seis's misfit is nearly always the smaller one; 9 fits where SourceSpec's is smaller, by at most 0.76 %, are not explained: [seis#85](https://github.com/seisbrain/seis/issues/85) (section 6's note).
 :::
 
 ## 1. Data
@@ -114,7 +114,7 @@ No seis program computes a number of this section: the counts, Mc, b, the rate a
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: Hypoinverse 1.41 — differs: not explained
 
-The original hyp2000 1.41, on the picks, stations, model and settings seis got, locates the same 2,657 events, a median 14 m from seis in epicentre and 15 m in depth, at most 2.33 km and 7.01 km. 1,784 are within the tolerances of seis's tests (0.1 km, 0.015 s, RMS 0.006 s, and the rest of the solution), 82 of them identical in print, and 782 more within its rule for iterations that diverge ([`PORTING.md`](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-hypoinverse/PORTING.md), "Tolerances"). Of the other 91, 6 settle on the files the original read, which round the input, 64 when `legacy_hypoinverse141=True` also reverts seis's documented deviations, and 15 against the original in double precision. The other 6 differ by up to 2.2 km in epicentre (ci40912311) and 3.4 km in depth (ci41588416), which is not explained: [seis#81](https://github.com/seisbrain/seis/issues/81).
+The original hyp2000 1.41, on the picks, stations, model and settings seis got, locates the same 2,657 events, a median 14 m from seis in epicentre and 15 m in depth, at most 2.33 km and 7.01 km. 1,784 are within the tolerances of seis's tests (0.1 km, 0.015 s, RMS 0.006 s, and the rest of the solution), 82 of them identical in print, and 782 more within its rule for iterations that diverge ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md), "Tolerances"). Of the other 91, 6 settle on the files the original read, which round the input, 64 when `legacy_hypoinverse141=True` also reverts seis's documented deviations, and 15 against the original in double precision. The other 6 differ by up to 2.2 km in epicentre (ci40912311) and 3.4 km in depth (ci41588416), which is not explained: [seis#81](https://github.com/seisbrain/seis/issues/81).
 
 The section's numbers from the original (seis's in brackets where they differ):
 
@@ -129,7 +129,7 @@ Sources: [`results/oracle_hypoinverse.json`](https://github.com/seisbrain/seis_s
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: NonLinLoc 7.1.07 — differs: documented deviation
 
-The original Vel2Grid, Grid2Time and NLLoc of NonLinLoc 7.1.07, on the arrays that seis's locator got, with seis's grid geometry, model, stations and settings. Of the 277 hypocentres, 149 are the ones the original prints (0.1 m horizontally, 1 mm in depth) and 178 are within the tolerances of seis's tests for the position (0.085 m and 24.15 m), 153 of them in origin time and RMS too (5.325 and 1.845 ms). The others differ by up to 104 m horizontally and 211 m in depth, because seis computes its own travel-time grids ([`PORTING.md`](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-nonlinloc/PORTING.md), "Eikonal solver"), within 13 ms of Grid2Time's. On the original's grids, seis gives the original's printed hypocentre for all 277 events.
+The original Vel2Grid, Grid2Time and NLLoc of NonLinLoc 7.1.07, on the arrays that seis's locator got, with seis's grid geometry, model, stations and settings. Of the 277 hypocentres, 149 are the ones the original prints (0.1 m horizontally, 1 mm in depth) and 178 are within the tolerances of seis's tests for the position (0.085 m and 24.15 m), 153 of them in origin time and RMS too (5.325 and 1.845 ms). The others differ by up to 104 m horizontally and 211 m in depth, because seis computes its own travel-time grids ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-nonlinloc/PORTING.md), "Eikonal solver"), within 13 ms of Grid2Time's. On the original's grids, seis gives the original's printed hypocentre for all 277 events.
 
 The section's numbers from the original (seis's in brackets where they differ):
 
@@ -143,7 +143,7 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
 ## 4. Relative relocation (`07`, `09`, `13`, `15`, `18`, `19`)
 
 - **Catalog differential times.**
-  - `locate.catalog_differential_times(max_separation=5000, min_links=8)` gave 7.94 M differential times for 306,744 pairs.
+  - `locate.catalog_differential_times(max_separation=5000, min_observations=8)` gave 7.94 M differential times for 306,744 pairs.
   - The ph2dt-style `hdd.ph2dt_differential_times` gave 455,579 for 17,240 pairs.
 - **Cross-correlation.**
   - Preprocessing: detrend, taper, 1.5–15 Hz zero-phase bandpass.
@@ -197,7 +197,7 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
 
 The original GrowClust 53226cf, as seis vendors it, on the same events, stations, model, 7.8 million catalog times and 102,823 correlation times, without the bootstrap. Both programs relocate 2,599 events, with 3 in each that the other does not relocate. Over all 2,658 events the differences are 13 m horizontally and 11 m in depth at the median, 73 and 58 m at p90, and 463 and 616 m at p99 (tolerances 1.5, 30 and 75 m horizontally, 1.5, 60 and 600 m in depth), and at most 1.95 and 3.39 km.
 
-The cause is deviations 1 and 2 of seis-growclust's [`PORTING.md`](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-growclust/PORTING.md): the original computes in single precision, and rounds its interpolated velocities to four decimals. With every real in double precision (`scripts/47_build_growclust_f64.sh`, an experiment), it relocates the same 2,600 events as seis on the rounded model, in the same clusters, and every position is identical in print.
+The cause is deviations 1 and 2 of seis-growclust's [`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-growclust/PORTING.md): the original computes in single precision, and rounds its interpolated velocities to four decimals. With every real in double precision (`scripts/47_build_growclust_f64.sh`, an experiment), it relocates the same 2,600 events as seis on the rounded model, in the same clusters, and every position is identical in print.
 
 The section's numbers from the original (seis's in brackets where they differ):
 
@@ -280,7 +280,7 @@ Sources: [`results/oracle_delays.json`](https://github.com/seisbrain/seis_studie
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HASH v1.2 — differs: documented deviation
 
-HASH draws random numbers, so its mechanisms change from run to run in both programs. Over four realizations of each, seis's mechanisms lie as far from the original's as the original's lie from each other: a median (averaged over the pairs of runs) of 17.5° on the Hypoinverse locations, 21.7° on the GrowClust ones and 22.8° with the waveform polarities, against 17.8°, 21.7° and 23.7° (limits 23.3°, 28.1° and 30.6°). The limits are those of seis's Monte-Carlo test ([`PORTING.md`](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-hash/PORTING.md) of seis's HASH, "Differential tests and tolerances").
+HASH draws random numbers, so its mechanisms change from run to run in both programs. Over four realizations of each, seis's mechanisms lie as far from the original's as the original's lie from each other: a median (averaged over the pairs of runs) of 17.5° on the Hypoinverse locations, 21.7° on the GrowClust ones and 22.8° with the waveform polarities, against 17.8°, 21.7° and 23.7° (limits 23.3°, 28.1° and 30.6°). The limits are those of seis's Monte-Carlo test ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hash/PORTING.md) of seis's HASH, "Differential tests and tolerances").
 
 As run, seis misses three of them, through bugs of HASH v1.2 that it fixes by default (PORTING.md, deviations 1 to 3):
 
@@ -324,13 +324,13 @@ Source: [`results/oracle_polarity.json`](https://github.com/seisbrain/seis_studi
 
 ## 6. Magnitudes and source parameters (`14_source.py`)
 
-- **Response removal.** The raw counts are screened with `source.clipped_traces` first; it flags one of the 63,667 traces, which is left out. Then to velocity with pre_filt (0.2, 0.4, 40, 45) Hz and water level 60.
+- **Response removal.** The raw counts are screened with `source.clipped_traces` first; it flags none of the 63,667 traces. Then to velocity with pre_filt (0.2, 0.4, 40, 45) Hz and water level 60.
 - **ML** (`source.wood_anderson` + `source.local_magnitudes`, Hutton & Boore 1987).
   - 1,003 events, median 18 stations. SCSN's magnitude is an ML, except for two events with an Mw.
   - seis − SCSN: median +0.094, MAD 0.054, std 0.093. The offset is small and constant. A likely cause is 24 broadband stations used without SCSN station corrections; this is untested.
 - **Spectral parameters** (`source.spectra` → `fit_spectra` → `source_parameters`).
   - S waves, Brune (1970) model with k = 0.3724 (Brune 1970; Madariaga's 0.21 would give stress drops 5.6× higher), β of the model's layer at the source, Mw from Hanks & Kanamori (1979).
-  - 17,012 station fits, 13,327 good; 997 events with Mw (at least three stations).
+  - 17,021 station fits, 13,334 good; 997 events with Mw (at least three stations).
   - The spectra combine three components, so 18 of the good fits include a vertical (CI.TOW2 HHZ) stuck at its digitizer's rail, in 68 records that the screen does not flag. Leaving these fits out changes no event's Mw by more than 0.032 (`results/source_summary.json`).
 - **Mw against catalog magnitude.**
   - Mw = 0.70 M + 0.84. Median Mw − catalog M is +0.45 overall and +0.13 for M ≥ 2 (83 events).
@@ -347,18 +347,18 @@ Source: [`results/oracle_polarity.json`](https://github.com/seisbrain/seis_studi
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: not explained
 
-SourceSpec 1.8 ran in process on seis's input of each stage, and ObsPy 1.5.2 checked the records. The magnitudes are the same: SourceSpec's average of seis's channel magnitudes, which its formula gives too, is within 8.9e-16 of seis's for all 1,003 events (628 identical; tolerance 1e-9).
+SourceSpec 1.8 ran in process on seis's input of each stage, and ObsPy 1.5.2 checked the records. The magnitudes are the same: SourceSpec's average of seis's channel magnitudes, which its formula gives too, is within 8.9e-16 of seis's for all 1,003 events (650 identical; tolerance 1e-9).
 
-Both programs fit 13,161 of seis's 13,327 good spectra, 9,181 of them alike within Mw 0.001, fc 0.5 % and t* 5e-4 s. The others differ by up to 0.123 in Mw, 381 % in fc and 0.089 s in t*. They search differently ([`PORTING.md`](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-source/PORTING.md), difference 7), and in all of these others seis's misfit is the smaller or equal one. Over all 17,012 spectra, also those that only one of them fits, SourceSpec's misfit is smaller by more than the tolerance (a relative 1e-6) in 10, by at most 0.40 % (CLC, ci41134935), which is not explained: [seis#85](https://github.com/seisbrain/seis/issues/85). That issue also has three smaller differences beyond tolerance: one noise spectrum (1.02e-9, tolerance 1e-9), 12 combined spectra that neither program fits, and 9 event stress drops (up to 1.1e-10, tolerance 1e-12).
+Both programs fit 13,164 of seis's 13,334 good spectra, 9,135 of them alike within Mw 0.001, fc 0.5 % and t* 5e-4 s. The others differ by up to 0.231 in Mw, 379 % in fc and 0.095 s in t*. They search differently ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-source/PORTING.md), difference 7), and in all of these others seis's misfit is the smaller or equal one. Over all 17,021 spectra, also those that only one of them fits, SourceSpec's misfit is smaller by more than the tolerance (a relative 1e-6) in 9, by at most 0.76 % (WRV2, ci41141743), which is not explained: [seis#85](https://github.com/seisbrain/seis/issues/85). That issue also has two smaller differences beyond tolerance: 12 combined spectra that neither program fits, and 9 event stress drops (up to 5.1e-10, tolerance 1e-12).
 
 The section's numbers from SourceSpec's own fits of the spectra that both fit (seis's, over all its fits, in brackets):
 
 - 996 events (997), with Mw = 0.70 M + 0.85 (0.84). Mw − catalog M is +0.45 overall and +0.14 for M ≥ 2 (+0.13).
-- Median fc 5.22 Hz (5.15), and stress drop 0.016 MPa with IQR 0.010–0.034 (0.010–0.032); 0.15 MPa for M ≥ 2 (0.14).
-- The Mw 3.59: Mw 3.36 and fc 3.6 Hz as seis, with a stress drop of 1.9 MPa (1.7).
+- Median fc 5.20 Hz (5.15), and stress drop 0.016 MPa with IQR 0.010–0.034 (0.010–0.032); 0.15 MPa for M ≥ 2 (0.14).
+- The Mw 3.59: Mw 3.36 and fc 3.6 Hz as seis, with a stress drop of 1.7 MPa (1.7).
 - SourceSpec ends 15 % of its fits at the fc bound (seis 21.4 %), so the small events' corner frequencies are unresolved in both programs.
 
-The clipping screen, which flags one trace, is seis's own and was not compared. Sources: [`results/oracle_sourcespec.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_sourcespec.json), per fit [`results/oracle_source_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_source_fits.csv), and per event [`results/oracle_source_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_source_events.csv).
+The clipping screen, which flags no trace, is seis's own and was not compared. Sources: [`results/oracle_sourcespec.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_sourcespec.json), per fit [`results/oracle_source_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_source_fits.csv), and per event [`results/oracle_source_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_source_events.csv).
 :::
 
 ## 7. Interpretation

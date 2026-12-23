@@ -132,8 +132,8 @@ with tempfile.TemporaryDirectory(dir=STUDY / "build") as tmp:  # 0.4 GB of times
     print(seconds, flush=True)
     # seis on the fine model as the original rounds it (depths from its datum, the mean elevation of its list)
     datum = float(pd.read_csv(tmp / "gc" / "stlist.txt", sep=r"\s+", header=None)[3].mean())
-    vp_vs = float((model["vp"].values / model["vs"].values).mean())
-    rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", format="growclust.vzmodel", datum=datum, vpvs_factor=vp_vs)
+    vp_vs = float((model["vp"] / model["vs"]).mean())
+    rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", format="growclust.vzmodel", datum=datum, vp_vs_ratio=vp_vs)
     runs[ROUNDED], seconds["seis on the original's rounded model"] = seis_run(rounded)
     runs[ROUNDED] = runs[ROUNDED][KEPT]
     (tmp / "f64").mkdir()

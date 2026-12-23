@@ -14,7 +14,7 @@ from common import OUT, compact_times, load_tables
 located = load_tables("tables_hypo")
 t0 = time.time()
 dt = compact_times(
-    locate.catalog_differential_times(located, max_separation=5000.0, min_links=8)
+    locate.catalog_differential_times(located, max_separation=5000.0, min_observations=8)
 )
 seconds = time.time() - t0
 print(
@@ -30,7 +30,7 @@ import json
             seconds=seconds,
             pairs=dt.groupby(["event_id_1", "event_id_2"], observed=True).ngroups,
             max_separation=5000,
-            min_links=8,
+            min_observations=8,
         ),
         indent=2,
     )

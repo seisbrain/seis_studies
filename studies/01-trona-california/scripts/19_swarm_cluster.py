@@ -12,7 +12,7 @@ import glob, json, warnings
 import numpy as np, pandas as pd
 import seis
 import seis.waveform as wf
-from common import OUT, ROOT, load_tables, plot_data, xy
+from common import OUT, ROOT, band_passed, load_tables, plot_data, tapered, xy
 
 STA = sys.argv[1] if len(sys.argv) > 1 else "SLA"
 t = load_tables("tables_hypo")
@@ -29,30 +29,27 @@ for f in sorted(glob.glob(str(ROOT / "data/waveform_requests/events/req_*"))):
     reqs[first[4]] = (
         f.replace("waveform_requests/events", "waveforms/events") + ".mseed"
     )
-st = seis.Stream()
+records = []
 for tt in ev.time:
     key = (pd.Timestamp(tt) - pd.Timedelta("10s")).strftime("%Y-%m-%dT%H:%M:%S.%f")
     f = reqs.get(key)
     if f:
-        st += seis.read(f).select(station=STA, channel="HHZ")
+        records.extend(seis.spool(f).select(station=STA, channel="HHZ"))
+st = seis.Spool(records)
 picks = t.picks[
     t.picks.event_id.isin(ev.event_id)
     & (t.picks.station == STA)
     & (t.picks.phase_hint == "P")
 ]
-print(len(st), "traces,", len(picks), "P picks at", STA)
+print(len(st), "records,", len(picks), "P picks at", STA)
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
     win = wf.trim_to(st, picks, pre=2.0, post=6.0)
 for x_ in w:
     print(type(x_.message).__name__, str(x_.message)[:200])
-filt = (
-    win.detrend("linear")
-    .taper(0.05)
-    .filter("bandpass", freqmin=2.0, freqmax=12.0, zerophase=True)
-)
+filt = band_passed(tapered(win.detrend("time"), None), 2.0, 12.0)
 cl = wf.cluster(filt, max_lag=0.3, min_cc=0.7, linkage="average")
-df = cl[["cluster", "time_shift", "stack_cc"]].to_dataframe()
+df = cl.traces[["cluster", "time_shift", "stack_cc"]]
 sizes = df.cluster.value_counts()
 res = {
     "station": STA,
@@ -69,16 +66,19 @@ lined = wf.trim_to(filt, cl, pre=0.5, post=3.0)
 order = np.argsort(df.cluster.to_numpy(), kind="stable")
 
 
-def records(stream):
+def lines(windows):
     rows = []
     for row, k in enumerate(order):
-        tr = stream[k]
-        tt = tr.times() + (tr.stats.starttime - tr.stats.window.reference_time)
+        window = windows[k]
+        data = window.data[0]
+        tt = (
+            window.get_array("time") - window.get_array("reference_time")[0]
+        ) / np.timedelta64(1, "s")
         m = (tt >= -0.5) & (tt <= 3.0)
         rows.append(
             [
                 tt[m],
-                tr.data[m] / (abs(tr.data).max() or 1) * 0.8 - row,
+                data[m] / (abs(data).max() or 1) * 0.8 - row,
                 int(df.cluster.iloc[k]),
             ]
         )
@@ -87,7 +87,7 @@ def records(stream):
 
 plot_data(
     f"swarm_cluster_{STA}",
-    before=records(filt),
-    after=records(lined),
+    before=lines(filt),
+    after=lines(lined),
     big=sizes.index[:6],
 )
