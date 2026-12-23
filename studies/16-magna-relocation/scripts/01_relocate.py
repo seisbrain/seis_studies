@@ -121,7 +121,8 @@ gc = grow.relocate(
     catalog,
     inv,
     model,
-    differential_times=pd.concat([ct.assign(cc=0.0), cc], ignore_index=True),
+    differential_times=pd.concat([ct, cc], ignore_index=True),
+    fill_cc=0.0,
     min_cc=threshold,
     vp_vs_ratio=1.74,
 )

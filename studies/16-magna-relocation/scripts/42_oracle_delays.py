@@ -47,14 +47,11 @@ for tr in filtered.to_obspy():
     traces.setdefault(tr.id, []).append(tr)
 
 
-def window(pick, component, padding):
-    """The samples around ``pick`` on ``component``, its fractional offset and the rate, from the
+def window(pick, channel, padding):
+    """The samples around ``pick`` on ``channel`` (its code), its fractional offset and the rate, from the
     first trace of the channel that holds the whole window (the stream has a segment per event,
     and those of events close in time overlap)."""
-    seed = pick.waveform_id.get_seed_string()[:-1] + component
-    for tr in traces.get(seed, []):
-        if not tr.stats.starttime <= pick.time <= tr.stats.endtime:
-            continue
+    for tr in traces.get(channel, []):
         rate = tr.stats.sampling_rate
         centre = (pick.time.ns - tr.stats.starttime.ns) * rate / 1e9
         k = int(np.floor(centre + 0.5))
@@ -69,8 +66,9 @@ def obspy_lag(row):
     """The whole-sample lag (s) of ObsPy's normalised template match, as study 12 measures it."""
     functions, shifts, rates = [], [], set()
     for component in COMPONENTS[row.phase]:
-        one = window(picks[row.pick_id_1], component, 0)
-        two = window(picks[row.pick_id_2], component, MAX_LAG)
+        channel = f"{row.network}.{row.station}.{row.location}.{row.channel[:2]}{component}"
+        one = window(picks[row.pick_id_1], channel, 0)
+        two = window(picks[row.pick_id_2], channel, MAX_LAG)
         if one is None or two is None:
             continue
         rates |= {one[2], two[2]}

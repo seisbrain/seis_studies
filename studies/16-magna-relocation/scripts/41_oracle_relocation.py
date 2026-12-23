@@ -80,7 +80,7 @@ with warnings.catch_warnings():
     del filtered
     cc = measured[measured.cc >= 0.7]
     ph = hdd.ph2dt_differential_times(catalog, inv)
-growclust_times = pd.concat([ct.assign(cc=0.0), cc], ignore_index=True)
+growclust_times = pd.concat([ct, cc], ignore_index=True)
 # The reference wrappers read ObsPy objects: the same catalog, converted
 objects = to_obspy(catalog)
 numbers = event_numbers(objects)
@@ -101,7 +101,7 @@ def table(rows):
 # --- seis, as scripts/01_relocate.py runs it ----------------------------------------------------
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
-    gc = grow.relocate(catalog, inv, model, differential_times=growclust_times, min_cc=0.7, vp_vs_ratio=1.74)
+    gc = grow.relocate(catalog, inv, model, differential_times=growclust_times, fill_cc=0.0, min_cc=0.7, vp_vs_ratio=1.74)
     dd = hdd.relocate(catalog, inv, model, differential_times=pd.concat([ph, cc], ignore_index=True), solver="lsqr")
 
 
@@ -157,7 +157,7 @@ def growclust_run(work, binary=None):
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
     try:
-        ref_grow.relocate(objects, inv, model, differential_times=growclust_times, min_cc=0.7, workdir=work)
+        ref_grow.relocate(objects, inv, model, differential_times=growclust_times, fill_cc=0.0, min_cc=0.7, workdir=work)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
     return growclust_table(work / "out.growclust_cat")
@@ -165,7 +165,7 @@ def growclust_run(work, binary=None):
 
 def seis_growclust(times, velocity_model=model):
     r = grow.relocate_tables(locate.events_table(catalog), inv, velocity_model, differential_times=times,
-                             min_cc=0.7, vp_vs_ratio=1.74)
+                             fill_cc=0.0, min_cc=0.7, vp_vs_ratio=1.74)
     return table(dict(event_id=r.event_id, relocated=r.relocated, cluster=r.cluster.where(r.relocated),
                       latitude=r.latitude, longitude=r.longitude, depth=r.depth)), r
 
