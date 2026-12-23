@@ -1,0 +1,39 @@
+---
+title: "Synthetic: location with a wrong velocity model"
+finding: "TO BE WRITTEN AFTER THE RUN."
+subtitle: "Made-up earthquakes at known places"
+description: "How far off Hypoinverse and NonLinLoc are when the velocity model is wrong, as it always is, and whether their stated errors say so."
+region: "A made-up network"
+programs: ["Locate · Hypoinverse", "Locate · NonLinLoc"]
+---
+
+## 1. The question
+
+A velocity model is always wrong: it leaves out the basin under some stations, the fault, the hills. How far off are the locations then, and do the stated errors say so? With real earthquakes nobody knows, as the true places are unknown. Here they are known.
+
+## 2. The data
+
+A made-up network of 16 stations, 60 earthquakes and a structure in three dimensions: velocity that rises with depth, a basin with slow sediments in the west, a contrast of 6 % across a fault, a Vp/Vs that changes from place to place, and hills. The travel times of the first P and S come from ttcrpy [1], which neither program uses.
+
+**The picks** are as a real network has them: errors that grow with distance, twice as large for S as for P, and given to the programs; missing picks, more of them far away; 3 % that are wrong by 0.5 to 2 s; and 4 % of the P picks late, as the first motion was missed. They are drawn 20 times.
+
+**The user** does not know the structure, and has one of these models:
+
+| Model | What is wrong with it |
+|---|---|
+| The truth, in 3D (NonLinLoc only) | nothing: what the picks alone cost |
+| Mean by depth | the basin, the fault and the hills are missing: the usual best case |
+| Mean, 5 % too fast, and 5 % too slow | all velocities |
+| Mean, one Vp/Vs of 1.73 | the S velocities, and so the depths |
+| Two layers of a textbook | nearly everything |
+
+**Your own network:** put your stations, pick errors and models into [`scripts/case.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/20-wrong-velocity-model/scripts/case.py) and run the study again.
+
+## 3. What was expected {#expected}
+
+Written before the run:
+
+1. Depth suffers most, above all near the edge of the network and for the shallow events.
+2. Hypoinverse states errors that are too small, as it knows only the picks and not that the model is wrong.
+3. NonLinLoc's model error of 2 % of each travel time covers a part of it: enough for the mean model, too little for the others.
+4. Station delays help most with the mean model, whose faults are under the stations.
