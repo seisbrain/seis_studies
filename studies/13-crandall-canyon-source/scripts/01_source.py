@@ -7,7 +7,6 @@ from tempfile import TemporaryDirectory
 import json
 import numpy as np
 import pandas as pd
-from obspy.geodetics import gps2dist_azimuth
 from scipy.signal import butter,sosfiltfilt
 import obsplus
 import obspy

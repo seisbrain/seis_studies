@@ -74,7 +74,8 @@ def padded(tr):
 
 
 # --- seis, as 01_monitor.py runs it ------------------------------------------------------------
-tapered = seis.spool(counts).demean("time").taper(time=settings["taper_fraction"]).load()
+# ObsPy's "cosine" taper of 1 % of the 86,400 samples: its 864 samples span 862 steps from zero.
+tapered = seis.spool(counts).demean("time").taper(time=(8620.0, "s")).load()
 velocity = tapered.remove_response(inv, **RESPONSE).load()
 band = velocity.pass_filter(time=(FILTER["freqmin"], FILTER["freqmax"]), corners=FILTER["corners"]).load()
 z = band.select(channel="*Z")
@@ -95,12 +96,12 @@ for name, u in seis_pairs.items():
     assert (study[["on", "off"]].to_numpy() == u).all(), name
 
 # --- The oracle, stage by stage ----------------------------------------------------------------
-# Tolerances: seis's own differential tests of each port against ObsPy, relative to the oracle's
-# largest absolute value (seis-waveform and seis-response PORTING.md, "Tolerances";
-# tests/pick/test_pick_reference.py for the STA/LTA); the trigger is exact (integer samples).
-tolerance = dict(demean_taper=1e-15, response=1e-9, filter=1e-11, characteristic=1e-9, trigger=0)
+# Tolerances: seis's own differential tests against ObsPy, relative to the oracle's largest absolute
+# value (docs/about/waveform.qmd, "Validation", for the taper, the filter and the STA/LTA;
+# seis-response PORTING.md); the trigger is exact (integer samples).
+tolerance = dict(demean_taper=1e-12, response=1e-9, filter=1e-12, characteristic=1e-9, trigger=0)
 stages = []
-o_tapered = counts.copy().detrend("demean").taper(settings["taper_fraction"])
+o_tapered = counts.copy().detrend("demean").taper(settings["taper_fraction"], type="cosine")
 o_velocity = tapered.copy().remove_response(inv, **RESPONSE)
 o_band = velocity.copy().filter("bandpass", **FILTER)
 for a, b, c, d, e, f in zip(tapered, o_tapered, velocity, o_velocity, band, o_band):
@@ -144,7 +145,7 @@ spectra.to_csv(OUT / "oracle_response_spectra.csv", index=False)
 stages.to_csv(OUT / "oracle_stages.csv", index=False)
 
 # --- The oracle end to end: ObsPy's own chain, as 01_monitor.py runs it --------------------------
-e_velocity = counts.copy().detrend("demean").taper(settings["taper_fraction"]).remove_response(inv, **RESPONSE)
+e_velocity = counts.copy().detrend("demean").taper(settings["taper_fraction"], type="cosine").remove_response(inv, **RESPONSE)
 e_band = e_velocity.copy().filter("bandpass", **FILTER)
 e_onsets = {}
 end_to_end = []

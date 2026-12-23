@@ -5,8 +5,8 @@
 - Magnitudes and spectra: SourceSpec 1.8 (Satriano), whose method seis's `source` module follows,
   its functions called as seis's oracle tests call them (scripts/sourcespec_oracle.py) on the
   windows seis cut, the spectra and weights seis fitted, and seis's fitted station values.
-- Wood-Anderson records and peak velocities: ObsPy 1.5.2, the reference of seis's tests for the
-  Wood-Anderson simulation and for response removal and filtering.
+- Wood-Anderson records and response removal: ObsPy 1.5.2, the reference of seis's tests for them;
+  the zero-phase filter: SciPy's `sosfiltfilt`, which pads the ends of a record as seis's does.
 - End to end on every event: SourceSpec's own command (scripts/sourcespec_capture.py), on seis's
   corrected velocity as scripts/01_source.py runs it on the collapse, and on the original files.
 
@@ -594,7 +594,7 @@ def end_to_end(run):
 
 
 summary = dict(
-    oracles=dict(spectra="SourceSpec 1.8 (functions called on seis's input of each stage)", records="ObsPy 1.5.2"),
+    oracles=dict(spectra="SourceSpec 1.8 (functions called on seis's input of each stage)", records="ObsPy 1.5.2", filter="SciPy (sosfiltfilt)"),
     wood_anderson=dict(tolerance=1e-9, traces=len(wa_rows), observed=float(wa_rows.relative.max()),
                        identical_samples=int(wa_rows.identical.sum()), samples=int(wa_rows.samples.sum())),
     amplitudes=dict(tolerance=1e-9, amplitudes=len(amp_rows), observed=float(amp_rows.relative.max()),
@@ -651,7 +651,8 @@ summary = dict(
                                    "SourceSpec 1.8 imports and SciPy 1.14 removed, supplied as "
                                    "cumulative_trapezoid, as seis's oracle tests do",
         sourcespec_velocity_run=OPTIONS, sourcespec_original_run=ORIGINAL,
-        obspy=dict(remove_response=response, filter=band,
+        scipy=dict(sosfiltfilt=band),
+        obspy=dict(remove_response=response,
                    simulate_seismometer=dict(paz_simulate="WOODANDERSON", taper=False, zero_mean=False,
                                              pitsasim=False))),
 )

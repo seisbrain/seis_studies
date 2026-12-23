@@ -1,7 +1,8 @@
 {
   "oracles": {
     "spectra": "SourceSpec 1.8 (functions called on seis's input of each stage)",
-    "records": "ObsPy 1.5.2"
+    "records": "ObsPy 1.5.2",
+    "filter": "SciPy (sosfiltfilt)"
   },
   "wood_anderson": {
     "tolerance": 1e-09,
@@ -1363,6 +1364,14 @@
       "plot_show": false,
       "html_report": false
     },
+    "scipy": {
+      "sosfiltfilt": {
+        "freqmin": 0.3,
+        "freqmax": 16,
+        "corners": 4,
+        "zerophase": true
+      }
+    },
     "obspy": {
       "remove_response": {
         "output": "VEL",
@@ -1373,12 +1382,6 @@
           19
         ],
         "water_level": 60
-      },
-      "filter": {
-        "freqmin": 0.3,
-        "freqmax": 16,
-        "corners": 4,
-        "zerophase": true
       },
       "simulate_seismometer": {
         "paz_simulate": "WOODANDERSON",

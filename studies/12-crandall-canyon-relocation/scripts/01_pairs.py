@@ -9,7 +9,6 @@ import numpy as np
 import pandas as pd
 from obspy.geodetics import gps2dist_azimuth
 import obsplus
-import obspy
 import seis
 from seis import core
 from seis.core import times as clock, velocity
@@ -235,7 +234,7 @@ check("Independent station support","≥4 on a pair",links.max(),links.max()>=4,
 save("settings",dict(correlation=settings,threshold=.6,band=[2,12],zero_phase=True,
     noise_offset=-3,catalog=len(ct),measured=len(cc),noise=len(null),passing=len(good),
     noise_passing=null.cc.ge(.6).sum(),strong_pairs=links.ge(4).sum(),event_pairs=len(links),
-    max_station_distance=200000,max_rms=.3,rmedmax=.2,distmax=15000,distmax2=12000,
+    max_pair_station_distance=200000,max_rms=.3,rmedmax=.2,distmax=15000,distmax2=12000,
     min_obs_ct=4,min_obs_cc=0,iterations=8,damping=70,primary_solver="svd",sensitivity_solver="lsqr"))
 # Follow the array interfaces to get the accepted merge and iteration histories.
 # Replay exactly the station set, datum, grid and observation order used above.

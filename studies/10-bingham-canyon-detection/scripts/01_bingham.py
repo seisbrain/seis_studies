@@ -71,7 +71,7 @@ for tr in records:
 pd.DataFrame(overlaps).to_csv(OUT/"overlaps.csv",index=False)
 save("merge",dict(raw=len(records),merged=len(pieces),overlaps=len(overlaps),
     duplicate_samples=sum(o["samples"] for o in overlaps),conflicts=sum(o["conflicts"] for o in overlaps),
-    vp_vs=1.74,regional_datum=1500,xdist=200000))
+    vp_vs=1.74,regional_datum=1500,max_distance=200000))
 st=seis.spool(obspy.Stream(pieces))
 minimum=4
 zlim=(-3000,20000)

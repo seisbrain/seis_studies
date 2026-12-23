@@ -4,7 +4,6 @@
 
 from pathlib import Path
 import json
-import numpy as np
 import pandas as pd
 from obspy.geodetics import gps2dist_azimuth
 from obspy import UTCDateTime

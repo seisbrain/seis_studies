@@ -57,6 +57,8 @@ for tr in counts:
         index_rows=indexed,unique_spans=len(pieces),shared_endpoints=len(offsets),peak_counts=abs(tr.data).max()))
 pd.DataFrame(audit).to_csv(OUT/"coverage.csv",index=False)
 
+# ObsPy's "cosine" taper of 1 % of the 86,400 samples: its 864 samples span 862 steps from zero.
+TAPER=(8620.0,"s")
 RESPONSE=dict(output="VEL",zero_mean=False,taper=False,water_level=60,pre_filt=(.002,.004,.035,.045))
 seis_inv=seis.Inventory.from_obspy(inv)
 
@@ -64,7 +66,7 @@ def process(native):
     # A spool computes a step when its samples are used: load() has each step timed by itself.
     st=seis.spool(counts.copy()).load() if native else counts.copy()
     t0=time.perf_counter()
-    st=st.demean("time").taper(time=.01).load() if native else st.detrend("demean").taper(.01)
+    st=st.demean("time").taper(time=TAPER).load() if native else st.detrend("demean").taper(.01,type="cosine")
     t1=time.perf_counter()
     velocity=st.remove_response(seis_inv,**RESPONSE).load() if native else st.remove_response(inv,**RESPONSE)
     t2=time.perf_counter()
@@ -111,8 +113,8 @@ def error(x,y):
     return abs(x-y).max()/abs(y).max()
 
 # Keep the intermediate ObsPy velocity outside the timer because filter mutates it.
-ref=counts.copy().detrend("demean").taper(.01).remove_response(inv,**RESPONSE)
-vel=seis.spool(counts).demean("time").taper(time=.01).remove_response(seis_inv,**RESPONSE).to_obspy()
+ref=counts.copy().detrend("demean").taper(.01,type="cosine").remove_response(inv,**RESPONSE)
+vel=seis.spool(counts).demean("time").taper(time=TAPER).remove_response(seis_inv,**RESPONSE).to_obspy()
 band,cf,triggers=last[True]
 band=band.to_obspy()
 other,ocf,otriggers=last[False]
