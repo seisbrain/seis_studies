@@ -9,7 +9,7 @@ synthetic: true
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`8b45522`](https://github.com/seisbrain/seis/commit/8b45522c191b24295ecdd9acae21d8bec920b3eb) on 23 December 2026, and is shown as it came out. What it met in seis is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`7b33ba5`](https://github.com/seisbrain/seis/commit/7b33ba50f331f06ae796c0f90014bcf1226708f7) on 23 December 2026, and is shown as it came out. What it met in seis is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/24-synthetic-profile/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/24-synthetic-profile/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/data/SOURCE.md).
@@ -188,7 +188,7 @@ So run two start models: where they differ by more than their errors together, o
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: srfdis96 of CPS 3.30 — differs: documented deviation
 
-The curves of 24 profiles of the first draw (720 velocities): 687 are those of the original within 0.001 %, and 33 differ by up to 44 % ([`results/oracle_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/oracle_models.csv)). There `srfdis96`, which looks for modes in steps of 5 m/s, misses the two lowest, as both lie within one step, and gives the next. With steps of 0.25 m/s all 720 agree within 0.001 %. seis finds such modes ([PORTING.md](https://github.com/seisbrain/seis/blob/8b45522c191b24295ecdd9acae21d8bec920b3eb/crates/seis-surface/PORTING.md)). All 33 are profiles from the exact curve over the soft layer. The true curves of this study are computed with the fine steps.
+The curves of 24 profiles of the first draw (720 velocities): 687 are those of the original within 0.001 %, and 33 differ by up to 44 % ([`results/oracle_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/oracle_models.csv)). There `srfdis96`, which looks for modes in steps of 5 m/s, misses the two lowest, as both lie within one step, and gives the next. With steps of 0.25 m/s all 720 agree within 0.001 %. seis finds such modes ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-surface/PORTING.md)). All 33 are profiles from the exact curve over the soft layer. The true curves of this study are computed with the fine steps.
 
 The inversion is not a port of the original's `surf96`, whose results depend on the damping and on when one stops; it is compared with the truth alone.
 :::
@@ -257,11 +257,11 @@ Each row repeats a number of sections 3 to 5, whose callouts compare them with o
 
 ### The search for the profile can stop far from its best model
 
-`invert_dispersion` stopped at a misfit near 16 in 14 of 20 cases with an hour of noise and the straight line as the start, though a model with a misfit below 1 exists ([section 4](#profiles)). It says so with a `PoorFitWarning`, whose advice, "try another start model", does not say what to change. It happens without noise too, with the exact curve of the first site from 0.18 to 0.27 s ([`results/stopped_search.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/stopped_search.csv)): the search ends at a misfit of 18.6, and at 0.2 from a start with ground 1.2 times as fast below the last layer. In the first case the velocity of that ground falls from 700 to 544 m/s in the first steps. In slower ground the longest waves would no longer exist, a step that loses a wave is not taken, and the search stays where it is.
+`invert_dispersion` stopped at a misfit near 16 in 14 of 20 cases with an hour of noise and the straight line as the start, though a model with a misfit below 1 exists ([section 4](#profiles)). It says so with a `PoorFitWarning`, which advises a start model with a faster half-space. That advice comes from this study. It happens without noise too, with the exact curve of the first site from 0.18 to 0.27 s ([`results/stopped_search.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/stopped_search.csv)): the search ends at a misfit of 18.6, and at 0.2 from a start with ground 1.2 times as fast below the last layer. In the first case the velocity of that ground falls from 700 to 544 m/s in the first steps. In slower ground the longest waves would no longer exist, a step that loses a wave is not taken, and the search stays where it is.
 
 ### Friction
 
-- `measure_dispersion` gives next to nothing on soil ([section 5](#pair)), and its warning, "left out (beyond a jump of the curve)", does not say that the width of the wave packet is the reason.
+- `measure_dispersion` gives next to nothing on soil ([section 5](#pair)). Since this study its guide says so and advises a line of sensors, and its warning gives the reason, "beyond a period whose envelope is not that of one wave".
 - `invert_dispersion` needs a start model, and there is no function that makes one from the curve. Both that the study uses had to be written from the documentation.
 - The recipe for the start model's density, `density_from_vp(vp_from_vs(vs))`, warns for all soft soil: "vp outside 1500 to 8500 m/s".
 

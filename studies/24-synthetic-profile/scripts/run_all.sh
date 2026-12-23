@@ -13,7 +13,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=8b45522c191b24295ecdd9acae21d8bec920b3eb  # the seis that is installed
+SEIS_COMMIT=7b33ba50f331f06ae796c0f90014bcf1226708f7  # the seis that is installed
 export PYTHONWARNINGS=ignore  # the scripts count the warnings of seis themselves
 mkdir -p data results fig
 

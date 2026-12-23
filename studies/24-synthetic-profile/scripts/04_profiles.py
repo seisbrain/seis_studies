@@ -69,7 +69,7 @@ def one(site, way, draw, start, setting, curve):
         true=case.layer_mean(site, tops[:-1], tops[-1])))
     run = labels | dict(
         longest_wave=2 * tops[-1], misfit=found.attrs["rms_misfit"], converged=found.attrs["converged"],
-        warnings=" ".join(s for s in said if s != "ExtrapolationWarning"),
+        warnings=" ".join(s for s in said if s != "RiskySettingWarning"),
         vs30=case.mean_to(tops, found.vs, 30.0),
         true_vs30=case.mean_to(case.SITES[site][1].top, case.SITES[site][1].vs, 30.0))
     return layers, run
