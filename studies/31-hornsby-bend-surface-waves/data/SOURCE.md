@@ -6,7 +6,7 @@
 
 Vantassel, J., Cox, B., Hubbard, P., Yust, M., & Menq, F. (2023). Active-Source, Near-Surface, Surface-Wave Measurements using Distributed Acoustic Sensing (DAS) and Traditional Geophones, in *Characterization of the NHERI@UTexas Hornsby Bend Test Site*, version 2. DesignSafe-CI. <https://doi.org/10.17603/ds2-bz52-ep82>
 
-Fetched on 2026-12-23, without a login. `scripts/files.csv` lists the 48 files (368 MB) with their sizes and SHA-512 checksums, which are those of the archive's `manifest-sha512.txt`. The archive holds 168 such files (1.2 GB). The study takes the first shot of each source at each distance on each line, and leaves the repeats out.
+Fetched on 2026-12-23, without a login. `scripts/requests/files.txt` lists the 48 files (368 MB) with their sizes and SHA-512 checksums, which are those of the archive's `manifest-sha512.txt`. The archive holds 168 such files (1.2 GB). The study takes the first shot of each source at each distance on each line, and leaves the repeats out.
 
 - Seismic Unix files, big-endian, 1 ms between samples, with 1 s before the trigger. The places along the line are in the headers (`gx`, `sx`, in mm).
 - `*_geo_*`: 48 geophones, 2 m apart, in counts. They are horizontal and point along the line. The archive doesn't have the vertical ones of the same experiment.
@@ -15,13 +15,13 @@ Fetched on 2026-12-23, without a login. `scripts/files.csv` lists the 48 files (
 
 Terms: [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/). The results of this study contain information from this data set, which is made available under that licence.
 
-## `scripts/borehole.csv`: S and P velocities in the borehole
+## `BOREHOLE` in `scripts/others.py`: S and P velocities in the borehole
 
 Copied from Table 1.1 of the "Downhole (Borehole B-1) Data Summary Report" in: Yust, M., Cox, B., Menq, F., Hubbard, P., & Vantassel, J. (2023). Active-Source, Near-Surface, Surface-Wave Measurements using Distributed Acoustic Sensing (DAS), Cone Penetration Testing (CPT), and Downhole (DH) Testing, in *Characterization of the NHERI@UTexas Hornsby Bend Test Site*, version 2. DesignSafe-CI. <https://doi.org/10.17603/ds2-6ap5-sk09>. Same terms. The borehole is 12.5 m from the first geophone, on the line, and was measured down to 21 m.
 
 The same data set has nine cone tests. They give S velocities only through formulas made elsewhere, so the study leaves them out.
 
-## `scripts/published_curves.csv`, `scripts/published_vs.csv`: read from the paper's figures
+## `CURVES` and `PROFILE` in `scripts/others.py`: read from the paper's figures
 
 Vantassel, J. P., Cox, B. R., Hubbard, P. G., & Yust, M. (2022). *Journal of Applied Geophysics*, 205, 104776. <https://doi.org/10.1016/j.jappgeo.2022.104776>, read as [arXiv:2202.04779](https://arxiv.org/abs/2202.04779), under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The paper prints no table of these numbers.
 

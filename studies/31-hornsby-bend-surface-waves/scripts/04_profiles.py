@@ -22,12 +22,13 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
+import others  # noqa: E402
 from seis import surface  # noqa: E402
 from seis.core import velocity  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "results"
-BOREHOLE = pd.read_csv(HERE / "borehole.csv")
+BOREHOLE = others.BOREHOLE
 
 FURTHER_ERROR = 0.01   # added to the uncertainty of each velocity, as the guide does
 DEPTH, LAYERS = 30.0, 20  # m: the depth of the paper's profile
@@ -60,7 +61,7 @@ def start_model(curves, kind, start_vp):
 
 def curves_of(origin):
     if origin == "published":
-        c = pd.read_csv(HERE / "published_curves.csv").query("array == 'nanzee'")
+        c = others.CURVES.query("array == 'nanzee'")
     else:
         c = pd.read_csv(RESULTS / "curves.csv").query("array == 'nanzee' and way == 'guided, amplitudes' and shots != 'all'")
     return pd.DataFrame(dict(wave="rayleigh", velocity_type="phase", mode=c["mode"], period=1 / c.frequency,
@@ -69,8 +70,8 @@ def curves_of(origin):
 
 def references():
     """The two profiles that the results are compared with, with the borehole's P velocities."""
-    published = pd.read_csv(HERE / "published_curves.csv").query("array == 'nanzee' and mode == 0")
-    paper, tops = pd.read_csv(HERE / "published_vs.csv"), np.arange(0.0, 30.0)
+    published = others.CURVES.query("array == 'nanzee' and mode == 0")
+    paper, tops = others.PROFILE, np.arange(0.0, 30.0)
     vs = {"borehole": (np.r_[0.0, BOREHOLE.top[1:]], BOREHOLE.vs.to_numpy(float)), "paper": (tops, np.interp(tops + 0.5, paper.depth, paper.vs))}
     out = published[["frequency", "velocity"]].rename(columns={"velocity": "measured"})
     for name, (top, v) in vs.items():

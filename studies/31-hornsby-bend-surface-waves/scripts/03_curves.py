@@ -22,6 +22,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
+import others  # noqa: E402
 import records  # noqa: E402
 import seis  # noqa: E402
 from seis import surface  # noqa: E402
@@ -82,7 +83,7 @@ def over_shared_shots(picks, other):
 def short_waves(images, array):
     """In how many shots the published fundamental mode has a peak within 5 %, and how high it is;
     and the same 12 % beside it, where no wave is expected."""
-    published = pd.read_csv(HERE / "published_curves.csv").query("array == @array and mode == 0 and frequency > 30")
+    published = others.CURVES.query("array == @array and mode == 0 and frequency > 30")
     rows = []
     for f, v in zip(published.frequency, published.velocity):
         height = {"there": [], "beside": []}

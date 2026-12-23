@@ -25,6 +25,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
+import others  # noqa: E402
 import records  # noqa: E402
 from seis import surface  # noqa: E402
 from seis.test.reference import surface as cps  # noqa: E402
@@ -109,7 +110,7 @@ def main():
     theirs.to_csv(RESULTS / "oracle_image.csv", index=False)
     mean = ours.mean_curves(theirs).round({"velocity": 1, "std": 1, "median": 1})
     mean.to_csv(RESULTS / "oracle_curves.csv", index=False)
-    published = pd.read_csv(HERE / "published_curves.csv")
+    published = others.CURVES.copy()
     published["frequency"] = published.frequency.round(2)
     written = pd.read_csv(RESULTS / "curves.csv", dtype={"shots": str}).query("way == @ours.BEST and shots != 'all'")
     for array in case.ARRAYS:

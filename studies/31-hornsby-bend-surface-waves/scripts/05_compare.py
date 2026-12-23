@@ -15,12 +15,13 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
+import others  # noqa: E402
 
 three = importlib.import_module("03_curves")
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "results"
-PUBLISHED = pd.read_csv(HERE / "published_curves.csv")
+PUBLISHED = others.CURVES
 KEYS = ["array", "mode", "frequency"]
 
 
@@ -95,7 +96,7 @@ def clipping(picks):
 
 def profile_accuracy():
     layers = pd.read_csv(RESULTS / "profiles.csv")
-    paper, hole = pd.read_csv(HERE / "published_vs.csv"), pd.read_csv(HERE / "borehole.csv")
+    paper, hole = others.PROFILE, others.BOREHOLE
     depth = np.arange(1.0, 20.01, 0.5)
     truth = {"paper": np.interp(depth, paper.depth, paper.vs), "borehole": hole.vs.to_numpy(float)[np.searchsorted(hole.top, depth, side="right") - 1]}
 

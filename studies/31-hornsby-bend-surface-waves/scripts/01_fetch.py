@@ -3,7 +3,7 @@
 """Fetch the 48 records from DesignSafe into data/hornsby-bend/ (368 MB; files that are there stay).
 
 No login is needed. The site hands out a link for each file to whoever has its session cookie. The
-checksums in scripts/files.csv are those of the archive's own manifest-sha512.txt.
+checksums in scripts/requests/files.txt are those of the archive's own manifest-sha512.txt.
 """
 
 import csv
@@ -49,7 +49,7 @@ def fetch(name):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for row in csv.DictReader(open(HERE / "files.csv")):
+    for row in csv.DictReader(open(HERE / "requests" / "files.txt")):
         file = OUT / row["file"]
         if not file.exists():
             for attempt in range(3):

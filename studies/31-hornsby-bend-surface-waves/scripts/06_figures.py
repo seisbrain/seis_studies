@@ -13,6 +13,7 @@ from matplotlib.colors import LinearSegmentedColormap
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
+import others  # noqa: E402
 import records  # noqa: E402
 import seis  # noqa: E402
 from figures import THEMES, colour, save_figure  # noqa: E402
@@ -67,7 +68,7 @@ def images():
 
 
 def curves():
-    published = pd.read_csv(HERE / "published_curves.csv")
+    published = others.CURVES
     mine = pd.read_csv(RESULTS / "curves.csv", dtype={"shots": str}).query("way == @three.BEST")
     each, once = mine[mine.shots != "all"], mine[mine.shots == "all"]
 
@@ -118,7 +119,7 @@ def profiles():
         return fig
 
     save_figure("profiles", draw, {"seis": p[["modes", "start_vp", "start", "top", "bottom", "vs", "vs_uncertainty"]].round(1),
-                                   "borehole": pd.read_csv(HERE / "borehole.csv"), "paper": pd.read_csv(HERE / "published_vs.csv")})
+                                   "borehole": others.BOREHOLE, "paper": others.PROFILE})
 
 
 if __name__ == "__main__":

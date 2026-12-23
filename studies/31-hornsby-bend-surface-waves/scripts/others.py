@@ -1,3 +1,84 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+"""Numbers of others that this study compares with. data/SOURCE.md says where each comes from."""
+
+import io
+
+import pandas as pd
+
+
+def _table(text):
+    return pd.read_csv(io.StringIO(text))
+
+
+# S and P velocities in the borehole (m, m/s): Table 1.1 of the "Downhole (Borehole B-1) Data Summary Report"
+BOREHOLE = _table("""\
+top,vp,vs
+1.0,305,140
+3.5,539,248
+6.5,588,359
+13.5,989,445
+""")
+
+# The black line of the paper's Figure 12b, the median of its profiles (m, m/s)
+PROFILE = _table("""\
+depth,vs
+0.5,165.0
+1.5,174.8
+4.0,236.2
+5.5,252.4
+6.0,253.2
+6.5,277.5
+7.0,313.9
+7.5,344.7
+8.0,366.5
+8.5,382.7
+9.0,397.2
+9.5,411.8
+10.0,421.5
+10.5,431.2
+11.0,436.1
+11.5,443.4
+12.0,449.0
+12.5,455.5
+13.0,460.4
+13.5,464.4
+14.0,470.1
+14.5,472.5
+15.0,479.8
+15.5,484.6
+16.0,492.7
+16.5,500.8
+17.0,510.5
+17.5,518.6
+18.0,528.3
+18.5,538.8
+19.0,547.7
+19.5,559.9
+20.0,565.5
+20.5,572.0
+21.0,576.9
+21.5,583.3
+22.0,586.6
+22.5,591.4
+23.0,594.7
+23.5,599.5
+24.0,601.1
+24.5,602.8
+25.0,604.4
+25.5,607.6
+26.0,607.6
+26.5,609.2
+27.0,610.8
+27.5,610.8
+28.0,612.5
+28.5,614.1
+29.0,618.1
+29.5,620.6
+""")
+
+# The error bars of the paper's Figure 9 (Hz, m/s): their middle, and half their length
+CURVES = _table("""\
 array,mode,frequency,velocity,std
 geophones,0,5.623,471.1,38.3
 geophones,0,6.31,416.1,36.7
@@ -153,3 +234,4 @@ afl,1,70.795,213.4,7.1
 afl,2,70.795,243.5,4.0
 afl,1,79.433,206.0,8.7
 afl,2,79.433,239.7,3.4
+""")
