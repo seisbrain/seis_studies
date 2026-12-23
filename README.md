@@ -8,7 +8,7 @@ Each study lives in `studies/<nn>-<slug>/`:
 
 | Path | What it holds |
 |---|---|
-| `index.qmd` | The report, with its front matter (short title, one-sentence finding, one-line description, region, programs) |
+| `index.qmd` | The report, with its front matter (short title, one-sentence finding, one-line description, region, the seis programs it runs) |
 | `scripts/` | The numbered scripts, and `run_all.sh` to run them in order |
 | `scripts/repro/` | Small reproductions of the bugs the study found |
 | `data/SOURCE.md` | Where each dataset comes from and its terms; the data itself is never committed |

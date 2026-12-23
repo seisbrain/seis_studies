@@ -47,6 +47,39 @@ local function value(v)
   return v
 end
 
+-- The seis programs a study can be tagged with (programs.json, beside this
+-- file): the cards of the seis documentation's front page, in their order,
+-- each with its name ("kind · program") and its guide in the documentation.
+local GUIDES = "https://seisbrain.github.io/seis/"
+local here = pandoc.path.directory(debug.getinfo(1, "S").source:gsub("^@", ""))
+local known = pandoc.json.decode(
+  assert(read_file(pandoc.path.join({ here, "programs.json" })), "programs.json is missing"), false)
+local guide = {}
+for _, program in ipairs(known) do
+  guide[program.name] = GUIDES .. program.guide
+end
+
+-- The tags of the programs that a page's front matter names: a div of links
+-- to their guides. A name that is not in programs.json stops the render.
+function M.tags(names, where)
+  local out = pandoc.Inlines({})
+  for i, name in ipairs(names) do
+    if guide[name] == nil then
+      error(where .. ": programs: '" .. name .. "' is not in tools/quarto/programs.json")
+    end
+    if i > 1 then
+      out:insert(pandoc.Space())
+    end
+    out:insert(pandoc.Link({ pandoc.Str(name) }, guide[name], "", pandoc.Attr("", { "study-program" })))
+  end
+  return pandoc.Div({ pandoc.Plain(out) }, pandoc.Attr("", { "study-programs" }))
+end
+
+-- The programs a page's front matter names.
+function M.programs(meta)
+  return list(meta.programs)
+end
+
 -- The environment record of a study directory, or nil.
 function M.environment(dir)
   local text = read_file(pandoc.path.join({ dir, "environment.json" }))

@@ -38,6 +38,9 @@ jobs:
       - name: Check that every study compares its results with the oracles, or is listed
         run: tools/check_oracles.sh
 
+      - name: Check that every study names its programs as the list of programs does
+        run: tools/check_programs.sh
+
       - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2
         with:
           version: ${{ env.QUARTO_VERSION }}
@@ -63,6 +66,9 @@ jobs:
 
       - name: Check the top of every page (the AI warning, each study's number and finding)
         run: tools/check_page_top.sh _site
+
+      - name: Check the program tags on every study's page and card
+        run: tools/check_programs.sh _site
 
       - name: Check that the seis documentation can still set a study's theme, and hide its AI warning
         # theme/embed.html calls a function internal to Quarto's page script
