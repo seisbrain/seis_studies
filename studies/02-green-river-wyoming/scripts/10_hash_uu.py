@@ -23,7 +23,7 @@ model = uuss_model(datum=1990.0)
 KW = dict(
     max_azimuthal_gap=180.0,
     max_takeoff_gap=90.0,
-    max_distance=300000.0,
+    max_station_distance=300000.0,
     min_observations=6,
 )
 out = {}
@@ -34,7 +34,7 @@ for name in ("fixed_terms", "free_terms"):
         warnings.simplefilter("always")
         res = hash.focal_mechanisms(cat, inv, model, **KW)
         inputs = hash.focal_mechanism_inputs(
-            cat, inv, model, max_distance=KW["max_distance"]
+            cat, inv, model, max_station_distance=KW["max_station_distance"]
         )
     caught += [(x.category.__name__, str(x.message)[:300]) for x in w]
     fm = core.to_tables(res).focal_mechanisms

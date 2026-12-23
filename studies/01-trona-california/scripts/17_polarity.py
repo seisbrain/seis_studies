@@ -13,22 +13,15 @@ import json, warnings
 import pandas as pd
 import seis
 from seis import pick
-from common import OUT, ROOT, batches, load_tables, save_tables
+from common import OUT, ROOT, batches, load_tables, save_tables, tapered
 
 name = sys.argv[1] if len(sys.argv) > 1 else "tables_hypo"
 cat = load_tables(name)
 ev = pd.read_csv(ROOT / "data/waveform_requests/events.csv").event_id.tolist()
-verticals = []
-for _, batch in batches():
-    verticals.extend(batch.select(channel="HHZ"))
-st = seis.Stream(verticals)
+st = seis.Spool(p for _, batch in batches() for p in batch.select(channel="HHZ"))
 # remove long-period noise with a causal high-pass (keeps the onset's sign and timing)
-z = (
-    st.detrend("linear")
-    .taper(0.05, max_length=1.0)
-    .filter("highpass", freq=1.0, zerophase=False)
-)
-print(len(z), "vertical traces")
+z = tapered(st.detrend("time")).tr.filter("highpass", freq=1.0).load()
+print(z.get_channels().n_records.sum(), "vertical records")
 sub = cat.select(ev)
 P = sub.picks.phase_hint == "P"
 scsn = sub.picks.loc[

@@ -2,12 +2,12 @@
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/18-ridgecrest-corner-frequencies/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 12fec0c42d1641ef5de059da12d05f4818e26159; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit a7a89439b874649913c50de03e79bcd06cae4691; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@12fec0c42d1641ef5de059da12d05f4818e26159" matplotlib pyyaml
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@a7a89439b874649913c50de03e79bcd06cae4691" matplotlib pyyaml
    ```
 
    SourceSpec 1.8 needs older Matplotlib and SciPy than seis, so it gets its own environment beside the first one; the script that runs it calls its `source_spec` command (set `SOURCESPEC` to use another path):

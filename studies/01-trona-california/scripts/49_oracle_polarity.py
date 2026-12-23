@@ -26,7 +26,7 @@ import pandas as pd  # noqa: E402
 from scipy.special import erf, ndtr  # noqa: E402
 import seis  # noqa: E402
 from seis import pick  # noqa: E402
-from common import OUT, ROOT, batches, load_tables  # noqa: E402
+from common import OUT, ROOT, batches, load_tables, tapered  # noqa: E402
 
 warnings.simplefilter("ignore")
 Q, NOISE, TOL = pick.DEFAULTS["polarity"]["min_probability"], pick.DEFAULTS["polarity"]["noise_window"], 1e-9
@@ -36,8 +36,10 @@ SETTINGS = {"own_uncertainty": (None, pick.DEFAULTS["polarity"]["pick_offset"]),
 verticals, theirs, largest = [], [], 0.0
 for _, batch in batches():
     raw = batch.select(channel="HHZ")
-    prepared = raw.detrend("linear").taper(0.05, max_length=1.0).filter("highpass", freq=1.0, zerophase=False)
-    for before, after in zip(raw, prepared, strict=True):
+    prepared = tapered(raw.detrend("time")).tr.filter("highpass", freq=1.0).load()
+    # (ObsPy works on traces of the same samples.)
+    for before, after in zip(*(s.to_obspy().sort() for s in (raw, prepared)), strict=True):
+        assert before.id == after.id and before.stats.starttime.ns == after.stats.starttime.ns
         tr = obspy.Trace(np.array(before.data, dtype=float), dict(
             network=before.stats.network, station=before.stats.station, location=before.stats.location,
             channel=before.stats.channel, starttime=before.stats.starttime, sampling_rate=before.stats.sampling_rate))
@@ -47,7 +49,7 @@ for _, batch in batches():
             largest = max(largest, float(np.abs(np.asarray(after.data, float) - tr.data).max() / scale))
         theirs.append(tr)
     verticals.extend(prepared)
-stream = seis.Stream(verticals)
+stream = seis.Spool(verticals)
 
 # --- seis, as scripts/17_polarity.py runs it ------------------------------------------------------------
 ev = pd.read_csv(ROOT / "data/waveform_requests/events.csv").event_id.tolist()

@@ -2,14 +2,14 @@
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/01-trona-california/. The raw data (about 830 MB) is not included: `data/SOURCE.md` lists every query and the terms of each source.
 
-The study ran on seis 0.1.0 at commit 12fec0c42d1641ef5de059da12d05f4818e26159. Later versions of seis renamed some of the functions these scripts call, so use that commit.
+The study ran on seis 0.0.1 at commit a7a89439b874649913c50de03e79bcd06cae4691. Later versions of seis renamed some of the functions these scripts call, so use that commit.
 
 1. Make a Python 3.14 environment with the versions in `environment.json` (installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@12fec0c42d1641ef5de059da12d05f4818e26159" \
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@a7a89439b874649913c50de03e79bcd06cae4691" \
        obspy==1.5.2 matplotlib==3.11.2
    ```
 
@@ -23,8 +23,8 @@ The study ran on seis 0.1.0 at commit 12fec0c42d1641ef5de059da12d05f4818e26159. 
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src fetch -q origin 12fec0c42d1641ef5de059da12d05f4818e26159
-   git -C seis-src checkout 12fec0c42d1641ef5de059da12d05f4818e26159
+   git -C seis-src fetch -q origin a7a89439b874649913c50de03e79bcd06cae4691
+   git -C seis-src checkout a7a89439b874649913c50de03e79bcd06cae4691
    SEIS_HYPODD=ON bash seis-src/scripts/build_reference.sh > /dev/null 2>&1 || echo "the reference build failed"
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"
    ```

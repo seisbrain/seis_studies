@@ -220,11 +220,11 @@ def control(projection, geometry, stations, search, params, phase=None):
         "LOCSIG seis_studies oracle",
         "LOCFILES ./seis.obs NLLOC_OBS ./time/layer ./loc/seis",
         "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2 FILENAME_PUBLIC_ID",
-        f"LOCSEARCH OCT {oct_[0]} {oct_[1]} {oct_[2]} {oct_[3] / 1000} {oct_[4]} {params['num_scatter']} 0 {int(oct_[5])}",
+        f"LOCSEARCH OCT {oct_[0]} {oct_[1]} {oct_[2]} {oct_[3] / 1000} {oct_[4]} {params['n_samples']} 0 {int(oct_[5])}",
         f"LOCGRID {nx_} {ny_} {nz_} {origin[0] / 1000} {origin[1] / 1000} {origin[2] / 1000} "
         f"{spacing[0] / 1000} {spacing[1] / 1000} {spacing[2] / 1000} PROB_DENSITY SAVE",
-        f"LOCMETH {params['method']} {params['max_station_distance'] / 1000} {params['min_phases']} -1 "
-        f"{params['min_s_phases'] or -1} -1 6 {params['min_station_distance'] / 1000} {int(params['duplicates'] == 'reject')}",
+        f"LOCMETH {params['method']} {min(params['max_station_grid_distance'] / 1000, 9999.0)} {params['min_picks']} -1 "
+        f"{params['min_s_picks'] or -1} -1 6 {params['min_station_grid_distance'] / 1000 or -1.0} {int(params['duplicates'] == 'reject')}",
         f"LOCGAU {params['sigma_time']} {params['correlation_length'] / 1000}",
         "LOCGAU2 {} {} {}".format(*params["gau2"]),
         *(f"LOCPHASEID {p} {' '.join(ids)}" for p, ids in params["phase_ids"]),
@@ -245,7 +245,7 @@ def run_nonlinloc(tmp, phases, call):
     """Vel2Grid, Grid2Time (P and S) and NLLoc on seis's inputs; returns the work folder."""
     args, kwargs = call["args"], call["kwargs"]
     labels, phase, times, errors, offsets, _grids, search = args[:7]
-    params = {k: v for k, v in kwargs.items() if k not in ("weight", "instrument", "stream", "projection")}
+    params = {k: v for k, v in kwargs.items() if k not in ("weight", "instrument", "random_stream", "projection")}
     params = dict(nll.DEFAULTS) | params
     work = Path(tmp) / f"nll-{phases}"
     for d in ("model", "time", "loc"):
@@ -257,7 +257,7 @@ def run_nonlinloc(tmp, phases, call):
         c = channels[(channels.network == net) & (channels.station == sta)
                      & (channels.location == ("" if loc == "--" else loc))].iloc[0]
         stations[label] = (c.latitude, c.longitude, c.elevation, c.depth)
-    geometry = nll_core.geometry(next(iter(grids.values())))
+    geometry = nll_core.geometry(grids[0])
     projection = kwargs["projection"]
     for ph in ("P", "S"):
         (work / f"nll_{ph}.in").write_text(control(projection, geometry, stations, search, params, ph))
@@ -280,30 +280,35 @@ def nlloc_events(work):
     return out
 
 
+def by_station(some):
+    """The travel-time grids of a spool or list by station and phase."""
+    return {(g.attrs["station"], g.attrs["phase"]): g for g in some}
+
+
 def compare_grids(work, original_grids, projection):
     """seis's model and time grids against Vel2Grid's and Grid2Time's, and both against exact times
     near each station."""
     out = {"model": {}}
-    geometry = nll_core.geometry(next(iter(grids.values())))
+    geometry = nll_core.geometry(grids[0])
     (_, z0), (dx, _), (ny, nz) = geometry
     for ph in ("P", "S"):
-        theirs = np.asarray(sio.read_grid(work / "model" / f"layer.{ph}.mod.hdr").values, float)
+        theirs = np.asarray(sio.read_grid(work / "model" / f"layer.{ph}.mod.hdr")[0].data, float)
         mine = np.asarray(nll_core._nll.vel2grid(nll_core._layers(model, z0), [2, ny, nz], [0.0, 0.0, z0], [dx] * 3,
                                                  wave=ph)).reshape(theirs.shape)
         out["model"][ph] = dict(nodes=int(mine.size), largest_rel=float((np.abs(mine - theirs) / theirs).max()))
     tops_ = (tops - 3100).astype(float)
     tops_[0] = -np.inf
     tt = []
-    for g in original_grids:
-        t = g["time"]
+    seis_by_key = by_station(grids)
+    for t in original_grids:
         key = (t.attrs["station"], t.attrs["phase"])
-        mine = grids[key]
-        a = np.asarray(mine.values, float)
-        b = np.asarray(t.values, float).reshape(a.shape)
+        mine = seis_by_key[key]
+        a = np.asarray(mine.data, float)
+        b = np.asarray(t.data, float).reshape(a.shape)
         rel = np.abs(a - b) / (1 + b)
         i, j = np.unravel_index(np.nanargmax(rel), rel.shape)
         source = np.asarray(mine.attrs["source"])
-        dist, dep = mine.distance.values, mine.depth.values
+        dist, dep = mine.get_array("distance"), mine.get_array("depth")
         cells = np.hypot(dist[:, None], dep[None, :] - source[2]) / dx
         # exact times at the nodes within 21 cells of the station (the port's largest homogeneous box)
         # and in its layer, more than a cell from the layer's boundaries
@@ -371,8 +376,8 @@ with tempfile.TemporaryDirectory() as tmp:
         rows += [r | {"run": "seis"} for r in s_rows]
         work, labels, phase, times, errors, offsets, search, params = run_nonlinloc(tmp, phases, call)
         hyps = nlloc_events(work)
-        original_grids = [sio.read_grid(h) for h in sorted((work / "time").glob("layer.*.time.hdr"))]
-        loc_kw = {k: v for k, v in call["kwargs"].items() if k not in ("instrument", "stream")}
+        original_grids = [sio.read_grid(h)[0] for h in sorted((work / "time").glob("layer.*.time.hdr"))]
+        loc_kw = {k: v for k, v in call["kwargs"].items() if k not in ("instrument", "random_stream")}
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             on_orig = nll.locate_arrays(labels, phase, times, errors, offsets, original_grids, search, **loc_kw)
@@ -380,7 +385,7 @@ with tempfile.TemporaryDirectory() as tmp:
             report["nonlinloc"]["grids"] = compare_grids(work, original_grids, call["kwargs"]["projection"])
         # each pick's travel time from both programs' grids at the original's hypocentre
         projection = call["kwargs"]["projection"]
-        mine_by, theirs_by = grids, {(g["time"].attrs["station"], g["time"].attrs["phase"]): g for g in original_grids}
+        mine_by, theirs_by = by_station(grids), by_station(original_grids)
         for i in range(len(offsets) - 1):
             h = hyps.get(i)
             if h is None or h["status"] != "LOCATED":
@@ -534,7 +539,7 @@ report["hypoinverse"]["events"] = dict(
     outside_and_diverged=int(per_event.diverged.sum()),
     outside_and_not_diverged=int((~per_event.within & ~per_event.diverged).sum()))
 # NonLinLoc against the tolerances of seis's oracle tests of NonLinLoc (tests/oracle_tests/
-# test_nonlinloc.py at 12fec0c, as in study 07), over all 16 solutions: seis's own grids, and
+# test_nonlinloc.py at a7a8943, as in study 07), over all 16 solutions: seis's own grids, and
 # seis's locator on the original's (Grid2Time's) grids
 n = cmp[cmp.program == "NonLinLoc"]
 own, on_theirs = n[n.comparison == "seis / original"], n[n.comparison == "seis on the original's grids / original"]

@@ -2,28 +2,30 @@
   "oracle": "ObsPy 1.5.2",
   "verdicts": {
     "demean_taper": {
-      "tolerance": 1e-15,
-      "observed": 0.0,
+      "tolerance": 1e-12,
+      "observed": 1.8240797074007318e-17,
       "channels": 6,
-      "identical_channels": 6,
+      "identical_channels": 0,
       "met": true,
-      "verdict": "identical"
+      "verdict": "agrees within tolerance"
     },
     "response": {
       "tolerance": 1e-09,
-      "observed": 9.284926226924562e-16,
+      "observed": 9.23626844352725e-16,
       "channels": 6,
       "identical_channels": 0,
       "met": true,
       "verdict": "agrees within tolerance"
     },
     "filter": {
-      "tolerance": 1e-11,
-      "observed": 0.0,
+      "tolerance": 1e-12,
+      "observed": 5.892863408506415e-05,
       "channels": 6,
-      "identical_channels": 6,
-      "met": true,
-      "verdict": "identical"
+      "identical_channels": 0,
+      "met": false,
+      "observed_padded": 3.255052948021424e-15,
+      "samples_from_an_end": 177,
+      "verdict": "differs: documented deviation"
     },
     "characteristic": {
       "tolerance": 1e-09,
@@ -50,20 +52,24 @@
       },
       "observed": {
         "velocity": 9.284926226924562e-16,
-        "filtered": 1.7406038078924773e-15,
-        "characteristic": 1.0550522758329007e-13,
+        "filtered": 5.892863408498295e-05,
+        "characteristic": 0.00016309930230088516,
         "triggers_identical": 322,
         "triggers": 322
       },
-      "met": true,
-      "verdict": "agrees within tolerance"
+      "met": false,
+      "observed_padded": {
+        "filtered": 3.887117737263053e-15,
+        "characteristic": 1.094090237353495e-13
+      },
+      "verdict": "differs: documented deviation"
     },
     "coincidence": {
       "tolerance": "equal",
       "met": true,
       "verdict": "identical"
     },
-    "margin": 6.640768405397068e-06,
+    "margin": 6.6407684058411576e-06,
     "response_spectra": {
       "tolerance": 1e-10,
       "observed": 3.899989570763316e-15,

@@ -52,7 +52,7 @@ r=hash.focal_mechanisms_arrays(p.azimuth.to_numpy()%360,p.epicentral_distance.to
     np.r_[0,counts.cumsum()],takeoff=p.takeoff.to_numpy(),
     azimuth_sigma=p.azimuth_uncertainty.fillna(0).to_numpy(),
     takeoff_sigma=p.takeoff_uncertainty.fillna(0).to_numpy(),
-    event_id=events.event_id.to_numpy(),max_output=300,max_distance=120000,**options)
+    event_id=events.event_id.to_numpy(),max_output=300,max_station_distance=120000,**options)
 rows=[]
 for j,i in enumerate(r["solution_event"]):
     rows.append(dict(event_id=events.event_id.iloc[i],grade=str(r["solution_quality"][j]),
@@ -83,15 +83,15 @@ a=a[(a.p_amplitude.abs()>=3*a.p_noise)&(a.s_amplitude>=3*a.s_noise)&(a.p_amplitu
 a["sp_ratio"]=a.s_amplitude/a.p_amplitude.abs()*10**(-a.correction)
 a.to_csv(OUT/"ratios.csv",index=False)
 for run in ("2","3","3_open","2_all","3_all"):
-    kwargs=dict(max_distance=120000)
+    kwargs=dict(max_station_distance=120000)
     if run[0]=="3":
-        kwargs=dict(sp_ratios=a,min_observations=0,sp_noise=.3,max_distance=1000000)
+        kwargs=dict(sp_ratios=a,min_observations=0,sp_noise=.3,max_station_distance=1000000)
     if run=="3_open":
         kwargs.update(max_azimuthal_gap=360,max_takeoff_gap=180)
     if run.endswith("_all") and len(available)<5:
         raise SystemExit(f"the five-model runs need HASH's five models; found {available}: rerun scripts/fetch_examples.sh")
     use=available if run.endswith("_all") else story_models
-    result=hash.focal_mechanisms(cat,stations,[sio.read_velocity_model(root/f,vp_vs=1.73) for f in use],**options,**kwargs)
+    result=hash.focal_mechanisms(cat,stations,[sio.read_velocity_model(root/f,vp_vs_ratio=1.73) for f in use],**options,**kwargs)
     fm=result.focal_mechanisms
     fm=fm[fm.preferred]
     rows=[]

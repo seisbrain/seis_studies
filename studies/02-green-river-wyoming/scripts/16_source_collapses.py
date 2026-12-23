@@ -12,15 +12,16 @@ sys.path.insert(
     0, str(__import__("pathlib").Path(__file__).resolve().parent)
 )  # scripts dir (python -I)
 import numpy as np
+import obspy
 import seis
 from seis import source
-import seis.waveform as wf
 from common import (
     DATA,
     OUT,
     load_tables,
     p_picks_with_phase,
     read_event_stream,
+    tapered,
     uuss_model,
 )
 from seis import core
@@ -57,19 +58,23 @@ for c in ("uu50109970", "uu50194715"):
         )[0]
         <= MAXD
     }
-    st = wf.Stream([tr for tr in st if (tr.stats.network, tr.stats.station) in near])
+    st = obspy.Stream([tr for tr in st if (tr.stats.network, tr.stats.station) in near])
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
         raw = st.select(channel="[HBES]H?").merge(fill_value=0)
         flags = source.clipped_traces(raw)
-        st = raw.detrend("demean").taper(0.05)
-        clean = wf.Stream([tr for tr, bad in zip(st, flags.clipped) if not bad])
-        vel = clean.remove_response(
-            inv, output="VEL", pre_filt=(0.05, 0.1, 8.0, 9.5), water_level=60
+        st = tapered(seis.spool(raw).demean("time"), None).to_obspy()
+        clean = obspy.Stream([tr for tr, bad in zip(raw, flags.clipped, strict=True) if not bad])
+        vel = (
+            tapered(seis.spool(clean).demean("time"), None)
+            .remove_response(
+                inv, output="VEL", pre_filt=(0.05, 0.1, 8.0, 9.5), water_level=60
+            )
+            .load()
         )
         row = {
-            "stations_in_stream": len({tr.stats.station for tr in vel}),
-            "channels": sorted({tr.stats.channel for tr in vel}),
+            "stations_in_stream": vel.get_channels().station.nunique(),
+            "channels": sorted(set(vel.get_channels().channel)),
         }
         # the UU EH channels of 1995 and 2000 are 12-bit telemetry and clip (|counts| at ~950-1300 and ~2050-2100 for
         # hundreds of samples); the BH channels (broadband, 24-bit) do not
@@ -115,7 +120,7 @@ for c in ("uu50109970", "uu50194715"):
                 p = source.source_parameters(fits)
                 row[f"{ph}_{spread}_{sel}"] = {
                     "stations": sorted(set(fits.station)),
-                    "spectra": int(sp.combined.sum()),
+                    "spectra": int(sp.get_array("combined").sum()),
                     "fits_ok": int((fits.status == 0).sum()),
                     **(
                         {

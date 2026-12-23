@@ -2,20 +2,20 @@
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/07-southern-alaska-nonlinloc/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 12fec0c42d1641ef5de059da12d05f4818e26159; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit a7a89439b874649913c50de03e79bcd06cae4691; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@12fec0c42d1641ef5de059da12d05f4818e26159" matplotlib
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@a7a89439b874649913c50de03e79bcd06cae4691" matplotlib
    ```
 
 2. Build the original programs the study compares seis with, its oracles: NonLinLoc's `Vel2Grid`, `Grid2Time` and `NLLoc`. They are built from the seis sources at the same commit, which vendor them unmodified (this needs CMake, Ninja, gfortran and a C compiler; HypoDD is not needed here):
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src fetch -q origin 12fec0c42d1641ef5de059da12d05f4818e26159
-   git -C seis-src checkout 12fec0c42d1641ef5de059da12d05f4818e26159
+   git -C seis-src fetch -q origin a7a89439b874649913c50de03e79bcd06cae4691
+   git -C seis-src checkout a7a89439b874649913c50de03e79bcd06cae4691
    SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    ```

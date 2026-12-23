@@ -35,15 +35,15 @@ COMPONENTS = {"P": "Z", "S": "NE12"}
 catalog = sio.read_events(data / "events.xml")
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
-    filtered = seis.read(data / "waveforms.mseed").detrend("demean").filter(
-        "bandpass", freqmin=1.5, freqmax=15, corners=4, zerophase=True)
+    filtered = seis.spool(data / "waveforms.mseed").demean("time").pass_filter(
+        time=(1.5, 15), corners=4).load()
     measured = wf.correlation_differential_times(catalog, filtered, pre=PRE, post=POST, max_lag=MAX_LAG)
 accepted = measured[measured.cc >= THRESHOLD].reset_index(drop=True)
 committed = json.loads((OUT / "waveforms.json").read_text())
 assert (len(measured), len(accepted)) == (committed["measured"], committed["passed"]), "scripts/01_relocate.py's delays"
 picks = {str(p.resource_id): p for e in to_obspy(catalog) for p in e.picks}
 traces = {}
-for tr in filtered:
+for tr in filtered.to_obspy():
     traces.setdefault(tr.id, []).append(tr)
 
 

@@ -79,7 +79,7 @@ arrays = nll.locate_arrays(
     grids,
     SEARCH,
     projection=P,
-    stream=ctables.stream_ids(rec),
+    random_stream=ctables.stream_ids(rec),
     keep_scatter=True,
     delays=DELAYS,
 )

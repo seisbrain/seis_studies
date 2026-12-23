@@ -40,7 +40,7 @@ VOLATILE = ["resource_id", "creation_time"]
 study = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location": str},
                     parse_dates=["time", "start_time", "end_time"])
 model = sbm.PhaseNet.from_pretrained("original", version_str="2", update=False)
-mine = sb.pick(model, seis.read(RECORDS), **ARGS)
+mine = sb.pick(model, seis.spool(RECORDS), **ARGS)
 fresh = pd.read_csv(io.StringIO(mine.to_csv(index=False)), keep_default_na=False, dtype=str)
 saved = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype=str)
 assert fresh.drop(columns=VOLATILE).equals(saved.drop(columns=VOLATILE)), "not the study's picks"

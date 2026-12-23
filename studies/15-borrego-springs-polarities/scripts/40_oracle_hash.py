@@ -67,7 +67,7 @@ DATA = STUDY / "data/borrego-polarity"
 REALIZATIONS = 8
 if not os.environ.get("SEIS_BIN_DIR"):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (hash_seis): seis's scripts/build_reference.sh")
-SETTINGS = dict(bad_fraction=0.05, max_distance=120000, max_takeoff_gap=90, max_azimuthal_gap=360, n_trials=30,
+SETTINGS = dict(bad_fraction=0.05, max_station_distance=120000, max_takeoff_gap=90, max_azimuthal_gap=360, n_trials=30,
                 grid_spacing=5, cutoff_angle=45, min_multiple_probability=0.1)
 RUNS = ("control", "automatic", "automatic_after_warning", "restricted", "restricted_after_warning")
 
@@ -80,14 +80,14 @@ def save(name, value):
 # --- 1. seis as run: the polarities and the five HASH runs of scripts/01_mechanisms.py ---------
 t = sio.read_events(DATA / "events.xml")
 inv = seis.read_inventory(DATA / "stations.xml")
-st = seis.read(DATA / "waveforms.mseed")
+spool = seis.spool(DATA / "waveforms.mseed")
 p = t.picks.query("phase_hint=='P'").copy()
 truth = p.polarity.copy()
 p = p.drop(columns="polarity")
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
-    measured = pick.polarity(st, p)
-    probe = pick.polarity(st, p, pick_uncertainty=0.01)
+    measured = pick.polarity(spool, p)
+    probe = pick.polarity(spool, p, pick_uncertainty=0.01)
 for name, table in (("polarity", measured), ("polarity_after_warning", probe)):
     study = pd.read_csv(OUT / f"{name}.csv", keep_default_na=False, na_values=[""])
     assert (study.polarity.fillna("").to_numpy() == table.polarity.fillna("").to_numpy()).all(), name
@@ -656,7 +656,7 @@ def written_inputs(run):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         inputs = collect(events(run), inv, True, sp_ratios=None, takeoff_uncertainty=0.0,
-                         bottom=float(model["depth"].values[0]) + MAX_TABLE_DEPTH)
+                         bottom=float(model.depth.iloc[0]) + MAX_TABLE_DEPTH)
     assert len(inputs.events) == len(t.events) == 37 and not inputs.skipped, run
     return (inputs, [str(e).split("=")[-1] for e in inputs.events.event_id],
             [i for i, n in enumerate(np.diff(inputs.offsets)) if n >= MIN_OBSERVATIONS])
@@ -688,9 +688,9 @@ for mode, n_trials, legacy in (("30 trials, legacy_hash_v12=True", 30, True), ("
         default_rows += [dict(mode=mode, realizations=len(seeds), **x) for x in per_event]
 pd.DataFrame(default_rows).to_csv(OUT / "oracle_default_runs.csv", index=False)
 save("oracle_tolerances", {
-    "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis 12fec0c): the one-trial "
+    "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis a7a8943): the one-trial "
               "limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
-    "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at 12fec0c, -O3), as "
+    "oracle": "hash_seis (SEIS_BIN_DIR: seis's scripts/build_reference.sh at a7a8943, -O3), as "
               "seis.test.reference.hash.focal_mechanisms runs it",
     "monte_carlo": mc_limits, "one_trial": one_trial,
     "one_trial_sampled": dict(

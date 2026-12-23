@@ -4,7 +4,6 @@
 
 from pathlib import Path
 import json
-import numpy as np
 import pandas as pd
 from obspy.geodetics import gps2dist_azimuth
 from obspy import UTCDateTime
@@ -44,10 +43,10 @@ layers=c["layers"]
 model=velocity.layered_model(*layers[:,[0,1,3]].T)
 audit=[]
 for phase,col in [("P",1),("S",3)]:
-    g=sio.read_grid(root/f"model/layer.{phase}.mod.hdr")
+    [g]=sio.read_grid(root/f"model/layer.{phase}.mod.hdr")
     assert g.attrs["grid_type"]=="SLOW_LEN"
-    for z in g.depth.values:
-        values=1000/g.sel(depth=z).values
+    for z in g.get_array("depth"):
+        values=1000/g.select(depth=(z,z)).data
         expected=layers[max(0,layers[:,0].searchsorted(z,side="right")-1),col]
         audit.append((phase,z,expected,values.min(),values.max(),abs(values-expected).max()))
 pd.DataFrame(audit,columns="phase depth expected min_speed max_speed max_error".split()).to_csv(OUT/"layers.csv",index=False)

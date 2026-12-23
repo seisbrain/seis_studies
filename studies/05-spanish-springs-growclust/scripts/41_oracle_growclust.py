@@ -44,13 +44,13 @@ def save(name, value):
 events = grow.io.read_evlist_inputs(files / "evlist.txt", fmt=1)
 stations = grow.io.read_stlist_inputs(files / "stlist.txt", fmt=1)
 dt = grow.io.read_xcordat_inputs(files / "xcordata.txt", tdif_fmt=12)
-settings = dict(vpvs_factor=1.732, min_ray_parameter=0, tt_dep0=0, tt_dep1=26000, tt_ddep=1000,
-                tt_del0=0, tt_del1=200000, tt_ddel=2000, min_cc=0.6, max_station_distance=80000,
+settings = dict(vp_vs_ratio=1.732, min_ray_parameter=0, min_depth=0, max_depth=26000, depth_spacing=1000,
+                min_distance=0, max_distance=200000, distance_spacing=2000, min_cc=0.6, max_pair_station_distance=80000,
                 max_rms=0.2, min_pair_cc=0, min_cc_keep=0, min_good=0, p_only=False, n_bootstrap=0)
 
 
 def seis_run(model_file):
-    model = sio.read_velocity_model(model_file, format="growclust.vzmodel", datum=0, vpvs_factor=1.732)
+    model = sio.read_velocity_model(model_file, format="growclust.vzmodel", datum=0, vp_vs_ratio=1.732)
     return grow.relocate_tables(events, stations, model, differential_times=dt, **settings).set_index("event_id")
 
 

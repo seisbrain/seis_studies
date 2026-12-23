@@ -38,7 +38,7 @@ warnings.simplefilter("ignore")
 
 
 def strict(x):
-    """NaN as null, numpy scalars as Python ones, for JSON."""
+    """NaN and infinity (no limit) as null, numpy scalars as Python ones, for JSON."""
     if isinstance(x, dict):
         return {str(k): strict(v) for k, v in x.items()}
     if isinstance(x, (list, tuple)):
@@ -46,13 +46,13 @@ def strict(x):
     if isinstance(x, (np.integer, np.bool_)):
         return x.item()
     if isinstance(x, (float, np.floating)):
-        return None if np.isnan(x) else float(x)
+        return float(x) if np.isfinite(x) else None
     return x
 
 
 # --- The inputs of scripts/09 and 15, and seis as it ran --------------------------------------------
 located, inv, model = load_tables("tables_hypo"), inventory(), hk_model()
-TOP = float(model["depth"].values[0])
+TOP = float(model["depth"].iloc[0])
 ph = pd.read_pickle(OUT / "dt_ph2dt.pkl")
 cc, null = pd.read_pickle(OUT / "dt_cc.pkl"), pd.read_pickle(OUT / "dt_cc_null.pkl")
 threshold = {p: float(null[null.phase == p].cc.quantile(0.99)) for p in ("P", "S")}

@@ -3,23 +3,23 @@
     "response": "ObsPy 1.5.2",
     "picks": "filterpicker 1.1.0 (Bagagli's NumPy reimplementation of FilterPicker)",
     "association": "PyOcto 0.2.2",
-    "location": "Hypoinverse 1.41 (hyp2000, seis 12fec0c vendor/, line endings only)"
+    "location": "Hypoinverse 1.41 (hyp2000, seis a7a8943 vendor/, line endings only)"
   },
   "response": {
     "tolerance": 1e-09,
     "traces": 69,
-    "observed": 1.8198405597892252e-13,
-    "identical_samples": 14430,
+    "observed": 1.8176991263070894e-13,
+    "identical_samples": 13899,
     "samples": 828000,
     "verdict": "agrees within tolerance"
   },
   "bandpass": {
     "tolerance": 1e-11,
     "traces": 12,
-    "observed": 0.0,
-    "identical_samples": 144000,
+    "observed": 1.3783921775167146e-14,
+    "identical_samples": 1606,
     "samples": 144000,
-    "verdict": "identical"
+    "verdict": "agrees within tolerance"
   },
   "filterpicker": {
     "default": {
@@ -810,7 +810,7 @@
       "rms": 0.07897205969659347
     },
     "oracle_picks": 25,
-    "velocity_vs_seis": 5.824926623968226e-14,
+    "velocity_vs_seis": 5.820974234492508e-14,
     "legacy_picks_equal_oracle_chain_picks": true,
     "legacy_chain_events_equal_oracle_chain_events": true,
     "legacy_chain_location": {
@@ -1708,15 +1708,15 @@
         0,
         30000
       ],
-      "n_picks": 6,
-      "n_p_picks": 6,
-      "n_s_picks": 0,
-      "n_p_and_s_picks": 0
+      "min_picks": 6,
+      "min_p_picks": 6,
+      "min_s_picks": 0,
+      "min_p_and_s_picks": 0
     },
     "pyocto_model": "seis's travel-time table of the model (plfd eikonal, 1000 m), as a PyOcto VelocityModel1D file, tolerance 2 s, surface velocities the model's top layer",
     "hypoinverse": {
       "fix_depth": false,
-      "min_stations": 4,
+      "min_picks": 4,
       "reading_error": 0.1,
       "rms_error_factor": 1.0,
       "max_iterations": 20,
@@ -1759,7 +1759,7 @@
         1.5,
         3.0
       ],
-      "vp_vs": 1.73,
+      "vp_vs_ratio": 1.73,
       "s_offset": 0.0,
       "use_catalog_trial": true,
       "weight_thresholds": [

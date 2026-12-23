@@ -43,22 +43,22 @@ z, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
 model = velocity.layered_model(z, vp, vp / 1.73)
 picks = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location": str}, parse_dates=["time"],
                     usecols=["resource_id", "network", "station", "location", "channel", "phase_hint", "time"])
-events = octo.associate(picks, inv, model, depth_range=(0.0, 25000.0), n_picks=8, n_p_picks=4, n_s_picks=2,
-                        n_p_and_s_picks=2)
+events = octo.associate(picks, inv, model, depth_range=(0.0, 25000.0), min_picks=8, min_p_picks=4, min_s_picks=2,
+                        min_p_and_s_picks=2)
 located = hypo.locate(events, inv, model, trial_depth=6000.0)
-st = seis.read(DATA / "waveforms.mseed")
+st = seis.spool(DATA / "waveforms.mseed")
 windows = []
 for event in core.to_catalog(located):
     for phase in ("P", "S"):
         windows.extend(wf.trim_to(st, event, phase=phase, pre=2.0, post=3.0))
-filtered = seis.Stream(windows).filter("bandpass", freqmin=2.0, freqmax=12.0, zerophase=True)
+filtered = seis.Spool(windows).pass_filter(time=(2.0, 12.0)).load()
 measured = wf.correlation_differential_times(located, filtered, pre=PRE, post=POST, max_lag=MAX_LAG)
 accepted = measured[measured.cc >= THRESHOLD].reset_index(drop=True)
 committed = json.loads((OUT / "stages.json").read_text())
 assert (len(windows), len(measured), len(accepted)) == (committed["windows"], committed["cc"], committed["strong"])
 pick_of = {str(p.resource_id): p for e in to_obspy(located) for p in e.picks}
 traces = {}
-for tr in filtered:
+for tr in filtered.to_obspy():
     traces.setdefault((tr.stats.network, tr.stats.station, tr.stats.channel[-1]), []).append(tr)
 
 

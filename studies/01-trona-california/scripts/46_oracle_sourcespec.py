@@ -35,10 +35,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts dir (python 
 import numpy as np
 import obspy
 import pandas as pd
-import seis
-import seis.waveform as wf
 import sourcespec_oracle as sso
-from common import OUT, ROOT, batches, comcat_id, hk_model, inventory, load_tables
+from common import OUT, ROOT, batches, comcat_id, hk_model, inventory, load_tables, tapered, without_clipped
 from obspy.geodetics import gps2dist_azimuth
 from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
 from seis import source
@@ -54,7 +52,7 @@ D = source.DEFAULTS
 SPECTRA = dict(freqmin=D["freqmin"], freqmax=D["freqmax"], taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
 RELATIVE = ("signal_relative", "noise_relative", "weight_relative", "snr_relative")
 inv, model = inventory(), hk_model()
-TOPS, VP, VS = (model[k].values for k in ("depth", "vp", "vs"))
+TOPS, VP, VS = (model[k].to_numpy() for k in ("depth", "vp", "vs"))
 obspy_inv = obspy.read_inventory(str(ROOT / "data/stations_1deg.xml"))
 cat = load_tables("tables_grow")
 o = cat.origins[cat.origins.preferred].set_index("event_id")
@@ -144,12 +142,12 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
     if number * PARTS // N_BATCHES != PART:
         continue
     # --- seis, as scripts/14_source.py runs it
-    raw_traces += len(raw)
+    n_raw = int(raw.get_channels().n_records.sum())
+    raw_traces += n_raw
     flags = source.clipped_traces(raw)
     flagged += int(flags.clipped.sum())
-    st = seis.Stream([tr for tr, bad in zip(raw, flags.clipped) if not bad])
-    pre = st.detrend("linear").taper(0.05, max_length=1.0)
-    vel = pre.remove_response(inv, **RESPONSE)
+    pre = tapered(without_clipped(raw, flags).detrend("time")).load()
+    vel = pre.remove_response(inv, **RESPONSE).load()
     sub = cat.select(ids)
     wa = source.wood_anderson(vel)
     out = source.local_magnitudes(sub, inv, wa)
@@ -158,15 +156,16 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
     fits = source.fit_spectra(sub, inv, model, spec)
     seis_fits.append(fits)
 
-    # --- Response removal and Wood-Anderson records: ObsPy
-    theirs = wf.to_obspy(pre).remove_response(obspy_inv, **RESPONSE)
-    for ours, them in zip(vel, theirs, strict=True):
+    # --- Response removal and Wood-Anderson records: ObsPy (on traces of seis's samples)
+    vel_traces, wa_traces = vel.to_obspy(), wa.to_obspy()
+    theirs = pre.to_obspy().sort().remove_response(obspy_inv, **RESPONSE)
+    for ours, them in zip(vel_traces.copy().sort(), theirs, strict=True):
         assert ours.id == them.id and ours.stats.starttime.ns == them.stats.starttime.ns
         compare("response", ours.data, np.asarray(them.data, float))
     del theirs
-    by_id = {(t.id, t.stats.starttime.ns): t for t in vel}
+    by_id = {(t.id, t.stats.starttime.ns): t for t in vel_traces}
     oracle_wa = {}
-    for ours in wa:
+    for ours in wa_traces:
         tr = by_id[ours.id, ours.stats.starttime.ns]
         them = simulate_seismometer(np.array(tr.data, dtype=np.float64), tr.stats.sampling_rate,
                                     paz_simulate=WOODANDERSON, taper=False, zero_mean=False, pitsasim=False)
@@ -191,27 +190,27 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
             w = a.waveform_id
             t0 = a.time_window.reference.ns - round(a.time_window.begin * 1e9)
             t1 = a.time_window.reference.ns + round(a.time_window.end * 1e9)
-            # seis.source's rule (_catalog.covering): the first record, in stream order, that holds the pick
-            # (the window starts signal_pre_time before it)
+            # seis.source's rule: of the records that hold the pick, the one that holds the most of the window
+            # (which starts signal_pre_time before it)
             pick_ns = t0 + round(D["signal_pre_time"] * 1e9)
-            held = [x for x in oracle_wa[w.get_seed_string()]
+            holding = [x for x in oracle_wa[w.get_seed_string()]
                     if x[0].stats.starttime.ns <= pick_ns <= x[0].stats.endtime.ns]
-            ours, them = held[0]
+            ours, them = max(holding, key=lambda x: sso.held(x[0], t0, t1))
             rate, begin = ours.stats.sampling_rate, ours.stats.starttime.ns
             i0 = max(sso.sample((t0 - begin) / 1e9, rate), 0)
             i1 = min(sso.sample((t1 - begin) / 1e9, rate), len(them) - 1)
             peak = float(abs(them[i0:i1 + 1]).max())
             distance = hypocentral(ev, *receiver(ev, w.network_code, w.station_code, w.location_code or "", w.channel_code[:2]))
             oracle, mine_ml = float(sso.local_magnitude(a.generic_amplitude, distance)), sm[a.resource_id.id].mag
-            amplitudes.append(dict(relative=abs(a.generic_amplitude - peak) / peak, records=len(held), ml_difference=abs(mine_ml - oracle)))
+            amplitudes.append(dict(relative=abs(a.generic_amplitude - peak) / peak, records=len(holding), ml_difference=abs(mine_ml - oracle)))
             channel_ml.append((w.network_code, w.station_code, mine_ml))
         per = pd.DataFrame(channel_ml, columns=["network", "station", "ml"]).groupby(["network", "station"], sort=False).ml.mean()
         value, nobs = sso.mean_local_magnitude(per.to_numpy(), CFG_ML)
         station_ml.append(dict(event_id=ev, ml=mine[0].mag, oracle_ml=value, stations=mine[0].station_count, oracle_stations=nobs))
 
     # --- Spectra, fits and energies: SourceSpec on seis's input of each stage
-    w1, g1, objects, check = sso.spectra(spec, vel, **SPECTRA)
-    w2, g2, objects_seis_fft, _ = sso.spectra(spec, vel, **SPECTRA, every_sample=True)
+    w1, g1, objects, check = sso.spectra(spec, vel_traces, **SPECTRA)
+    w2, g2, objects_seis_fft, _ = sso.spectra(spec, vel_traces, **SPECTRA, every_sample=True)
     assert len(w1) == len(w2) and len(g1) == len(g2)
     windows.append(w1.assign(relative_seis_fft=w2.relative.to_numpy()))
     groups.append(g1.assign(**{f"{c}_seis_fft": g2[c].to_numpy() for c in RELATIVE}))
@@ -234,8 +233,8 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
     en["oracle_energy_seis_fft"] = sso.energies(fits, objects_seis_fft, CFG, phase="S", events=events,
                                                 receivers=receivers).oracle_energy
     energy_rows.append(pd.concat([en, sso.trapezoid_energy(spec, fits, CFG, phase="S", events=events, receivers=receivers)], axis=1))
-    print(f"batch {number}: {len(ids)} events, {len(raw)} traces, {len(fits)} fits, {time.time() - T0:.0f} s", flush=True)
-    del raw, st, pre, vel, wa, oracle_wa, by_id, spec, objects, objects_seis_fft
+    print(f"batch {number}: {len(ids)} events, {n_raw} traces, {len(fits)} fits, {time.time() - T0:.0f} s", flush=True)
+    del raw, pre, vel, wa, vel_traces, wa_traces, oracle_wa, by_id, spec, objects, objects_seis_fft
 if PART is not None:
     Path(sys.argv[2]).write_bytes(pickle.dumps(dict(
         raw_traces=raw_traces, flagged=flagged, mags=seis_mags, fits=seis_fits, amplitudes=amplitudes, station_ml=station_ml,

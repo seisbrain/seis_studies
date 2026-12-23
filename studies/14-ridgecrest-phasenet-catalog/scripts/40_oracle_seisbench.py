@@ -34,7 +34,7 @@ KEY = ["network", "station", "location", "phase_hint", "time"]
 # --- seis, as scripts/01_pick.py ran it ---------------------------------------------------------
 study = pd.read_csv(OUT / "picks.csv", keep_default_na=False, parse_dates=["time"])
 model = sbm.PhaseNet.from_pretrained("original", version_str="2")
-mine = sb.pick(model, seis.read(RECORDS), **ARGS)
+mine = sb.pick(model, seis.spool(RECORDS), **ARGS)
 mine = mine[["network", "station", "location", "channel", "phase_hint", "time", "strength"]].reset_index(drop=True)
 assert len(mine) == len(study)
 for c in study.columns:

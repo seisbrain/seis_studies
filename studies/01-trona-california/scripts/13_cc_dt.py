@@ -13,23 +13,24 @@ import pandas as pd
 import seis
 import seis.waveform as wf
 from seis import locate
-from common import OUT, batches, compact_times, load_tables
+from common import OUT, band_passed, batches, compact_times, load_tables, tapered
 
 
-# Filter in blocks, retaining only the processed traces needed across blocks.
-traces = []
+# Filter in blocks, retaining only the processed records needed across blocks.
+records = []
 ev = []
 for ids, st in batches():
-    proc = (
-        st.detrend("linear")
-        .taper(0.05, max_length=1.0)
-        .filter("bandpass", freqmin=1.5, freqmax=15.0, zerophase=True)
+    records.extend(
+        band_passed(tapered(st.detrend("time")), 1.5, 15.0)
     )
-    traces.extend(proc)
     ev.extend(ids)
 del st
-proc = seis.Stream(traces)
-del traces
+# `pass_filter`, which pads the ends, would refuse these; `band_passed` keeps them, as the runs before
+# did. They are shorter than a window (1.25 s), so no differential time can come from one.
+n_short = sum(len(record.get_coord("time")) <= 27 for record in records)
+print(f"records of 27 samples or fewer, filtered and kept: {n_short}")
+proc = seis.Spool(records)
+del records
 keep = set(ev)
 sub = load_tables("tables_hypo").select(ev)
 t0 = time.time()
@@ -53,7 +54,8 @@ with warnings.catch_warnings():
 res = {
     "seconds": elapsed,
     "n_events": len(keep),
-    "n_traces": len(proc),
+    "n_traces": int(proc.get_channels().n_records.sum()),
+    "n_short_records": n_short,
     "n_ct_tried": n_ct,
     "n_cc": len(cc),
     "cc_quantiles": cc.cc.quantile([0.1, 0.5, 0.9]).round(3).to_dict(),

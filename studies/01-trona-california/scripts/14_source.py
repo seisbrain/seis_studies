@@ -10,7 +10,6 @@ sys.path.insert(
 )  # scripts dir (python -I)
 import json, time
 import numpy as np, pandas as pd
-import seis
 from seis import source
 from common import (
     OUT,
@@ -21,6 +20,8 @@ from common import (
     inventory,
     load_tables,
     plot_data,
+    tapered,
+    without_clipped,
 )
 
 inv = inventory()
@@ -41,22 +42,26 @@ RAIL = 7.9e6
 railed = set()
 response_seconds = 0.0
 for ids, raw in batches():
-    count += len(raw)
+    count += int(raw.get_channels().n_records.sum())
     flags = source.clipped_traces(raw)
     bad_count += int(flags.clipped.sum())
     starts = record_starts.loc[ids]
-    for tr in raw:
-        if len(tr.data) and np.abs(tr.data).min() > RAIL:
-            event = (starts - tr.stats.starttime.datetime).abs().idxmin()
-            railed.add((event, tr.stats.station, tr.stats.channel))
-    st = seis.Stream([tr for tr, bad in zip(raw, flags.clipped) if not bad])
+    for patch in raw:
+        lowest = np.abs(patch.data).min(axis=-1)
+        event = (starts - patch.get_array("time")[0]).abs().idxmin()
+        for station, channel in zip(
+            np.asarray(patch.get_array("station"))[lowest > RAIL],
+            np.asarray(patch.get_array("channel"))[lowest > RAIL],
+        ):
+            railed.add((event, str(station), str(channel)))
+    st = without_clipped(raw, flags)
     start = time.time()
     vel = (
-        st.detrend("linear")
-        .taper(0.05, max_length=1.0)
+        tapered(st.detrend("time"))
         .remove_response(
             inv, output="VEL", pre_filt=(0.2, 0.4, 40.0, 45.0), water_level=60
         )
+        .load()
     )
     response_seconds += time.time() - start
     sub = cat.select(ids)

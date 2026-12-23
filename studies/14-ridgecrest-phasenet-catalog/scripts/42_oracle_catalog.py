@@ -63,7 +63,8 @@ if pyocto is None:
 BASE = pd.Timestamp("2019-07-08")
 VP, VS, TOLERANCE, PAD = 6000.0, 6000.0 / 1.73, 2.0, 20000.0
 ZLIM = (0.0, 30000.0)
-COUNTS = dict(n_picks=8, n_p_picks=4, n_s_picks=2, n_p_and_s_picks=2)
+COUNTS = dict(min_picks=8, min_p_picks=4, min_s_picks=2, min_p_and_s_picks=2)
+PYOCTO_COUNTS = {k.replace("min_", "n_"): v for k, v in COUNTS.items()}  # PyOcto's names
 warnings.simplefilter("ignore")
 
 
@@ -133,7 +134,7 @@ def run_pyocto(table, epoch=False):
     gx, gy, gz = (g.ravel() for g in grid)
     longest = max(np.sqrt((gx - s.x) ** 2 + (gy - s.y) ** 2 + (gz - s.z) ** 2).max() for s in stations.itertuples())
     time_before = longest / (VS / 1000) + TOLERANCE
-    config = dict(xlim=xlim, ylim=ylim, zlim=zlim, time_before=time_before, crs=crs, **COUNTS)
+    config = dict(xlim=xlim, ylim=ylim, zlim=zlim, time_before=time_before, crs=crs, **PYOCTO_COUNTS)
     model0d = ("0d", VP / 1000, VS / 1000, TOLERANCE)
     ns = table.time.astype("int64").to_numpy()
     base = 0 if epoch else int(ns.min())
@@ -146,7 +147,7 @@ def run_pyocto(table, epoch=False):
     ev["origin_time"] = pd.to_datetime(np.round(ev.time.to_numpy() * 1e9).astype("int64") + base, unit="ns")
     return ev, assignments, dict(time_before_s=time_before, xlim_km=xlim, ylim_km=ylim, zlim_km=zlim,
                                  padding_km=PAD / 1000, velocity_model_0d=dict(vp_km_s=VP / 1000, vs_km_s=VS / 1000,
-                                                                              tolerance_s=TOLERANCE), **COUNTS)
+                                                                              tolerance_s=TOLERANCE), **PYOCTO_COUNTS)
 
 
 def seis_groups(result, table):
@@ -310,7 +311,7 @@ def on_original_inputs(wd, legacy):
     data, _ = hypo.io.read_inputs(wd / "seis.sta", wd / "seis.phs", trials="header")
     _, p_model = hypo.io.read_crh(wd / "seis_p.crh")
     _, s_model = hypo.io.read_crh(wd / "seis_s.crh")
-    out = hypo.locate_arrays(**data, p_model=p_model, s_model=s_model, trial_depth=5000, min_stations=4,
+    out = hypo.locate_arrays(**data, p_model=p_model, s_model=s_model, trial_depth=5000, min_picks=4,
                              reading_error=0.1, legacy_hypoinverse141=legacy)
     # n_weighted counts the final weights above 0.1, which origins() counts in seis's catalogs
     above = np.add.reduceat((out["pick_weight"] > 0.1).astype(int), data["event_offsets"][:-1])
@@ -349,7 +350,7 @@ pd.concat(per_event).to_csv(OUT / "oracle_locations.csv")
 # Raising NLYR changes nothing else: on the model's top 20 layers, the build of seis's
 # scripts/build_reference.sh, the unchanged sources built by 41_ and the rebuild with NLYR=64 write
 # the same archive.
-top20 = model.isel(depth=slice(0, 20))
+top20 = model.iloc[:20]
 
 
 def archive(binary_dir, catalog, short):
@@ -368,7 +369,7 @@ def archive(binary_dir, catalog, short):
 stock = Path(os.environ["SEIS_BIN_DIR"].split(os.pathsep)[0])
 builds = dict(build_reference_sh=stock, nlyr20=HYP2000.parent / "nlyr20", nlyr64=HYP2000)
 archives = {name: archive(d, events, top20) for name, d in builds.items()}
-location["setup"] = dict(model_layers=int(model.sizes["depth"]), nlyr_stock=20, nlyr_rebuild=64,
+location["setup"] = dict(model_layers=len(model), nlyr_stock=20, nlyr_rebuild=64,
                          print_precision=dict(model_km_s=0.001, picks_s=0.01, trial_minutes=0.01, trial_time_s=0.01))
 location["rebuild_check"] = dict(
     model="the study's model cut to its top 20 layers", builds=list(archives),

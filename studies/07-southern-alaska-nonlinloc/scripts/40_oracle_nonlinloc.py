@@ -178,9 +178,10 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # 3. The travel times: seis's grids against Grid2Time's, at every node of the 2D grids
     tt = []
-    for (label, phase), g in grids.items():
-        r = sio.read_grid(work / "time" / f"layer.{phase}.{label}.time.hdr")["time"]
-        a, b = np.asarray(g.values, float), np.asarray(r.values, float).reshape(np.shape(g.values))
+    for g in grids:
+        label, phase = g.attrs["station"], g.attrs["phase"]
+        r = sio.read_grid(work / "time" / f"layer.{phase}.{label}.time.hdr")[0]
+        a, b = np.asarray(g.data, float), np.asarray(r.data, float).reshape(g.shape)
         ok = np.isfinite(a) & np.isfinite(b)
         rel = np.abs(a - b)[ok] / (1 + b[ok])
         tt.append(dict(station=label, nodes=int(ok.sum()), largest_rel=float(rel.max()), mean_rel=float(rel.mean()),
@@ -191,7 +192,7 @@ with tempfile.TemporaryDirectory() as tmp:
                                   largest_s=float(tt.largest_s.max()), worst_station=tt.station[tt.largest_rel.idxmax()])
 
     # 4. seis's locator on Grid2Time's grids
-    original_grids = [sio.read_grid(h) for h in sorted((work / "time").glob("layer.P.*.time.hdr"))]
+    original_grids = [sio.read_grid(h)[0] for h in sorted((work / "time").glob("layer.P.*.time.hdr"))]
     on_original = locate(c, p, original_grids)
     rows += compare(original, on_original, p, "seis on the original's grids / original here")
     report["residuals_on_original_grids_largest_s"] = residuals(original, on_original, p)
@@ -222,7 +223,7 @@ for label, g in table.groupby("comparison", sort=False):
                           same_phases_used=int(g.same_phases_used.sum()))
 report["comparisons"] = summary
 
-# Tolerances: seis's oracle tests of NonLinLoc (tests/oracle_tests/test_nonlinloc.py at 12fec0c)
+# Tolerances: seis's oracle tests of NonLinLoc (tests/oracle_tests/test_nonlinloc.py at a7a8943)
 o = summary["seis on the original's grids / original here"]
 s = summary["seis / original here (the oracle)"]
 t = report["travel_times"]

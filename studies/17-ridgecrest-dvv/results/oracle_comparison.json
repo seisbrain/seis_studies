@@ -30,10 +30,10 @@
       "compared": 1,
       "within": 0,
       "identical": 0,
-      "worst": 0.0006624105844845275,
+      "worst": 0.000662410584484525,
       "experiment_compared": 1,
       "experiment_within": 0,
-      "experiment_worst": 1.8556633829923527e-06,
+      "experiment_worst": 1.8556633829949548e-06,
       "tolerance": 1e-06,
       "windows": 10764,
       "same_windows": 4686,
@@ -46,11 +46,11 @@
       "windows_1e3_cycle": 37,
       "largest_non_cycle_difference": 0.09458766130100602,
       "fits_without_cycle_windows": 120,
-      "experiment_worst_without_cycle_windows": 0.00015554046175851832,
+      "experiment_worst_without_cycle_windows": 0.00015554046175851927,
       "selection_changed": 365,
-      "all_fits_worst": 0.014402971208026027,
-      "all_fits_experiment_worst": 0.012392972105522981,
-      "largest_window_difference": 0.3531554665186582
+      "all_fits_worst": 0.014402971208026019,
+      "all_fits_experiment_worst": 0.012392972105522995,
+      "largest_window_difference": 0.35315546651865826
     },
     "stretching": {
       "fits": 414,
@@ -259,12 +259,12 @@
     "tolerance": 1e-09,
     "mwcs": {
       "windows": 10764,
-      "numpy_vs_seis": 6.365741267444491e-14,
-      "numpy_vs_seis_error_relative": 9.042100401757125e-12,
+      "numpy_vs_seis": 6.933342788784103e-14,
+      "numpy_vs_seis_error_relative": 9.0418783571522e-12,
       "switched_vs_seisdvv": 2.5282553828276377e-13,
       "switched_vs_seisdvv_error_relative": 1.3850032232198828e-11,
       "cycle_shift_worst": 2.7755575615628914e-16,
-      "decomposition_worst": 2.5281166049495596e-13,
+      "decomposition_worst": 2.528324771766677e-13,
       "cycle": {
         "windows": 928,
         "plus_one": 485,
@@ -282,8 +282,8 @@
         "windows": 9807,
         "beyond_1e5": 5121,
         "largest": 0.0024045148657453885,
-        "median_over_error": 0.0022952534681096037,
-        "largest_over_error": 0.17263514933583213
+        "median_over_error": 0.002295253468109608,
+        "largest_over_error": 0.17263514933583204
       },
       "near_ties": {
         "windows": 31,
@@ -327,7 +327,7 @@
     },
     "wcc": {
       "windows": 10764,
-      "numpy_vs_seis": 2.498001805406602e-16,
+      "numpy_vs_seis": 2.914335439641036e-16,
       "switched_vs_seisdvv": 0.0,
       "same_peak": 10762,
       "peaks_changed": [
@@ -336,9 +336,9 @@
           "pair": "EE",
           "date": "2019-07-05",
           "window_lag": 3.475,
-          "delay": -0.0335122435212176,
+          "delay": -0.03351224352121761,
           "seisdvv_delay": 0.4,
-          "numpy_residual": -6.938893903907228e-18,
+          "numpy_residual": 0.0,
           "seis_taper_lag": -1,
           "seisnoise_taper_lag": 8,
           "oracle_residual": 0.0,
@@ -363,7 +363,7 @@
           "peak_changed": true,
           "gap_seis_taper": 7.066038323822572e-05,
           "gap_seisnoise_taper": 1.0822454344341237e-05,
-          "default_bound": 0.06854438779252908,
+          "default_bound": 0.06854438779252907,
           "lags_apart": 14,
           "beyond_default_bound": true
         }
@@ -401,20 +401,20 @@
   },
   "mwcs_drop_experiment": {
     "seis": {
-      "CLC": -0.8423359380466084,
-      "SRT": -0.3066257823567914
+      "CLC": -0.8423359380466088,
+      "SRT": -0.3066257823567923
     },
     "seis_without_selection": {
-      "CLC": -1.0894596785570134,
-      "SRT": -0.2897060702699741
+      "CLC": -1.0894596785570143,
+      "SRT": -0.2897060702699758
     },
     "seisdvv_delays_seis_cycles": {
-      "CLC": -1.089464984086496,
-      "SRT": -0.29018486293243007
+      "CLC": -1.0894649840864972,
+      "SRT": -0.2901848629324319
     },
     "seisdvv_delays": {
-      "CLC": -0.933455252601971,
-      "SRT": -0.09594879568225409
+      "CLC": -0.9334552526019722,
+      "SRT": -0.0959487956822605
     },
     "seisdvv_errors_without_cycles": {
       "CLC": -0.9352836983813784,
@@ -427,20 +427,20 @@
   },
   "wcc_drop_experiment": {
     "seis fits, seis weights": {
-      "CLC": -0.35899758815848815,
-      "SRT": -0.23316976144594131
+      "CLC": -0.35899758815848826,
+      "SRT": -0.2331697614459414
     },
     "seis fits, seisdvv weights": {
-      "CLC": -0.30326587393173543,
-      "SRT": -0.23380243453069333
+      "CLC": -0.30326587393173554,
+      "SRT": -0.23380243453069338
     },
     "seis every lag fits, seis weights": {
-      "CLC": -0.005967988111129363,
-      "SRT": -0.427767475059069
+      "CLC": -0.005967988111129474,
+      "SRT": -0.42776747505906904
     },
     "seis every lag fits, seisdvv weights": {
       "CLC": 0.18137429208238764,
-      "SRT": -0.42776283556832984
+      "SRT": -0.4277628355683299
     },
     "SeisDvv fits, seis weights": {
       "CLC": 0.018421575898439346,
@@ -474,11 +474,11 @@
     "metrics": {
       "CLC mwcs": {
         "drop": -0.9481428868741126,
-        "drop_seis": -0.8423359380466084,
-        "drop_seis_experiment": -1.0894596785570134,
+        "drop_seis": -0.8423359380466088,
+        "drop_seis_experiment": -1.0894596785570143,
         "sigma": 0.07894885489347585,
-        "sigma_seis": 0.09861426644478623,
-        "sigma_seis_experiment": 0.08303579866679911
+        "sigma_seis": 0.09861426644478487,
+        "sigma_seis_experiment": 0.08303579866679799
       },
       "CLC stretching": {
         "drop": -1.5238330394111055,
@@ -490,19 +490,19 @@
       },
       "CLC wcc": {
         "drop": 0.236353815517731,
-        "drop_seis": -0.35899758815848815,
-        "drop_seis_experiment": -0.005967988111129363,
+        "drop_seis": -0.35899758815848826,
+        "drop_seis_experiment": -0.005967988111129474,
         "sigma": 0.38862884917649004,
         "sigma_seis": 0.09494672494232546,
         "sigma_seis_experiment": 0.3723449848059953
       },
       "SRT mwcs": {
         "drop": -0.08197131981818132,
-        "drop_seis": -0.3066257823567914,
-        "drop_seis_experiment": -0.2897060702699741,
+        "drop_seis": -0.3066257823567923,
+        "drop_seis_experiment": -0.2897060702699758,
         "sigma": 0.06986880467813798,
-        "sigma_seis": 0.08102670425320813,
-        "sigma_seis_experiment": 0.06888507405962155
+        "sigma_seis": 0.08102670425320796,
+        "sigma_seis_experiment": 0.06888507405962105
       },
       "SRT stretching": {
         "drop": -0.20007801880438303,
@@ -514,11 +514,11 @@
       },
       "SRT wcc": {
         "drop": -0.42939558414424694,
-        "drop_seis": -0.23316976144594131,
-        "drop_seis_experiment": -0.427767475059069,
+        "drop_seis": -0.2331697614459414,
+        "drop_seis_experiment": -0.42776747505906904,
         "sigma": 0.11040573066955603,
-        "sigma_seis": 0.07747702075138375,
-        "sigma_seis_experiment": 0.08535837263233285
+        "sigma_seis": 0.07747702075138374,
+        "sigma_seis_experiment": 0.08535837263233284
       }
     },
     "acceptance_same": 8,

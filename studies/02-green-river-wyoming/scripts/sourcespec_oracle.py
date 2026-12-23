@@ -34,6 +34,7 @@ from __future__ import annotations
 from contextlib import nullcontext
 import logging
 import math
+from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
@@ -176,24 +177,38 @@ def sample(seconds, rate):
     return int(r + 1 if x - r >= 0.5 else r) if x >= 0 else -sample(-seconds, rate)
 
 
+def arrays(spec):
+    """The arrays of seis's patch of spectra by name, or of several patches' on one frequency grid:
+    the samples (`signal`) and the coordinates."""
+    parts = spec if isinstance(spec, list) else [spec]
+    frequency = parts[0].get_array("frequency")
+    assert all(np.array_equal(p.get_array("frequency"), frequency) for p in parts)
+    names = ("noise", "weight", "event_id", "network", "station", "location", "channel", "combined",
+             "snr", "n_samples", "pick_time", "signal_start", "signal_end", "noise_start", "noise_end")
+    out = {name: np.concatenate([np.asarray(p.get_array(name)) for p in parts]) for name in names}
+    out["combined"] = out["combined"].astype(bool)  # of a patch without spectra it has no type
+    return SimpleNamespace(frequency=frequency, signal=np.concatenate([p.data for p in parts]), **out)
+
+
 def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, every_sample=False):
-    """SourceSpec's spectra and weights of every window of seis's `spec` dataset, cut from the
+    """SourceSpec's spectra and weights of every window of seis's `spec` patch, cut from the
     traces of `stream` (the stream seis's `spectra` was given). Returns per-spectrum and per-group
     tables: SourceSpec's values on seis's grid beside seis's, and the SourceSpec `Spectrum` objects
     of each group (linear frequencies, for the energy)."""
-    grid = spec.frequency.values
+    spec = arrays(spec)
+    grid = spec.frequency
     rows, groups, objects, checks = [], [], {}, []
-    combined = spec.combined.values
+    combined = spec.combined
     for k in np.flatnonzero(~combined):
-        sel = {c: str(spec[c].values[k]) for c in ("network", "station", "location", "channel")}
-        tr = _trace(stream, sel, spec.pick_time.values[k])
+        sel = {c: str(getattr(spec, c)[k]) for c in ("network", "station", "location", "channel")}
+        tr = _trace(stream, sel, spec.pick_time[k])
         start = np.datetime64(tr.stats.starttime.ns, "ns")
         rate = tr.stats.sampling_rate
-        n = int(spec.n_samples.values[k])
-        first = sample(_seconds(spec.signal_start.values[k], start), rate)
-        noise_first = sample(_seconds(spec.noise_start.values[k], start), rate)
+        n = int(spec.n_samples[k])
+        first = sample(_seconds(spec.signal_start[k], start), rate)
+        noise_first = sample(_seconds(spec.noise_start[k], start), rate)
         for a, b in (("signal_start", "signal_end"), ("noise_start", "noise_end")):  # seis's n samples
-            assert round(((spec[b].values[k] - spec[a].values[k]) / NS) * 1e-9 * rate) + 1 == n
+            assert round(((getattr(spec, b)[k] - getattr(spec, a)[k]) / NS) * 1e-9 * rate) + 1 == n
         x = np.asarray(tr.data, dtype=np.float64)
         out = {}
         for name, at in (("signal", first), ("noise", noise_first)):
@@ -203,16 +218,16 @@ def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, ever
             df = s.freq[1] - s.freq[0]
             on_grid[(grid < s.freq[0] - df) | (grid > s.freq[-1] + df)] = np.nan  # seis's band edge
             out[name] = (s, linear, on_grid)
-        key = (str(spec.event_id.values[k]), sel["network"], sel["station"], sel["location"], sel["channel"][:2])
+        key = (str(spec.event_id[k]), sel["network"], sel["station"], sel["location"], sel["channel"][:2])
         objects.setdefault(key, []).append(out)
         for name in ("signal", "noise"):
-            ours, theirs = spec[name].values[k], out[name][2]
+            ours, theirs = getattr(spec, name)[k], out[name][2]
             rows.append(dict(event_id=key[0], **sel, kind=name, n_samples=n, sampling_rate=rate,
                              **_compare(ours, theirs, grid=grid)))
     # The combined spectra ("H") and their weights.
     for k in np.flatnonzero(combined):
-        key = (str(spec.event_id.values[k]), str(spec.network.values[k]), str(spec.station.values[k]),
-               str(spec.location.values[k]), str(spec.channel.values[k])[:2])
+        key = (str(spec.event_id[k]), str(spec.network[k]), str(spec.station[k]),
+               str(spec.location[k]), str(spec.channel[k])[:2])
         members = objects[key]
         h = {}
         for name in ("signal", "noise"):
@@ -235,11 +250,11 @@ def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, ever
         w[valid & (w <= 0)] = 0.001
         snr = float(np.mean(h["signal"].data / h["noise"].data))
         groups.append(dict(event_id=key[0], network=key[1], station=key[2], location=key[3],
-                           channel=str(spec.channel.values[k]), snr=float(spec.snr.values[k]), oracle_snr=snr,
-                           snr_relative=abs(float(spec.snr.values[k]) - snr) / snr,
-                           **_compare(spec.signal.values[k], h["signal"].data_logspaced, "signal_"),
-                           **_compare(spec.noise.values[k], h["noise"].data_logspaced, "noise_"),
-                           **_compare(spec.weight.values[k], w, "weight_", absolute=1e-12)))
+                           channel=str(spec.channel[k]), snr=float(spec.snr[k]), oracle_snr=snr,
+                           snr_relative=abs(float(spec.snr[k]) - snr) / snr,
+                           **_compare(spec.signal[k], h["signal"].data_logspaced, "signal_"),
+                           **_compare(spec.noise[k], h["noise"].data_logspaced, "noise_"),
+                           **_compare(spec.weight[k], w, "weight_", absolute=1e-12)))
         objects[key + ("H",)] = (h["signal"], h["noise"])
     return pd.DataFrame(rows), pd.DataFrame(groups), objects, max(checks, default=0.0)
 
@@ -279,15 +294,16 @@ def fits(spec, table, cfg, *, events, receivers, phase, keep=None):
     with the moment coefficient and spreading SourceSpec computes from its medium (`row_medium`)
     and seis's distance; and SourceSpec's derived parameters of seis's own fitted values. With a
     dict `keep`, SourceSpec's station parameters of each fit go in it, by event."""
-    grid = spec.frequency.values
+    spec = arrays(spec)
+    grid = spec.frequency
     k_coeff = cfg.kp if phase == "P" else cfg.ks
     rows = []
     for r in table.itertuples():
         c, coeff, _, _ = row_medium(cfg, r, events, receivers, phase)
-        k = int(np.flatnonzero(spec.combined.values & (spec.event_id.values == r.event_id)
-                               & (spec.network.values == r.network) & (spec.station.values == r.station)
-                               & (spec.location.values == r.location) & (spec.channel.values == r.channel))[0])
-        valid = np.isfinite(spec.signal.values[k]) & np.isfinite(spec.weight.values[k])
+        k = int(np.flatnonzero(spec.combined & (spec.event_id == r.event_id)
+                               & (spec.network == r.network) & (spec.station == r.station)
+                               & (spec.location == r.location) & (spec.channel == r.channel))[0])
+        valid = np.isfinite(spec.signal[k]) & np.isfinite(spec.weight[k])
         stats = AttributeDict(network=r.network, station=r.station, location=r.location, channel=r.channel,
                               instrtype="vel", hypo_dist=r.distance / 1e3, epi_dist=np.nan,
                               coords=AttributeDict(zip(("latitude", "longitude", "elevation"),
@@ -302,11 +318,11 @@ def fits(spec, table, cfg, *, events, receivers, phase, keep=None):
         sp.stats.update(stats)
         sp.stats.event = c.event
         sp.freq_logspaced = grid[valid]
-        sp.data_logspaced = spec.signal.values[k][valid] * geom * coeff
+        sp.data_logspaced = spec.signal[k][valid] * geom * coeff
         sp.data_mag_logspaced = ssp_util.moment_to_mag(sp.data_logspaced)
         weight = Spectrum()
         weight.freq_logspaced = grid[valid]
-        weight.data_logspaced = spec.weight.values[k][valid]
+        weight.data_logspaced = spec.weight[k][valid]
         row = dict(event_id=r.event_id, network=r.network, station=r.station, channel=r.channel,
                    status=r.status, mw=r.mw, fc=r.fc, t_star=r.t_star, frequencies=int(valid.sum()),
                    coefficient=coeff, source_vs=c.event.hypocenter.vs * 1e3, refused_mw=np.nan, refused_fc=np.nan,
@@ -400,13 +416,14 @@ def trapezoid_energy(spec, table, cfg, *, phase, events, receivers):
     spectra, as `test_energy_matches_sourcespec` in seis does: what seis computes by design.
     Returns the energies and the ratios of the noise integral to the signal integral."""
     er = ssp_radiated_energy
-    grid = spec.frequency.values
+    spec = arrays(spec)
+    grid = spec.frequency
     out = []
     for r in table[table.status == 0].itertuples():
-        (k,) = np.flatnonzero(spec.combined.values & (spec.event_id.values == r.event_id)
-                              & (spec.station.values == r.station) & (spec.network.values == r.network)
-                              & (spec.location.values == r.location) & (spec.channel.values == r.channel))
-        u, un, w = spec.signal.values[k], spec.noise.values[k], spec.weight.values[k]
+        (k,) = np.flatnonzero(spec.combined & (spec.event_id == r.event_id)
+                              & (spec.station == r.station) & (spec.network == r.network)
+                              & (spec.location == r.location) & (spec.channel == r.channel))
+        u, un, w = spec.signal[k], spec.noise[k], spec.weight[k]
         # seis's band: the fitted frequencies (signal and weight finite and positive) with a noise
         band = np.isfinite(u) & (u > 0) & np.isfinite(w) & (w > 0) & np.isfinite(un)
         f = grid[band]

@@ -136,7 +136,7 @@ res["catalog_products"] = {
     "moment_tensors": tensors,
 }
 
-top = float(uuss_model(datum=1990.0).depth.values[0])  # model top, m below sea level
+top = float(uuss_model(datum=1990.0).depth.iloc[0])  # model top, m below sea level
 start = hyp["catalogs"]["fixed_terms"].origins
 start = start[start.preferred].set_index("event_id")
 reloc = pickle.load(open(OUT / "relocation.pkl", "rb"))["results"]

@@ -13,7 +13,6 @@ from seis import core, pick
 from seis.core import velocity
 import seis.associate.octo as octo
 import seis.locate.hypoinverse as hypo
-import seis.waveform as wf
 import seis.io as sio
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -39,8 +38,13 @@ def distance(a, b, c, d):
     return gps2dist_azimuth(a, b, c, d)[0] / 1000
 
 
+def each_channel(spool):
+    """The records of a spool, a patch of one channel each, by channel and time."""
+    return [patch for i in sorted(set(spool.get_channels().seed_id)) for patch in spool.select(seed_id=i)]
+
+
 root=DATA/"fdsn"
-st=seis.read(root/"waveforms.mseed")
+st=seis.spool(root/"waveforms.mseed")
 inv=seis.read_inventory(root/"stations.xml")
 minimum=6
 zlim=(0,30000)
@@ -50,41 +54,38 @@ z,vp=[np.fromstring(line,sep=" ")*1000 for line in control[i+2:i+4]]
 table=model=velocity.layered_model(z,vp,vp/1.73)
 # Resolve epochs at both ends of each contiguous span.
 coverage=[]
-for tr in st:
-    h=tr.stats
-    for t in (h.starttime,h.endtime):
-        inv.get_response(tr.id,t)
-    coverage.append(dict(network=h.network,station=h.station,channel=h.channel,location=h.location,
-        start=pd.Timestamp(h.starttime.datetime),end=pd.Timestamp(h.endtime.datetime),rate=h.sampling_rate))
+for patch in each_channel(st):
+    codes={k:patch.get_array(k)[0].as_py() for k in ("network","station","channel","location")}
+    start,end=patch.get_coord("time").min(),patch.get_coord("time").max()
+    for t in (start,end):
+        inv.get_response(patch.get_array("seed_id")[0].as_py(),t)
+    coverage.append(dict(codes,start=pd.Timestamp(start),end=pd.Timestamp(end),rate=patch.tr.sampling_rate))
 spans=pd.DataFrame(coverage)
 spans.to_csv(OUT/"coverage.csv",index=False)
-assert not st.get_gaps()
+assert not len(st.get_gaps())
 assert spans.rate.eq(100).all()
 response=dict(output="VEL",pre_filt=(.3,.6,25,40),water_level=60,zero_mean=False,taper=False)
-def preprocess(stream):
-    return stream.detrend("linear").taper(.05,max_length=1).remove_response(inv,**response)
-
-vel=preprocess(st)
-motion=pd.DataFrame([dict(id=t.id,station=t.stats.station,peak=abs(t.data).max(),
-    usable=np.isfinite(t.data).all() and np.any(t.data!=0)) for t in vel])
+# (A taper of 0.99 s has 100 samples at each end, those of ObsPy's max_length=1.)
+vel=st.detrend("time").taper(time=(.99,"s")).remove_response(inv,**response).load()
+motion=pd.DataFrame([dict(id=p.get_array("seed_id")[0].as_py(),station=p.get_array("station")[0].as_py(),
+    peak=abs(p.data).max(),usable=np.isfinite(p.data).all() and np.any(p.data!=0)) for p in each_channel(vel)])
 motion.to_csv(OUT/"velocity.csv",index=False)
 
 # Prefer the broadband vertical. Keep the accelerometer where it is the only one.
-chosen={}
-for tr in sorted(vel.select(component="Z"),key=lambda tr: tr.stats.channel):
-    chosen.setdefault(tr.stats.station,tr)
-vertical=seis.Stream(list(chosen.values()))
+chosen=vel.select(channel="*Z").get_channels().sort_values(["channel","seed_id"]).drop_duplicates("station").seed_id
+vertical=seis.Spool(vel.select(seed_id=i)[0] for i in chosen)
 reference=obspy.read(root/"waveforms.mseed")
-ref=preprocess(obspy.Stream([reference.select(id=tr.id)[0] for tr in vertical]))
-errors=pd.DataFrame([dict(id=x.id,peak=abs(y.data).max(),relative=abs(x.data-y.data).max()/abs(y.data).max())
+ref=obspy.Stream([reference.select(id=i)[0] for i in chosen]).detrend("linear").taper(.05,max_length=1)
+ref.remove_response(obspy.read_inventory(root/"stations.xml"),**response)
+errors=pd.DataFrame([dict(id=y.id,peak=abs(y.data).max(),relative=abs(x.data[0]-y.data).max()/abs(y.data).max())
                     for x,y in zip(vertical,ref)])
 errors.to_csv(OUT/"response.csv",index=False)
-filtered=vertical.filter("bandpass",freqmin=2,freqmax=15,corners=4,zerophase=False)
+filtered=vertical.tr.filter("bandpass",freqmin=2,freqmax=15,corners=4)
 raw=pick.filterpicker(filtered).sort_values("time").reset_index(drop=True)
 cols=["network","station","location","channel","time","phase_hint","uncertainty","strength"]
 raw[cols].to_csv(OUT/"triggers.csv",index=False)
-associations=octo.associate(raw,inv,table,depth_range=zlim,n_picks=minimum,n_p_picks=minimum,
-    n_s_picks=0,n_p_and_s_picks=0)
+associations=octo.associate(raw,inv,table,depth_range=zlim,min_picks=minimum,min_p_picks=minimum,
+    min_s_picks=0,min_p_and_s_picks=0)
 catalog=core.to_catalog(associations)
 located=hypo.locate(catalog,inv,model)
 details=hypo.origin_table(located).set_index("event_id")
@@ -132,7 +133,7 @@ save("geometry",dict(networks=sorted(sta.network.unique()),
     latitude=[sta.latitude.min(),sta.latitude.max()],
     distance_km=dict(min=dist.min(),median=dist.median(),max=dist.max(),farthest=dist.idxmax()),
     azimuthal_gap=float(np.max(np.diff(np.r_[az,az[0]+360])))))
-model.to_dataframe().to_csv(OUT/"model.csv")
+model.to_csv(OUT/"model.csv",index=False)
 save("settings",dict(zlim=zlim,min_total=minimum,min_p=minimum,min_s=0,min_paired=0,
     response=response,band=[2,15],corners=4,zerophase=False,taper_max_s=1,
     stations=spans.station.nunique(),channels=len(spans.drop_duplicates(["network","station","location","channel"])),
@@ -198,7 +199,7 @@ def match_picks(frame,stage,exact=False):
 raw_errors=match_picks(raw,"raw")
 errors_p=match_picks(assigned,"associated")
 exact=match_picks(assigned,"exact",True)
-save("score",dict(traces=len(st),gaps=len(st.get_gaps()),all_catalog_picks=len(truth_picks),
+save("score",dict(traces=len(spans),gaps=len(st.get_gaps()),all_catalog_picks=len(truth_picks),
     reference=len(review),exact_available=review.exact_available.sum(),raw=len(raw),raw_matches=len(raw_errors),
     associated=len(assigned),matched=len(errors_p),exact_matches=len(exact),extra_picks=len(assigned)-len(errors_p),
     missed=ref.loc[~ref.index.isin(pairs.keys()),"event_id"].tolist(),

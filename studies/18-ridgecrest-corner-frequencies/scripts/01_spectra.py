@@ -38,7 +38,7 @@ def check(criterion, limit, observed, passed, reason):
 data = STUDY / "data/ridgecrest-source"
 catalog = sio.read_events(data / "events.xml")
 inv = seis.read_inventory(data / "stations.xml")
-raw = seis.read(data / "waveforms.mseed")
+raw = seis.spool(data / "waveforms.mseed")
 qc = source.clipped_traces(raw)
 qc.to_csv(out / "clipping.csv", index=False)
 vel = raw.remove_response(inv, output="VEL", pre_filt=(0.1, 0.2, 35, 45))
@@ -68,12 +68,10 @@ ranges = {
 stations = []
 averages = []
 for phase, selection in components.items():
-    subset = seis.Stream(
-        [
-            tr
-            for tr in vel
-            if tr.stats.channel[-1] in selection.get(tr.stats.station, "")
-        ]
+    subset = seis.Spool(
+        patch
+        for station, letters in selection.items()
+        for patch in vel.select(station=station, channel=f"*[{letters}]")
     )
     spec = source.spectra(
         catalog,
@@ -187,7 +185,7 @@ save(
 save(
     "settings.json",
     dict(
-        traces=len(raw),
+        traces=len(qc),
         clipped=qc.clipped.sum(),
         pre_filter=[0.1, 0.2, 35, 45],
         band=[0.5, 30],

@@ -151,7 +151,8 @@ for i, name in enumerate(["Hayward", "Calaveras"], 1):
     plot.extend(dict(sequence=name, error_m=v) for v in error)
     s.update(
         solver=kwargs["solver"],
-        stages=kwargs["iterations"].tolist(),
+        # None: no limit (JSON has no infinity)
+        stages=[[v if np.isfinite(v) else None for v in stage] for stage in kwargs["iterations"].tolist()],
         cid_changed=changed,
         layers=len(kwargs["velocity_model"].depth),
         reference=len(ref),

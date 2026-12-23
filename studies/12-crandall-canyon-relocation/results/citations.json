@@ -12,15 +12,19 @@
     {
       "key": "seis",
       "type": "software",
-      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
       "fields": {
         "author": "Chambers, Derrick",
         "title": "{seis}: Seismology Environment of Integrated Software",
         "year": "2026",
         "url": "https://github.com/seisbrain/seis",
-        "version": "0.1.0"
+        "version": "0.0.1"
       },
       "uses": {
+        "seis": [
+          "scripts/01_pairs.py:12",
+          "scripts/41_oracle_relocation.py:43"
+        ],
         "seis.core": [
           "scripts/01_pairs.py:13"
         ],
@@ -29,34 +33,34 @@
         ],
         "seis.core.velocity": [
           "scripts/01_pairs.py:14",
-          "scripts/41_oracle_relocation.py:44"
+          "scripts/41_oracle_relocation.py:45"
         ],
         "seis.locate": [
           "scripts/01_pairs.py:17",
-          "scripts/41_oracle_relocation.py:43"
+          "scripts/41_oracle_relocation.py:44"
         ],
         "seis.waveform": [
           "scripts/01_pairs.py:18",
-          "scripts/41_oracle_relocation.py:47"
+          "scripts/41_oracle_relocation.py:48"
         ],
         "seis.locate.growclust": [
           "scripts/01_pairs.py:19",
-          "scripts/41_oracle_relocation.py:48"
+          "scripts/41_oracle_relocation.py:49"
         ],
         "seis.locate.hypodd": [
           "scripts/01_pairs.py:20",
-          "scripts/41_oracle_relocation.py:49"
+          "scripts/41_oracle_relocation.py:50"
         ],
         "seis.core.channel_table": [
           "scripts/01_pairs.py:49"
         ],
         "seis.core.velocity.layered_model": [
           "scripts/01_pairs.py:99",
-          "scripts/41_oracle_relocation.py:94"
+          "scripts/41_oracle_relocation.py:95"
         ],
-        "seis.waveform.from_obspy": [
+        "seis.spool": [
           "scripts/01_pairs.py:136",
-          "scripts/41_oracle_relocation.py:100"
+          "scripts/41_oracle_relocation.py:101"
         ],
         "seis.locate.catalog_differential_times": [
           "scripts/01_pairs.py:139",
@@ -68,57 +72,57 @@
           "scripts/41_oracle_relocation.py:107"
         ],
         "seis.locate.events_table": [
-          "scripts/01_pairs.py:239",
+          "scripts/01_pairs.py:241",
           "scripts/41_oracle_relocation.py:110"
         ],
         "seis.core.times.epoch_seconds": [
-          "scripts/01_pairs.py:247"
+          "scripts/01_pairs.py:249"
         ],
         "seis.locate.growclust.DEFAULTS": [
-          "scripts/01_pairs.py:258",
-          "scripts/01_pairs.py:259",
-          "scripts/01_pairs.py:260"
+          "scripts/01_pairs.py:260",
+          "scripts/01_pairs.py:261",
+          "scripts/01_pairs.py:262"
         ],
         "seis.locate.growclust.travel_time_tables": [
-          "scripts/01_pairs.py:280"
+          "scripts/01_pairs.py:282"
         ],
         "seis.locate.growclust.relocate_arrays": [
-          "scripts/01_pairs.py:281"
+          "scripts/01_pairs.py:283"
         ],
         "seis.locate.hypodd.relocate_arrays": [
-          "scripts/01_pairs.py:310"
+          "scripts/01_pairs.py:312"
         ],
         "seis.locate.hypodd.CLUSTER_STATUS": [
-          "scripts/01_pairs.py:321"
+          "scripts/01_pairs.py:323"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/01_pairs.py:357",
+          "scripts/01_pairs.py:359",
           "scripts/41_oracle_relocation.py:355",
           "scripts/41_oracle_relocation.py:142"
         ],
         "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:359",
+          "scripts/01_pairs.py:361",
           "scripts/41_oracle_relocation.py:144"
         ],
         "seis.core._relative.event_numbers": [
-          "scripts/41_oracle_relocation.py:45",
+          "scripts/41_oracle_relocation.py:46",
           "scripts/41_oracle_relocation.py:114"
         ],
         "seis.io": [
-          "scripts/41_oracle_relocation.py:46"
+          "scripts/41_oracle_relocation.py:47"
         ],
         "seis.test.reference.growclust": [
-          "scripts/41_oracle_relocation.py:50"
-        ],
-        "seis.test.reference.hypodd": [
           "scripts/41_oracle_relocation.py:51"
         ],
+        "seis.test.reference.hypodd": [
+          "scripts/41_oracle_relocation.py:52"
+        ],
         "seis.test.reference.growclust.core.read_catalog": [
-          "scripts/41_oracle_relocation.py:52",
+          "scripts/41_oracle_relocation.py:53",
           "scripts/41_oracle_relocation.py:160"
         ],
         "seis.test.reference.hypodd.core._read_reloc": [
-          "scripts/41_oracle_relocation.py:53",
+          "scripts/41_oracle_relocation.py:54",
           "scripts/41_oracle_relocation.py:175"
         ],
         "seis.io.read_velocity_model": [
@@ -149,23 +153,20 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_pairs.py:10",
-          "scripts/01_pairs.py:422",
+          "scripts/01_pairs.py:424",
           "scripts/01_pairs.py:42",
           "scripts/41_oracle_relocation.py:42",
-          "scripts/41_oracle_relocation.py:71",
+          "scripts/41_oracle_relocation.py:72",
           "scripts/41_oracle_relocation.py:224",
           "scripts/41_oracle_relocation.py:428"
         ],
-        "obspy": [
-          "scripts/01_pairs.py:12"
-        ],
         "obspy.signal.cross_correlation.correlate_template": [
           "scripts/01_pairs.py:16",
-          "scripts/01_pairs.py:187"
+          "scripts/01_pairs.py:189"
         ],
-        "seis.waveform.from_obspy": [
+        "seis.spool": [
           "scripts/01_pairs.py:136",
-          "scripts/41_oracle_relocation.py:100"
+          "scripts/41_oracle_relocation.py:101"
         ]
       }
     },
@@ -186,23 +187,20 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_pairs.py:10",
-          "scripts/01_pairs.py:422",
+          "scripts/01_pairs.py:424",
           "scripts/01_pairs.py:42",
           "scripts/41_oracle_relocation.py:42",
-          "scripts/41_oracle_relocation.py:71",
+          "scripts/41_oracle_relocation.py:72",
           "scripts/41_oracle_relocation.py:224",
           "scripts/41_oracle_relocation.py:428"
         ],
-        "obspy": [
-          "scripts/01_pairs.py:12"
-        ],
         "obspy.signal.cross_correlation.correlate_template": [
           "scripts/01_pairs.py:16",
-          "scripts/01_pairs.py:187"
+          "scripts/01_pairs.py:189"
         ],
-        "seis.waveform.from_obspy": [
+        "seis.spool": [
           "scripts/01_pairs.py:136",
-          "scripts/41_oracle_relocation.py:100"
+          "scripts/41_oracle_relocation.py:101"
         ]
       }
     },
@@ -223,52 +221,20 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_pairs.py:10",
-          "scripts/01_pairs.py:422",
+          "scripts/01_pairs.py:424",
           "scripts/01_pairs.py:42",
           "scripts/41_oracle_relocation.py:42",
-          "scripts/41_oracle_relocation.py:71",
+          "scripts/41_oracle_relocation.py:72",
           "scripts/41_oracle_relocation.py:224",
           "scripts/41_oracle_relocation.py:428"
         ],
-        "obspy": [
-          "scripts/01_pairs.py:12"
-        ],
         "obspy.signal.cross_correlation.correlate_template": [
           "scripts/01_pairs.py:16",
-          "scripts/01_pairs.py:187"
+          "scripts/01_pairs.py:189"
         ],
-        "seis.waveform.from_obspy": [
+        "seis.spool": [
           "scripts/01_pairs.py:136",
-          "scripts/41_oracle_relocation.py:100"
-        ]
-      }
-    },
-    {
-      "key": "virtanen2020",
-      "type": "article",
-      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
-      "fields": {
-        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
-        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
-        "journal": "Nature Methods",
-        "volume": "17",
-        "pages": "261--272",
-        "year": "2020",
-        "doi": "10.1038/s41592-019-0686-2"
-      },
-      "uses": {
-        "seis.waveform": [
-          "scripts/01_pairs.py:18",
-          "scripts/41_oracle_relocation.py:47"
-        ],
-        "seis.waveform.from_obspy": [
-          "scripts/01_pairs.py:136",
-          "scripts/41_oracle_relocation.py:100"
-        ],
-        "seis.waveform.correlation_differential_times": [
-          "scripts/01_pairs.py:140",
-          "scripts/01_pairs.py:145",
-          "scripts/41_oracle_relocation.py:107"
+          "scripts/41_oracle_relocation.py:101"
         ]
       }
     },
@@ -289,21 +255,21 @@
       "uses": {
         "seis.locate.growclust": [
           "scripts/01_pairs.py:19",
-          "scripts/41_oracle_relocation.py:48"
+          "scripts/41_oracle_relocation.py:49"
         ],
         "seis.locate.growclust.DEFAULTS": [
-          "scripts/01_pairs.py:258",
-          "scripts/01_pairs.py:259",
-          "scripts/01_pairs.py:260"
+          "scripts/01_pairs.py:260",
+          "scripts/01_pairs.py:261",
+          "scripts/01_pairs.py:262"
         ],
         "seis.locate.growclust.travel_time_tables": [
-          "scripts/01_pairs.py:280"
+          "scripts/01_pairs.py:282"
         ],
         "seis.locate.growclust.relocate_arrays": [
-          "scripts/01_pairs.py:281"
+          "scripts/01_pairs.py:283"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/01_pairs.py:357",
+          "scripts/01_pairs.py:359",
           "scripts/41_oracle_relocation.py:355",
           "scripts/41_oracle_relocation.py:142"
         ]
@@ -326,21 +292,21 @@
       "uses": {
         "seis.locate.growclust": [
           "scripts/01_pairs.py:19",
-          "scripts/41_oracle_relocation.py:48"
+          "scripts/41_oracle_relocation.py:49"
         ],
         "seis.locate.growclust.DEFAULTS": [
-          "scripts/01_pairs.py:258",
-          "scripts/01_pairs.py:259",
-          "scripts/01_pairs.py:260"
+          "scripts/01_pairs.py:260",
+          "scripts/01_pairs.py:261",
+          "scripts/01_pairs.py:262"
         ],
         "seis.locate.growclust.travel_time_tables": [
-          "scripts/01_pairs.py:280"
+          "scripts/01_pairs.py:282"
         ],
         "seis.locate.growclust.relocate_arrays": [
-          "scripts/01_pairs.py:281"
+          "scripts/01_pairs.py:283"
         ],
         "seis.locate.growclust.relocate_tables": [
-          "scripts/01_pairs.py:357",
+          "scripts/01_pairs.py:359",
           "scripts/41_oracle_relocation.py:355",
           "scripts/41_oracle_relocation.py:142"
         ]
@@ -363,16 +329,16 @@
       "uses": {
         "seis.locate.hypodd": [
           "scripts/01_pairs.py:20",
-          "scripts/41_oracle_relocation.py:49"
+          "scripts/41_oracle_relocation.py:50"
         ],
         "seis.locate.hypodd.relocate_arrays": [
-          "scripts/01_pairs.py:310"
+          "scripts/01_pairs.py:312"
         ],
         "seis.locate.hypodd.CLUSTER_STATUS": [
-          "scripts/01_pairs.py:321"
+          "scripts/01_pairs.py:323"
         ],
         "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:359",
+          "scripts/01_pairs.py:361",
           "scripts/41_oracle_relocation.py:144"
         ]
       }
@@ -393,17 +359,37 @@
       "uses": {
         "seis.locate.hypodd": [
           "scripts/01_pairs.py:20",
-          "scripts/41_oracle_relocation.py:49"
+          "scripts/41_oracle_relocation.py:50"
         ],
         "seis.locate.hypodd.relocate_arrays": [
-          "scripts/01_pairs.py:310"
+          "scripts/01_pairs.py:312"
         ],
         "seis.locate.hypodd.CLUSTER_STATUS": [
-          "scripts/01_pairs.py:321"
+          "scripts/01_pairs.py:323"
         ],
         "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:359",
+          "scripts/01_pairs.py:361",
           "scripts/41_oracle_relocation.py:144"
+        ]
+      }
+    },
+    {
+      "key": "virtanen2020",
+      "type": "article",
+      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
+      "fields": {
+        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
+        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
+        "journal": "Nature Methods",
+        "volume": "17",
+        "pages": "261--272",
+        "year": "2020",
+        "doi": "10.1038/s41592-019-0686-2"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/01_pairs.py:136",
+          "scripts/41_oracle_relocation.py:101"
         ]
       }
     },
@@ -467,10 +453,10 @@
       },
       "uses": {
         "seis.locate.hypodd.relocate_arrays": [
-          "scripts/01_pairs.py:310"
+          "scripts/01_pairs.py:312"
         ],
         "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:359",
+          "scripts/01_pairs.py:361",
           "scripts/41_oracle_relocation.py:144"
         ]
       }

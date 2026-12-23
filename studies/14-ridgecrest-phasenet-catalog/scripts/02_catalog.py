@@ -181,10 +181,10 @@ events = octo.associate(
     inv,
     (6000.0, 6000.0 / 1.73),
     depth_range=(0, 30000),
-    n_picks=8,
-    n_p_picks=4,
-    n_s_picks=2,
-    n_p_and_s_picks=2,
+    min_picks=8,
+    min_p_picks=4,
+    min_s_picks=2,
+    min_p_and_s_picks=2,
 )
 assoc = perf_counter()
 depth, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000

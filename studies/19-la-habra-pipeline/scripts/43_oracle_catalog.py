@@ -99,7 +99,7 @@ z, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
 model = velocity.layered_model(z, vp, vp / 1.73)
 picks = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location": str}, parse_dates=["time"],
                     usecols=["resource_id", "network", "station", "location", "channel", "phase_hint", "time"])
-options = dict(depth_range=(0.0, 25000.0), n_picks=8, n_p_picks=4, n_s_picks=2, n_p_and_s_picks=2)
+options = dict(depth_range=(0.0, 25000.0), min_picks=8, min_p_picks=4, min_s_picks=2, min_p_and_s_picks=2)
 work = Path(tempfile.mkdtemp(prefix="seis-octo-"))  # PyOcto's table files
 recorder = co.Octo(work)
 with recorder.record():
@@ -110,12 +110,12 @@ assert events.picks[["event_id", "resource_id", "station", "phase_hint", "time"]
 TRIAL = 6000.0
 located = hypo.locate(events, inv, model, trial_depth=TRIAL)
 assert origins_csv(located) == (OUT / "hypo.csv").read_text()
-st = seis.read(DATA / "waveforms.mseed")
+st = seis.spool(DATA / "waveforms.mseed")
 windows = []
 for event in core.to_catalog(located):
     for phase in ("P", "S"):
         windows.extend(wf.trim_to(st, event, phase=phase, pre=2.0, post=3.0))
-filtered = seis.Stream(windows).filter("bandpass", freqmin=2.0, freqmax=12.0, zerophase=True)
+filtered = seis.Spool(windows).pass_filter(time=(2.0, 12.0)).load()
 ct = locate.catalog_differential_times(located).assign(cc=0.0)
 cc = wf.correlation_differential_times(located, filtered, pre=0.25, post=0.75, max_lag=0.2)
 strong = cc[cc.cc >= 0.6]
@@ -124,10 +124,10 @@ GROW = dict(min_cc=0.6, min_good=3)
 relocated = grow.relocate(located, inv, model, differential_times=times, seed=1, **GROW)
 assert origins_csv(relocated) == (OUT / "grow.csv").read_text()
 del windows, filtered
-polar = pick.polarity(st.select(component="Z"), located, pick_uncertainty=0.02, pick_offset=0.0)
+polar = pick.polarity(st.select(channel="*Z"), located, pick_uncertainty=0.02, pick_offset=0.0)
 assert polar.picks[["event_id", "station", "time", "phase_hint", "polarity"]].to_csv(index=False) == (
     OUT / "polarity.csv").read_text()
-YHS = dict(bad_fraction=0.05, max_distance=120000.0, max_takeoff_gap=90, max_azimuthal_gap=360, n_trials=30,
+YHS = dict(bad_fraction=0.05, max_station_distance=120000.0, max_takeoff_gap=90, max_azimuthal_gap=360, n_trials=30,
            grid_spacing=5.0, cutoff_angle=45.0, min_multiple_probability=0.1, sp_noise=0.3, min_observations=5)
 solutions = hash.focal_mechanisms(polar, inv, model, **YHS)
 MECH = ["event_id", "strike_1", "dip_1", "rake_1", "quality", "misfit", "station_polarity_count"]
@@ -218,7 +218,7 @@ location["verdict"] = (
     f"test's tolerances on every input as Hypoinverse read it, {legacy['events'] - legacy['events_within']} in legacy mode)")
 # The rebuild changes nothing else: on the model's top 20 layers, the unchanged build (as seis's
 # scripts/build_reference.sh builds it and as 41_ builds it) and the NLYR=64 build write the same archive.
-top20 = model.isel(depth=slice(0, 20))
+top20 = model.iloc[:20]
 arcs = {}
 for build in ("reference", "nlyr20", "nlyr64"):
     with tempfile.TemporaryDirectory() as wd:
@@ -293,7 +293,7 @@ assert vzfine_f64 == vzfine, "the double-precision build writes the same rounded
 with tempfile.TemporaryDirectory() as wd:
     (Path(wd) / "vzfine.txt").write_text(vzfine)
     rounded = sio.read_velocity_model(Path(wd) / "vzfine.txt", format="growclust.vzmodel", datum=datum,
-                                      vpvs_factor=1.73)
+                                      vp_vs_ratio=1.73)
 seis_rounded = seis_growclust(grow.relocate(located, inv, rounded, differential_times=times, seed=1, **GROW))
 mine_grow = seis_growclust(relocated)
 pairs = {"original": (mine_grow, original_grow),

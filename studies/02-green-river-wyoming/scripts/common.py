@@ -117,14 +117,32 @@ def p_picks_with_phase(tables):
 
 
 def read_event_stream(comcat_id):
-    import seis
+    """An event's records, as ObsPy's stream (its `merge` fills gaps with zeros)."""
+    import obspy
 
     f = DATA / "waveforms" / f"{comcat_id}.mseed"
     if not f.exists() or f.stat().st_size == 0:
         return None
     # network XH's records of 1995 are left out: the archive holds their decimals (float32) as
     # integers, values near +/-1e9 that are no counts (data/SOURCE.md)
-    return seis.Stream([tr for tr in seis.read(str(f)) if tr.stats.network != "XH"])
+    return obspy.Stream([tr for tr in obspy.read(str(f)) if tr.stats.network != "XH"])
+
+
+def tapered(spool, max_length=1.0):
+    """Every record with its ends tapered over 5 % of its length, `max_length` (s) at most, as
+    ObsPy's `taper(0.05, max_length=max_length)` does, whose tapers of n samples span n - 1 steps."""
+    import seis
+
+    def taper(patch):
+        time = patch.get_coord("time")
+        rate = np.timedelta64(1, "s") / time.step
+        samples = int(len(time) * 0.05)
+        if max_length is not None:
+            samples = min(samples, int(max_length * rate))
+        # A taper of one sample sets the end to zero; seis takes no taper of length zero.
+        return patch.taper(time=(max(samples - 1, 0.001) / rate, "s")) if samples else patch
+
+    return seis.Spool(taper(p) for p in spool if p.size)
 
 
 def plot_data(name, **values):

@@ -116,14 +116,14 @@ summ["collapses"] = {
 KW = dict(
     max_azimuthal_gap=180.0,
     max_takeoff_gap=90.0,
-    max_distance=300000.0,
+    max_station_distance=300000.0,
     min_observations=6,
 )
 caught = []
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
     res = hash.focal_mechanisms(cat_m, inv, model, **KW)
-    inp = hash.focal_mechanism_inputs(cat_m, inv, model, max_distance=300000.0)
+    inp = hash.focal_mechanism_inputs(cat_m, inv, model, max_station_distance=300000.0)
 caught += [(x.category.__name__, str(x.message)[:300]) for x in w]
 fm = core.to_tables(res).focal_mechanisms
 fm = fm[fm.preferred].set_index("event_id")
@@ -167,7 +167,7 @@ with warnings.catch_warnings(record=True) as w:
         model,
         max_azimuthal_gap=300.0,
         max_takeoff_gap=90.0,
-        max_distance=450000.0,
+        max_station_distance=450000.0,
         min_observations=6,
     )
 caught += [(x.category.__name__, str(x.message)[:300]) for x in w]

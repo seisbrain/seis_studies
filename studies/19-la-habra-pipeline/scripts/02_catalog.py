@@ -7,7 +7,6 @@ from time import perf_counter
 import json
 
 import numpy as np
-from obspy import UTCDateTime
 import pandas as pd
 import seis
 from seis import core, locate, pick, source
@@ -66,7 +65,7 @@ picks = pd.read_csv(
     ],
 )
 options = dict(
-    depth_range=(0.0, 25000.0), n_picks=8, n_p_picks=4, n_s_picks=2, n_p_and_s_picks=2
+    depth_range=(0.0, 25000.0), min_picks=8, min_p_picks=4, min_s_picks=2, min_p_and_s_picks=2
 )
 events = octo.associate(picks, inv, model, **options)
 origins(events, "octo")
@@ -77,15 +76,13 @@ elapsed("association")
 located = hypo.locate(events, inv, model, trial_depth=6000.0)
 origins(located, "hypo")
 elapsed("location")
-st = seis.read(DATA / "waveforms.mseed")
+st = seis.spool(DATA / "waveforms.mseed")
 windows = []
 for event in core.to_catalog(located):
-    # trim_to expects a single event per trace.
+    # trim_to expects a single event per record.
     for phase in ("P", "S"):
         windows.extend(wf.trim_to(st, event, phase=phase, pre=2.0, post=3.0))
-filtered = seis.Stream(windows).filter(
-    "bandpass", freqmin=2.0, freqmax=12.0, zerophase=True
-)
+filtered = seis.Spool(windows).pass_filter(time=(2.0, 12.0)).load()
 ct = locate.catalog_differential_times(located).assign(cc=0.0)
 cc = wf.correlation_differential_times(
     located, filtered, pre=0.25, post=0.75, max_lag=0.2
@@ -103,19 +100,19 @@ relocated = grow.relocate(
 origins(relocated, "grow")
 elapsed("relocation")
 
-verticals = [ch for net in inv for sta in net for ch in sta if ch.code.endswith("Z")]
+verticals = [ch for net in inv.to_obspy() for sta in net for ch in sta if ch.code.endswith("Z")]
 assert all(
     ch.dip == -90 and ch.response.instrument_sensitivity.value > 0 for ch in verticals
 )
 polar = pick.polarity(
-    st.select(component="Z"), located, pick_uncertainty=0.02, pick_offset=0.0
+    st.select(channel="*Z"), located, pick_uncertainty=0.02, pick_offset=0.0
 )
 polar.picks[["event_id", "station", "time", "phase_hint", "polarity"]].to_csv(
     OUT / "polarity.csv", index=False
 )
 yhs = dict(
     bad_fraction=0.05,
-    max_distance=120000.0,
+    max_station_distance=120000.0,
     max_takeoff_gap=90,
     max_azimuthal_gap=360,
     n_trials=30,
@@ -141,22 +138,24 @@ elapsed("mechanisms")
 
 
 def velocity_records(raw, inventory, hh=False):
-    clips = source.clipped_traces(raw)
-    mask = clips.clipped.to_numpy().copy()
-    if hh:
-        mask |= np.array([np.max(np.abs(t.data)) >= 8e6 for t in raw])
-    good = seis.Stream([t for t, bad in zip(raw, mask) if not bad])
-    return (
-        good.remove_response(inventory, output="VEL", pre_filt=(0.1, 0.2, 25, 35)),
-        int(mask.sum()),
-        int(clips.clipped.sum()),
+    good, clipped, flat = [], 0, 0
+    for patch in raw:
+        flat_tops = source.clipped_traces(patch).clipped.to_numpy()
+        bad = flat_tops | (hh and np.abs(patch.data).max(axis=1) >= 8e6)
+        clipped, flat = clipped + int(bad.sum()), flat + int(flat_tops.sum())
+        if not bad.all():
+            good.append(patch.select(channel=~bad))
+    vel = seis.Spool(good).remove_response(
+        inventory, output="VEL", pre_filt=(0.1, 0.2, 25, 35)
     )
+    return vel.load(), clipped, flat
 
 
 rows = []
 for e in core.to_catalog(located):
     t = e.preferred_origin().time
-    raw = st.slice(t - 15, t + 45)
+    # The samples nearest to the ends, as ObsPy's `slice` takes them (100 Hz records).
+    raw = st.select(time=tuple(np.datetime64((t + s).ns, "ns") for s in (-15.005, 45.005)))
     vel, bad, flat = velocity_records(raw, inv, hh=True)
     wa = source.wood_anderson(vel)
     ml = source.local_magnitudes(e, inv, wa)
@@ -173,15 +172,14 @@ for e in core.to_catalog(located):
 pd.DataFrame(rows).to_csv(OUT / "ml.csv", index=False)
 elapsed("local_magnitude")
 # Select the largest automatic ML near the strong-motion record centre.
-hn = seis.read(DATA / "waveforms_hn_mainshock.mseed")
+hn = seis.spool(DATA / "waveforms_hn_mainshock.mseed")
 hn_inv = seis.read_inventory(DATA / "stations_hn.xml")
+record = hn.get_channels().iloc[0]
 subset = located.origins.query("preferred").set_index("event_id")
 inside = [
     r
     for r in rows
-    if hn[0].stats.starttime
-    < UTCDateTime(subset.loc[r["event_id"], "time"].to_pydatetime(warn=False))
-    < hn[0].stats.endtime
+    if record.starttime < subset.loc[r["event_id"], "time"] < record.endtime
     and r["ml"] is not None
 ]
 main = located.select([max(inside, key=lambda r: r["ml"])["event_id"]])

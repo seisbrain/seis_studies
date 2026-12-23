@@ -40,6 +40,7 @@ import numpy as np
 import pandas as pd
 import obsplus
 from obspy.geodetics import gps2dist_azimuth
+import seis
 from seis import locate
 from seis.core import velocity
 from seis.core._relative import event_numbers
@@ -97,9 +98,8 @@ for event in cat:
     ids = {p.resource_id for p in event.picks}
     for o in event.origins:
         o.arrivals = [a for a in o.arrivals if a.pick_id in ids]
-filtered = wf.from_obspy(ds.waveform_client.get_waveforms()).filter(
-    "bandpass", freqmin=2, freqmax=12, corners=4, zerophase=True)
-selection = dict(max_separation=100000, min_links=1)
+filtered = seis.spool(ds.waveform_client.get_waveforms()).pass_filter(time=(2, 12), corners=4)
+selection = dict(max_separation=100000, min_observations=1)
 settings = dict(**selection, pre=.25, post=1., max_lag=.30, combine="mean", channels={"P": "Z", "S": "NE"})
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
@@ -108,9 +108,9 @@ with warnings.catch_warnings():
 good = cc[cc.cc >= .6]
 inputs = {"catalog": ct, "combined": pd.concat([ct, good], ignore_index=True)}
 ev = locate.events_table(cat)
-grow_options = dict(max_station_distance=200000, max_rms=.3, rmedmax=.2, distmax=15000, distmax2=12000)
+grow_options = dict(max_pair_station_distance=200000, max_rms=.3, rmedmax=.2, distmax=15000, distmax2=12000)
 schedule = [(4, 1, .5, -9, -9000, 1, .5, -9, -9000, 70), (4, 1, .5, 6, -9000, 1, .5, 6, -9000, 70)]
-dd_options = dict(max_distance=200000, min_obs_ct=4, min_obs_cc=0, iterations=schedule, solver="svd")
+dd_options = dict(max_centroid_distance=200000, min_obs_ct=4, min_obs_cc=0, iterations=schedule, solver="svd")
 numbers = event_numbers(cat)
 by_number = {v: k for k, v in numbers.items()}
 
@@ -349,7 +349,7 @@ with tempfile.TemporaryDirectory() as tmp:
             w = Path(tempfile.mkdtemp(dir=tmp))
             single = growclust_original(times, opts, w)
             datum = float(pd.read_csv(w / "stlist.txt", sep=r"\s+", header=None)[3].mean())
-            fine = sio.read_velocity_model(w / "vzfine.txt", format="growclust.vzmodel", datum=datum, vpvs_factor=0.0)
+            fine = sio.read_velocity_model(w / "vzfine.txt", format="growclust.vzmodel", datum=datum, vp_vs_ratio=0.0)
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 r = grow.relocate_tables(ev, inv, fine, differential_times=times, **(grow_options | opts))

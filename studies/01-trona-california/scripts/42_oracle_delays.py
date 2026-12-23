@@ -38,7 +38,7 @@ from scipy.spatial.distance import squareform  # noqa: E402
 import seis  # noqa: E402
 import seis.waveform as wf  # noqa: E402
 from seis import locate  # noqa: E402
-from common import OUT, ROOT, batches, load_tables, xy  # noqa: E402
+from common import OUT, ROOT, band_passed, batches, load_tables, tapered, xy  # noqa: E402
 
 warnings.simplefilter("ignore")
 PRE, POST, MAX_LAG = (wf.DEFAULTS[k] for k in ("pre", "post", "max_lag"))
@@ -102,8 +102,8 @@ for name, p in PICKS.items():
         by_channel.setdefault((p.network, p.station, p.location, p.channel[:2] + component), []).append(name)
 best = {}  # (pick, component) -> margin, samples, first sample's index, pick position, rate, trace length
 for batch_ids, st in batches():
-    proc = st.detrend("linear").taper(0.05, max_length=1.0).filter("bandpass", freqmin=1.5, freqmax=15.0, zerophase=True)
-    for tr in proc:
+    proc = band_passed(tapered(st.detrend("time")), 1.5, 15.0)
+    for tr in proc.to_obspy():
         s = tr.stats
         start, end, rate = ns(s.starttime), ns(s.endtime), s.sampling_rate
         for name in by_channel.get((s.network, s.station, s.location, s.channel), ()):
@@ -193,30 +193,32 @@ requests = {}
 for path in sorted(glob.glob(str(ROOT / "data/waveform_requests/events/req_*"))):
     with open(path) as fh:
         requests[fh.readline().split()[4]] = path.replace("waveform_requests/events", "waveforms/events") + ".mseed"
-stream = seis.Stream()
+records = []
 for t in ev.time:
     path = requests.get((pd.Timestamp(t) - pd.Timedelta("10s")).strftime("%Y-%m-%dT%H:%M:%S.%f"))
     if path:
-        stream += seis.read(path).select(station=STA, channel="HHZ")
+        records.extend(seis.spool(path).select(station=STA, channel="HHZ"))
 p_picks = tables.picks[tables.picks.event_id.isin(ev.event_id) & (tables.picks.station == STA)
                        & (tables.picks.phase_hint == "P")]
-windows = wf.trim_to(stream, p_picks, pre=2.0, post=6.0).detrend("linear").taper(0.05).filter(
-    "bandpass", freqmin=2.0, freqmax=12.0, zerophase=True)
+windows = wf.trim_to(seis.Spool(records), p_picks, pre=2.0, post=6.0).detrend("time")
+windows = band_passed(tapered(windows, None), 2.0, 12.0)
 fam = wf.cluster(windows, max_lag=MAX_LAG, min_cc=0.7, linkage="average")
-sizes = pd.Series(fam.cluster.values).value_counts()
+sizes = pd.Series(fam.traces.cluster.to_numpy()).value_counts()
 committed = json.loads((OUT / f"swarm_cluster_{STA}.json").read_text())
 assert (len(windows), len(sizes)) == (committed["n_traces"], committed["n_clusters"])
 assert {str(k): int(v) for k, v in sizes.items()}.items() >= committed["largest"].items()
-assert float(np.median(np.abs(fam.time_shift.values))) == committed["median_abs_shift_s"]
+assert float(np.median(np.abs(fam.traces.time_shift))) == committed["median_abs_shift_s"]
 
 n = len(windows)
-starts = [(ns(tr.stats.starttime) - ns(tr.stats.window.reference_time)) / 1e9 for tr in windows]
+starts = [(w.get_array("time")[0] - w.get_array("reference_time")[0]) / np.timedelta64(1, "s") for w in windows]
+rates = [np.timedelta64(1, "s") / w.get_coord("time").step for w in windows]
+fam_lag, fam_status = fam.pairs.get_array("lag"), fam.pairs.get_array("status")
 rows, obspy_cc = [], np.full((n, n), np.nan)
 for i in range(n):
     for j in range(i + 1, n):
-        a, b = np.asarray(windows[i].data, float), np.asarray(windows[j].data, float)
-        rate = windows[i].stats.sampling_rate
-        assert len(a) == len(b) and rate == windows[j].stats.sampling_rate, "windows of one length and rate"
+        a, b = np.asarray(windows[i].data[0], float), np.asarray(windows[j].data[0], float)
+        rate = rates[i]
+        assert len(a) == len(b) and rate == rates[j], "windows of one length and rate"
         pad = round(MAX_LAG * rate)
         # the first window's samples that stay inside the second at every lag: pad to len - pad. The
         # lag is the second's delay behind the first, the sign of the cluster's
@@ -226,8 +228,8 @@ for i in range(n):
         d, peak, how = refine(f, k) if measured else (np.nan, np.nan, "")
         if measured:
             obspy_cc[i, j] = obspy_cc[j, i] = peak
-        rows.append(dict(trace=i, other=j, cc=fam.cc.values[i, j], lag=fam.lag.values[i, j],
-                         status=int(fam.status.values[i, j]), obspy_measured=measured, obspy_cc=peak,
+        rows.append(dict(trace=i, other=j, cc=fam.pairs.data[i, j], lag=fam_lag[i, j],
+                         status=int(fam_status[i, j]), obspy_measured=measured, obspy_cc=peak,
                          obspy_lag=starts[j] - starts[i] + (k + d - pad) / rate, refinement=how))
 families = pd.DataFrame(rows)
 families["lag_difference"] = families.obspy_lag - families.lag
@@ -248,7 +250,7 @@ def same_partition(u, v):
     return bool(all(len(set(v[u == i])) == 1 for i in set(u)) and all(len(set(u[v == i])) == 1 for i in set(v)))
 
 
-tree, scipy_clusters = dendrogram(fam.cc.values.copy())
+tree, scipy_clusters = dendrogram(np.array(fam.pairs.data))
 obspy_tree, obspy_clusters = dendrogram(obspy_cc.copy())
 both = families[families.status == 0]
 r = report["families"] = dict(
@@ -257,10 +259,10 @@ r = report["families"] = dict(
     by_refinement=both.refinement.value_counts().to_dict(),
     largest_lag_difference_s=float(both.lag_difference.abs().max()),
     largest_cc_difference=float(both.cc_difference.abs().max()),
-    scipy_linkage_largest_difference=float(np.abs(tree - fam.linkage.values).max()),
-    obspy_linkage_largest_difference=float(np.abs(obspy_tree - fam.linkage.values).max()),
-    scipy_same_clusters=same_partition(scipy_clusters, fam.cluster.values),
-    obspy_same_clusters=same_partition(obspy_clusters, fam.cluster.values),
+    scipy_linkage_largest_difference=float(np.abs(tree - fam.linkage).max()),
+    obspy_linkage_largest_difference=float(np.abs(obspy_tree - fam.linkage).max()),
+    scipy_same_clusters=same_partition(scipy_clusters, fam.traces.cluster.to_numpy()),
+    obspy_same_clusters=same_partition(obspy_clusters, fam.traces.cluster.to_numpy()),
     tolerance="the same pairs measured, lags and cc within 1e-9 (s); SciPy's dendrogram within 1e-12 and the "
               "same clusters, from seis's cc and from those here")
 r["check"] = "passed" if (
