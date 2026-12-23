@@ -8,13 +8,13 @@ import json
 import numpy as np
 import pandas as pd
 from obspy.geodetics import gps2dist_azimuth
+from scipy.signal import butter,sosfiltfilt
 import obsplus
 import obspy
 from seis import core
 from seis.core import velocity
 import seis
 from seis import source
-import seis.waveform as wf
 
 STUDY = Path(__file__).resolve().parents[1]
 DATA = STUDY / "data"
@@ -85,7 +85,7 @@ save("selection",dict(readings=len(audit),stations=len(channels.drop_duplicates(
 
 model=velocity.layered_model([0.],[6100.],[3500.])
 response=dict(output="VEL",pre_filt=(.15,.3,16,19),water_level=60)
-band=dict(freqmin=.3,freqmax=16,corners=4,zerophase=True)
+band=dict(freqmin=.3,freqmax=16,corners=4)
 all_records=ds.waveform_client.get_waveforms()
 peaks=[]
 fits=[]
@@ -96,10 +96,14 @@ for e in cat:
     eid=str(e.resource_id)
     o=e.preferred_origin()
     records=obspy.Stream([tr for tr in all_records if tr.stats.starttime<=o.time<=tr.stats.endtime])
-    raw=wf.from_obspy(records)
+    raw=seis.spool(records)
     clipped=source.clipped_traces(raw)
-    vel=raw.remove_response(inv,**response).filter("bandpass",**band)
-    independent=records.copy().remove_response(inv,**response).filter("bandpass",**band)
+    vel=raw.remove_response(inv,**response).pass_filter(time=(band["freqmin"],band["freqmax"]),corners=band["corners"]).load()
+    independent=records.copy().remove_response(inv,**response)
+    for tr in independent:
+        # SciPy's zero-phase filter pads the ends of a record as seis's does; ObsPy's does not.
+        tr.data=sosfiltfilt(butter(band["corners"],[band["freqmin"],band["freqmax"]],"band",output="sos",
+                                   fs=tr.stats.sampling_rate),tr.data)
     motion=source.peak_ground_motion(vel)
     for r in motion.itertuples():
         seed=".".join([r.network,r.station,r.location,r.channel])
@@ -113,7 +117,7 @@ for e in cat:
     # Require both phases at a recorded station, matching by network and station.
     first=selected[eid]
     keep={}
-    for n,s in sorted({(t.stats.network,t.stats.station) for t in vel}):
+    for n,s in sorted(set(zip(clipped.network,clipped.station))):
         if (n,s,"P") in first and (n,s,"S") in first:
             keep[n,s]={ph:first[n,s,ph].time for ph in "PS"}
             windows.append(dict(event_id=eid,network=n,station=s,
@@ -123,8 +127,8 @@ for e in cat:
     event.preferred_origin_id=event.origins[0].resource_id
     event.picks=[p for (n,s,ph),p in first.items() if (n,s) in keep]
     sample_cat=obspy.Catalog([event])
-    clean=seis.Stream([t for t,bad in zip(vel,clipped.clipped) if not bad
-                       and (t.stats.network,t.stats.station) in keep])
+    clean=seis.Spool([vel.select(network=r.network,station=r.station,location=r.location,channel=r.channel)[0]
+                      for r in clipped.itertuples() if not r.clipped and (r.network,r.station) in keep])
     wa=source.wood_anderson(clean)
     local=source.local_magnitudes(sample_cat,inv,wa)[0]
     for amp in local.amplitudes:
@@ -141,9 +145,9 @@ for e in cat:
         fc_min=.5,fc_max=14,t_star_min=.001,t_star_max=.25)
     fits.append(fit)
     if eid==collapse:
-        collapse_data=(o,wf.to_obspy(clean),keep)
+        collapse_data=(o,clean.to_obspy(),keep)
 pd.DataFrame(wood_peaks).to_csv(OUT/"wood_anderson.csv",index=False)
-save("settings",dict(response=response,band=band,ml_window=15,noise_pre=6,signal_pre=1,
+save("settings",dict(response=response,band=dict(**band,zerophase=True),ml_window=15,noise_pre=6,signal_pre=1,
     window=5,band_fit=[.5,14],t_star=[.001,.25],vp=6100,vs=3500,density=2500,
     radiation=.62,free_surface=2,spreading_exponent=1,radius_constant=.3724,
     weak_snr=3,scaling_MPa=[.1,1,10],reference="SourceSpec 1.8 TNC"))
@@ -311,7 +315,7 @@ fc=events.loc[events.event_id==collapse,"fc"].item()
 check("Collapse corner (Hz)",f"<{others:.6g}",fc,fc<others,"Median of seven other event corners")
 for label,col,limit in [("PPV relative error","relative",1e-6),("Peak time error (samples)","sample_error",1)]:
     v=ppv[col].max()
-    check(label,f"≤{limit}",v,v<=limit,"ObsPy filtering and direct absolute maxima")
+    check(label,f"≤{limit}",v,v<=limit,"SciPy filtering and direct absolute maxima")
 ok=ppv[ppv.relative.le(1e-6)&ppv.sample_error.le(1)]
 check("Passing trace coverage","≥12",len(ok),len(ok)>=12,"All checked records")
 check("Network coverage","2",ok.network.nunique(),ok.network.nunique()==2,"UU and TA")

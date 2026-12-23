@@ -28,10 +28,10 @@ import obspy
 import pandas as pd
 import yaml
 from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
+from scipy.signal import butter, sosfiltfilt
 import seis
 from seis import source
 from seis.core import velocity
-import seis.waveform as wf
 
 sys.path.insert(0, str(Path(__file__).parent))
 import sourcespec_oracle as sso  # noqa: E402
@@ -75,20 +75,20 @@ for e in cat:
     eid = str(e.resource_id)
     o = e.preferred_origin()
     records = obspy.Stream([tr for tr in all_records if tr.stats.starttime <= o.time <= tr.stats.endtime])
-    raw = wf.from_obspy(records)
+    raw = seis.spool(records)
     clipped = source.clipped_traces(raw)
-    unfiltered = raw.remove_response(inv, **response)
-    vel = unfiltered.filter("bandpass", **band)
+    unfiltered = raw.remove_response(inv, **response).load()
+    vel = unfiltered.pass_filter(time=(band["freqmin"], band["freqmax"]), corners=band["corners"]).load()
     first = selected[eid]
-    keep = {(n, s) for n, s in {(t.stats.network, t.stats.station) for t in vel}
+    keep = {(n, s) for n, s in set(zip(clipped.network, clipped.station))
             if (n, s, "P") in first and (n, s, "S") in first}
     event = obspy.core.event.Event(resource_id=eid, origins=[obspy.core.event.Origin(
         time=o.time, latitude=o.latitude, longitude=o.longitude, depth=o.depth)])
     event.preferred_origin_id = event.origins[0].resource_id
     event.picks = [p for (n, s, ph), p in first.items() if (n, s) in keep]
     sample_cat = obspy.Catalog([event])
-    clean = seis.Stream([t for t, bad in zip(vel, clipped.clipped) if not bad
-                         and (t.stats.network, t.stats.station) in keep])
+    clean = seis.Spool([vel.select(network=r.network, station=r.station, location=r.location, channel=r.channel)[0]
+                        for r in clipped.itertuples() if not r.clipped and (r.network, r.station) in keep])
     wa = source.wood_anderson(clean)
     local = source.local_magnitudes(sample_cat, inv, wa)[0]
     spec = source.spectra(sample_cat, clean, phase="S", window_length=5, signal_pre_time=1,
@@ -96,8 +96,11 @@ for e in cat:
     fit = source.fit_spectra(sample_cat, inv, model, spec, weighting="noise", density=2500,
                              free_surface=2, s_radiation=.62, geometric_spreading="r_power_n",
                              spreading_exponent=1, fc_min=.5, fc_max=14, t_star_min=.001, t_star_max=.25)
-    runs[eid] = dict(origin=o, records=records, unfiltered=unfiltered, vel=vel, clean=clean, wa=wa, keep=keep,
-                     local=local, spec=spec, fit=fit)
+    # (The oracles work on ObsPy's traces of seis's samples.)
+    records, unfiltered, vel, clean_traces, wa = (
+        s.sort() for s in (records, *(s.to_obspy() for s in (unfiltered, vel, clean, wa))))
+    runs[eid] = dict(origin=o, records=records, unfiltered=unfiltered, vel=vel, clean=clean_traces, wa=wa, keep=keep,
+                     spool=clean, local=local, spec=spec, fit=fit)
 all_fits = pd.concat([r["fit"] for r in runs.values()], ignore_index=True)
 params = source.source_parameters(all_fits)
 
@@ -271,7 +274,7 @@ with tempfile.TemporaryDirectory(prefix="inputs-", dir=scratch) as inputs:
         (inputs / "stations" / path.name).symlink_to(path)
     for eid, r in runs.items():
         number = eid.split("/")[-1]
-        wf.to_obspy(r["clean"]).write(str(inputs / f"{number}.mseed"), format="MSEED", encoding="FLOAT64",
+        r["clean"].write(str(inputs / f"{number}.mseed"), format="MSEED", encoding="FLOAT64",
                                       reclen=4096)
         captures["velocity", eid] = sourcespec_run(OPTIONS, [inputs / f"{number}.mseed"], inputs / "stations.xml", eid)
         files = [one for t in r["clean"] for one in (DATA / "waveforms").glob(
@@ -300,7 +303,7 @@ for eid, r in runs.items():
     event.preferred_origin_id = event.origins[0].resource_id
     event.picks = [p for (n, s_, ph), p in selected[eid].items() if (n, s_) in r["keep"]]
     for g in grid_starts:
-        spec = source.spectra(obspy.Catalog([event]), r["clean"], phase="S", window_length=5, signal_pre_time=1,
+        spec = source.spectra(obspy.Catalog([event]), r["spool"], phase="S", window_length=5, signal_pre_time=1,
                               noise_pre_time=6, freqmin=g, freqmax=14)
         grid_fit[eid, g] = source.fit_spectra(obspy.Catalog([event]), inv, model, spec, **FIT).set_index(
             ["network", "station"])
@@ -363,8 +366,8 @@ def experiments(run, eid, capture):
                 counts = raw[seed]
                 t0, t1 = (obspy.UTCDateTime(ns=int(capture[f"trace|{seed}|{w}"][0])) for w in ("N1", "S2"))
                 window = counts.copy().trim(t0, t1)
-                whole = source.clipped_traces(wf.from_obspy(obspy.Stream([counts])))
-                part = source.clipped_traces(wf.from_obspy(obspy.Stream([window])))
+                whole = source.clipped_traces(obspy.Stream([counts]))
+                part = source.clipped_traces(obspy.Stream([window]))
                 data = np.asarray(counts.data, dtype=np.float64)
                 clipping.append(dict(event_id=eid, seed=seed, sourcespec=reasons[seed],
                                      seis_whole=bool(whole.clipped[0]), seis_whole_flat=int(whole.flat_samples[0]),
@@ -467,23 +470,30 @@ for (run, eid), capture in captures.items():
 events_e2e = pd.DataFrame(event_rows)
 events_e2e.to_csv(OUT / "oracle_end_to_end_events.csv", index=False)
 
-# --- Peak velocities: ObsPy's response removal and filter, NumPy's maximum, stage by stage -------
+# --- Peak velocities: ObsPy's response removal, SciPy's filter, NumPy's maximum, stage by stage ----
+def zero_phase(tr):
+    """SciPy's zero-phase filter, which pads the ends of a record as seis's does (ObsPy's does not)."""
+    sos = butter(band["corners"], [band["freqmin"], band["freqmax"]], "band", output="sos", fs=tr.stats.sampling_rate)
+    return sosfiltfilt(sos, tr.data)
+
+
+
 ppv_rows = []
 for eid, r in runs.items():
     theirs_vel = r["records"].copy().remove_response(inv, **response)
-    theirs_filtered = wf.to_obspy(r["unfiltered"]).filter("bandpass", **band)
-    motion = source.peak_ground_motion(r["vel"])
+    theirs_filtered = [zero_phase(tr) for tr in r["unfiltered"]]
+    motion = source.peak_ground_motion(r["vel"]).set_index(["network", "station", "location", "channel"])
     for k, (raw_tr, ours_u, ours_v) in enumerate(zip(r["records"], r["unfiltered"], r["vel"])):
-        assert raw_tr.id == ours_u.id == ours_v.id == theirs_vel[k].id == theirs_filtered[k].id
+        assert raw_tr.id == ours_u.id == ours_v.id == theirs_vel[k].id
         u, v = np.asarray(ours_u.data), np.asarray(ours_v.data)
-        p = motion.iloc[k]
+        p = motion.loc[tuple(raw_tr.id.split("."))]
         j = int(np.abs(v).argmax())
         ppv_rows.append(dict(
             event_id=eid, seed=raw_tr.id, samples=len(v),
             response=float(np.abs(u - theirs_vel[k].data).max() / np.abs(theirs_vel[k].data).max()),
             response_identical=int((u == theirs_vel[k].data).sum()),
-            filter=float(np.abs(v - theirs_filtered[k].data).max() / np.abs(theirs_filtered[k].data).max()),
-            filter_identical=int((v == theirs_filtered[k].data).sum()),
+            filter=float(np.abs(v - theirs_filtered[k]).max() / np.abs(theirs_filtered[k]).max()),
+            filter_identical=int((v == theirs_filtered[k]).sum()),
             peak_identical=bool(p.peak == abs(v[j]) and p.time.value == ours_v.stats.starttime.ns
                                 + round(j * 1e9 / ours_v.stats.sampling_rate))))
 ppv_rows = pd.DataFrame(ppv_rows)
