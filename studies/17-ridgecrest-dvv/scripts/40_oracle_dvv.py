@@ -81,8 +81,7 @@ for station in ("CLC", "SRT"):
         if n:
             vel = seis.Spool(raw).remove_response(inv, **RESPONSE)
             theirs = sorted(obspy.read(str(path)), key=lambda t: t.id)
-            channels = [p.get_array("channel")[0].as_py() for p in raw]
-            assert [t.stats.channel for t in theirs] == channels
+            assert [t.id for t in theirs] == [p.get_array("seed_id")[0].as_py() for p in raw]
             theirs = obspy.Stream(theirs).remove_response(inventory=obspy_inv, **RESPONSE)
             for ours, other in zip(vel, theirs):
                 d = np.abs(ours.data[0] - other.data)
