@@ -9,7 +9,6 @@
 A setting that is not a default is one that a guide of seis gives, with its page named beside it.
 """
 
-import numpy as np
 import pandas as pd
 
 import seis

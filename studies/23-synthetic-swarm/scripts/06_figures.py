@@ -16,7 +16,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import truth  # noqa: E402
-from figures import THEMES, colour, draw_figure, save_figure  # noqa: E402
+from figures import THEMES, draw_figure, save_figure  # noqa: E402
 
 RESULTS = case.STUDY / "results"
 #: Colours of the two catalogs, the truth in grey; every use has a marker or a line of its own too.
