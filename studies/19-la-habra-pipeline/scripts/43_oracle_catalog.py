@@ -192,11 +192,18 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
 # the stations and the model of the wrapper's files (chain_oracle.locate_on_files), the only runs in
 # which both programs have the same input; in the default mode, and in legacy mode, which reverts the
 # documented deviations. An event beyond the tolerances is explained if legacy mode is within them of
-# the original, or of the original compiled in double precision. Beside them the study's own run, on seis's inputs in full: how far the
+# the original, or of the original compiled in double precision with exact angle constants, or if the
+# iterations of both were followed (TRACED). Beside them the study's own run, on seis's inputs in full: how far the
 # published locations are from the original's.
 catalog = core.to_catalog(events)
 EVERY = "every input as Hypoinverse read it"
 DOUBLE = f"{EVERY}, legacy, against the original in double precision"
+# Events whose iterations were followed by hand, with a print of every travel time of seis's legacy mode and
+# the original's own (KPR 6), and where the two part: a time next to a hundredth of a second, which the
+# original and legacy mode truncate (seis-hypoinverse PORTING.md, "Single precision in the original"). By origin
+# time, as the event ids come from the picks' random ones
+TRACED = {"2014-03-29 04:18:55":
+          "iteration 6, S at PLS: 11.29999988 s in seis, 11.30 s in the original in double precision"}
 with tempfile.TemporaryDirectory() as wd:
     oracle_located = hyp2000(catalog, workdir=wd)
     double_located = hyp2000(catalog, build="double")
@@ -216,13 +223,17 @@ rows, location[DOUBLE] = co.compare_locations(runs[EVERY, "legacy"], double_loca
 per_event.append(rows.assign(inputs=EVERY, mode="legacy, against double precision"))
 within = {r["mode"].iloc[0] if r["inputs"].iloc[0] == EVERY else "own": set(r.event_id[r.within]) for r in per_event}
 open_events = sorted(set(per_event[0].event_id) - within["default"] - within["legacy"] - within["legacy, against double precision"])
+when = located.origins.query("preferred").set_index("event_id").time.dt.strftime("%Y-%m-%d %H:%M:%S")
+traced = {e: TRACED[when[e]] for e in open_events if when[e] in TRACED}
+open_events = [e for e in open_events if e not in traced]
 location["explained"] = dict(events=len(catalog), within_default=len(within["default"]), within_legacy=len(within["legacy"]),
-                             within_legacy_double_precision=len(within["legacy, against double precision"]), not_explained=open_events)
+                             within_legacy_double_precision=len(within["legacy, against double precision"]), traced=traced, not_explained=open_events)
 location["verdict"] = (
     every["verdict"] if not every["verdict"].startswith("differs") else
     f"differs: not explained ({len(open_events)} events beyond the oracle test's tolerances in every comparison)" if open_events else
     "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in "
-    "default mode, in legacy mode, or in legacy mode against the original in double precision)")
+    "default mode, in legacy mode, or in legacy mode against the original in double precision"
+    + (f"; in {len(traced)} the iterations part at a time next to a hundredth of a second)" if traced else ")"))
 # The rebuild changes nothing else: on the model's top 20 layers, the unchanged build (as seis's
 # scripts/build_reference.sh builds it and as 41_ builds it) and the NLYR=64 build write the same archive.
 top20 = model.iloc[:20]

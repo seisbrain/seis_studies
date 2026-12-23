@@ -284,10 +284,10 @@ summary = dict(
               tolerance=dict(mw=1e-3, fc=5e-3, t_star=5e-4)),
     medium=dict(source_depth_m=float(origin.depth), vs_source=cfg.event.hypocenter.vs, vp_source=cfg.event.hypocenter.vp,
                 rho=cfg.event.hypocenter.rho),
-    averages=dict(average_rows, tolerance=1e-9),
+    averages=dict(average_rows, tolerance=1e-12),
     # the event's Mw: seis's, and SourceSpec's average of seis's station values (the averaging stage)
     mw=dict(seis=float(params.mw.iloc[0]), sourcespec_averaging=float(averages.oracle_mw.iloc[0]),
-            difference=float(abs(params.mw.iloc[0] - averages.oracle_mw.iloc[0])), tolerance=1e-9,
+            difference=float(abs(params.mw.iloc[0] - averages.oracle_mw.iloc[0])), tolerance=1e-12,
             # SourceSpec's fits and average of seis's spectra: through the fit stage
             sourcespec_fits=float(own_average.oracle_mw.iloc[0]),
             # of which, its station Mw alone, averaged with seis's uncertainties (the weights)
@@ -308,7 +308,7 @@ x, f = summary["spectra"], summary["fits"]
 spectra_ok = (x["observed"] <= x["tolerance"] and x["combined_observed"] <= x["tolerance"] and x["same_frequencies"]
               and x["fewest_frequencies"] > 0 and x["smoothing_on_sourcespecs_own_grid"] <= 1e-12
               and len(w) > 0 and len(g) == len(fits))
-averages_ok = all(v["relative"] <= 1e-9 and v["seis_count"] == v["sourcespec_count"] for v in average_rows.values())
+averages_ok = all(v["relative"] <= 1e-12 and v["seis_count"] == v["sourcespec_count"] for v in average_rows.values())
 fitted = f["fitted_by_seis"] == f["fitted_by_sourcespec"] == f["compared"] and bool(
     np.isfinite(oracle_fits[["mw_difference", "fc_relative", "t_star_difference", "misfit_ratio"]]).all().all())
 fits_ok = f["within_all"] == f["compared"] and (

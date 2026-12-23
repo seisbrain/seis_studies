@@ -8,7 +8,7 @@ programs: ["Process · Waveforms", "Process · Responses", "Process · Cross-cor
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`32bcee6`](https://github.com/seisbrain/seis/commit/32bcee6680254628d083cd4ec2ed1b3715aa16b4) on 23 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`7b33ba5`](https://github.com/seisbrain/seis/commit/7b33ba50f331f06ae796c0f90014bcf1226708f7) on 23 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/19-la-habra-pipeline/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/19-la-habra-pipeline/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/data/SOURCE.md).
@@ -19,25 +19,25 @@ A network seismologist must produce, from raw records alone, a first catalog of 
 
 ## Summary
 
-- **Picks.** PhaseNet recovers 670 of 695 analyst P picks (96.4 %) with a median difference of 0.038 s, and 376 of 398 S picks.
+- **Picks.** PhaseNet recovers 670 of the 695 P picks that SCSN has at these 16 stations (96.4 %), with a median difference of 0.038 s, and 376 of 398 S picks.
 - **Association.** Octo finds 59 of the 60 SCSN events, including all 20 with M ≥ 2, and 84 more that match no SCSN event in the box. They are weaker associations than the matched ones, a median of 15 picks against 30 ([`results/metrics.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/metrics.json)); some may be events outside the small box or aftershocks the network did not catalog, but the study did not check which are real.
 - **Location: the first miss.** Hypoinverse in the one-dimensional `vz.socal` model puts the matched events a median 2.2 km from SCSN's epicentres (limit 2.4 km) but 10.2 km apart in depth (limit 6.1 km); the mainshock comes out at 16.8 km against 5.1 km.
-- **Relocation.** GrowClust brings the relative geometry closer to SCSN's relocated catalog (median 3D distance 2.59 → 2.00 km, each catalog's centroid removed), but not to the 1.2 km required.
-- **Mechanisms.** The mainshock solution (321/62/−143, grade D, 12 polarities) is 67.7° from SCSN's 130/55/165, over the 45° limit, with an uncertainty of 44°; the six other B and C events are a median 66.5° away.
+- **Relocation.** GrowClust brings the relative geometry closer to SCSN's relocated catalog (median 3D distance 2.59 → 2.17 km, each catalog's centroid removed), but not to the 1.2 km required.
+- **Mechanisms.** The mainshock solution (318/75/−154, grade D, 12 polarities) is 51.7° from SCSN's 130/55/165, over the 45° limit; HASH gives its planes an uncertainty of 44°, and other random seeds give 48 to 102°. The six other B and C events are a median 66.8° away.
 - **Magnitudes.** ML differs from SCSN's Ml by a median 0.22 over 47 events (median signed +0.22). The mainshock Mw from the accelerometers is 5.31, 0.22 above 5.09.
 - **Acceptance.** 7 of 11 limits met. The misses are the depth, the relocated distance, and both mechanism limits.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SeisBench to SourceSpec — differs: documented deviation
 
-The acceptance scored with each stage's original program in place of seis's, on seis's input of that stage: 7 of 11 limits met, the same ones as with seis (`met` and `same_verdicts` in [`results/oracle_acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_acceptance.json)). With the originals the catalog also departs first at location, in depth: a median 10.19 km from SCSN with both (limit 6.1 km).
+The acceptance scored with each stage's original program in place of seis's, on seis's input of that stage: 7 of 11 limits met, the same ones as with seis (`met` and `same_verdicts` in [`results/oracle_acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_acceptance.json)). With the originals the catalog also departs first at location, in depth: a median 10.1 km from SCSN, against seis's 10.2 km (limit 6.1 km).
 
-The worst stage is the location: on the same files, 95 of seis's 143 locations are within the tolerances of Hypoinverse 1.41's. With seis's documented deviations reverted 113 are ([seis#81](https://github.com/seisbrain/seis/issues/81)). The other stages, each in its own callout below:
+The worst stage is the location: on the same files, 98 of seis's 143 locations are within the tolerances of Hypoinverse 1.41's. The others are accounted for by what seis documents, its own deviations and the original's single precision. The other stages, each in its own callout below:
 
 - **Picks and associations.** SeisBench's and PyOcto's are identical.
 - **Relocation.** The original GrowClust's differs by its single precision and its rounded model (seis-growclust PORTING.md, deviations 1 and 2).
 - **Mechanisms.** HASH v1.2's differ by three bugs seis fixes (seis-hash, deviations 1 to 3).
-- **Magnitudes.** ObsPy's and SourceSpec's ML agree within 10⁻¹². SourceSpec's average of seis's station fits gives the same Mw, 5.31; its own fits of seis's spectra give 5.31 too, though single fits differ through its optimizer (seis-source, difference 7).
+- **Magnitudes.** ObsPy's and SourceSpec's ML agree within 10⁻¹². SourceSpec's average of seis's station fits gives the same Mw, 5.31; its own fits of seis's spectra give 5.30, as single fits differ through its optimizer (seis-source, difference 7).
 :::
 
 ## 1. Data
@@ -49,8 +49,8 @@ From the SCEDC: continuous HH records of the 16 CI stations with most SCSN P pic
 [`scripts/01_picks.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/01_picks.py) picks with SeisBench's PhaseNet `original` through `seisbench.pick` at a threshold of 0.1 for both phases, and freezes the 2,636 P and 2,542 S picks before reading the catalog ([`results/picks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/picks.csv)). [`scripts/02_catalog.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/02_catalog.py) then runs every stage ([`results/stages.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/stages.json)):
 
 - **Association.** `octo.associate` over 0–25 km in `vz.socal`, with at least 8 picks, 4 P, 2 S and 2 stations with both. PASC has two sensors (location codes 00 and 10); it counts as one station, and an event takes at most one pick of each phase there ([`results/octo.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/octo.csv)).
-- **Location.** `hypo.locate` from Octo's origins (6 km is the trial depth of an event without one, and every event has one), with all 2,971 picks ([`results/hypo.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/hypo.csv)).
-- **Relocation.** P and S windows cut per event with `wf.trim_to`, filtered at 2–12 Hz (zero phase, with padded ends) and correlated from −0.25 to +0.75 s with ±0.2 s lag: 22,399 of 98,830 measurements reach a coefficient of 0.6 and are supplied with 106,931 catalog differential times (1,422 pairs at PASC have no measurement, as the two events' picks are of its different sensors); `grow.relocate` with at least three good links ([`results/grow.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/grow.csv)).
+- **Location.** `hypo.locate` from Octo's origins, with all 2,971 picks ([`results/hypo.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/hypo.csv)).
+- **Relocation.** P and S windows cut per event with `wf.trim_to`, filtered at 2–12 Hz (zero phase, with padded ends) and correlated from −0.25 to +0.75 s with ±0.2 s lag: 20,136 of 86,221 measurements reach a coefficient of 0.6 and are supplied with 93,311 catalog differential times. Picks to which Hypoinverse gives no weight take no part, nor do pairs whose picks are of PASC's two different sensors. `grow.relocate` asks for at least three good links and counts the catalog times, which have no coefficient, as 0 (`fill_cc=0`) ([`results/grow.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/grow.csv)).
 - **Mechanisms.** Pugh polarities at the associated P picks on counts, with a 0.02 s pick uncertainty (all 17 vertical epochs point up with positive sensitivity), and `hash.focal_mechanisms` with the YHS settings and at least five polarities, one for each station (its first decided one), without S/P ratios ([`results/polarity.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/polarity.csv), [`results/hash.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/hash.csv)).
 - **Magnitudes.** Wood–Anderson ML on HH velocity records, leaving out clipped traces and channels whose peak is less than twice the noise before P (seis's default): 116 of the 143 events have one ([`results/ml.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/ml.csv)); the mainshock Mw from HN S spectra (12 s windows, 0.3–20 Hz) ([`results/fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/fits.csv), [`results/mw.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/mw.csv)).
 
@@ -58,15 +58,15 @@ From the SCEDC: continuous HH records of the 16 CI stations with most SCSN P pic
 
 | Stage | Criterion | Limit | Observed | Verdict |
 |---|---|---|---|---|
-| Picks | Analyst P matched within 0.5 s | ≥ 80 % | 96.4 % | met |
+| Picks | SCSN's P picks matched within 0.5 s | ≥ 80 % | 96.4 % | met |
 | Picks | Median absolute P difference | ≤ 0.10 s | 0.038 s | met |
 | Association | M ≥ 2 events found | ≥ 18 of 20 | 20 | met |
 | Location | Median epicentral offset from SCSN | ≤ 2.4 km | 2.21 km | met |
 | Location | Median absolute depth difference | ≤ 6.1 km | 10.19 km | missed |
-| Relocation | Median 3D distance to `gc`, centroids removed, decreases | decrease | 2.59 → 2.00 km | met |
-| Relocation | Median 3D distance after relocation | ≤ 1.2 km | 2.00 km | missed |
-| Mechanisms | Mainshock rotation from 130/55/165 | ≤ 45° | 67.7° | missed |
-| Mechanisms | Median rotation, six other B and C events | ≤ 45° | 66.5° | missed |
+| Relocation | Median 3D distance to `gc`, centroids removed, decreases | decrease | 2.59 → 2.17 km | met |
+| Relocation | Median 3D distance after relocation | ≤ 1.2 km | 2.17 km | missed |
+| Mechanisms | Mainshock rotation from 130/55/165 | ≤ 45° | 51.7° | missed |
+| Mechanisms | Median rotation, six other B and C events | ≤ 45° | 66.8° | missed |
 | Magnitudes | Median absolute ML − Ml, ≥ 2 stations | ≤ 0.30 | 0.22 | met |
 | Magnitudes | Mainshock Mw against 5.09 | ≤ 0.30 | 5.31 (0.22) | met |
 
@@ -81,35 +81,43 @@ The picks: SeisBench's own 5,178 against seis's 5,178, all identical in station,
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: PyOcto 0.2.2 — identical
 
-The associations: PyOcto 0.2.2, which seis's Octo ports, on seis's picks finds the same 143 events with the same 2,971 picks, its origins identical in time and place and its residuals identical, both in seis's default mode and with `legacy_pyocto=True` ([`results/oracle_catalog.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_catalog.json), `association`; per event: [`results/oracle_octo_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_octo_events.csv)). PyOcto gets what Octo's core got: the 5,178 picks; the 16 stations; seis's projection, volume and travel-time table of `vz.socal`; the study's minimum pick counts; and the `time_before` seis computes, 38.4 s ([`scripts/43_oracle_catalog.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/43_oracle_catalog.py), through `scripts/chain_oracle.py`). Picks of PASC's two sensors at the same time count as the same pick: which of them an event takes is chance in PyOcto, whose sort leaves the order of equal times open (seis-octo PORTING.md, deviation 4), and is the other one in 6 events.
+The associations: PyOcto 0.2.2, which seis's Octo ports, on seis's picks finds the same 143 events with the same 2,971 picks, its origins identical in time and place and its residuals identical, both in seis's default mode and with `legacy_pyocto=True` ([`results/oracle_catalog.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_catalog.json), `association`; per event: [`results/oracle_octo_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_octo_events.csv)). PyOcto gets what Octo's core got: the 5,178 picks; the 16 stations; seis's projection, volume and travel-time table of `vz.socal`; the study's minimum pick counts; and the `time_before` seis computes, 38.4 s ([`scripts/43_oracle_catalog.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/43_oracle_catalog.py), through `scripts/chain_oracle.py`). Picks of PASC's two sensors at the same time count as the same pick: which of them an event takes is chance in PyOcto, whose sort leaves the order of equal times open (seis-octo PORTING.md, deviation 4).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-With both programs on the same files, seis's locations of the 143 associations are within the tolerances of Hypoinverse 1.41's for 95, 5 of them identical as printed. The largest differences are 1.12 km in epicentre (tolerance 50 m) and 3.71 km in depth (100 m), the medians 25 m and 21 m. Seis's documented deviations are part of the cause: with them reverted (`legacy_hypoinverse141=True`, [PORTING.md](https://github.com/seisbrain/seis/blob/32bcee6680254628d083cd4ec2ed1b3715aa16b4/crates/seis-hypoinverse/PORTING.md), "Legacy mode") 113 events are within, and the largest differences are 0.29 km and 1.38 km. A later comparison of the iterations ([seis#81](https://github.com/seisbrain/seis/issues/81)) traces such differences to the original's single precision, enlarged where it truncates times to 0.01 s; the other 30 were not matched to it one by one.
+With both programs on the same files, seis's locations of the 143 associations are within the tolerances of Hypoinverse 1.41's for 98, 3 of them identical as printed. The largest differences are 1.12 km in epicentre (tolerance 50 m) and 3.71 km in depth (100 m), the medians 25 m and 22 m. The rest is accounted for in steps; an event counts as explained if it is within the tolerances in at least one of them, which is not the same as agreeing with the original:
 
-The tolerances are those of seis's Hypoinverse oracle test, with one exception: an event with a reading whose residual lies where the weights taper has 0.04 (0.02 in legacy mode) for its arrival weights and not 0.01, as in seis's Rust tests (PORTING.md, "Tolerances"). With 0.01 throughout, 69 and 99 events are within ([`results/oracle_catalog.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_catalog.json), `location`; per event: [`results/oracle_locations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_locations.csv); per arrival: [`results/oracle_arrivals.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_arrivals.csv)). The original is hyp2000 rebuilt from seis's sources with room for the model's 61 layers, where 1.41 holds 20 ([`scripts/41_build_hyp2000.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/41_build_hyp2000.sh)); on the model's top 20 layers the rebuild and the unchanged build write identical archives.
+| Comparison | Events within the tolerances, of 143 |
+|---|---|
+| seis against the original, on the same files | 98 |
+| The same with seis's documented deviations reverted (`legacy_hypoinverse141=True`, [PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hypoinverse/PORTING.md), "Legacy mode") | 112 |
+| The same against the original compiled in double precision, with its angle constants in full | 142 |
+
+The one event left (29 March, 04:18:55) was followed through its iterations: the two part in the sixth, where a travel time is 11.29999988 s in seis and 11.30 s in the original in double precision, and cutting times to 0.01 s, as the original does, turns that into a difference of 0.01 s. This is the cause known from [seis#81](https://github.com/seisbrain/seis/issues/81).
+
+The tolerances are those of seis's Hypoinverse oracle test, with one exception: an event with a reading whose residual lies where the weights taper has 0.04 (0.02 in legacy mode) for its arrival weights and not 0.01, as in seis's Rust tests (PORTING.md, "Tolerances"). ([`results/oracle_catalog.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_catalog.json), `location`; per event: [`results/oracle_locations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_locations.csv); per arrival: [`results/oracle_arrivals.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_arrivals.csv)). The original is hyp2000 rebuilt from seis's sources with room for the model's 61 layers, where 1.41 holds 20 ([`scripts/41_build_hyp2000.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/41_build_hyp2000.sh)); on the model's top 20 layers the rebuild and the unchanged build write identical archives.
 :::
 
-Against the relocated catalog instead of the preferred origins, the Hypoinverse locations are a median 1.34 km off in epicentre and 7.02 km in depth: the depth difference is not only the reference's. All 49 matched `gc` events are in the relocation comparison; GrowClust moved 47 of them. The 13 SCSN D mechanisms are a median 57.2° from seis's.
+Against the relocated catalog instead of the preferred origins, the Hypoinverse locations are a median 1.34 km off in epicentre and 7.02 km in depth: the depth difference is not only the reference's. All 49 matched `gc` events are in the relocation comparison; GrowClust moved 45 of them. The 13 SCSN D mechanisms are a median 55.1° from seis's.
 
 ![Distance of each event to its SCSN `gc` relocation, each catalog centred, before and after GrowClust; points below the line improved.](fig/relative.png){#fig-relative fig-alt="GrowClust reduces the median error modestly. Several events still differ by more than five kilometres."}
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — no original program; ObsPy checks every lag
 
-The correlation delays supplied to the relocation, the 22,399 of 98,830 measurements with a coefficient of at least 0.6, have no original program to compare with: seis's `wf.correlation_differential_times` is not a rewrite of an earlier program. ObsPy 1.5.2's `correlate_template` checks them on the same filtered windows ([`scripts/46_oracle_delays.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/46_oracle_delays.py)): its whole-sample peak is within half a sample of seis's refined lag for all 22,399 (15,732 P and 6,667 S; largest 0.4999 samples, median 0.25), with as many components as seis for every one ([`results/oracle_delays.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_delays.json); per delay: [`results/oracle_delays.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_delays.csv)).
+The correlation delays supplied to the relocation, the 20,136 of 86,221 measurements with a coefficient of at least 0.6, have no original program to compare with: seis's `wf.correlation_differential_times` is not a rewrite of an earlier program. ObsPy 1.5.2's `correlate_template` checks them on the same filtered windows ([`scripts/46_oracle_delays.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/46_oracle_delays.py)): its whole-sample peak is within half a sample of seis's refined lag for all 20,136 (14,386 P and 5,750 S; largest 0.4999 samples, median 0.25), with as many components as seis for every one ([`results/oracle_delays.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_delays.json); per delay: [`results/oracle_delays.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_delays.csv)).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust `53226cf` — differs: documented deviation
 
-The relocation of the 143 located events, on seis's locations and differential times: both programs relocate the same 99 events and seis one more, and 66 positions are identical to the original GrowClust's as printed (10⁻⁵°, 1 m). The differences are 0.9 m in epicentre and 5 m in depth at the median and 798 m and 1,082 m at the 99th percentile, where seis-growclust's tests allow 1.5 m and 1.5 m, and 75 m and 600 m; the largest, 891 m and 1.78 km, are those of the event that only seis relocates. The causes are deviations 1 and 2 of [seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/32bcee6680254628d083cd4ec2ed1b3715aa16b4/crates/seis-growclust/PORTING.md): the original computes in single precision, and reads its interpolated velocity model back from a file with four decimals in km/s. With both removed (the original in double precision, [`scripts/42_build_growclust_f64.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/42_build_growclust_f64.sh), and seis on the rounded model) all 143 are identical as printed ([`results/oracle_catalog.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_catalog.json), `relocation`; per event: [`results/oracle_growclust.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_growclust.csv)).
+The relocation of the 143 located events, on seis's locations and differential times: both programs relocate the same 104 events, and 45 positions are identical to the original GrowClust's as printed (10⁻⁵°, 1 m). The differences are 6.7 m in epicentre and 2 m in depth at the median, where seis-growclust's tests on another dataset allow 1.5 m, and 54 m and 36 m at the 99th percentile, where they allow 75 m and 600 m; the largest are 66 m and 106 m. The causes are deviations 1 and 2 of [seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-growclust/PORTING.md): the original computes in single precision, and reads its interpolated velocity model back from a file with four decimals in km/s. Removing one of them alone does not bring the programs together: it leaves differences up to 1.6 km. With both removed (the original in double precision, [`scripts/42_build_growclust_f64.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/42_build_growclust_f64.sh), and seis on the rounded model) all 143 are identical as printed ([`results/oracle_catalog.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_catalog.json), `relocation`; per event: [`results/oracle_growclust.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_growclust.csv)).
 
-The study's result does not depend on it: with the original's relocations the median distance to `gc` falls from 2.59 to 2.01 km, against seis's 2.00 km.
+The study's result does not depend on it: with the original's relocations the median distance to `gc` falls from 2.59 to 2.18 km, against seis's 2.17 km.
 
-![The figure above with the original GrowClust's points (open circles) over seis's (filled).](fig/oracle_relative.png){#fig-oracle-relative fig-alt="The open circles of the original lie on seis's filled ones for 48 of 49 events; the other, at a Hypoinverse error of 7.4 km, has 5.9 km with seis and 6.3 km with the original."}
+![The figure above with the original GrowClust's points (open circles) over seis's (filled).](fig/oracle_relative.png){#fig-oracle-relative fig-alt="The open circles of the original lie on seis's filled ones for all 49 events."}
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -121,79 +129,79 @@ The polarities (`pick.polarity`, Pugh et al. 2016) are seis's implementation fro
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HASH v1.2 — differs: documented deviation
 
-HASH draws random numbers, so the mechanisms of the 53 events with enough polarities are compared over 40 runs of each program: seven of the eight criteria of seis-hash's Monte-Carlo test are met. The eighth is not: seis's mechanism probabilities are on average 0.012 lower than the original HASH's, 12.9 standard errors from zero, where the test allows 3. With `legacy_hash_v12=True`, which reverts seis's fixes of three HASH v1.2 bugs, all eight are met ([seis-hash PORTING.md](https://github.com/seisbrain/seis/blob/32bcee6680254628d083cd4ec2ed1b3715aa16b4/crates/seis-hash/PORTING.md), deviations 1 to 3; [`results/oracle_catalog.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_catalog.json), `mechanisms`; per event and run: [`results/oracle_hash.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_hash.csv)).
+HASH draws random numbers, so the mechanisms of the 53 events with enough polarities are compared over 40 runs of each program: seven of the eight criteria of seis-hash's Monte-Carlo test are met. The eighth is not: seis's mechanism probabilities are on average 0.013 lower than the original HASH's, 14.6 standard errors from zero, where the test allows 3. With `legacy_hash_v12=True`, which reverts seis's fixes of three HASH v1.2 bugs, all eight are met ([seis-hash PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hash/PORTING.md), deviations 1 to 3; [`results/oracle_catalog.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_catalog.json), `mechanisms`; per event and run: [`results/oracle_hash.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_hash.csv)).
 
 Both limits of the study are missed with the original too, in every run:
 
 | Rotation from SCSN | seis, study's run | seis, 40 seeds: median (range) | The original, 40 runs: median (range) |
 |---|---|---|---|
-| Mainshock | 67.7° | 61.5° (49.0–91.5°) | 62.6° (45.5–96.5°) |
-| Median of the six other B and C events | 66.5° | 70.2° (50.0–78.1°) | 69.6° (54.6–75.7°) |
-| Median of the 13 D events | 57.2° | 67.3° (50.4–77.7°) | 64.8° (50.1–78.5°) |
+| Mainshock | 51.7° | 58.8° (47.6–102.0°) | 62.6° (45.5–96.5°) |
+| Median of the six other B and C events | 66.8° | 69.3° (49.7–78.4°) | 69.6° (54.6–75.7°) |
+| Median of the 13 D events | 55.1° | 67.5° (49.4–77.2°) | 64.8° (50.1–78.5°) |
 
-The mainshock is grade D in every run of both. The study's 67.7° is the 31st smallest of seis's 40 seeds: the typical answer of either program is some 62° away. The angle is known no better than that: seis gives the mainshock's planes an uncertainty of 44°, and two of its 40 seeds lie a median 25° apart (5–62° for nine pairs in ten) ([`results/oracle_mechanisms.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_mechanisms.csv)).
+The mainshock is grade D in every run of both. The study's 51.7° is the 8th smallest of seis's 40 seeds: the typical answer of either program is some 60° away. The angle is known no better than that: HASH's own uncertainty of the mainshock's planes (the mean of the two) is 44° in the study's run ([`results/oracle_mechanisms.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_mechanisms.csv)).
 :::
 
-`source.clipped_traces` flags 6 of the mainshock's HH traces ([its docs](https://github.com/seisbrain/seis/blob/32bcee6680254628d083cd4ec2ed1b3715aa16b4/src/seis/source/core.py#L464) list what it can miss). The study also leaves out HH traces reaching 8 million counts, an empirical cut for these recorders: with it 23 of the mainshock's traces are left out. The mainshock is scored on its HN Mw only, since SCSN's magnitude for it is an Mw.
+`source.clipped_traces` finds the clipped HH traces, with `full_scale` at 8 million counts, an empirical limit for these recorders. It marks 27 traces of 7 events, 21 of them the mainshock's ([`results/ml.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/ml.csv)). An earlier run of this study left out every trace that touched the limit, 32 in all and 23 of the mainshock's; `clipped_traces` asks for ten samples at it. No event's ML changes by more than 0.005. The mainshock is scored on its HN Mw only, since SCSN's magnitude for it is an Mw.
 
 ![Wood–Anderson ML against SCSN Ml for events with at least two usable stations; the dashed line is equality.](fig/magnitudes.png){#fig-magnitudes fig-alt="Most automatic magnitudes are slightly higher than SCSN, with substantial scatter for the smallest events."}
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: ObsPy 1.5.2 and SourceSpec 1.8 — agrees within tolerance
 
-The local magnitudes: of the 116 event ML, 100 are identical, and the largest difference is 1.3 × 10⁻¹⁵ against a tolerance of 10⁻¹², with the same station counts for all 116 ([`results/oracle_magnitudes.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_magnitudes.json); per event: [`results/oracle_event_ml.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_event_ml.csv)).
+The local magnitudes: of the 116 event ML, 100 are identical, and the largest difference is 1.8 × 10⁻¹⁵ against a tolerance of 10⁻¹², with the same station counts for all 116 ([`results/oracle_magnitudes.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_magnitudes.json); per event: [`results/oracle_event_ml.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_event_ml.csv)).
 
 They differ in the last bits of double precision, as is to be expected where seis's FFTs and sums run in another order than NumPy's and ObsPy's; which operation each difference comes from was not traced. Stage by stage, on seis's input of each ([`scripts/44_oracle_magnitudes.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/scripts/44_oracle_magnitudes.py), through `scripts/sourcespec_oracle.py`):
 
-- **Response removal.** ObsPy's `remove_response` with the study's settings, on the same records and the StationXML read by ObsPy: the 7,261 HH windows of the events and the mainshock's 51 HN records, within 6.8 × 10⁻¹⁵ of each trace's peak, against 10⁻⁹ ([`results/oracle_response.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_response.csv)).
+- **Response removal.** ObsPy's `remove_response` with the study's settings, on the same records and the StationXML read by ObsPy: 7,317 records, the HH windows of the events and the mainshock's HN records, within 6.8 × 10⁻¹⁵ of each trace's peak, against 10⁻⁹ ([`results/oracle_response.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_response.csv)).
 - **Wood–Anderson records.** ObsPy's `simulate_seismometer` of seis's velocity, without its taper, mean removal and detrend (as seis, which leaves preprocessing to the user: seis-source PORTING.md, difference 16): within 2.7 × 10⁻¹⁵ ([`results/oracle_wood_anderson.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_wood_anderson.csv)).
-- **Peaks and channel ML.** The peaks of ObsPy's records in seis's 1,363 channel windows (of 743 pairs of event and station) are within a relative 4.8 × 10⁻¹⁴. SourceSpec 1.8's ML formula (Hutton and Boore, seis's default) at seis's hypocentral distances gives 1,258 of the 1,363 channel magnitudes identical and the rest within 8.9 × 10⁻¹⁶ ([`results/oracle_ml.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_ml.csv)).
+- **Peaks and channel ML.** The peaks of ObsPy's records in seis's 1,365 channel windows are within a relative 4.8 × 10⁻¹⁴. SourceSpec 1.8's ML formula (Hutton and Boore, seis's default) at seis's hypocentral distances gives 1,255 of the 1,365 channel magnitudes identical and the rest within 8.9 × 10⁻¹⁶ ([`results/oracle_ml.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_ml.csv)).
 - **Event ML.** SourceSpec's average, with its outlier test, of seis's magnitudes, as above.
 :::
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 — differs: documented deviation
 
-The mainshock's Mw: SourceSpec 1.8's average of seis's 15 fits (14 stations) is the same, 5.310 (tolerance 10⁻⁹). Its average of its own fits of seis's spectra is 5.308, 0.0019 lower (tolerance 0.001): 10 of its 15 fits are outside the tolerances of seis's oracle tests (Mw 0.001, fc 0.5 %, t* 0.0005 s), by up to 0.021 in Mw, 4.3 % in fc and 0.0013 s in t* ([`results/oracle_magnitudes.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_magnitudes.json), `fits` and `mw`; per fit: [`results/oracle_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_fits.csv)).
+The mainshock's Mw: SourceSpec 1.8's average of seis's 15 fits (14 stations) is the same, 5.310 (tolerance 10⁻¹²). Its average of its own fits of seis's spectra is 5.304, 0.006 lower (tolerance 0.001): 12 of its 15 fits are outside the tolerances of seis's oracle tests (Mw 0.001, fc 0.5 %, t* 0.0005 s), by up to 0.050 in Mw, 14.5 % in fc and 0.0065 s in t* ([`results/oracle_magnitudes.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_magnitudes.json), `fits` and `mw`; per fit: [`results/oracle_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_fits.csv)).
 
-The cause is SourceSpec's optimizer, TNC, which stops at a higher misfit than seis's grid search and Levenberg–Marquardt, a documented deviation (seis-source [PORTING.md](https://github.com/seisbrain/seis/blob/32bcee6680254628d083cd4ec2ed1b3715aa16b4/crates/seis-source/PORTING.md), difference 7): SourceSpec's misfit is the higher one in all 15 fits, by up to 0.5 % (PASC). The stages before and after the fits agree:
+The cause is SourceSpec's optimizer, TNC, which stops at a higher misfit than seis's grid search and Levenberg–Marquardt, a documented deviation (seis-source [PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-source/PORTING.md), difference 7): SourceSpec's misfit is the higher one in all 15 fits, by up to 2.6 % (PSR). The stages before and after the fits agree:
 
 - **Spectra.** SourceSpec's spectra of seis's 90 windows are within a relative 2.7 × 10⁻¹⁰ of seis's, and the 15 combined spectra within 6.0 × 10⁻¹¹, against 10⁻⁹, at the frequencies of seis's grid, which starts at the band's 0.3 Hz where SourceSpec's own starts at 0.333 Hz (difference 2) ([`results/oracle_windows.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_windows.csv), [`results/oracle_spectra.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_spectra.csv)).
-- **Averaging.** SourceSpec's average of seis's station values, with its outlier test: the same number of fits for all nine averages, and values within a relative 2.3 × 10⁻¹⁵ ([`results/oracle_averages.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_averages.csv)).
+- **Averaging.** SourceSpec's average of seis's station values, with its outlier test: the same number of fits for all nine averages, and values within a relative 2.5 × 10⁻¹⁵ ([`results/oracle_averages.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_averages.csv)).
 
-The acceptance's Mw row is met either way: 0.22 from SCSN's 5.09 with seis's fits and with SourceSpec's.
+The acceptance's Mw row is met either way: 0.22 from SCSN's 5.09 with seis's fits and 0.21 with SourceSpec's.
 :::
 
 | Stage | Seconds |
 |---|---|
-| Picking | 8.4 |
-| Association | 0.2 |
-| Location | 0.1 |
-| Relocation, with waveform cuts | 31.5 |
-| Mechanisms | 0.8 |
-| ML | 21.6 |
-| Mw | 0.2 |
+| Picking | 61.4 |
+| Association | 1.2 |
+| Location | 0.5 |
+| Relocation, with waveform cuts | 228.3 |
+| Mechanisms | 6.2 |
+| ML | 65.5 |
+| Mw | 0.3 |
 
 : Run time per stage ([`results/stages.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/stages.json)).
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — the run times are measurements of this run
 
-The run times per stage are wall-clock times of this run on this machine; no program computes them to compare with.
+The run times per stage are wall-clock times of this run on this machine, which ran other work at the same time; no program computes them to compare with.
 :::
 
 ## 3. Interpretation
 
-The catalog first departs from the network's at location, in depth: the picks and the association are close to the analysts', but the location puts the sequence about 10 km deeper than SCSN, and the mainshock 12 km deeper; the one-dimensional model and the 16 stations are likely causes, which the study did not test. The later stages start from those depths: HASH's takeoff angles depend on them, and with 9 to 14 polarities for each of the seven B and C events the mechanisms have little to constrain them; the relocation improves the relative geometry, but only by 0.59 km in the median. The magnitudes stay within their limits, but they also start from those locations: a source 10 km deeper is farther from every station, so the deeper locations may account for part of the median ML offset of +0.22 and the mainshock's Mw offset of +0.22; the study did not test how much.
+The catalog first departs from the network's at location, in depth: the picks and the association are close to SCSN's, but the location puts the sequence about 10 km deeper than SCSN, and the mainshock 12 km deeper; the one-dimensional model and the 16 stations are likely causes, which the study did not test. The later stages start from those depths: HASH's takeoff angles depend on them, and with 9 to 14 polarities for each of the seven B and C events the mechanisms have little to constrain them; the relocation improves the relative geometry, but only by 0.42 km in the median, and it brings 26 of the 49 events closer. The magnitudes stay within their limits, but they also start from those locations: a source 10 km deeper is farther from every station, so the deeper locations may account for part of the median ML offset of +0.22 and the mainshock's Mw offset of +0.22; the study did not test how much.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The interpretation's chain, scored with each stage's original in place of seis's (`metrics` in [`results/oracle_acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_acceptance.json)), gives the same answer: with the original Hypoinverse 1.41's origins the catalog also departs first at location, in depth. The median depth difference from SCSN is 10.19 km with both (limit 6.1 km), the epicentres are 2.21 km off with both (limit 2.4 km), and the mainshock is at 16.85 km, against 16.84 km. The later stages' results hold with their originals too:
+The interpretation's chain, scored with each stage's original in place of seis's (`metrics` in [`results/oracle_acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/19-la-habra-pipeline/results/oracle_acceptance.json)), gives the same answer: with the original Hypoinverse 1.41's origins the catalog also departs first at location, in depth. The median depth difference from SCSN is 10.15 km, against seis's 10.19 km (limit 6.1 km), the epicentres are 2.21 km off with both (limit 2.4 km). One number that no limit is set for does change: the first locations' median relative distance to `gc` is 3.09 km with the original and 2.59 km with seis. The later stages' results hold with their originals too:
 
-- **Relocation.** With the original GrowClust, the median relative distance falls from 2.59 to 2.01 km, against seis's 2.00 km.
-- **Mechanisms.** The original HASH misses both limits as well, in all 40 runs, as seis does with all 40 seeds: the mainshock's rotation is a median 62.6° (seis 61.5°) and that of the six other B and C events 69.6° (seis 70.2°).
-- **Magnitudes.** The ML offset is the same, +0.22 in the median, and so is the Mw offset, +0.22, also with SourceSpec's own fits.
+- **Relocation.** With the original GrowClust, the median relative distance falls from 2.59 to 2.18 km, against seis's 2.17 km.
+- **Mechanisms.** The original HASH misses both limits as well, in all 40 runs, as seis does with all 40 seeds: the mainshock's rotation is a median 62.6° (seis 58.8°) and that of the six other B and C events 69.6° (seis 69.3°).
+- **Magnitudes.** The ML offset is the same, +0.22 in the median, and the Mw offset is +0.22, or +0.21 with SourceSpec's own fits.
 :::
 
 ## References

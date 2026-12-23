@@ -19,7 +19,8 @@
 #   archive for the study's model cut to its top 20 layers, so that raising the limit is the only
 #   change.
 # - build/hypoinverse/double/hyp2000: an experiment, not the oracle: nlyr64 with every REAL in double
-#   precision and the angle constants of hybda.for, which have six digits, to eleven, as study 20 has it.
+#   precision and exact angle constants, where the original's have six digits (seis's PORTING.md,
+#   "Exact angle constants").
 #
 # The flags are those seis's scripts/build_reference.sh gives hyp2000 (CMake Release, gfortran).
 set -euo pipefail
@@ -57,7 +58,9 @@ grep -qF "PARAMETER (NLYR=64,LH=36)" "$out/src-nlyr64/common.inc" || { echo "the
 mkdir -p "$out/src-double"
 cp "$out/src-nlyr64"/* "$out/src-double/"
 perl -pi -e 's{/3\.14159,57\.2958,2}{/3.1415926536D0,57.295779513D0,2}' "$out/src-double/hybda.for"
-grep -qF "57.295779513D0" "$out/src-double/hybda.for" || { echo "the edit of hybda.for failed" >&2; exit 1; }
+perl -pi -e 's{DATA DEGRAD /\.0174532/}{DATA DEGRAD /.0174532925199433D0/}' "$out/src-double/utmcal.for"
+grep -qF "57.295779513D0" "$out/src-double/hybda.for" && grep -qF ".0174532925199433D0" "$out/src-double/utmcal.for" ||
+  { echo "the edits of the angle constants failed" >&2; exit 1; }
 build nlyr20
 build nlyr64
 flags+=(-freal-4-real-8)
