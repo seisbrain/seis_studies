@@ -5,8 +5,9 @@
 Each program (SEIS_BIN_DIR: seis's scripts/build_reference.sh) gets the QuakeML file, the stations
 and each model of depth that seis got, with the default settings. seis is run beside it as
 scripts/04_locate.py runs it, which must reproduce results/locations.parquet, and once more with
-what is known to differ taken away: Hypoinverse in seis's legacy mode (the original's rounding and
-faults), NonLinLoc on the original's projection and search grid. The 3D model is left out: the
+what is known to differ taken away. Hypoinverse: picks and stations rounded as the original's
+files hold them, and seis's legacy mode (the original's rounding and faults). NonLinLoc: the
+original's projection and search grid, then also its travel times (Grid2Time's). The 3D model is left out: the
 wrapper of the original in seis takes models of depth only.
 
 Writes results/oracle_events.csv, one row for each event, and results/oracle_summary.csv.
@@ -54,19 +55,31 @@ def rows(out):
                              horizontal_stated=major.to_numpy(), depth_stated=o.depth_uncertainty.to_numpy()))
 
 
+def rounded(t):
+    """The picks to 0.01 s, as in the original's phase file."""
+    return t.replace(picks=t.picks.assign(time=t.picks.time.dt.round("10ms")))
+
+
 def run_original(program, layers):
-    """The original's origins, and what else seis needs to do the same."""
+    """The original's origins, and seis's runs with less and less that differs: {name: locate's
+    picks, model and settings}."""
     model = model_of("hypoinverse", stations, layers)["velocity_model"]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         if program == "hypoinverse":
-            return rows(original_hypoinverse.locate(tables, stations, model)), dict(legacy_hypoinverse141=True), None
+            given = dict(velocity_model=model)
+            return rows(original_hypoinverse.locate(tables, stations, model)), {
+                "picks rounded": (rounded(tables), given, {}),
+                "picks rounded, legacy mode": (rounded(tables), given, dict(legacy_hypoinverse141=True))}
         with tempfile.TemporaryDirectory() as folder:
             out = original_nonlinloc.locate(obspy.read_events(str(path)), stations, model, workdir=folder)
             control = nll.io.read_control_inputs(Path(folder) / "nll_P.in")
+            files = sorted((Path(folder) / "time").glob("*.time.hdr"))
+            theirs = [g for f in files for g in sio.read_grid(f, mmap=False)]
     search, frame = control["locate"]["search_grid"], control["projection"]
-    # given the model itself, seis's travel times cover the original's search
-    return rows(out), dict(search_grid=search, projection=frame), dict(velocity_model=model)
+    return rows(out), {
+        "original's search": (tables, dict(velocity_model=model), dict(search_grid=search, projection=frame)),
+        "original's search and times": (tables, dict(grids=theirs), dict(search_grid=search))}
 
 
 table = []
@@ -74,15 +87,17 @@ for name, (label, layers) in case.given_models().items():
     if layers is None:
         continue
     for program in ("hypoinverse", "nonlinloc"):
-        theirs, same, inputs = run_original(program, layers)
+        theirs, others = run_original(program, layers)
         model = model_of(program, stations, layers)
         ours, _ = locate(program, tables, stations, model)
         kept = study[(study.program == program) & (study.model == name)].set_index("event").loc[ours.event]
         for column in ("latitude", "longitude", "depth", "rms"):
             assert np.array_equal(ours[column], kept[column], equal_nan=True), (program, name, column)
-        alike, _ = locate(program, tables, stations, inputs or model, **same)
+        runs = {"as the study ran it": ours}
+        for mode, (picks, inputs, settings) in others.items():
+            runs[mode], _ = locate(program, picks, stations, inputs, **settings)
         far = errors(theirs, events, case.to_xy)
-        for mode, mine in (("as the study ran it", ours), ("same rounding or search", alike)):
+        for mode, mine in runs.items():
             x, y = case.to_xy(mine.latitude, mine.longitude)
             x0, y0 = case.to_xy(theirs.latitude, theirs.longitude)
             own = errors(mine, events, case.to_xy)

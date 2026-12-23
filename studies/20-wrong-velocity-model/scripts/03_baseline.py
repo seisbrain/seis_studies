@@ -5,6 +5,8 @@
 NonLinLoc gets the 3D structure itself. Both programs get flat ground and the rock alone, whose
 velocity depends on depth only, in layers of 500 m. If an event under or near the network is
 farther off than LIMIT, or their median than MEDIAN, something in the study is wrong: it stops.
+What is left of an error is taken apart on the flat rock: thinner layers for Hypoinverse; for
+NonLinLoc a finer grid of travel times, and then also (almost) no model error in its likelihood.
 Writes results/baseline.csv.
 """
 
@@ -39,11 +41,18 @@ def exact_picks(path):
 tops = np.arange(0, case.BOTTOM, 500.0)
 rock = case.rock_vp(tops + 250)
 layers = (tops, rock, rock / 1.73)
+thin = np.arange(0, case.BOTTOM, 100.0)
+thin = locating.velocity.layered_model(thin, case.rock_vp(thin + 50), case.rock_vp(thin + 50) / 1.73)
+fine = dict(grids=locating.nll.travel_time_angle_grids(flat_stations, thin, grid_spacing=100.0, solver="fmm",
+                                                       projection=locating.exact_frame()))
 real, flat = exact_picks(STUDY / "results" / "travel_times.csv"), exact_picks(STUDY / "data" / "flat_times.csv")
 runs = {
     ("nonlinloc", "3D structure"): (real, stations, locating.model_of("nonlinloc", stations, None)),
     ("nonlinloc", "flat rock"): (flat, flat_stations, locating.model_of("nonlinloc", flat_stations, layers)),
+    ("nonlinloc", "flat rock, fine grid"): (flat, flat_stations, fine),
+    ("nonlinloc", "flat rock, fine grid, no model error"): (flat, flat_stations, fine | dict(gau2=(0.001, 0.002, 2.0))),
     ("hypoinverse", "flat rock"): (flat, flat_stations, locating.model_of("hypoinverse", flat_stations, layers)),
+    ("hypoinverse", "flat rock, thin layers"): (flat, flat_stations, dict(velocity_model=thin)),
 }
 rows = []
 for (program, truth), inputs in runs.items():

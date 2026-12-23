@@ -27,13 +27,17 @@ TOP = -1500.0  # of the 3D model, above the highest station
 SEARCH = 1000.0  # NonLinLoc's default spacing of the search (m)
 
 
+def exact_frame():
+    """The frame of case.py, as seis has it."""
+    return proj.Projection.from_proj("aeqd", "WGS84", *case.CENTRE)
+
+
 def true_grid(function=case.true_velocity):
     """The 3D truth as NonLinLoc takes it: the velocity in the middle of each cell."""
     x = np.arange(-case.HALF_WIDTH, case.HALF_WIDTH + 1, GRID)
     z = np.arange(TOP, case.BOTTOM + 1, GRID)
     middle = np.stack(np.meshgrid(x, x, z, indexing="ij"), -1) + GRID / 2
-    frame = proj.Projection.from_proj("aeqd", "WGS84", *case.CENTRE)
-    return velocity.velocity_grid(function(middle, "P"), function(middle, "S"), x=x, y=x, depth=z, projection=frame)
+    return velocity.velocity_grid(function(middle, "P"), function(middle, "S"), x=x, y=x, depth=z, projection=exact_frame())
 
 
 def model_of(program, stations, layers):
