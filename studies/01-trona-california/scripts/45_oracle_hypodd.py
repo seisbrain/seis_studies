@@ -235,9 +235,9 @@ assert {str(k): v for k, v in s["depth_km"].items()} == kept["depth_q_HypoDD"]
 assert all(s["sections"][k] == kept[f"section_HypoDD_{k}"] for k in s["sections"])
 
 # --- Tolerances and verdicts ---------------------------------------------------------------------------
-# The largest differences: close to what seis's HypoDD tests allow by LSQR on HypoDD's example 2, 308 events
-# (6.4 m; its 7.8 m in depth is the limit of the RMS there, the largest may be 64 m). Study 02 uses the same.
-CAPS = dict(largest_horizontal_m=6.7, largest_depth_m=7.8)
+# The largest differences that seis's HypoDD tests allow by LSQR on HypoDD's example 1 (PORTING.md), as in
+# studies 02 and 16
+CAPS = dict(largest_horizontal_m=0.75, largest_depth_m=2.05)
 
 
 def within(c):
