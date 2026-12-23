@@ -1,0 +1,93 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+"""The oracles: the original hypoDD and GrowClust on the first draw, for each of the 8 default runs.
+
+Both get the inputs that seis's version got: the same first locations, model and differential
+times. The original hypoDD is a black box: its source is not read.
+
+Writes results/oracle_faults.csv (the page's numbers from each program) and oracle_events.csv
+(how far each event is from seis's place, once the shift of all is taken off both).
+"""
+
+import os
+import sys
+import tempfile
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
+import case  # noqa: E402
+import measures  # noqa: E402
+import relocating  # noqa: E402
+import seis.io as sio  # noqa: E402
+import seis.locate.hypodd as hdd  # noqa: E402
+from seis import locate  # noqa: E402
+from seis.core import to_obspy  # noqa: E402
+from seis.core._relative import event_numbers  # noqa: E402
+from seis.test.reference import growclust as ref_grow  # noqa: E402
+from seis.test.reference import hypodd as ref_hdd  # noqa: E402
+from seis.test.reference.growclust.core import read_catalog  # noqa: E402
+from seis.test.reference.hypodd.core import _read_reloc  # noqa: E402
+
+STUDY = Path(__file__).resolve().parents[1]
+if not all((Path(os.environ.get("SEIS_BIN_DIR", "")) / p).is_file() for p in ("growclust", "hypoDD")):
+    raise SystemExit("set SEIS_BIN_DIR to seis's reference programs, built with SEIS_HYPODD=ON (REPRODUCE.md)")
+warnings.simplefilter("ignore")
+events = pd.read_csv(STUDY / "results" / "events.csv", parse_dates=["time"])
+stations = pd.read_csv(STUDY / "results" / "stations.csv")
+tables = sio.read_events(STUDY / "data" / "picks-01.xml")
+delays = pd.read_csv(STUDY / "data" / "delays-01.csv")
+
+
+def original(program, located, model, given):
+    """What the original program writes, in the columns of seis's tables."""
+    objects = to_obspy(located)
+    names = {number: event for event, number in event_numbers(objects).items()}
+    start = located.origins[located.origins.preferred].set_index("event_id")
+    with tempfile.TemporaryDirectory() as work:
+        if program == "hypodd":
+            rows = hdd.ph2dt_differential_times(located, stations)
+            ref_hdd.relocate(objects, stations, model, catalog_dt=rows, cross_dt=given, workdir=work)
+            out = _read_reloc(Path(work) / "hypoDD.reloc")
+            out = out.assign(event_id=out.number.map(names), relocated=True)
+        else:
+            rows = locate.catalog_differential_times(located)
+            if given is not None:
+                rows = pd.concat([rows.assign(cc=0.0), given], ignore_index=True)
+            ref_grow.relocate(objects, stations, model, differential_times=rows, workdir=work)
+            out = read_catalog(Path(work) / "out.growclust_cat")
+            out = out.assign(event_id=out.evid.map(names), relocated=out.n_branch > 1)
+    out = out.set_index("event_id")[["latitude", "longitude", "depth", "relocated", "cluster"]].reindex(start.index)
+    out["depth"] *= 1000.0
+    return out.assign(relocated=out.relocated.eq(True), time=start.time).reset_index()
+
+
+out = []
+for model_name in case.given_models():
+    model = relocating.layered(model_name)
+    located = relocating.first_locations(tables, stations, model)
+    measured = relocating.measured_delays(delays, located, 1)
+    for name, pair in case.CASES.items():
+        some = relocating.some_of(located, pair, events)
+        both = measured.event_id_1.isin(some.events.event_id) & measured.event_id_2.isin(some.events.event_id)
+        for data, given in (("picks", None), ("picks and delays", measured[both])):
+            for program in relocating.PROGRAMS:
+                labels = dict(case=name, model=model_name, data=data, program=program)
+                out.append(relocating.rows(relocating.relocate(program, some, stations, model, given), **labels, settings="seis"))
+                out.append(relocating.rows(original(program, some, model, given), **labels, settings="original"))
+table = measures.relative(pd.concat(out, ignore_index=True), events)
+found = measures.faults(table)
+found.round(4).to_csv(STUDY / "results" / "oracle_faults.csv", index=False)
+
+by = ["case", "model", "data", "program", "event"]
+ours, theirs = (table[table.settings == s].set_index(by) for s in ("seis", "original"))
+theirs = theirs.loc[ours.index]
+apart = pd.DataFrame(dict(
+    horizontal=np.hypot(ours.east_error - theirs.east_error, ours.north_error - theirs.north_error),
+    depth=(ours.depth_error - theirs.depth_error).abs(), seis_relocated=ours.relocated, original_relocated=theirs.relocated))
+apart.round(2).reset_index().to_csv(STUDY / "results" / "oracle_events.csv", index=False)
+print(found[measures.RUN[:-1] + ["distance", "own_fault", "lost", "other_clusters"]].round(3).to_string())
+print(apart.groupby(by[:-1], sort=False)[["horizontal", "depth"]].describe(percentiles=[0.5, 0.9]).round(1).to_string())
