@@ -68,8 +68,8 @@ The P velocities are those of soil: 400 or 800 m/s above the water, 1,500 m/s an
 | Shots | 4 blows, 5 to 20 m before a line of 48 geophones, 2 m apart |
 | Noise on a line | 24 sensors, 20 m apart; 6,000 sources an hour at random places 1 to 2.75 km away and at random times, each a rumble of 5 s; 10 an hour pass at 40 to 300 m |
 | Noise at two stations | the same noise, 1,000 m apart |
-| Noise from one side | the same, but all sources in a sector 25 to 65° off the line |
-| Near and far | the same, but the sources may also be near the line |
+| Noise from one side | the same, but the far sources all in a sector 25 to 65° off the line |
+| Near and far | the same, but the sources anywhere within 2.75 km, 100 m or more from a sensor |
 
 Every sensor has noise of its own. On each line one sensor is dead and one ten times too noisy, and the long records have 4 glitches an hour. All that is random is drawn 10 times.
 
@@ -128,7 +128,7 @@ The numbers are those of the sections below, whose callouts compare them with ot
 
 - **The dead and the noisy sensor** did no harm that shows.
 - **Noise from one side.** The waves cross the line at an angle, so they run along it faster than they are. Waves 25° off the line, the nearest here, would read 10 % too fast. More hours do not help: an hour gave 13 and 14 % too.
-- **Sources near the line** too: an hour gave a curve in 7 and 9 of 10 draws. After a day it is as good as from far sources.
+- **With sources near the line too,** an hour gave a curve in only 7 and 9 of 10 draws. A day is as good as from far sources.
 - **Soft under stiff.** Above 17 Hz the higher modes are stronger in the shots than the lowest. The picker stops there, as it should.
 
 ::: {.callout-note .oracle collapse="true"}
@@ -169,7 +169,7 @@ They are not identical, as seis follows a ridge and takes the top between the tr
 - **How deep.** With a day of noise the median error is 15 to 16 % between a quarter and half of the longest wave (38 to 75 m), 7 to 10 % between an eighth and a quarter, and 11 to 16 % above that, where the shots help: with them it is 3 to 7 %.
 - **An hour of noise from the straight line** is far off because the search stopped too early in 14 of 20 cases, at a misfit near 16, with a `PoorFitWarning` ([`results/searches.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/searches.csv)). With the ground below the last layer 1.2 times as fast at the start it stopped in 1 of 20, and the median layer was 15 and 17 % off instead of 35 and 40 % ([more below](#bugs)).
 - **The stated errors** are wide: the inversion doubts its start by 40 %, and the curve takes only a little off that for any one layer. They fail near the surface at the second site: with shots and noise together, 60 % of the layers in the top 18 m are inside, and the errors would have to be 1.9 times as large to hold 68 %.
-- **The mean over depth** is much better known. From shots and noise together the mean of the top 30 m was within 2 % in all 20 cases with the start from the curve ([`results/vs30.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/vs30.csv)). The shots alone say nothing of the ground below 15 m; there the lowest layer goes on.
+- **The mean over depth** is much better known. From shots and noise together the mean of the top 30 m was within 2 % in all 20 cases with the start from the curve ([`results/vs30.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/vs30.csv)). The shots alone say nothing of the ground below 15 m; there the last velocity found goes on.
 - **A longer smoothing length** (a sixth of the profile's depth) brings the stated errors down to 16 to 27 %. With the start from the curve, 80 to 90 % of the layers from a day of noise and from both are still inside.
 - **P velocities.** The inversion takes them from the S velocities by a rule made for rock. With the true ones the layers of these profiles move by 0.1 to 2.7 % in the median, 15 % at most ([`results/vp_rule.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/vp_rule.csv)): little beside the errors above. If you know them, give them with `vp_rule="fixed"`; at the first site the mean of the top 30 m from shots and noise is then off by 0.2 % instead of 1.6 %.
 
