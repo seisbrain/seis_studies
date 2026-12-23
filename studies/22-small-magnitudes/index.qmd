@@ -1,6 +1,6 @@
 ---
 title: "Synthetic: magnitudes and stress drops of small earthquakes"
-finding: "Mw is a median 0.07 to 0.11 off for earthquakes of Mw 1.5 to 4.5. Stress drops are within a factor of 2 for half of them from Mw 2.5 on, and typically 20 to 500 times off below."
+finding: "Mw is a median 0.07 to 0.11 off for earthquakes of Mw 1.5 to 4.5. Stress drops are within a factor of 2 for more than half of them from Mw 2.5 on, and typically 20 to 500 times off below."
 subtitle: "Made-up earthquakes of known size"
 description: "How far off ML, Mw, corner frequency and stress drop are when records are noisy, sites unknown and stations few."
 region: "A made-up network"
@@ -21,8 +21,8 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 | 1.5 | 0.19 (0.39) | 0.11 (0.23) | 480 (2,200) |
 | 2.0 | 0.05 (0.16) | 0.10 (0.20) | 22 (340) |
 | 2.5 | 0.10 (0.19) | 0.10 (0.23) | 1.8 (15) |
-| 3.0 | 0.07 (0.19) | 0.09 (0.17) | 1.8 (4.5) |
-| 3.5 | 0.05 (0.16) | 0.08 (0.18) | 1.4 (3.2) |
+| 3.0 | 0.07 (0.19) | 0.09 (0.17) | 1.8 (4.4) |
+| 3.5 | 0.05 (0.16) | 0.08 (0.18) | 1.5 (3.2) |
 | 4.0 | 0.04 (0.11) | 0.07 (0.21) | 1.4 (3.7) |
 | 4.5 | 0.05 (0.14) | 0.08 (0.22) | 1.5 (3.2) |
 
@@ -38,22 +38,22 @@ How big was it, and how much stress did it release? The smaller an earthquake, t
 
 - **Mw** is about as good at Mw 1.5 as at 4.5. It comes out 0.04 to 0.08 too low on average. With clean records it is too low as well, by up to 0.18 (at Mw 2.0).
 - **ML** is 0.2 too high on average at Mw 1.5, and up to 0.1 too low above Mw 2.
-- **ML from the few stations that rise above the noise is too high:** by 0.57 with one or two stations (5 measurements, of two events) and by 0.20 with three to six (38 measurements). With the noisy stations kept (`min_snr=0`) it is 0.29 and 0.11. That was not expected.
+- **ML from the few stations that rise above the noise is too high:** by 0.57 with two stations (5 measurements, of two events) and by 0.20 with three to six (38 measurements). For the same measurements without the check on the noise (`min_snr=0`) it is 0.29 and 0.11. That was not expected.
 - **Corner frequency and stress drop** can be had from Mw 2.5 or 3 on. Of an event of 1 and one of 10 MPa the right one comes out larger in 90 % of the pairs at Mw 2.5 and in all from 3 on; at Mw 1.5 and 2.0 in 55 and 30 %.
 - **Fixing t\*** at a value that leaves out the attenuation at the sites makes stress drops worse from Mw 2 on: from Mw 3 on they are then typically 4 to 7 times off.
-- **Stated errors** are about right for Mw, too large for ML from Mw 2 on, and far too small for the stress drops that are worst.
+- **Stated errors** hold the true Mw in 55 to 75 % of the measurements and the true ML from Mw 2 on nearly always, but of the stress drops that are worst they hold none or 28 %.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: ObsPy and SourceSpec 1.8 — differs: documented deviation
 
-On the first of the 10 draws, with noise and sites ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/scripts/40_oracles.py), [`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_summary.csv)): ML with ObsPy's instrument agrees within 1e-14, SourceSpec's spectra and averages within 2e-13. Its fits differ for 345 of 496 stations by more than seis's own test allows, always with the larger misfit: see section 4. Not compared: the other draws, the runs with t\* fixed, and the stated errors.
+On the first of the 10 draws, with noise and sites ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/scripts/40_oracles.py), [`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_summary.csv)): ML with ObsPy's instrument agrees within 1e-14, SourceSpec's spectra within 6e-13 and its averages of seis's fits within 2e-13, as fractions. Its own fits differ in 345 of 496 cases by more than seis's own test allows, always with the larger misfit: see section 4. Not compared: the other draws, the runs with t\* fixed, and the stated errors.
 :::
 
 ## 1. Data
 
 **The earthquakes:** 42 of Mw 1.5 to 4.5 at 5, 9 and 13 km depth, with stress drops of 1, 3 and 10 MPa and drawn mechanisms. Their spectra are Brune's, and their corner frequencies 0.9 to 61 Hz.
 
-**The records** are the full seismograms of the original hspec96 in flat layers with attenuation, at 12 stations up to 56 km away, 50 samples a second. The same steps give the exact seismogram of a whole space within 1.0 %, for a source of 1 Hz between 0.5 and 4 Hz ([`results/check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/check.json)).
+**The records** are the full seismograms of the original hspec96 in flat layers with attenuation, at 12 stations up to 56 km away, 50 samples a second. The same steps give the exact seismogram of a whole space within about 1 % of its peak, for a source of 1 Hz between 0.5 and 4 Hz ([`results/check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/check.json)).
 
 **What the user does not know** is drawn 10 times:
 
@@ -64,7 +64,7 @@ On the first of the 10 draws, with noise and sites ([`scripts/40_oracles.py`](ht
 
 **True ML** is the mean over all 12 stations of the ML that ObsPy measures on the clean records.
 
-**Clean records** give the truth back for the larger events: Mw a median 0.03 to 0.06 off from Mw 3 on, and the corner frequency 11 % off at Mw 3 and 1 to 2 % above.
+**Clean records** give the truth back for the larger events: Mw a median 0.03 to 0.06 off from Mw 3 on, and the corner frequency 12 % off at Mw 3 and 1 to 2 % above.
 
 **Your own network:** put your 12 stations, noise, sites and sources into [`scripts/case.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/scripts/case.py) and run the study again.
 
@@ -77,11 +77,11 @@ The left column was written before the run of the study. A trial of one draw on 
 | ML of events left with one or two stations is too high by 0.2 or more with the default, as only stations that read high stay. | **Right,** as far as 5 measurements of two events go: 0.57 too high. With three to six stations it is still 0.20. |
 | Without a least signal-to-noise ratio it is too high by the noise itself, and worse. | **Wrong here:** too high, but by about half as much. |
 | Three stations or more repair most of it. | **Wrong:** at Mw 1.5 the mean error only falls from 0.21 to 0.18. |
-| 10 km too deep makes ML and Mw higher by about 0.1 to 0.2. | **Right:** ML by 0.09 to 0.16, Mw by 0.12 to 0.17. |
+| 10 km too deep makes ML and Mw higher by about 0.1 to 0.2. | **Right** on average at each size: ML by 0.09 to 0.16, Mw by 0.12 to 0.17. |
 | Mw is good down to about 2.5. | **Better than that:** a median 0.11 off at 1.5, the smallest tried. |
 | Below Mw 2.5 the corner frequency is not to be had here. | **Right:** 2.2 and 7 times off at Mw 2.0 and 1.5. |
 | Attenuation at the sites goes into the corner frequency: stress drops too low, and stated errors too small. | **Hardly with the defaults** from Mw 2.5 on: sites and noise change the median stress drop little against clean records. **Right with t\* fixed.** |
-| 1 and 10 MPa are told apart, 3 and 10 often not. | **The first right from Mw 2.5 on,** in 90 to 100 % of the pairs. **The second only at Mw 2.5** (57.5 %); above, 3 and 10 MPa come out the right way round in 80 to 100 %. |
+| 1 and 10 MPa are told apart, 3 and 10 often not. | **The first right from Mw 2.5 on,** in 90 to 100 % of the pairs. **The second at Mw 2.5** (right in 57.5 %) **and below;** above, 3 and 10 MPa come out the right way round in 80 to 100 %. |
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — a comparison with expectations, not a computation
@@ -91,17 +91,17 @@ The numbers are those of the sections below, whose callouts compare them with ot
 
 ## 3. Local magnitude
 
-![Mean error of ML of the events up to Mw 2.5, by the number of stations whose peak is at least twice the noise, with the default and with all stations kept. With noise and sites.](fig/few_stations.png){#fig-few fig-alt="Four pairs of points. With one or two stations the default reads 0.57 too high and all stations 0.29; with three to six 0.20 and 0.11; with seven to eleven 0.01 too high and 0.07 too low; with all twelve both 0.1 too low."}
+![Mean error of ML of the events up to Mw 2.5, by the number of stations in the default's average, with the default and without the check on the noise. With noise and sites.](fig/few_stations.png){#fig-few fig-alt="Four pairs of points. With one or two stations the default reads 0.57 too high and 0.29 without the check; with three to six 0.20 and 0.11; with seven to eleven 0.01 too high and 0.07 too low; with all twelve both 0.1 too low."}
 
-- **Why the default reads high.** `min_snr` leaves out a channel whose peak is less than twice the noise. Of a small event those that read low go first, and the average of the rest is too high. With `min_snr=0` the noise lifts the low ones a little, which moves the average less here.
+- **Why the default reads high.** `min_snr` leaves out a channel whose peak is less than twice the noise. Of a small event those that read low go first, and the average of the rest is too high. With `min_snr=0` more of them stay, lifted a little by the noise, which moves the average less here. (Stations far from the median are left out as outliers either way.)
 - **That is no advice to switch the check off.** No event here is smaller than Mw 1.5, and none is a false one: what the check does for those was not tried.
 - **The rule of three stations** leaves out 4 of the 16 measurements of ML that are more than 0.3 off, and 1 of the 404 others ([`results/rules.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/rules.csv)).
-- **With the sites and no noise** ML is 0.16 too low at Mw 1.5 and less than 0.01 at Mw 4.5: small events have their peak at high frequencies, which κ takes away.
+- **With the sites and no noise** ML is 0.16 too low at Mw 1.5 and less than 0.01 at Mw 4.5: small events have their peak at high frequencies, which κ takes away. That is the likely cause; the study always changes κ and the stations' amplitudes together.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: ObsPy 1.5.2 — agrees within tolerance
 
-ObsPy's Wood-Anderson instrument on the same records, with the peaks, the curve of Hutton and Boore and the averages in numpy ([`scripts/reference.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/scripts/reference.py)). All 84 magnitudes, with and without the check on the noise, agree within 1e-14 (tolerance 1e-9) and use the same stations ([`results/oracle_ml.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_ml.csv)).
+ObsPy's Wood-Anderson instrument on the same records, with the peaks, the curve of Hutton and Boore and the averages in numpy ([`scripts/reference.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/scripts/reference.py)). All 84 magnitudes, with and without the check on the noise, agree within 1e-14 (tolerance 1e-9) and use the same number of stations ([`results/oracle_ml.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_ml.csv)).
 :::
 
 ## 4. Moment, corner frequency and stress drop
@@ -112,9 +112,9 @@ ObsPy's Wood-Anderson instrument on the same records, with the peaks, the curve 
 |---|---|---|---|
 | 1.5 | 28 to 61 | 480 (2,200) | 110 (280) |
 | 2.0 | 16 to 34 | 22 (340) | 30 (110) |
-| 2.5 | 9 to 19 | 1.8 (15) | 11 (33) |
-| 3.0 | 5 to 11 | 1.8 (4.5) | 7.2 (13) |
-| 3.5 | 2.8 to 6.1 | 1.4 (3.2) | 4.5 (12) |
+| 2.5 | 9 to 19 | 1.8 (15) | 12 (33) |
+| 3.0 | 5 to 11 | 1.8 (4.4) | 7.2 (13) |
+| 3.5 | 2.8 to 6.1 | 1.5 (3.2) | 4.5 (12) |
 | 4.0 | 1.6 to 3.4 | 1.4 (3.7) | 4.7 (9.1) |
 | 4.5 | 0.9 to 1.9 | 1.5 (3.2) | 3.8 (8.1) |
 
@@ -122,20 +122,20 @@ ObsPy's Wood-Anderson instrument on the same records, with the peaks, the curve 
 
 - **The small ones are off with clean records too:** 40 and 4.4 times at Mw 1.5 and 2.0. A corner near or above the highest frequency leaves little bend in the spectrum to find. Noise and sites make it 480 and 22 times.
 - **Stress drops come out low,** by 35 to 48 % (geometric mean) from Mw 3 on, and by 37 to 48 % with clean records. They multiply small errors: a corner 5 % too low makes 14 %, and an Mw 0.05 too low 16 %.
-- **t\* fixed** to the travel time over the true Q of the layer of the sources, 400, does no harm with clean records (1.4 to 1.7 times off from Mw 2.5 on). With noise and sites it does: it leaves out the attenuation at the sites, and the corners come out too low. At Mw 1.5 it is nearer than the default, but still 110 times off. At Mw 4.5, 6 of the 60 measurements have no usable fit, all of one event.
-- **Leaving out fits whose t\* is at its limit** (`t_star_at_bound`) changes little.
-- **A signal-to-noise ratio of 5 or more** (`snr` in the table of `source_parameters()`) leaves out 55 of the 174 stress drops that are off by more than a factor of 3, and none of the 246 others. Of the Mw it takes 3 of the 10 that are more than 0.3 off, and 52 of the 410 others.
+- **t\* fixed** to the travel time over the true Q of the layer of the sources, 400, does no harm with clean records (1.4 to 1.7 times off from Mw 2.5 on). With noise and sites it does: the corners come out too low, most likely as it leaves out the attenuation at the sites. Fewer fits are usable then, too. At Mw 1.5 it is nearer than the default, but still 110 times off. At Mw 4.5, 6 of the 60 measurements have no usable fit, all of one event.
+- **Leaving out fits whose t\* is at its limit** (`t_star_at_bound`) changes little from Mw 2.5 on. Below, the stress drops are then 310 and 16 times off in place of 480 and 22.
+- **A signal-to-noise ratio of 5 or more** (`snr` in the table of `source_parameters()`, the median of the stations that its corner frequency is averaged from) leaves out 55 of the 174 stress drops that are off by more than a factor of 3, and none of the 246 others. Of the Mw it takes 3 of the 10 that are more than 0.3 off, and 52 of the 410 others.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 — differs: documented deviation
 
-SourceSpec's functions on the same input, one stage after the other. Its spectra of the 504 windows and its averages of the 42 events agree with seis's within 2e-13 (tolerances 1e-9 and 1e-12).
+SourceSpec's functions on the same input, one stage after the other. Its spectra of the 504 windows and its averages of the 42 events agree with seis's within 6e-13 and 2e-13, as fractions (tolerances 1e-9 and 1e-12). The averages are of seis's fits, so that they test the averaging alone.
 
-**Its fits** agree within what seis's own test allows (0.001 in Mw, 0.5 % in corner frequency, 0.0005 s in t\*) for 151 of 496 stations. In the other 345 seis's misfit is the smaller one ([`results/oracle_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_fits.csv)): SourceSpec goes downhill from one starting point, seis searches a grid first ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-source/PORTING.md), difference 7). In these spectra a low corner and a strong attenuation look alike, so that a small gain in misfit can move the corner far. Of the 426 fits that seis keeps for its averages 275 differ, by up to 0.34 in Mw and 5.5 times in corner frequency. The other 70 are SourceSpec's only: seis leaves them out, as they end at a limit of the corner frequency.
+**Its fits** agree within what seis's own test allows (0.001 in Mw, 0.5 % in corner frequency, 0.0005 s in t\*) in 151 of 496 cases, one for each event and station. In the other 345 seis's misfit is the smaller one ([`results/oracle_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_fits.csv)): SourceSpec goes downhill from one starting point, seis searches a grid first ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-source/PORTING.md), difference 7). In these spectra a low corner and a strong attenuation look alike, so that a small gain in misfit can move the corner far. Of the 426 that seis counts as usable 275 differ, by up to 0.34 in Mw and 5.5 times in corner frequency; seis leaves some of them out of its averages as outliers, the one with 5.5 among them. The other 70 are SourceSpec's only: seis leaves them out, as they end at a limit of the corner frequency.
 
-**Which is nearer the truth?** Over the station fits that each program keeps, seis's Mw is a median 0.08 off at Mw 1.5 and 2.0 and SourceSpec's 0.10; from Mw 2.5 on it is 0.08 and 0.09 ([`results/oracle_accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_accuracy.csv)). The corner frequencies are equally far off.
+**Which is nearer the truth?** With the plain mean over the usable station fits as an event's Mw, not either program's own average, seis's is a median 0.08 off at Mw 1.5 and 2.0 and SourceSpec's 0.10; from Mw 2.5 on it is 0.08 and 0.09 ([`results/oracle_accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_accuracy.csv)). The corner frequencies are equally far off.
 
-SourceSpec's limit on Mw, 10 % around its first guess, was opened for the comparison, as seis has none (difference 8). SourceSpec did not fit 8 of the 504 spectra, none of which seis counts as usable either: in 6 it finds no range of frequencies for a first Mw, in 2 the corner is at the end of its range.
+SourceSpec's limit on Mw, 10 % around its first guess, was opened for the comparison, as seis has none (difference 8). SourceSpec did not fit 8 of the 504 spectra, none of which seis counts as usable either: in 6 it finds no range of frequencies for a first Mw, in 2 the corner is close to the lower end of its range.
 :::
 
 ## 5. Do the stated errors say so?
@@ -147,16 +147,16 @@ SourceSpec's limit on Mw, 10 % around its first guess, was opened for the compar
 | Corner frequency | 0 | 40 | 82 | 65 | 67 | 83 | 72 |
 | Stress drop | 0 | 28 | 75 | 58 | 63 | 60 | 50 |
 
-: With noise, sites and the defaults; 68 % would be right. With only 6 events of each size the shares are uncertain, by some 30 points between the ends and up to 70 for corner frequencies ([`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/coverage.csv)). {#tbl-coverage}
+: With noise, sites and the defaults; for comparison, one standard deviation of a normal error would hold 68 %. With only 6 events of each size the shares are uncertain, by some 30 points between the ends and up to 70 for corner frequencies and 55 for stress drops ([`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/coverage.csv)). {#tbl-coverage}
 
-- **ML and Mw:** the stated error is the scatter of the stations, not the error of their average, and neither program promises 68 %. For ML it holds too much from Mw 2 on.
+- **ML and Mw:** the stated error is the scatter of the stations, not the error of their average, and it promises no share. For ML it is far wider than the error from Mw 2 on.
 - **Corner frequency and stress drop below Mw 2.5:** the stated errors hold for the shape that was fitted. They do not know that the true corner is out of reach.
 - **With t\* fixed** the stress drops' errors hold about 2 % at most, at any size.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — stated errors against the truth
 
-SourceSpec's stated errors were not compared, as its fits are others (section 4). The averages that they go into are the same.
+SourceSpec's stated errors were not compared, as its fits are others (section 4). How it averages seis's fits was: section 4.
 :::
 
 ## 6. What to choose when
@@ -170,7 +170,7 @@ From this study's numbers alone, for a network like this one:
 | You want stress drops | Keep to larger events: here Mw 3 and more, with corners up to 11 Hz and spectra up to 20 Hz. A fitted corner inside your band proves nothing: those of the smallest events lie there too, wrongly. |
 | You compare the stress drops of two events | From Mw 3 on 1 and 10 MPa came out the right way round in all pairs, 3 and 10 MPa in 80 to 100 %. Below Mw 2.5 do not compare. |
 | You do not know the attenuation at the sites | Let t\* be fitted, as by default. |
-| Your events are poor in depth | 10 km too deep shifted ML up by 0.09 to 0.16 and Mw by 0.12 to 0.17. |
+| Your events are poor in depth | 10 km too deep shifted ML up by 0.09 to 0.16 and Mw by 0.12 to 0.17, on average at each size. |
 
 What this does not show: other sources than Brune's, wrong velocities, S waves that overlap with others, and events too small to be seen.
 
@@ -194,6 +194,7 @@ No bugs.
 
 ### Friction
 
+- `snr` in the table of `source_parameters()` is the median over the stations that the corner frequency is averaged from, which its name does not say.
 - The guide's `params[params.snr >= 5]` is meant for corner frequencies, but it takes the whole row away. Here 55 of 420 rows went, 52 of them with an Mw less than 0.3 off.
 
 {{< study-footer >}}
