@@ -10,6 +10,7 @@ import pandas as pd
 from obspy.geodetics import gps2dist_azimuth
 import obsplus
 import obspy
+import seis
 from seis import core
 from seis.core import times as clock, velocity
 from itertools import combinations
@@ -97,7 +98,7 @@ tops = np.array([0, 100, 360, 2040, 2480, 3880, 4140, 30700, 45000])
 vp = np.array([3500, 4000, 4300, 4400, 4840, 5810, 6200, 6800, 7900])
 vs = np.array([1780, 2040, 2190, 2530, 2780, 3340, 3560, 3910, 4540])
 model = velocity.layered_model(tops - 3100, vp, vs)
-model.to_dataframe().assign(top_below_datum=tops, vp_vs=vp / vs).to_csv(OUT / "model.csv")
+model.assign(top_below_datum=tops, vp_vs=vp / vs).to_csv(OUT / "model.csv", index=False)
 
 # Pechmann et al. (2008), Table 3. Preserve the printed minutes and depths.
 paper = pd.DataFrame([
@@ -133,8 +134,8 @@ for event in cat:
     for o in event.origins:
         o.arrivals=[a for a in o.arrivals if a.pick_id in ids]
 raw=ds.waveform_client.get_waveforms()
-filtered=wf.from_obspy(raw).filter("bandpass",freqmin=2,freqmax=12,corners=4,zerophase=True)
-selection=dict(max_separation=100000,min_links=1)
+filtered=seis.spool(raw).pass_filter(time=(2,12),corners=4).load()
+selection=dict(max_separation=100000,min_observations=1)
 settings=dict(**selection,pre=.25,post=1.,max_lag=.30,combine="mean",channels={"P":"Z","S":"NE"})
 ct=locate.catalog_differential_times(cat,**selection)
 cc=wf.correlation_differential_times(cat,filtered,**settings)
@@ -168,19 +169,21 @@ def integer_peak(row):
             p=selected[eid][key]
             wid=p.waveform_id
             seed=wid.get_seed_string()[:-1]+component
-            tr=next((x for x in filtered if x.id==seed and x.stats.starttime<=p.time<=x.stats.endtime),None)
-            if tr is None:
+            time=np.datetime64(p.time.ns,"ns")
+            record=next((x for x in filtered.select(seed_id=seed) if x.get_coord("time").min()<=time<=x.get_coord("time").max()),None)
+            if record is None:
                 break
-            rate=tr.stats.sampling_rate
-            center=(p.time.ns-tr.stats.starttime.ns)*rate/1e9
+            samples=record.data[0]
+            rate=record.tr.sampling_rate
+            center=(time-record.get_coord("time").min()).astype(int)*rate/1e9
             k=int(np.floor(center+.5))
             offsets.append(center-k)
             pad=round(padding*rate)
             lo=k-round(.25*rate)-pad
             hi=k+round(rate)+pad+1
-            if lo<0 or hi>len(tr):
+            if lo<0 or hi>len(samples):
                 break
-            data.append(tr.data[lo:hi])
+            data.append(samples[lo:hi])
         if len(data)!=2:
             continue
         shifts.append(offsets[0]-offsets[1])
@@ -248,10 +251,10 @@ events = dict(time=clock.epoch_seconds(ev.time), latitude=ev.latitude,
               longitude=ev.longitude, depth=ev.depth)
 stations = dict(latitude=receivers.latitude, longitude=receivers.longitude,
                 elevation=receivers.elevation)
-grow_options = dict(max_station_distance=200000, max_rms=.3, rmedmax=.2,
+grow_options = dict(max_pair_station_distance=200000, max_rms=.3, rmedmax=.2,
                     distmax=15000, distmax2=12000)
 schedule = [(4,1,.5,-9,-9000,1,.5,-9,-9000,70), (4,1,.5,6,-9000,1,.5,6,-9000,70)]
-dd_options = dict(max_distance=200000, min_obs_ct=4, min_obs_cc=0,
+dd_options = dict(max_centroid_distance=200000, min_obs_ct=4, min_obs_cc=0,
                   iterations=schedule, solver="svd")
 inputs = {"catalog": ct, "combined": pd.concat([ct,good], ignore_index=True)}
 save("diagnostics", dict(grow_datum_m=datum, grow_sensors=len(used_stations),
@@ -277,7 +280,7 @@ def arrays(**fields):
 
 def history(rows, table, limit):
     grid = table.attrs["travel_time_grid"]
-    tables = grow.travel_time_tables(model, ev.depth.max(), grid["tt_del1"], datum=datum, **grid)
+    tables = grow.travel_time_tables(model, ev.depth.max(), grid["max_distance"], datum=datum, **grid)
     out = grow.relocate_arrays(**events, station_latitude=receivers.latitude,
         station_longitude=receivers.longitude, station_elevation=receivers.elevation,
         **indices(rows), dt=rows.dt, cc=rows.cc.fillna(1.), tables=tables, datum=datum,
@@ -342,7 +345,7 @@ for mode, times in inputs.items():
         lat, lon = reference.loc[[a,b], ["latitude","longitude"]].mean()
         sensors = pair.merge(receivers, on=station_keys, suffixes=("", "_sensor"))
         far = max(distance(lat, lon, s.latitude, s.longitude) for s in sensors.itertuples())
-        assert far < grow_options["max_station_distance"]/1000
+        assert far < grow_options["max_pair_station_distance"]/1000
         pair_support.append(dict(mode=mode, event_1=a, event_2=b, collapse=collapse in (a,b),
             ct_p=catalog.phase.eq("P").sum(), ct_s=catalog.phase.eq("S").sum(),
             cc_p=wave.phase.eq("P").sum(), cc_s=wave.phase.eq("S").sum(),

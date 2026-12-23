@@ -8,7 +8,7 @@ programs: [cross-correlation, GrowClust, HypoDD]
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.1.0 at commit [`12fec0c`](https://github.com/seisbrain/seis/commit/12fec0c42d1641ef5de059da12d05f4818e26159) on 19 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`a7a8943`](https://github.com/seisbrain/seis/commit/a7a89439b874649913c50de03e79bcd06cae4691) on 23 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/12-crandall-canyon-relocation/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/12-crandall-canyon-relocation/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/data/SOURCE.md).
@@ -27,7 +27,7 @@ A mine seismologist testing whether the regional recordings can sharpen the geom
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf — differs: documented deviation
 
-In 13 of the 16 GrowClust runs (both data sets: as specified, the collapse kept and the controls) the original forms the same clusters as seis, within 9.3 m horizontally and 13.1 m in depth. In the other 3, all with catalog times, one merge falls the other way, so with the collapse kept the original's collapse has 5 members, not 7. That is the original's single precision ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-growclust/PORTING.md), deviation 1): compiled with every real in double precision it forms seis's clusters in all 16 runs ([2. Results](#relocation-with-the-collapse-kept)).
+In 13 of the 16 GrowClust runs (both data sets: as specified, the collapse kept and the controls) the original forms the same clusters as seis, within 9.3 m horizontally and 13.1 m in depth. In the other 3, all with catalog times, one merge falls the other way, so with the collapse kept the original's collapse has 5 members, not 7. That is the original's single precision ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-growclust/PORTING.md), deviation 1): compiled with every real in double precision it forms seis's clusters in all 16 runs ([2. Results](#relocation-with-the-collapse-kept)).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -135,7 +135,7 @@ A HypoDD run with the LSQR solver (damping 70), outside the acceptance, keeps al
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf — differs: documented deviation
 
-With the delays the original GrowClust forms seis's cluster of 7: the collapse lies 9.3 m from seis's, the other events within 1.7 m horizontally and 0.44 m in depth. Both builds of the original do this, because the original traces its rays in a fine model whose interfaces are at whole metres ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-growclust/PORTING.md), deviation 2); seis given that model is within 0.19 m at the collapse ([`results/oracle_growclust_inputs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_growclust_inputs.csv)).
+With the delays the original GrowClust forms seis's cluster of 7: the collapse lies 9.3 m from seis's, the other events within 1.7 m horizontally and 0.44 m in depth. Both builds of the original do this, because the original traces its rays in a fine model whose interfaces are at whole metres ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-growclust/PORTING.md), deviation 2); seis given that model is within 0.19 m at the collapse ([`results/oracle_growclust_inputs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_growclust_inputs.csv)).
 
 With catalog times alone the original leaves 248828 and 248925 in a separate cluster of 2, so the collapse's cluster has 5 members and a depth spread of 4.52 km, against seis's 7 and 6.84 km. The merge that joins the two needs a vertical shift of just under 5 km: seis and the original compiled in double precision allow it from a `vshiftmax` of 4,998 m, the single-precision original from 5,006 m, so at the study's 5,000 m only seis merges (deviation 1; [`results/oracle_thresholds.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_thresholds.csv), [`results/oracle_comparison.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_comparison.csv)). Scored, the original then misses the two member counts with catalog times as well ([`results/oracle_geometry.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_geometry.csv), [`results/oracle_changes.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/12-crandall-canyon-relocation/results/oracle_changes.csv)). @fig-oracle-offsets shows it.
 :::
@@ -153,7 +153,7 @@ The delays are measured correctly, but for this edited set they are not clean: a
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
 
-The reading is the same with the original programs. The original GrowClust forms seis's clusters in 13 of 16 runs and also drops the collapse with the default settings; its differences are documented ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/12fec0c42d1641ef5de059da12d05f4818e26159/crates/seis-growclust/PORTING.md), deviations 1 and 2). The original hypoDD keeps none of the eight events with the default settings, where seis keeps two with catalog times, and with the collapse kept its depth spreads are within 0.04 km of seis's. What causes hypoDD's differences is not known: [seis#82](https://github.com/seisbrain/seis/issues/82).
+The reading is the same with the original programs. The original GrowClust forms seis's clusters in 13 of 16 runs and also drops the collapse with the default settings; its differences are documented ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-growclust/PORTING.md), deviations 1 and 2). The original hypoDD keeps none of the eight events with the default settings, where seis keeps two with catalog times, and with the collapse kept its depth spreads are within 0.04 km of seis's. What causes hypoDD's differences is not known: [seis#82](https://github.com/seisbrain/seis/issues/82).
 :::
 
 ## References
