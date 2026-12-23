@@ -3,159 +3,160 @@
  "ml_vs_uu_ml": {
   "n": 67,
   "median_diff": -0.46,
-  "std_diff": 0.25
+  "std_diff": 0.27
  },
  "ml_vs_uu_md": {
   "n": 69,
-  "median_diff": -0.51
+  "median_diff": -0.48
  },
  "S_brune": {
   "n": 79,
   "n_stations_median": 3.0,
-  "mw_median": 2.67,
-  "mw_minus_ml_median": 0.26,
-  "fc_median_hz": 3.2,
+  "mw_median": 2.7,
+  "mw_minus_ml_median": 0.22,
+  "fc_median_hz": 3.19,
   "fc_p25_75": [
-   2.43,
-   4.3
+   2.42,
+   4.42
   ],
-  "stress_drop_mpa_median": 0.432,
+  "stress_drop_mpa_median": 0.5,
   "stress_drop_mpa_p25_75": [
-   0.055,
-   2.31
+   0.047,
+   2.469
   ],
-  "radius_m_median": 227.0,
+  "radius_m_median": 226.0,
   "t_star_median": 0.0909
  },
  "S_madariaga": {
   "n": 79,
   "n_stations_median": 3.0,
-  "mw_median": 2.67,
-  "mw_minus_ml_median": 0.26,
-  "fc_median_hz": 3.2,
+  "mw_median": 2.7,
+  "mw_minus_ml_median": 0.22,
+  "fc_median_hz": 3.19,
   "fc_p25_75": [
-   2.43,
-   4.3
+   2.42,
+   4.42
   ],
-  "stress_drop_mpa_median": 2.409,
+  "stress_drop_mpa_median": 2.789,
   "stress_drop_mpa_p25_75": [
-   0.307,
-   12.881
+   0.26,
+   13.771
   ],
   "radius_m_median": 128.0,
   "t_star_median": 0.0909
  },
  "S_tstar0.02": {
-  "n": 79,
-  "n_stations_median": 3.0,
-  "mw_median": 2.69,
-  "mw_minus_ml_median": 0.24,
-  "fc_median_hz": 1.09,
+  "n": 56,
+  "n_stations_median": 2.0,
+  "mw_median": 2.29,
+  "mw_minus_ml_median": 0.28,
+  "fc_median_hz": 1.36,
   "fc_p25_75": [
-   0.86,
-   1.72
+   0.95,
+   1.98
   ],
   "stress_drop_mpa_median": 0.018,
   "stress_drop_mpa_p25_75": [
-   0.008,
-   0.043
+   0.007,
+   0.049
   ],
-  "radius_m_median": 671.0,
+  "radius_m_median": 512.0,
   "t_star_median": 0.02
  },
  "P_kaneko": {
   "n": 81,
   "n_stations_median": 10.0,
-  "mw_median": 2.52,
+  "mw_median": 2.53,
   "mw_minus_ml_median": 0.04,
   "fc_median_hz": 3.38,
   "fc_p25_75": [
-   2.81,
-   3.88
+   2.76,
+   3.83
   ],
-  "stress_drop_mpa_median": 0.163,
+  "stress_drop_mpa_median": 0.161,
   "stress_drop_mpa_p25_75": [
-   0.064,
-   0.346
+   0.059,
+   0.335
   ],
-  "radius_m_median": 211.0,
-  "t_star_median": 0.0494
+  "radius_m_median": 215.0,
+  "t_star_median": 0.0497
  },
  "P_madariaga": {
   "n": 81,
   "n_stations_median": 10.0,
-  "mw_median": 2.52,
+  "mw_median": 2.53,
   "mw_minus_ml_median": 0.04,
   "fc_median_hz": 3.38,
   "fc_p25_75": [
-   2.81,
-   3.88
+   2.76,
+   3.83
   ],
-  "stress_drop_mpa_median": 0.273,
+  "stress_drop_mpa_median": 0.27,
   "stress_drop_mpa_p25_75": [
-   0.107,
-   0.58
+   0.099,
+   0.562
   ],
-  "radius_m_median": 178.0,
-  "t_star_median": 0.0494
+  "radius_m_median": 181.0,
+  "t_star_median": 0.0497
  },
  "status_counts_S_brune": {
-  "0": 230,
-  "4": 16
+  "0": 222,
+  "4": 17,
+  "3": 7
  },
  "warnings": [
-  "EnergyFailedWarning",
+  "EventSkippedWarning",
   "FitFailedWarning",
   "MissingWaveformWarning"
  ],
  "warning_examples": [
   [
-   "EnergyFailedWarning",
+   "EventSkippedWarning",
+   "1 event(s) without an S pick (phase='P' takes P picks) left out: quakeml:uu.anss.org/Event/UU/60313962"
+  ],
+  [
+   "EventSkippedWarning",
+   "1 event(s) without an S pick (phase='P' takes P picks) left out: quakeml:uu.anss.org/Event/UU/80156391"
+  ],
+  [
+   "FitFailedWarning",
    "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60017619:UU.SVWY.01.HHH (energy status 3)"
   ],
   [
-   "EnergyFailedWarning",
+   "FitFailedWarning",
    "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60313957:UU.BRWY.01.HHH (energy status 3)"
   ],
   [
-   "EnergyFailedWarning",
+   "FitFailedWarning",
+   "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60313962:US.BW06.00.BHH (energy status 3)"
+  ],
+  [
+   "FitFailedWarning",
    "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60313977:UU.FMC.01.HHH (energy status 3)"
   ],
   [
-   "EnergyFailedWarning",
+   "FitFailedWarning",
    "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60355392:UU.LDJ.01.EHH (energy status 3)"
   ],
   [
-   "EnergyFailedWarning",
+   "FitFailedWarning",
    "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60371082:UU.SVWY.01.HHH (energy status 3)"
   ],
   [
-   "EnergyFailedWarning",
-   "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60376112:IM.PD31..BHH (energy status 3)"
-  ],
-  [
-   "EnergyFailedWarning",
+   "FitFailedWarning",
    "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60377067:UU.FMC.01.HHH (energy status 3)"
   ],
   [
-   "EnergyFailedWarning",
+   "FitFailedWarning",
    "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60380762:UU.BMUT.01.EHH (energy status 3)"
   ],
   [
-   "EnergyFailedWarning",
+   "FitFailedWarning",
    "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60407197:UU.BRWY.01.HHH (energy status 3)"
   ],
   [
-   "EnergyFailedWarning",
+   "FitFailedWarning",
    "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60407197:UU.TCUT.01.EHH (energy status 3)"
-  ],
-  [
-   "EnergyFailedWarning",
-   "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60448447:UU.GAWY.01.HHH (energy status 3)"
-  ],
-  [
-   "EnergyFailedWarning",
-   "1 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/60470107:UU.BMUT.01.EHH (energy status 3)"
   ]
  ]
 }

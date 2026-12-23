@@ -80,27 +80,36 @@ def residuals(catalog):
     return arr.merge(picks)
 
 
-# iterated station terms on the detail-window events, depth held at the trona level
-delays = dict(ELEV)
-history = []
-for it in range(4):
-    cat, tab, dt = run(
-        delays, use_catalog_trial=False, trial_depth=MINE, fix_depth=True
-    )
-    r = residuals(cat)
-    g = r.groupby(["station", "phase"]).time_residual.agg(["median", "size"])
-    g = g[g["size"] >= 5]
-    history.append(
-        {
-            "iteration": it,
-            "rms_median": float(tab[tab.time >= DETAIL_START].standard_error.median()),
-            "abs_station_median_max": float(g["median"].abs().max()),
-        }
-    )
-    for (s, ph), row in g.iterrows():
-        if s not in multi:
-            delays[(s, ph)] = delays.get((s, ph), 0.0) + row["median"]
-TERMS = delays
+def station_terms(weight_zero=True):
+    """Iterated station terms on the detail-window events, depth held at the trona level; without the
+    readings that Hypoinverse gives no weight if `weight_zero` is False."""
+    delays = dict(ELEV)
+    history = []
+    for it in range(4):
+        cat, tab, dt = run(
+            delays, use_catalog_trial=False, trial_depth=MINE, fix_depth=True
+        )
+        r = residuals(cat)
+        if not weight_zero:
+            r = r[r.time_weight > 0]
+        g = r.groupby(["station", "phase"]).time_residual.agg(["median", "size"])
+        g = g[g["size"] >= 5]
+        history.append(
+            {
+                "iteration": it,
+                "rms_median": float(
+                    tab[tab.time >= DETAIL_START].standard_error.median()
+                ),
+                "abs_station_median_max": float(g["median"].abs().max()),
+            }
+        )
+        for (s, ph), row in g.iterrows():
+            if s not in multi:
+                delays[(s, ph)] = delays.get((s, ph), 0.0) + row["median"]
+    return delays, history, r
+
+
+TERMS, history, last = station_terms()
 print("station-term iterations:", history)
 
 results = {}
@@ -203,6 +212,39 @@ for name in ("elev", "terms"):
         "median_rms_above_min_by_depth": rel.median().round(4).to_dict(),
     }
 summ["warnings"] = sorted(set(caught))
+
+# How much the readings that Hypoinverse gives no weight change the terms, and with them the epicentres
+without, _, _ = station_terms(weight_zero=False)
+change = pd.Series(
+    {k: abs(without[k] - d) for k, d in TERMS.items() if d != ELEV.get(k, 0.0)}
+)
+a = results["free_terms"]
+a = a[a.time >= DETAIL_START]
+b = run(without, use_catalog_trial=False, trial_depth=[MINE, 2000.0, 5000.0])[1]
+b, ref = b.loc[a.index], uu.loc[a.index]
+(xa, ya), (xb, yb), (xu, yu) = (km_xy(t.latitude, t.longitude) for t in (a, b, ref))
+moved = np.hypot(xa - xb, ya - yb)
+summ["terms_without_weight_zero"] = {
+    "readings": len(last),
+    "of_weight_zero": int((last.time_weight == 0).sum()),
+    "terms": len(change),
+    "change_s_median": {
+        ph: round(float(change[[k for k in change.index if k[1] == ph]].median()), 3)
+        for ph in "PS"
+    },
+    "largest_changes_s": {
+        " ".join(k): round(float(v), 2) for k, v in change.nlargest(6).items()
+    },
+    "events": len(a),
+    "epicentres_moved_km_median": round(float(np.median(moved)), 3),
+    "epicentres_moved_km_largest": round(float(moved.max()), 2),
+    "moved_more_than_own_erh": int((1000 * moved > a.horizontal_uncertainty).sum()),
+    "erh_km_median": round(float(a.horizontal_uncertainty.median()) / 1000, 2),
+    "to_uuss_km_median": {
+        "with": round(float(np.median(np.hypot(xa - xu, ya - yu))), 2),
+        "without": round(float(np.median(np.hypot(xb - xu, yb - yu))), 2),
+    },
+}
 
 
 def strict(x):

@@ -8,7 +8,7 @@ their P and S picks, the filtered stream, the catalog and correlation differenti
 them and seis's two relocations against results/relocation.pkl, and then:
 
 - Correlation delays: seis's wf.correlation_differential_times is not a rewrite of an earlier
-  program, so it has no oracle. As in studies 12 and 16, each accepted lag (cc >= 0.7) is measured
+  program, so it has no oracle. As in studies 12 and 16, every lag that goes into the relocation is measured
   again with ObsPy's correlate_template (normalize="full", demeaned) on the same filtered samples:
   event 1's window (0.2 s before to 1 s after its pick, around the pick's nearest sample) against
   event 2's trace within 0.3 s of its pick, on the trace seis's docs name (of overlapping traces,
@@ -139,7 +139,7 @@ for name, key in (("GrowClust, seis", "growclust"), ("HypoDD, seis", "hypodd")):
         np.testing.assert_allclose(runs[name][c], want[c], rtol=0, atol=1e-9)
 print({k: len(v) for k, v in runs.items()})
 
-# --- Correlation delays: ObsPy's template match on the accepted lags -----------------------------
+# --- Correlation delays: ObsPy's template match on every lag of the relocation --------------------
 pick_objects = {str(p.resource_id): p for e in to_obspy(sub) for p in e.picks}
 by_channel = {}
 for tr in stream.to_obspy():
@@ -211,10 +211,9 @@ def obspy_lag(row):
     return (k + d - pad + shifts[0]) / rate, (k - pad + shifts[0]) / rate, peak, rate, how, "checked"
 
 
-accepted = cc[cc.cc >= THRESHOLD].reset_index(drop=True)
-delays = accepted[["event_id_1", "event_id_2", "network", "station", "phase", "cc", "lag"]].copy()
+delays = cc[["event_id_1", "event_id_2", "network", "station", "phase", "cc", "lag"]].copy()
 delays[["obspy_lag", "obspy_whole_sample_lag", "obspy_cc", "rate", "refinement", "status"]] = [
-    obspy_lag(r) for r in accepted.itertuples()]
+    obspy_lag(r) for r in cc.itertuples()]
 delays["lag_difference"] = delays.obspy_lag - delays.lag
 delays["cc_difference"] = delays.obspy_cc - delays.cc
 delays["whole_sample_error"] = (delays.obspy_whole_sample_lag - delays.lag).abs() * delays.rate
@@ -222,15 +221,15 @@ delays.to_csv(OUT / "oracle_delays.csv", index=False)
 checked = delays[delays.status == "checked"]
 EXACT = 1e-9
 report = {"delays": dict(
-    accepted=len(delays), checked=len(checked), by_status=delays.status.value_counts().to_dict(),
+    count=len(delays), cc_from_threshold=int((delays.cc >= THRESHOLD).sum()), checked=len(checked), by_status=delays.status.value_counts().to_dict(),
     by_phase=checked.phase.value_counts().to_dict(), by_refinement=checked.refinement.value_counts().to_dict(),
     largest_lag_difference_s=float(checked.lag_difference.abs().max()),
     largest_cc_difference=float(checked.cc_difference.abs().max()),
     within_the_tolerance=int(((checked.lag_difference.abs() <= EXACT) & (checked.cc_difference.abs() <= EXACT)).sum()),
     largest_whole_sample_error=float(checked.whole_sample_error.max()),
     whole_sample_within_half_a_sample=int((checked.whole_sample_error <= 0.5 + 1e-9).sum()),
-    tolerance="lag and cc within 1e-9 (s) of seis's, refined by the rule of seis's docs, for every accepted lag "
-              "measured at one sampling rate",
+    tolerance="lag and cc within 1e-9 (s) of seis's, refined by the rule of seis's docs, for every lag that "
+              "goes into the relocation, measured at one sampling rate",
     check="passed" if ((checked.lag_difference.abs() <= EXACT).all() and (checked.cc_difference.abs() <= EXACT).all()
                        and len(checked) == (delays.status != "different sampling rates").sum()) else "failed")}
 print(report["delays"])
@@ -258,6 +257,8 @@ for i in range(n):
         # (k - pad) / rate plus the difference of the windows' starts from their origins (the second's
         # delay behind the first, the sign of the cluster's lag)
         f = correlate_template(y, x[pad:len(x) - pad], mode="valid", normalize="full", demean=True)
+        # and the other way round, as seis compares two windows of one length both ways and takes the mean
+        f = (f + correlate_template(x, y[pad:len(y) - pad], mode="valid", normalize="full", demean=True)[::-1]) / 2
         k = int(np.argmax(f))
         measured = 0 < k < len(f) - 1 and f[k] > 0  # a peak at max_lag, or no positive one, is not
         d, peak, how = refine(f, k) if measured else (np.nan, np.nan, "")
