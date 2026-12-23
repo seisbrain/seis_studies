@@ -3,15 +3,15 @@
   "verdicts": {
     "demean_taper": {
       "tolerance": 1e-15,
-      "observed": 0.0,
+      "observed": 2.7361195611010978e-17,
       "channels": 6,
-      "identical_channels": 6,
+      "identical_channels": 0,
       "met": true,
-      "verdict": "identical"
+      "verdict": "agrees within tolerance"
     },
     "response": {
       "tolerance": 1e-09,
-      "observed": 9.284926226924562e-16,
+      "observed": 8.833345891194463e-16,
       "channels": 6,
       "identical_channels": 0,
       "met": true,
@@ -19,11 +19,13 @@
     },
     "filter": {
       "tolerance": 1e-11,
-      "observed": 0.0,
+      "observed": 5.878601402390629e-05,
       "channels": 6,
-      "identical_channels": 6,
-      "met": true,
-      "verdict": "identical"
+      "identical_channels": 0,
+      "met": false,
+      "observed_padded": 2.7510938070109646e-15,
+      "samples_from_an_end": 152,
+      "verdict": "differs: documented deviation"
     },
     "characteristic": {
       "tolerance": 1e-09,
@@ -49,21 +51,25 @@
         "triggers": "equal"
       },
       "observed": {
-        "velocity": 9.284926226924562e-16,
-        "filtered": 1.7406038078924773e-15,
-        "characteristic": 1.0550522758329007e-13,
+        "velocity": 8.833345891194463e-16,
+        "filtered": 5.878601402384948e-05,
+        "characteristic": 0.0001631427547232756,
         "triggers_identical": 322,
         "triggers": 322
       },
-      "met": true,
-      "verdict": "agrees within tolerance"
+      "met": false,
+      "observed_padded": {
+        "filtered": 3.876541273515454e-15,
+        "characteristic": 9.328018173868296e-14
+      },
+      "verdict": "differs: documented deviation"
     },
     "coincidence": {
       "tolerance": "equal",
       "met": true,
       "verdict": "identical"
     },
-    "margin": 6.640768405397068e-06,
+    "margin": 6.640768407173425e-06,
     "response_spectra": {
       "tolerance": 1e-10,
       "observed": 3.899989570763316e-15,

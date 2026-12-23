@@ -10,39 +10,39 @@
     {
       "key": "seis",
       "type": "software",
-      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.1.0) [Software]. https://github.com/seisbrain/seis",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
       "fields": {
         "author": "Chambers, Derrick",
         "title": "{seis}: Seismology Environment of Integrated Software",
         "year": "2026",
         "url": "https://github.com/seisbrain/seis",
-        "version": "0.1.0"
+        "version": "0.0.1"
       },
       "uses": {
-        "seis.pick": [
+        "seis": [
           "scripts/01_monitor.py:13",
-          "scripts/40_oracle_obspy.py:25"
-        ],
-        "seis.waveform": [
-          "scripts/01_monitor.py:14",
           "scripts/40_oracle_obspy.py:27"
         ],
-        "seis.waveform.from_obspy": [
-          "scripts/01_monitor.py:110",
+        "seis.pick": [
+          "scripts/01_monitor.py:14",
+          "scripts/40_oracle_obspy.py:26"
+        ],
+        "seis.Inventory.from_obspy": [
           "scripts/01_monitor.py:61",
-          "scripts/40_oracle_obspy.py:71"
+          "scripts/40_oracle_obspy.py:134"
         ],
-        "seis.pick.characteristic": [
-          "scripts/01_monitor.py:72",
-          "scripts/40_oracle_obspy.py:76"
-        ],
-        "seis.pick.trigger": [
-          "scripts/01_monitor.py:73",
+        "seis.spool": [
+          "scripts/01_monitor.py:115",
+          "scripts/01_monitor.py:65",
           "scripts/40_oracle_obspy.py:77"
         ],
-        "seis.inventory.response_spectrum": [
-          "scripts/40_oracle_obspy.py:26",
-          "scripts/40_oracle_obspy.py:129"
+        "seis.pick.characteristic": [
+          "scripts/01_monitor.py:78",
+          "scripts/40_oracle_obspy.py:82"
+        ],
+        "seis.pick.trigger": [
+          "scripts/01_monitor.py:79",
+          "scripts/40_oracle_obspy.py:83"
         ]
       }
     },
@@ -64,55 +64,49 @@
         "obspy.UTCDateTime": [
           "scripts/01_monitor.py:11",
           "scripts/01_monitor.py:37",
-          "scripts/40_oracle_obspy.py:22",
+          "scripts/40_oracle_obspy.py:23",
           "scripts/40_oracle_obspy.py:32"
         ],
         "obspy.signal.trigger.recursive_sta_lta": [
           "scripts/01_monitor.py:12",
-          "scripts/01_monitor.py:79",
-          "scripts/40_oracle_obspy.py:23",
-          "scripts/40_oracle_obspy.py:107",
-          "scripts/40_oracle_obspy.py:145"
+          "scripts/01_monitor.py:85",
+          "scripts/40_oracle_obspy.py:24",
+          "scripts/40_oracle_obspy.py:117",
+          "scripts/40_oracle_obspy.py:156"
         ],
         "obspy.signal.trigger.trigger_onset": [
           "scripts/01_monitor.py:12",
-          "scripts/01_monitor.py:80",
-          "scripts/40_oracle_obspy.py:23",
-          "scripts/40_oracle_obspy.py:113",
-          "scripts/40_oracle_obspy.py:146"
+          "scripts/01_monitor.py:86",
+          "scripts/40_oracle_obspy.py:24",
+          "scripts/40_oracle_obspy.py:123",
+          "scripts/40_oracle_obspy.py:157"
         ],
-        "seis.waveform.from_obspy": [
-          "scripts/01_monitor.py:110",
+        "seis.Inventory.from_obspy": [
           "scripts/01_monitor.py:61",
-          "scripts/40_oracle_obspy.py:71"
+          "scripts/40_oracle_obspy.py:134"
+        ],
+        "seis.spool": [
+          "scripts/01_monitor.py:115",
+          "scripts/01_monitor.py:65",
+          "scripts/40_oracle_obspy.py:77"
         ],
         "seis.pick.characteristic": [
-          "scripts/01_monitor.py:72",
-          "scripts/40_oracle_obspy.py:76"
+          "scripts/01_monitor.py:78",
+          "scripts/40_oracle_obspy.py:82"
         ],
         "seis.pick.trigger": [
-          "scripts/01_monitor.py:73",
-          "scripts/40_oracle_obspy.py:77"
+          "scripts/01_monitor.py:79",
+          "scripts/40_oracle_obspy.py:83"
         ],
         "obspy": [
           "scripts/40_oracle_obspy.py:20"
         ],
         "obspy.signal.util._npts2nfft": [
-          "scripts/40_oracle_obspy.py:24",
-          "scripts/40_oracle_obspy.py:127"
-        ],
-        "seis.inventory.response_spectrum": [
-          "scripts/40_oracle_obspy.py:26",
-          "scripts/40_oracle_obspy.py:129"
+          "scripts/40_oracle_obspy.py:25",
+          "scripts/40_oracle_obspy.py:137"
         ],
         "obspy.__version__": [
-          "scripts/40_oracle_obspy.py:240"
-        ],
-        "obspy.Stream": [
-          "scripts/40_oracle_obspy.py:57"
-        ],
-        "obspy.Trace": [
-          "scripts/40_oracle_obspy.py:57"
+          "scripts/40_oracle_obspy.py:264"
         ]
       }
     },
@@ -134,55 +128,49 @@
         "obspy.UTCDateTime": [
           "scripts/01_monitor.py:11",
           "scripts/01_monitor.py:37",
-          "scripts/40_oracle_obspy.py:22",
+          "scripts/40_oracle_obspy.py:23",
           "scripts/40_oracle_obspy.py:32"
         ],
         "obspy.signal.trigger.recursive_sta_lta": [
           "scripts/01_monitor.py:12",
-          "scripts/01_monitor.py:79",
-          "scripts/40_oracle_obspy.py:23",
-          "scripts/40_oracle_obspy.py:107",
-          "scripts/40_oracle_obspy.py:145"
+          "scripts/01_monitor.py:85",
+          "scripts/40_oracle_obspy.py:24",
+          "scripts/40_oracle_obspy.py:117",
+          "scripts/40_oracle_obspy.py:156"
         ],
         "obspy.signal.trigger.trigger_onset": [
           "scripts/01_monitor.py:12",
-          "scripts/01_monitor.py:80",
-          "scripts/40_oracle_obspy.py:23",
-          "scripts/40_oracle_obspy.py:113",
-          "scripts/40_oracle_obspy.py:146"
+          "scripts/01_monitor.py:86",
+          "scripts/40_oracle_obspy.py:24",
+          "scripts/40_oracle_obspy.py:123",
+          "scripts/40_oracle_obspy.py:157"
         ],
-        "seis.waveform.from_obspy": [
-          "scripts/01_monitor.py:110",
+        "seis.Inventory.from_obspy": [
           "scripts/01_monitor.py:61",
-          "scripts/40_oracle_obspy.py:71"
+          "scripts/40_oracle_obspy.py:134"
+        ],
+        "seis.spool": [
+          "scripts/01_monitor.py:115",
+          "scripts/01_monitor.py:65",
+          "scripts/40_oracle_obspy.py:77"
         ],
         "seis.pick.characteristic": [
-          "scripts/01_monitor.py:72",
-          "scripts/40_oracle_obspy.py:76"
+          "scripts/01_monitor.py:78",
+          "scripts/40_oracle_obspy.py:82"
         ],
         "seis.pick.trigger": [
-          "scripts/01_monitor.py:73",
-          "scripts/40_oracle_obspy.py:77"
+          "scripts/01_monitor.py:79",
+          "scripts/40_oracle_obspy.py:83"
         ],
         "obspy": [
           "scripts/40_oracle_obspy.py:20"
         ],
         "obspy.signal.util._npts2nfft": [
-          "scripts/40_oracle_obspy.py:24",
-          "scripts/40_oracle_obspy.py:127"
-        ],
-        "seis.inventory.response_spectrum": [
-          "scripts/40_oracle_obspy.py:26",
-          "scripts/40_oracle_obspy.py:129"
+          "scripts/40_oracle_obspy.py:25",
+          "scripts/40_oracle_obspy.py:137"
         ],
         "obspy.__version__": [
-          "scripts/40_oracle_obspy.py:240"
-        ],
-        "obspy.Stream": [
-          "scripts/40_oracle_obspy.py:57"
-        ],
-        "obspy.Trace": [
-          "scripts/40_oracle_obspy.py:57"
+          "scripts/40_oracle_obspy.py:264"
         ]
       }
     },
@@ -204,55 +192,49 @@
         "obspy.UTCDateTime": [
           "scripts/01_monitor.py:11",
           "scripts/01_monitor.py:37",
-          "scripts/40_oracle_obspy.py:22",
+          "scripts/40_oracle_obspy.py:23",
           "scripts/40_oracle_obspy.py:32"
         ],
         "obspy.signal.trigger.recursive_sta_lta": [
           "scripts/01_monitor.py:12",
-          "scripts/01_monitor.py:79",
-          "scripts/40_oracle_obspy.py:23",
-          "scripts/40_oracle_obspy.py:107",
-          "scripts/40_oracle_obspy.py:145"
+          "scripts/01_monitor.py:85",
+          "scripts/40_oracle_obspy.py:24",
+          "scripts/40_oracle_obspy.py:117",
+          "scripts/40_oracle_obspy.py:156"
         ],
         "obspy.signal.trigger.trigger_onset": [
           "scripts/01_monitor.py:12",
-          "scripts/01_monitor.py:80",
-          "scripts/40_oracle_obspy.py:23",
-          "scripts/40_oracle_obspy.py:113",
-          "scripts/40_oracle_obspy.py:146"
+          "scripts/01_monitor.py:86",
+          "scripts/40_oracle_obspy.py:24",
+          "scripts/40_oracle_obspy.py:123",
+          "scripts/40_oracle_obspy.py:157"
         ],
-        "seis.waveform.from_obspy": [
-          "scripts/01_monitor.py:110",
+        "seis.Inventory.from_obspy": [
           "scripts/01_monitor.py:61",
-          "scripts/40_oracle_obspy.py:71"
+          "scripts/40_oracle_obspy.py:134"
+        ],
+        "seis.spool": [
+          "scripts/01_monitor.py:115",
+          "scripts/01_monitor.py:65",
+          "scripts/40_oracle_obspy.py:77"
         ],
         "seis.pick.characteristic": [
-          "scripts/01_monitor.py:72",
-          "scripts/40_oracle_obspy.py:76"
+          "scripts/01_monitor.py:78",
+          "scripts/40_oracle_obspy.py:82"
         ],
         "seis.pick.trigger": [
-          "scripts/01_monitor.py:73",
-          "scripts/40_oracle_obspy.py:77"
+          "scripts/01_monitor.py:79",
+          "scripts/40_oracle_obspy.py:83"
         ],
         "obspy": [
           "scripts/40_oracle_obspy.py:20"
         ],
         "obspy.signal.util._npts2nfft": [
-          "scripts/40_oracle_obspy.py:24",
-          "scripts/40_oracle_obspy.py:127"
-        ],
-        "seis.inventory.response_spectrum": [
-          "scripts/40_oracle_obspy.py:26",
-          "scripts/40_oracle_obspy.py:129"
+          "scripts/40_oracle_obspy.py:25",
+          "scripts/40_oracle_obspy.py:137"
         ],
         "obspy.__version__": [
-          "scripts/40_oracle_obspy.py:240"
-        ],
-        "obspy.Stream": [
-          "scripts/40_oracle_obspy.py:57"
-        ],
-        "obspy.Trace": [
-          "scripts/40_oracle_obspy.py:57"
+          "scripts/40_oracle_obspy.py:264"
         ]
       }
     },
@@ -270,14 +252,10 @@
         "doi": "10.1038/s41592-019-0686-2"
       },
       "uses": {
-        "seis.waveform": [
-          "scripts/01_monitor.py:14",
-          "scripts/40_oracle_obspy.py:27"
-        ],
-        "seis.waveform.from_obspy": [
-          "scripts/01_monitor.py:110",
-          "scripts/01_monitor.py:61",
-          "scripts/40_oracle_obspy.py:71"
+        "seis.spool": [
+          "scripts/01_monitor.py:115",
+          "scripts/01_monitor.py:65",
+          "scripts/40_oracle_obspy.py:77"
         ]
       }
     },
@@ -297,12 +275,12 @@
       },
       "uses": {
         "seis.pick.characteristic": [
-          "scripts/01_monitor.py:72",
-          "scripts/40_oracle_obspy.py:76"
+          "scripts/01_monitor.py:78",
+          "scripts/40_oracle_obspy.py:82"
         ],
         "seis.pick.trigger": [
-          "scripts/01_monitor.py:73",
-          "scripts/40_oracle_obspy.py:77"
+          "scripts/01_monitor.py:79",
+          "scripts/40_oracle_obspy.py:83"
         ]
       }
     },
@@ -322,12 +300,12 @@
       },
       "uses": {
         "seis.pick.characteristic": [
-          "scripts/01_monitor.py:72",
-          "scripts/40_oracle_obspy.py:76"
+          "scripts/01_monitor.py:78",
+          "scripts/40_oracle_obspy.py:82"
         ],
         "seis.pick.trigger": [
-          "scripts/01_monitor.py:73",
-          "scripts/40_oracle_obspy.py:77"
+          "scripts/01_monitor.py:79",
+          "scripts/40_oracle_obspy.py:83"
         ]
       }
     },
@@ -346,12 +324,12 @@
       },
       "uses": {
         "seis.pick.characteristic": [
-          "scripts/01_monitor.py:72",
-          "scripts/40_oracle_obspy.py:76"
+          "scripts/01_monitor.py:78",
+          "scripts/40_oracle_obspy.py:82"
         ],
         "seis.pick.trigger": [
-          "scripts/01_monitor.py:73",
-          "scripts/40_oracle_obspy.py:77"
+          "scripts/01_monitor.py:79",
+          "scripts/40_oracle_obspy.py:83"
         ]
       }
     },
@@ -371,12 +349,12 @@
       },
       "uses": {
         "seis.pick.characteristic": [
-          "scripts/01_monitor.py:72",
-          "scripts/40_oracle_obspy.py:76"
+          "scripts/01_monitor.py:78",
+          "scripts/40_oracle_obspy.py:82"
         ],
         "seis.pick.trigger": [
-          "scripts/01_monitor.py:73",
-          "scripts/40_oracle_obspy.py:77"
+          "scripts/01_monitor.py:79",
+          "scripts/40_oracle_obspy.py:83"
         ]
       }
     }

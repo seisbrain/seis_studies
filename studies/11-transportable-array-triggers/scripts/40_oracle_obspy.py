@@ -19,12 +19,12 @@ import numpy as np
 import obsplus
 import obspy
 import pandas as pd
+from scipy.signal import butter, sosfiltfilt
 from obspy import UTCDateTime
 from obspy.signal.trigger import recursive_sta_lta, trigger_onset
 from obspy.signal.util import _npts2nfft
 from seis import pick
-from seis.inventory import response_spectrum
-import seis.waveform as wf
+import seis
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
@@ -52,14 +52,6 @@ for tr in counts:
     tr.data = tr.data[(t >= float(start)) & (t < float(end))]
 
 
-def to_obspy(st):
-    """An ObsPy stream of a seis stream's samples and headers (a copy)."""
-    return obspy.Stream([obspy.Trace(np.array(tr.data, dtype=np.float64), header=dict(
-        network=tr.stats.network, station=tr.stats.station, location=tr.stats.location,
-        channel=tr.stats.channel, starttime=tr.stats.starttime, sampling_rate=tr.stats.sampling_rate))
-        for tr in st])
-
-
 def peak_error(ours, theirs):
     """The largest absolute difference relative to the oracle's largest absolute value."""
     ours, theirs = np.asarray(ours, dtype=float), np.asarray(theirs, dtype=float)
@@ -67,14 +59,30 @@ def peak_error(ours, theirs):
     return float(abs(ours - theirs).max() / abs(theirs).max())
 
 
+def edge(diff, theirs):
+    """How many samples from an end the difference is beyond the filter's tolerance: `pass_filter` pads
+    the ends of a record first, and ObsPy's filter does not."""
+    beyond = np.flatnonzero(abs(diff) > tolerance["filter"] * abs(theirs).max())
+    return int(np.minimum(beyond, len(diff) - 1 - beyond).max()) + 1 if len(beyond) else 0
+
+
+def padded(tr):
+    """SciPy's zero-phase filter, which pads the ends of a record as seis's does."""
+    sos = butter(FILTER["corners"], [FILTER["freqmin"], FILTER["freqmax"]], "band", output="sos",
+                 fs=tr.stats.sampling_rate)
+    return sosfiltfilt(sos, tr.data)
+
+
 # --- seis, as 01_monitor.py runs it ------------------------------------------------------------
-tapered = wf.from_obspy(counts.copy()).detrend("demean").taper(settings["taper_fraction"], type="cosine")
-velocity = tapered.remove_response(inv, **RESPONSE)
-band = velocity.filter("bandpass", **FILTER)
-z = band.select(component="Z")
+tapered = seis.spool(counts).demean("time").taper(time=settings["taper_fraction"]).load()
+velocity = tapered.remove_response(inv, **RESPONSE).load()
+band = velocity.pass_filter(time=(FILTER["freqmin"], FILTER["freqmax"]), corners=FILTER["corners"]).load()
+z = band.select(channel="*Z")
 sta, lta = settings["sta"], settings["lta"]
 functions = pick.characteristic(z, "recursive", sta=sta, lta=lta)
 table = pick.trigger(z, "recursive", sta=sta, lta=lta, on=settings["on"], off=settings["off"], phases={"Z": None})
+# ObsPy's traces of seis's samples, to compare them with ObsPy's
+tapered, velocity, band, z, functions = (s.to_obspy() for s in (tapered, velocity, band, z, functions))
 seis_pairs = {}
 for tr in z:
     times = table[table.station == tr.stats.station][["time", "end_time"]]
@@ -92,9 +100,9 @@ for name, u in seis_pairs.items():
 # tests/pick/test_pick_reference.py for the STA/LTA); the trigger is exact (integer samples).
 tolerance = dict(demean_taper=1e-15, response=1e-9, filter=1e-11, characteristic=1e-9, trigger=0)
 stages = []
-o_tapered = counts.copy().detrend("demean").taper(settings["taper_fraction"], type="cosine")
-o_velocity = to_obspy(tapered).remove_response(inv, **RESPONSE)
-o_band = to_obspy(velocity).filter("bandpass", **FILTER)
+o_tapered = counts.copy().detrend("demean").taper(settings["taper_fraction"])
+o_velocity = tapered.copy().remove_response(inv, **RESPONSE)
+o_band = velocity.copy().filter("bandpass", **FILTER)
 for a, b, c, d, e, f in zip(tapered, o_tapered, velocity, o_velocity, band, o_band):
     assert a.id == b.id == d.id == f.id and len(a) == len(b) == len(d) == len(f)
     for stage, ours, theirs in (("demean_taper", a, b), ("response", c, d), ("filter", e, f)):
@@ -102,7 +110,9 @@ for a, b, c, d, e, f in zip(tapered, o_tapered, velocity, o_velocity, band, o_ba
         stages.append(dict(stage=stage, id=a.id, samples=len(a), identical=int((diff == 0).sum()),
                            largest_difference=float(abs(diff).max()),
                            oracle_peak=float(abs(theirs.data).max()),
-                           relative=peak_error(ours.data, theirs.data)))
+                           relative=peak_error(ours.data, theirs.data),
+                           **({"edge": edge(diff, theirs.data), "relative_padded": peak_error(ours.data, padded(c))}
+                              if stage == "filter" else {})))
 for tr, cf in zip(z, functions):
     theirs = recursive_sta_lta(np.asarray(tr.data, dtype=np.float64), int(sta * tr.stats.sampling_rate),
                                int(lta * tr.stats.sampling_rate))
@@ -121,12 +131,12 @@ for tr, cf in zip(z, functions):
 stages = pd.DataFrame(stages)
 # Where the response removal's rounding comes from: the response itself, as evalresp (through
 # ObsPy) and seis evaluate it on the frequencies of ObsPy's FFT for these traces.
-spectra = []
+spectra, seis_inv = [], seis.Inventory.from_obspy(inv)
 for tr in counts:
     response = inv.get_response(tr.id, tr.stats.starttime)
     nfft = _npts2nfft(tr.stats.npts)
     theirs, freqs = response.get_evalresp_response(tr.stats.delta, nfft, output="VEL")
-    ours = response_spectrum(response, freqs, output="VEL")
+    ours = seis_inv.get_response(tr.id, tr.stats.starttime).spectrum(freqs, output="VEL")
     spectra.append(dict(id=tr.id, frequencies=len(freqs), identical=int((ours == theirs).sum()),
                         relative=float(abs(ours - theirs).max() / abs(theirs).max())))
 spectra = pd.DataFrame(spectra)
@@ -134,19 +144,21 @@ spectra.to_csv(OUT / "oracle_response_spectra.csv", index=False)
 stages.to_csv(OUT / "oracle_stages.csv", index=False)
 
 # --- The oracle end to end: ObsPy's own chain, as 01_monitor.py runs it --------------------------
-e_velocity = counts.copy().detrend("demean").taper(settings["taper_fraction"], type="cosine").remove_response(
-    inv, **RESPONSE)
+e_velocity = counts.copy().detrend("demean").taper(settings["taper_fraction"]).remove_response(inv, **RESPONSE)
 e_band = e_velocity.copy().filter("bandpass", **FILTER)
 e_onsets = {}
 end_to_end = []
 for a, b, c, d in zip(velocity, e_velocity, band, e_band):
-    end_to_end.append(dict(id=a.id, velocity=peak_error(a.data, b.data), filtered=peak_error(c.data, d.data)))
-for tr, cf in zip(e_band.select(component="Z"), functions):
-    theirs = recursive_sta_lta(tr.data, int(sta * tr.stats.sampling_rate), int(lta * tr.stats.sampling_rate))
+    end_to_end.append(dict(id=a.id, velocity=peak_error(a.data, b.data), filtered=peak_error(c.data, d.data),
+                           filtered_padded=peak_error(c.data, padded(b))))
+for tr, before, cf in zip(e_band.select(component="Z"), e_velocity.select(component="Z"), functions):
+    windows = int(sta * tr.stats.sampling_rate), int(lta * tr.stats.sampling_rate)
+    theirs, theirs_padded = recursive_sta_lta(tr.data, *windows), recursive_sta_lta(padded(before), *windows)
     onsets = trigger_onset(theirs, settings["on"], settings["off"])
     u = seis_pairs[tr.stats.station]
     e_onsets[tr.stats.station] = (tr, onsets)
-    end_to_end.append(dict(id=tr.id, characteristic=peak_error(cf.data, theirs), seis_triggers=len(u),
+    end_to_end.append(dict(id=tr.id, characteristic=peak_error(cf.data, theirs),
+                           characteristic_padded=peak_error(cf.data, theirs_padded), seis_triggers=len(u),
                            oracle_triggers=len(onsets),
                            identical_triggers=len(set(map(tuple, np.asarray(u).tolist()))
                                                   & set(map(tuple, np.asarray(onsets).tolist())))))
@@ -231,9 +243,21 @@ verdicts["margin"] = min(float(abs(np.asarray(cf.data) - x).min()) for cf in fun
 verdicts["response_spectra"] = dict(tolerance=1e-10, observed=spectra.relative.max(),
                                     identical_values=int(spectra.identical.sum()),
                                     values=int(spectra.frequencies.sum()), met=bool(spectra.relative.max() <= 1e-10))
-for v in verdicts.values():
+# seis's zero-phase filter pads the ends of a record first and ObsPy's does not (seis's guide "Process
+# waveforms"). With SciPy's filter, which pads them too, in ObsPy's chain, the differences are within the
+# tolerances, and the triggers are the same with both.
+verdicts["filter"]["observed_padded"] = stages.relative_padded.max()
+verdicts["filter"]["samples_from_an_end"] = int(stages.edge.max())
+verdicts["end_to_end"]["observed_padded"] = dict(filtered=end_to_end.filtered_padded.max(),
+                                                 characteristic=end_to_end.characteristic_padded.max())
+explained = {
+    "filter": verdicts["filter"]["observed_padded"] <= tolerance["filter"],
+    "end_to_end": end_to_end[["velocity", "filtered_padded", "characteristic_padded"]].max().max() <= 1e-9
+    and int(end_to_end.identical_triggers.sum()) == int(end_to_end.oracle_triggers.sum()) == int(end_to_end.seis_triggers.sum())}
+for name, v in verdicts.items():
     if isinstance(v, dict) and "met" in v:
         v["verdict"] = (("identical" if v.get("observed") == 0 else "agrees within tolerance") if v["met"]
+                        else "differs: documented deviation" if explained.get(name)
                         else "differs: not explained (beyond the tolerance)")
 verdicts["coincidence"]["verdict"] = ("identical" if verdicts["coincidence"]["met"]
                                       else "differs: not explained (other coincidence counts)")
