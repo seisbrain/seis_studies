@@ -179,7 +179,7 @@ def detection():
     theirs = pd.DataFrame(np.concatenate(rows), columns=["record", "detector", "sample", "statistic"])
     theirs = theirs.astype({"record": int, "detector": int})
     theirs["time"] = [starts[i] + pd.Timedelta(seconds=k / case.RATE + detectors.pre) for i, k in zip(theirs.record, theirs["sample"])]
-    # Each detection of seis, and the one of EQcorrscan with the same detector at the same sample.
+    # Each detection of seis, and the one of EQcorrscan with the same detector within a sample of it.
     near = pd.merge_asof(ours.sort_values("time"), theirs.sort_values("time")[["time", "detector", "statistic"]].assign(there=theirs.time),
                          on="time", by="detector", direction="nearest", tolerance=pd.Timedelta("30ms"), suffixes=("", "_there"))
     same = near.there.notna()
@@ -193,7 +193,8 @@ def detection():
     nearest = pd.merge_asof(others, ours.sort_values("time")[["time", "station"]].assign(near=ours.time), on="time", by="station",
                             direction="nearest")
     away = (nearest.time - nearest.near).abs().dt.total_seconds().to_numpy()
-    out = {"detections": {"seis": len(ours), "EQcorrscan": len(theirs), "of_seis_at_the_same_sample": int(same.sum()),
+    out = {"detections": {"seis": len(ours), "EQcorrscan": len(theirs), "of_seis_within_30_ms": int(same.sum()),
+                          "of_seis_at_the_same_sample": int(((near.time - near.there).abs() < pd.Timedelta(0.5 / case.RATE, "s")).sum()),
                           "others_within_2_s_of_one_of_seis_at_the_station": int((away <= 2).sum()),
                           "others_within_9_s": int(((away > 2) & (away <= 9)).sum()), "others_farther": int((away > 9).sum()),
                           "largest_statistic_farther": float(others.statistic.to_numpy()[away > 9].max(initial=0))},
@@ -243,6 +244,19 @@ def among(times, events):
     return times[times["event_id_1"].isin(events) & times["event_id_2"].isin(events)]
 
 
+def last_depth(event, catalog, times, options):
+    """The depth (m) of an event that HypoDD drops, after the last iteration in which it still had times."""
+    steps = options.get("iterations", hdd.DEFAULTS["iterations"])
+    for n in range(int(steps[:, 0].sum()) - 1, 0, -1):
+        cut = steps.copy()
+        cut[:, 0] = np.clip(n - (np.cumsum(steps[:, 0]) - steps[:, 0]), 0, steps[:, 0])
+        table = hdd.relocate_tables(catalog, INVENTORY, MODEL, differential_times=times, **options | {"iterations": cut[cut[:, 0] > 0]})
+        row = table.set_index("event_id").loc[event]
+        if row.relocated:
+            return row.depth
+    return np.nan
+
+
 def relocation():
     """The original takes at most 215 events with SVD, those without a link among them, so it gets the events
     that are linked; seis on these gives what it gave for all. The detection with all times is left out: with
@@ -286,7 +300,8 @@ def relocation():
         if len(lost):
             rest = w.rows(hdd.relocate(catalog, INVENTORY, MODEL, differential_times=among(times, set(start.index) - set(lost)), **options))
             rest = rest.set_index("event_id").loc[b.index]
-            down |= {"events_lost": len(lost), "seis_without_these": (rest.depth - start[b.index]).median()}
+            down |= {"events_lost": len(lost), "these_before_they_were_lost": [last_depth(e, catalog, times, options) - start[e] for e in lost],
+                     "seis_without_these": (rest.depth - start[b.index]).median()}
         out[name] |= {"group_moved_down_m": down, "seconds": round(time.time() - begin)}
         for who, table in (("seis", ours), ("original", theirs)):
             c = truth.matched(table.reset_index(), TRUE)

@@ -6,7 +6,8 @@ truth, or the study stops.
 Of the true events that nothing hides, those without a larger one from 10 s before to 5 s after
 them, nearly all must be found, by the triggers from magnitude 0.5 on; the places, the magnitudes
 and the planes of the relocated events must be right, and with the times of the rays in place of the
-picks the places must be exact. Writes results/baseline.json.
+picks the places must be exact. Writes results/baseline.json, with the number of events behind each
+result, and by how much the waves come too early in the velocities that the user has.
 """
 
 import json
@@ -35,13 +36,14 @@ for name, smallest in (("triggers", 0.5), ("subspace", case.SMALLEST)):
     c = truth.matched(table[table.catalog == name], true)
     wanted = np.flatnonzero(~hidden & (true.magnitude >= smallest))
     result[name] = {"events": len(c), "wrong": int((c.true < 0).sum()), "smallest": smallest,
-                    "share_found": round(float(np.isin(wanted, c.true).mean()), 3)}
+                    "looked_for": len(wanted), "share_found": round(float(np.isin(wanted, c.true).mean()), 3)}
     bounds[f"{name}: share found"] = result[name]["share_found"] > 0.9
 known = truth.matched(table[table.catalog == "known"], true)
 error = truth.places(known[known.true >= 0], true)
-result["known_places"] = {"horizontal_median": round(float(np.hypot(error.east_error, error.north_error).median()), 1),
-                          "depth_median": round(float(error.depth_error.abs().median()), 1)}
-bounds["places within 400 m"] = max(result["known_places"].values()) < 400
+result["known_places"] = {"events": len(error), "horizontal_median": round(float(np.hypot(error.east_error, error.north_error).median()), 1),
+                          "depth_median": round(float(error.depth_error.abs().median()), 1),
+                          "median_shift_down": round(float(error.depth_error.median()), 1)}
+bounds["places within 400 m"] = max(result["known_places"][k] for k in ("horizontal_median", "depth_median")) < 400
 # The same events with the times of the rays in place of the picks: what is left is the location's own error.
 names = known[known.true >= 0].set_index("event_id").true
 tables = made["known"].select(names.index.tolist())
@@ -59,12 +61,19 @@ result["known_places_with_exact_times"] = {"horizontal_median": round(float(np.h
 bounds["places with exact times within 20 m"] = max(result["known_places_with_exact_times"].values()) < 20
 size = table[table.catalog == "subspace"].pipe(truth.matched, true).query("true >= 0")
 off = size.magnitude.to_numpy() - true.magnitude.to_numpy()[size.true]
-result["magnitudes"] = {"median_difference": round(float(np.nanmedian(off)), 3), "scatter": round(float(np.nanstd(off)), 3)}
+result["magnitudes"] = {"events": int(np.isfinite(off).sum()), "median_difference": round(float(np.nanmedian(off)), 3), "scatter": round(float(np.nanstd(off)), 3)}
 bounds["magnitudes within 0.1"] = abs(result["magnitudes"]["median_difference"]) < 0.1
 planes = truth.planes(table[table.catalog == "known_dd"].pipe(truth.matched, true), true)
 result["planes"] = {"events_with_a_plane": int(planes.strike.notna().sum()), "events": len(planes),
                     "median_angle_to_the_true_one": round(float(planes.angle.median()), 1)}
 bounds["planes within 5 degrees"] = result["planes"]["median_angle_to_the_true_one"] < 5
+# The user's velocities: how much too early (%) the waves of the main fault are at each station.
+USER = w.user_model(case.USER_LAYERS, case.USER_VP_VS)
+fault, stations = case.PLANES.iloc[0], case.STATIONS.set_index("station")
+far = np.hypot(stations.x - fault.x, stations.y - fault.y)
+result["user_velocities_too_early_percent"] = {
+    phase: {s: round(100 * (1 - first_arrival(USER, fault.z, d, phase)[0] / first_arrival(TRUE, fault.z, d, phase)[0]), 1)
+            for s, d in far.items()} for phase in "PS"}
 result["detector_facts"] = {k: v for k, v in facts.items() if k not in ("steps", "seconds")}
 (case.STUDY / "results" / "baseline.json").write_text(json.dumps(result, indent=1) + "\n")
 print(json.dumps(result, indent=1))
