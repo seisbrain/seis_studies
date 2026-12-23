@@ -41,8 +41,8 @@ def check(criterion, limit, observed, passed, reason):
 data = STUDY / "data/borrego-polarity"
 t = sio.read_events(data / "events.xml")
 inv = seis.read_inventory(data / "stations.xml")
-st = seis.read(data / "waveforms.mseed")
-channels = [c for net in inv for sta in net for c in sta]
+spool = seis.spool(data / "waveforms.mseed")
+channels = [c for net in inv.to_obspy() for sta in net for c in sta]
 # Sign-only correction is the identity here. Stop if future epochs change that.
 assert all(
     c.dip == -90 and c.response.instrument_sensitivity.value > 0 for c in channels
@@ -52,7 +52,7 @@ truth = p.polarity.copy()
 p = p.drop(columns="polarity")
 with warnings.catch_warnings(record=True) as messages:
     warnings.simplefilter("always")
-    measured = pick.polarity(st, p)
+    measured = pick.polarity(spool, p)
 for message in messages:
     warnings.showwarning(
         message.message, message.category, message.filename, message.lineno
@@ -68,7 +68,7 @@ audit["analyst"] = truth
 audit["id"] = audit[keys].agg(".".join, axis=1)
 inventory_ids = set(core.channel_table(inv)[keys].agg(".".join, axis=1))
 audit["metadata"] = audit.id.isin(inventory_ids)
-audit["waveform"] = audit.id.isin({tr.id for tr in st})
+audit["waveform"] = audit.id.isin(spool.get_channels().seed_id)
 audit.to_csv(out / "polarity.csv", index=False)
 audit[~audit.metadata].to_csv(out / "missing.csv", index=False)
 known = truth.isin(["positive", "negative"])
@@ -83,7 +83,7 @@ stats = dict(
     added=int((~known & automatic).sum()),
 )
 # Change only onset-time uncertainty. Keep every analyst pick time and the Pugh threshold.
-probe = pick.polarity(st, p, pick_uncertainty=0.01)
+probe = pick.polarity(spool, p, pick_uncertainty=0.01)
 assert probe.resource_id.equals(p.resource_id)
 audit[["polarity", "p_up", "p_down"]] = probe[["polarity", "p_up", "p_down"]]
 audit.to_csv(out / "polarity_after_warning.csv", index=False)
@@ -190,7 +190,7 @@ for name, suffix, labels in [
         inv,
         model,
         bad_fraction=0.05,
-        max_distance=120000,
+        max_station_distance=120000,
         max_takeoff_gap=90,
         max_azimuthal_gap=360,
         n_trials=30,
@@ -264,7 +264,7 @@ stats["catalog_with_ratios"] = int((ref.ratios > 0).sum())
 stats["sensitivity_check"] = dict(dip=-90, negative=0)
 stats["settings"] = dict(
     bad_fraction=0.05,
-    max_distance=120000,
+    max_station_distance=120000,
     max_takeoff_gap=90,
     max_azimuthal_gap=360,
     n_trials=30,
