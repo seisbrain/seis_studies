@@ -1,4 +1,4 @@
-# Reproducing "Synthetic: a swarm, and the events the triggers miss"
+# Reproducing "Synthetic: events that triggers miss"
 
 These are the scripts and the environment record of the case study at https://seisbrain.github.io/seis_studies/studies/23-synthetic-swarm/. The scripts make all data.
 
@@ -39,7 +39,7 @@ These are the scripts and the environment record of the case study at https://se
    bash scripts/run_all.sh
    ```
 
-   This takes some 30 minutes, 5 GB of memory and 2 GB of disk. A small run: `DRAWS=1 bash scripts/run_all.sh`. The records go to `data/`, or to another folder that the variable `WORK` names. For your own stations, noise and faults, change `scripts/case.py` first.
+   This takes some 20 to 30 minutes, 5 GB of memory and 3 GB of disk. A small run: `DRAWS=1 bash scripts/run_all.sh`. The records go to `data/`, or to another folder that the variable `WORK` names. For your own stations, noise and faults, change `scripts/case.py` first.
 
 ## Licences
 
