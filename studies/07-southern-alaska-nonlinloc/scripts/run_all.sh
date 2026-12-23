@@ -42,6 +42,6 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "12fec0c42d1641ef5de059da12d05f4818e26159" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "a7a89439b874649913c50de03e79bcd06cae4691" \
   --program "NonLinLoc=7.1.07" \
   --note "Oracle build, conda-forge gcc 15.3: NonLinLoc 7.1.07 as seis vendors it (upstream commit 3eb0c1e, unmodified) by seis's build_reference.sh (CMake Release, -O3 -DNDEBUG)."
