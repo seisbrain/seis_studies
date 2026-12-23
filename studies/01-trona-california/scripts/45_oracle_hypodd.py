@@ -62,11 +62,11 @@ summary = json.loads((OUT / "relocation_summary.json").read_text())
 assert len(good) == summary["n_cc_kept"] and len(ph) == json.loads((OUT / "ph2dt.json").read_text())["rows"]
 CC_TEXT = good.astype({c: str for c in good.select_dtypes("category")})
 BOTH = pd.concat([ph, good], ignore_index=True)
-SCHEDULE = hdd.DEFAULTS["iterations_both"]
+SCHEDULE = hdd.DEFAULTS["iterations"]
 
 
-def seis_run(times, **kw):
-    out = hdd.relocate_tables(located, inv, model, differential_times=times, **kw)
+def seis_run(times):
+    out = hdd.relocate_tables(located, inv, model, differential_times=times, solver="lsqr")
     return out.set_index("event_id")
 
 
@@ -78,7 +78,7 @@ def same(mine, kept):
 
 
 CT, ALL = "catalog times", "catalog and correlation times"
-runs = {(CT, "seis"): seis_run(ph), (ALL, "seis"): seis_run(BOTH, iterations=SCHEDULE)}
+runs = {(CT, "seis"): seis_run(ph), (ALL, "seis"): seis_run(BOTH)}
 same(runs[CT, "seis"], "hypodd_ct_table.pkl")
 same(runs[ALL, "seis"], "hypodd_table.pkl")
 assert int(runs[CT, "seis"].relocated.sum()) == json.loads((OUT / "hypodd_ct.json").read_text())["relocated"]
@@ -93,7 +93,7 @@ by_number = {v: k for k, v in numbers.items()}
 def original(work, **kw):
     """hypoDD through the wrapper; its relocated events, depths below sea level."""
     work.mkdir()
-    ref_hdd.relocate(objects, inv, model, workdir=work, **kw)
+    ref_hdd.relocate(objects, inv, model, solver="lsqr", workdir=work, **kw)
     r = _read_reloc(work / "hypoDD.reloc")
     r = r[r.number.isin(list(by_number))]
     return pd.DataFrame(dict(latitude=r.latitude.to_numpy(), longitude=r.longitude.to_numpy(),
@@ -137,7 +137,7 @@ def compare_ph2dt(theirs):
         largest_weight_difference=float((both.weight.round(4) - both.weight_o).abs().max()))
 
 
-inputs = {CT: dict(catalog_dt=ph), ALL: dict(catalog_dt=ph, cross_dt=CC_TEXT, iterations=[list(r) for r in SCHEDULE])}
+inputs = {CT: dict(catalog_dt=ph), ALL: dict(catalog_dt=ph, cross_dt=CC_TEXT)}
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     for k, (data, kw) in enumerate(inputs.items()):
@@ -235,7 +235,7 @@ assert {str(k): v for k, v in s["depth_km"].items()} == kept["depth_q_HypoDD"]
 assert all(s["sections"][k] == kept[f"section_HypoDD_{k}"] for k in s["sections"])
 
 # --- Tolerances and verdicts ---------------------------------------------------------------------------
-# seis's HypoDD tests' LSQR caps on HypoDD's example 1 (as study 02 uses them); 2,658 events take LSQR
+# seis's HypoDD tests' LSQR caps on HypoDD's example 1 (as study 02 uses them), for 2,658 events
 CAPS = dict(largest_horizontal_m=6.7, largest_depth_m=7.8)
 
 
@@ -250,7 +250,7 @@ for data in (CT, ALL):
                         met=c["same_relocated"])] + [
         dict(data=data, criterion=k, tolerance=f"< {v} m", observed=c[k], met=c[k] < v) for k, v in CAPS.items()]
     verdicts[f"hypodd, {data}"] = "agrees within tolerance" if within(c) else "differs: not explained"
-report = dict(settings=dict(iterations=[list(r) for r in SCHEDULE], solver="lsqr (more than 50 events)"),
+report = dict(settings=dict(iterations=[list(r) for r in SCHEDULE], solver="lsqr"),
               inputs=dict(catalog_rows=len(ph), correlation_rows=len(good)), comparison=comparison, tail_horizontal_and_depth_m=tail, page=numbers,
               tolerances=tolerances, verdicts=verdicts)
 (OUT / "oracle_hypodd.json").write_text(json.dumps(strict(report), indent=1, ensure_ascii=False, allow_nan=False) + "\n")

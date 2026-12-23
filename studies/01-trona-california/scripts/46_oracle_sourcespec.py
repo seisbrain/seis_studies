@@ -49,6 +49,7 @@ PART = int(sys.argv[1]) if len(sys.argv) > 1 else None  # the process of one par
 warnings.simplefilter("ignore")
 RESPONSE = dict(output="VEL", pre_filt=(0.2, 0.4, 40.0, 45.0), water_level=60)
 D = source.DEFAULTS
+FULL_SCALE = 7.9e6  # counts, as scripts/14_source.py
 SPECTRA = dict(freqmin=D["freqmin"], freqmax=D["freqmax"], taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
 RELATIVE = ("signal_relative", "noise_relative", "weight_relative", "snr_relative")
 inv, model = inventory(), hk_model()
@@ -101,7 +102,7 @@ CFG = sso.layered(sso.config(
     t_star_min_max=[D["t_star_min"], D["t_star_max"]], free_surface_amplification=D["free_surface"],
     rps=D["s_radiation"], rpp=D["p_radiation"], geom_spread_model=D["geometric_spreading"],
     geom_spread_n_exponent=D["spreading_exponent"], geom_spread_cutoff_distance=D["spreading_cutoff"] / 1e3,
-    Mw_0_variability=D["mw_variability"], nIQR=D["n_iqr"], spectral_smooth_width_decades=D["smooth_width"]),
+    Mw_0_variability=1.0, nIQR=D["n_iqr"], spectral_smooth_width_decades=D["smooth_width"]),
     TOPS, VP, VS, np.full(len(VP), 2500.0))
 CFG_ML = sso.config(nIQR=D["n_iqr"])
 
@@ -144,7 +145,7 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
     # --- seis, as scripts/14_source.py runs it
     n_raw = int(raw.get_channels().n_records.sum())
     raw_traces += n_raw
-    flags = source.clipped_traces(raw)
+    flags = source.clipped_traces(raw, full_scale=FULL_SCALE)
     flagged += int(flags.clipped.sum())
     pre = tapered(without_clipped(raw, flags).detrend("time")).load()
     vel = pre.remove_response(inv, **RESPONSE).load()

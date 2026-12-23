@@ -30,7 +30,7 @@ from common import OUT, ROOT, batches, load_tables, tapered  # noqa: E402
 
 warnings.simplefilter("ignore")
 Q, NOISE, TOL = pick.DEFAULTS["polarity"]["min_probability"], pick.DEFAULTS["polarity"]["noise_window"], 1e-9
-SETTINGS = {"own_uncertainty": (None, pick.DEFAULTS["polarity"]["pick_offset"]), "fixed_0.02s_offset0": (0.02, 0.0)}
+SETTINGS = {"own_uncertainty": ("own", pick.DEFAULTS["polarity"]["pick_offset"]), "fixed_0.02s_offset0": (0.02, 0.0)}
 
 # --- The verticals: seis's preparation as the study runs it, and ObsPy's ------------------------------
 verticals, theirs, largest = [], [], 0.0
@@ -55,7 +55,7 @@ stream = seis.Spool(verticals)
 ev = pd.read_csv(ROOT / "data/waveform_requests/events.csv").event_id.tolist()
 sub = load_tables("tables_grow").select(ev)
 p_picks = sub.picks[sub.picks.phase_hint == "P"].assign(polarity="").reset_index(drop=True)
-runs = {label: pick.polarity(stream, p_picks, overwrite=True, pick_uncertainty=u, pick_offset=o if u else None)
+runs = {label: pick.polarity(stream, p_picks, overwrite=True, pick_uncertainty=u, pick_offset=None if u == "own" else o)
         for label, (u, o) in SETTINGS.items()}
 kept = load_tables("tables_wfpol").picks.set_index("resource_id").polarity
 mine = runs["fixed_0.02s_offset0"].set_index("resource_id").polarity
@@ -71,16 +71,12 @@ for tr in theirs:
     by_station.setdefault((tr.stats.network, tr.stats.station), []).append(tr)
 
 
-def trace_of(p, t):
-    """The pick's trace by seis's rule: the vertical of its station, location and band and instrument
-    codes that holds its time; of overlapping traces the one in which it is farthest from the ends."""
-    held = [tr for tr in by_station.get((p.network, p.station), [])
+def traces_of(p, t):
+    """The verticals of the pick's station, location and band and instrument codes that hold its time.
+    Of overlapping ones seis takes the first that holds the windows too."""
+    return [tr for tr in by_station.get((p.network, p.station), [])
             if (not p.location or tr.stats.location == p.location) and (not p.channel or tr.stats.channel[:2] == p.channel[:2])
             and tr.stats.starttime <= t <= tr.stats.endtime]
-    if not held:
-        return None
-    margins = [min(t - tr.stats.starttime, tr.stats.endtime - t) for tr in held]
-    return held[margins.index(max(margins))]
 
 
 def turning_steps(x):
@@ -132,16 +128,17 @@ def own(p):
 rows, cache = [], {}
 for n, p in enumerate(p_picks.itertuples()):
     t = obspy.UTCDateTime(ns=int(np.datetime64(p.time, "ns").astype(np.int64)))
-    tr = trace_of(p, t)
-    if tr is None:
-        rows += [dict(row=n, setting=s, p_up_check=np.nan) for s in SETTINGS]
-        continue
-    if id(tr) not in cache:
-        cache[id(tr)] = turning_steps(tr.data)
     for s, (u, offset) in SETTINGS.items():
-        value, on_sample = p_up(tr, cache[id(tr)], t, own(p) if u is None else u, offset)
-        rows.append(dict(row=n, setting=s, p_up_check=value, on_sample=on_sample, p_up_other=p_up(
-            tr, cache[id(tr)], t, own(p) if u is None else u, offset, other=True)[0] if on_sample else np.nan))
+        row = dict(row=n, setting=s, p_up_check=np.nan)
+        for tr in traces_of(p, t):
+            if id(tr) not in cache:
+                cache[id(tr)] = turning_steps(tr.data)
+            given = tr, cache[id(tr)], t, own(p) if u == "own" else u, offset
+            value, on_sample = p_up(*given)
+            if np.isfinite(value):
+                row |= dict(p_up_check=value, on_sample=on_sample, p_up_other=p_up(*given, other=True)[0] if on_sample else np.nan)
+                break
+        rows.append(row)
 check = pd.DataFrame(rows).set_index(["setting", "row"])
 
 
