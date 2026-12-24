@@ -20,7 +20,7 @@ $PY scripts/01_waves.py           # data/waves/*.npy: SPECFEM2D, 13 runs; those 
 $PY scripts/02_truth.py           # results/{stretched_axis,layer_truth}.csv: stops if the axis is not stretched
 $PY scripts/03_baseline.py        # results/baseline.csv: stops if clean correlations do not give the truth
 $PY scripts/04_correlations.py    # data/stacks/*.pkl; results/days.csv
-$PY scripts/05_measure.py         # data/measured.parquet; results/{layer_clean,example_wcc}.csv
+$PY scripts/05_measure.py         # data/measured.parquet; results/{layer_clean,example_wcc,warnings}.csv
 $PY scripts/06_compare.py         # results/{sizes,smallest,direct_wave,shapes,year,layer}.csv
 $PY scripts/07_figures.py         # fig/
 

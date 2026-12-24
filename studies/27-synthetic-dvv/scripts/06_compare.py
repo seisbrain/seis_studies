@@ -25,11 +25,11 @@ SLIPPED = 0.25  # an error of more than this part of the change is a slip, not n
 
 
 def judged(table, by):
-    """The errors and the share inside the stated ones, for each group of `by`."""
+    """The errors, the share inside the stated ones and the largest status, for each group of `by`."""
     table = table.assign(ratio=table.error.abs() / table.stated)
     out = synthetic.number(table, by).merge(synthetic.coverage(table, "ratio", by), on=by)
-    stated = table.groupby(by, sort=False).stated.median().rename("stated_error").reset_index()
-    return out.drop(columns="stated").merge(stated, on=by).rename(columns={"events": "values", "share": "inside"})
+    more = table.groupby(by, sort=False).agg(stated_error=("stated", "median"), status=("status", "max")).reset_index()
+    return out.drop(columns="stated").merge(more, on=by).rename(columns={"events": "values", "share": "inside"})
 
 
 def main():
@@ -38,7 +38,7 @@ def main():
     found = pd.read_parquet(ROOT / "data" / "measured.parquet")
     found["records"] = found.case.str.removesuffix("_100").str.removesuffix("_plain")
     found = found.merge(days.rename(columns={"case": "records", "day": "draw"}), on=["records", "patch"])
-    found["found"], found["stated"] = 100 * found.dvv, 100 * found.dvv_error
+    found["found"], found["stated"], found["max_dvv"] = 100 * found.dvv, 100 * found.dvv_error, 100 * found.max_dvv
 
     # how alike a day and the reference are where they are compared
     found["alike"] = found.cc.fillna(found.coherence)
@@ -53,7 +53,8 @@ def main():
     none = s[s.percent == 0].groupby("method", sort=False).found.apply(lambda v: v.abs().quantile(0.95))
     s["told"] = s.along > s.method.map(none).astype(float)
     s["slipped"] = ~(s.error.abs() <= SLIPPED * s.percent)  # no value counts too
-    more = s.groupby(["method", "percent"], sort=False).agg(told=("told", "mean"), slipped=("slipped", "mean"), alike=("alike", "median")).reset_index()
+    more = s.groupby(["method", "percent"], sort=False).agg(told=("told", "mean"), slipped=("slipped", "mean"), alike=("alike", "median"),
+                                                              max_dvv=("max_dvv", "median")).reset_index()
     sizes = sizes.merge(more, on=["method", "percent"])
     sizes.round(5).to_csv(RESULTS / "sizes.csv", index=False)
     print(sizes.round(4).to_string(index=False))
@@ -89,14 +90,23 @@ def main():
         ok = g.found.notna().to_numpy()
         design = np.c_[np.ones(len(g)), np.cos(2 * np.pi * day / 365)]
         around = [(day >= case.QUAKE - 10) & (day < case.QUAKE), (day >= case.QUAKE) & (day < case.QUAKE + 10)]
-        return pd.Series(dict(jumps=np.mean(np.abs(g.found - g.truth) > JUMP)) | {f"{k}_{name}": v for k, x in (("found", g.found.to_numpy()), ("true", g.truth.to_numpy())) for name, v in (
-            ("swing", np.linalg.lstsq(design[ok], x[ok])[0][1]), ("drop", np.nanmean(x[around[1]]) - np.nanmean(x[around[0]])))})
-    shapes = y.groupby(["case", "method", "event"], sort=False)[["draw", "found", "truth"]].apply(shape).reset_index()
+        jumped = day[np.abs(g.error) > JUMP]
+        out = dict(jumps=len(jumped) / len(g), first_jump=min(jumped, default=np.nan), last_jump=max(jumped, default=np.nan))
+        for name, x in (("found", g.found.to_numpy()), ("true", g.truth.to_numpy())):
+            out[f"{name}_swing"] = np.linalg.lstsq(design[ok], x[ok])[0][1]
+            out[f"{name}_drop"] = np.nanmean(x[around[1]]) - np.nanmean(x[around[0]])
+        # the swing that the scatter of the days gives by chance: one standard deviation
+        error = g.error.to_numpy()[ok]
+        left = error - design[ok] @ np.linalg.lstsq(design[ok], error)[0]
+        out["chance_swing"] = np.sqrt(left @ left / (len(left) - 2) * np.linalg.inv(design[ok].T @ design[ok])[1, 1])
+        return pd.Series(out)
+    shapes = y.groupby(["case", "method", "event"], sort=False)[["draw", "found", "truth", "error"]].apply(shape).reset_index()
     shapes.round(5).to_csv(RESULTS / "shapes.csv", index=False)
+    shapes["chances"] = shapes.found_swing.abs() / shapes.chance_swing
     year = year.merge(shapes.groupby(["case", "method"], sort=False).agg(
         drop=("found_drop", "mean"), true_drop=("true_drop", "mean"),
         false_swing=("found_swing", lambda v: v.abs().median()), false_swing_most=("found_swing", lambda v: v.abs().max()),
-        swing_of_mean=("found_swing", "mean")).reset_index(), on=["case", "method"])
+        swing_of_mean=("found_swing", "mean"), chance_swing=("chance_swing", "median"), most_chances=("chances", "max")).reset_index(), on=["case", "method"])
     y["off"], y["near_zero"] = y.error.abs(), y.error.abs() < NEAR
     year = year.merge(y.groupby(["case", "method"], sort=False).agg(largest=("off", "max"), near_zero=("near_zero", "mean")).reset_index(), on=["case", "method"])
     year.round(5).to_csv(RESULTS / "year.csv", index=False)

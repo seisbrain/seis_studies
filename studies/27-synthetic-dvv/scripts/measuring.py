@@ -93,14 +93,15 @@ def measured(reference, days, band=BROAD, lags=LAGS, methods=METHODS):
     rows = []
     for pair in PAIRS:
         r, current = one_pair(reference, pair), seis.spool([one_pair(p, pair) for p in days])
+        safe = safe_dvv(r, lags) if "wcc" in methods else None
         in_band = dict(lag_window=lags, freqmin=low, freqmax=high)
         calls = dict(
             stretching=lambda: dvv.stretching(r, current, **in_band),
             mwcs=lambda: dvv.mwcs(r, current, window_length=WINDOW, **in_band),
-            wcc=lambda: dvv.wcc(r, current, lag_window=lags, window_length=WINDOW, max_dvv=safe_dvv(r, lags)),
+            wcc=lambda: dvv.wcc(r, current, lag_window=lags, window_length=WINDOW, max_dvv=safe).assign(max_dvv=safe),
             dtw=lambda: dvv.dtw(r, current, lag_window=lags))
         for method in methods:
             t = calls[method]()
             rows.append(t.assign(method=method, event=f"{pair[0][3]}{pair[1][3]}"))
-    keep = ["event", "method", "patch", "dvv", "dvv_error", "cc", "coherence", "n_windows", "status"]
+    keep = ["event", "method", "patch", "dvv", "dvv_error", "cc", "coherence", "n_windows", "status", "max_dvv"]
     return pd.concat(rows, ignore_index=True).reindex(columns=keep)

@@ -168,13 +168,6 @@ def path(station, top=0.0, everywhere=0.0):
     return DATA / "waves" / f"{station}_{top:g}_{everywhere:g}.npy"
 
 
-def band(f, low, high, slope=0.25):
-    """1 from `low` to `high`, 0 beyond them by the part `slope`, and cosines between."""
-    rise = np.clip((f / low - (1 - slope)) / slope, 0, 1)
-    drop = np.clip(((1 + slope) - f / high) / slope, 0, 1)
-    return np.sin(np.pi / 2 * rise) ** 2 * np.sin(np.pi / 2 * drop) ** 2
-
-
 def slope(x, rate):
     """The derivative along the last axis, exact for waves that repeat themselves or fade out."""
     n = x.shape[-1]

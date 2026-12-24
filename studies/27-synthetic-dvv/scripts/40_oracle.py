@@ -87,11 +87,12 @@ def trap():
         for who, v in found.items():
             stands_for = ways.get(who, ("", "", ""))[2]
             apart = np.abs(v - found[stands_for or who])
-            rows.append(dict(who=who, stands_for=stands_for, fits=len(v), median=np.median(np.abs(v)), swing=abs(np.linalg.lstsq(season, v)[0][1]),
-                             near_zero=(np.abs(v) < 0.0025).sum(), same=(apart <= 0.001).sum(), apart=apart.max()))
-    out = pd.DataFrame(rows).groupby(["who", "stands_for"], sort=False).agg(
-        fits=("fits", "sum"), median=("median", "median"), swing=("swing", "median"), near_zero=("near_zero", "sum"),
+            rows.append(pd.DataFrame(dict(who=who, stands_for=stands_for, off=np.abs(v), swing=abs(np.linalg.lstsq(season, v)[0][1]),
+                                          near_zero=np.abs(v) < 0.0025, same=apart <= 0.001, apart=apart)))
+    out = pd.concat(rows).groupby(["who", "stands_for"], sort=False).agg(
+        fits=("off", "size"), median=("off", "median"), swing=("swing", "median"), near_zero=("near_zero", "sum"),
         same=("same", "sum"), largest_apart=("apart", "max")).reset_index()
+    out["same"] = out.same.astype(float)
     out.loc[out.stands_for == "", ["same", "largest_apart"]] = np.nan
     out.round(5).to_csv(ROOT / "results" / "oracle_trap.csv", index=False)
     print(out.round(4).to_string(index=False))
@@ -138,7 +139,7 @@ def main():
             jobs.append(dict(method=method, reference=reference, current=current, sampling_rate=RATE,
                              start_lag=-measuring.MAX_LAG, params=dict(SETTINGS[method], lag_window=LAGS, side="both")))
             keys.append((pair[0][3] + pair[1][3], method))
-    rows = []
+    rows, apart = [], []
     for (event, method), job, theirs in zip(keys, jobs, seisdvv.run(jobs)):
         ours = getattr(binding, method)(job["reference"], job["current"], RATE, job["start_lag"], **job["params"])
         ran = study[(study.event == event) & (study.method == method)].set_index("patch").loc[first]
@@ -148,7 +149,9 @@ def main():
             x = ours["window_lag"] - ours["window_lag"].mean()
             allowed = 0.5 / RATE * np.abs(x).sum() / (x**2).sum()
         elif method == "mwcs":
-            cycles = (np.abs(ours["delay"] - theirs["delay"]) > 1e-3).sum(1)
+            off = np.abs(ours["delay"] - theirs["delay"])
+            cycles = (off > 1e-3).sum(1)
+            apart.append(off[off > 1e-3])
         else:
             np.testing.assert_allclose(ours["dvv"], ran.dvv, rtol=0, atol=1e-9)  # the study's own result
         rows.append(pd.DataFrame(dict(
@@ -162,6 +165,8 @@ def main():
         return pd.Series(dict(fits=len(g), within=int(g.within.sum()), allowed=g.allowed.max(), median=g.difference.median(), largest=g.difference.max(),
                               no_window_differs=int((g.windows_differ == 0).sum()), of_these_within=int((g.within & (g.windows_differ == 0)).sum())))
     out = table.groupby("method", sort=False).apply(summary, include_groups=False).reset_index()
+    # the delays of the windows of `mwcs` that differ: how far apart, in s
+    out.loc[out.method == "mwcs", ["differ_tenth", "differ_median", "differ_nine_tenths"]] = np.quantile(np.concatenate(apart), [0.1, 0.5, 0.9])
     out.to_csv(ROOT / "results" / "oracle.csv", index=False, float_format="%.6g")
     print(out.to_string(index=False))
 

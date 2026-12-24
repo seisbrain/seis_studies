@@ -5,7 +5,8 @@
 1. All velocities 1 % higher: are the waves those of the ground as it is, on a stretched time axis?
    Writes results/stretched_axis.csv and stops the study if not.
 2. A small change in the top 200 m: by how much does it delay the clean correlations, by lapse time
-   and frequency? Beside it the change of the speed of surface waves that srfdis96 of CPS gives.
+   and frequency, in the bands that the user's filter gives? Beside it the change of the speed of
+   surface waves that srfdis96 of CPS gives.
    Writes results/layer_truth.csv.
 """
 
@@ -14,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.signal import butter, sosfreqz
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
@@ -28,9 +30,15 @@ WINDOWS = (measuring.LAGS, *measuring.HALVES)
 RATE = case.WAVES["rate"]
 
 
+def passed(n, low, high):
+    """What the user's `pass_filter` leaves of each frequency of `n` samples, by scipy: a Butterworth filter
+    of 4 corners, forward and back. The truth of the layer depends on it."""
+    return np.abs(sosfreqz(butter(4, (low, high), "bandpass", fs=RATE, output="sos"), np.fft.rfftfreq(n, 1 / RATE), fs=RATE)[1]) ** 2
+
+
 def filtered(x, low, high):
     n = 2 * x.shape[-1]
-    return np.fft.irfft(np.fft.rfft(x, n) * waves.band(np.fft.rfftfreq(n, 1 / RATE), low, high), n)[..., :x.shape[-1]]
+    return np.fft.irfft(np.fft.rfft(x, n) * passed(n, low, high), n)[..., :x.shape[-1]]
 
 
 def stretched_axis():
@@ -76,7 +84,7 @@ def layer():
     lag = np.fft.fftfreq(n, 1 / n) / RATE
     rows = []
     for low, high in BANDS:
-        shape = waves.band(np.fft.rfftfreq(n, 1 / RATE), low, high)
+        shape = passed(n, low, high)
         a, b = (np.fft.irfft(np.fft.rfft(x) * shape, n) for x in (as_is, changed))
         for first, last in WINDOWS:
             use = (np.abs(lag) >= first) & (np.abs(lag) <= last)

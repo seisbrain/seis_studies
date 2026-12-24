@@ -4,7 +4,8 @@
 
 Beside it results/layer_clean.csv: which part of the change of the top layer they see without any
 noise, for a small change and for the one of the study. And results/example_wcc.csv: what `wcc`
-says of a change beyond its `max_dvv`, in the example waveforms of seis.
+says of a change beyond its `max_dvv`, in the example waveforms of seis. And results/warnings.csv:
+all that seis warned of.
 """
 
 import os
@@ -86,7 +87,7 @@ def main():
     add("year_100", measuring.finer(measuring.stacked(days[:case.BEFORE])), [measuring.finer(d) for d in days[::4]], methods=("dtw",), every=4)
     table = pd.concat(tables, ignore_index=True)
     table.to_parquet(ROOT / "data" / "measured.parquet")
-    pd.DataFrame(said).to_csv(ROOT / "data" / "warnings.csv", index=False)
+    pd.DataFrame(said).to_csv(ROOT / "results" / "warnings.csv", index=False)
     print(Counter((s["case"], s["warning"]) for s in said))
     print(table.groupby(["case", "method"]).status.value_counts().unstack())
 
