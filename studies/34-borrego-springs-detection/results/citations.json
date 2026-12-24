@@ -1,0 +1,325 @@
+{
+  "files": [
+    "scripts/01_fetch.py",
+    "scripts/02_prepare.py",
+    "scripts/03_detect.py",
+    "scripts/04_authors.py",
+    "scripts/05_compare.py",
+    "scripts/06_check.py",
+    "scripts/07_figures.py",
+    "scripts/40_oracles.py",
+    "scripts/case.py",
+    "scripts/events.py",
+    "scripts/figures.py",
+    "scripts/others.py",
+    "scripts/run_eqcorrscan.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismology Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.0.1"
+      },
+      "uses": {
+        "seis": [
+          "scripts/02_prepare.py:18",
+          "scripts/06_check.py:27",
+          "scripts/case.py:91"
+        ],
+        "seis.core": [
+          "scripts/02_prepare.py:21"
+        ],
+        "seis.io": [
+          "scripts/02_prepare.py:21"
+        ],
+        "seis.spool": [
+          "scripts/02_prepare.py:26",
+          "scripts/case.py:93"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/02_prepare.py:38"
+        ],
+        "seis.Spool": [
+          "scripts/02_prepare.py:45"
+        ],
+        "seis.core.concat_tables": [
+          "scripts/02_prepare.py:61"
+        ],
+        "seis.io.read_events": [
+          "scripts/02_prepare.py:61"
+        ],
+        "seis.read_inventory": [
+          "scripts/02_prepare.py:82",
+          "scripts/06_check.py:42"
+        ],
+        "seis.detect": [
+          "scripts/03_detect.py:20",
+          "scripts/06_check.py:32",
+          "scripts/events.py:12"
+        ],
+        "seis.detect.make_detectors": [
+          "scripts/03_detect.py:31",
+          "scripts/06_check.py:66"
+        ],
+        "seis.detect.scan": [
+          "scripts/03_detect.py:34",
+          "scripts/06_check.py:67"
+        ],
+        "seis.detect.associate": [
+          "scripts/events.py:85"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/02_prepare.py:26",
+          "scripts/case.py:93"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/02_prepare.py:38"
+        ],
+        "seis.Spool": [
+          "scripts/02_prepare.py:45"
+        ],
+        "seis.read_inventory": [
+          "scripts/02_prepare.py:82",
+          "scripts/06_check.py:42"
+        ],
+        "obspy.Stream": [
+          "scripts/run_eqcorrscan.py:17",
+          "scripts/run_eqcorrscan.py:26"
+        ],
+        "obspy.Trace": [
+          "scripts/run_eqcorrscan.py:17",
+          "scripts/run_eqcorrscan.py:26"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/run_eqcorrscan.py:17",
+          "scripts/run_eqcorrscan.py:25"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/02_prepare.py:26",
+          "scripts/case.py:93"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/02_prepare.py:38"
+        ],
+        "seis.Spool": [
+          "scripts/02_prepare.py:45"
+        ],
+        "seis.read_inventory": [
+          "scripts/02_prepare.py:82",
+          "scripts/06_check.py:42"
+        ],
+        "obspy.Stream": [
+          "scripts/run_eqcorrscan.py:17",
+          "scripts/run_eqcorrscan.py:26"
+        ],
+        "obspy.Trace": [
+          "scripts/run_eqcorrscan.py:17",
+          "scripts/run_eqcorrscan.py:26"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/run_eqcorrscan.py:17",
+          "scripts/run_eqcorrscan.py:25"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/02_prepare.py:26",
+          "scripts/case.py:93"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/02_prepare.py:38"
+        ],
+        "seis.Spool": [
+          "scripts/02_prepare.py:45"
+        ],
+        "seis.read_inventory": [
+          "scripts/02_prepare.py:82",
+          "scripts/06_check.py:42"
+        ],
+        "obspy.Stream": [
+          "scripts/run_eqcorrscan.py:17",
+          "scripts/run_eqcorrscan.py:26"
+        ],
+        "obspy.Trace": [
+          "scripts/run_eqcorrscan.py:17",
+          "scripts/run_eqcorrscan.py:26"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/run_eqcorrscan.py:17",
+          "scripts/run_eqcorrscan.py:25"
+        ]
+      }
+    },
+    {
+      "key": "virtanen2020",
+      "type": "article",
+      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
+      "fields": {
+        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
+        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
+        "journal": "Nature Methods",
+        "volume": "17",
+        "pages": "261--272",
+        "year": "2020",
+        "doi": "10.1038/s41592-019-0686-2"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/02_prepare.py:26",
+          "scripts/case.py:93"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/02_prepare.py:38"
+        ],
+        "seis.Spool": [
+          "scripts/02_prepare.py:45"
+        ],
+        "seis.detect.make_detectors": [
+          "scripts/03_detect.py:31",
+          "scripts/06_check.py:66"
+        ]
+      }
+    },
+    {
+      "key": "harris2006",
+      "type": "techreport",
+      "text": "Harris, D. B. (2006). Subspace detectors: theory (UCRL-TR-222758). Lawrence Livermore National Laboratory. https://doi.org/10.2172/900081",
+      "fields": {
+        "author": "Harris, David B.",
+        "title": "Subspace detectors: theory",
+        "institution": "Lawrence Livermore National Laboratory",
+        "number": "UCRL-TR-222758",
+        "year": "2006",
+        "doi": "10.2172/900081"
+      },
+      "uses": {
+        "seis.detect": [
+          "scripts/03_detect.py:20",
+          "scripts/06_check.py:32",
+          "scripts/events.py:12"
+        ],
+        "seis.detect.make_detectors": [
+          "scripts/03_detect.py:31",
+          "scripts/06_check.py:66"
+        ],
+        "seis.detect.scan": [
+          "scripts/03_detect.py:34",
+          "scripts/06_check.py:67"
+        ],
+        "seis.detect.associate": [
+          "scripts/events.py:85"
+        ]
+      }
+    },
+    {
+      "key": "chambers2015",
+      "type": "article",
+      "text": "Chambers, D. J. A., Koper, K. D., Pankow, K. L., & McCarter, M. K. (2015). Detecting and Characterizing Coal Mine Related Seismicity in the Western U.S. Using Subspace Methods. Geophysical Journal International, 203(2), 1388–1399. https://doi.org/10.1093/gji/ggv383",
+      "fields": {
+        "author": "Chambers, Derrick J. A. and Koper, Keith D. and Pankow, Kristine L. and McCarter, Michael K.",
+        "title": "Detecting and Characterizing Coal Mine Related Seismicity in the Western {U.S.} Using Subspace Methods",
+        "journal": "Geophysical Journal International",
+        "year": "2015",
+        "volume": "203",
+        "number": "2",
+        "pages": "1388--1399",
+        "doi": "10.1093/gji/ggv383"
+      },
+      "uses": {
+        "seis.detect": [
+          "scripts/03_detect.py:20",
+          "scripts/06_check.py:32",
+          "scripts/events.py:12"
+        ],
+        "seis.detect.make_detectors": [
+          "scripts/03_detect.py:31",
+          "scripts/06_check.py:66"
+        ],
+        "seis.detect.scan": [
+          "scripts/03_detect.py:34",
+          "scripts/06_check.py:67"
+        ],
+        "seis.detect.associate": [
+          "scripts/events.py:85"
+        ]
+      }
+    },
+    {
+      "key": "rice1945",
+      "type": "article",
+      "text": "Rice, S. O. (1945). Mathematical Analysis of Random Noise. Bell System Technical Journal, 24(1), 46–156. https://doi.org/10.1002/j.1538-7305.1945.tb00453.x",
+      "fields": {
+        "author": "Rice, S. O.",
+        "title": "Mathematical Analysis of Random Noise",
+        "journal": "Bell System Technical Journal",
+        "year": "1945",
+        "volume": "24",
+        "number": "1",
+        "pages": "46--156",
+        "doi": "10.1002/j.1538-7305.1945.tb00453.x"
+      },
+      "uses": {
+        "seis.detect.make_detectors": [
+          "scripts/03_detect.py:31",
+          "scripts/06_check.py:66"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}
