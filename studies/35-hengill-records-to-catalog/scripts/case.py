@@ -44,7 +44,7 @@ CLASSIC = {"AR-AIC, guide": ({}, True), "AR-AIC, 5 to 40 Hz": (NEAR, True), "AR-
 STEPS = {"": {}, ", 0.5 s": {"max_residual": 0.5}, ", 0.5 s, min_picks checked": {"max_residual": 0.5, "min_picks": "check"}}
 WAYS = {picker + step: (picker, options) for network in NETWORKS for picker in (network, f"{network}, half speed")
         for step, options in STEPS.items()}
-WAYS |= {"FilterPicker": ("FilterPicker", {"settings": {"min_interevent_time": 10.0}}),  # as its guide advises
+WAYS |= {"FilterPicker": ("FilterPicker", {"settings": {"min_interevent_time": 10.0}}),  # as its guide advises for triggers
          **{name: (name, {}) for name in CLASSIC}}
 #: The ways that are followed step by step to the relocated catalog, from the defaults to the last change
 CHAINS = ["PhaseNet", *(f"PhaseNet, half speed{step}" for step in STEPS)]

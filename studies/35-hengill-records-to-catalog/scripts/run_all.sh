@@ -18,11 +18,11 @@ $PY scripts/01_fetch.py      # data/{stations.xml,figshare,catalogs,model_events
 $PY scripts/02_pick.py       # data/measured/picks/, results/{pickers,warnings_picks}.csv
 $PY scripts/03_associate.py  # data/measured/events/, results/{chance,min_picks}.csv
 $PY scripts/04_locate.py     # data/measured/{located/,correlations_DAY.parquet}
-$PY scripts/05_compare.py    # results/{ways,losses,by_magnitude,published,places,relocated,by_picks}.csv
+$PY scripts/05_compare.py    # results/{days,ways,min_picks_after,losses,by_magnitude,published,places,relocated,by_picks}.csv
 $PY scripts/06_extra.py      # results/{kept_out,magnitude_shift}.csv
 $PY scripts/07_velocity.py   # results/{velocity,velocity_runs}.csv
 $PY scripts/08_figures.py    # fig/
-$PY scripts/09_held_velocities.py  # results/held_velocities.csv: a fault of seis, with made-up times
+$PY scripts/09_held_velocities.py  # results/held_velocities.csv: a fault of seis, repaired since
 
 # The oracles: SeisBench, PyOcto, Hypoinverse, NonLinLoc, GrowClust and HypoDD on the inputs that seis got.
 $PY scripts/40_oracles.py    # results/oracles.json

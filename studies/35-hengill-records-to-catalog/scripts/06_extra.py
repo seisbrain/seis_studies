@@ -62,9 +62,13 @@ for day in DAYS:
     anywhen = pd.concat([ours.assign(time=pd.to_datetime(rng.uniform(begin, end, len(ours)), unit="s")) for _ in range(20)])
     chance = picks_there(anywhen, picks, out) >= SEEN_PICKS
     automatic = np.isin(np.arange(len(ours)), r.same(ours, r.published(day, "SED_auto_LQ_ALL"))[:, 0])
+    full = found[day]["ours"]
+    full_extra = full[~np.isin(np.arange(len(full)), found[day]["pairs"][:, 0])]
+    again = np.isin(np.arange(len(ours)), r.same(ours, full_extra)[:, 0])  # extra events of the full run
     for name, which in (("the operator's too", common), ("extra", ~common)):
         rows.append({"day": day, "events": name, "stations_kept_out": len(out), "found_without_them": int(which.sum()),
-                     "seen_there": int((which & seen).sum()), "published_automatic_too": int((which & automatic).sum()),
+                     "seen_there": int((which & seen).sum()), "seen_and_extra_in_the_full_run": int((which & seen & again).sum()),
+                     "published_automatic_too": int((which & automatic).sum()),
                      "random_times_percent": 100 * chance.mean()})
 
     # magnitudes of all events of the best way, from the horizontal records with the response removed

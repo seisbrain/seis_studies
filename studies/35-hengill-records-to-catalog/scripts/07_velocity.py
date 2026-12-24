@@ -90,16 +90,19 @@ for name, (start, which, options) in RUNS.items():
     print(name, *{str(w.message)[:400] for w in caught}, sep="\n   ", flush=True)
 
 # VELEST, the program of the published model, on the same picks (REPRODUCE.md): once from each start
+trusted = published.depth.between(*TRUSTED).to_numpy()
 given = kept["seis"]["given"]
 same = given["picks"].merge(places[["network", "station"]], on=["network", "station"]).drop_duplicates(["event_id", "station", "phase_hint"])
 used = places[places.station.isin(same.station)].reset_index(drop=True)
 for start, begin in starts.items():
     out = velest(given["events"], same, used, begin.copy())
     off = compare(vars(out))
+    ours = np.abs([np.asarray(vars(out)[v])[trusted] - kept["seis"]["model"][v].to_numpy()[trusted] for v in ("vp", "vs")])
     rows.append({"run": "VELEST", "start": start, "events": len(chosen), "p": int((same.phase_hint.str[0] == "P").sum()),
                  "s": int((same.phase_hint.str[0] == "S").sum()), "start_off_percent": np.median(np.abs(compare(begin))),
                  "off_percent": np.median(np.abs(off)), "largest_off_percent": np.abs(off).max(),
-                 "within_5_percent": int((np.abs(off) <= 5).sum()), "of": off.size, "deeper_km": np.median(out.depth - given["events"].depth) / 1000})
+                 "within_5_percent": int((np.abs(off) <= 5).sum()), "of": off.size, "off_seis_m_s": np.median(ours), "largest_off_seis_m_s": ours.max(),
+                 "deeper_km": np.median(out.depth - given["events"].depth) / 1000})
     if start in ("Tryggvason", "published"):
         name = "velest" if start == "Tryggvason" else "velest_from_published"
         table[f"vp_{name}"], table[f"vs_{name}"] = out.vp, out.vs

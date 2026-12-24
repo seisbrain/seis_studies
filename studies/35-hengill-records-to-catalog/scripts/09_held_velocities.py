@@ -1,7 +1,8 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""The fault that 07_velocity.py met in locate.invert_velocity_model, with made-up times: 60 events, 14 stations near them
-and one 22 km away, where only every tenth event has an S pick. There S comes 1 s early; all other corrections are 0.
+"""The fault that this study met in locate.invert_velocity_model, repaired since, with made-up times: 60 events, 14 stations
+near them and one 22 km away, where only every tenth event has an S pick. There S comes 1 s early; all other corrections
+are 0.
 
 Writes results/held_velocities.csv."""
 

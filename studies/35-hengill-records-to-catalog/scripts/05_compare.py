@@ -3,7 +3,7 @@
 """The operator's events against those of each way: which are found, at which step the others are lost, and how far
 off the found ones are.
 
-Writes results/{ways,min_picks_after,losses,by_magnitude,published,places,relocated,by_picks}.csv and data/measured/found.pkl."""
+Writes results/{days,ways,min_picks_after,losses,by_magnitude,published,places,relocated,by_picks}.csv and data/measured/found.pkl."""
 
 import pickle
 import sys
@@ -22,6 +22,7 @@ from case import (  # noqa: E402
 least = pd.read_csv(OUT / "min_picks.csv").set_index("way").min_picks
 least["operator's picks"], least["operator's picks, defaults"] = least[BEST], 10
 MAGNITUDES = [-np.inf, 0.0, 0.5, 1.0, 1.5, np.inf]
+BOTTOM = 49_500.0  # Octo searches down to 50 km (m)
 NAMES = ["below 0", "0 to 0.5", "0.5 to 1", "1 to 1.5", "1.5 and more"]
 
 
@@ -60,8 +61,8 @@ def distances(a, b):
     return np.hypot((a.latitude - b.latitude) * M_LAT, (a.longitude - b.longitude) * M_LON), a.depth - b.depth
 
 
-STEPS = ["too few of the operator's own", "picker", "association", "misplaced", "not relocated", "left"]
-ways, losses, sizes, places, relocated, by_picks, kept = [], [], [], [], [], [], {}
+STEPS = ["too few of the operator's own", "too few of them found", "association", "misplaced", "not relocated", "left"]
+days, ways, losses, sizes, places, relocated, by_picks, kept = [], [], [], [], [], [], [], {}
 for day in DAYS:
     theirs, picks = operator(day)
     have = {f.split(".")[1] for f in r.files(day)}
@@ -69,6 +70,11 @@ for day in DAYS:
     second = located("operator's events")[day]
     yardstick = r.origins(second["located"]).set_index("event_id").loc[theirs.event_id].reset_index()
     bins = pd.cut(theirs.magnitude, MAGNITUDES, right=False, labels=NAMES)
+    middle = r.apart(theirs, theirs[["latitude", "longitude"]].median().to_frame().T)[:, 0]
+    days.append({"day": day, "stations_with_records": len(have), "events_of_the_operator": len(theirs),
+                 "within_1_km_of_the_median_epicentre": count(middle <= 1000),
+                 "their_median_depth_km": theirs.depth[middle <= 1000].median() / 1000,
+                 "least_time_between_events_s": theirs.time.diff().dt.total_seconds().min()})
 
     for way in [*WAYS, "operator's picks, defaults", "operator's picks"]:
         out = located(way)[day]
@@ -81,6 +87,7 @@ for day in DAYS:
         is_s = picks.phase_hint.str.startswith("S")
         ways.append({"day": day, "way": way, "min_picks": int(least[way]), "events": len(ours), "of_the_operator": len(pairs),
                      "by_chance": r.by_chance(ours, theirs), "extra": len(ours) - len(pairs),
+                     "at_octos_bottom": count(r.origins(out["associated"]).depth >= BOTTOM),
                      "p_found_percent": 100 * hit[~is_s].mean(), "s_found_percent": 100 * hit[is_s].mean(),
                      "epicentre_km": far.median() / 1000, "within_1_km_percent": 100 * (far <= 1000).mean(),
                      "deeper_km": deeper.median() / 1000, "deeper_than_second_km": deeper_second.median() / 1000})
@@ -184,6 +191,7 @@ for way in CHAINS[:2]:
             after.append({"day": day, "way": way, "min_picks": n, "events": len(o), "of_the_operator": len(r.same(o, theirs)),
                           "from_shifted_picks": np.mean(draws)})
 
+r.write(pd.DataFrame(days), "days", 1)
 r.write(pd.DataFrame(ways), "ways", 2)
 r.write(pd.DataFrame(after), "min_picks_after", 2)
 r.write(pd.DataFrame(losses), "losses")

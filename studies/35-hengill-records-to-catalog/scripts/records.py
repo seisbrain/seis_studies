@@ -102,11 +102,12 @@ def apart(a, b):
 
 
 def same(a, b, tolerance=SAME, shift=0.0, degrees=None):
-    """Which events of two lists are the same: pairs of rows (of `a`, of `b`), one to one, closest in time first."""
+    """Which events of two lists are the same: pairs of rows (of `a`, of `b`), one to one, closest in time first. With
+    `degrees`, latitude and longitude may each differ by less than that."""
     off = np.abs(seconds(a.time, b.time) + shift)
     if degrees is not None:
-        off = np.where(np.hypot(a.latitude.to_numpy()[:, None] - b.latitude.to_numpy()[None, :],
-                                a.longitude.to_numpy()[:, None] - b.longitude.to_numpy()[None, :]) <= degrees, off, np.inf)
+        for c in ("latitude", "longitude"):
+            off = np.where(np.abs(a[c].to_numpy()[:, None] - b[c].to_numpy()[None, :]) < degrees, off, np.inf)
     rows, columns = np.nonzero(off <= tolerance)
     pairs, left, right = [], set(), set()
     for k in np.argsort(off[rows, columns], kind="stable"):
@@ -119,7 +120,7 @@ def same(a, b, tolerance=SAME, shift=0.0, degrees=None):
 
 
 def by_chance(a, b):
-    """The mean number of pairs when one list is moved in time."""
+    """The number of pairs when one list is moved in time: the mean over case.SHIFTS."""
     return float(np.mean([len(same(a, b, shift=s)) for s in SHIFTS]))
 
 
