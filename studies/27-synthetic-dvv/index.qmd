@@ -208,7 +208,7 @@ The dots of `stretching` in [@fig-year] lie in two bands beside zero, where the 
 |---|---|---|---|
 | 20 | seis | 0.045 | 0.022 |
 | 20 | by hand, straight lines between the samples | 0.045 | 0.022 |
-| 20 | by hand, a cubic curve through the samples | 0.018 | 0.008 |
+| 20 | by hand, a cubic spline through the samples | 0.018 | 0.008 |
 | 20 | by hand, exact values between the samples | 0.018 | 0.007 |
 | 100 | seis | 0.018 | 0.007 |
 
@@ -285,7 +285,7 @@ for rate in (20.0, 100.0):
     print(rate, found.std(), (found.abs() < 0.0025).sum())
 ```
 
-At 20 samples a second the values scatter by 0.0175 %, and none of the 200 lies within 0.0025 % of zero. At 100 they scatter by 0.013 %, and 18 do ([`results/example.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/example.csv)). At higher frequencies it is worse: for 1 to 7 Hz at lags of 2 to 10 s, with noise as strong as the waveforms, the median error is 0.086 % at 20 samples a second and 0.031 % at 100. Values between the samples come from straight lines ([section 6](#between)). A cubic curve in their place removes the fault; until then a sentence in the guide on interpolating first would help.
+At 20 samples a second the values scatter by 0.0175 %, and none of the 200 lies within 0.0025 % of zero. At 100 they scatter by 0.013 %, and 18 do ([`results/example.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/example.csv)). At higher frequencies it is worse: for 1 to 7 Hz at lags of 2 to 10 s, with noise as strong as the waveforms, the median error is 0.086 % at 20 samples a second and 0.031 % at 100. Values between the samples come from straight lines ([section 6](#between)). A cubic spline in their place removes the fault; until then a sentence in the guide on interpolating first would help.
 
 ### `wcc` reports no change for one beyond its `max_dvv`
 
