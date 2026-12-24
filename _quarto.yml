@@ -1,10 +1,12 @@
 project:
   type: website
   output-dir: _site
-  # Only the landing page and the studies are pages; README.md, CONTRIBUTING.md,
-  # the template and each study's data/SOURCE.md stay files in the repository.
+  # Only the landing page, the page on choosing a program (which-program.qmd) and
+  # the studies are pages; README.md, CONTRIBUTING.md, the template and each
+  # study's data/SOURCE.md stay files in the repository.
   render:
     - index.qmd
+    - which-program.qmd
     - studies/*/index.qmd
   post-render:
     - tools/quarto/studies-json.lua
@@ -30,6 +32,8 @@ website:
     left:
       - text: Case Studies
         href: index.qmd
+      - text: Which program
+        href: which-program.qmd
       - text: seis documentation
         href: https://seisbrain.github.io/seis/
     right:

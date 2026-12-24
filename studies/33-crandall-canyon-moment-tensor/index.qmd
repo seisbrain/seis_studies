@@ -1,0 +1,205 @@
+---
+title: "Crandall Canyon: collapse or quake?"
+finding: "With `mode=\"full\"` seis's ISOLA gives the collapsed mine a closing crack, as the paper did, and the Tremonton earthquake hardly any change of volume, with each of three models and of 100 halves of the stations. In its default mode it called the collapse a 96 % double couple. In made-up tests with an error on each path, the size of the volume change found 96 of 100 collapses, but also took 18 of 100 earthquakes for one. A clearly better fit with a volume change took none, but missed 96 collapses. Use both; neither is sure."
+subtitle: "The mine collapse of 6 August 2007 and the earthquake of 1 September 2007"
+description: "Moment tensors of the Crandall Canyon mine collapse and of an earthquake near Tremonton, Utah, from the same 16 stations each as a published study, and 1,200 made-up cases that show how sure the difference is."
+region: "Utah, USA"
+programs: ["Process · Waveforms", "Process · Responses", "Travel times · TauP", "Pick · Classic pickers", "Moment tensors · ISOLA", "Synthetics · hspec96"]
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.0.1 at commit [`74fb8ca`](https://github.com/seisbrain/seis/commit/74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830) on 24 December 2026, and is shown as it came out. Three faults that a first run had met are repaired in it; they and the friction are [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/33-crandall-canyon-moment-tensor/scripts) (run in order by `scripts/run_all.sh`, which took 30 minutes on 24 cores) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/33-crandall-canyon-moment-tensor/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/data/SOURCE.md).
+
+## The question
+
+A shock of magnitude 4 is recorded in a mining district. Was it an earthquake, or did a mine fall in? The *moment tensor* can tell: six numbers for the forces at the source, found by fitting the records. Slip on a fault gives a *double couple*, which changes no volume. A flat cavity that closes gives a *closing crack*, which does. Ford, Dreger and Walter [1] found a closing crack for the collapse of the Crandall Canyon mine in 2007, and a double couple for an earthquake near Tremonton 26 days later.
+
+Would you see the difference with seis's ISOLA, and how sure could you be of it?
+
+## Summary
+
+| Event | Run | Best depth (km) | Volume change *k* | Double couple (%) | Fit (%) | Gain (points) |
+|---|---|---|---|---|---|---|
+| Collapse | paper [1] | 1 | −0.51 | 7 | 54 | |
+| | **seis, `mode="full"`** | **0.8** | **−0.50** | **10** | **44** | **11.2** |
+| | seis, defaults | 0.5 above sea level | 0 (not allowed) | 96 | 29 | |
+| Tremonton earthquake | paper [1] | 9 | 0.05 | 89 | 66 | |
+| | **seis, `mode="full"`** | **9** | **0.02** | **89** | **37** | **0.0** |
+| | seis, defaults | 6.9 below sea level | 0 (not allowed) | 90 | 37 | |
+| 100 made-up earthquakes, 1 km | `mode="full"` | 3 | −0.42 to 0.50 | 47 | 29 | 0.2 (at most 4.6) |
+| 100 made-up earthquakes, 9 km | `mode="full"` | 10 | −0.45 to 0.36 | 65 | 35 | 0.3 (at most 4.2) |
+| 100 made-up cracks, 1 km | `mode="full"` | 9 | −0.56 to −0.28 | 11 | 20 | 1.6 (at most 8.5) |
+
+: How the events come out. *Defaults* means only what seis asks for: the band and the window, and for the collapse also trial depths ([section 2](#events)). *k* sets the change of volume against the rest of the tensor, with its sign: 0 for none, −1 for closing alone, −0.57 for a flat crack that closes. *Double couple* is its share of the whole tensor. *Fit* is the share of the records that the tensor explains. *Gain* is how much more it explains than the best tensor without a change of volume. The made-up events have a different error of the velocities on each path, up to 10 %; the table gives medians, for *k* the middle 90 % ([`results/real_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/real_events.csv), [`results/defaults.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/defaults.csv), [`results/cases.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/cases.csv)). {#tbl-cases}
+
+- **Ask for `mode="full"`.** The default mode allows no change of volume, so it can't show a collapse. Here it gave a nearly perfect double couple. seis warned of the low fit, not of the mode.
+- **With it, the two events are far apart** in *k*, in each of three models and with each of 100 random halves of the stations.
+- **A wrong model makes an earthquake look odd, and the fit doesn't warn.** With velocities 5 % off everywhere, half of the made-up earthquakes at 1 km came out under 58 % double couple, with a fit of about 70 %, better than either real event reached.
+- **Two signs help, and neither is sure.** With an error on each path, *k* found 96 of 100 made-up collapses, but took 18 of 100 earthquakes for one too. A gain above 5 points took none, but missed 96 of the 100 collapses ([section 3](#made-up)). So a large gain, like the 11.2 here, is strong evidence, and a small one says little.
+- **The depth can't decide it.** The made-up cracks at 1 km came out at 3 to 9 km in the median when the model was off.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ISOLA-BaBoo 2024 — agrees within tolerance
+
+The original program, given the same records and Green's functions, finds the same depth and time in all four runs. No element of a tensor differs by more than 0.0025 % of the moment, where 0.01 % was allowed ([section 2](#events)).
+:::
+
+## 1. Data
+
+- **Records.** For each event the 16 stations of the paper, mostly of the EarthScope Transportable Array, 40 to 463 km away, from the public archive: three components, and three hours of noise before the event. They are the authors' records: filtered like theirs, the largest displacement at each station, 16 for each event, is 0.99 to 1.11 times the printed one ([`results/peaks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/peaks.csv)).
+- **What the study takes from the paper:** the model of three flat layers, the band of 0.02 to 0.1 Hz, and the trial depths, 0.6 to 15 km, with 9 km added. The published results were known, so this is an informed comparison, not a blind one.
+- **What seis does its own way:** a filter that runs forward only, where the paper's runs forward and back; one shift in time for all stations, up to 10 s; and a window of 256 s, as the paper names none.
+- **Two kinds of moment.** The paper adds the volume part and the largest of the rest. seis takes the tensor's length [2], which gives 0.08 less in magnitude for the collapse. This page uses seis's.
+
+## 2. The collapse and the earthquake {#events}
+
+![Where the tensors lie: up and down the volume change *k*, across what is left without it. A double couple is at the crossing, a closing crack at the lower right. Left and middle: 100 made-up events of each kind, found again with the paper's model (left 100 each for an earth 5 % slower and 5 % faster). Right: the two real events. Below the dotted line, *k* = −0.25, an event is counted as a collapse.](fig/shapes.png){#fig-shapes fig-alt="Three panels of volume change against the shape of the rest. Left, earth 5 % off the model: made-up cracks lie in one tight spot at the lower right, earthquakes at 9 km near the crossing, and earthquakes at 1 km in a wide cloud around it, a few of them below the dotted line. Middle, each path up to 10 % off: the clouds are wider still, and 18 % of the earthquakes lie below the line, some next to the cracks. Right, the real events: the collapse at the lower right with the paper's star among seis's solutions, Tremonton mostly near the crossing with a few solutions far to the left, and no point of either event near the other."}
+
+**The collapse is a closing crack, as in the paper.** At the best depth the two tensors are 11° apart (0° is the same pattern, 90° nothing in common), and *k* is the same to 0.01. With all velocities 5 % lower or higher *k* is −0.51 and −0.41. With 8 of the 16 stations, drawn at random 100 times, it stays between −0.53 and −0.40 ([`results/halves_spread.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/halves_spread.csv)).
+
+**Tremonton is a double couple.** Its fault planes are 4.5° from the paper's. In the three models *k* is −0.04 to 0.02, and −0.12 to 0.15 with half of the stations. But look at the shape in the faster model: 22 % double couple at 2 km depth, in place of 89 % at 9 km. Only *k* stayed.
+
+**By default the collapse is an earthquake.** The catalog puts it 2.5 km above sea level, above the ground at the lowest station. So without any option seis gives no tensor, says why, and asks for `trial_depths`. Given those of its usual ones that lie below the ground, it finds a tensor that is 96 % double couple, with a magnitude of 3.64: by default it can't change its volume. With `mode="full"` and nothing else changed, the crack is there (*k* = −0.47), and the magnitude is 3.89 ([`results/defaults.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/defaults.csv)). In the paper's flat layers the default mode gives 64 % double couple at 9 km: not as clean, but still a deep earthquake.
+
+![The share of the records explained at each depth, by any tensor and by the best one without a change of volume. Thick: the paper's model; thin: 5 % slower and faster. The paper's values for the collapse are read from its Figure 8, to about 0.2 points (0.3 at 0.6 and 0.8 km).](fig/depths.png){#fig-depths fig-alt="Two panels of fit over depth to 15 km. Collapse: any tensor explains 44 % from 0.6 to 2 km and 28 % at 15 km, and the paper's stars lie 5 to 10 points higher down to 5 km and close to seis's curve at 10 and 15 km. Without a change of volume the fit is 12 points lower at 0.6 km, 21 points lower at 5 km, and less than one point lower at 9 km and below. Tremonton: both curves lie on each other and rise slowly from 32 % at 0.6 km to 37 % at 9 km; the paper's one star is at 66 %."}
+
+**The depth is poorly known.** From 0.6 to 2 km the fit to the collapse changes by only 0.03 points, so each of these depths could as well have come out best. Between them the magnitude goes from 4.14 to 3.80 and the double couple from 9 to 26 %, while *k* stays between −0.51 and −0.44 ([`results/by_depth.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/by_depth.csv)). So give the magnitude with its depth. seis states errors of the two only if it knows the noise (`covariance="noise"`, or the setting `data_variance`), and even those don't count a wrong model. The spread over models and halves above says more.
+
+**What was laid down, and what came of it.** The limits were written after a first run at one depth:
+
+- **The collapse: held.** Tensors within 20° (11°), *k* within 0.1 (0.01), magnitude within 0.1 (0.02; at 2 km, which fits as well, it would be 0.24), fit within 10 points (9.7).
+- **Tremonton: held but for the fit.** Planes within 10° (4.5°), at least 80 % double couple (89 %), magnitude within 0.1 (0.01), best depth within 2 km of 9 km (9 km). The fit is 28 points lower than the paper's.
+- **At most 5 of 100 made-up earthquakes taken for a collapse: only partly.** With velocities 5 % off everywhere it was 0 and 2 at 9 km and 7 and 5 at 1 km, and with an error on each path 18 at both ([section 3](#made-up)).
+
+**Why the fits are lower is open.** The records are the same, and at the paper's depths a plain least-squares fit in NumPy gives the same tensor and fit as seis does there. With the paper's filter in it, the collapse goes from 44 to 41 % and Tremonton from 37 to 40 %, so the filter isn't the reason. A window of 230 s in place of 256 s gives 45 and 43 %: what comes after the main waves counts against the fit ([`results/least_squares.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/least_squares.csv)). The paper doesn't say how long its window was, whether each station was shifted on its own, or how stations were weighted. That was not followed up.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ISOLA-BaBoo 2024 — agrees within tolerance
+
+`isola_nocova`, the inversion of the original [3, 4], got the same records and the same seismograms of the six elements, for both events with and without a change of volume, at all ten depths and 81 time shifts. In all four runs it finds seis's depth and time, and the fits agree within 0.007 points. No element of a tensor is off by more than 0.0025 % of the moment. The limit was 0.01 %, as in seis's tests, because the original computes in single precision; that alone, in the filter, moves these tensors by up to 0.006 % ([`results/oracle_isola.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/oracle_isola.csv)). `isola.legacy` gives the same tensors here.
+
+The Green's functions are seis's in both, so they are not checked here.
+:::
+
+## 3. How sure can you be? {#made-up}
+
+To see how often the answer is wrong, the study made events up at the place of the collapse, with its moment and its 16 stations: 100 earthquakes of random directions at 1 km, the same at 9 km, and 100 closing cracks at 1 km. Each has real noise from the three hours before the event. Their waves go through an earth that is the paper's model, or one 5 % slower or faster, or one with an error of its own on the path to each station (−10, −5, 0, 5 or 10 %, drawn at random, also for neighbours). seis then looks for each with the paper's model and with the two others, at all ten depths.
+
+- **With the right model,** here the paper's both for the waves and for the search, nothing goes wrong: 99 % double couple for the earthquakes in the median, and *k* between −0.02 and 0.02 for 9 of 10. Noise isn't the problem at this size.
+- **With velocities 5 % off,** the middle earthquake at 1 km is only 56 or 58 % double couple, and at 9 km 88 or 85 %. The median fits are 68 to 74 %. That looks good, and only someone who has the right model can know that it would give 97 to 99 %. Counted by *k* below −0.25, about halfway to a crack, 7 and 5 of 100 earthquakes at 1 km pass for collapses, and 0 and 2 at 9 km.
+- **With an error on each path,** 18 of 100 do, at either depth.
+- **The cracks are found:** all of them with 5 % off, 96 of 100 with an error on each path. Their depth is not: 3 to 9 km in the median.
+
+The real fits, 44 and 37 %, lie between the medians with 5 % off (50 to 74 %) and those with an error on each path (20 to 35 %). That doesn't say which is nearer to the truth.
+
+**Two signs, side by side.** *k* tells how large the change of volume is in the best tensor. The gain tells how much worse the records fit without one. @tbl-signs counts how often each is right and wrong.
+
+| Models tried | The earth | *k*: cracks found | *k*: false alarms | Gain: cracks found | Gain: false alarms |
+|---|---|---|---|---|---|
+| The paper's | the paper's | 100 | 0 / 0 | 100 | 0 / 0 |
+| | 5 % slower | 100 | 7 / 0 | 97 | 0 / 0 |
+| | 5 % faster | 100 | 5 / 2 | 87 | 0 / 0 |
+| | **each path its own** | **96** | **18 / 18** | **4** | **0 / 0** |
+| Every wrong one | the paper's | 100 | 1 / 0 | 92 | 0 / 0 |
+| | 5 % slower | 100 | 4 / 0 | 0 | 0 / 0 |
+| | 5 % faster | 100 | 2 / 2 | 0 | 0 / 0 |
+| | **each path its own** | **85** | **6 / 10** | **0** | **0 / 0** |
+
+: How often each sign says "collapse", in 100 made-up events of each kind: *k* below −0.25, and a gain above 5 points. False alarms are earthquakes, at 1 km / at 9 km. In the lower half the sign has to be there in every model tried that isn't the earth's own ([`results/signs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/signs.csv)). {#tbl-signs}
+
+- **A large gain is strong evidence for a collapse.** With the paper's model none of the 800 cases of earthquakes gained more than 4.6 points. With the two others 3 of 1,600 gained more than 5, the most 6.0 ([`results/cases.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/cases.csv)). Tremonton gained at most 0.02 with any model. The collapse gained 6.6 to 11.2, and the paper found 31 with its six best stations [1].
+- **But in a poorly known earth most collapses don't show one.** With an error on each path half of the cracks gained less than 1.6 points. A small gain proves no earthquake.
+- ***k* finds them, at the price of false alarms.** With a lower line the gain finds more too, but not as many: where each lets 36 of the 200 earthquakes through, *k* finds 96 cracks and the gain 73. Where only 5 may pass, both find 25 ([`results/cutoffs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/cutoffs.csv)).
+
+So use both. Neither separates the two for sure.
+
+**Do three models help?** The lower half of the table asks for the sign in every model tried, all of them wrong ([`results/in_wrong_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/in_wrong_models.csv)).
+
+- ***k*: yes.** Half as many earthquakes pass, 25 in place of 50 over the four earths, and with an error on each path some cracks are lost.
+- **The gain above 5: hardly.** No earthquake passed. But the only cracks that did were those in an earth like the paper's, where both other models are 5 % off. In the other earths one of the wrong models is 10 % off, or each path has its own error. The least gain of the models still tells something: for the collapse it is 6.6, and no made-up earthquake kept more than 2.4 in every wrong model.
+- **The double couple: no.** Under 70 % in every wrong model were 47 to 61 of 100 earthquakes at 1 km and 0 to 8 at 9 km, and with an error on each path 62 and 42. So a part that is no double couple means nothing if one model lacks it, and little even if all have it.
+
+**How far these counts go.** The line at *k* = −0.25 was laid down before the made-up events were run. The gain, and its line of 5 points, came after a look at their results with the paper's model, just above the largest gain of an earthquake. So the zeros in the upper half are no test of it. The runs without a change of volume in the two other models came later, and the line was not moved after them. Both lines also stayed as they were for this last run, on the repaired seis. The scenarios aren't independent: the same 100 directions, pieces of noise and sets of path errors come back in each. Nor are the kinds equally loud. A crack and an earthquake of the same moment stand out of the noise differently: with the paper's model for both the waves and the search, the fit is 83 % in the median for the cracks, and 98 to 99 % for the earthquakes. The gain depends on that, so its 5 points hold for these events, not elsewhere.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — made-up events, whose truth is known
+
+They are compared with what was put in. With the paper's model for both the waves and the search, seis finds the true time for all 300 events, and the true depth for 295. Four cracks and one earthquake at 1 km come out at 0.8 or 2 km, with a magnitude that is up to 0.17 off; at the true depth it is right to 0.03. *k* is right to 0.06 in all ([`results/made_up.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/made_up.csv)). The original ISOLA was not run on them; on the real records it agrees with seis ([section 2](#events)).
+:::
+
+## 4. What else tells them apart? {#signs}
+
+![The first half second of the P wave at each station, nearest at the top, up is up. The dotted line is the onset as seis picked it; large swings are cut off. Some, as at R18A, hardly stand out of the noise. The inversion fits the same records, P waves included, at periods of 10 to 50 s, but isn't given these onsets and signs.](fig/first_motions.png){#fig-first-motions fig-alt="Two panels of short wiggles, one for each station. Collapse: 15 stations, and every trace bends down after the onset; one is marked as not clear. Tremonton: 15 stations, six bend up, eight down and one is not clear."}
+
+- **The sign.** A cavity that closes pulls the ground in from all sides, so the first motion is down everywhere. It was: down at 14 of the 15 stations where seis found an onset, not clear at the other. Tremonton has both, up at 6 stations and down at 8 ([`results/first_motions.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/first_motions.csv)). A real collapse can include some slip, so a motion up would speak against a pure collapse, not against every one.
+- **Which earthquakes would do the same.** In the paper's model all these waves leave a source at 1 km steeply, 27 to 36° from straight down. Of 100,000 random double couples at that depth, 5 % would also move all 14 stations down. In each of them the pressure axis is steeper than 47°; in a pure strike-slip or thrust fault it lies level. At 9 km none of the 100,000 would ([`results/all_down.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/all_down.csv)).
+- **The depth.** With the paper's model, no earthquake at 9 km came out shallower than 3 km. But a crack at 1 km can come out at 9 km. So a shallow best depth speaks against a deep earthquake, and a deep one says nothing.
+
+**In plain words:** at 1 km no single sign separates a collapse from an earthquake once each path has an error of its own. *k* finds the collapses, and some earthquakes with them. A large gain is strong evidence, but many collapses don't show one. First motions that are all down fit a collapse, and also an earthquake with a steep pressure axis. For Crandall Canyon all signs point the same way.
+
+Why it is hard: so close to the surface a flat crack hardly sends out these long waves. Taken over these 16 stations, in the paper's model and from 0.02 to 0.1 Hz, the waves of the crack at 1 km are 7 times weaker than those of the tensor of the same size that the stations feel best, and at 0.6 km 13 times ([`results/held.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/held.csv)). seis warns of it: the condition number, which grows when the elements can hardly be told apart, was above 10.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — first motions compared with the two tensors
+
+The picks are seis's FilterPicker, moved to the onset with `pick.refine()` and read with `pick.polarity()`; [study 15](../15-borrego-springs-polarities/index.qmd) checks these. The 14 clear ones of the collapse are all as both tensors predict, seis's and the paper's. Of the 14 clear ones of Tremonton, 12 are as seis's tensor predicts and 11 as the paper's does.
+:::
+
+## 5. On an event of your own
+
+```python
+runs = {
+    (name, mode): isola.moment_tensors(
+        catalog, stations, model, records,
+        freqmin=0.02, freqmax=0.1, window_length=256.0,
+        trial_depths=depths, mode=mode,
+    )
+    for name, model in models.items()  # yours, 5 % slower, 5 % faster
+    for mode in ("full", "deviatoric")  # volume free, volume kept
+}
+```
+
+`trial_depths` count from sea level, so a shallow source in the mountains has negative ones; all have to be below the ground of the lowest station. For one flat model under all stations, as here, give `settings={"datum": 0.0, "receiver_depth": 0.0}`. If seis refuses a call as too much work, as it does here with the faster model, give it half of the depths at a time and keep the better fit.
+
+1. **Look at *k*,** in every model. Well below 0 in all of them, it is a hint of a collapse. seis has no function for it; `shape()` in [`scripts/invert.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/scripts/invert.py) gives it in a few lines.
+2. **Compare the fits of the two modes.** Many points more with `"full"` is strong evidence for a change of volume. Few points more is no evidence against one. Where "many" begins depends on your stations, the size and the place, so try it with made-up events of your own.
+3. **Look at the first motions.** One clear motion up speaks against a pure collapse. All of them down fits a collapse, but not only a collapse.
+4. **Don't trust a good fit,** nor a low share of double couple, nor the best depth, nor the stated errors alone.
+
+The numbers hold for one place, 16 stations all around it at 40 to 430 km, and a magnitude of 4. With fewer stations or a smaller event the noise counts too. Explosions and mines that fall in slowly were not tried.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — advice from these two events and the made-up ones
+
+Not tested on another event.
+:::
+
+## References
+
+1. Ford, S. R., Dreger, D. S., & Walter, W. R. (2008). Source Characterization of the 6 August 2007 Crandall Canyon Mine Seismic Event in Central Utah. *Seismological Research Letters*, 79(5), 637–644. <https://doi.org/10.1785/gssrl.79.5.637>
+2. Silver, P. G., & Jordan, T. H. (1982). Optimal estimation of scalar seismic moment. *Geophysical Journal of the Royal Astronomical Society*, 70(3), 755–787. <https://doi.org/10.1111/j.1365-246X.1982.tb05982.x>
+3. Sokos, E. N., & Zahradník, J. (2008). ISOLA a Fortran code and a Matlab GUI to perform multiple-point source inversion of seismic data. *Computers & Geosciences*, 34(8), 967–977. <https://doi.org/10.1016/j.cageo.2007.07.005>
+4. Zahradník, J., & Sokos, E. (2025). ISOLA-BaBoo Codes and Data of Two 2025 Anydros Earthquake Examples, version 2024 [Software]. Zenodo. <https://doi.org/10.5281/zenodo.16745285>
+5. Hudson, J. A., Pearce, R. G., & Rogers, R. M. (1989). Source type plot for inversion of the moment tensor. *Journal of Geophysical Research*, 94(B1), 765–774. <https://doi.org/10.1029/JB094iB01p00765>. *k* and the −2ε of @fig-shapes are as there.
+6. Song, X. J., Helmberger, D. V., & Zhao, L. (1996). Broad-band modelling of regional seismograms: the basin and range crustal structure. *Geophysical Journal International*, 125(1), 15–29. <https://doi.org/10.1111/j.1365-246X.1996.tb06531.x>. The model of the paper.
+
+## Bugs and friction found in seis {#bugs}
+
+The study first ran on a seis some hours older ([`8f97913`](https://github.com/seisbrain/seis/commit/8f97913d2a3354ae4fa711aa2bead679abee156a)). The three faults it met there are repaired:
+
+- **A mode that didn't keep its word.** With `mode="double_couple"` a clean made-up crack got a tensor that was 6 % double couple, without a warning, as the original does where its search for a double couple fails. Now seis gives a double couple or no tensor ([#238](https://github.com/seisbrain/seis/pull/238)).
+- **Green's functions that didn't begin at 0.** Seconds before the first wave, when nothing moves yet, the computed displacement was off by up to 4.5 % of a trace's largest value, most for a source at 0.6 km. ISOLA and `quantity="velocity"` put 0 before the trace, which made a jump in the first sample. It moved the tensor of the collapse by 0.8 % of the moment at that depth. hspec96 had three errors at low frequencies: the matrices of the layers lost their precision, a trend that is subtracted from the kernels was dropped too early, and the sum over wavenumbers stopped abruptly ([#253](https://github.com/seisbrain/seis/pull/253)). With the repair the best depth of the collapse went from 0.6 to 0.8 km and *k* from −0.51 to −0.50, and no count in @tbl-signs changed by more than 1.
+- **Trial depths above the ground were dropped without a word.** For the collapse 4 of the default 11 were left. Now seis skips such an event and says why ([#238](https://github.com/seisbrain/seis/pull/238)).
+
+Friction:
+
+- **A faster model can be too much for one call.** With velocities 5 % higher seis refuses the ten depths for these 16 stations, just over its limit on the work. It advises to split the request. In `isola.moment_tensors()` that works, with five depths at a time. But the parts that `greens.compute_for_pairs()` gives for single depths can't be joined with `greens.concat()`: each has its own `lead`, and the function has no option for it. `greens.hspec96.compute()` has one.
+- The low fit draws a warning, the mode none. That the default mode can't show a change of volume is said only in the guide (since [#238](https://github.com/seisbrain/seis/pull/238)).
+- There is no function for *k* and −2ε, by which papers show a source's type.
+- The fit of each station is given only for the three worst ones, and of the bootstrap only the middle angle. How far *k* spreads has to be found with runs of one's own.
+- `datum` is a parameter in `seis.greens` and a setting in ISOLA. `source.double_couple_tensor()` takes one mechanism, while its neighbours take arrays.
+
+{{< study-footer >}}
