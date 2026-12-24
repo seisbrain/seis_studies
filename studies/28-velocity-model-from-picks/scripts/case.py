@@ -68,7 +68,8 @@ CATALOG = {
 }
 #: Which of these the user takes, as seis's guide says: well recorded ones, stations all round.
 FEWEST_PICKS, WIDEST_GAP = 10, 180.0
-#: A pick farther off than this (s) in the first inversion is wrong; the guide's number.
+#: Picks farther off than this (s) in the first inversion are left out of the second, `clean`; the guide's
+#: number. They are not exactly the picks that were made wrong.
 WRONG_PICK = 0.5
 
 # --- The picks ---------------------------------------------------------------------------------
