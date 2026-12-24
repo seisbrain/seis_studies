@@ -1,6 +1,6 @@
 ---
 title: "Trona: two years of seismicity"
-finding: "seis locates two years of Trona seismicity a median 0.40 km from SCSN's epicentres, and its two relocators agree to a median 0.30 km horizontally and 0.6 km in depth."
+finding: "seis locates two years of Trona seismicity a median 0.40 km from SCSN's epicentres, and its two relocators agree to a median 0.29 km horizontally and 0.6 km in depth."
 subtitle: "16 December 2024 to 16 December 2026"
 description: "The 2019 Ridgecrest rupture zone, a shallow swarm north of Trona and the Garlock fault, from SCSN catalogs, picks and waveforms: location, relocation, mechanisms and magnitudes."
 region: "Trona, California, USA"
@@ -8,7 +8,7 @@ programs: ["Process · Waveforms", "Process · Responses", "Process · Cross-cor
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`a7a8943`](https://github.com/seisbrain/seis/commit/a7a89439b874649913c50de03e79bcd06cae4691) on 23 December 2026, and is shown as it came out. The bugs it found in seis and the friction it met are [below](#bugs).
+This study ran on seis 0.0.1 at commit [`7b33ba5`](https://github.com/seisbrain/seis/commit/7b33ba50f331f06ae796c0f90014bcf1226708f7) on 24 December 2026, and is shown as it came out. The bugs it found in seis and the friction it met are [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/scripts) (run in order by `scripts/run_all.sh`) and the JSON files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/data/SOURCE.md); the scripts, sources and environment are also in the download at the bottom of this page.
@@ -18,32 +18,32 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 - **Catalog.** ComCat lists 2,653 earthquakes and 3 quarry blasts in the box 35.49–36.03° N, 117.72–117.04° W, from M −0.6 to Mw 3.59. Mc is 0.9 and b = 1.09 ± 0.03. The rate is steady at 3.6 per day, with one burst day (2026-11-14).
 - **Where the events are.** About 82 % lie along the 2019 Ridgecrest rupture zone, west and southwest of Trona. There is also a shallow cluster 22 km north of Trona, which produced the largest event (Mw 3.59, 2026-06-22), and about 50 deeper events near the Garlock fault.
 - **Absolute location.** seis Hypoinverse in the SCSN Hadley–Kanamori model puts 2,657 events a median 0.40 km from SCSN's epicentres (95 % within 1.02 km), with a median depth difference of −0.01 km. NonLinLoc's epicentres for 277 events are a median 0.26 km from Hypoinverse's.
-- **Relative relocation.** GrowClust relocated 2,599 events from 7.8 M catalog and 103 k cross-correlation differential times, and HypoDD 2,621 from 456 k ph2dt-style catalog times and the same 103 k cross-correlation times (`results/dt_counts.json`). The 2,578 events that both relocated agree to a median 300 m horizontally and 605 m in depth. The GrowClust bootstrap uncertainty is a median 87 m horizontally and 193 m in depth. The 2019 zone is a near-vertical band 1–3.5 km wide at 3–11 km depth.
-- **Focal mechanisms.** HASH on SCSN polarities gives 728 mechanisms, of which 79 are B–C. The median Kagan angle against the 172 matching SCSN mechanisms is 33°. Where seis's waveform polarities and SCSN's both decide (6,679 picks), they agree on 99.9 %. P axes trend N–S (about 13°) and T axes E–W (about 99°), with strike-slip to normal-oblique faulting.
-- **Magnitudes.** seis ML is +0.09 relative to SCSN's magnitudes (median; MAD 0.05; 1,003 events). Spectral Mw ≈ 0.70 M + 0.84, with M from SCSN. 21.4 % of the spectral fits end with the corner frequency at its upper bound, and below about M 2 the stress drops are not reliable.
+- **Relative relocation.** GrowClust relocated 2,605 events from 6.8 M catalog and 106 k cross-correlation differential times, and HypoDD 2,618 from 404 k ph2dt-style catalog times and the same 106 k cross-correlation times (`results/dt_counts.json`). The 2,584 events that both relocated agree to a median 289 m horizontally and 589 m in depth. The GrowClust bootstrap uncertainty is a median 93 m horizontally and 206 m in depth. The 2019 zone is a near-vertical band 1–3.5 km wide at 3–11 km depth.
+- **Focal mechanisms.** HASH on SCSN polarities gives 731 mechanisms, of which 80 are A–C. The median Kagan angle against the 172 matching SCSN mechanisms is 31°. Where seis's waveform polarities and SCSN's both decide (6,640 picks), they agree on 99.9 %. P axes trend N–S (about 15°) and T axes E–W (about 98°), with strike-slip to normal-oblique faulting.
+- **Magnitudes.** seis ML is +0.12 relative to SCSN's magnitudes (median; MAD 0.05; 1,003 events). Spectral Mw ≈ 0.69 M + 0.85, with M from SCSN. 21.0 % of the spectral fits end with the corner frequency at its upper bound, and below about M 2 the stress drops are not reliable.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: hyp2000 1.41, NLLoc 7.1.07 — differs: documented deviation
 
-hyp2000's epicentres lie a median 0.40 km from SCSN's, as seis's do, with a median depth difference of −0.02 km (seis −0.01 km). Of the 2,657 events, 1,784 are within seis's tolerances, 867 differ through its rule for iterations that diverge or documented deviations, and 6 differ by up to 2.2 km in epicentre and 3.4 km in depth. A later comparison of the iterations ([seis#81](https://github.com/seisbrain/seis/issues/81)) traces such differences to the original's single precision, enlarged where it truncates times to 0.01 s, and in a few events to a station due south, whose azimuth it leaves at 0; these 6 were not matched to it one by one. NLLoc's epicentres lie a median 0.26 km from seis Hypoinverse's, as seis's do. 149 of its 277 hypocentres are seis's in print; the others differ by up to 104 m horizontally and 211 m in depth, through seis's own travel-time grids (section 3's notes).
+hyp2000's epicentres lie a median 0.40 km from SCSN's, as seis's do, with a median depth difference of −0.02 km (seis −0.01 km). Of the 2,657 events, 1,784 are within seis's tolerances, 782 more within its rule for iterations that diverge, and documented causes can account for the other 91. NLLoc's epicentres lie a median 0.26 km from seis Hypoinverse's, as seis's do. 149 of its 277 hypocentres are seis's in print; the others differ by up to 104 m horizontally and 211 m in depth, through seis's own travel-time grids (section 3's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
 
-hypoDD relocates 2,623 events and seis 2,621. The 2,616 in both are a median 11 m apart horizontally and 26 m in depth, but 44 of them lie more than 200 m or 1 km in depth apart; hypoDD's single precision is a large part of it, the rest is not explained ([seis#82](https://github.com/seisbrain/seis/issues/82)). ph2dt and seis each write 7 of 455,579 times that the other does not, which are ties: [seis#83](https://github.com/seisbrain/seis/issues/83). GrowClust relocates 2,599 events in both programs. All 2,658 positions are a median 13 m apart horizontally and 11 m in depth, through documented deviations: the original's single precision and rounded model. The two originals are a median 289 m apart horizontally, as seis's two are (300 m), and the band is 0.9–3.5 km wide in both (section 4's notes).
+hypoDD relocates 2,621 events and seis 2,618. The 2,615 in both are a median 4 m apart horizontally and 9 m in depth, but 38 of them lie more than 200 m or 1 km in depth apart. That is not explained ([seis#82](https://github.com/seisbrain/seis/issues/82)); hypoDD's single precision is not the cause. ph2dt writes seis's 403,680 times. The original GrowClust relocates 2,607 events and seis 2,605. All 2,658 positions are a median 10 m apart horizontally and in depth, through documented deviations: the original's single precision and rounded model. The two originals are a median 287 m apart horizontally, as seis's two are (289 m), and the band is 0.9–3.5 km wide in both (section 4's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HASH v1.2 — differs: documented deviation
 
-The original HASH gives 737 mechanisms on the same polarities and GrowClust locations, 85–91 of them A–C over four realizations, with a median Kagan angle to SCSN of 28–30° (seis over its own four: 728, 79–92 and 27–33°). Its P axes trend 7–13° and its T axes 97–98° (seis 1–13° and 95–99°). The 9 mechanisms that seis leaves out come from a bug of HASH v1.2 that it fixes. HASH draws random numbers, so its mechanisms change from run to run (section 5's note). An independent check gives the same waveform polarities, and so the 99.9 % agreement (section 5's other note).
+The original HASH gives 737 mechanisms on the same polarities and GrowClust locations, 85–89 of them A–C over four realizations, with a median Kagan angle to SCSN of 27–31° (seis over its own four: 731, 80–91 and 27–31°). Its P axes trend 9–16° and its T axes 96–98° (seis 3–15° and 95–98°). The 6 mechanisms that seis leaves out come from a bug of HASH v1.2 that it fixes. HASH draws random numbers, so its mechanisms change from run to run (section 5's note). An independent check gives the same waveform polarities, and so the 99.9 % agreement (section 5's other note).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: seis defect
 
-SourceSpec's average of seis's channel magnitudes gives the same 1,003 event MLs, so the same +0.09. Its own fits of the spectra give Mw ≈ 0.70 M + 0.85, and a median fc of 5.20 Hz (seis 5.15) and stress drop of 0.016 MPa (the same). Where the programs' fits differ, seis's misfit is nearly always the smaller one; 9 fits where SourceSpec's is smaller, by at most 0.76 %, come from a fault of this version of seis: [seis#85](https://github.com/seisbrain/seis/issues/85) (section 6's note).
+SourceSpec's average of seis's channel magnitudes gives the same 1,003 event MLs, so the same +0.12. Its own fits of the spectra give Mw ≈ 0.69 M + 0.86, and a median fc of 5.16 Hz (seis 5.10) and stress drop of 0.016 MPa (0.015). Where the programs' fits differ, seis's misfit is the smaller one, but for 1 of 17,021, by 0.09 %: a remainder of [seis#85](https://github.com/seisbrain/seis/issues/85) (section 6's note).
 :::
 
 ## 1. Data
@@ -107,14 +107,24 @@ No seis program computes a number of this section: the counts, Mc, b, the rate a
 - **NonLinLoc** (`nll.locate`, Lomax et al. 2000; M ≥ 1.5, same model). 277 of the 278 events were located, all but the one without picks.
   - Against Hypoinverse: epicentre median 0.26 km (90 %: 0.51 km), depth median +0.37 km (MAD 0.43 km).
   - Against SCSN: epicentre median 0.40 km (90 %: 0.85 km), depth +0.32 km.
-  - Median 68 % ellipse semi-major axis 567 m and depth uncertainty 1,322 m.
+  - Median 68 % ellipse semi-major axis 568 m and depth uncertainty 1,317 m.
 
 ![Hypoinverse − SCSN: epicentre shift, depth difference and depth distributions.](fig/hypo_vs_scsn.png){#fig-hypo-vs-scsn fig-alt="Histograms of Hypoinverse minus SCSN. Most epicentres lie within 1 km of SCSN. Depth differences are much broader, and Hypoinverse has a longer deep tail in the depth distributions."}
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The original hyp2000 1.41, on the picks, stations, model and settings seis got, locates the same 2,657 events, a median 14 m from seis in epicentre and 15 m in depth, at most 2.33 km and 7.01 km. 1,784 are within the tolerances of seis's tests (0.1 km, 0.015 s, RMS 0.006 s, and the rest of the solution), 82 of them identical in print, and 782 more within its rule for iterations that diverge ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hypoinverse/PORTING.md), "Tolerances"). Of the other 91, 6 settle on the files the original read, which round the input, 64 when `legacy_hypoinverse141=True` also reverts seis's documented deviations, and 15 against the original in double precision. The other 6 differ by up to 2.2 km in epicentre (ci40912311) and 3.4 km in depth (ci41588416). A later comparison of the iterations ([seis#81](https://github.com/seisbrain/seis/issues/81)) traces such differences to the original's single precision: over studies 01, 14 and 19, seis's legacy mode stops at the original's iteration in 2,190 of 3,001 events, and in 2,995 when the original is compiled in double precision. Of the 6 left there, 4 have a time within 2e-6 s of a hundredth, where the original truncates it, and 2 a station due south, whose azimuth it leaves at 0. They were not matched one by one to the 6 here.
+The original hyp2000 1.41, on the picks, stations, model and settings seis got, locates the same 2,657 events, a median 14 m from seis in epicentre and 15 m in depth, at most 2.33 km and 7.01 km. 1,784 are within the tolerances of seis's tests (0.1 km, 0.015 s, RMS 0.006 s, and the rest of the solution), 88 of them identical in print, and 782 more within its rule for iterations that diverge ([`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hypoinverse/PORTING.md), "Tolerances"). Documented causes account for the other 91. The check takes them away one after the other and gives each event the first that brings it within the tolerances, so the counts say what a cause can account for, not that it was proven for each event:
+
+| Cause | Events |
+|---|---|
+| The rounding of the original's files | 6 |
+| That, and the deviations that `legacy_hypoinverse141=True` reverts | 64 |
+| The original's single precision (seen by compiling it in double precision) | 21 |
+
+Double precision needs the constants for angles in full, too: the original writes them with six digits, and with those left as they are 6 events stayed unexplained in the previous version of this page ([seis#81](https://github.com/seisbrain/seis/issues/81)). In legacy mode seis then prints the same solution as the double-precision original for 2,650 of the 2,657 events.
+
+The limits for legacy mode are those that seis states for it. They were taken after a first look at the results, and all but one are tighter than before: a reading's residual may differ by 0.03 s, before 0.025 s.
 
 The section's numbers from the original (seis's in brackets where they differ):
 
@@ -129,13 +139,13 @@ Sources: [`results/oracle_hypoinverse.json`](https://github.com/seisbrain/seis_s
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: NonLinLoc 7.1.07 — differs: documented deviation
 
-The original Vel2Grid, Grid2Time and NLLoc of NonLinLoc 7.1.07, on the arrays that seis's locator got, with seis's grid geometry, model, stations and settings. Of the 277 hypocentres, 149 are the ones the original prints (0.1 m horizontally, 1 mm in depth) and 178 are within the tolerances of seis's tests for the position (0.085 m and 24.15 m), 153 of them in origin time and RMS too (5.325 and 1.845 ms). The others differ by up to 104 m horizontally and 211 m in depth, because seis computes its own travel-time grids ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-nonlinloc/PORTING.md), "Eikonal solver"), within 13 ms of Grid2Time's. On the original's grids, seis gives the original's printed hypocentre for all 277 events.
+The original Vel2Grid, Grid2Time and NLLoc of NonLinLoc 7.1.07, on the arrays that seis's locator got, with seis's grid geometry, model, stations and settings. NLLoc's result depends on the order in which its file lists picks at the same time. seis takes them by station and phase (PORTING.md, "Differences"), and the file has that order here. Of the 277 hypocentres, 149 are the ones the original prints (0.1 m horizontally, 1 mm in depth) and 178 are within the tolerances of seis's tests for the position (0.085 m and 24.15 m), 154 of them in origin time and RMS too (5.325 and 1.845 ms). The others differ by up to 104 m horizontally and 211 m in depth, because seis computes its own travel-time grids ([`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-nonlinloc/PORTING.md), "Eikonal solver"), within 13 ms of Grid2Time's. On the original's grids, seis gives the original's printed hypocentre for all 277 events.
 
 The section's numbers from the original (seis's in brackets where they differ):
 
 - Against Hypoinverse: epicentre median 0.26 km (90 %: 0.51 km), depth median +0.40 km with MAD 0.43 km (+0.37 km).
 - Against SCSN: epicentre median 0.40 km (90 %: 0.86 km; 0.85 km), depth +0.33 km (+0.32 km).
-- Median 68 % ellipse semi-major axis 570 m (567 m) and depth uncertainty 1,307 m (1,322 m). These come from random samples of the PDF; over three seeds the two programs' ranges overlap.
+- Median 68 % ellipse semi-major axis 566 m (568 m) and depth uncertainty 1,319 m (1,317 m). These come from random samples of the PDF. Over five seeds they are 566–570 m and 1,308–1,331 m in the original, and 566–568 m and 1,311–1,336 m in seis. With three seeds, as planned, the ranges of the depth uncertainty had missed each other by 2 m; two more were added after that.
 
 Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_nonlinloc.json), per event [`results/oracle_nonlinloc.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_nonlinloc.csv), and [`results/oracle_nonlinloc_pdf.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_nonlinloc_pdf.csv).
 :::
@@ -143,31 +153,33 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
 ## 4. Relative relocation (`07`, `09`, `13`, `15`, `18`, `19`)
 
 - **Catalog differential times.**
-  - `locate.catalog_differential_times(max_separation=5000, min_observations=8)` gave 7.94 M differential times for 306,744 pairs.
-  - The ph2dt-style `hdd.ph2dt_differential_times` gave 455,579 for 17,240 pairs.
+  - `locate.catalog_differential_times(max_separation=5000, min_observations=8)` gave 6.93 M differential times for 304,977 pairs.
+  - The ph2dt-style `hdd.ph2dt_differential_times` gave 403,680 for 17,223 pairs.
+  - Both leave out picks of weight 0 (new in this version of seis).
 - **Cross-correlation.**
   - Preprocessing: detrend, taper, 1.5–15 Hz zero-phase bandpass.
-  - `wf.correlation_differential_times(max_separation=5000)` measured 904,693 P and S pairs. Median cc 0.46 (10–90 %: 0.29–0.75).
-  - Noise null: the same measurement with picks moved to origin − 3 s. Its 99th percentiles give the thresholds: P cc ≥ 0.75, S cc ≥ 0.68.
-  - 102,823 measurements kept (65,250 P, 37,573 S).
-- **GrowClust** (Trugman & Shearer 2017; `grow.relocate` + `relocate_tables`, 30 bootstrap resamples, `min_cc=0.68`).
+  - `wf.correlation_differential_times(max_separation=5000)` measured 897,768 P and S pairs. Median cc 0.47 (10–90 %: 0.29–0.75).
+  - Noise null: the same measurement with picks moved to origin − 3 s. Its 99th percentiles give the thresholds: P cc ≥ 0.75, S cc ≥ 0.66.
+  - 105,536 measurements kept (68,312 P, 37,224 S).
+- **GrowClust** (Trugman & Shearer 2017; `grow.relocate` + `relocate_tables`, 30 bootstrap resamples, `min_cc=0.66`).
   - Input: catalog differential times plus the cross-correlation times that pass the threshold.
-  - 2,599 of 2,658 events relocated, in 31 clusters of 2 or more (largest 594).
-  - Median RMS: P 0.116 s, S 0.167 s.
-  - Bootstrap MAD: horizontal median 87 m (90 %: 179 m), depth median 193 m (90 %: 514 m), origin time 0.012 s.
-- **HypoDD** (Waldhauser & Ellsworth 2000; clean-room `hdd.relocate`, ct+cc iterations).
-  - 2,621 events relocated in 2 clusters. Median RMS: ct 0.073 s, cc 0.005 s.
-  - 37 events were not relocated: 14 went above the surface (status 8), 14 have no usable differential times (5), the cutoffs removed the data of 8 (7), and 1 has too few links (6).
-- **Comparison (2,578 events relocated by both).**
-  - Epicentres: median difference 300 m (90 %: 622 m).
-  - Depth: median +185 m, absolute median 605 m. 633 events are 0.5–1.5 km deeper in HypoDD.
-  - The epicentres differ by about three times the GrowClust bootstrap error. The bootstrap measures how the data constrain one program's solution; the difference between the programs measures how much the result depends on the relocation method. Neither is the absolute location error.
+  - 2,605 of 2,658 events relocated, in 31 clusters of 2 or more (largest 576).
+  - Median RMS: P 0.083 s, S 0.141 s.
+  - Bootstrap MAD: horizontal median 93 m (90 %: 164 m), depth median 206 m (90 %: 443 m), origin time 0.013 s.
+- **HypoDD** (Waldhauser & Ellsworth 2000; clean-room `hdd.relocate`, ct+cc iterations), with `solver="lsqr"`, since the default, SVD, takes at most 200 events. LSQR brings a damping of 70 with it.
+  - 2,618 events relocated in 2 clusters. Median RMS: ct 0.070 s, cc 0.005 s.
+  - 40 events were not relocated: 14 went above the surface (status 8), 18 have no usable differential times (5), and the cutoffs removed the data of 8 (7).
+- **Picks of weight 0.** SCSN gives some picks no weight. The previous version of seis used them in the differential times. One experiment outside these scripts put them back and left everything else as it is: without them, HypoDD's events lie nearer to SCSN's own locations, with catalog times alone and with correlations; GrowClust's do with correlations, and don't change clearly without. SCSN's locations also leave these picks out, so this is no independent proof.
+- **Comparison (2,584 events relocated by both).**
+  - Epicentres: median difference 289 m (90 %: 629 m).
+  - Depth: median +162 m, absolute median 589 m. 632 events are 0.5–1.5 km deeper in HypoDD.
+  - The median distance between the epicentres is about three times the median GrowClust bootstrap error. The bootstrap measures how the data constrain one program's solution; the difference between the programs measures how much the result depends on the relocation method. Neither is the absolute location error.
 
 | Depth (km b.s.l.) | 5 % | 50 % | 95 % |
 |---|---|---|---|
 | Hypoinverse | 2.10 | 6.20 | 11.72 |
-| GrowClust | 2.39 | 6.44 | 10.66 |
-| HypoDD | 2.78 | 7.00 | 10.57 |
+| GrowClust | 2.42 | 6.36 | 11.10 |
+| HypoDD | 2.78 | 6.92 | 10.40 |
 
 ![Hypoinverse, GrowClust and HypoDD epicentres coloured by depth, with CGS faults, 2019 ruptures (red), Trona (star) and profile A–A′.](fig/relocation_maps.png){#fig-relocation-maps fig-alt="Three stacked maps of epicentres coloured by depth: Hypoinverse, GrowClust and HypoDD. Both relocations sharpen the northwest-trending band along the 2019 ruptures and separate the shallow northern cluster from deeper events south of Trona."}
 
@@ -178,34 +190,34 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
 ![HypoDD − GrowClust differences and GrowClust bootstrap uncertainties.](fig/relocator_comparison.png){#fig-relocator-comparison fig-alt="Histograms of HypoDD minus GrowClust and of the GrowClust bootstrap uncertainties. Epicentral differences cluster at a few hundred metres; depth differences spread much farther than the bootstrap errors."}
 
 - **Structure** (`relocator_comparison.json`).
-  - The zone is near vertical: apparent dips are 70–89°, all dipping to the SW.
-  - Its across-strike interquartile width is about 0.9–1.0 km at −8 km, 1.9 km at −16 and 0 km, and 3–3.5 km at +8 and +16 km.
+  - The zone is near vertical: apparent dips are 71–90°, to the SW where they are not vertical.
+  - Its across-strike interquartile width is about 0.9–1.0 km at −8 km, 1.8–2.1 km at −16 and 0 km, and 3.1–3.5 km at +8 and +16 km.
   - At +8 and +16 km the band spreads over several kilometres across strike, consistent with the crossing-fault network of 2019 (Ross et al. 2019).
-  - At −16 km, a group at 6–7.5 km depth sits about 2.5–3 km NE of the main band.
+  - At −16 km, a group at 5–7.5 km depth sits about 2–3 km NE of the main band.
   - The 5–95 % depth range shrinks after relocation, mainly because the deepest absolute locations move up.
   - The 3.5–4.5 km streak at the NW end partly survives relocation. It is a layered-model artefact; differential times constrain shape, not absolute depth.
 - **Waveform families at SLA** (`19_swarm_cluster.py`).
   - 47 northern-cluster events have M ≥ 1 waveforms and a P pick in the SLA trace.
   - Method: `wf.trim_to(pre=2, post=6)`, 2–12 Hz bandpass, `wf.cluster(max_lag=0.3, min_cc=0.7, linkage="average")`.
   - The events form 11 families (largest 22); 87 % are in families of 3 or more. The median alignment shift against the SCSN picks is 16 ms.
-  - The coda is highly similar, so the source is compact. All 47 lie within 3 km of the cluster centre on Hypoinverse locations. On GrowClust locations, the 107 relocated events within 6 km lie at 1.1–2.6 km depth (5–95 %; median 2.3 km; `results/report_checks.json`).
+  - The coda is highly similar, so the source is compact. All 47 lie within 3 km of the cluster centre on Hypoinverse locations. On GrowClust locations, the 108 relocated events within 6 km lie at 1.0–2.6 km depth (5–95 %; median 2.3 km; `results/report_checks.json`).
 
 ![Northern-cluster P waveforms at SLA.HHZ. Left: at the SCSN picks. Right: aligned by `wf.cluster`. Colours mark the six largest families.](fig/swarm_cluster_SLA.png){#fig-swarm-cluster-sla fig-alt="Vertical P waveforms of the northern cluster at SLA, before and after alignment. After alignment many events share nearly identical onsets and codas, and the largest family of 22 stands out."}
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf — differs: documented deviation
 
-The original GrowClust 53226cf, as seis vendors it, on the same events, stations, model, 7.8 million catalog times and 102,823 correlation times, without the bootstrap. Both programs relocate 2,599 events, with 3 in each that the other does not relocate. Over all 2,658 events the differences are 13 m horizontally and 11 m in depth at the median, 73 and 58 m at p90, and 463 and 616 m at p99 (tolerances 1.5, 30 and 75 m horizontally, 1.5, 60 and 600 m in depth), and at most 1.95 and 3.39 km.
+The original GrowClust 53226cf, as seis vendors it, on the same events, stations, model, 6.8 million catalog times and 105,536 correlation times, without the bootstrap. The original relocates 2,607 events and seis 2,605; 6 are relocated by one of them only. Over all 2,658 events the differences are 10 m horizontally and 10 m in depth at the median, 71 and 392 m at p90, and 593 and 2,906 m at p99 (tolerances 1.5, 30 and 75 m horizontally, 1.5, 60 and 600 m in depth), and at most 1.97 and 4.19 km.
 
-The cause is deviations 1 and 2 of seis-growclust's [`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-growclust/PORTING.md): the original computes in single precision, and rounds its interpolated velocities to four decimals. With every real in double precision (`scripts/47_build_growclust_f64.sh`, an experiment), it relocates the same 2,600 events as seis on the rounded model, in the same clusters, and every position is identical in print.
+The cause is deviations 1 and 2 of seis-growclust's [`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-growclust/PORTING.md): the original computes in single precision, and rounds its interpolated velocities to four decimals. With every real in double precision (`scripts/47_build_growclust_f64.sh`, an experiment), it relocates the same 2,605 events as seis on the rounded model, in the same clusters, and every position is identical in print.
 
 The section's numbers from the original (seis's in brackets where they differ):
 
-- 30 clusters of 2 or more, the largest 598 (31 and 594).
-- Against seis's HypoDD, over the 2,578 events in both, the epicentres are a median 292 m apart (90 %: 613 m; seis 300 and 622 m), and the depths a median 181 m deeper in HypoDD (185 m). The two original programs, GrowClust and hypoDD, are a median 289 m apart over 2,580 events (90 %: 609 m).
-- Depths 2.39, 6.45 and 10.65 km at 5, 50 and 95 % (2.39, 6.44, 10.66).
-- The sections' widths are within 0.06 km of seis's and their dips within 2°.
-- The northern cluster has 109 events at the same depths (107).
+- 33 clusters of 2 or more, the largest 579 (31 and 576).
+- Against seis's HypoDD, the epicentres are a median 287 m apart (90 %: 605 m; seis 289 and 629 m), and the depths a median 110 m deeper in HypoDD (162 m). The two original programs, GrowClust and hypoDD, are a median 287 m apart over 2,589 events (90 %: 598 m).
+- Depths 2.41, 6.49 and 10.86 km at 5, 50 and 95 % (2.42, 6.36, 11.10).
+- The sections' widths are within 0.04 km of seis's and their dips within 2°.
+- The northern cluster has 108 events at 1.0, 2.4 and 2.6 km (108 at 1.0, 2.3 and 2.6 km).
 - The bootstrap uncertainties and the RMS residuals were not compared: the programs draw their resamples differently.
 
 Sources: [`results/oracle_growclust.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_growclust.json) (`original_against_seis_by_cluster` splits the differences, `original_hypodd_against_original_growclust` compares the two originals), and per event [`results/oracle_growclust_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_growclust_events.csv).
@@ -216,14 +228,27 @@ Sources: [`results/oracle_growclust.json`](https://github.com/seisbrain/seis_stu
 
 ph2dt and hypoDD of HypoDD 2.1b, run as black boxes on the same events, stations, model, correlation times and settings.
 
-- **ph2dt.** Both programs write 455,579 times for the same 17,240 pairs, and 455,572 of them are in both: 455,264 with identical travel times, the others 1 ms apart, the last printed digit. The 7 rows that each writes alone are ties: P and S of one station are at the same distance, and the largest number of times for a pair falls between them. Which one ph2dt keeps depends on the order of the picks in its file; seis always keeps S ([seis#83](https://github.com/seisbrain/seis/issues/83)).
-- **hypoDD.** It relocates 2,623 events and seis 2,621, with 2,616 in both. Those lie a median 11 m apart horizontally and 26 m in depth (90 %: 35 and 144 m). 44 of them are more than 200 m apart horizontally or 1 km in depth, by up to 7.7 km (ci41152063) and 36.1 km (ci41463880). With the catalog times alone the medians are 0.9 and 0.8 m, and the largest differences 0.93 and 1.6 km. The tolerances are the caps of seis's own tests, 6.7 and 7.8 m. A later comparison on the same input ([seis#82](https://github.com/seisbrain/seis/issues/82)) finds hypoDD's single precision to be a large part of it: hypoDD built in double precision puts 37 events as far from hypoDD as distributed, and 23 of the 44 stay far from seis against it (4 more it does not relocate). The rest is not explained. On an earlier input of this study, some events came apart because hypoDD's direct rays end up to 20 m from the station and seis's on it, which matters for events just below the top of a layer; that was not counted on this one. With the correction of seis's residual cutoff ([seis#203](https://github.com/seisbrain/seis/pull/203)), as many events, 44, are that far.
+- **ph2dt.** Both programs write the same 403,680 times for the same 17,223 pairs, 403,414 with identical travel times, the others 1 ms apart, the last printed digit.
+- **hypoDD, all times.** It relocates 2,621 events and seis 2,618, with 2,615 in both. Those lie a median 4 m apart horizontally and 9 m in depth (90 %: 16 and 84 m). 38 of them are more than 200 m apart horizontally or 1 km in depth. The largest differences are 111 km in epicentre (ci41485944) and 43.7 km in depth (ci41463880).
+- **hypoDD, catalog times alone.** It relocates 2,629 events and seis 2,626, with 2,625 in both, a median 3 m apart horizontally and in depth. 5 are as far apart as those 38, by up to 3.8 and 10.2 km.
+
+So far apart, the programs are beyond the tolerances of seis's tests (0.75 and 2.05 m, from an example with 16 events). The cause is not known ([seis#82](https://github.com/seisbrain/seis/issues/82)). What was tried:
+
+| Epicentres more than 100 m apart | All times | Catalog times alone |
+|---|---|---|
+| seis and hypoDD | 170 | 22 |
+| seis and hypoDD built in double precision | 172 | 23 |
+| The two builds of hypoDD | 9 | 16 |
+
+- **Single precision** is not it: seis is as far from the double-precision build as from the original. The previous version of this page took it for a large part.
+- **Two documented differences,** the end of hypoDD's rays up to 20 m from the station and its shorter epicentral distances, are not it either: put into seis outside the scripts, they leave as many events far apart.
+- **Where they part** (outside the scripts): through the eighth of the 16 iterations the depths are a median 1 m apart, and 7 m after the ninth, the first in which the correlation times lead.
 
 The section's numbers from the original (seis's in brackets):
 
-- Against seis's GrowClust, 2,580 events in both (2,578): epicentres a median 296 m apart (90 %: 615 m; seis 300 and 622 m); depth median +163 m, absolute median 576 m (+185 and 605 m); 675 events 0.5–1.5 km deeper in HypoDD (633).
-- Depths 2.76, 6.92 and 10.44 km at 5, 50 and 95 % (2.78, 7.00, 10.57).
-- The five sections' widths are within 0.02 km of seis's and their dips within 2°.
+- Against seis's GrowClust, 2,587 events in both (2,584): epicentres a median 288 m apart (90 %: 621 m; seis 289 and 629 m); depth median +156 m, absolute median 578 m (+162 and 589 m); 646 events 0.5–1.5 km deeper in HypoDD (632).
+- Depths 2.78, 6.84 and 10.34 km at 5, 50 and 95 % (2.78, 6.92, 10.40).
+- The five sections' widths are within 0.04 km of seis's and their dips within 1°.
 - The cluster count, the RMS and the status of the events left out were not compared.
 
 Sources: [`results/oracle_hypodd.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_hypodd.json), [`results/oracle_ph2dt.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_ph2dt.json), and per event [`results/oracle_hypodd_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_hypodd_events.csv).
@@ -234,8 +259,8 @@ Sources: [`results/oracle_hypodd.json`](https://github.com/seisbrain/seis_studie
 
 `wf.correlation_differential_times` and `wf.cluster` are seis's own and have no original program. As in study 02, `scripts/42_oracle_delays.py` measures them again with ObsPy 1.5.2's `correlate_template` on the same filtered samples, refining each peak by the cosine of seis's docs.
 
-- **Correlation delays.** All 102,823 kept lags (65,250 P and 37,573 S) agree, within 3.7e-16 s, and their cc within 2.0e-15 (tolerance 1e-9). The thresholds from the noise null are the study's, 0.753 and 0.681, since they come from seis's own measurements.
-- **The SLA families.** Of the 1,081 pairs of the 47 windows, the same 1,047 are measured, with lags within 1.3e-16 s and cc within 2.0e-15. SciPy's average linkage gives seis's dendrogram, exactly from seis's coefficients and within 1.6e-15 from ObsPy's, and from both the same 11 families (largest 22).
+- **Correlation delays.** All 105,536 kept lags (68,312 P and 37,224 S) agree, within 3.7e-16 s, and their cc within 2.0e-15 (tolerance 1e-9). The thresholds from the noise null are the study's, 0.753 and 0.663, since they come from seis's own measurements.
+- **The SLA families.** Of the 1,081 pairs of the 47 windows, the same 1,047 are measured, with lags within 2.0e-16 s and cc within 1.2e-15. SciPy's average linkage gives seis's dendrogram, exactly from seis's coefficients and within 1.2e-15 from ObsPy's, and from both the same 11 families (largest 22).
 
 Sources: [`results/oracle_delays.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_delays.json), and per pair [`results/oracle_families.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_families.csv).
 :::
@@ -243,69 +268,67 @@ Sources: [`results/oracle_delays.json`](https://github.com/seisbrain/seis_studie
 ## 5. Focal mechanisms (`10`, `11`, `17`, `20`)
 
 - **HASH on SCSN polarities** (`hash.focal_mechanisms`, Hardebeck & Shearer 2002).
-  - Gaps relaxed to 120° azimuthal and 90° takeoff. With the defaults (90°/60°), 140 of the 204 SCSN-mechanism events would get no mechanism: 108 of the 172 that get one with the relaxed gaps exceed the default gaps, and 32 get none even with the relaxed gaps (`results/faulting_style.json`). Looser gaps lower the grade.
+  - Gaps relaxed to 120° azimuthal and 90° takeoff. With the defaults (90°/60°), 141 of the 204 SCSN-mechanism events would get no mechanism: 109 of the 172 that get one with the relaxed gaps exceed the default gaps, and 32 get none even with the relaxed gaps (`results/faulting_style.json`). Looser gaps lower the grade.
   - 1,102 events have 8 or more P polarities.
-  - On GrowClust locations: 728 mechanisms (B 26, C 53, D 649). Four of them, one of grade B (ci41358359), are of events that GrowClust did not relocate, at their Hypoinverse locations. Median Kagan angle (Kagan 1991) against the 172 SCSN mechanisms is 33°, and 47 % are under 30°.
-  - Grade does not predict agreement: B 35° (13 matches), C 33° (28), D 32° (131).
-  - On Hypoinverse locations: 728 mechanisms (A 3, B 46, C 88, D 591), median 30°. Of the 24 B-grade matches, 9 agree within 21°, including the Mw 3.59 at 15° (`results/report_checks.json`).
-  - The same polarities on the two location sets give mechanisms that differ by a median 20° (705 events; `results/report_checks.json`).
+  - On GrowClust locations: 731 mechanisms (A 1, B 27, C 52, D 651). HASH took its default depth error of 1 km for these locations. One of them, of grade D (ci41425320), is of an event that GrowClust did not relocate, at its Hypoinverse location. Median Kagan angle (Kagan 1991) against the 172 SCSN mechanisms is 31°, and 48 % are under 30°.
+  - Grade does not predict agreement: A 57° (1 match), B 33° (14), C 32° (26), D 31° (131).
+  - On Hypoinverse locations: 728 mechanisms (A 3, B 47, C 92, D 586), median 30°. Of the 25 B-grade matches, 10 agree within 21°, including the Mw 3.59 at 15° (`results/report_checks.json`).
+  - The same polarities on the two location sets give mechanisms that differ by a median 18° (711 events; `results/report_checks.json`).
   - The SCSN mechanisms are automatic, so about 30° is the practical agreement level; single small-event mechanisms should not be over-read.
 - **HASH on waveform polarities** (`pick.polarity`, Pugh et al. 2016).
   - Preprocessing: HHZ, detrend, taper, causal 1 Hz highpass.
-  - Onset uncertainty fixed at 0.02 s with offset 0 (`pick_uncertainty=0.02, pick_offset=0`). With the picks' own SCSN weight-class uncertainties, 846 picks are decided, and seis warns why.
-  - 8,723 polarities were decided. They agree with SCSN on 99.88 % of the 6,679 picks where both decide (99.15 % for reviewed picks).
-  - With only 24 stations, 609 events reach 8 polarities, giving 380 mechanisms (B 8, C 20, D 352).
-  - Median Kagan angle: 31° against SCSN (131 matches), and 27° against HASH on SCSN polarities (274 events; 7° where both are A–B).
+  - Onset uncertainty fixed at 0.02 s with offset 0 (`pick_uncertainty=0.02, pick_offset=0`). With the picks' own SCSN weight-class uncertainties (`pick_uncertainty="own"`), only 808 picks are decided.
+  - 8,660 polarities were decided; seis leaves undecided the picks that come after the first motion. They agree with SCSN on 99.89 % of the 6,640 picks where both decide (99.26 % for reviewed picks).
+  - With only 24 stations, 599 events reach 8 polarities, giving 367 mechanisms (B 7, C 20, D 340).
+  - Median Kagan angle: 33° against SCSN (129 matches), and 28° against HASH on SCSN polarities (266 events; 7° where both are A–B).
 - **Stress and faulting style.**
-  - Method (`21_faulting_style.py`, `results/faulting_style.json`): P and T axes from nodal plane 1, axial mean azimuths, and faulting style by the Frohlich (1992) plunge classes (strike-slip if the null axis plunges at least 60°, normal if P plunges at least 60°, reverse if T plunges at least 50°, oblique otherwise). The map in @fig-mechanism-map colours by the rake of plane 1 instead, which gives 45 normal, 25 strike-slip and 9 reverse for the same 79 (`results/mechanism_figs.json`).
-  - A–C mechanisms on GrowClust locations (n = 79): P axes average N13°E (median plunge 51°), T axes N99°E (median plunge 8°).
-  - The 137 A–C on Hypoinverse locations give P 8° and T 97°.
+  - Method (`21_faulting_style.py`, `results/faulting_style.json`): P and T axes from nodal plane 1, axial mean azimuths, and faulting style by the Frohlich (1992) plunge classes (strike-slip if the null axis plunges at least 60°, normal if P plunges at least 60°, reverse if T plunges at least 50°, oblique otherwise). The map in @fig-mechanism-map colours by the rake of plane 1 instead, which gives 48 normal, 24 strike-slip and 8 reverse for the same 80 (`results/mechanism_figs.json`).
+  - A–C mechanisms on GrowClust locations (n = 80): P axes average N15°E (median plunge 50°), T axes N98°E (median plunge 8°).
+  - The 142 A–C on Hypoinverse locations give P 9° and T 97°.
   - The 204 SCSN focal mechanisms give P 7° and T 99°; 154 of them are strike-slip. (The one USGS moment tensor is left out.)
   - The HASH A–C sets mix strike-slip and normal-oblique events:
-    - GrowClust locations: 32 normal, 20 strike-slip, 23 oblique, 4 reverse.
-    - Hypoinverse locations: 47 normal, 45 strike-slip, 41 oblique, 4 reverse.
-    - In the D grade on GrowClust locations (n = 649), strike-slip is the largest class (251), then oblique (232) and normal (140).
+    - GrowClust locations: 31 normal, 18 strike-slip, 26 oblique, 5 reverse.
+    - Hypoinverse locations: 50 normal, 45 strike-slip, 43 oblique, 4 reverse.
+    - In the D grade on GrowClust locations (n = 651), strike-slip is the largest class (267), then oblique (229) and normal (144).
   - I read this as N–S shortening with E–W extension, a transtensional regime. The normal share depends on the location set and grade, so I do not quantify it.
 - **The Mw 3.59.**
   - SCSN: 141/89/176.
   - USGS Mwr: 138.6/84.6/143.3.
   - Both have a N–S P axis. By the classes above, the SCSN solution is strike-slip and the USGS one oblique. HASH on Hypoinverse locations lies 15° (Kagan) from SCSN (`results/report_checks.json`).
 
-![Kagan angles, by HASH grade, with the median dashed: HASH on SCSN polarities against SCSN; HASH on seis waveform polarities against SCSN; the two HASH solutions against each other.](fig/mechanism_kagan.png){#fig-mechanism-kagan fig-alt="Three histograms of Kagan angles, coloured by HASH grade, with dashed medians: HASH on network polarities against SCSN, 172 events, median 33 degrees; HASH on waveform polarities against SCSN, 131 events, median 31 degrees; and the two HASH solutions against each other, 274 events, median 27 degrees. Each has a peak below 40 degrees and a long tail, and grade D dominates."}
+![Kagan angles, by HASH grade, with the median dashed: HASH on SCSN polarities against SCSN; HASH on seis waveform polarities against SCSN; the two HASH solutions against each other.](fig/mechanism_kagan.png){#fig-mechanism-kagan fig-alt="Three histograms of Kagan angles, coloured by HASH grade, with dashed medians: HASH on network polarities against SCSN, 172 events, median 31 degrees; HASH on waveform polarities against SCSN, 129 events, median 33 degrees; and the two HASH solutions against each other, 266 events, median 28 degrees. Each has a peak below 40 degrees and a long tail, and grade D dominates."}
 
-![HASH A–C mechanisms on GrowClust locations; one (ci41358359) is at its Hypoinverse location.](fig/mechanism_map.png){#fig-mechanism-map fig-alt="Map of the grade A to C HASH mechanisms coloured by rake class. Strike-slip and normal mechanisms both occur along the Ridgecrest band; reverse ones are rare."}
+![HASH A–C mechanisms on GrowClust locations.](fig/mechanism_map.png){#fig-mechanism-map fig-alt="Map of the grade A to C HASH mechanisms coloured by rake class. Strike-slip and normal mechanisms both occur along the Ridgecrest band; reverse ones are rare."}
 
 ![P and T axis azimuths of the A–C mechanisms, from HASH's axis columns.](fig/mechanism_axes.png){#fig-mechanism-axes fig-alt="Two rose diagrams. P axes point mostly north-south and T axes mostly east-west."}
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HASH v1.2 — differs: documented deviation
 
-HASH draws random numbers, so its mechanisms change from run to run in both programs. Over four realizations of each, seis's mechanisms lie as far from the original's as the original's lie from each other: a median (averaged over the pairs of runs) of 17.5° on the Hypoinverse locations, 21.7° on the GrowClust ones and 22.8° with the waveform polarities, against 17.8°, 21.7° and 23.7° (limits 23.3°, 28.1° and 30.6°). The limits are those of seis's Monte-Carlo test ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hash/PORTING.md) of seis's HASH, "Differential tests and tolerances").
+HASH draws random numbers, so its mechanisms change from run to run in both programs. Over four realizations of each, seis's mechanisms lie about as far from the original's as the original's other three realizations lie from its first: a median (averaged over the pairs of runs) of 17.9° on the Hypoinverse locations, 22.1° on the GrowClust ones and 23.7° with the waveform polarities, against 18.0°, 21.3° and 23.2° (limits 23.5°, 27.6° and 30.0°). The limits are those of seis's Monte-Carlo test ([`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hash/PORTING.md) of seis's HASH, "Differential tests and tolerances").
 
-As run, seis misses three of them, through bugs of HASH v1.2 that it fixes by default (PORTING.md, deviations 1 to 3):
+As run, seis misses some of them, through bugs of HASH v1.2 that it fixes by default (PORTING.md, deviations 1 to 3):
 
-- *Failures.* The original also solves 6 events on the Hypoinverse locations, 9 on the GrowClust ones and 7 with the waveform polarities (limit 1). All 22 have an azimuthal gap that the original truncates to 120°, the limit.
-- *Probabilities.* Seis's are 0.014, 0.013 and 0.012 lower on average (three standard errors are 0.0027–0.0036).
-- *Grades.* A mean 75.5, 53.3 and 22.3 disagree (limits 64.3, 51.0 and 24.7).
+- *Failures.* The original also solves 6 events on the Hypoinverse locations, 6 on the GrowClust ones and 8 with the waveform polarities (limit 1). All 20 have an azimuthal gap that the original truncates to 120°, the limit.
+- *Probabilities.* Seis's are 0.014, 0.013 and 0.015 lower on average (three standard errors are 0.0026–0.0036).
+- *Grades.* A mean 80.8 and 59.5 disagree on the two sets of locations (limits 65.7 and 50.7); with the waveform polarities 22.0 do (limit 23.3).
 
-With the bugs restored (`legacy_hash_v12=True`), both programs solve the same 734, 737 and 387 events, and every limit is met.
-
-One azimuthal gap differs for another reason: the file written for the original holds azimuths to 0.001°. With the waveform polarities, the gap of ci41004319 is 64.9994° in seis and 65.000° in the file, and HASH counts it in whole degrees. The gaps are therefore compared on the file's azimuths, where those of all events agree; on seis's own azimuths, all but this one do. HASH uses the gap only to reject events above the limit of 120°, so this changes no mechanism and no grade.
+With the bugs restored (`legacy_hash_v12=True`), both programs solve the same 734, 737 and 375 events, and every limit is met.
 
 The section's numbers from the original, as ranges over the four realizations (seis's as run in brackets):
 
 | | Hypoinverse locations | GrowClust locations | Waveform polarities |
 |---|---|---|---|
-| Mechanisms | 734 (728) | 737 (728) | 387 (380) |
-| Grade A | 4 (3–5) | 0–1 (0) | 0 (0) |
-| Grade B | 40–44 (46–56) | 15–21 (25–30) | 5–8 (5–9) |
-| Grade C | 103–106 (81–93) | 69–72 (53–62) | 25–29 (20–28) |
-| SCSN mechanisms matched | 172 (172) | 173 (172) | 131 (131) |
-| Median Kagan angle to SCSN | 26.8–29.2° (29.8–30.2°) | 27.9–30.4° (27.4–32.6°) | 28.5–32.7° (30.1–31.5°) |
-| Under 30° | 53–56 % (49–51 %) | 50–55 % (47–53 %) | 44–54 % (47–50 %) |
-| A–C: mean P azimuth | 8–11° (8–10°) | 7–13° (1–13°) | 11–22° (11–18°) |
-| A–C: mean T azimuth | 97–98° (96–98°) | 97–98° (95–99°) | 100–107° (101–103°) |
-| A–C: strike-slip, normal, oblique, reverse | 52–57, 43–45, 45–49, 3–7 (45–53, 44–50, 41–48, 3–5) | 21–27, 29–34, 28–29, 3–4 (16–26, 32–37, 23–28, 3–5) | 7–9, 12–15, 9–11, 1–2 (3–7, 10–13, 11–14, 0–2) |
+| Mechanisms | 734 (728) | 737 (731) | 375 (367) |
+| Grade A | 4 (3–5) | 0–1 (0–1) | 0 (0) |
+| Grade B | 39–45 (47–57) | 17–21 (25–31) | 5–7 (5–7) |
+| Grade C | 99–108 (80–92) | 63–72 (52–61) | 18–29 (17–25) |
+| SCSN mechanisms matched | 172 (172) | 173 (172) | 130 (129) |
+| Median Kagan angle to SCSN | 27.0–29.4° (28.8–30.0°) | 27.3–30.9° (26.8–30.7°) | 30.2–32.8° (30.6–34.2°) |
+| Under 30° | 53–57 % (49–51 %) | 49–53 % (48–55 %) | 42–50 % (44–49 %) |
+| A–C: mean P azimuth | 9–11° (9–12°) | 9–16° (3–15°) | 13–21° (11–16°) |
+| A–C: mean T azimuth | 97–99° (97–98°) | 96–98° (95–98°) | 102–104° (100–104°) |
+| A–C: strike-slip, normal, oblique, reverse | 47–57, 42–47, 45–47, 4–7 (45–54, 43–50, 42–48, 3–5) | 20–26, 32–38, 25–29, 1–3 (15–24, 31–41, 24–30, 2–5) | 3–5, 9–16, 10–14, 1–2 (1–6, 11–12, 10–15, 1–2) |
 
 So the original also gives N–S P axes, E–W T axes, and a mix of strike-slip and normal mechanisms. The numbers that compare two HASH sets with each other were not recomputed.
 
@@ -315,30 +338,29 @@ Sources: [`results/oracle_hash.json`](https://github.com/seisbrain/seis_studies/
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — Pugh's method has no original program
 
-`scripts/49_oracle_polarity.py` evaluates the equations of Pugh et al. (2016) in numpy, as studies 02 and 15 do, on verticals that ObsPy prepared. With the 0.02 s uncertainty, the probability of an upward first motion is within 4.5e-12 of seis's for all 15,984 picks that seis measured (tolerance 1e-9), with the same polarity for each and the same 8,723 decided. With the picks' own uncertainties, all 15,980 are within 9.3e-13, and the same 846 are decided. ObsPy's 21,219 prepared traces are within 2.5e-11 of seis's, relative to each trace's peak.
+`scripts/49_oracle_polarity.py` evaluates the equations of Pugh et al. (2016) in numpy, as studies 02 and 15 do, on verticals that ObsPy prepared. With the 0.02 s uncertainty, the probability of an upward first motion is within 4.5e-12 of seis's for all 15,984 picks that seis measured (tolerance 1e-9), with the same polarity for each and the same 8,660 decided. With the picks' own uncertainties, all 15,980 are within 9.3e-13, and the same 808 are decided. ObsPy's 21,219 prepared traces are within 2.5e-11 of seis's, relative to each trace's peak.
 
-The agreement with SCSN (99.88 % of 6,679 picks) therefore holds for the check too. 1,157 onset windows start exactly on a sample, and the check ends the noise window just before it, as seis does.
+The agreement with SCSN (99.89 % of 6,640 picks) therefore holds for the check too. 1,154 onset windows start exactly on a sample, and the check ends the noise window just before it, as seis does.
 
 Source: [`results/oracle_polarity.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_polarity.json).
 :::
 
 ## 6. Magnitudes and source parameters (`14_source.py`)
 
-- **Response removal.** The raw counts are screened with `source.clipped_traces` first; it flags none of the 63,667 traces. Then to velocity with pre_filt (0.2, 0.4, 40, 45) Hz and water level 60. Where several records of a channel hold the pick (556 amplitudes), the one with the most of the window is measured.
+- **Response removal.** The raw counts are screened with `source.clipped_traces` first, with `full_scale` at 7.9 million counts, a little below where these digitizers stop. It flags 68 of the 63,667 traces, all of CI.TOW2 HHZ, whose record is stuck there, and they are left out. Without `full_scale`, the previous version of this page flagged none; leaving their fits out changed no event's Mw by more than 0.032 ([its results](https://github.com/seisbrain/seis_studies/blob/94db594fc8f2e8f29d43e6e570adea75edd6b86d/studies/01-trona-california/results/source_summary.json), `railed`), and ML takes the horizontals only. Then to velocity with pre_filt (0.2, 0.4, 40, 45) Hz and water level 60. Where several records of a channel hold the pick (450 amplitudes), the one with the most of the window is measured.
 - **ML** (`source.wood_anderson` + `source.local_magnitudes`, Hutton & Boore 1987).
-  - 1,003 events, median 18 stations. SCSN's magnitude is an ML, except for two events with an Mw.
-  - seis − SCSN: median +0.094, MAD 0.054, std 0.092. The offset is small and constant. A likely cause is 24 broadband stations used without SCSN station corrections; this is untested.
+  - 1,003 events, median 17 stations. A channel whose peak is less than twice that of the noise before P has no ML (seis's default). SCSN's magnitude is an ML, except for two events with an Mw.
+  - seis − SCSN: median +0.115, MAD 0.054, std 0.092. The offset is small and constant. A likely cause is 24 broadband stations used without SCSN station corrections; this is untested. The previous version, whose seis had no limit on the noise, gave +0.094; on a quarter of the events, tried outside the scripts, the limit alone moves the median from +0.10 to +0.12.
 - **Spectral parameters** (`source.spectra` → `fit_spectra` → `source_parameters`).
   - S waves, Brune (1970) model with k = 0.3724 (Brune 1970; Madariaga's 0.21 would give stress drops 5.6× higher), β of the model's layer at the source, Mw from Hanks & Kanamori (1979).
-  - 17,021 station fits, 13,334 good; 997 events with Mw (at least three stations).
-  - The spectra combine three components, so 18 of the good fits include a vertical (CI.TOW2 HHZ) stuck at its digitizer's rail, in 68 records that the screen does not flag. Leaving these fits out changes no event's Mw by more than 0.032 (`results/source_summary.json`).
+  - 17,021 station fits, 13,413 good; 997 events with Mw (at least three stations).
 - **Mw against catalog magnitude.**
-  - Mw = 0.70 M + 0.84. Median Mw − catalog M is +0.45 overall and +0.13 for M ≥ 2 (83 events).
+  - Mw = 0.69 M + 0.85. Median Mw − catalog M is +0.46 overall and +0.13 for M ≥ 2 (83 events).
   - A slope below 1 is expected: below about M 3, ML scales as about log M0 while Mw scales as 2/3 log M0 (Baltay & Abercrombie 2025).
 - **Corner frequency and stress drop.**
-  - Median event fc is 5.15 Hz and nearly flat with M0.
-  - Stress drop median 0.016 MPa (IQR 0.010–0.032); 0.14 MPa for M ≥ 2.
-  - 29 % of good fits have t* within 10 % of its lower bound, and 21.4 % of all fits end with fc at its upper bound (status 4; `results/report_checks.json`).
+  - Median event fc is 5.10 Hz and nearly flat with M0.
+  - Stress drop median 0.015 MPa (IQR 0.009–0.032); 0.14 MPa for M ≥ 2.
+  - 28 % of good fits have t* within 10 % of its lower bound, and 21.0 % of all fits end with fc at its upper bound (status 4; `results/report_checks.json`).
   - This is the fc–t* trade-off at small magnitude, not physics. Abercrombie & Baltay (2025) find negligible fc correlation between Ridgecrest studies below M ≈ 2.5. I do not interpret the small-event stress drops.
 - **The Mw 3.59 (TMTS).** Mw 3.36, fc 3.6 Hz, stress drop 1.7 MPa.
 
@@ -347,18 +369,22 @@ Source: [`results/oracle_polarity.json`](https://github.com/seisbrain/seis_studi
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: seis defect
 
-SourceSpec 1.8 ran in process on seis's input of each stage, and ObsPy 1.5.2 checked the records. The magnitudes are the same: SourceSpec's average of seis's channel magnitudes, which its formula gives too, is within 8.9e-16 of seis's for all 1,003 events (650 identical; tolerance 1e-9).
+SourceSpec 1.8 ran in process on seis's input of each stage, and ObsPy 1.5.2 checked the records. The magnitudes are the same: SourceSpec's average of seis's channel magnitudes, which its formula gives too, is within 8.9e-16 of seis's for all 1,003 events (649 identical; tolerance 1e-9).
 
-Both programs fit 13,164 of seis's 13,334 good spectra, 9,135 of them alike within Mw 0.001, fc 0.5 % and t* 5e-4 s. The others differ by up to 0.231 in Mw, 379 % in fc and 0.095 s in t*. They search differently ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-source/PORTING.md), difference 7), and in all of these others seis's misfit is the smaller or equal one. Over all 17,021 spectra, also those that only one of them fits, SourceSpec's misfit is smaller by more than the tolerance (a relative 1e-6) in 9, by at most 0.76 % (WRV2, ci41141743). That is a fault of this version of seis, which refines only the best cell of its grid search, so that it can miss the lower of two minima: [seis#85](https://github.com/seisbrain/seis/issues/85), whose correction is not in `main` yet. Two smaller differences are beyond tolerance: 12 combined spectra below the noise at every frequency, which seis weights by another rule and neither program fits, and 9 event stress drops (up to 5.1e-10, tolerance 1e-12), at the level of rounding.
+Both programs fit 13,376 of seis's 13,413 good spectra, 8,714 of them alike within Mw 0.001, fc 0.5 % and t* 5e-4 s. The others differ by up to 0.327 in Mw, 386 % in fc and 0.068 s in t*. They search differently ([`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-source/PORTING.md), difference 7), and in all of these others seis's misfit is the smaller or equal one.
+
+Over all 17,021 spectra, also those that only one of them fits, SourceSpec's misfit is smaller in 1, by 0.09 % (WNM, ci41580744): it has two minima close to each other, and seis takes the higher one. That is a remainder of the fault of [seis#85](https://github.com/seisbrain/seis/issues/85), from which 9 fits suffered in the previous version of this page.
+
+Two smaller differences are beyond tolerance. 12 combined spectra lie below the noise at every frequency; seis weights those by another rule (difference 32), and neither program fits them. And 11 event stress drops differ, by up to 8.5e-8 (tolerance 1e-12): as much as one unit in the last digit of a fit's lower end changes them.
 
 The section's numbers from SourceSpec's own fits of the spectra that both fit (seis's, over all its fits, in brackets):
 
-- 996 events (997), with Mw = 0.70 M + 0.85 (0.84). Mw − catalog M is +0.45 overall and +0.14 for M ≥ 2 (+0.13).
-- Median fc 5.20 Hz (5.15), and stress drop 0.016 MPa with IQR 0.010–0.034 (0.010–0.032); 0.15 MPa for M ≥ 2 (0.14).
-- The Mw 3.59: Mw 3.36 and fc 3.6 Hz as seis, with a stress drop of 1.7 MPa (1.7).
-- SourceSpec ends 15 % of its fits at the fc bound (seis 21.4 %), so the small events' corner frequencies are unresolved in both programs.
+- 996 events (997), with Mw = 0.69 M + 0.86 (0.85). Mw − catalog M is +0.46 overall and +0.14 for M ≥ 2 (+0.13).
+- Median fc 5.16 Hz (5.10), and stress drop 0.016 MPa (0.015) with IQR 0.010–0.033 (0.009–0.032); 0.15 MPa for M ≥ 2 (0.14).
+- The Mw 3.59: Mw 3.37 (3.36), fc 3.6 Hz (3.6) and a stress drop of 1.6 MPa (1.7).
+- SourceSpec ends 11 % of its fits at the fc bound (seis 21.0 %), so the small events' corner frequencies are unresolved in both programs.
 
-The clipping screen, which flags no trace, is seis's own and was not compared. Sources: [`results/oracle_sourcespec.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_sourcespec.json), per fit [`results/oracle_source_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_source_fits.csv), and per event [`results/oracle_source_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_source_events.csv).
+The screen for clipped records is seis's own and was not compared. Sources: [`results/oracle_sourcespec.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_sourcespec.json), per fit [`results/oracle_source_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_source_fits.csv), and per event [`results/oracle_source_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_source_events.csv).
 :::
 
 ## 7. Interpretation
@@ -374,7 +400,7 @@ The clipping screen, which flags no trace, is seis's own and was not compared. S
    - My data cannot say whether these events are on the Garlock itself or on cross faults north of it.
 3. **The northern cluster** (35.96° N, 117.39° W, 22 km N of Trona).
    - It is not on a mapped 2019 rupture. It produced the largest event of the period (Mw 3.59), several M 2.6–3.2 events, and growing activity in 2026.
-   - It is shallow (GrowClust median 2.3 km; 5–95 %: 1.1–2.6 km) and waveform-similar (87 % of the 47 SLA windows in families of 3 or more).
+   - It is shallow (GrowClust median 2.3 km; 5–95 %: 1.0–2.6 km) and waveform-similar (87 % of the 47 SLA windows in families of 3 or more).
    - The largest event is strike-slip in SCSN's mechanism and oblique in the USGS one, with a N–S P axis in both.
    - I found no published study of this cluster. A fluid-driven or creep-related swarm would fit the shallow depth and repeating waveforms, but that is speculation and would need migration and pre-2019 comparison.
 4. **Stress.** The N–S P axes and E–W T axes, with strike-slip and normal-oblique faulting, are consistent with right-lateral motion on NW-striking faults in transtension, matching the SCSN mechanisms and the 2019 sequence.
@@ -390,13 +416,13 @@ The clipping screen, which flags no trace, is seis's own and was not compared. S
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
 
-The reading of the rupture zone and the northern cluster holds for the original relocators. Their sections are 0.9–3.5 km wide with dips of 70–90°, to the SW where they are not vertical, and in the original GrowClust the northern cluster has 109 events at 1.1–2.6 km (5–95 %), median 2.3 km (seis 107, the same depths). ObsPy and SciPy give its SLA windows the same 11 families. The two originals disagree as much as seis's relocators: a median 0.29 km in epicentre and 0.57 km in depth. 44 of hypoDD's events lie far from seis's; hypoDD's single precision is a large part of it, the rest is not explained: [seis#82](https://github.com/seisbrain/seis/issues/82) (section 4's notes).
+The reading of the rupture zone and the northern cluster holds for the original relocators. Their sections are 0.9–3.5 km wide with dips of 70–90°, to the SW where they are not vertical, and in the original GrowClust the northern cluster has 108 events at 1.0–2.6 km (5–95 %), median 2.4 km (seis 108, the same range, median 2.3 km). ObsPy and SciPy give its SLA windows the same 11 families. The two originals disagree as much as seis's relocators: a median 0.29 km in epicentre and 0.61 km in depth. 38 of hypoDD's events lie far from seis's, which is not explained: [seis#82](https://github.com/seisbrain/seis/issues/82) (section 4's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HASH v1.2 — differs: documented deviation
 
-The stress reading holds for the original HASH. Over four realizations, its A–C mechanisms on the GrowClust locations have P axes at 7–13° and T axes at 97–98° (seis 1–13° and 95–99°), with 21–27 strike-slip, 29–34 normal, 28–29 oblique and 3–4 reverse (seis 16–26, 32–37, 23–28 and 3–5). The bugs of HASH v1.2 that seis fixes make the difference (section 5's note).
+The stress reading holds for the original HASH. Over four realizations, its A–C mechanisms on the GrowClust locations have P axes at 9–16° and T axes at 96–98° (seis 3–15° and 95–98°), with 20–26 strike-slip, 32–38 normal, 25–29 oblique and 1–3 reverse (seis 15–24, 31–41, 24–30 and 2–5). The bugs of HASH v1.2 that seis fixes make the difference (section 5's note).
 :::
 
 ## References
@@ -430,13 +456,12 @@ Each DOI resolved at doi.org or was checked against Crossref and the publisher.
 
 ### Bugs
 
-- A spectral fit can end above the lowest misfit, because only the best cell of the grid search is refined; the comparison with SourceSpec shows it ([seis#85](https://github.com/seisbrain/seis/issues/85)). The correction is not in `main` yet.
-- HypoDD takes a residual cutoff given as a multiple of the MAD over too few differential times: it leaves out those that a distance cutoff removes in the same iteration (except in a cluster's first), and those of air quakes just removed, which hypoDD counts ([seis#82](https://github.com/seisbrain/seis/issues/82)). In this study the correction moves the events a median 0.4 m, and 44 are as far from hypoDD's as before. The correction ([seis#203](https://github.com/seisbrain/seis/pull/203)) is in neither the version used here nor `main` yet.
+- A spectral fit can end above the lowest misfit where two minima lie close to each other: 1 of 17,021 fits, by 0.09 %. It is what is left of [seis#85](https://github.com/seisbrain/seis/issues/85).
 
 ### Friction
 
 - `seis citations` lists the programs and methods used, and also alternatives, such as the Boatwright spreading, that the study did not use. Marking the optional references would help.
-- Small numerical differences can change GrowClust's clusters: 19 of the original's 30 have the same events as in seis. Publishing cluster membership with a relocation would help find the cause of such changes.
+- Small numerical differences can change GrowClust's clusters: 20 of the original's 33 have the same events as in seis. Publishing cluster membership with a relocation would help find the cause of such changes.
 - Equality with `min_cc` matters: catalog rows given exactly the threshold weigh in GrowClust's merge ranking. An example of giving catalog rows location weight while keeping them out of the ranking would help.
 
 {{< study-footer >}}

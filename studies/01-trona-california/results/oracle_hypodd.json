@@ -50,338 +50,404 @@
     70.0
    ]
   ],
-  "solver": "lsqr (more than 50 events)"
+  "solver": "lsqr"
  },
  "inputs": {
-  "catalog_rows": 455579,
-  "correlation_rows": 102823
+  "catalog_rows": 403680,
+  "correlation_rows": 105536
  },
  "comparison": [
   {
    "data": "catalog times",
    "run": "original",
    "against": "seis",
-   "relocated": 2628,
-   "against_relocated": 2627,
-   "both": 2626,
-   "identical_to_the_print": 11,
+   "beyond_100_m": 22,
+   "beyond_200_m_or_1_km_in_depth": 5,
+   "beyond_the_limits": 2591,
+   "relocated": 2629,
+   "against_relocated": 2626,
+   "both": 2625,
+   "identical_to_the_print": 0,
    "same_relocated": false,
-   "median_horizontal_m": 0.9204332769291061,
-   "p90_horizontal_m": 3.5220828169285294,
-   "p99_horizontal_m": 35.24673844640658,
-   "largest_horizontal_m": 929.605623014105,
-   "median_depth_m": 0.8445043767369498,
-   "p90_depth_m": 6.584552692993839,
-   "p99_depth_m": 72.08100609858866,
-   "largest_depth_m": 1567.5721293080187
+   "median_horizontal_m": 2.8309567764132733,
+   "p90_horizontal_m": 7.01776014085906,
+   "p99_horizontal_m": 24.946967544351363,
+   "largest_horizontal_m": 3834.8488590522006,
+   "median_depth_m": 3.2257820617305697,
+   "p90_depth_m": 13.938372399438226,
+   "p99_depth_m": 80.52799033226762,
+   "largest_depth_m": 10199.688281525032
   },
   {
    "data": "catalog and correlation times",
    "run": "original",
    "against": "seis",
-   "relocated": 2623,
-   "against_relocated": 2621,
-   "both": 2616,
+   "beyond_100_m": 170,
+   "beyond_200_m_or_1_km_in_depth": 38,
+   "beyond_the_limits": 2202,
+   "relocated": 2621,
+   "against_relocated": 2618,
+   "both": 2615,
+   "identical_to_the_print": 1,
+   "same_relocated": false,
+   "median_horizontal_m": 3.8774956680524473,
+   "p90_horizontal_m": 15.945617740856294,
+   "p99_horizontal_m": 184.14926080527547,
+   "largest_horizontal_m": 111233.41544584806,
+   "median_depth_m": 8.692303569301203,
+   "p90_depth_m": 84.4668050140295,
+   "p99_depth_m": 1017.8291144756641,
+   "largest_depth_m": 43724.08246477625
+  },
+  {
+   "data": "catalog times",
+   "run": "double-precision original",
+   "against": "seis",
+   "beyond_100_m": 23,
+   "beyond_200_m_or_1_km_in_depth": 7,
+   "beyond_the_limits": 2277,
+   "relocated": 2628,
+   "against_relocated": 2626,
+   "both": 2626,
+   "identical_to_the_print": 2,
+   "same_relocated": false,
+   "median_horizontal_m": 1.4104232888182695,
+   "p90_horizontal_m": 4.68891485036613,
+   "p99_horizontal_m": 20.824066675411462,
+   "largest_horizontal_m": 1151.0762890119088,
+   "median_depth_m": 2.1830285009109502,
+   "p90_depth_m": 11.690796577201581,
+   "p99_depth_m": 83.66091361899294,
+   "largest_depth_m": 6300.688281525032
+  },
+  {
+   "data": "catalog times",
+   "run": "double-precision original",
+   "against": "original",
+   "beyond_100_m": 16,
+   "beyond_200_m_or_1_km_in_depth": 2,
+   "beyond_the_limits": 2393,
+   "relocated": 2628,
+   "against_relocated": 2629,
+   "both": 2627,
    "identical_to_the_print": 0,
    "same_relocated": false,
-   "median_horizontal_m": 11.0891730858308,
-   "p90_horizontal_m": 34.83054923948153,
-   "p99_horizontal_m": 227.3750590322082,
-   "largest_horizontal_m": 7686.1869345954465,
-   "median_depth_m": 26.386888137978985,
-   "p90_depth_m": 143.62893576097213,
-   "p99_depth_m": 1409.2011088021657,
-   "largest_depth_m": 36104.425476262804
+   "median_horizontal_m": 1.8944853780817232,
+   "p90_horizontal_m": 5.711365512692414,
+   "p99_horizontal_m": 17.411730564031885,
+   "largest_horizontal_m": 2786.2616338466723,
+   "median_depth_m": 2.0,
+   "p90_depth_m": 12.0,
+   "p99_depth_m": 66.73999999999978,
+   "largest_depth_m": 3899.0
+  },
+  {
+   "data": "catalog and correlation times",
+   "run": "double-precision original",
+   "against": "seis",
+   "beyond_100_m": 172,
+   "beyond_200_m_or_1_km_in_depth": 36,
+   "beyond_the_limits": 2067,
+   "relocated": 2621,
+   "against_relocated": 2618,
+   "both": 2615,
+   "identical_to_the_print": 4,
+   "same_relocated": false,
+   "median_horizontal_m": 3.8596300575204245,
+   "p90_horizontal_m": 14.987718700580558,
+   "p99_horizontal_m": 170.9747248325422,
+   "largest_horizontal_m": 111232.74805249253,
+   "median_depth_m": 8.821255779139392,
+   "p90_depth_m": 84.48221924909627,
+   "p99_depth_m": 1041.4703952402022,
+   "largest_depth_m": 45054.08246477625
+  },
+  {
+   "data": "catalog and correlation times",
+   "run": "double-precision original",
+   "against": "original",
+   "beyond_100_m": 9,
+   "beyond_200_m_or_1_km_in_depth": 7,
+   "beyond_the_limits": 306,
+   "relocated": 2621,
+   "against_relocated": 2621,
+   "both": 2621,
+   "identical_to_the_print": 39,
+   "same_relocated": true,
+   "median_horizontal_m": 0.36091028655960145,
+   "p90_horizontal_m": 0.7552998108528995,
+   "p99_horizontal_m": 5.806658530153643,
+   "largest_horizontal_m": 637.9073405882261,
+   "median_depth_m": 0.0,
+   "p90_depth_m": 1.0,
+   "p99_depth_m": 14.600000000000364,
+   "largest_depth_m": 2762.0
   }
  ],
  "tail_horizontal_and_depth_m": {
-  "ci40186418": [
-   29.4,
-   1175.4
+  "ci41422688": [
+   14.9,
+   1107.0
   ],
-  "ci41343079": [
-   72.3,
-   5241.5
+  "ci41338727": [
+   18.8,
+   1249.4
+  ],
+  "ci41493104": [
+   28.0,
+   1204.8
+  ],
+  "ci41288799": [
+   35.0,
+   1069.2
+  ],
+  "ci41155487": [
+   39.4,
+   1148.0
+  ],
+  "ci41495176": [
+   42.6,
+   1251.1
+  ],
+  "ci41391376": [
+   56.4,
+   1070.4
+  ],
+  "ci41150783": [
+   57.2,
+   1001.1
+  ],
+  "ci40926799": [
+   58.0,
+   1020.6
   ],
   "ci41581424": [
-   72.5,
-   1261.5
+   69.7,
+   1381.7
   ],
-  "ci41022119": [
-   87.8,
-   1012.4
+  "ci40482706": [
+   77.6,
+   2410.4
   ],
-  "ci41282224": [
-   93.4,
-   2026.6
+  "ci41103575": [
+   113.6,
+   2962.3
   ],
-  "ci41571024": [
-   102.6,
-   1198.6
+  "ci41147095": [
+   118.0,
+   1529.6
   ],
-  "ci41072768": [
-   116.3,
-   1303.0
+  "ci41343079": [
+   135.3,
+   3117.3
   ],
-  "ci41485944": [
-   154.3,
-   3924.9
-  ],
-  "ci41251064": [
-   161.8,
-   3586.5
-  ],
-  "ci40906111": [
-   165.1,
-   1574.0
-  ],
-  "ci41178440": [
-   172.7,
-   1392.7
-  ],
-  "ci41130304": [
-   172.8,
-   1390.5
-  ],
-  "ci40448818": [
-   202.4,
-   463.0
+  "ci41477440": [
+   151.0,
+   1595.4
   ],
   "ci41130343": [
-   213.9,
-   2418.7
+   192.0,
+   34199.1
   ],
-  "ci41291240": [
-   216.8,
-   2900.5
-  ],
-  "ci41349287": [
-   224.1,
-   888.9
-  ],
-  "ci41234927": [
-   226.7,
-   1651.6
-  ],
-  "ci41125791": [
-   227.5,
-   452.8
+  "ci41149944": [
+   193.8,
+   8108.9
   ],
   "ci41129807": [
-   233.6,
-   1704.6
-  ],
-  "ci40927303": [
-   239.1,
-   1412.1
-  ],
-  "ci41146991": [
-   244.8,
-   4675.0
+   194.7,
+   4393.3
   ],
   "ci41393872": [
-   286.5,
-   1334.4
-  ],
-  "ci41477128": [
-   304.7,
-   3113.3
-  ],
-  "ci41140776": [
-   334.1,
-   178.9
-  ],
-  "ci41109503": [
-   365.7,
-   18394.2
-  ],
-  "ci10254742": [
-   373.4,
-   311.2
-  ],
-  "ci41141608": [
-   398.4,
-   245.6
-  ],
-  "ci41125279": [
-   451.2,
-   7113.6
-  ],
-  "ci10246190": [
-   464.4,
-   5080.5
-  ],
-  "ci41333655": [
-   528.6,
-   17816.8
+   204.8,
+   353.5
   ],
   "ci40826775": [
-   600.9,
-   3448.4
+   205.5,
+   129.7
   ],
-  "ci41103615": [
-   604.6,
-   6794.2
+  "ci41284679": [
+   213.3,
+   121.2
   ],
-  "ci41279944": [
-   760.0,
-   7640.8
-  ],
-  "ci41200655": [
-   847.6,
-   859.7
-  ],
-  "ci41431928": [
-   859.6,
-   6996.1
-  ],
-  "ci41538144": [
-   870.1,
-   9775.8
-  ],
-  "ci41483344": [
-   902.0,
-   861.8
+  "ci41072768": [
+   224.9,
+   1681.7
   ],
   "ci41463880": [
-   908.8,
-   36104.4
+   239.4,
+   43724.1
   ],
-  "ci41031975": [
-   996.3,
-   1071.7
+  "ci41103615": [
+   253.3,
+   6090.6
   ],
-  "ci40193762": [
-   1579.0,
-   16704.0
+  "ci37746076": [
+   274.7,
+   226.8
+  ],
+  "ci41333655": [
+   286.8,
+   710.4
+  ],
+  "ci40662962": [
+   295.1,
+   41.5
+  ],
+  "ci41234927": [
+   300.8,
+   1834.7
+  ],
+  "ci41251064": [
+   313.8,
+   544.3
+  ],
+  "ci41282224": [
+   317.1,
+   67.1
   ],
   "ci41351775": [
-   2017.1,
-   1422.3
+   553.3,
+   862.5
   ],
-  "ci40656762": [
-   3396.6,
-   8013.8
+  "ci41436376": [
+   804.9,
+   1064.3
   ],
-  "ci41128023": [
-   7283.6,
-   20796.0
+  "ci41477128": [
+   829.8,
+   443.9
   ],
-  "ci41152063": [
-   7686.2,
-   13368.3
+  "ci41200655": [
+   974.3,
+   4566.4
+  ],
+  "ci40184130": [
+   1005.5,
+   6540.1
+  ],
+  "ci40191730": [
+   1106.0,
+   27832.5
+  ],
+  "ci41102439": [
+   1154.2,
+   17147.7
+  ],
+  "ci41485944": [
+   111233.4,
+   17953.4
   ]
  },
  "page": {
   "seis": {
-   "relocated": 2621,
-   "in_both": 2578,
+   "relocated": 2618,
+   "in_both": 2584,
    "dh_m": {
-    "0.5": 300.0,
-    "0.9": 622.0
+    "0.5": 289.0,
+    "0.9": 629.0
    },
    "dz_m": {
-    "0.1": -999.0,
-    "0.5": 185.0,
-    "0.9": 1536.0
+    "0.1": -1016.0,
+    "0.5": 162.0,
+    "0.9": 1501.0
    },
-   "dz_abs_median_m": 605.0754042383904,
-   "deeper_by_0_5_to_1_5_km": 633,
+   "dz_abs_median_m": 589.4886961383982,
+   "deeper_by_0_5_to_1_5_km": 632,
    "depth_km": {
     "0.05": 2.78,
-    "0.5": 7.0,
-    "0.95": 10.57
+    "0.5": 6.92,
+    "0.95": 10.4
    },
    "sections": {
     "-16": {
-     "n": 295,
-     "across_iqr_km": 1.89,
-     "apparent_dip_deg": 70.0,
+     "n": 296,
+     "across_iqr_km": 1.84,
+     "apparent_dip_deg": 71.0,
      "dips_to": "SW"
     },
     "-8": {
-     "n": 248,
-     "across_iqr_km": 0.88,
+     "n": 246,
+     "across_iqr_km": 0.89,
      "apparent_dip_deg": 80.0,
      "dips_to": "SW"
     },
     "+0": {
-     "n": 296,
+     "n": 292,
      "across_iqr_km": 1.9,
-     "apparent_dip_deg": 88.0,
-     "dips_to": "SW"
+     "apparent_dip_deg": 90.0,
+     "dips_to": "NE"
     },
     "+8": {
-     "n": 485,
-     "across_iqr_km": 3.46,
-     "apparent_dip_deg": 82.0,
+     "n": 484,
+     "across_iqr_km": 3.42,
+     "apparent_dip_deg": 85.0,
      "dips_to": "SW"
     },
     "+16": {
-     "n": 197,
-     "across_iqr_km": 3.17,
-     "apparent_dip_deg": 81.0,
+     "n": 193,
+     "across_iqr_km": 3.11,
+     "apparent_dip_deg": 82.0,
      "dips_to": "SW"
     }
    }
   },
   "original": {
-   "relocated": 2623,
-   "in_both": 2580,
+   "relocated": 2621,
+   "in_both": 2587,
    "dh_m": {
-    "0.5": 296.0,
-    "0.9": 615.0
+    "0.5": 288.0,
+    "0.9": 621.0
    },
    "dz_m": {
-    "0.1": -1042.0,
-    "0.5": 163.0,
-    "0.9": 1419.0
+    "0.1": -1025.0,
+    "0.5": 156.0,
+    "0.9": 1444.0
    },
-   "dz_abs_median_m": 576.4628417577142,
-   "deeper_by_0_5_to_1_5_km": 675,
+   "dz_abs_median_m": 577.6246540113739,
+   "deeper_by_0_5_to_1_5_km": 646,
    "depth_km": {
-    "0.05": 2.76,
-    "0.5": 6.92,
-    "0.95": 10.44
+    "0.05": 2.78,
+    "0.5": 6.84,
+    "0.95": 10.34
    },
    "sections": {
     "-16": {
      "n": 296,
-     "across_iqr_km": 1.89,
-     "apparent_dip_deg": 70.0,
+     "across_iqr_km": 1.84,
+     "apparent_dip_deg": 71.0,
      "dips_to": "SW"
     },
     "-8": {
-     "n": 247,
+     "n": 245,
      "across_iqr_km": 0.89,
      "apparent_dip_deg": 80.0,
      "dips_to": "SW"
     },
     "+0": {
      "n": 298,
-     "across_iqr_km": 1.91,
+     "across_iqr_km": 1.86,
      "apparent_dip_deg": 90.0,
-     "dips_to": "SW"
+     "dips_to": "NE"
     },
     "+8": {
-     "n": 487,
-     "across_iqr_km": 3.46,
-     "apparent_dip_deg": 84.0,
+     "n": 486,
+     "across_iqr_km": 3.41,
+     "apparent_dip_deg": 86.0,
      "dips_to": "SW"
     },
     "+16": {
-     "n": 196,
-     "across_iqr_km": 3.18,
+     "n": 193,
+     "across_iqr_km": 3.11,
      "apparent_dip_deg": 82.0,
      "dips_to": "SW"
     }
    }
   },
   "seis, catalog times": {
-   "relocated": 2627
+   "relocated": 2626
   },
   "original, catalog times": {
-   "relocated": 2628
+   "relocated": 2629
   }
  },
  "tolerances": [
@@ -395,15 +461,15 @@
   {
    "data": "catalog times",
    "criterion": "largest_horizontal_m",
-   "tolerance": "< 6.7 m",
-   "observed": 929.605623014105,
+   "tolerance": "< 0.75 m",
+   "observed": 3834.8488590522006,
    "met": false
   },
   {
    "data": "catalog times",
    "criterion": "largest_depth_m",
-   "tolerance": "< 7.8 m",
-   "observed": 1567.5721293080187,
+   "tolerance": "< 2.05 m",
+   "observed": 10199.688281525032,
    "met": false
   },
   {
@@ -416,15 +482,15 @@
   {
    "data": "catalog and correlation times",
    "criterion": "largest_horizontal_m",
-   "tolerance": "< 6.7 m",
-   "observed": 7686.1869345954465,
+   "tolerance": "< 0.75 m",
+   "observed": 111233.41544584806,
    "met": false
   },
   {
    "data": "catalog and correlation times",
    "criterion": "largest_depth_m",
-   "tolerance": "< 7.8 m",
-   "observed": 36104.425476262804,
+   "tolerance": "< 2.05 m",
+   "observed": 43724.08246477625,
    "met": false
   }
  ],
