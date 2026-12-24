@@ -45,7 +45,7 @@ from common import OUT, comcat_id, hk_model, inventory, load_tables, xy  # noqa:
 BIN = Path(os.environ.get("SEIS_BIN_DIR", ""))
 if not all((BIN / p).is_file() for p in ("Vel2Grid", "Grid2Time", "NLLoc")):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (scripts/build_reference.sh, REPRODUCE.md)")
-SEEDS = (1, 2)  # besides the study's
+SEEDS = (1, 2, 3, 4)  # besides the study's
 warnings.simplefilter("ignore")
 
 # --- seis, as scripts/12_nonlinloc.py runs it, with its locator's inputs captured -----------------
@@ -151,14 +151,17 @@ for label in sorted(set(args[0])):
 
 def nlloc(tmp, name, gridwork, seed=None):
     """NLLoc on the captured arrays with the grids of ``gridwork``; the events by index."""
-    station, phase, time, error, offsets = args[:5]
+    station, phase, time, error, offsets = (np.asarray(x) for x in args[:5])
     work = Path(tmp) / f"nll-{name}"
     (work / "loc").mkdir(parents=True)
     (work / "time").symlink_to(gridwork / "time", target_is_directory=True)
     with open(work / "seis.obs", "wb") as f:  # write_obs takes at most 2,000 picks, so one event at a time
         for i, (a, b) in enumerate(zip(offsets[:-1], offsets[1:])):
             if b > a:
-                nll.io.write_obs(station[a:b], phase[a:b], time[a:b], error[a:b], [0, b - a], f, public_id=[str(i + 1)])
+                # NLLoc's result depends on the order of the lines of picks at the same time; seis takes
+                # them by station, then phase (PORTING.md, "Picks at the same time"), so NLLoc gets that order
+                k = a + np.lexsort((phase[a:b].astype(str), station[a:b].astype(str), time[a:b]))
+                nll.io.write_obs(station[k], phase[k], time[k], error[k], [0, b - a], f, public_id=[str(i + 1)])
     (work / "nll.in").write_text(control(PARAMS, STATIONS, seed=seed))
     run(work, "NLLoc", "nll.in")
     out = {}

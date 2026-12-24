@@ -39,7 +39,7 @@ $PY scripts/repro/f_hash_implosion.py    # section 5's synthetic implosion -> re
 # The oracles, each on the inputs its seis step got (REPRODUCE.md). SEIS_BIN_DIR is the folder of
 # the original programs that seis's scripts/build_reference.sh builds (with SEIS_HYPODD=ON), and
 # SEIS_SOURCE that seis checkout, from whose vendored sources two programs are built here:
-# hyp2000 and GrowClust in double precision (experiments, not oracles). SeisBench and
+# hyp2000 and GrowClust in double precision (experiments, not oracles); HYPODD_F64_BIN_DIR names such a hypoDD. SeisBench and
 # SourceSpec 1.8 are Python packages. Each oracle script first checks that its copy of the seis
 # step reproduces what this run wrote, then runs the original on the same inputs.
 bash scripts/39_build_hyp2000_double.sh  # build/hyp2000-double/
@@ -68,7 +68,7 @@ fi
 # reproduce.zip, and at the root of the seis_studies repository).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "a7a89439b874649913c50de03e79bcd06cae4691" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "7b33ba50f331f06ae796c0f90014bcf1226708f7" \
   --program "Hypoinverse=1.41" --program "NonLinLoc=7.1.07" --program "GrowClust=53226cf" --program "HypoDD=2.1b" \
   --program "HASH=1.2" --program "SourceSpec=1.8" --program "ObsPy=1.5.2" \
-  --note "Oracle builds, conda-forge gcc and gfortran 15.3, by seis's build_reference.sh with SEIS_HYPODD=ON: hyp2000 of Hypoinverse 1.41 (CMake Release, -O3 -std=legacy -fallow-argument-mismatch), NonLinLoc 7.1.07 (upstream commit 3eb0c1e, unmodified; -O3 -DNDEBUG), GrowClust as seis vendors it (upstream commit 53226cf; -O3 -mcmodel=medium), hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) and HASH v1.2 as hash_seis. Experiments, not oracles: hyp2000 with -freal-4-real-8 (scripts/39_build_hyp2000_double.sh) and GrowClust with -fdefault-real-8 -fdefault-double-8 (scripts/47_build_growclust_f64.sh). SeisBench, the oracle of the picks, is in packages; SourceSpec 1.8 (with six) was installed without its dependencies."
+  --note "Oracle builds, conda-forge gcc and gfortran 15.3, by seis's build_reference.sh with SEIS_HYPODD=ON: hyp2000 of Hypoinverse 1.41 (CMake Release, -O3 -std=legacy -fallow-argument-mismatch), NonLinLoc 7.1.07 (upstream commit 3eb0c1e, unmodified; -O3 -DNDEBUG), GrowClust as seis vendors it (upstream commit 53226cf; -O3 -mcmodel=medium), hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) and HASH v1.2 as hash_seis. Experiments, not oracles: hyp2000 with -freal-4-real-8 and its angle constants in full (scripts/39_build_hyp2000_double.sh) GrowClust with -fdefault-real-8 -fdefault-double-8 (scripts/47_build_growclust_f64.sh), and hypoDD with the same flags. SeisBench, the oracle of the picks, is in packages; SourceSpec 1.8 (with six) was installed without its dependencies."

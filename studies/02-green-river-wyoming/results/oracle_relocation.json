@@ -1,161 +1,179 @@
 {
  "delays": {
-  "accepted": 9672,
-  "checked": 9645,
+  "count": 14252,
+  "cc_from_threshold": 8513,
+  "checked": 14252,
   "by_status": {
-   "checked": 9645,
-   "different sampling rates": 27
+   "checked": 14252
   },
   "by_phase": {
-   "P": 9301,
-   "S": 344
+   "P": 13067,
+   "S": 1185
   },
   "by_refinement": {
-   "cosine": 9645
+   "cosine": 14252
   },
-  "largest_lag_difference_s": 4.718447854656915e-16,
+  "largest_lag_difference_s": 8.465450562766819e-16,
   "largest_cc_difference": 1.7763568394002505e-15,
-  "within_the_tolerance": 9645,
+  "within_the_tolerance": 14252,
   "largest_whole_sample_error": 0.4999276560254659,
-  "whole_sample_within_half_a_sample": 9645,
-  "tolerance": "lag and cc within 1e-9 (s) of seis's, refined by the rule of seis's docs, for every accepted lag measured at one sampling rate",
+  "whole_sample_within_half_a_sample": 14252,
+  "tolerance": "lag and cc within 1e-9 (s) of seis's, refined by the rule of seis's docs, for every lag that goes into the relocation, measured at one sampling rate",
   "check": "passed"
  },
  "families": {
   "windows": 71,
   "pairs": 2485,
-  "measured_pairs": 2338,
+  "measured_pairs": 2328,
   "same_pairs_measured": 2485,
   "by_refinement": {
-   "cosine": 2338
+   "cosine": 2328
   },
-  "largest_lag_difference_s": 6.210310043996969e-16,
-  "largest_cc_difference": 2.1094237467877974e-15,
-  "largest_whole_sample_cc_below_seis": 0.02465840358068616,
+  "largest_lag_difference_s": 3.608224830031759e-16,
+  "largest_cc_difference": 1.5543122344752192e-15,
+  "largest_whole_sample_cc_below_seis": 0.024533410930156707,
   "scipy_linkage_largest_difference": 0.0,
   "scipy_same_clusters": true,
   "obspy_same_clusters": true,
-  "largest_family": 31,
-  "obspy_largest_family": 31,
+  "largest_family": 30,
+  "obspy_largest_family": 30,
   "tolerance": "the same pairs measured, lags and cc within 1e-9 (s); SciPy's dendrogram within 1e-12 and the same clusters, from seis's cc and from those here",
   "check": "passed"
  },
  "page": {
   "GrowClust, seis": {
-   "relocated": 62,
-   "above_input_top": 11,
-   "most_above_m": 858.7264359351129,
-   "shift_km_median": 0.688313254985343,
-   "depth_change_m_median": 70.26165601874936,
+   "relocated": 70,
+   "above_input_top": 5,
+   "most_above_m": 760.8459262734623,
+   "shift_km_median": 0.4574868963334609,
+   "depth_change_m_median": 18.32590555790773,
    "little_america_n": 41,
    "little_america_iqr_km_before": [
-    0.7501245627924567,
-    0.8287136360324272
+    0.7292316291291021,
+    0.801248503294695
    ],
    "little_america_iqr_km_after": [
-    0.4400384960870509,
-    0.8356844638677599
+    0.3527827370833885,
+    0.6519804417979191
    ],
-   "little_america_longitude_median": -109.87668114838264,
-   "little_america_north_south_p5_p95_km": 2.6641120668140714,
+   "little_america_longitude_median": -109.88249621067285,
+   "little_america_north_south_p5_p95_km": 2.436939473440009,
    "little_america_in_both": 41,
-   "little_america_east_of_hypodd_km_median": 0.7951786929214544
+   "little_america_east_of_hypodd_km_median": 0.16847566985953133
   },
   "HypoDD, seis": {
-   "relocated": 72,
+   "relocated": 74,
    "above_input_top": 0,
    "most_above_m": 0.0,
-   "shift_km_median": 0.6894460852717925,
-   "depth_change_m_median": 17.567522736677574,
+   "shift_km_median": 0.6026027536097983,
+   "depth_change_m_median": 10.176602786009425,
    "little_america_n": 43,
    "little_america_iqr_km_before": [
     0.759867592337736,
     0.8461855163763206
    ],
    "little_america_iqr_km_after": [
-    0.45863874286796946,
-    0.855402859082365
+    0.3752623914750828,
+    0.8421546978474499
    ],
-   "little_america_longitude_median": -109.88639114168969,
-   "little_america_north_south_p5_p95_km": 2.4519039280969146
+   "little_america_longitude_median": -109.8850907917945,
+   "little_america_north_south_p5_p95_km": 2.4695723499953526
   },
   "GrowClust, original": {
-   "relocated": 60,
+   "relocated": 69,
    "above_input_top": 4,
-   "most_above_m": 443.0,
-   "shift_km_median": 0.44465871268883483,
-   "depth_change_m_median": -4.5,
+   "most_above_m": 697.0,
+   "shift_km_median": 0.44894168406399965,
+   "depth_change_m_median": -12.5,
    "little_america_n": 41,
    "little_america_iqr_km_before": [
-    0.7501245627924567,
-    0.8287136360324272
+    0.7292316291291021,
+    0.801248503294695
    ],
    "little_america_iqr_km_after": [
-    0.40577887432416393,
-    0.8806644000006338
+    0.3525619727742857,
+    0.6516027000006153
    ],
-   "little_america_longitude_median": -109.88117,
-   "little_america_north_south_p5_p95_km": 2.611970550000273,
+   "little_america_longitude_median": -109.88251,
+   "little_america_north_south_p5_p95_km": 2.437394400000166,
    "little_america_in_both": 41,
-   "little_america_east_of_hypodd_km_median": 0.4254026067710708
+   "little_america_east_of_hypodd_km_median": 0.17245602158720885
   },
   "GrowClust, seis on the original's rounded model": {
-   "relocated": 62,
-   "above_input_top": 10,
-   "most_above_m": 775.6652867003409,
-   "shift_km_median": 0.6649251997150374,
-   "depth_change_m_median": 66.5826025974012,
+   "relocated": 70,
+   "above_input_top": 4,
+   "most_above_m": 514.00106595433,
+   "shift_km_median": 0.39412112051895876,
+   "depth_change_m_median": -3.251360361000252,
    "little_america_n": 41,
    "little_america_iqr_km_before": [
-    0.7501245627924567,
-    0.8287136360324272
+    0.7292316291291021,
+    0.8032745384916851
    ],
    "little_america_iqr_km_after": [
-    0.4382469199846266,
-    0.8373209353696067
+    0.34737834742087337,
+    0.7852433124173244
    ],
-   "little_america_longitude_median": -109.8774016268306,
-   "little_america_north_south_p5_p95_km": 2.6757737420397247,
+   "little_america_longitude_median": -109.88182396969326,
+   "little_america_north_south_p5_p95_km": 2.5358296549276047,
    "little_america_in_both": 41,
-   "little_america_east_of_hypodd_km_median": 0.7309764314044749
+   "little_america_east_of_hypodd_km_median": 0.2235651376339911
   },
   "GrowClust, double-precision original": {
-   "relocated": 62,
-   "above_input_top": 10,
-   "most_above_m": 776.0,
-   "shift_km_median": 0.665035820276181,
-   "depth_change_m_median": 66.58333333333337,
+   "relocated": 70,
+   "above_input_top": 4,
+   "most_above_m": 514.0,
+   "shift_km_median": 0.39380689608548114,
+   "depth_change_m_median": -3.0,
    "little_america_n": 41,
    "little_america_iqr_km_before": [
-    0.7501245627924567,
-    0.8287136360324272
+    0.7292316291291021,
+    0.8032745384916851
    ],
    "little_america_iqr_km_after": [
-    0.4382079237062859,
-    0.8372983500003004
+    0.34674137416651085,
+    0.7861486500006567
    ],
-   "little_america_longitude_median": -109.8774,
-   "little_america_north_south_p5_p95_km": 2.6753516999998483,
+   "little_america_longitude_median": -109.88182,
+   "little_america_north_south_p5_p95_km": 2.535246000000412,
    "little_america_in_both": 41,
-   "little_america_east_of_hypodd_km_median": 0.7313997906878846
+   "little_america_east_of_hypodd_km_median": 0.22376044073888934
   },
   "HypoDD, original": {
-   "relocated": 72,
+   "relocated": 74,
    "above_input_top": 0,
    "most_above_m": 0.0,
-   "shift_km_median": 0.6898612403434159,
-   "depth_change_m_median": 18.083333333333485,
+   "shift_km_median": 0.6026815161920929,
+   "depth_change_m_median": 10.0,
    "little_america_n": 43,
    "little_america_iqr_km_before": [
     0.759867592337736,
     0.8461855163763206
    ],
    "little_america_iqr_km_after": [
-    0.45608547657133425,
-    0.8554231349999695
+    0.3752207316371843,
+    0.8422465275000537
    ],
-   "little_america_longitude_median": -109.886393,
-   "little_america_north_south_p5_p95_km": 2.4514605675001264
+   "little_america_longitude_median": -109.885091,
+   "little_america_north_south_p5_p95_km": 2.469685428000176
+  },
+  "HypoDD, double-precision original": {
+   "relocated": 74,
+   "above_input_top": 0,
+   "most_above_m": 0.0,
+   "shift_km_median": 0.6025484879220442,
+   "depth_change_m_median": 10.0,
+   "little_america_n": 43,
+   "little_america_iqr_km_before": [
+    0.759867592337736,
+    0.8461855163763206
+   ],
+   "little_america_iqr_km_after": [
+    0.3752207316365954,
+    0.8422465274996593
+   ],
+   "little_america_longitude_median": -109.885092,
+   "little_america_north_south_p5_p95_km": 2.4697855034999234
   }
  },
  "comparison": [
@@ -163,77 +181,83 @@
    "run": "GrowClust, original",
    "against": "GrowClust, seis",
    "identical_to_the_print": [
-    "uu60376107",
-    "uu60407507",
-    "uu60422612",
-    "uu60481287",
-    "uu60481932",
-    "uu60487007",
-    "uu80086846"
+    "uu80132641"
    ],
-   "relocated": 60,
-   "against_relocated": 62,
+   "relocated": 69,
+   "against_relocated": 70,
    "same_relocated": false,
    "only_in_run": [],
    "only_in_against": [
-    "uu60313957",
-    "uu60313967"
+    "uu60376107"
    ],
    "all_events": 81,
-   "all_events_p50_horizontal_m": 139.71474845904672,
-   "all_events_p90_horizontal_m": 527.5447091554499,
-   "all_events_p99_horizontal_m": 1658.2377911897236,
-   "all_events_p50_depth_m": 174.58415438857378,
-   "all_events_p90_depth_m": 320.7327104161195,
-   "all_events_p99_depth_m": 946.6318157995416,
-   "median_horizontal_m": 376.40730636217654,
-   "largest_horizontal_m": 1667.4436768134974,
-   "median_depth_m": 216.5552623714009,
-   "largest_depth_m": 964.7264359351129,
-   "largest_horizontal_at": "uu80103281",
-   "largest_depth_at": "uu80166951"
+   "all_events_p50_horizontal_m": 10.531646210540073,
+   "all_events_p90_horizontal_m": 145.55681953418883,
+   "all_events_p99_horizontal_m": 377.2349452008658,
+   "all_events_p50_depth_m": 14.238549398283567,
+   "all_events_p90_depth_m": 369.726735701365,
+   "all_events_p99_depth_m": 765.2270004643149,
+   "median_horizontal_m": 12.845058047959819,
+   "largest_horizontal_m": 377.5132749451082,
+   "median_depth_m": 18.717315133453667,
+   "largest_depth_m": 837.1081313800828,
+   "largest_horizontal_at": "uu80159526",
+   "largest_depth_at": "uu60407507"
   },
   {
    "run": "GrowClust, double-precision original",
    "against": "GrowClust, seis",
    "identical_to_the_print": [
+    "uu60017559",
+    "uu60017619",
     "uu60023184",
     "uu60313957",
     "uu60313967",
+    "uu60313982",
     "uu60376107",
+    "uu60376112",
     "uu60377067",
     "uu60397997",
     "uu60398002",
     "uu60407507",
+    "uu60422612",
     "uu60424377",
+    "uu60448447",
+    "uu60470107",
     "uu60481287",
     "uu60481932",
     "uu60487007",
     "uu60503837",
     "uu60505122",
-    "uu80004783",
+    "uu80104426",
+    "uu80105346",
     "uu80111481",
-    "uu80117521",
-    "uu80124621",
+    "uu80112546",
+    "uu80129436",
+    "uu80132641",
     "uu80159526",
     "uu80166816"
    ],
-   "relocated": 62,
-   "against_relocated": 62,
-   "same_relocated": true,
-   "only_in_run": [],
-   "only_in_against": [],
+   "relocated": 70,
+   "against_relocated": 70,
+   "same_relocated": false,
+   "only_in_run": [
+    "uu80075061"
+   ],
+   "only_in_against": [
+    "uu80097306"
+   ],
    "all_events": 81,
-   "all_events_p50_horizontal_m": 5.920300731961788,
-   "all_events_p90_horizontal_m": 156.5959214611636,
-   "all_events_p99_horizontal_m": 741.4249171691116,
-   "all_events_p50_depth_m": 2.007321697978796,
-   "all_events_p90_depth_m": 82.81383983511478,
-   "all_events_p99_depth_m": 446.1812944942111,
-   "median_horizontal_m": 60.06970790885683,
-   "largest_horizontal_m": 782.4149479991347,
-   "median_depth_m": 17.33061686950819,
-   "largest_depth_m": 645.4787095133447,
+   "all_events_p50_horizontal_m": 37.97676441747307,
+   "all_events_p90_horizontal_m": 59.40322743558216,
+   "all_events_p99_horizontal_m": 928.2639853731298,
+   "all_events_p50_depth_m": 20.767108053802303,
+   "all_events_p90_depth_m": 66.19435859327177,
+   "all_events_p99_depth_m": 518.2144507597055,
+   "median_horizontal_m": 42.84366474171889,
+   "largest_horizontal_m": 1176.9468625997272,
+   "median_depth_m": 29.738984850434917,
+   "largest_depth_m": 335.1815818812631,
    "largest_horizontal_at": "uu80086846",
    "largest_depth_at": "uu80086846"
   },
@@ -241,43 +265,56 @@
    "run": "GrowClust, seis on the original's rounded model",
    "against": "GrowClust, seis",
    "identical_to_the_print": [
+    "uu60017559",
+    "uu60017619",
     "uu60023184",
     "uu60313957",
     "uu60313967",
+    "uu60313982",
     "uu60376107",
+    "uu60376112",
     "uu60377067",
     "uu60397997",
     "uu60398002",
     "uu60407507",
+    "uu60422612",
     "uu60424377",
+    "uu60448447",
+    "uu60470107",
     "uu60481287",
     "uu60481932",
     "uu60487007",
     "uu60503837",
     "uu60505122",
-    "uu80004783",
+    "uu80104426",
+    "uu80105346",
     "uu80111481",
-    "uu80117521",
-    "uu80124621",
+    "uu80112546",
+    "uu80129436",
+    "uu80132641",
     "uu80159526",
     "uu80166816"
    ],
-   "relocated": 62,
-   "against_relocated": 62,
-   "same_relocated": true,
-   "only_in_run": [],
-   "only_in_against": [],
+   "relocated": 70,
+   "against_relocated": 70,
+   "same_relocated": false,
+   "only_in_run": [
+    "uu80075061"
+   ],
+   "only_in_against": [
+    "uu80097306"
+   ],
    "all_events": 81,
-   "all_events_p50_horizontal_m": 6.138381163278609,
-   "all_events_p90_horizontal_m": 156.84049090264824,
-   "all_events_p99_horizontal_m": 741.4086407406546,
-   "all_events_p50_depth_m": 2.2946970889977365,
-   "all_events_p90_depth_m": 83.06114923477162,
-   "all_events_p99_depth_m": 445.8118460781098,
-   "median_horizontal_m": 59.696903782014374,
-   "largest_horizontal_m": 782.9861621816209,
-   "median_depth_m": 17.336440452667482,
-   "largest_depth_m": 645.4022990637136,
+   "all_events_p50_horizontal_m": 37.7697951280505,
+   "all_events_p90_horizontal_m": 59.496409725084135,
+   "all_events_p99_horizontal_m": 928.3150021944118,
+   "all_events_p50_depth_m": 20.818258584985642,
+   "all_events_p90_depth_m": 66.07696419861736,
+   "all_events_p99_depth_m": 517.9293668566957,
+   "median_horizontal_m": 42.9950173883242,
+   "largest_horizontal_m": 1177.201946706137,
+   "median_depth_m": 30.141628396603437,
+   "largest_depth_m": 334.8252270025007,
    "largest_horizontal_at": "uu80086846",
    "largest_depth_at": "uu80086846"
   },
@@ -285,52 +322,52 @@
    "run": "GrowClust, original",
    "against": "GrowClust, seis on the original's rounded model",
    "identical_to_the_print": [
-    "uu60376107",
-    "uu60407197",
-    "uu60407507",
-    "uu60481287",
-    "uu60481932",
-    "uu60487007",
-    "uu80129436",
     "uu80132641"
    ],
-   "relocated": 60,
-   "against_relocated": 62,
+   "relocated": 69,
+   "against_relocated": 70,
    "same_relocated": false,
-   "only_in_run": [],
+   "only_in_run": [
+    "uu80097306"
+   ],
    "only_in_against": [
-    "uu60313957",
-    "uu60313967"
+    "uu60376107",
+    "uu80075061"
    ],
    "all_events": 81,
-   "all_events_p50_horizontal_m": 324.57840398171516,
-   "all_events_p90_horizontal_m": 730.4479669233009,
-   "all_events_p99_horizontal_m": 1560.6647086590312,
-   "all_events_p50_depth_m": 149.310495139561,
-   "all_events_p90_depth_m": 678.5572920922812,
-   "all_events_p99_depth_m": 863.57066656477,
-   "median_horizontal_m": 337.99750331229666,
-   "largest_horizontal_m": 1570.3181099548026,
-   "median_depth_m": 195.3017821832036,
-   "largest_depth_m": 881.6652867003409,
-   "largest_horizontal_at": "uu80103281",
-   "largest_depth_at": "uu80166951"
+   "all_events_p50_horizontal_m": 45.14296786573499,
+   "all_events_p90_horizontal_m": 198.40874272247416,
+   "all_events_p99_horizontal_m": 921.6605713913484,
+   "all_events_p50_depth_m": 28.172803133216348,
+   "all_events_p90_depth_m": 429.8232802203506,
+   "all_events_p99_depth_m": 906.9865051040672,
+   "median_horizontal_m": 47.81950510610828,
+   "largest_horizontal_m": 1182.0896441540708,
+   "median_depth_m": 34.954718260119535,
+   "largest_depth_m": 837.1081313800828,
+   "largest_horizontal_at": "uu80086846",
+   "largest_depth_at": "uu60407507"
   },
   {
    "run": "GrowClust, double-precision original",
    "against": "GrowClust, seis on the original's rounded model",
    "identical_to_the_print": [
+    "uu60017559",
+    "uu60017619",
     "uu60023184",
     "uu60313957",
     "uu60313967",
+    "uu60313982",
     "uu60376107",
+    "uu60376112",
     "uu60377067",
     "uu60397997",
     "uu60398002",
-    "uu60407197",
     "uu60407507",
     "uu60422612",
     "uu60424377",
+    "uu60448447",
+    "uu60470107",
     "uu60481287",
     "uu60481932",
     "uu60487007",
@@ -339,7 +376,6 @@
     "uu80004783",
     "uu80075061",
     "uu80086846",
-    "uu80097306",
     "uu80097596",
     "uu80098561",
     "uu80099071",
@@ -350,8 +386,12 @@
     "uu80101906",
     "uu80102416",
     "uu80103281",
+    "uu80103796",
+    "uu80104426",
+    "uu80105346",
     "uu80106201",
     "uu80111481",
+    "uu80112546",
     "uu80113576",
     "uu80117521",
     "uu80124621",
@@ -383,49 +423,90 @@
     "uu80166951",
     "uu80167541"
    ],
-   "relocated": 62,
-   "against_relocated": 62,
+   "relocated": 70,
+   "against_relocated": 70,
    "same_relocated": true,
    "only_in_run": [],
    "only_in_against": [],
    "all_events": 81,
-   "all_events_p50_horizontal_m": 0.3129183310353862,
-   "all_events_p90_horizontal_m": 0.5296958437663644,
-   "all_events_p99_horizontal_m": 0.5769230806143945,
-   "all_events_p50_depth_m": 0.15481784175733537,
-   "all_events_p90_depth_m": 0.3766602463942945,
-   "all_events_p99_depth_m": 0.4540597290704682,
-   "median_horizontal_m": 0.3911063763766235,
-   "largest_horizontal_m": 0.596179483694663,
-   "median_depth_m": 0.2313601741786897,
-   "largest_depth_m": 0.4676551961010773,
-   "largest_horizontal_at": "uu80086846",
-   "largest_depth_at": "uu80148271"
+   "all_events_p50_horizontal_m": 0.36808370244733973,
+   "all_events_p90_horizontal_m": 0.5333415635258916,
+   "all_events_p99_horizontal_m": 0.5892485355913397,
+   "all_events_p50_depth_m": 0.2169558131690792,
+   "all_events_p90_depth_m": 0.41883328769336003,
+   "all_events_p99_depth_m": 0.4850022275872107,
+   "median_horizontal_m": 0.3969858979576618,
+   "largest_horizontal_m": 0.6265262388581951,
+   "median_depth_m": 0.24955181234554402,
+   "largest_depth_m": 0.4958814546407666,
+   "largest_horizontal_at": "uu80145291",
+   "largest_depth_at": "uu60481287"
   },
   {
    "run": "HypoDD, original",
    "against": "HypoDD, seis",
    "identical_to_the_print": [
-    "uu80153696"
+    "uu60470107",
+    "uu80141631",
+    "uu80163296"
    ],
-   "relocated": 72,
-   "against_relocated": 72,
+   "relocated": 74,
+   "against_relocated": 74,
    "same_relocated": true,
    "only_in_run": [],
    "only_in_against": [],
    "all_events": 81,
-   "all_events_p50_horizontal_m": 0.3919912455702788,
-   "all_events_p90_horizontal_m": 6.792367175404404,
-   "all_events_p99_horizontal_m": 11.810022325664717,
-   "all_events_p50_depth_m": 0.40378790770762407,
-   "all_events_p90_depth_m": 1.9928272406923497,
-   "all_events_p99_depth_m": 4.733696844346335,
-   "median_horizontal_m": 0.46005975175968883,
-   "largest_horizontal_m": 13.803156529000882,
-   "median_depth_m": 0.4282641989482272,
-   "largest_depth_m": 5.736746987292236,
-   "largest_horizontal_at": "uu60017619",
-   "largest_depth_at": "uu60313967"
+   "all_events_p50_horizontal_m": 0.3009863433546099,
+   "all_events_p90_horizontal_m": 0.8986433913298411,
+   "all_events_p99_horizontal_m": 1.743421753659244,
+   "all_events_p50_depth_m": 0.22071767178204027,
+   "all_events_p90_depth_m": 0.46564553165512734,
+   "all_events_p99_depth_m": 0.6381955247340788,
+   "median_horizontal_m": 0.3535598674773228,
+   "largest_horizontal_m": 1.8189661103993096,
+   "median_depth_m": 0.22758099536883947,
+   "largest_depth_m": 0.756226511000591,
+   "largest_horizontal_at": "uu80156391",
+   "largest_depth_at": "uu60017619"
+  },
+  {
+   "run": "HypoDD, double-precision original",
+   "against": "HypoDD, seis",
+   "identical_to_the_print": [
+    "uu60424377",
+    "uu60448447",
+    "uu60470107",
+    "uu60503837",
+    "uu60505122",
+    "uu80097596",
+    "uu80099071",
+    "uu80100101",
+    "uu80102416",
+    "uu80111481",
+    "uu80112546",
+    "uu80145401",
+    "uu80149666",
+    "uu80156956",
+    "uu80157966"
+   ],
+   "relocated": 74,
+   "against_relocated": 74,
+   "same_relocated": true,
+   "only_in_run": [],
+   "only_in_against": [],
+   "all_events": 81,
+   "all_events_p50_horizontal_m": 0.11189692304581138,
+   "all_events_p90_horizontal_m": 0.7249999492256636,
+   "all_events_p99_horizontal_m": 1.836069087932961,
+   "all_events_p50_depth_m": 0.22071767178204027,
+   "all_events_p90_depth_m": 0.45800668837205194,
+   "all_events_p99_depth_m": 0.5244696228541897,
+   "median_horizontal_m": 0.12280071976458504,
+   "largest_horizontal_m": 2.1130727142714076,
+   "median_depth_m": 0.22758099536883947,
+   "largest_depth_m": 0.5283714913279027,
+   "largest_horizontal_at": "uu60481287",
+   "largest_depth_at": "uu80156391"
   }
  ],
  "tolerances": [
@@ -438,37 +519,37 @@
   {
    "criterion": "GrowClust: p50 horizontal, all events",
    "tolerance": "<= 1.5 m",
-   "observed": 139.71474845904672,
+   "observed": 10.531646210540073,
    "met": false
   },
   {
    "criterion": "GrowClust: p50 depth, all events",
    "tolerance": "<= 1.5 m",
-   "observed": 174.58415438857378,
+   "observed": 14.238549398283567,
    "met": false
   },
   {
    "criterion": "GrowClust: p90 horizontal, all events",
    "tolerance": "<= 30 m",
-   "observed": 527.5447091554499,
+   "observed": 145.55681953418883,
    "met": false
   },
   {
    "criterion": "GrowClust: p90 depth, all events",
    "tolerance": "<= 60 m",
-   "observed": 320.7327104161195,
+   "observed": 369.726735701365,
    "met": false
   },
   {
    "criterion": "GrowClust: p99 horizontal, all events",
    "tolerance": "<= 75 m",
-   "observed": 1658.2377911897236,
+   "observed": 377.2349452008658,
    "met": false
   },
   {
    "criterion": "GrowClust: p99 depth, all events",
    "tolerance": "<= 600 m",
-   "observed": 946.6318157995416,
+   "observed": 765.2270004643149,
    "met": false
   },
   {
@@ -479,14 +560,14 @@
   },
   {
    "criterion": "HypoDD: largest horizontal",
-   "tolerance": "< 6.7 m",
-   "observed": 13.803156529000882,
+   "tolerance": "< 0.75 m",
+   "observed": 1.8189661103993096,
    "met": false
   },
   {
    "criterion": "HypoDD: largest depth",
-   "tolerance": "< 7.8 m",
-   "observed": 5.736746987292236,
+   "tolerance": "< 2.05 m",
+   "observed": 0.756226511000591,
    "met": true
   }
  ],

@@ -107,8 +107,7 @@ with recorder.record():
 assert origins_csv(events) == (OUT / "octo.csv").read_text()
 assert events.picks[["event_id", "resource_id", "station", "phase_hint", "time"]].to_csv(index=False) == (
     OUT / "assignments.csv").read_text()
-TRIAL = 6000.0
-located = hypo.locate(events, inv, model, trial_depth=TRIAL)
+located = hypo.locate(events, inv, model)
 assert origins_csv(located) == (OUT / "hypo.csv").read_text()
 st = seis.spool(DATA / "waveforms.mseed")
 windows = []
@@ -116,11 +115,11 @@ for event in core.to_catalog(located):
     for phase in ("P", "S"):
         windows.extend(wf.trim_to(st, event, phase=phase, pre=2.0, post=3.0))
 filtered = seis.Spool(windows).pass_filter(time=(2.0, 12.0)).load()
-ct = locate.catalog_differential_times(located).assign(cc=0.0)
+ct = locate.catalog_differential_times(located)
 cc = wf.correlation_differential_times(located, filtered, pre=0.25, post=0.75, max_lag=0.2)
 strong = cc[cc.cc >= 0.6]
 times = pd.concat([ct, strong])
-GROW = dict(min_cc=0.6, min_good=3)
+GROW = dict(fill_cc=0.0, min_cc=0.6, min_good=3)
 relocated = grow.relocate(located, inv, model, differential_times=times, seed=1, **GROW)
 assert origins_csv(relocated) == (OUT / "grow.csv").read_text()
 del windows, filtered
@@ -181,11 +180,10 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
     folder = HYP2000 / build
     saved = os.environ.get("SEIS_BIN_DIR", ""), hypo_formats.MAX_CRH_LAYERS
     os.environ["SEIS_BIN_DIR"] = os.pathsep.join([str(folder), saved[0]])
-    hypo_formats.MAX_CRH_LAYERS = 64 if build == "nlyr64" else 20
+    hypo_formats.MAX_CRH_LAYERS = 20 if build == "nlyr20" else 64
     try:
         assert program_path("hyp2000").resolve().parent == folder.resolve()
-        return co.hypoinverse(catalog, inv, model if velocity_model is None else velocity_model,
-                              trial_depth=TRIAL, workdir=workdir)
+        return co.hypoinverse(catalog, inv, model if velocity_model is None else velocity_model, workdir=workdir)
     finally:
         os.environ["SEIS_BIN_DIR"], hypo_formats.MAX_CRH_LAYERS = saved
 
@@ -193,15 +191,25 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
 # The verdict is that of seis on every input as Hypoinverse read it: the pick times, the trial origins,
 # the stations and the model of the wrapper's files (chain_oracle.locate_on_files), the only runs in
 # which both programs have the same input; in the default mode, and in legacy mode, which reverts the
-# documented deviations. Beside them the study's own run, on seis's inputs in full: how far the
+# documented deviations. An event beyond the tolerances is explained if legacy mode is within them of
+# the original, or of the original compiled in double precision with exact angle constants, or if the
+# iterations of both were followed (TRACED). Beside them the study's own run, on seis's inputs in full: how far the
 # published locations are from the original's.
 catalog = core.to_catalog(events)
 EVERY = "every input as Hypoinverse read it"
+DOUBLE = f"{EVERY}, legacy, against the original in double precision"
+# Events whose iterations were followed by hand, with a print of every travel time of seis's legacy mode and
+# the original's own (KPR 6), and where the two part: a time next to a hundredth of a second, which the
+# original and legacy mode truncate (seis-hypoinverse PORTING.md, "Single precision in the original"). By origin
+# time, as the event ids come from the picks' random ones
+TRACED = {"2014-03-29 04:18:55":
+          "iteration 6, S at PLS: 11.29999988 s in seis, 11.30 s in the original in double precision"}
 with tempfile.TemporaryDirectory() as wd:
     oracle_located = hyp2000(catalog, workdir=wd)
-    runs = {("seis's own inputs", "default"): hypo.locate(catalog, inv, model, trial_depth=TRIAL),
-            (EVERY, "default"): co.locate_on_files(catalog, inv, model, wd, trial_depth=TRIAL),
-            (EVERY, "legacy"): co.locate_on_files(catalog, inv, model, wd, trial_depth=TRIAL, legacy_hypoinverse141=True)}
+    double_located = hyp2000(catalog, build="double")
+    runs = {("seis's own inputs", "default"): hypo.locate(catalog, inv, model),
+            (EVERY, "default"): co.locate_on_files(catalog, inv, model, wd),
+            (EVERY, "legacy"): co.locate_on_files(catalog, inv, model, wd, legacy_hypoinverse141=True)}
 assert origins_csv(runs["seis's own inputs", "default"]) == (OUT / "hypo.csv").read_text()
 location, per_event, arrivals = dict(events=len(catalog)), [], []
 for (inputs, mode), result in runs.items():
@@ -210,14 +218,22 @@ for (inputs, mode), result in runs.items():
     arrivals.append(co.arrivals_table(result, oracle_located).assign(inputs=inputs, mode=mode))
 location["seis's own inputs, default"].update(
     verdict="none: not the original's input (its phase cards hold 0.01 s, and its trials and model are rounded)")
-every, legacy = location[f"{EVERY}, default"], location[f"{EVERY}, legacy"]
+every = location[f"{EVERY}, default"]
+rows, location[DOUBLE] = co.compare_locations(runs[EVERY, "legacy"], double_located, legacy=True)
+per_event.append(rows.assign(inputs=EVERY, mode="legacy, against double precision"))
+within = {r["mode"].iloc[0] if r["inputs"].iloc[0] == EVERY else "own": set(r.event_id[r.within]) for r in per_event}
+open_events = sorted(set(per_event[0].event_id) - within["default"] - within["legacy"] - within["legacy, against double precision"])
+when = located.origins.query("preferred").set_index("event_id").time.dt.strftime("%Y-%m-%d %H:%M:%S")
+traced = {e: TRACED[when[e]] for e in open_events if when[e] in TRACED}
+open_events = [e for e in open_events if e not in traced]
+location["explained"] = dict(events=len(catalog), within_default=len(within["default"]), within_legacy=len(within["legacy"]),
+                             within_legacy_double_precision=len(within["legacy, against double precision"]), traced=traced, not_explained=open_events)
 location["verdict"] = (
     every["verdict"] if not every["verdict"].startswith("differs") else
-    "differs: documented deviation (seis-hypoinverse PORTING.md, the deviations that legacy mode reverts)"
-    if legacy["verdict"] == "agrees within tolerance" else
-    "differs: documented deviation (seis-hypoinverse PORTING.md, legacy mode and the original's single precision: "
-    f"{every['events'] - every['events_within']} of {every['events']} events beyond the oracle "
-    f"test's tolerances on every input as Hypoinverse read it, {legacy['events'] - legacy['events_within']} in legacy mode)")
+    f"differs: not explained ({len(open_events)} events beyond the oracle test's tolerances in every comparison)" if open_events else
+    "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in "
+    "default mode, in legacy mode, or in legacy mode against the original in double precision"
+    + (f"; in {len(traced)} the iterations part at a time next to a hundredth of a second)" if traced else ")"))
 # The rebuild changes nothing else: on the model's top 20 layers, the unchanged build (as seis's
 # scripts/build_reference.sh builds it and as 41_ builds it) and the NLYR=64 build write the same archive.
 top20 = model.iloc[:20]
@@ -226,7 +242,7 @@ for build in ("reference", "nlyr20", "nlyr64"):
     with tempfile.TemporaryDirectory() as wd:
         if build == "reference":
             saved = hypo_formats.MAX_CRH_LAYERS
-            co.hypoinverse(catalog, inv, top20, trial_depth=TRIAL, workdir=wd)
+            co.hypoinverse(catalog, inv, top20, workdir=wd)
             assert hypo_formats.MAX_CRH_LAYERS == saved
         else:
             hyp2000(catalog, build=build, velocity_model=top20, workdir=wd)
@@ -405,7 +421,7 @@ ref_hash_core, hash_core = (sys.modules[x.focal_mechanisms.__module__] for x in 
 HASH_FORMATS = (("{ev.latitude:.6f} {ev.longitude:.6f}", "{ev.latitude:.17g} {ev.longitude:.17g}"),
                 ("{(ev.depth - top) / 1000.0:.4f} {ev.horizontal_error / 1000.0:.4f}",
                  "{(ev.depth - top) / 1000.0:.17g} {ev.horizontal_error / 1000.0:.17g}"),
-                ("{sez / 1000.0:.4f}", "{sez / 1000.0:.17g}"),
+                ("{ev.depth_error / 1000.0:.4f}", "{ev.depth_error / 1000.0:.17g}"),
                 ("{ob.azimuth:.3f} {the:.3f} {azimuth_uncertainty:.3f}",
                  "{ob.azimuth:.17g} {the:.17g} {azimuth_uncertainty:.17g}"),
                 ("{ob.takeoff_sigma:.3f} {ob.distance / 1000.0:.4f}", "{ob.takeoff_sigma:.17g} {ob.distance / 1000.0:.17g}"),
@@ -611,5 +627,5 @@ mechanisms["seis_one_trial_limits"] = "seis's tests/oracle_tests/test_hash.py::t
 
 save("oracle_catalog", dict(association=association, location=location, relocation=relocation,
                             mechanisms=mechanisms,
-                            settings=dict(octo=options, trial_depth=TRIAL, growclust=GROW, hash=YHS)))
+                            settings=dict(octo=options, growclust=GROW, hash=YHS)))
 print(json.dumps(dict(association=association, location=location), indent=1, default=str)[:8000])

@@ -7,8 +7,8 @@ wf.correlation_differential_times and wf.cluster are not rewrites of an earlier 
   noise, scripts/15_relocate.py) is measured again with ObsPy's correlate_template
   (normalize="full", demeaned) on the same filtered samples: event 1's window (0.25 s before to 1 s
   after its pick, around the pick's nearest sample) against event 2's trace within 0.3 s of its pick,
-  on the trace seis's docs name (of overlapping traces, the one in which the pick is farthest from
-  the ends), the horizontals of an S pick averaged after moving each onto the first's lag grid. Its
+  both of the instrument that seis names in the row (the first by code that recorded both picks) and,
+  of overlapping traces, the first that holds all the samples needed, the horizontals of an S pick averaged after moving each onto the first's lag grid. Its
   peak is refined here by the cosine of seis's docs (Cespedes et al. 1995; the parabola where the
   cosine would peak above 1.01) and the picks' offsets from their nearest samples added: lag and cc
   must equal seis's within 1e-9 (s). Pairs whose two traces have different sampling rates (seis
@@ -95,43 +95,26 @@ def ns(t):
     return int(t.ns) if hasattr(t, "ns") else int(np.datetime64(t, "ns").astype(np.int64))
 
 
-# --- The samples around each pick, on the trace seis's docs name ----------------------------------
-by_channel = {}  # network, station, location, channel -> its picks
-for name, p in PICKS.items():
-    for component in COMPONENTS[p.phase_hint]:
-        by_channel.setdefault((p.network, p.station, p.location, p.channel[:2] + component), []).append(name)
-best = {}  # (pick, component) -> margin, samples, first sample's index, pick position, rate, trace length
+# --- The samples around each pick, on the instrument seis names -----------------------------------
+by_channel = {}  # network, station, location, channel -> its picks, and the time needed beside their windows
+for r in accepted.itertuples():
+    for component in COMPONENTS[r.phase]:
+        needed = by_channel.setdefault((r.network, r.station, str(r.location), str(r.channel)[:2] + component), set())
+        needed |= {(r.pick_id_1, 0.0), (r.pick_id_2, MAX_LAG)}
+held = {}  # (pick, channel, padding) -> samples, fractional offset, rate, padding (samples)
 for batch_ids, st in batches():
     proc = band_passed(tapered(st.detrend("time")), 1.5, 15.0)
     for tr in proc.to_obspy():
         s = tr.stats
-        start, end, rate = ns(s.starttime), ns(s.endtime), s.sampling_rate
-        for name in by_channel.get((s.network, s.station, s.location, s.channel), ()):
-            t = ns(PICKS[name].time)
-            if not start <= t <= end:
-                continue
-            margin, key = min(t - start, end - t), (name, s.channel[-1])
-            if key in best and best[key][0] >= margin:  # the first of equals
-                continue
-            centre = (t - start) * rate / 1e9
+        rate, codes = s.sampling_rate, (s.network, s.station, s.location, s.channel)
+        for name, padding in by_channel.get(codes, ()):
+            centre = (ns(PICKS[name].time) - ns(s.starttime)) * rate / 1e9
             k = int(np.floor(centre + 0.5))
-            reach = round(MAX_LAG * rate)
-            lo, hi = max(k - round(PRE * rate) - reach, 0), min(k + round(POST * rate) + reach + 1, len(tr))
-            best[key] = (margin, np.array(tr.data[lo:hi], dtype=float), lo, centre, rate, len(tr))
+            pad = round(padding * rate)
+            lo, hi = k - round(PRE * rate) - pad, k + round(POST * rate) + pad + 1
+            if lo >= 0 and hi <= len(tr) and (name, codes, padding) not in held:  # the first that holds them all
+                held[name, codes, padding] = np.array(tr.data[lo:hi], dtype=float), centre - k, rate, pad
 del st, proc
-
-
-def window(name, component, padding):
-    """The samples around a pick on a component with ``padding`` (s) each side, its fractional offset,
-    the rate and the padding (samples); None when the window leaves the trace."""
-    held = best.get((name, component))
-    if held is None:
-        return None
-    _, data, first, centre, rate, npts = held
-    k = int(np.floor(centre + 0.5))
-    pad = round(padding * rate)
-    lo, hi = k - round(PRE * rate) - pad, k + round(POST * rate) + pad + 1
-    return (data[lo - first:hi - first], centre - k, rate, pad) if lo >= 0 and hi <= npts else None
 
 
 def obspy_lag(row):
@@ -140,7 +123,8 @@ def obspy_lag(row):
     functions, shifts, rates = [], [], set()
     pad = rate = None
     for component in COMPONENTS[row.phase]:
-        one, two = window(row.pick_id_1, component, 0), window(row.pick_id_2, component, MAX_LAG)
+        codes = (row.network, row.station, str(row.location), str(row.channel)[:2] + component)
+        one, two = held.get((row.pick_id_1, codes, 0.0)), held.get((row.pick_id_2, codes, MAX_LAG))
         if one is None or two is None:
             continue
         rates |= {one[2], two[2]}
@@ -223,6 +207,8 @@ for i in range(n):
         # the first window's samples that stay inside the second at every lag: pad to len - pad. The
         # lag is the second's delay behind the first, the sign of the cluster's
         f = correlate_template(b, a[pad:len(a) - pad], mode="valid", normalize="full", demean=True)
+        # and the other way round, as seis compares two windows of one length both ways and takes the mean
+        f = (f + correlate_template(a, b[pad:len(b) - pad], mode="valid", normalize="full", demean=True)[::-1]) / 2
         k = int(np.argmax(f))
         measured = 0 < k < len(f) - 1 and f[k] > 0  # a peak at max_lag, or no positive one, is not
         d, peak, how = refine(f, k) if measured else (np.nan, np.nan, "")

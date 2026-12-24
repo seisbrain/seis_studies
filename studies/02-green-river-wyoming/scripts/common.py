@@ -128,6 +128,34 @@ def read_event_stream(comcat_id):
     return obspy.Stream([tr for tr in obspy.read(str(f)) if tr.stats.network != "XH"])
 
 
+def one_sensor(stream):
+    """The records without the second sensor of HTU (location 02), the one station with two: pickers and
+    polarities take one sensor of a station."""
+    import obspy
+
+    return obspy.Stream([tr for tr in stream if (tr.stats.station, tr.stats.location) != ("HTU", "02")])
+
+
+# The analog telemetry of the EH channels stops at 934 counts or more in 1995 and at 1,883 or more in 2000,
+# by the channel: there the largest values pile up (eh_peaks in results/source_collapses.json). These limits
+# are a little below. Noise lies on top of the clipped records, so they have no flat part.
+EH_FULL_SCALE = {"uu50109970": 900.0, "uu50194715": 1850.0}
+
+
+def clipped(stream, comcat_id):
+    """Whether each record (raw counts) is clipped."""
+    from seis import source
+
+    telemetry = stream.select(channel="EH?") if comcat_id in EH_FULL_SCALE else []
+    others = [tr for tr in stream if not any(tr is x for x in telemetry)]
+    bad = {}
+    for records, full_scale in (telemetry, EH_FULL_SCALE.get(comcat_id)), (others, None):
+        if len(records):
+            flags = source.clipped_traces(records, full_scale=full_scale).clipped
+            bad |= {tr.id: bool(x) for tr, x in zip(records, flags, strict=True)}
+    return [bad[tr.id] for tr in stream]
+
+
 def tapered(spool, max_length=1.0):
     """Every record with its ends tapered over 5 % of its length, `max_length` (s) at most, as
     ObsPy's `taper(0.05, max_length=max_length)` does, whose tapers of n samples span n - 1 steps."""

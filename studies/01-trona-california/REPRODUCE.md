@@ -2,14 +2,14 @@
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/01-trona-california/. The raw data (about 830 MB) is not included: `data/SOURCE.md` lists every query and the terms of each source.
 
-The study ran on seis 0.0.1 at commit a7a89439b874649913c50de03e79bcd06cae4691. Later versions of seis renamed some of the functions these scripts call, so use that commit.
+The study ran on seis 0.0.1 at commit 7b33ba50f331f06ae796c0f90014bcf1226708f7. Later versions of seis renamed some of the functions these scripts call, so use that commit.
 
 1. Make a Python 3.14 environment with the versions in `environment.json` (installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@a7a89439b874649913c50de03e79bcd06cae4691" \
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@7b33ba50f331f06ae796c0f90014bcf1226708f7" \
        obspy==1.5.2 matplotlib==3.11.2
    ```
 
@@ -23,16 +23,27 @@ The study ran on seis 0.0.1 at commit a7a89439b874649913c50de03e79bcd06cae4691. 
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src fetch -q origin a7a89439b874649913c50de03e79bcd06cae4691
-   git -C seis-src checkout a7a89439b874649913c50de03e79bcd06cae4691
+   git -C seis-src fetch -q origin 7b33ba50f331f06ae796c0f90014bcf1226708f7
+   git -C seis-src checkout 7b33ba50f331f06ae796c0f90014bcf1226708f7
    SEIS_HYPODD=ON bash seis-src/scripts/build_reference.sh > /dev/null 2>&1 || echo "the reference build failed"
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"
    ```
 
    `scripts/run_all.sh` builds two more programs from `SEIS_SOURCE` into `build/`, experiments, not oracles, that test explanations of the differences:
 
-   - `scripts/39_build_hyp2000_double.sh`: hyp2000 with every real in double precision (`-freal-4-real-8`);
+   - `scripts/39_build_hyp2000_double.sh`: hyp2000 with every real in double precision (`-freal-4-real-8`) and its angle constants in full;
    - `scripts/47_build_growclust_f64.sh`: GrowClust the same way (`-fdefault-real-8 -fdefault-double-8`, with the two edits seis's own double-precision test build makes).
+
+   `HYPODD_F64_BIN_DIR` names a hypoDD with every real in double precision, built with the same two compiler flags (its source is not read or changed; keep the build output out of view, since compiler messages quote source lines):
+
+   ```bash
+   cmake -S seis-src -B hypodd-f64 -G Ninja -DCMAKE_BUILD_TYPE=Release -DSEIS_HYPODD=ON \
+     -DSEIS_HASH=OFF -DSEIS_HYPOINVERSE=OFF -DSEIS_NONLINLOC=OFF -DSEIS_GROWCLUST=OFF -DSEIS_CPS=OFF \
+     -DCMAKE_Fortran_FLAGS="-fdefault-real-8 -fdefault-double-8" \
+     -DFETCHCONTENT_SOURCE_DIR_HYPODD_UPSTREAM="$PWD/seis-src/build/reference/cmake/_deps/hypodd_upstream-src" > /dev/null 2>&1
+   cmake --build hypodd-f64 --target hypoDD > /dev/null 2>&1
+   export HYPODD_F64_BIN_DIR="$PWD/hypodd-f64/cmake/hypodd"
+   ```
 
 3. Run everything from this folder. It first fetches the catalogs, station metadata, faults and ruptures into `data/` (`scripts/00_fetch_data.sh`, the queries in `data/SOURCE.md`) and then the waveforms (`scripts/02b_download_waveforms.sh`); both skip files they already have. The services return what they hold today, so a few later-reviewed events can differ:
 

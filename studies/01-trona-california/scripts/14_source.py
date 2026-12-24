@@ -31,29 +31,18 @@ cat = load_tables(sys.argv[1] if len(sys.argv) > 1 else "tables_hypo")
 requested = pd.read_csv(ROOT / "data/waveform_requests/events.csv").set_index(
     "event_id"
 )
-record_starts = pd.to_datetime(requested.time).dt.tz_localize(None) - pd.Timedelta(
-    "10s"
-)
 mag_rows, fit_rows = [], []
 count = bad_count = 0
-# Records whose every sample lies beyond this many counts sit at the digitizer's rail. clipped_traces
-# looks for flat tops and passes them; they stay in, and the summary says what they do.
-RAIL = 7.9e6
-railed = set()
+bad_channels = set()
+# Counts, a little below where the digitizers stop: records stuck there have noise on top and no flat part.
+FULL_SCALE = 7.9e6
 response_seconds = 0.0
 for ids, raw in batches():
     count += int(raw.get_channels().n_records.sum())
-    flags = source.clipped_traces(raw)
-    bad_count += int(flags.clipped.sum())
-    starts = record_starts.loc[ids]
-    for patch in raw:
-        lowest = np.abs(patch.data).min(axis=-1)
-        event = (starts - patch.get_array("time")[0]).abs().idxmin()
-        for station, channel in zip(
-            np.asarray(patch.get_array("station"))[lowest > RAIL],
-            np.asarray(patch.get_array("channel"))[lowest > RAIL],
-        ):
-            railed.add((event, str(station), str(channel)))
+    flags = source.clipped_traces(raw, full_scale=FULL_SCALE)
+    bad = flags[flags.clipped]
+    bad_count += len(bad)
+    bad_channels |= set(bad.station + "." + bad.channel)
     st = without_clipped(raw, flags)
     start = time.time()
     vel = (
@@ -115,7 +104,9 @@ m0 = 10 ** (1.5 * mw.mw + 9.1)
 res = {
     "response_seconds": response_seconds,
     "raw_traces": count,
+    "full_scale": FULL_SCALE,
     "flagged": bad_count,
+    "flagged_channels": sorted(bad_channels),
     "ml": {
         "n": len(mlj),
         "median_diff": float(d.median()),
@@ -137,25 +128,6 @@ res = {
         "fc_Hz_median": float(mw.fc.median()),
     },
     "fits_status": fits.status.value_counts().to_dict(),
-}
-# what the railed records do: the spectral fits of their stations, and the events without those fits
-at_rail = pd.Series(
-    [(e, s) in {r[:2] for r in railed} for e, s in zip(fits.event_id, fits.station)],
-    index=fits.index,
-)
-without = source.source_parameters(fits[~at_rail]).set_index("event_id")
-without = without[without.mw_count >= 3]
-changed = (good.mw - without.mw.reindex(good.index)).abs()
-res["railed"] = {
-    "counts_beyond": RAIL,
-    "records": len(railed),
-    "channels": sorted({f"{s}.{c}" for _, s, c in railed}),
-    "fits": int(at_rail.sum()),
-    "good_fits": int((at_rail & (fits.status == 0)).sum()),
-    "events_with_mw_without_them": len(without),
-    "largest_mw_change_without_them": float(changed.max()),
-    "fc_Hz_median_without_them": float(without.fc.median()),
-    "stress_drop_MPa_median_without_them": float(without.stress_drop.median() / 1e6),
 }
 big = mw[mw.scsn >= 2.0]
 res["mw"]["M>=2"] = {

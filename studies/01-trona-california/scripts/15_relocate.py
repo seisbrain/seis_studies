@@ -82,7 +82,7 @@ summary["growclust"] = {
 }
 
 del kw, dt_g, ct, dup, cc, null
-# --- HypoDD: ph2dt catalog pairs + the same cc rows, the documented schedule for both kinds
+# --- HypoDD: ph2dt catalog pairs + the same cc rows, by LSQR: SVD takes 200 events at most
 dt_h = pd.concat([pd.read_pickle(OUT / "dt_ph2dt.pkl"), good], ignore_index=True)
 t0 = time.time()
 with warnings.catch_warnings(record=True) as w:
@@ -92,7 +92,7 @@ with warnings.catch_warnings(record=True) as w:
         inv,
         model,
         differential_times=dt_h,
-        iterations=hdd.DEFAULTS["iterations_both"],
+        solver="lsqr",
     )
 caught(w)
 print(f"HypoDD relocate_tables: {time.time() - t0:.1f} s")
@@ -105,7 +105,7 @@ with warnings.catch_warnings(record=True) as w:
         inv,
         model,
         differential_times=dt_h,
-        iterations=hdd.DEFAULTS["iterations_both"],
+        solver="lsqr",
     )
 caught(w)
 save_tables(hcat, "tables_hdd")

@@ -273,12 +273,13 @@ with tempfile.TemporaryDirectory() as tmp:
     own_given, own_terms, own_history = iterate(
         lambda d: original(d, MINE, True, tmp, f"own iteration {next(calls)}")[:2])
     own = {z: original(own_terms, z, False, tmp, f"own free from {z:g}")[1] for z in TRIALS}
-ties, chosen = {}, {}  # events with tied trial depths; the trial depth the original's composite takes
+ties, chosen = {}, {"original": {}, DOUBLED: {}}  # events with tied trial depths; the one each original's composite takes
 for name in ("elev", "terms"):
     parts = [runs["original"][f"free_{name} from {z:g}"] for z in TRIALS]
     runs["original"][f"free_{name}"], src = best(parts)
-    chosen[f"free_{name}"] = {e: TRIALS[k] for e, k in src.items()}
-    runs[DOUBLED][f"free_{name}"], _ = best([runs[DOUBLED][f"free_{name} from {z:g}"] for z in TRIALS])
+    chosen["original"][f"free_{name}"] = {e: TRIALS[k] for e, k in src.items()}
+    runs[DOUBLED][f"free_{name}"], src = best([runs[DOUBLED][f"free_{name} from {z:g}"] for z in TRIALS])
+    chosen[DOUBLED][f"free_{name}"] = {e: TRIALS[k] for e, k in src.items()}
     # events whose printed RMS ties between trial depths that end in different places
     tied = 0
     for eid in runs["original"][f"free_{name}"].index:
@@ -295,16 +296,20 @@ for name in ("elev", "terms"):
 runs[SEIS] = {label: tab for label, (_, tab) in seis_runs.items()}
 seis_catalogs = {label: catalog for label, (catalog, _) in seis_runs.items()}
 # --- Event by event, against the tolerances of seis's differential tests of the port ------------
-# (crates/seis-hypoinverse/PORTING.md, "Tolerances", default mode, as in study 09): readings are
-# compared when either program weights them 0.1 or more; the error-axis comparison is left out (the
-# tables have no axes), and so is the rule's first case, which needs the true hypocentre. One table
-# for every run and mode, so that the steps compare: PORTING.md's limits for free depths in the
-# default mode. Its limits for fixed depths are looser (RMS 0.012 s, residual 0.03 s, weight 0.12)
-# and those for legacy mode tighter (epicentre 0.05 km, origin time 0.01 s); neither is applied.
+# (crates/seis-hypoinverse/PORTING.md, "Tolerances"): readings are compared when either program
+# weights them 0.1 or more; the error-axis comparison is left out (the tables have no axes), and so
+# is the rule's first case, which needs the true hypocentre.
 TOL = dict(epicentre_km=0.1, depth_below_model_top_km=0.1, depth_below_sea_level_km=0.1 + 0.005 + 0.0005,
            datum_m=0.5, origin_time_s=0.015, rms_s=0.006, erh_km="0.015 km + 3 %", erz_km="0.015 km + 3 %",
            remark="equal", weighted_p=2, weighted_s=2, gap_deg=2, closest_km=0.6, residual_s=0.025, weight=0.04,
            distance_km=0.1, azimuth_deg=2, takeoff_deg=2)
+# what PORTING.md states otherwise for legacy mode, which has the original's truncations; the original against
+# its double-precision build is held to these too
+TOL_LEGACY = TOL | dict(epicentre_km=0.05, depth_below_sea_level_km=0.1 + 0.005, datum_m=0, origin_time_s=0.01,
+                        weighted_p=1, weighted_s=1, gap_deg=1, residual_s=0.03, weight=0.02)
+# and for fixed depths, where residuals are large and weights lie on the residual taper
+TOL_FIXED = TOL | dict(rms_s=0.012, residual_s=0.03, weight=0.12)
+TOL_LEGACY_FIXED = TOL_LEGACY | dict(rms_s=0.012, residual_s=0.03, weight=0.03)
 
 
 _readings = {}
@@ -348,6 +353,8 @@ def mode_readings(mode, label, eid):
 def compare(mode, first, second):
     """Rows of every solution of the runs of ``first`` against those of ``second``, as ``mode``."""
     for label in runs["original"]:
+        fixed = label in CONFIGS and CONFIGS[label][2]
+        tol = ((TOL_FIXED if fixed else TOL) if mode in (SEIS, FILES) else TOL_LEGACY_FIXED if fixed else TOL_LEGACY)
         a_tab, b_tab = runs[first][label], runs[second][label]
         for eid in b_tab.index.union(a_tab.index):
             if eid not in b_tab.index or eid not in a_tab.index:
@@ -381,7 +388,7 @@ def compare(mode, first, second):
                     distance_km=float((both.distance_km - both.distance_km_o).abs().max()),
                     azimuth_deg=float(((both.azimuth - both.azimuth_o + 180) % 360 - 180).abs().max()),
                     takeoff_deg=float((both.takeoff - both.takeoff_o).abs().max()))
-            limit = dict(TOL, erh_km=0.015 + 0.03 * np.nan_to_num(b.horizontal_uncertainty) / 1000,
+            limit = dict(tol, erh_km=0.015 + 0.03 * np.nan_to_num(b.horizontal_uncertainty) / 1000,
                          erz_km=0.015 + 0.03 * np.nan_to_num(b.depth_uncertainty) / 1000)
             beyond = [k for k, v in observed.items() if (not v if k == "remark" else v > limit[k] + 1e-12)]
             rule = dict(  # the tolerances' rule for an event outside them ("diverged"), second case
@@ -390,7 +397,7 @@ def compare(mode, first, second):
                 no_unmatched_reading=unmatched == 0,
                 within_1_5_km_2_km_0_1_s=epi <= 1.5 and observed["depth_below_model_top_km"] <= 2
                 and observed["origin_time_s"] <= 0.1,
-                same_remark=observed["remark"], rms_at_most_1_2_times_plus_tolerance=a.standard_error <= 1.2 * b.standard_error + 0.006,
+                same_remark=observed["remark"], rms_at_most_1_2_times_plus_tolerance=a.standard_error <= 1.2 * b.standard_error + tol["rms_s"],
                 erh_erz_within_40_percent=erh <= 0.4 * np.nan_to_num(b.horizontal_uncertainty) / 1000 + 0.015
                 and erz <= 0.4 * np.nan_to_num(b.depth_uncertainty) / 1000 + 0.015)
             # the same hypocentre, origin time and RMS as the original prints them (0.01 minute, 0.01 km, 0.01 s)
@@ -424,19 +431,19 @@ def restart_moves(label, eid):
                 or abs(a.standard_error - b.standard_error) > TOL["rms_s"])
 
 
-def rms_tie(run, eid):
-    """Whether a free run's composite takes another trial depth in seis than in the original, only
-    because the original prints its RMS to 0.01 s: there the two depths tie, and the solutions from
-    seis's are within the tolerances, diverged or explained. seis compares its RMS in full."""
-    a, taken = runs[SEIS][run].loc[eid], chosen[run][eid]
+def rms_tie(run, eid, first, second, agrees):
+    """Whether a free run's composite takes another trial depth in ``first`` (seis) than in ``second``
+    (the original), only because the original prints its RMS to 0.01 s: there the two depths tie, and
+    ``agrees`` holds for seis's solution from its depth. seis compares its RMS in full."""
+    a, taken = runs[first][run].loc[eid], chosen[second][run][eid]
     for z in TRIALS:
         label = f"{run} from {z:g}"
-        tab = runs[SEIS][label]
+        tab = runs[first][label]
         if eid in tab.index and (tab.loc[eid, ["latitude", "longitude", "model_depth", "standard_error"]]
                                  == a[["latitude", "longitude", "model_depth", "standard_error"]]).all():
-            theirs_ = runs["original"][label]
-            return (z != taken and eid in theirs_.index and single.get((label, eid), "not explained") != "not explained"
-                    and theirs_.standard_error[eid] == runs["original"][run].standard_error[eid])
+            theirs_ = runs[second][label]
+            return (z != taken and eid in theirs_.index and agrees((label, eid))
+                    and theirs_.standard_error[eid] == runs[second][run].standard_error[eid])
     return False
 
 
@@ -448,7 +455,7 @@ def explanation(row):
     is due to the files' rounding where seis's default mode gets there on those files too, and
     otherwise to the documented deviations that legacy mode reverts; or within them or diverged there
     against the original compiled in double precision (the original's precision: it alone separates
-    the two)."""
+    the two), a composite also through a tie of that one's printed RMS."""
     if row.located_by == "both" and row.within:
         return "within"
     if row.located_by == "both" and row.diverged:
@@ -458,12 +465,12 @@ def explanation(row):
         far = row.event_id in runs[FILES][row.run].index and runs[FILES][row.run].stopped_far[row.event_id]
         agrees = key in settled[FILES] | settled[LEGACY] | settled[MATCHED]
         return "stopped far, left out by seis" if far and agrees else "not explained"
-    if composite(row.run) and rms_tie(*key):
+    if composite(row.run) and rms_tie(*key, SEIS, "original", lambda k: single.get(k, "not explained") != "not explained"):
         return "a tie of the original's printed RMS"
     if key in settled[LEGACY]:
         return ("the files' rounding" if key in settled[FILES] else
                 "the files' rounding and the deviations legacy mode reverts")
-    if key in settled[MATCHED]:
+    if key in settled[MATCHED] or composite(row.run) and rms_tie(*key, LEGACY, DOUBLED, settled[MATCHED].__contains__):
         return "the original's precision"
     return "not explained"
 
@@ -552,7 +559,9 @@ report = {"settings": dict(commands=COMMANDS, trial_depths=list(TRIALS), scan_de
               "largest_term_difference_s": float(max(abs(TERMS.get(k, 0.0) - own_terms.get(k, 0.0))
                                                      for k in set(TERMS) | set(own_terms))),
               "terms_compared": len(set(TERMS) | set(own_terms))},
-          "tolerances": [dict(criterion=k, tolerance=v if isinstance(v, str) else f"<= {v}") for k, v in TOL.items()],
+          "tolerances": [dict(mode=m, criterion=k, tolerance=v if isinstance(v, str) else f"<= {v}")
+                         for m, t in (("default", TOL), ("legacy", TOL_LEGACY), ("default, fixed depth", TOL_FIXED),
+                                      ("legacy, fixed depth", TOL_LEGACY_FIXED)) for k, v in t.items()],
           "summary": summary,
           "deep_events_rms": deep,
           "deep_events_rms_largest_difference_s": float(max(

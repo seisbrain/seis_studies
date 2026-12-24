@@ -296,7 +296,9 @@ PARAMETERS = {  # SourceSpec's name: (seis's column, logarithmic average, seis's
 
 def averages(table, cfg):
     """SourceSpec's `compute_summary_statistics` (outliers beyond `nIQR`, weighted means) of seis's
-    station values and their uncertainties, per event: seis's averaging stage, on seis's input."""
+    station values and their uncertainties, per event: seis's averaging stage, on seis's input. A
+    value without an upper bound (Q where the interval of t* reaches 0) is left out before, as seis
+    does (PORTING.md, difference 33)."""
     rows = []
     for event, group in table[table.status == 0].groupby("event_id", sort=False):
         output = ssp_data_types.SourceSpecOutput()
@@ -307,6 +309,8 @@ def averages(table, cfg):
                 lower = getattr(r, column + "_lower", np.nan) / scale  # seis's energy has none
                 upper = getattr(r, column + "_upper", np.nan) / scale
                 if column in ("energy", "apparent_stress") and r.energy_status != 0:
+                    value = lower = upper = np.nan
+                if np.isposinf(upper):
                     value = lower = upper = np.nan
                 par[name] = ssp_data_types.SpectralParameter(name, value=value, lower_uncertainty=lower,
                                                              upper_uncertainty=upper)

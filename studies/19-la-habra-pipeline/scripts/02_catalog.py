@@ -73,7 +73,7 @@ events.picks[["event_id", "resource_id", "station", "phase_hint", "time"]].to_cs
     OUT / "assignments.csv", index=False
 )
 elapsed("association")
-located = hypo.locate(events, inv, model, trial_depth=6000.0)
+located = hypo.locate(events, inv, model)
 origins(located, "hypo")
 elapsed("location")
 st = seis.spool(DATA / "waveforms.mseed")
@@ -83,7 +83,7 @@ for event in core.to_catalog(located):
     for phase in ("P", "S"):
         windows.extend(wf.trim_to(st, event, phase=phase, pre=2.0, post=3.0))
 filtered = seis.Spool(windows).pass_filter(time=(2.0, 12.0)).load()
-ct = locate.catalog_differential_times(located).assign(cc=0.0)
+ct = locate.catalog_differential_times(located)
 cc = wf.correlation_differential_times(
     located, filtered, pre=0.25, post=0.75, max_lag=0.2
 )
@@ -93,6 +93,7 @@ relocated = grow.relocate(
     inv,
     model,
     differential_times=pd.concat([ct, strong]),
+    fill_cc=0.0,  # the coefficients alone rank the pairs
     min_cc=0.6,
     min_good=3,
     seed=1,
@@ -137,18 +138,17 @@ solutions.focal_mechanisms.query("preferred")[
 elapsed("mechanisms")
 
 
-def velocity_records(raw, inventory, hh=False):
-    good, clipped, flat = [], 0, 0
+def velocity_records(raw, inventory, full_scale=None):
+    good, clipped = [], 0
     for patch in raw:
-        flat_tops = source.clipped_traces(patch).clipped.to_numpy()
-        bad = flat_tops | (hh and np.abs(patch.data).max(axis=1) >= 8e6)
-        clipped, flat = clipped + int(bad.sum()), flat + int(flat_tops.sum())
+        bad = source.clipped_traces(patch, full_scale=full_scale).clipped.to_numpy()
+        clipped += int(bad.sum())
         if not bad.all():
             good.append(patch.select(channel=~bad))
     vel = seis.Spool(good).remove_response(
         inventory, output="VEL", pre_filt=(0.1, 0.2, 25, 35)
     )
-    return vel.load(), clipped, flat
+    return vel.load(), clipped
 
 
 rows = []
@@ -156,7 +156,7 @@ for e in core.to_catalog(located):
     t = e.preferred_origin().time
     # The samples nearest to the ends, as ObsPy's `slice` takes them (100 Hz records).
     raw = st.select(time=tuple(np.datetime64((t + s).ns, "ns") for s in (-15.005, 45.005)))
-    vel, bad, flat = velocity_records(raw, inv, hh=True)
+    vel, bad = velocity_records(raw, inv, full_scale=8e6)  # the HH recorders' limit, in counts
     wa = source.wood_anderson(vel)
     ml = source.local_magnitudes(e, inv, wa)
     m = next((m for m in ml.magnitudes if m.magnitude_type == "ML"), None)
@@ -164,7 +164,6 @@ for e in core.to_catalog(located):
         dict(
             event_id=str(e.resource_id),
             clipped=bad,
-            flat=flat,
             ml=m.mag if m else None,
             stations=m.station_count if m else 0,
         )
@@ -183,7 +182,7 @@ inside = [
     and r["ml"] is not None
 ]
 main = located.select([max(inside, key=lambda r: r["ml"])["event_id"]])
-vel, clipped, _ = velocity_records(hn, hn_inv)
+vel, clipped = velocity_records(hn, hn_inv)
 spec = source.spectra(main, vel, window_length=12.0, freqmin=0.3, freqmax=20.0)
 fits = source.fit_spectra(main, hn_inv, model, spec)
 fits.to_csv(OUT / "fits.csv", index=False)
@@ -195,7 +194,6 @@ elapsed("moment_magnitude")
             seconds=times,
             octo=options,
             hash=yhs,
-            trial_depth=6000,
             vp_vs=1.73,
             windows=len(windows),
             catalog=len(ct),

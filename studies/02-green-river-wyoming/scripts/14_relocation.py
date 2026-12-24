@@ -96,7 +96,7 @@ summ = {
     "cc_ge_0.7_stations": cc_good.station.value_counts().head(10).to_dict(),
 }
 # GrowClust: rank pairs by the measured correlations; catalog times move events but do not merge clusters
-dt_all = pd.concat([ct.assign(cc=0.0), cc], ignore_index=True)
+dt_all = pd.concat([ct, cc], ignore_index=True)
 res = {}
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
@@ -106,6 +106,7 @@ with warnings.catch_warnings(record=True) as w:
             inv,
             model,
             differential_times=dt_all,
+            fill_cc=0.0,
             min_cc=0.7,
             max_pair_station_distance=200000.0,
         )
@@ -116,8 +117,9 @@ with warnings.catch_warnings(record=True) as w:
             sub,
             inv,
             model,
-            differential_times=dt_all.assign(cc=dt_all.cc.where(dt_all.kind == "cc")),
+            differential_times=dt_all,
             max_centroid_distance=200000.0,
+            solver="lsqr",  # SVD, the default, relocates 4 of the 81 (hypodd_svd below)
         )
     except Exception as e:
         summ["hypodd_error"] = f"{type(e).__name__}: {e}"[:400]
@@ -181,6 +183,16 @@ if fam is not None:
         fam.traces.cluster.value_counts().head(8).to_dict()
     )
 summ["warnings"] = sorted(set(caught))[:15]
+# HypoDD with its default solver, SVD, which takes no damping: why the study uses LSQR
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore")
+    svd = hdd.relocate_tables(
+        sub, inv, model, differential_times=dt_all, max_centroid_distance=200000.0
+    )
+summ["hypodd_svd"] = {
+    "relocated": int(svd.relocated.sum()),
+    "left_out": svd[~svd.relocated].reason.value_counts().to_dict(),
+}
 pickle.dump(
     {"ct": ct, "cc": cc, "results": res, "family": fam, "ids": ids, "windows": win},
     open(OUT / "relocation.pkl", "wb"),
