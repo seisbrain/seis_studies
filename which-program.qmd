@@ -15,7 +15,7 @@ Most numbers here come from the studies tagged Synthetic: made-up earthquakes wh
 | Job | Take | Tested on |
 |---|---|---|
 | [Picking and association](#picking) | PhaseNet, with Octo or REAL | made-up and real records |
-| [Detection](#detection) | subspaces for some 20 known events, single templates for many hundred | made-up and real records |
+| [Detection](#detection) | each known event a template; subspaces for some 20 known events do as well | made-up and real records |
 | [Location](#location) | with layers either Hypoinverse or NonLinLoc, with a 3D model NonLinLoc | made-up picks |
 | [Relocation](#relocation) | HypoDD or GrowClust, with delays from correlation | made-up picks and delays |
 | [Mechanisms and moment tensors](#mechanisms) | HASH for first motions, ISOLA for waveforms: not compared yet | real data, HASH only |
@@ -41,24 +41,24 @@ Most numbers here come from the studies tagged Synthetic: made-up earthquakes wh
 
 - **Another network gave another order.** At [Hengill, Iceland](studies/35-hengill-records-to-catalog/index.qmd#losses), PhaseNet with Octo found 41 of the operator's 127 events on a day with a swarm, and EQTransformer 54; on a quiet day it was 22 and 16 of 33. FilterPicker found 61 on the first day, but a median 2.1 km from the operator's epicentres.
 - **For small, near events recorded at 200 samples a second,** try giving the picker the records at half speed, and check it on an hour that you know. At Hengill PhaseNet then found 87 and 29 of the operator's events, and 15 and 21 that are not in the operator's list, instead of 5 and 6. Half speed was chosen on another day of that network, with the operator's list at hand.
-- **What is stated is no guide to what is true.** Of PhaseNet's P picks with a probability near 0.5, 38 % were true in the quiet hours and 29 % in the busy ones. FilterPicker's stated uncertainty held the true time of 1 to 3 % of the arrivals it found.
+- **PhaseNet's probability is not the share of true picks, and FilterPicker's stated uncertainty is far too small.** Of PhaseNet's P picks with a probability near 0.5, 38 % were true in the quiet hours and 29 % in the busy ones. FilterPicker's stated uncertainty held the true time of 1 to 3 % of the arrivals it found.
 
 ## Detection: more events like the known ones {#detection}
 
 | `detect.make_detectors` with | Made-up swarm: events found | Wrong | Half are found at magnitude | Real aftershocks: found of 2,757 published | False, by the study's count |
 |---|---|---|---|---|---|
 | Triggers instead, for comparison | 129 | 4 | 1.1 | | |
-| its defaults: subspaces of alike events | 1,698 | 3 | −0.1 | 13 % | 0.7 % |
+| `min_cc=0.5`: subspaces of alike events | 1,698 | 3 | −0.1 | 13 % | 0.7 % |
 | `min_cc=1.0`: each known event a template | 1,807 | 4 | −0.2 | 38 % | 0.5 % |
 | `min_cc=1.0`, `false_alarm_rate=100` | not run | | | 47 % | 0.8 % |
 
 : Left, five made-up swarms of a day, where three stations had to agree ([study 23](studies/23-synthetic-swarm/index.qmd#found)). Right, two days at Borrego Springs, where five had to; the published catalog is not the truth, and the study finds its own count of false events too strict ([study 34](studies/34-borrego-springs-detection/index.qmd)). {#tbl-detection}
 
-**With some 20 known events the defaults did as well as single templates; with some 1,000, `min_cc=1.0` found three times as many.** So the two studies disagree on the defaults, and nothing in between was tried. At one station of Borrego Springs 841 of 1,001 known events fell into one group, whose detector then missed small events.
+**Make each known event a template (`min_cc=1.0`).** With some 20 known events, in the swarms, subspaces (`min_cc=0.5`) did as well. With some 1,000, at Borrego Springs, single templates found three times as many of the published events: at one station 841 of 1,001 known events fell into one group, whose detector then missed small ones. Nothing in between was tried.
 
 - **Magnitudes** of the new events scattered by 0.07 with subspaces (stated: 0.09) and by 0.14 with single templates (stated: 0.06).
 - **For b, use the fuller catalog.** In the swarms b was within 0.13 of the truth with it, and up to 0.7 off with the triggers' events.
-- **Another way found more at Borrego Springs:** averaging the correlations of all stations, as the authors of the published catalog did, found 61 %. seis does not have it. With `max_time_difference=0.5` as a third option, and four stations in place of five, seis found 56 %.
+- **More can be found at Borrego Springs.** With the options of the last row, seis reached 56 % when the stations' origin times had to agree within 0.5 s (`max_time_difference=0.5`), as four stations were then enough. The authors of the published catalog average the correlations of all stations before they look for events. That way, which seis does not have, found 61 % at the same stations.
 
 ## Location {#location}
 
@@ -140,7 +140,7 @@ On real records there is no truth to check against. For two [Ridgecrest aftersho
 
 : Percentage points, from daily autocorrelations at 1 to 7 Hz ([study 17](studies/17-ridgecrest-dvv/index.qmd)). The true drops are unknown. {#tbl-dvv}
 
-**No method is shown to be better.** Run more than one: at CLC they disagree, as the day from which the drop is measured was an outlier in stretching and MWCS but not in WCC. At SRT they agree, but the drop was too small to count as a detection. There is no made-up test yet, `dvv.dtw` was not run, and the study does not say whether the stated errors hold.
+**No method is shown to be better.** Run more than one. At SRT the three agree, but the drop was too small to count as a detection. At CLC they disagree. The drop is measured from 5 July, the day before the earthquake, and on that day stretching and MWCS gave unusually high values and WCC did not. So the drop by stretching, at least, is probably too large. There is no made-up test yet, `dvv.dtw` was not run, and the study does not say whether the stated errors hold.
 
 ## Surface waves and S velocity {#surface}
 
@@ -156,5 +156,5 @@ On real records there is no truth to check against. For two [Ridgecrest aftersho
 **Take shots for the top metres, noise on a line for what is below, and both if you can** (`patch.dispersion_phase_shift`, `surface.pick_dispersion`, `surface.invert_dispersion`). Start the inversion from two models: where they differ by more than their errors, one is usually wrong.
 
 - **Noise from one side** made the curve 13 % too fast with a stated error of 1.7 %, and no warning tells.
-- **Two stations (`surface.measure_dispersion`):** next to nothing over 1 km of soil. Between 20 stations [in Utah](studies/32-utah-ambient-noise/index.qmd), at periods of 8 to 20 s, the median difference from published velocities was about 0.1 %, but seis was sure of only 162 of 402. That compares two methods on much the same noise.
-- **Real shots:** at [Hornsby Bend](studies/31-hornsby-bend-surface-waves/index.qmd) the largest gain over the defaults came from `normalize=None` with all shots at once.
+- **Two stations (`surface.measure_dispersion`):** next to nothing over 1 km of soil. It did better between 20 stations [in Utah](studies/32-utah-ambient-noise/index.qmd), at periods of 8 to 20 s. Of 402 published velocities there, seis gave 162 that it was sure of, and these differ from the published ones by about 0.1 % in the median. For the other 240 it gave none, or one that it was not sure of. This compares two methods on much the same noise, not with a truth.
+- **Real shots:** at [Hornsby Bend](studies/31-hornsby-bend-surface-waves/index.qmd) the largest gain came from imaging all shots at once with their amplitudes kept (`normalize=None`), where otherwise every channel counts alike.
