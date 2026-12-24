@@ -1,6 +1,6 @@
 ---
 title: "Synthetic: a known velocity change (dv/v)"
-finding: "Averaged over ten days and six pairs of stations, all four methods found a sudden drop of 0.19 % within 0.005 %. From one day and one pair, stretching was the most exact, 0.009 % off in the median; but with noise whose frequencies move with the season, and without whitening, it saw a yearly swing where nothing changed."
+finding: "Averaged over ten days and six pairs of stations, all four methods found a sudden drop of 0.19 % within 0.005 %. From one day and one pair, stretching was the most exact, 0.009 % off in the median, and its stated errors were about right. Noise whose frequencies move with the season gave false changes only where it was not whitened."
 subtitle: "Made-up noise over known ground"
 description: "Changes of the velocity from 0.01 to 5 %, everywhere or in the top layer, and none at all under noise that changes with the season: which dv/v method finds what, and whether the stated errors hold the truth."
 region: "One made-up section"
@@ -9,15 +9,15 @@ synthetic: true
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`e967691`](https://github.com/seisbrain/seis/commit/e967691adfdfa0b2a1fd3933362f2f9a3315e2f8) on 24 December 2026, and is shown as it came out. What it met in seis is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`73e0acc`](https://github.com/seisbrain/seis/commit/73e0accf98300280db145df4ac0f8c1b4f865a05) on 24 December 2026, and is shown as it came out. Two faults that a first run had met are repaired in it, and one is open. They and the friction are [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/27-synthetic-dvv/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/27-synthetic-dvv/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/data/SOURCE.md).
 
 | Method | Error of one day: median, worst tenth | Truth inside the stated error (68 % expected) | Smallest change told from none | Largest change still right | False yearly swing, noise not whitened | Take it |
 |------|------|------|-----|-----|------|----------|
-| `stretching` | 0.009 %, 0.022 % | 55 % | 0.05 % | 5 % | 0.021 % | first, on whitened noise |
-| `mwcs` | 0.011 %, 0.028 % | 74 % | 0.1 % | 2 % | 0.004 % | beside it: if the two disagree, suspect the noise |
+| `stretching` | 0.009 %, 0.022 % | 73 % | 0.05 % | 5 % | 0.009 % | first, on whitened noise |
+| `mwcs` | 0.011 %, 0.028 % | 74 % | 0.1 % | 2 % | 0.004 % | beside it, for changes up to 2 %; and where you can't whiten |
 | `wcc` | 0.019 %, 0.049 % | 48 % | 0.1 % | 0.5 % | 0.003 % | only where the change is surely below its `max_dvv` |
 | `dtw` | 0.027 %, 0.070 % | 80 % | 0.2 % | 5 % | jumps of up to 13 % | to check a change of 1 % or more |
 
@@ -40,14 +40,14 @@ Which of them finds how much of a change, from which size on, and do their state
 
 - **A change everywhere** of 0.05 to 0.1 % shows in a single day, with every method but `dtw`. The sudden drop of 0.19 % came out as 0.18 to 0.19 % with all four, averaged over ten days.
 - **Large changes.** `mwcs` reads too little from 2 % on: 2.5 % for 3 %, and 0.6 % for 5 %. `wcc` reads about nothing for 2 % and more. Neither says so.
-- **The stated errors** of `stretching` and `wcc` are too small: they would have to be 1.3 and 1.5 times as large. Those of `mwcs` are about right. `dtw` states one sample over the lags, whatever the noise.
+- **The stated errors** of `stretching` and `mwcs` are about right. Those of `wcc` are too small: they would have to be 1.5 times as large. `dtw` states one sample over the lags, whatever the noise.
 - **A change in the top 200 m alone** came out as an eighth to a half of its size: the higher the frequency, the more. The methods agree with each other, and none can tell you the change of the layer.
-- **The trap.** Nothing changed but the noise. After `whiten`, all four rightly saw nothing. Without it, `stretching` saw a yearly swing two thirds as large as the true one of the other case. The larger part of that is made by seis itself, by how it reads the waveform between its samples ([below](#between)).
+- **The trap.** Nothing changed but the noise. After `whiten`, all four rightly saw nothing. Without it, `stretching` saw a yearly swing a third as large as the true one of the other case, `mwcs` and `wcc` one of a seventh or less, and `dtw` jumped by up to 13 %.
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: SeisDvv.jl 0f8fa8f — differs: seis defect
+## Oracle: SeisDvv.jl 0f8fa8f — differs: documented deviation
 
-On 264 fits for each method, `stretching`, `wcc` and `dtw` agree with SeisDvv.jl, the program they are modelled on, within the tolerance ([section 3](#sizes)); `mwcs` does in the 110 fits in which no window is a cycle apart. In the trap, `stretching` of seis is 0.045 % off in the median where SeisDvv is 0.013 % off ([section 6](#trap)).
+On 264 fits for each method, `stretching`, `wcc` and `dtw` agree with SeisDvv.jl, the program they are modelled on, within the tolerance ([section 3](#sizes)); `mwcs` does in the 110 fits in which no window is a cycle apart. In the trap without whitening, `stretching` is 0.018 % off in the median and SeisDvv 0.013 %, as the two read and search the waveform in different ways ([section 6](#trap)).
 :::
 
 ## 1. Data
@@ -75,24 +75,24 @@ On 264 fits for each method, `stretching`, `wcc` and `dtw` agree with SeisDvv.jl
 2. The first 30 days, stacked, are the reference.
 3. `pass_filter` to 0.5 to 2 Hz, then the four methods on the lags of 15 to 50 s, both sides, with windows of 10 s.
 
-Two settings are not the defaults, as the guide advises: `b=10` for `dtw`, and for `wcc` the largest `max_dvv` that its warning calls safe, about 0.9 % here. The others search up to 10 %.
+All settings are the defaults. `wcc` has none for `max_dvv`, the largest change to look for, and gets the largest that its warning calls safe, about 0.9 % here. The others search up to 10 %.
 
-**The check without noise.** The methods must find 0.01, 0.1 and 0.5 % in clean correlations, or the study stops ([`results/baseline.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/baseline.csv)). `stretching` is at most 0.0005 % off, `mwcs` and `wcc` 0.011 %, `dtw` 0.017 %. The limit is 0.01 % or a twentieth of the change, and one sample over the lags for `dtw`. It was 0.01 % alone at first; `mwcs` failed that at 0.5 %, and the limit was changed.
+**The check without noise.** The methods must find 0.01, 0.1 and 0.5 % in clean correlations, or the study stops ([`results/baseline.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/baseline.csv)). `stretching` is at most 0.0005 % off, `mwcs` 0.011 %, `wcc` 0.009 % and `dtw` 0.017 %. The limit is 0.01 % or a twentieth of the change, and one sample over the lags for `dtw`. It was 0.01 % alone at first; `mwcs` failed that at 0.5 %, and the limit was changed.
 
 **Your own ground:** put your ground, stations, change and noise into [`scripts/case.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/scripts/case.py) and run the study again.
 
 ## 2. What was expected {#expected}
 
-The left column was written before the first run. After that run three things were changed: the lags begin at 15 s and not at 10 s ([section 3](#sizes) says why), the sizes go up to 5 and not 3 %, and `stretching` ran again with 100 samples a second, to find out why it keeps away from zero ([section 6](#between)).
+The left column was written before the first run. After that run two things were changed: the lags begin at 15 s and not at 10 s ([section 3](#sizes) says why), and the sizes go up to 5 and not 3 %. That run was on an older seis; what is different since is [below](#bugs).
 
 | Expected | What came out |
 |---|---|
 | A change everywhere, one day of noise: `stretching` best, error near 0.01 %; `mwcs` and `wcc` 2 to 3 times that; `dtw` some 0.1 %. | **Mostly right.** `stretching` 0.009 %, `mwcs` hardly more, `wcc` twice that. `dtw` is better, 0.027 %. |
 | Smallest change seen: 0.02 % with `stretching`, 0.05 % with `mwcs` and `wcc`, 0.2 % with `dtw`. | **Too hopeful** by a factor of 2 to 2.5, but for `dtw`: 0.05, 0.1, 0.1 and 0.2 %. |
 | `mwcs` slips from about 1 % on, without a warning; `wcc` finds nothing beyond its `max_dvv`; `stretching` and `dtw` follow to 3 %. | **Right, but later and worse.** `mwcs` slips after 2 %. `wcc` warns at 1 % and then no more. The other two follow to 5 %. |
-| Stated errors about right for `stretching`, too small for `mwcs` and `wcc` (the truth inside in some 50 %), too large for `dtw`. | **Wrong** for the first two: 55 % and 74 %. **Right** for the others: 48 % and 80 %. |
-| The top layer: all methods agree, none gives the change of the layer. 2 to 4 Hz shows about half of it, 0.5 to 1 Hz a tenth, late lags less than early ones. | **Right,** but for the lags: early and late ones show about the same. |
-| The trap: without whitening `stretching` shows a false swing as large as the true one, 0.03 %, and `mwcs` a third of it. With whitening it nearly vanishes. | **Mostly right:** 0.021 and 0.004 %, and 0.001 % after whitening. Not expected: `dtw` jumps by up to 13 %, and most of the false swing of `stretching` is made by seis. |
+| Stated errors about right for `stretching`, too small for `mwcs` and `wcc` (the truth inside in some 50 %), too large for `dtw`. | **Right** for `stretching`, `wcc` and `dtw`: 73, 48 and 80 %. **Wrong** for `mwcs`, whose errors are about right too: 74 %. |
+| The top layer: all methods agree, none gives the change of the layer. 2 to 4 Hz shows about half of it, 0.5 to 1 Hz a tenth, late lags less than early ones. | **Right,** but for the lags: late ones show less at 2 to 4 Hz alone, by about a tenth. |
+| The trap: without whitening `stretching` shows a false swing as large as the true one, 0.03 %, and `mwcs` a third of it. With whitening it nearly vanishes. | **Right in kind, but smaller:** 0.009 and 0.004 %, and 0.001 % after whitening. Not expected: `dtw` jumps by up to 13 %. |
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — a comparison with expectations, not a computation
@@ -102,7 +102,7 @@ The numbers are those of the sections below, whose callouts compare them with ot
 
 ## 3. How small, how large {#sizes}
 
-![Error of one day against the size of the change, and how often the stated error holds the truth. Below 1 % the error does not depend on the size. Then wcc fails first, and mwcs after 2 %.](fig/sizes.png){#fig-sizes fig-alt="Top: median error over true change from 0.01 to 5 %, both on logarithmic axes. Stretching stays near 0.01 % throughout. Mwcs stays near 0.01 % up to 0.5 % and rises to 0.08 % at 2 % and 4.4 % at 5 %. Wcc stays near 0.02 % up to 0.5 % and lies on the line of an error as large as the change from 1 % on. Dtw stays near 0.025 % up to 1 % and rises to 0.24 % at 5 %. Bottom: share of the truth inside the stated error, 44 to 60 % for stretching, 67 to 81 % for mwcs up to 2 % and then falling to 0, 43 to 49 % for wcc and 0 from 1 % on, 73 to 85 % for dtw up to 1 % and then falling."}
+![Error of one day against the size of the change, and how often the stated error holds the truth. Below 1 % the error does not depend on the size. Then wcc fails first, and mwcs after 2 %.](fig/sizes.png){#fig-sizes fig-alt="Top: median error over true change from 0.01 to 5 %, both on logarithmic axes. Stretching stays near 0.01 % throughout. Mwcs stays near 0.01 % up to 0.5 % and rises to 0.08 % at 2 % and 4.4 % at 5 %. Wcc stays near 0.02 % up to 0.5 % and lies on the line of an error as large as the change from 1 % on. Dtw stays near 0.025 % up to 1 % and rises to 0.24 % at 5 %. Bottom: share of the truth inside the stated error, 63 to 79 % for stretching, 67 to 81 % for mwcs up to 2 % and then falling to 0, 43 to 49 % for wcc and 0 from 1 % on, 73 to 85 % for dtw up to 1 % and then falling."}
 
 | True change | `stretching` | `mwcs` | `wcc` | `dtw` |
 |---|---|---|---|---|
@@ -130,32 +130,35 @@ SeisDvv.jl ran on the same correlations: the first 4 days of each size, 264 fits
 | `wcc` | 264 of 264 | 0.042 | 0.072, delays of half a sample |
 | `dtw` | 264 of 264 | below 10⁻¹³ | 10⁻¹⁰ |
 
-SeisDvv refines the best stretch with a spline and `wcc` in whole samples; seis does both more finely. In `mwcs` the two unwrap the phase differently, SeisDvv from 0 Hz on and seis within the band ([PORTING.md](https://github.com/seisbrain/seis/blob/main/crates/seis-dvv/PORTING.md), difference 13). The delays of the single windows show that this is the cause: the 110 fits that agree are exactly those in which no window differs, and in the other 154 at least one is about a cycle apart. Two things that SeisDvv can't do were off on both sides: the bound of the search of `wcc`, and the choice of windows of `mwcs`.
+SeisDvv takes the best stretch from a spline and the delays of `wcc` in whole samples; seis does both more finely ([PORTING.md](https://github.com/seisbrain/seis/blob/73e0accf98300280db145df4ac0f8c1b4f865a05/crates/seis-dvv/PORTING.md), differences 6, 7 and 16). In `mwcs` the two unwrap the phase differently, SeisDvv from 0 Hz on and seis within the band (difference 13). The delays of the single windows show that this is the cause: the 110 fits that agree are exactly those in which no window differs, and in the other 154 at least one is about a cycle apart. Two things that SeisDvv can't do were off on both sides: the bound of the search of `wcc`, and the choice of windows of `mwcs`.
 
 With them on, as the study ran, against the truth, for changes up to 0.5 % ([`results/oracle_accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/oracle_accuracy.csv)):
 
 | Method | seis: median error, worst tenth (%) | SeisDvv | seis: inside the stated error | SeisDvv |
 |---|---|---|---|---|
-| `stretching` | 0.010, 0.022 | 0.014, 0.029 | 52 % | 54 % |
+| `stretching` | 0.009, 0.022 | 0.014, 0.029 | 70 % | 54 % |
 | `mwcs` | 0.012, 0.033 | 0.012, 0.034 | 73 % | 0 % |
 | `wcc` | 0.019, 0.048 | 0.046, 0.618 | 47 % | 33 % |
 | `dtw` | 0.027, 0.079 | 0.027, 0.079 | 77 % | 13 % |
+
+seis computes the stated errors of `stretching`, `mwcs` and `dtw` in other ways than SeisDvv (differences 8, 2 and 15).
 :::
 
 ## 4. A year, and the stated errors {#year}
 
-![A year at stations B and C: what each day gave, and the truth as a line. Left, the velocity changes; right, only the noise does, and it is not whitened. The second row is stretching again, on correlations interpolated to 100 samples a second. A few days of wcc and dtw lie outside the frame.](fig/year.png){#fig-year fig-alt="Five rows and two columns of dots over the days of a year. Left: in all rows the dots follow a line that falls slowly, drops by 0.2 % on day 150 and recovers; the dots of stretching and mwcs are closest, those of dtw scatter most. Right: the true line is zero. The dots of stretching lie in two bands near plus and minus 0.04 %, with none at zero, mostly in the upper band in summer. At 100 samples a second they lie closer to zero. Those of mwcs lie around zero; those of wcc and dtw too, with more scatter."}
+![A year at stations B and C: what each day gave, and the truth as a line. Left, the velocity changes; right, only the noise does, and it is not whitened. A few days of wcc and dtw lie outside the frame.](fig/year.png){#fig-year fig-alt="Four rows and two columns of dots over the days of a year. Left: in all rows the dots follow a line that falls slowly, drops by 0.2 % on day 150 and recovers; the dots of stretching and mwcs are closest, those of dtw scatter most. Right: the true line is zero. The dots of all four lie around it, those of stretching and mwcs within some 0.05 %, those of wcc and dtw with more scatter."}
 
-| Method | Drop found (true: −0.189 %) | Error (%): median, worst tenth | Stated error (%) | Truth inside it | It would have to grow by |
+| Method | Drop found (true: −0.189 %) | Error (%): median, worst tenth | Stated error (%) | Truth inside it | Times this, it would hold 68 % |
 |---|---|---|---|---|---|
-| `stretching` | −0.189 | 0.009, 0.022 | 0.010 | 55 % | 1.3 |
+| `stretching` | −0.187 | 0.009, 0.022 | 0.014 | 73 % | 0.9 |
 | `mwcs` | −0.188 | 0.011, 0.028 | 0.020 | 74 % | 0.9 |
 | `wcc` | −0.184 | 0.019, 0.049 | 0.018 | 48 % | 1.5 |
 | `dtw` | −0.190 | 0.027, 0.070 | 0.050 | 80 % | 0.8 |
 
 : The year with a true change, 335 days and six pairs. The drop is the mean of the ten days from day 150 on less that of the ten before, over the six pairs; 0.189 and not 0.2 %, as the ground begins to heal at once ([`results/year.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/year.csv)). {#tbl-year}
 
-- **`stretching`.** Its formula [2] takes the coda to be as strong at late lags as at early ones. Here it fades, as codas do. That alone asks for errors 1.3 to 1.4 times as large; the pairs needed 1.1 to 1.4 times ([`results/stretching_error.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/stretching_error.csv)).
+- **`stretching` and `mwcs`** state about the right errors, a little on the safe side.
+- **`wcc`** states too small ones, as its guide says.
 - **`dtw`** shifts by whole samples, so it never states less than one sample over the lags: 0.05 % at 20 samples a second. That is all it states here, whatever the noise. At 100 samples a second (every fourth day) it states 0.01 %, is as far off as before, and holds the truth in 20 % of the cases.
 
 ::: {.callout-note .oracle collapse="true"}
@@ -166,18 +169,18 @@ The methods are called as in [section 3](#sizes), whose callout compares them, a
 
 ## 5. A change in the top layer alone {#layer}
 
-![The top 200 m change by −0.5 %. The grey bars are the true changes of the coda, from waves without noise; the dashed lines are those of surface waves. The methods agree, and see more at high frequencies.](fig/layer.png){#fig-layer fig-alt="Two panels, for lags of 15 to 30 s and of 30 to 50 s, each with three bands of frequency. The true change of the coda is about -0.07 % at 0.5 to 1 Hz, -0.15 % at 1 to 2 Hz and -0.29 or -0.27 % at 2 to 4 Hz. The marks of the methods lie at the ends of the bars or a little above, but for dtw at late lags and 2 to 4 Hz, which lies far below the panel. The dashed lines of the surface waves lie lower, at -0.10, -0.20 and -0.39 %."}
+![The top 200 m change by −0.5 %. The grey bars are the true changes of the coda, from waves without noise; the dashed lines are those of surface waves. The methods agree, and see more at high frequencies.](fig/layer.png){#fig-layer fig-alt="Two panels, for lags of 15 to 30 s and of 30 to 50 s, each with three bands of frequency. The true change of the coda is about -0.07 % at 0.5 to 1 Hz, -0.15 % at 1 to 2 Hz and -0.29 or -0.27 % at 2 to 4 Hz. The marks of the methods lie near the ends of the bars, mostly a little above, but for dtw at late lags: below the bar at 0.5 to 1 Hz, and far below the panel at 2 to 4 Hz. The dashed lines of the surface waves lie lower, at -0.10, -0.20 and -0.39 %."}
 
 | Frequency | True, of the coda | `stretching` | `mwcs` | `wcc` | `dtw` | Surface waves alone |
 |---|---|---|---|---|---|---|
-| 0.5 to 1 Hz | −0.075 | −0.058 | −0.069 | −0.083 | −0.093 | −0.103 |
-| 1 to 2 Hz | −0.147 | −0.142 | −0.139 | −0.135 | −0.130 | −0.200 |
+| 0.5 to 1 Hz | −0.075 | −0.059 | −0.069 | −0.083 | −0.093 | −0.103 |
+| 1 to 2 Hz | −0.147 | −0.137 | −0.139 | −0.135 | −0.130 | −0.200 |
 | 2 to 4 Hz | −0.288 | −0.260 | −0.246 | −0.229 | −0.237 | −0.386 |
 
 : Median dv/v (%) over 20 days and six pairs, lags of 15 to 50 s, where the layer changed by −0.5 % ([`results/layer.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/layer.csv)). {#tbl-layer}
 
 - **Compare frequencies.** A change everywhere gives the same dv/v at all of them. One that grows with the frequency is near the surface.
-- **The lapse time told little here:** the true change differs by less than a tenth between early and late lags. What the methods find differs by up to a fifth, `dtw` by more, and not always in the same direction. In thicker ground late codas hold more waves from the depth [3]; this section is only 8 km deep.
+- **The lapse time told little here:** the true change differs by less than a tenth between early and late lags. What the methods find differs by up to a quarter, `dtw` by more, and not always in the same direction. In thicker ground late codas hold more waves from the depth [3]; this section is only 8 km deep.
 - **At 2 to 4 Hz all four find 10 to 20 % too little,** and not because of the noise: without it they do too ([`results/layer_clean.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/layer_clean.csv)). A thin layer does not stretch the coda evenly, so there is no one stretch to find.
 - **`dtw` at 2 to 4 Hz** and lags of 30 to 50 s jumps to other cycles: its median error there is 2.8 %.
 
@@ -191,46 +194,26 @@ The true change of the coda comes from SPECFEM2D 8.1.0, and that of the surface 
 
 | Method | False swing (%), whitened: median, largest | False swing (%), not whitened: median, largest | Error of one day (%), not whitened: median, worst tenth | Truth inside the stated error, not whitened |
 |---|---|---|---|---|
-| `stretching` | 0.001, 0.003 | 0.021, 0.028 | 0.044, 0.062 | 0.5 % |
+| `stretching` | 0.001, 0.002 | 0.009, 0.012 | 0.019, 0.044 | 59 % |
 | `mwcs` | 0.001, 0.002 | 0.004, 0.005 | 0.012, 0.030 | 70 % |
 | `wcc` | 0.002, 0.004 | 0.003, 0.009 | 0.035, 0.111 | 42 % |
 | `dtw` | 0.002, 0.004 | 0.48, 5.5 | 0.055, 5.7 | 47 % |
 
 : The false yearly swing is that of a cosine fitted to the year, half of the way from top to bottom, over the six pairs. The true swing of the other case is 0.03 %. The numbers of each pair are in the second file ([`results/year.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/year.csv), [`results/shapes.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/shapes.csv)). {#tbl-trap}
 
-**Whiten, and the trap is gone.** `whiten` gives all frequencies the same weight every day, so the seasons of the noise do not get into the correlation. Without it `stretching` wrongly sees a change, as others found with noise like that of the Los Angeles Basin [5]. `dtw` jumps by whole cycles in summer, at the three pairs of station A: on 9 to 54 % of all their days it is more than 1 % off, at most 13 %. `mwcs` holds best.
+**Whiten, and the trap is gone.** `whiten` gives all frequencies the same weight every day, so the seasons of the noise do not get into the correlation. Without it:
 
-### `stretching` keeps away from zero {#between}
-
-The dots of `stretching` in [@fig-year] lie in two bands beside zero, where the truth is. Of all 2,010 values none is within 0.0025 % of it; of those of `mwcs`, 11 % are. This comes from seis. To stretch a waveform it needs values between its samples, and takes them from straight lines. That weakens the high frequencies a little, unless the stretch is zero. The day has more of them than the reference: its noise is less averaged, and here the reference is from winter. So a little less of them fits better, and the best stretch is never zero.
-
-| Rate of the samples (per second) | Who | Error (%): median | False swing (%) |
-|---|---|---|---|
-| 20 | seis | 0.045 | 0.022 |
-| 20 | by hand, straight lines between the samples | 0.045 | 0.022 |
-| 20 | by hand, a cubic spline through the samples | 0.018 | 0.008 |
-| 20 | by hand, exact values between the samples | 0.018 | 0.007 |
-| 100 | seis | 0.018 | 0.007 |
-
-: The unwhitened trap, every fourth day, six pairs. "By hand" is a few lines of numpy that try every stretch in steps of 0.001 % ([`results/oracle_trap.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/oracle_trap.csv)). {#tbl-between}
-
-So a third of the false swing is the trap itself, and two thirds are the straight lines. Interpolating the stacks to 100 samples a second before the filter removes them:
-
-```python
-lag = np.arange(-6500, 6501) * np.timedelta64(10, "ms")
-stack = stack.interpolate(lag_time=lag, method="lanczos")
-```
-
-After whitening the effect is small: the median error in the trap falls from 0.011 to 0.008 %. Where the velocity does change, it is gone: 0.009 % either way.
+- **`stretching`** sees a false yearly swing, a third of the true one of the other case. Others found the same with noise like that of the Los Angeles Basin [5].
+- **`mwcs`** holds best: less than half of that swing, single days nearly as exact as with whitening, and errors that still hold the truth in 70 %.
+- **`wcc`** has a small swing too, but its single days are three times as far off as those of `mwcs`.
+- **`dtw`** jumps by whole cycles in summer, at the three pairs of station A. On 9 to 54 % of all their days it is more than 1 % off, at most 13 %.
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: SeisDvv.jl 0f8fa8f — differs: seis defect
+## Oracle: SeisDvv.jl 0f8fa8f — differs: documented deviation
 
-On the 504 fits of [@tbl-between], `stretching` of SeisDvv.jl is 0.013 % off in the median, with a false swing of 0.005 %, where seis is 0.045 % off with 0.022 %. With 100 samples a second they are close: 0.013 and 0.006 % against 0.018 and 0.007 %.
+`stretching` ran in SeisDvv.jl on every fourth day without whitening, 504 fits ([`results/oracle_trap.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/oracle_trap.csv)). It is 0.013 % off in the median, with a false swing of 0.005 %. seis is 0.018 % off, with 0.007 %. The other methods were not compared here.
 
-Both take straight lines between the samples; the search differs. The computation by hand shows it. Trying every 0.001 %, it gives the values of seis in 503 of the 504 fits; in the other, seis stopped at the second-best place, on the other side of zero. Trying every 0.25 %, with a spline through five of these, it gives the values of SeisDvv in all 504. The correlation has a narrow dip at zero, the one place where the straight lines weaken nothing. The coarse search passes over it; the fine search of seis goes to the best place beside it. In [section 3](#sizes), without this trap, the fine search is the better one.
-
-seis's `main` still has the fault; it is [below](#bugs) in a few lines.
+The two read the waveform between its samples in different ways, and search in different steps ([PORTING.md](https://github.com/seisbrain/seis/blob/73e0accf98300280db145df4ac0f8c1b4f865a05/crates/seis-dvv/PORTING.md), differences 7 and 16). A few lines of numpy that do it as each of them does show that nothing else is behind it: they give the values of SeisDvv in all 504 fits, and those of seis within 0.001 % in 488 and within 0.002 % in all. In this trap the coarser search of SeisDvv ends nearer to zero; in [section 3](#sizes) the finer one of seis is more exact.
 :::
 
 ## 7. What to choose when
@@ -240,11 +223,11 @@ From this study's numbers alone, for ground and noise like these:
 | When | Then |
 |---|---|
 | You start | `whiten`, then `stretching` and `mwcs` on the same lags. If they agree, take `stretching`. |
-| They disagree | Suspect the noise: look whether its spectrum changes with the season. |
-| You can't whiten | `mwcs`. Or `stretching` after interpolating to 100 samples a second, and expect a false swing of some 0.01 %. |
+| They disagree | Three things did that here: a change above 2 %, where `mwcs` slips; the direct wave in the lags, where `mwcs` finds too little; and noise that was not whitened, where `stretching` finds a false swing. |
+| You can't whiten | `mwcs`. Expect a false yearly swing of some 0.01 % from `stretching`, and don't use `dtw`. |
 | The change may be 1 % or more | `stretching`, and `dtw` as a check. Do not trust `mwcs` above 2 %, nor `wcc` beyond its `max_dvv`. |
 | `wcc` gives a `cc` well below that of other days | Do not use the value. |
-| You state an error | Take 1.5 times that of `stretching` or `wcc`. That of `dtw` says nothing about the noise. |
+| You state an error | Take that of `stretching` or `mwcs` as it is, and 1.5 times that of `wcc`. That of `dtw` says nothing about the noise. |
 | You want to know how deep the change is | Measure it in several bands of frequency. |
 | You choose the lags | Begin after the direct wave of the farthest pair has passed. |
 
@@ -268,30 +251,23 @@ Each row repeats a number of sections 3 to 6, whose callouts compare them with o
 
 ## Bugs and friction found in seis {#bugs}
 
-### `stretching` never finds "no change" at a coarse sampling rate
+The study first ran on a seis some hours older ([`e967691`](https://github.com/seisbrain/seis/commit/e967691adfdfa0b2a1fd3933362f2f9a3315e2f8)). Four things that it met there are repaired or explained since ([#254](https://github.com/seisbrain/seis/pull/254)):
 
-Two hundred waveforms without any change, with noise, from seis's own example:
+- **`stretching` never found "no change",** as it took straight lines between the samples. In the trap without whitening it was 0.044 % off, with a false swing of 0.021 %. Now it is 0.019 and 0.009 %.
+- **Its stated error was too small,** as the formula [2] takes the coda to be as strong at late lags as at early ones. In the year it held the truth in 55 % of the cases. Now it is 73 %.
+- **`dtw` needed `b=10` in noise,** which the study set by hand, as the guide advised. Now it is the default.
+- **The guide called every stated error one standard deviation.** Now it says that those of `wcc` are smaller, and that those of `dtw` don't follow the noise.
+
+What the old way of `stretching` gives can still be seen in [`results/oracle_trap.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/oracle_trap.csv), computed by hand on every fourth day: none of the 504 values is within 0.0025 % of zero, where the truth is.
+
+### Open: `wcc` reports no change for one beyond its `max_dvv`
+
+Twenty waveforms whose velocity is 2 % higher, from seis's own example:
 
 ```python
 import numpy as np
 from seis import dvv, examples
 
-settings = dict(lag_window=(10, 60), freqmin=0.5, freqmax=2.0)
-for rate in (20.0, 100.0):
-    reference, current = examples.make_dvv_pair(
-        dvv=np.zeros(200), noise=0.4, sampling_rate=rate
-    )
-    found = 100 * dvv.stretching(reference, current, **settings).dvv
-    print(rate, found.std(), (found.abs() < 0.0025).sum())
-```
-
-At 20 samples a second the values scatter by 0.0175 %, and none of the 200 lies within 0.0025 % of zero. At 100 they scatter by 0.013 %, and 18 do ([`results/example.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/example.csv)). At higher frequencies it is worse: for 1 to 7 Hz at lags of 2 to 10 s, with noise as strong as the waveforms, the median error is 0.086 % at 20 samples a second and 0.031 % at 100. Values between the samples come from straight lines ([section 6](#between)). A cubic spline in their place removes the fault; until then a sentence in the guide on interpolating first would help.
-
-### `wcc` reports no change for one beyond its `max_dvv`
-
-Twenty waveforms whose velocity is 2 % higher, from the same example:
-
-```python
 reference, current = examples.make_dvv_pair(dvv=np.full(20, 0.02), noise=0.4)
 table = dvv.wcc(
     reference, current, lag_window=(10, 60), window_length=10, max_dvv=0.006
@@ -299,12 +275,11 @@ table = dvv.wcc(
 print(table[["dvv", "cc", "status"]].median())
 ```
 
-The median is 0.02 % and not 2 %, with status 0 and no warning. Only `cc` tells: 0.29, where a change of 0.4 % has 0.82 ([`results/example_wcc.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/example_wcc.csv)). In [section 3](#sizes) it is the same from 2 % on. `mwcs` leaves out windows that are not alike (`min_coherence`); `wcc` has no such limit.
+The median is 0.02 % and not 2 %, with status 0 and no warning. Only `cc` tells: 0.29, where a change of 0.4 % has 0.82 ([`results/example_wcc.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/example_wcc.csv)). In [section 3](#sizes) it is the same from 2 % on. The guide says that `wcc` leaves out no window for a low `cc`, and that noise alone has one below 0.4 for such lags; `mwcs` has a limit for this (`min_coherence`).
 
 ### Friction
 
-- The guide calls `dvv_error` one standard deviation. For `stretching` and `wcc` it held the truth in about half of the cases, not 68 % ([section 4](#year)).
 - The guide on dv/v does not say that noise which changes with the season can look like a change of velocity, nor that `whiten` prevents it.
-- With its default `max_dvv` of 10 %, `dtw` jumps by whole cycles on noisy waveforms with high frequencies ([section 5](#layer), [section 6](#trap)), and its status stays 0.
+- `dtw` jumps by whole cycles on noisy waveforms with high frequencies ([section 5](#layer), [section 6](#trap)), and its status stays 0. The guide advises a larger `b` for very noisy waveforms, which the study did not try.
 
 {{< study-footer >}}

@@ -21,7 +21,7 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 | [Mechanisms and moment tensors](#mechanisms) | HASH for first motions, ISOLA for waveforms: not compared yet | real data; ISOLA on made-up events too |
 | [Stress](#stress) | SATSI: not tested yet | |
 | [Magnitudes, corner frequencies](#magnitudes) | ML or Mw from Mw 2 on; Mw where few stations see the event; stress drops only for larger ones | made-up records |
-| [Velocity changes](#dvv) | no method is shown to be better | real data |
+| [Velocity changes](#dvv) | stretching, with MWCS beside it, on whitened noise | made-up and real records |
 | [Surface waves](#surface) | shots and a day of noise together, on a line; on soil, measured P velocities too | made-up and real records |
 
 : {tbl-colwidths="[36,39,25]"}
@@ -145,7 +145,9 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 : Drop of the velocity after the Ridgecrest Mw 7.1 in percentage points, from daily autocorrelations at 1 to 7 Hz ([study 17](studies/17-ridgecrest-dvv/index.qmd)). The true drops are unknown. {#tbl-dvv}
 
-**No method is shown to be better.** Run more than one (`dvv.stretching`, `dvv.wcc`, `dvv.mwcs`). At SRT the three agree. By stretching, the only method for which the study judged this, the drop was 2.4 times the daily scatter, short of the 3 it asked for; by WCC and MWCS it was 3.0 and 3.8 times. At CLC they disagree. The drop is measured from the day before the earthquake, when stretching and MWCS gave unusually high values, so at least that by stretching is probably too large. `dvv.dtw` and the stated errors were not tested.
+**On real data no method is shown to be better.** Run more than one (`dvv.stretching`, `dvv.wcc`, `dvv.mwcs`). At SRT the three agree. By stretching, the only method for which the study judged this, the drop was 2.4 times the daily scatter, short of the 3 it asked for; by WCC and MWCS it was 3.0 and 3.8 times. At CLC they disagree. The drop is measured from the day before the earthquake, when stretching and MWCS gave unusually high values, so at least that by stretching is probably too large. `dvv.dtw` and the stated errors were not tested there.
+
+- **On a made-up year of whitened noise stretching was the most exact** ([study 27](studies/27-synthetic-dvv/index.qmd)): from one day at one pair it was a median 0.009\ % off, MWCS 0.011, WCC 0.019 and `dvv.dtw` 0.027\ %. Their errors held 73, 74, 48 and 80\ %. MWCS found too little above 2\ %, and WCC nothing beyond its `max_dvv`. Without `whiten`, noise that changed with the season gave stretching a false swing of 0.009\ % and `dvv.dtw` jumps of up to 13\ %.
 
 ## Surface waves and S velocity {#surface}
 
