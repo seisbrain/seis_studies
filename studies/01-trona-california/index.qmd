@@ -8,7 +8,7 @@ programs: ["Process · Waveforms", "Process · Responses", "Process · Cross-cor
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`7b33ba5`](https://github.com/seisbrain/seis/commit/7b33ba50f331f06ae796c0f90014bcf1226708f7) on 24 December 2026, and is shown as it came out. The bugs it found in seis and the friction it met are [below](#bugs).
+This study ran on seis 0.0.1 at commit [`7b33ba5`](https://github.com/seisbrain/seis/commit/7b33ba50f331f06ae796c0f90014bcf1226708f7) on 24 December 2026, HypoDD's steps at commit [`b33a217`](https://github.com/seisbrain/seis/commit/b33a21750ea704073f90390221c3ef1b10f1fb5c), which repairs a bug that the study found in them. It is shown as it came out. The bugs it found in seis and the friction it met are [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/scripts) (run in order by `scripts/run_all.sh`) and the JSON files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/01-trona-california/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/data/SOURCE.md); the scripts, sources and environment are also in the download at the bottom of this page.
@@ -18,7 +18,7 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 - **Catalog.** ComCat lists 2,653 earthquakes and 3 quarry blasts in the box 35.49–36.03° N, 117.72–117.04° W, from M −0.6 to Mw 3.59. Mc is 0.9 and b = 1.09 ± 0.03. The rate is steady at 3.6 per day, with one burst day (2026-11-14).
 - **Where the events are.** About 82 % lie along the 2019 Ridgecrest rupture zone, west and southwest of Trona. There is also a shallow cluster 22 km north of Trona, which produced the largest event (Mw 3.59, 2026-06-22), and about 50 deeper events near the Garlock fault.
 - **Absolute location.** seis Hypoinverse in the SCSN Hadley–Kanamori model puts 2,657 events a median 0.40 km from SCSN's epicentres (95 % within 1.02 km), with a median depth difference of −0.01 km. NonLinLoc's epicentres for 277 events are a median 0.26 km from Hypoinverse's.
-- **Relative relocation.** GrowClust relocated 2,605 events from 6.8 M catalog and 106 k cross-correlation differential times, and HypoDD 2,618 from 404 k ph2dt-style catalog times and the same 106 k cross-correlation times (`results/dt_counts.json`). The 2,584 events that both relocated agree to a median 289 m horizontally and 589 m in depth. The GrowClust bootstrap uncertainty is a median 93 m horizontally and 206 m in depth. The 2019 zone is a near-vertical band 1–3.5 km wide at 3–11 km depth.
+- **Relative relocation.** GrowClust relocated 2,605 events from 6.8 M catalog and 106 k cross-correlation differential times, and HypoDD 2,616 from 404 k ph2dt-style catalog times and the same 106 k cross-correlation times (`results/dt_counts.json`). The 2,582 events that both relocated agree to a median 288 m horizontally and 588 m in depth. The GrowClust bootstrap uncertainty is a median 93 m horizontally and 206 m in depth. The 2019 zone is a near-vertical band 1–3.5 km wide at 3–11 km depth.
 - **Focal mechanisms.** HASH on SCSN polarities gives 731 mechanisms, of which 80 are A–C. The median Kagan angle against the 172 matching SCSN mechanisms is 31°. Where seis's waveform polarities and SCSN's both decide (6,640 picks), they agree on 99.9 %. P axes trend N–S (about 15°) and T axes E–W (about 98°), with strike-slip to normal-oblique faulting.
 - **Magnitudes.** seis ML is +0.12 relative to SCSN's magnitudes (median; MAD 0.05; 1,003 events). Spectral Mw ≈ 0.69 M + 0.85, with M from SCSN. 21.0 % of the spectral fits end with the corner frequency at its upper bound, and below about M 2 the stress drops are not reliable.
 
@@ -31,7 +31,7 @@ hyp2000's epicentres lie a median 0.40 km from SCSN's, as seis's do, with a medi
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
 
-hypoDD relocates 2,621 events and seis 2,618. The 2,615 in both are a median 4 m apart horizontally and 9 m in depth, but 38 of them lie more than 200 m or 1 km in depth apart. That is not explained ([seis#82](https://github.com/seisbrain/seis/issues/82)); hypoDD's single precision changes single events, but not how many lie far apart. ph2dt writes seis's 403,680 times, 266 of them with a travel time that differs by 1 ms. The original GrowClust relocates 2,607 events and seis 2,605. All 2,658 positions are a median 10 m apart horizontally and in depth, through documented deviations: the original's single precision and rounded model. The two originals are a median 287 m apart horizontally, as seis's two are (289 m), and the band is 0.9–3.5 km wide in both (section 4's notes).
+hypoDD relocates 2,621 events and seis 2,616. The 2,613 in both are a median 4 m apart horizontally and 9 m in depth, with seis's a median 5 m deeper, and 36 of them lie more than 200 m or 1 km in depth apart. That is not explained ([seis#82](https://github.com/seisbrain/seis/issues/82)); hypoDD's single precision changes single events, but not how many lie far apart. ph2dt writes seis's 403,680 times, 266 of them with a travel time that differs by 1 ms. The original GrowClust relocates 2,607 events and seis 2,605. All 2,658 positions are a median 10 m apart horizontally and in depth, through documented deviations: the original's single precision and rounded model. The two originals are a median 287 m apart horizontally, as seis's two are (288 m), and the band is 0.9–3.5 km wide in both (section 4's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -167,20 +167,20 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
   - Median RMS: P 0.083 s, S 0.141 s.
   - Bootstrap MAD: horizontal median 93 m (90 %: 164 m), depth median 206 m (90 %: 443 m), origin time 0.013 s.
 - **HypoDD** (Waldhauser & Ellsworth 2000; clean-room `hdd.relocate`, ct+cc iterations), with `solver="lsqr"`, since the default, SVD, takes at most 200 events per cluster. LSQR brings a damping of 70 with it.
-  - 2,618 events relocated in 2 clusters. Median RMS: ct 0.070 s, cc 0.005 s (of the 989 events with correlation times).
-  - 40 events were not relocated: 14 went above the surface (status 8), 18 have no usable differential times (5), and the cutoffs removed the data of 8 (7).
-- **Two events that ran off.** seis's HypoDD ends ci41485944 111 km to the north, held by one S time, and ci41130343 at 38.6 km depth, held by two; hypoDD holds them with 185 and 187 times (counted outside the scripts) near where they started ([seis#237](https://github.com/seisbrain/seis/issues/237)). They are among the 2,618 and in the numbers here. Without them the medians and percentiles below change by at most 0.01 km, and in the section at +8 km the width from 3.42 to 3.40 km and the dip from 85 to 83°. The first lies north of the maps, both are in the last bars of @fig-relocator-comparison, and the sections end above them.
+  - 2,616 events relocated in 2 clusters. Median RMS: ct 0.070 s, cc 0.005 s (of the 989 events with correlation times).
+  - 42 events were not relocated: 14 went above the surface, 18 have no usable differential times, and 10 had fewer than four times left at the end.
+- **Two events that hypoDD relocates and seis doesn't.** ci41485944 and ci41130343 are among those 10 and keep their first locations. In the original, 185 and 187 times hold them (counted outside the scripts).
 - **Picks of weight 0.** Hypoinverse gives 11,404 picks no weight; SCSN gives 10,280 of them some. The previous version of seis used them in the differential times. One experiment outside these scripts put them back and left everything else as it is: without them, HypoDD's events lie nearer to SCSN's own locations, with catalog times alone and with correlations; GrowClust's do with correlations, and don't change clearly without. SCSN's locations are made from the same picks, so this is no independent proof.
-- **Comparison (2,584 events relocated by both).**
-  - Epicentres: median difference 289 m (90 %: 629 m).
-  - Depth: median +162 m, absolute median 589 m. 632 events are 0.5–1.5 km deeper in HypoDD.
+- **Comparison (2,582 events relocated by both).**
+  - Epicentres: median difference 288 m (90 %: 628 m).
+  - Depth: median +162 m, absolute median 588 m. 632 events are 0.5–1.5 km deeper in HypoDD.
   - The median distance between the epicentres is about three times the median GrowClust bootstrap error. The bootstrap measures how the data constrain one program's solution; the difference between the programs measures how much the result depends on the program with its own choice of data and weights (GrowClust has 6.8 M catalog times, HypoDD 404 k). GrowClust's bootstrap takes the times as independent, though many share a pick, so its errors are too small. Neither is the absolute location error.
 
 | Depth (km b.s.l.) | 5 % | 50 % | 95 % |
 |---|---|---|---|
 | Hypoinverse | 2.10 | 6.20 | 11.72 |
 | GrowClust | 2.42 | 6.36 | 11.10 |
-| HypoDD | 2.78 | 6.92 | 10.40 |
+| HypoDD | 2.78 | 6.92 | 10.39 |
 
 ![Hypoinverse, GrowClust and HypoDD epicentres coloured by depth, with CGS faults, 2019 ruptures (red), Trona (star) and profile A–A′.](fig/relocation_maps.png){#fig-relocation-maps fig-alt="Three stacked maps of epicentres coloured by depth: Hypoinverse, GrowClust and HypoDD. Both relocations sharpen the northwest-trending band along the 2019 ruptures and separate the shallow northern cluster from deeper events south of Trona."}
 
@@ -188,7 +188,7 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
 
 ![Across-strike sections at −16, −8, 0, +8 and +16 km along A–A′ (±4 km), positive to the SW; left: GrowClust, right: HypoDD. The few events below 14 km are not drawn.](fig/sections_across.png){#fig-sections-across fig-alt="Ten depth sections across strike, GrowClust on the left and HypoDD on the right, one row per position. Northwest of the centre the seismicity forms a steep band about 1 km wide; to the southeast it spreads over several kilometres."}
 
-![HypoDD − GrowClust differences and GrowClust bootstrap uncertainties. The last bars hold everything beyond 2 km (7 epicentres, 293 depths) and, for the uncertainties, 1 km (27 depths).](fig/relocator_comparison.png){#fig-relocator-comparison fig-alt="Histograms of HypoDD minus GrowClust and of the GrowClust bootstrap uncertainties. Epicentral differences cluster at a few hundred metres; depth differences spread much farther than the bootstrap errors."}
+![HypoDD − GrowClust differences and GrowClust bootstrap uncertainties. The last bars hold everything beyond 2 km (6 epicentres, 291 depths) and, for the uncertainties, 1 km (27 depths).](fig/relocator_comparison.png){#fig-relocator-comparison fig-alt="Histograms of HypoDD minus GrowClust and of the GrowClust bootstrap uncertainties. Epicentral differences cluster at a few hundred metres; depth differences spread much farther than the bootstrap errors."}
 
 - **Structure** (`relocator_comparison.json`).
   - The zone is near vertical: apparent dips are 71–90°, to the SW where they are not vertical.
@@ -215,7 +215,7 @@ The cause is deviations 1 and 2 of seis-growclust's [`PORTING.md`](https://githu
 The section's numbers from the original (seis's in brackets where they differ):
 
 - 33 clusters of 2 or more, the largest 579 (31 and 576).
-- Against seis's HypoDD, the epicentres are a median 287 m apart (90 %: 605 m; seis 289 and 629 m), and the depths a median 110 m deeper in HypoDD (162 m). The two original programs, GrowClust and hypoDD, are a median 287 m apart over 2,589 events (90 %: 598 m).
+- Against seis's HypoDD, the epicentres are a median 287 m apart (90 %: 605 m; seis 288 and 628 m), and the depths a median 109 m deeper in HypoDD (162 m). The two original programs, GrowClust and hypoDD, are a median 287 m apart over 2,589 events (90 %: 598 m).
 - Depths 2.41, 6.49 and 10.86 km at 5, 50 and 95 % (2.42, 6.36, 11.10).
 - The sections' widths are within 0.04 km of seis's and their dips within 2.5°.
 - The northern cluster has 108 events at 1.0, 2.4 and 2.6 km (108 at 1.0, 2.3 and 2.6 km).
@@ -230,28 +230,28 @@ Sources: [`results/oracle_growclust.json`](https://github.com/seisbrain/seis_stu
 ph2dt and hypoDD of HypoDD 2.1b, run as black boxes on the same events, stations, model, correlation times and settings.
 
 - **ph2dt.** Both programs write the same 403,680 times for the same 17,223 pairs, 403,414 with identical travel times, the others 1 ms apart, the last printed digit.
-- **hypoDD, all times.** It relocates 2,621 events and seis 2,618, with 2,615 in both. Those lie a median 4 m apart horizontally and 9 m in depth (90 %: 16 and 84 m). 38 of them are more than 200 m apart horizontally or 1 km in depth. The largest differences are 111 km in epicentre (ci41485944), where seis lets the event run off, and 43.7 km in depth (ci41463880), where hypoDD goes to 51 km.
-- **hypoDD, catalog times alone.** It relocates 2,629 events and seis 2,626, with 2,625 in both, a median 3 m apart horizontally and in depth. 5 are as far apart as those 38, by up to 3.8 and 10.2 km.
+- **hypoDD, all times.** It relocates 2,621 events and seis 2,616, with 2,613 in both. Those lie a median 4 m apart horizontally and 9 m in depth (90 %: 16 and 84 m). The depths differ to one side: seis's are a median 5 m deeper. 36 events are more than 200 m apart horizontally or 1 km in depth. The largest differences are 1.2 km in epicentre (ci41102439) and 43.7 km in depth (ci41463880), where hypoDD goes to 51 km.
+- **hypoDD, catalog times alone.** It relocates 2,629 events and seis 2,626, with 2,625 in both, a median 3 m apart horizontally and in depth. seis's depths are a median 0.2 m deeper. 5 events are as far apart as those 36, by up to 3.8 and 10.2 km.
 
 So far apart, the programs are beyond the tolerances of seis's tests (0.75 and 2.05 m, from an example with 16 events). The cause is not known ([seis#82](https://github.com/seisbrain/seis/issues/82)). What was tried:
 
 | Events more than 100 m apart, horizontally or in depth | All times | Catalog times alone |
 |---|---|---|
-| seis and hypoDD | 170 | 22 |
-| seis and hypoDD built in double precision | 172 | 23 |
+| seis and hypoDD | 168 | 22 |
+| seis and hypoDD built in double precision | 170 | 23 |
 | The two builds of hypoDD | 9 | 16 |
 
 - **Single precision** changes single events, but doesn't explain the count: seis is as far from the double-precision build as from the original. The previous version of this page took it for a large part.
-- **Two documented differences,** the end of hypoDD's rays up to 20 m from the station and its shorter epicentral distances, are not it either: put into seis outside the scripts, they leave as many events far apart.
+- **Three documented differences** are not it either: the end of hypoDD's rays up to 20 m from the station, its shorter epicentral distances, and its conversion of a step east to longitude. Put into seis outside the scripts, alone and together, they leave as many events far apart.
 - **The step in which the correlation times lead** is the same in both programs (outside the scripts): from the same places and times, one such iteration ends a median 0.14 m apart. What differs is where the eight iterations before it end.
 - **Where they part** (outside the scripts): through the eighth of the 16 iterations the depths are a median 1 m apart, and 7 m after the ninth, the first in which the correlation times lead.
 
 The section's numbers from the original (seis's in brackets):
 
-- Against seis's GrowClust, 2,587 events in both (2,584): epicentres a median 288 m apart (90 %: 621 m; seis 289 and 629 m); depth median +156 m, absolute median 578 m (+162 and 589 m); 646 events 0.5–1.5 km deeper in HypoDD (632).
-- Depths 2.78, 6.84 and 10.34 km at 5, 50 and 95 % (2.78, 6.92, 10.40).
-- The five sections' widths are within 0.04 km of seis's and their dips within 1.5°.
-- The cluster count, the RMS and the status of the events left out were not compared.
+- Against seis's GrowClust, 2,587 events in both (2,582): epicentres a median 288 m apart (90 %: 621 m; seis 288 and 628 m); depth median +156 m, absolute median 578 m (+162 and 588 m); 646 events 0.5–1.5 km deeper in HypoDD (632).
+- Depths 2.78, 6.84 and 10.34 km at 5, 50 and 95 % (2.78, 6.92, 10.39).
+- The five sections' widths are within 0.04 km of seis's and their dips within 3°.
+- The cluster count, the RMS and the reasons for the events left out were not compared.
 
 Sources: [`results/oracle_hypodd.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_hypodd.json), [`results/oracle_ph2dt.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_ph2dt.json), and per event [`results/oracle_hypodd_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_hypodd_events.csv).
 :::
@@ -418,7 +418,7 @@ The screen for clipped records is seis's own and was not compared. Sources: [`re
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
 
-The reading of the rupture zone and the northern cluster holds for the original relocators. Their sections are 0.9–3.5 km wide with dips of 71–90°, to the SW where they are not vertical, and in the original GrowClust the northern cluster has 108 events at 1.0–2.6 km (5–95 %), median 2.4 km (seis 108, the same range, median 2.3 km). ObsPy and SciPy give its SLA windows the same 11 families. The two originals disagree as much as seis's relocators: a median 0.29 km in epicentre and 0.61 km in depth. 38 of hypoDD's events lie far from seis's, which is not explained: [seis#82](https://github.com/seisbrain/seis/issues/82) (section 4's notes).
+The reading of the rupture zone and the northern cluster holds for the original relocators. Their sections are 0.9–3.5 km wide with dips of 71–90°, to the SW where they are not vertical, and in the original GrowClust the northern cluster has 108 events at 1.0–2.6 km (5–95 %), median 2.4 km (seis 108, the same range, median 2.3 km). ObsPy and SciPy give its SLA windows the same 11 families. The two originals disagree as much as seis's relocators: a median 0.29 km in epicentre and 0.61 km in depth. 36 of hypoDD's events lie far from seis's, which is not explained: [seis#82](https://github.com/seisbrain/seis/issues/82) (section 4's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -458,7 +458,7 @@ Each DOI resolved at doi.org or was checked against Crossref and the publisher.
 
 ### Bugs
 
-- An event can run off in HypoDD until almost no times hold it, and seis still calls it relocated, without a warning: ci41485944 with one time and ci41130343 with two, where hypoDD holds them with 185 and 187 ([seis#237](https://github.com/seisbrain/seis/issues/237)).
+- HypoDD let two events run off, one of them by 111 km, until one and two times held them, and still called them relocated ([seis#237](https://github.com/seisbrain/seis/issues/237)). The version used here leaves out events that fewer than four times hold.
 - A spectral fit can end above the lowest misfit where two minima lie close to each other: 1 of 16,978 fits, by 0.09 %. It is what is left of [seis#85](https://github.com/seisbrain/seis/issues/85).
 
 ### Friction
