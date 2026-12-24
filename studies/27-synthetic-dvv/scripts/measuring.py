@@ -8,7 +8,7 @@
     finer(patch)                            a stack interpolated to 100 samples a second
     measured(reference, days, band, lags)   dv/v of every day and pair with the four methods
 
-What a guide leaves open is chosen once, here, and never changed after a look at the truth.
+What a guide leaves open is chosen here, once for all cases. Only LAGS was changed after a first run: they began at 10 s.
 """
 
 import re

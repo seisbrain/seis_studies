@@ -47,10 +47,14 @@ def clean():
 
 def example():
     rows = []
-    for rate in (20.0, 100.0):
-        reference, current = examples.make_dvv_pair(dvv=np.zeros(200), noise=0.4, sampling_rate=rate)
-        found = 100 * dvv.stretching(reference, current, lag_window=(10, 60), freqmin=0.5, freqmax=2.0).dvv
-        rows.append(dict(rate=rate, waveforms=len(found), scatter=found.std(), near_zero=(found.abs() < 0.0025).sum()))
+    # the band and lags of the guide, and higher frequencies at early lags, with more noise
+    for band, lags, longest, much in (((0.5, 2.0), (10.0, 60.0), 80.0, 0.4), ((1.0, 7.0), (2.0, 10.0), 20.0, 1.0)):
+        in_band = dict(freqmin=band[0], freqmax=band[1])
+        for rate in (20.0, 100.0):
+            reference, current = examples.make_dvv_pair(dvv=np.zeros(200), noise=much, sampling_rate=rate, duration=longest, **in_band)
+            found = 100 * dvv.stretching(reference, current, lag_window=lags, **in_band).dvv
+            rows.append(in_band | dict(lag_from=lags[0], lag_to=lags[1], noise=much, rate=rate, waveforms=len(found), median=found.abs().median(),
+                                       scatter=found.std(), near_zero=(found.abs() < 0.0025).sum()))
     table = pd.DataFrame(rows)
     table.round(5).to_csv(ROOT / "results" / "example.csv", index=False)
     print(table.to_string(index=False))
