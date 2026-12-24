@@ -85,18 +85,16 @@ def sizes():
 
 def year():
     y = pd.read_parquet(ROOT / "data" / "year.parquet")
-    y = y[(y.event == "BC") & (y.method.eq("stretching") | ~y.case.str.endswith("_100"))]
-    y = y[y.case.str.startswith(("year", "trap_plain"))].drop(columns=["event", "stated"])
+    y = y[(y.event == "BC") & y.case.isin(["year", "trap_plain"])].drop(columns=["event", "stated"])
 
     def draw(data, theme):
-        rows = [("stretching", "", 0), ("stretching", "_100", 0), ("mwcs", "", 1), ("wcc", "", 2), ("dtw", "", 3)]
-        fig, axes = plt.subplots(len(rows), 2, figsize=(8.0, 10.6), sharex=True, sharey=True, layout="constrained")
-        for row, (method, finer, k) in zip(axes, rows):
+        fig, axes = plt.subplots(len(METHODS), 2, figsize=(8.0, 8.6), sharex=True, sharey=True, layout="constrained")
+        for row, method, colour in zip(axes, METHODS, COLOURS[theme]):
             for ax, name in zip(row, ("year", "trap_plain")):
-                m = data[(data.method == method) & (data.case == name + finer)]
+                m = data[(data.method == method) & (data.case == name)]
                 ax.plot(m.draw, m.truth, color=THEMES[theme]["text"], lw=1.2)
-                ax.plot(m.draw, m.found, ".", ms=3, color=COLOURS[theme][k])
-                ax.set(ylim=(-0.33, 0.17), title=method + (", 100 Hz" if finer else ""))
+                ax.plot(m.draw, m.found, ".", ms=3, color=colour)
+                ax.set(ylim=(-0.33, 0.17), title=method)
                 ax.grid(True)
             row[0].set_ylabel("dv/v (%)")
         for ax, text in zip(axes[0], ("A true change", "No change, noise not whitened")):

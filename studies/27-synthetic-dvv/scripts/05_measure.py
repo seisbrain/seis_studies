@@ -3,9 +3,8 @@
 """dv/v of every day and pair with the four methods. Writes data/measured.parquet.
 
 Beside it results/layer_clean.csv: which part of the change of the top layer they see without any
-noise, for a small change and for the one of the study. And results/example.csv: how often
-`stretching` finds next to no change where there is none, in the example waveforms of seis; and
-results/example_wcc.csv: what `wcc` says there of a change beyond its `max_dvv`.
+noise, for a small change and for the one of the study. And results/example_wcc.csv: what `wcc`
+says of a change beyond its `max_dvv`, in the example waveforms of seis.
 """
 
 import os
@@ -48,20 +47,6 @@ def clean():
 
 def example():
     rows = []
-    # the band and lags of the guide, and higher frequencies at early lags, with more noise
-    for band, lags, longest, much in (((0.5, 2.0), (10.0, 60.0), 80.0, 0.4), ((1.0, 7.0), (2.0, 10.0), 20.0, 1.0)):
-        in_band = dict(freqmin=band[0], freqmax=band[1])
-        for rate in (20.0, 100.0):
-            reference, current = examples.make_dvv_pair(dvv=np.zeros(200), noise=much, sampling_rate=rate, duration=longest, **in_band)
-            found = 100 * dvv.stretching(reference, current, lag_window=lags, **in_band).dvv
-            rows.append(in_band | dict(lag_from=lags[0], lag_to=lags[1], noise=much, rate=rate, waveforms=len(found), median=found.abs().median(),
-                                       scatter=found.std(), near_zero=(found.abs() < 0.0025).sum()))
-    table = pd.DataFrame(rows)
-    table.round(5).to_csv(ROOT / "results" / "example.csv", index=False)
-    print(table.to_string(index=False))
-
-    # `wcc` for changes below and beyond its `max_dvv`
-    rows = []
     for change in (0.0, 0.004, 0.02):
         reference, current = examples.make_dvv_pair(dvv=np.full(20, change), noise=0.4)
         with warnings.catch_warnings(record=True) as given:
@@ -79,9 +64,10 @@ def main():
     tables, said = [], []
 
     def add(name, reference, days, band=measuring.BROAD, lags=measuring.LAGS, methods=measuring.METHODS, every=1):
+        """`every`: how many days there are from one of `days` to the next."""
         with warnings.catch_warnings(record=True) as given:
             warnings.simplefilter("always")
-            t = measuring.measured(reference, days[::every], band, lags, methods)
+            t = measuring.measured(reference, days, band, lags, methods)
             t["patch"] *= every
         where = dict(case=name, freqmin=band[0], freqmax=band[1], lag_from=lags[0], lag_to=lags[1])
         said.extend(where | dict(warning=w.category.__name__, text=str(w.message)) for w in given)
@@ -94,13 +80,10 @@ def main():
             add("layer", before, stacks("layer"), band, lags)
     for name in ("year", "trap", "trap_plain"):
         days = stacks(name)
-        reference = measuring.stacked(days[:case.BEFORE])
-        add(name, reference, days)
-        # the same with 100 samples a second, for the one it matters to and, on some days, for the errors of `dtw`
-        reference, days = measuring.finer(reference), [measuring.finer(d) for d in days]
-        add(f"{name}_100", reference, days, methods=("stretching",))
-        if name == "year":
-            add(f"{name}_100", reference, days, methods=("dtw",), every=4)
+        add(name, measuring.stacked(days[:case.BEFORE]), days)
+    # the stated error of `dtw` with 100 samples a second, on every fourth day
+    days = stacks("year")
+    add("year_100", measuring.finer(measuring.stacked(days[:case.BEFORE])), [measuring.finer(d) for d in days[::4]], methods=("dtw",), every=4)
     table = pd.concat(tables, ignore_index=True)
     table.to_parquet(ROOT / "data" / "measured.parquet")
     pd.DataFrame(said).to_csv(ROOT / "data" / "warnings.csv", index=False)

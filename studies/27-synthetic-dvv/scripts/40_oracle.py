@@ -33,22 +33,22 @@ SETTINGS = dict(
     stretching=dict(BAND, max_dvv=MOST),
     mwcs=dict(BAND, window_length=measuring.WINDOW, min_coherence=0.0, max_delay_error=np.inf, max_dvv=np.inf),
     wcc=dict(window_length=measuring.WINDOW, max_dvv=np.inf),
-    dtw=dict(b=10, max_dvv=MOST))
+    dtw=dict(b=10, max_dvv=MOST))  # `b`: the default of seis; that of SeisDvv is 1
 #: What a dv/v may differ by: rounding; a window's taper; half a step of the search; for `wcc` the
 #: slope that delays of half a sample make, as SeisDvv has whole samples (below).
 ALLOWED = dict(stretching=MOST / math.ceil(4 * MOST * BAND["freqmax"] * LAGS[1]) / 2, mwcs=1e-6, dtw=1e-12)
 
 
 def by_hand(reference, current, lag, between, search):
-    """The stretch with the best correlation. `between` gives the waveform between its samples: "linear",
-    "cubic" (a spline), or "exact" (through the Fourier transform). `search` is "fine", in steps of 0.001 %,
-    or "coarse": steps of 0.25 % and a cubic spline through the five around the best."""
+    """The stretch with the best correlation. `between` gives the waveform between its samples: "lines" (straight
+    ones) or "exact" (through the Fourier transform). `search` is "fine", in steps of 0.001 %, or "coarse": steps
+    of 0.25 % and a cubic spline through the five around the best."""
     use = (np.abs(lag) >= LAGS[0]) & (np.abs(lag) <= LAGS[1])
     r = reference[use] - reference[use].mean()
     fine, values = lag, current
-    if between != "linear":  # 20 times as many samples, and straight lines between those
+    if between == "exact":  # 20 times as many samples, and straight lines between those
         fine = lag[0] + np.arange(20 * len(current)) / (20 * RATE)
-        values = CubicSpline(lag, current)(fine) if between == "cubic" else np.fft.irfft(np.fft.rfft(current), len(fine)) * 20
+        values = np.fft.irfft(np.fft.rfft(current), len(fine)) * 20
     tried = np.arange(-200, 201) * 1e-5 if search == "fine" else np.linspace(-MOST, MOST, round(MOST / ALLOWED["stretching"]) + 1)
     x = np.interp((lag[use] / (1 + tried[:, None])).ravel(), fine, values).reshape(len(tried), -1)
     x -= x.mean(axis=1, keepdims=True)
@@ -63,36 +63,35 @@ def by_hand(reference, current, lag, between, search):
 
 
 def trap():
-    """`stretching` where only the noise changes, by seis, by SeisDvv and by hand, at 20 and 100 samples a second.
+    """`stretching` where only the noise changes, on every fourth day: by seis, by SeisDvv and by hand.
 
-    With the straight lines between the samples the fine search has to give what seis gives, and the coarse one
-    what SeisDvv gives: `same` counts the fits within 0.001 % of the program that a row stands for."""
+    By hand it is done as seis does it, as SeisDvv does it, and as seis did it before its repair (seis #254): `same`
+    counts the fits within 0.001 % of the program that a row stands for."""
     days = pickle.loads((ROOT / "data" / "stacks" / "trap_plain.pkl").read_bytes())
     which = np.arange(case.BEFORE, len(days), 4)
-    stacks = [measuring.stacked(days[:case.BEFORE]), *(days[i] for i in which)]
+    r, *current = [p.pass_filter(lag_time=measuring.BROAD) for p in (measuring.stacked(days[:case.BEFORE]), *(days[i] for i in which))]
     season = np.c_[np.ones(len(which)), np.cos(2 * np.pi * which / 365)]
-    ran = pd.read_parquet(ROOT / "data" / "measured.parquet").query("method == 'stretching'").set_index(["case", "event", "patch"]).dvv.sort_index()
+    ran = pd.read_parquet(ROOT / "data" / "measured.parquet").query("method == 'stretching' and case == 'trap_plain'").set_index(["event", "patch"]).dvv.sort_index()
+    lag = r.get_array("lag_time") / np.timedelta64(1, "s")
+    jobs = [dict(method="stretching", reference=measuring.one_pair(r, pair).data.ravel().astype(float),
+                 current=np.array([measuring.one_pair(p, pair).data.ravel() for p in current], float), sampling_rate=RATE,
+                 start_lag=float(lag[0]), params=dict(SETTINGS["stretching"], lag_window=LAGS, side="both")) for pair in measuring.PAIRS]
+    ways = {"as seis": ("exact", "fine", "seis"), "as SeisDvv": ("lines", "coarse", "SeisDvv"), "as seis before": ("lines", "fine", "")}
     rows = []
-    for rate, name in ((RATE, "trap_plain"), (100.0, "trap_plain_100")):
-        r, *current = [p.pass_filter(lag_time=measuring.BROAD) for p in (stacks if rate == RATE else map(measuring.finer, stacks))]
-        lag = r.get_array("lag_time") / np.timedelta64(1, "s")
-        jobs = [dict(method="stretching", reference=measuring.one_pair(r, pair).data.ravel().astype(float),
-                     current=np.array([measuring.one_pair(p, pair).data.ravel() for p in current], float), sampling_rate=rate,
-                     start_lag=float(lag[0]), params=dict(SETTINGS["stretching"], lag_window=LAGS, side="both")) for pair in measuring.PAIRS]
-        for pair, job, theirs in zip(measuring.PAIRS, jobs, seisdvv.run(jobs)):
-            ours = binding.stretching(job["reference"], job["current"], rate, job["start_lag"], **job["params"])["dvv"]
-            np.testing.assert_allclose(ours, ran[name, pair[0][3] + pair[1][3]].loc[which], rtol=0, atol=1e-9)  # the study's own result
-            found = dict(seis=100 * ours, seisdvv=100 * theirs["dvv"][:, 0])
-            if rate == RATE:
-                for between, search in (("linear", "fine"), ("linear", "coarse"), ("cubic", "fine"), ("exact", "fine")):
-                    found[f"{between}, {search}"] = np.array([by_hand(job["reference"], c, lag, between, search) for c in job["current"]])
-            stands_for = {"linear, fine": "seis", "linear, coarse": "seisdvv"}
-            for who, v in found.items():
-                apart = np.abs(v - found[stands_for.get(who, who)])
-                rows.append(dict(rate=rate, who=who, stands_for=stands_for.get(who, ""), fits=len(v), median=np.median(np.abs(v)),
-                                 swing=abs(np.linalg.lstsq(season, v)[0][1]), same=(apart <= 0.001).sum(), apart=apart.max()))
-    out = pd.DataFrame(rows).groupby(["rate", "who", "stands_for"], sort=False).agg(
-        fits=("fits", "sum"), median=("median", "median"), swing=("swing", "median"), same=("same", "sum"), largest_apart=("apart", "max")).reset_index()
+    for pair, job, theirs in zip(measuring.PAIRS, jobs, seisdvv.run(jobs)):
+        ours = binding.stretching(job["reference"], job["current"], RATE, job["start_lag"], **job["params"])["dvv"]
+        np.testing.assert_allclose(ours, ran[pair[0][3] + pair[1][3]].loc[which], rtol=0, atol=1e-9)  # the study's own result
+        found = dict(seis=100 * ours, SeisDvv=100 * theirs["dvv"][:, 0])
+        for who, (between, search, _) in ways.items():
+            found[who] = np.array([by_hand(job["reference"], c, lag, between, search) for c in job["current"]])
+        for who, v in found.items():
+            stands_for = ways.get(who, ("", "", ""))[2]
+            apart = np.abs(v - found[stands_for or who])
+            rows.append(dict(who=who, stands_for=stands_for, fits=len(v), median=np.median(np.abs(v)), swing=abs(np.linalg.lstsq(season, v)[0][1]),
+                             near_zero=(np.abs(v) < 0.0025).sum(), same=(apart <= 0.001).sum(), apart=apart.max()))
+    out = pd.DataFrame(rows).groupby(["who", "stands_for"], sort=False).agg(
+        fits=("fits", "sum"), median=("median", "median"), swing=("swing", "median"), near_zero=("near_zero", "sum"),
+        same=("same", "sum"), largest_apart=("apart", "max")).reset_index()
     out.loc[out.stands_for == "", ["same", "largest_apart"]] = np.nan
     out.round(5).to_csv(ROOT / "results" / "oracle_trap.csv", index=False)
     print(out.round(4).to_string(index=False))

@@ -13,15 +13,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=e967691adfdfa0b2a1fd3933362f2f9a3315e2f8  # the seis that is installed
+SEIS_COMMIT=73e0accf98300280db145df4ac0f8c1b4f865a05  # the seis that is installed
 mkdir -p data results fig
 
 $PY scripts/01_waves.py           # data/waves/*.npy: SPECFEM2D, 13 runs; those that are there are kept
 $PY scripts/02_truth.py           # results/{stretched_axis,layer_truth}.csv: stops if the axis is not stretched
 $PY scripts/03_baseline.py        # results/baseline.csv: stops if clean correlations do not give the truth
 $PY scripts/04_correlations.py    # data/stacks/*.pkl; results/days.csv
-$PY scripts/05_measure.py         # data/measured.parquet; results/{layer_clean,example,example_wcc}.csv
-$PY scripts/06_compare.py         # results/{sizes,smallest,direct_wave,shapes,year,stretching_error,layer}.csv
+$PY scripts/05_measure.py         # data/measured.parquet; results/{layer_clean,example_wcc}.csv
+$PY scripts/06_compare.py         # results/{sizes,smallest,direct_wave,shapes,year,layer}.csv
 $PY scripts/07_figures.py         # fig/
 
 # The oracle: SeisDvv.jl on the same correlations.

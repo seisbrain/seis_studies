@@ -5,7 +5,6 @@
 Writes results/{sizes,smallest,direct_wave,shapes,year,layer}.csv and data/year.parquet for the figure.
 """
 
-import pickle
 import sys
 from pathlib import Path
 
@@ -31,27 +30,6 @@ def judged(table, by):
     out = synthetic.number(table, by).merge(synthetic.coverage(table, "ratio", by), on=by)
     stated = table.groupby(by, sort=False).stated.median().rename("stated_error").reset_index()
     return out.drop(columns="stated").merge(stated, on=by).rename(columns={"events": "values", "share": "inside"})
-
-
-def fading(year):
-    """Why the stated error of `stretching` is too small: its formula (Weaver et al. 2011) takes the
-    coda to be as strong at all lags. With noise that is as strong at all lags and a coda r(t) that
-    fades, least squares give an error larger by the root of mean(t^2) mean(r^2) / mean(t^2 r^2)."""
-    before = pickle.loads((ROOT / "data" / "stacks" / "before.pkl").read_bytes())
-    reference = measuring.stacked(before).pass_filter(lag_time=measuring.BROAD)
-    rows = []
-    for pair in measuring.PAIRS:
-        event = pair[0][3] + pair[1][3]
-        r = measuring.one_pair(reference, pair).data.ravel().astype(float)
-        t = (np.arange(len(r)) - len(r) // 2) / case.WAVES["rate"]
-        use = (np.abs(t) >= measuring.LAGS[0]) & (np.abs(t) <= measuring.LAGS[1])
-        t2, r2 = t[use] ** 2, r[use] ** 2
-        mine = year[(year.case == "year") & (year.method == "stretching") & (year.event == event)]
-        rows.append(dict(event=event, scatter=mine.error.std(), stated=mine.stated.median(),
-                         expected=np.sqrt(t2.mean() * r2.mean() / (t2 * r2).mean())))
-    table = pd.DataFrame(rows).assign(ratio=lambda t: t.scatter / t.stated)
-    table.round(5).to_csv(RESULTS / "stretching_error.csv", index=False)
-    print(table.round(4).to_string(index=False))
 
 
 def main():
@@ -123,7 +101,6 @@ def main():
     year = year.merge(y.groupby(["case", "method"], sort=False).agg(largest=("off", "max"), near_zero=("near_zero", "mean")).reset_index(), on=["case", "method"])
     year.round(5).to_csv(RESULTS / "year.csv", index=False)
     print(year.round(4).to_string(index=False))
-    fading(y)
     y[["case", "event", "method", "draw", "found", "stated", "truth"]].to_parquet(ROOT / "data" / "year.parquet")
 
     # the layer: which part of its change comes out

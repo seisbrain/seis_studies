@@ -98,7 +98,7 @@ def measured(reference, days, band=BROAD, lags=LAGS, methods=METHODS):
             stretching=lambda: dvv.stretching(r, current, **in_band),
             mwcs=lambda: dvv.mwcs(r, current, window_length=WINDOW, **in_band),
             wcc=lambda: dvv.wcc(r, current, lag_window=lags, window_length=WINDOW, max_dvv=safe_dvv(r, lags)),
-            dtw=lambda: dvv.dtw(r, current, lag_window=lags, settings={"b": 10}))
+            dtw=lambda: dvv.dtw(r, current, lag_window=lags))
         for method in methods:
             t = calls[method]()
             rows.append(t.assign(method=method, event=f"{pair[0][3]}{pair[1][3]}"))
