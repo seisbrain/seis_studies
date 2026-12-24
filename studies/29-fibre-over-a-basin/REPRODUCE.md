@@ -19,13 +19,13 @@ These are the scripts and the environment record of the case study at https://se
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    ```
 
-3. Run everything from this folder (some hours on eight cores, nearly all of it SPECFEM2D; 8 GB of memory and 2 GB of disk):
+3. Run everything from this folder (most of a day on eight cores, nearly all of it the simulations; 8 GB of memory and 2 GB of disk):
 
    ```bash
    WORKERS=8 bash scripts/run_all.sh
    ```
 
-   For your own ground, cable and noise, change `scripts/case.py` first. Runs of SPECFEM2D that are done are kept in `data/motion/`, and made anew only when the ground, the sources or the mesh change: with other noise the study takes minutes.
+   For your own ground, cable and noise, change `scripts/case.py` first. Simulations that are done are kept in `data/motion/`, and made anew only when the ground, the sources or the mesh change: with other noise the study takes minutes.
 
 ## Licences
 

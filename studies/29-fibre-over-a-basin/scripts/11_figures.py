@@ -1,6 +1,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""The figure of the page: how far off the curves are along the cable, over the section.
+"""The figures of the page: how far off the curves are along the cable, over the section; and one
+stretch of the cable by the blows of either end, with the true curves.
 
     python -I scripts/11_figures.py            # from results/
     python -I scripts/11_figures.py --redraw   # the figure only, from fig/*.csv
@@ -50,11 +51,32 @@ def draw(data, theme):
     return fig
 
 
+def draw_ends(data, theme):
+    fig, axes = plt.subplots(1, 2, figsize=(8, 4.6), sharex=True, sharey=True, layout="constrained")
+    look = dict(near="left end", far="right end")
+    for ax, way in zip(axes, ("near", "far")):
+        image = data["image"].pivot(index="velocity", columns="frequency", values=way)
+        shown = ax.pcolormesh(image.columns, image.index, image.to_numpy(), cmap="Greys" if theme == "light" else "Greys_r",
+                              vmin=0, vmax=1, shading="nearest", rasterized=True)
+        for mode, m in data["modes"].groupby("mode"):
+            ax.plot(m.frequency, m.velocity, color=colour("seis", theme), lw=1.8, ls=("-", "--", ":")[int(mode)],
+                    label=("true, slowest wave", "true, second mode", "true, third mode")[int(mode)])
+        p = data["picks"][data["picks"].blows == way]
+        ax.plot(p.frequency, p.velocity, "o", color=colour("filterpicker", theme), ms=5, label="picked")
+        ax.set(title=f"Blows of the {look[way]}", xlabel="frequency (Hz)", ylim=(100, 1500), xlim=(2, 12))
+    axes[0].set_ylabel("phase velocity (m/s)")
+    fig.colorbar(shown, ax=axes, label="part of the largest at that frequency", shrink=0.8)
+    fig.legend(*axes[1].get_legend_handles_labels(), loc="outside lower center", ncols=4)
+    return fig
+
+
 if "--redraw" in sys.argv:  # a presentation fix: no raw data needed
     draw_figure("errors", draw)
+    draw_figure("ends", draw_ends)
     raise SystemExit
 
 import ground  # noqa: E402
+import observed  # noqa: E402
 
 x = np.arange(0.0, 2001.0, 10.0)
 top = ground.height("both", x)
@@ -62,3 +84,21 @@ found = pd.read_csv(STUDY / "results" / "curve_errors.csv")
 save_figure("errors", draw, {
     "errors": found[found.ground.isin(LOOKS) & (found.blows == "near")][["ground", "window", "x", "median", "worst_tenth", "stated", "inside"]],
     "section": pd.DataFrame(dict(x=x, surface=top.round(2), bottom=(top + ground.soft_depth("both", x)).round(2)))})
+
+# One stretch over the level and the sloping floor, in the first draw.
+NAME, LENGTH, MIDDLE = "both", 400.0, 900.0
+records = observed.Records(NAME, 0)
+image, picks = {}, []
+for way in ("near", "far"):
+    found = observed.images(records, MIDDLE - LENGTH / 2, MIDDLE + LENGTH / 2, way)
+    mean = np.mean([i.data for i in found], axis=0)
+    f, v = found[0].get_array("frequency"), found[0].get_array("velocity")
+    keep = np.unique(np.searchsorted(np.sort(v), np.linspace(100, 1500, 90)).clip(0, len(v) - 1))
+    mean, v = mean[np.argsort(v)][keep], np.sort(v)[keep]
+    wanted = np.flatnonzero((f >= 2) & (f <= 12))[::2]
+    image[way] = pd.DataFrame(mean[:, wanted], index=pd.Index(v, name="velocity"), columns=pd.Index(f[wanted], name="frequency")).stack()
+    c = observed.curve(records, MIDDLE - LENGTH / 2, MIDDLE + LENGTH / 2, way)
+    picks.append(pd.DataFrame(dict(blows=way, frequency=1 / c.period, velocity=c.velocity)))
+true = pd.read_csv(STUDY / "results" / "true_curves.csv")
+true = true[(true.ground == NAME) & (true.x == MIDDLE) & (true["mode"] < 3)][["frequency", "mode", "velocity"]]
+save_figure("ends", draw_ends, {"image": pd.DataFrame(image).round(3).reset_index(), "modes": true, "picks": pd.concat(picks).round(3)})

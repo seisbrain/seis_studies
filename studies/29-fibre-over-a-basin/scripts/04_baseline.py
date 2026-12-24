@@ -3,7 +3,8 @@
 """What must hold before anything else, or the study stops.
 
 results/data_check.csv: the strain rate along the cable from finer elements, and with the edges of
-the section further away, against the run that the study uses: difference over size, at most 2 %.
+the section further away, against the run that the study uses: difference over size, at most 2 %;
+and for an event the stations' ratio below 2 Hz.
 results/baseline.csv: over flat layers and without noise the curves are the exact ones, within 3 %.
 """
 
@@ -19,8 +20,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import observed  # noqa: E402
+import seis  # noqa: E402
 
-observe = import_module("02_observe")
+simulate, observe, stations = (import_module(m) for m in ("01_simulate", "02_observe", "06_stations"))
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 ALLOWED = {"data": 2.0, "curve": 3.0}  # %
 
@@ -29,15 +31,28 @@ def size(records):
     return np.sqrt((records**2).mean(-1))
 
 
+def stations_ratio(name, source, variant):
+    """What the stations on soft ground have over those on rock below 2 Hz, without noise."""
+    x, along, _ = observe.motion(name, source, variant)
+    at = [int(np.argmin(np.abs(x - s))) for s in case.STATIONS.x]
+    a = stations.amplitudes(seis.Patch.from_timeseries(along[at], start=observed.ZERO, step=1 / case.RATE))
+    rock = case.STATIONS.station.str.startswith("ROCK").to_numpy()
+    return (a[~rock] / np.exp(np.log(a[rock]).mean(0)))[:, stations.FREQUENCIES <= 2.0]
+
+
 def data_check():
     rows = []
     _, ends, _ = observe.places(None)
-    for variant in ("finer", "wider"):
-        for source in (next(iter(case.BLOWS)), list(case.EVENTS)[1]):
-            used, other = (observe.strain_rate("both", *observe.motion("both", source, v), ends) for v in ("", variant))
-            off = 100 * size(used - other) / size(other)
-            rows.append(dict(check=variant, source=source, channels=len(off), median=np.median(off),
-                             worst_tenth=np.quantile(off, 0.9), largest=off.max(), allowed=ALLOWED["data"]))
+    for name, source, variant in simulate.CHECKS:
+        used, other = (observe.strain_rate(name, *observe.motion(name, source, v), ends) for v in ("", variant))
+        off = 100 * size(used - other) / size(other)
+        row = dict(check=variant, ground=name, source=source, channels=len(off), median=np.median(off),
+                   worst_tenth=np.quantile(off, 0.9), largest=off.max(), allowed=ALLOWED["data"])
+        if source in case.EVENTS:
+            used, other = (stations_ratio(name, source, v) for v in ("", variant))
+            ratio_off = 100 * np.abs(used / other - 1)
+            row |= dict(ratio_median=np.median(ratio_off), ratio_largest=ratio_off.max())
+        rows.append(row)
     return pd.DataFrame(rows)
 
 

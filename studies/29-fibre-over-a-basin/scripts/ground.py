@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The truth: the grounds of case.py as meshes, and what lies below a place.
 
-    mesh(ground)            the elements that the simulation runs on
+    mesh(ground, source)    the elements that the simulation runs on: those of `section`, and more around
+    section(ground)         the part of it that all sources share
     height(ground, x)       how deep the ground is (negative on the hill)
     soft_depth(ground, x)   how thick the soft ground is there, 0 where there is none
     layers(ground, x)       the layers right below x, as a table
@@ -69,7 +70,15 @@ def halved(m):
     return sf2.Mesh(between(m.x), between(m.depth), material, m.materials, m.max_frequency)
 
 
-def mesh(ground, highest=case.HIGHEST):
+def mesh(ground, source, further=1.0):
+    """`further`: every edge is so many times as far from the study area as it is used."""
+    x, bottom = case.SECTION["x"], case.SECTION["bottom"]
+    sides, below = case.ROOM[source.split()[0]]
+    side = -x[0]  # from the cable's end to the side of the section
+    return wider(section(ground), further * (sides + side) - side, further * (below + bottom) - bottom)
+
+
+def section(ground):
     x = case.SECTION["x"]
     kind, b, rock = case.GROUNDS[ground]["soft"], case.BASIN, case.ROCK
     bodies = []
@@ -85,6 +94,6 @@ def mesh(ground, highest=case.HIGHEST):
         table = rock
     along = np.arange(x[0], x[1] + 1, 50.0)
     surface = pd.DataFrame({"x": along, "depth": height(ground, along)})
-    section = sf2.section(table, x=x, max_depth=case.SECTION["bottom"], bodies=bodies,
-                          surface=surface if case.GROUNDS[ground]["hill"] else None)
-    return sf2.mesh(section, max_frequency=highest)
+    around = sf2.section(table, x=x, max_depth=case.SECTION["bottom"], bodies=bodies,
+                         surface=surface if case.GROUNDS[ground]["hill"] else None)
+    return sf2.mesh(around, max_frequency=case.HIGHEST)

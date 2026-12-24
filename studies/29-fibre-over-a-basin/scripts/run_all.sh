@@ -17,7 +17,7 @@ export PYTHONWARNINGS=ignore  # the scripts count the warnings of seis themselve
 export OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1  # one core for each of WORKERS
 mkdir -p data results fig
 
-$PY scripts/01_simulate.py   # data/motion/, results/simulations.csv: by SPECFEM2D
+$PY scripts/01_simulate.py   # data/motion/, results/simulations.csv
 $PY scripts/02_observe.py    # data/observed/: what the user has
 $PY scripts/03_truth.py      # results/true_curves.csv: by srfdis96
 $PY scripts/04_baseline.py   # results/{data_check,baseline}.csv: stops if flat layers do not give the truth
@@ -29,7 +29,7 @@ $PY scripts/09_strain.py     # results/strain_motion.csv
 $PY scripts/10_signs.py      # results/{signs,sign_counts,sign_ends}.csv
 $PY scripts/11_figures.py    # fig/
 
-# seis on the same mesh, and its curves against the original's.
+# The records and curves of seis against those of the original programs.
 $PY scripts/40_oracles.py    # results/oracle_*.{csv,json}
 
 # The seis functions and classes the scripts use, and the papers behind them.

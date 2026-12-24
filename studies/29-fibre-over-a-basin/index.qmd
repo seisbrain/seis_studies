@@ -30,11 +30,11 @@ SUMMARY
 
 The causes of error are taken one by one, on five grounds: flat rock; the soft layer without end, which shows what the method gives without any edge; the hill alone; the basin alone; basin and hill.
 
-**The records** are by SPECFEM2D 8.1.0 [1], the original program, on meshes that seis makes. It writes how the ground moves, not strain. So a channel is the difference of the motion along the fibre at the two ends of its gauge, over the gauge length, which is what an interrogator measures.
+**The records** are by `seis.simulate.specfem2d`, a version of SPECFEM2D [1] in seis. The plan was to use the original program. A check then showed that the section had to be several times larger, and seis runs it in about half the time, so SPECFEM2D 8.1.0 itself now runs one blow over each ground and seis the rest. The two differ by [PORTDIFF at the most](#ground-oracle). The simulation gives how the ground moves, not strain. So a channel is the difference of the motion along the fibre at the two ends of its gauge, over the gauge length, which is what an interrogator measures.
 
 | | What the user has | What is wrong with it |
 |---|---|---|
-| Sources | 4 blows on the ground, 75 and 175 m beyond each end of the cable; 2 small earthquakes at 1.5 km depth, one below the basin and one to the left | |
+| Sources | 4 blows on the ground, 75 and 175 m beyond each end of the cable; 2 small earthquakes at 1.5 km depth, one below the basin and one to the left. Over the basin alone also a blow on the soft ground at 955 m, added after the first look at the results | |
 | Cable | 2 km, a channel every 5 m, gauge length 10 m | The fibre is 1 % longer than the ground, so the places of channels are off by up to PLACES m between three known points. 60 m of it lie loose: a tenth of the signal, five times the noise. Each channel has noise, 5 % of the median channel's largest sample, and all share as much again |
 | Stations | 5: one on rock at each end, three in the basin | Noise, 1 % of the largest sample |
 | Ground | "Soft over rock" | No word of depth, edges or velocities |

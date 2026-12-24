@@ -7,13 +7,14 @@ float32) and results/simulations.csv. A run that is there already, made with the
 kept. More runs of the same ground check these:
 
 original   one source of each ground by SPECFEM2D itself, on the same mesh with the same time steps
-wider      basin and hill with every edge of the section 1.5 times as far away
-halved     basin and hill with each element cut into four
+wider      every edge of the section 1.5 times as far away
+halved     each element cut into four
 
 It is motion, no strain: that is taken from it in 02_observe.py.
 """
 
 import json
+import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -33,7 +34,9 @@ MOTION = STUDY / "data" / "motion"
 FREQUENCY = case.HIGHEST / 2.5  # of the Ricker pulse; the ground has its velocities there
 #: The source that each ground is checked with: over basin and hill the waves cross both, and both edges.
 PROOF = "blow 2075"
-CHECKED = (PROOF, "event beside")
+#: The blow has the shorter waves; the event over flat rock also tests the coarser elements below and outside.
+CHECKS = [("both", PROOF, "halved"), ("flat", "event beside", "halved"),
+          ("both", PROOF, "wider"), ("both", "event beside", "wider")]
 
 
 def path_of(name, source, variant=""):
@@ -74,8 +77,11 @@ def by_original(mesh, source, x, depth, needs, lead):
 
 def simulate(name, source, variant=""):
     path = path_of(name, source, variant)
-    used = ground.mesh(name)
-    mesh = {"wider": ground.mesh_wider, "halved": ground.mesh_halved}[variant](name) if variant in ("wider", "halved") else used
+    used = mesh = ground.mesh(name, source)
+    if variant == "wider":
+        mesh = ground.mesh(name, source, further=1.5)
+    elif variant == "halved":
+        mesh = ground.halved(used)
     x, depth = places(used)
     theirs, ours = pushes(used, source)
     receivers = pd.DataFrame({"x": x, "depth": depth})
@@ -104,9 +110,9 @@ def simulate(name, source, variant=""):
 
 
 def main():
+    os.environ.setdefault("RAYON_NUM_THREADS", "1")  # of each run, as there are many at a time
     MOTION.mkdir(parents=True, exist_ok=True)
-    jobs = [("both", s, v) for v in ("halved", "wider") for s in CHECKED]
-    jobs += [(g, PROOF, "original") for g in ("both", "layer", "basin", "hill", "flat")]
+    jobs = CHECKS + [(g, PROOF, "original") for g in ("both", "layer", "basin", "hill", "flat")]
     jobs += [("basin", s, "") for s in case.INSIDE]
     jobs += [(g, s, "") for s in (*case.BLOWS, *case.EVENTS) for g in ("both", "basin", "layer", "hill", "flat")]
     if len(sys.argv) > 1:  # python 01_simulate.py both "blow -75" halved

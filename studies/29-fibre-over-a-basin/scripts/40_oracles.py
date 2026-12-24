@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """seis beside the original programs, on what this study used.
 
-- `seis.simulate.specfem2d` on the mesh, time step and places of one run of SPECFEM2D: the first
-  blow over basin and hill.
+- `seis.simulate.specfem2d`, which made the records, against SPECFEM2D on the same mesh with the same
+  time steps, for one blow over each ground (runs of 01_simulate.py).
 - `seis.surface.dispersion` against srfdis96: the layers below each place of the cable, which gave the
   truth, and the profiles found over basin and hill in the first draw, whose curves the inversion uses.
 
@@ -11,7 +11,6 @@ Writes results/oracle_summary.csv: what was compared, the number of values, how 
 largest relative difference and the tolerance.
 """
 
-import os
 import sys
 from importlib import import_module
 from pathlib import Path
@@ -21,10 +20,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
-
-os.environ["RAYON_NUM_THREADS"] = str(case.WORKERS)  # the results are the same for any number
 import ground  # noqa: E402
-import seis.simulate.specfem2d as sf2  # noqa: E402
 from seis import surface  # noqa: E402
 from seis.core import velocity  # noqa: E402
 from seis.test.reference import surface as original  # noqa: E402
@@ -41,14 +37,13 @@ def row(what, ours, theirs, tolerance, whole=False):
 
 
 def port():
-    source = next(iter(case.BLOWS))
-    mesh = ground.mesh("both")
-    x, depth = simulate.places(mesh)
-    patch = sf2.simulate(mesh, simulate.pushes(mesh, source)[1], pd.DataFrame({"x": x, "depth": depth}),
-                         duration=case.DURATION, sampling_rate=case.RATE)
-    with np.load(simulate.MOTION / f"both-{source.replace(' ', '_')}.npz") as f:
-        theirs = np.stack([f["up"], f["along"]], axis=1).reshape(patch.shape).astype(float)
-    return row("motion, basin and hill, one blow", patch.data, theirs, 1e-6, whole=True)  # kept in single precision
+    """One blow over each ground: the largest difference over the largest sample of all."""
+    rows = []
+    for name in case.GROUNDS:
+        ours, theirs = (np.load(simulate.path_of(name, simulate.PROOF, v)) for v in ("", "original"))
+        two = (np.stack([f["along"], f["up"]]).astype(float) for f in (ours, theirs))
+        rows.append(row(f"motion, {name}, {simulate.PROOF}", *two, 1e-6, whole=True))  # kept in single precision
+    return rows
 
 
 def curves_below():
@@ -81,7 +76,7 @@ def curves_found():
 
 
 def main():
-    table = pd.DataFrame([curves_below(), curves_found(), port()])
+    table = pd.DataFrame([*port(), curves_below(), curves_found()])
     table.to_csv(STUDY / "results" / "oracle_summary.csv", index=False, float_format="%.3g")
     print(table.to_string(index=False))
 

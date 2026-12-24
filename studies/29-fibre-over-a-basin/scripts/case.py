@@ -38,7 +38,10 @@ GROUNDS = {
 }
 
 # --- The simulation ----------------------------------------------------------------------------
-SECTION = dict(x=(-2000.0, 4000.0), bottom=2500.0)
+SECTION = dict(x=(-2000.0, 4000.0), bottom=2500.0)  # where the elements are as fine as the soft ground needs
+#: More rock beyond it (on each side, below), in wide elements, so that no wave comes back from the
+#: edges. Events send more long waves, and more of them down and out, so they need more.
+ROOM = {"blow": (6000.0, 0.0), "event": (9000.0, 4500.0)}
 HIGHEST = 15.0  # the mesh is fine enough up to here
 DURATION = 8.0  # after each source's time 0
 RATE = 100.0  # samples a second that are kept
