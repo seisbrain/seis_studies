@@ -177,7 +177,7 @@ The methods are called as in [section 3](#sizes), whose callout compares them, a
 : Median dv/v (%) over 20 days and six pairs, lags of 15 to 50 s, where the layer changed by −0.5 % ([`results/layer.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/layer.csv)). {#tbl-layer}
 
 - **Compare frequencies.** A change everywhere gives the same dv/v at all of them. One that grows with the frequency is near the surface.
-- **The lapse time told nothing here:** early and late lags show the same within a tenth. In thicker ground late codas hold more waves from the depth [3]; this section is only 8 km deep.
+- **The lapse time told little here:** the true change differs by less than a tenth between early and late lags. What the methods find differs by up to a fifth, `dtw` by more, and not always in the same direction. In thicker ground late codas hold more waves from the depth [3]; this section is only 8 km deep.
 - **At 2 to 4 Hz all four find 10 to 20 % too little,** and not because of the noise: without it they do too ([`results/layer_clean.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/layer_clean.csv)). A thin layer does not stretch the coda evenly, so there is no one stretch to find.
 - **`dtw` at 2 to 4 Hz** and lags of 30 to 50 s jumps to other cycles: its median error there is 2.8 %.
 
@@ -289,7 +289,17 @@ At 20 samples a second the values scatter by 0.0175 %, and none of the 200 lies 
 
 ### `wcc` reports no change for one beyond its `max_dvv`
 
-For changes of 2 to 5 %, with a `max_dvv` near 0.9 %, it gives values near 0 with status 0 and no warning ([section 3](#sizes)). `mwcs` leaves out windows that are not alike (`min_coherence`); `wcc` has no such limit.
+Twenty waveforms whose velocity is 2 % higher, from the same example:
+
+```python
+reference, current = examples.make_dvv_pair(dvv=np.full(20, 0.02), noise=0.4)
+table = dvv.wcc(
+    reference, current, lag_window=(10, 60), window_length=10, max_dvv=0.006
+)
+print(table[["dvv", "cc", "status"]].median())
+```
+
+The median is 0.02 % and not 2 %, with status 0 and no warning. Only `cc` tells: 0.29, where a change of 0.4 % has 0.82 ([`results/example_wcc.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/27-synthetic-dvv/results/example_wcc.csv)). In [section 3](#sizes) it is the same from 2 % on. `mwcs` leaves out windows that are not alike (`min_coherence`); `wcc` has no such limit.
 
 ### Friction
 

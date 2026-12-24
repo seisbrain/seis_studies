@@ -4,7 +4,8 @@
 
 Beside it results/layer_clean.csv: which part of the change of the top layer they see without any
 noise, for a small change and for the one of the study. And results/example.csv: how often
-`stretching` finds next to no change where there is none, in the example waveforms of seis.
+`stretching` finds next to no change where there is none, in the example waveforms of seis; and
+results/example_wcc.csv: what `wcc` says there of a change beyond its `max_dvv`.
 """
 
 import os
@@ -57,6 +58,19 @@ def example():
                                        scatter=found.std(), near_zero=(found.abs() < 0.0025).sum()))
     table = pd.DataFrame(rows)
     table.round(5).to_csv(ROOT / "results" / "example.csv", index=False)
+    print(table.to_string(index=False))
+
+    # `wcc` for changes below and beyond its `max_dvv`
+    rows = []
+    for change in (0.0, 0.004, 0.02):
+        reference, current = examples.make_dvv_pair(dvv=np.full(20, change), noise=0.4)
+        with warnings.catch_warnings(record=True) as given:
+            warnings.simplefilter("always")
+            t = dvv.wcc(reference, current, lag_window=(10, 60), window_length=10, max_dvv=0.006)
+        rows.append(dict(change=100 * change, waveforms=len(t), median=100 * t.dvv.median(), largest=100 * t.dvv.abs().max(),
+                         stated=100 * t.dvv_error.median(), cc=t.cc.median(), status=t.status.max(), warnings=len(given)))
+    table = pd.DataFrame(rows)
+    table.round(4).to_csv(ROOT / "results" / "example_wcc.csv", index=False)
     print(table.to_string(index=False))
 
 

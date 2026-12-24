@@ -35,18 +35,24 @@
           "scripts/02_truth.py:69"
         ],
         "seis.dvv": [
-          "scripts/05_measure.py:25",
+          "scripts/05_measure.py:26",
           "scripts/measuring.py:23"
         ],
         "seis.examples": [
-          "scripts/05_measure.py:25"
+          "scripts/05_measure.py:26"
         ],
         "seis.examples.make_dvv_pair": [
-          "scripts/05_measure.py:54"
+          "scripts/05_measure.py:55",
+          "scripts/05_measure.py:66"
         ],
         "seis.dvv.stretching": [
-          "scripts/05_measure.py:55",
+          "scripts/05_measure.py:56",
           "scripts/measuring.py:98"
+        ],
+        "seis.dvv.wcc": [
+          "scripts/05_measure.py:69",
+          "scripts/measuring.py:73",
+          "scripts/measuring.py:100"
         ],
         "seis.test.reference.dvv": [
           "scripts/40_oracle.py:25"
@@ -93,10 +99,6 @@
         "seis.Patch": [
           "scripts/measuring.py:66"
         ],
-        "seis.dvv.wcc": [
-          "scripts/measuring.py:73",
-          "scripts/measuring.py:100"
-        ],
         "seis.dvv.mwcs": [
           "scripts/measuring.py:99"
         ],
@@ -121,10 +123,11 @@
       },
       "uses": {
         "seis.dvv.stretching": [
-          "scripts/05_measure.py:55",
+          "scripts/05_measure.py:56",
           "scripts/measuring.py:98"
         ],
         "seis.dvv.wcc": [
+          "scripts/05_measure.py:69",
           "scripts/measuring.py:73",
           "scripts/measuring.py:100"
         ],
@@ -152,7 +155,7 @@
       },
       "uses": {
         "seis.dvv.stretching": [
-          "scripts/05_measure.py:55",
+          "scripts/05_measure.py:56",
           "scripts/measuring.py:98"
         ]
       }
@@ -173,7 +176,7 @@
       },
       "uses": {
         "seis.dvv.stretching": [
-          "scripts/05_measure.py:55",
+          "scripts/05_measure.py:56",
           "scripts/measuring.py:98"
         ]
       }
@@ -194,8 +197,55 @@
       },
       "uses": {
         "seis.dvv.stretching": [
-          "scripts/05_measure.py:55",
+          "scripts/05_measure.py:56",
           "scripts/measuring.py:98"
+        ]
+      }
+    },
+    {
+      "key": "mikesell2015",
+      "type": "article",
+      "text": "Mikesell, T. D., Malcolm, A. E., Yang, D., & Haney, M. M. (2015). A comparison of methods to estimate seismic phase delays: numerical examples for coda wave interferometry. Geophysical Journal International, 202(1), 347–360. https://doi.org/10.1093/gji/ggv138",
+      "fields": {
+        "author": "Mikesell, T. Dylan and Malcolm, Alison E. and Yang, Di and Haney, Matthew M.",
+        "title": "A comparison of methods to estimate seismic phase delays: numerical examples for coda wave interferometry",
+        "journal": "Geophysical Journal International",
+        "volume": "202",
+        "number": "1",
+        "pages": "347--360",
+        "year": "2015",
+        "doi": "10.1093/gji/ggv138"
+      },
+      "uses": {
+        "seis.dvv.wcc": [
+          "scripts/05_measure.py:69",
+          "scripts/measuring.py:73",
+          "scripts/measuring.py:100"
+        ],
+        "seis.dvv.dtw": [
+          "scripts/measuring.py:101"
+        ]
+      }
+    },
+    {
+      "key": "cespedes1995",
+      "type": "article",
+      "text": "Céspedes, I., Huang, Y., Ophir, J., & Spratt, S. (1995). Methods for estimation of subsample time delays of digitized echo signals. Ultrasonic Imaging, 17(2), 142–171. https://doi.org/10.1177/016173469501700204",
+      "fields": {
+        "author": "C{\\'e}spedes, I. and Huang, Y. and Ophir, J. and Spratt, S.",
+        "title": "Methods for estimation of subsample time delays of digitized echo signals",
+        "journal": "Ultrasonic Imaging",
+        "volume": "17",
+        "number": "2",
+        "pages": "142--171",
+        "year": "1995",
+        "doi": "10.1177/016173469501700204"
+      },
+      "uses": {
+        "seis.dvv.wcc": [
+          "scripts/05_measure.py:69",
+          "scripts/measuring.py:73",
+          "scripts/measuring.py:100"
         ]
       }
     },
@@ -331,51 +381,6 @@
         "seis.waveform.stack": [
           "scripts/measuring.py:48",
           "scripts/measuring.py:52"
-        ]
-      }
-    },
-    {
-      "key": "mikesell2015",
-      "type": "article",
-      "text": "Mikesell, T. D., Malcolm, A. E., Yang, D., & Haney, M. M. (2015). A comparison of methods to estimate seismic phase delays: numerical examples for coda wave interferometry. Geophysical Journal International, 202(1), 347–360. https://doi.org/10.1093/gji/ggv138",
-      "fields": {
-        "author": "Mikesell, T. Dylan and Malcolm, Alison E. and Yang, Di and Haney, Matthew M.",
-        "title": "A comparison of methods to estimate seismic phase delays: numerical examples for coda wave interferometry",
-        "journal": "Geophysical Journal International",
-        "volume": "202",
-        "number": "1",
-        "pages": "347--360",
-        "year": "2015",
-        "doi": "10.1093/gji/ggv138"
-      },
-      "uses": {
-        "seis.dvv.wcc": [
-          "scripts/measuring.py:73",
-          "scripts/measuring.py:100"
-        ],
-        "seis.dvv.dtw": [
-          "scripts/measuring.py:101"
-        ]
-      }
-    },
-    {
-      "key": "cespedes1995",
-      "type": "article",
-      "text": "Céspedes, I., Huang, Y., Ophir, J., & Spratt, S. (1995). Methods for estimation of subsample time delays of digitized echo signals. Ultrasonic Imaging, 17(2), 142–171. https://doi.org/10.1177/016173469501700204",
-      "fields": {
-        "author": "C{\\'e}spedes, I. and Huang, Y. and Ophir, J. and Spratt, S.",
-        "title": "Methods for estimation of subsample time delays of digitized echo signals",
-        "journal": "Ultrasonic Imaging",
-        "volume": "17",
-        "number": "2",
-        "pages": "142--171",
-        "year": "1995",
-        "doi": "10.1177/016173469501700204"
-      },
-      "uses": {
-        "seis.dvv.wcc": [
-          "scripts/measuring.py:73",
-          "scripts/measuring.py:100"
         ]
       }
     },
