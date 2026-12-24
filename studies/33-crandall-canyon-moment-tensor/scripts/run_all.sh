@@ -18,7 +18,7 @@ SEIS_COMMIT=74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830  # the seis that is install
 mkdir -p data results fig
 rm -rf data/derived  # the Green's functions of an earlier run
 
-$PY scripts/01_fetch.py         # data/records/<event>/ (36 MB; files that are there stay)
+$PY scripts/01_fetch.py         # data/records/<event>/ (37 MB; files that are there stay)
 $PY scripts/02_events.py        # results/{by_depth,solutions,halves,defaults}.csv, warnings.json
 $PY scripts/03_made_up.py       # results/{made_up,made_up_truth}.csv
 $PY scripts/04_checks.py        # results/{least_squares,peaks,held}.csv

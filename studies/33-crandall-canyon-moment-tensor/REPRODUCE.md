@@ -1,6 +1,6 @@
 # Reproducing "Crandall Canyon: collapse or quake?"
 
-These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/33-crandall-canyon-moment-tensor/. The raw data is not included: the first script downloads it again (36 MB, a few minutes), on the terms given in `data/SOURCE.md`.
+These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/33-crandall-canyon-moment-tensor/. The raw data is not included: the first script downloads it again (37 MB, a few minutes), on the terms given in `data/SOURCE.md`.
 
 1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830; installing seis from git needs a Rust toolchain):
 

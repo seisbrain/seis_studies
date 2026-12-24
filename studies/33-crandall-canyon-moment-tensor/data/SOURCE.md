@@ -1,6 +1,6 @@
 # Data sources
 
-`scripts/01_fetch.py` downloads the records and responses into `data/records/<event>/`, one request at a time, with pauses and a generic user agent. They are never committed and never executed, and Python reads them with `-I`. Fetched on 24 December 2026: 64 files, 36 MB.
+`scripts/01_fetch.py` downloads the records and responses into `data/records/<event>/`, one request at a time, with pauses and a generic user agent. They are never committed and never executed, and Python reads them with `-I`. Fetched on 24 December 2026: 64 files, 37 MB.
 
 | File | From | Notes |
 |---|---|---|

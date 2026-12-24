@@ -41,7 +41,7 @@ for event_id in EVENTS.index:
                 row = tensors(event, stations, spool, store, station_settings=chosen[["network", "station"]])
                 halves.append(row.assign(draw=n))
     # As a user runs it: no options but the mode, the depth of the catalog, and each station's ground as the model's
-    # top. The network has the collapse 2.5 km above the sea, higher than the stations: seis skips it and asks for
+    # top. The network has the collapse 2.5 km above the sea, higher than the lowest station: seis skips it and asks for
     # trial depths. It then gets those of the default ones, up to 5 km above and below, that are below the ground.
     own = catalog(event_id, depth={"collapse": -2500.0, "earthquake": 6850.0}[event_id])
     usual = own.origins["depth"].iloc[0] + np.arange(-5000.0, 5001.0, 1000.0)
