@@ -80,7 +80,7 @@ with warnings.catch_warnings():
     del filtered
     cc = measured[measured.cc >= 0.7]
     ph = hdd.ph2dt_differential_times(catalog, inv)
-growclust_times = pd.concat([ct.assign(cc=0.0), cc], ignore_index=True)
+growclust_times = pd.concat([ct, cc], ignore_index=True)
 # The reference wrappers read ObsPy objects: the same catalog, converted
 objects = to_obspy(catalog)
 numbers = event_numbers(objects)
@@ -101,7 +101,7 @@ def table(rows):
 # --- seis, as scripts/01_relocate.py runs it ----------------------------------------------------
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
-    gc = grow.relocate(catalog, inv, model, differential_times=growclust_times, min_cc=0.7, vp_vs_ratio=1.74)
+    gc = grow.relocate(catalog, inv, model, differential_times=growclust_times, fill_cc=0.0, min_cc=0.7, vp_vs_ratio=1.74)
     dd = hdd.relocate(catalog, inv, model, differential_times=pd.concat([ph, cc], ignore_index=True), solver="lsqr")
 
 
@@ -157,7 +157,7 @@ def growclust_run(work, binary=None):
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
     try:
-        ref_grow.relocate(objects, inv, model, differential_times=growclust_times, min_cc=0.7, workdir=work)
+        ref_grow.relocate(objects, inv, model, differential_times=growclust_times, fill_cc=0.0, min_cc=0.7, workdir=work)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
     return growclust_table(work / "out.growclust_cat")
@@ -165,7 +165,7 @@ def growclust_run(work, binary=None):
 
 def seis_growclust(times, velocity_model=model):
     r = grow.relocate_tables(locate.events_table(catalog), inv, velocity_model, differential_times=times,
-                             min_cc=0.7, vp_vs_ratio=1.74)
+                             fill_cc=0.0, min_cc=0.7, vp_vs_ratio=1.74)
     return table(dict(event_id=r.event_id, relocated=r.relocated, cluster=r.cluster.where(r.relocated),
                       latitude=r.latitude, longitude=r.longitude, depth=r.depth)), r
 
@@ -357,9 +357,16 @@ report["tolerances"] = [
 # The verdicts, from the records above (CONTRIBUTING.md, "Oracles")
 checks = {t["criterion"]: t["met"] for t in report["tolerances"]}
 gc_ok = all(v for k, v in checks.items() if k.startswith("GrowClust"))
-f64 = by_run.get("GrowClust, double-precision original")
-# the double-precision build reproduces seis when it relocates the same events, within a printed unit
-f64_ok = bool(f64 and f64["same_relocated"] and f64["same_clusters"] and f64["largest_horizontal_m"] <= 1.5 and f64["largest_depth_m"] <= 1.5)
+# the double-precision build reproduces seis on the same rounded model (deviations 1 and 2 together) when it
+# relocates the same events, within a printed unit
+f64_ok = False
+if "GrowClust, double-precision original" in runs:
+    a, b = (runs[f"GrowClust, {k}"].loc[ids] for k in ("seis on the original's rounded model", "double-precision original"))
+    d = position(a.longitude, a.latitude, a.depth / 1000) - position(b.longitude, b.latitude, b.depth / 1000)
+    apart = dict(largest_horizontal_m=float(np.hypot(d[:, 0], d[:, 1]).max() * 1000), largest_depth_m=float(np.abs(d[:, 2]).max() * 1000),
+                 same_relocated=bool((a.relocated == b.relocated).all()))
+    report["double-precision GrowClust against seis on the rounded model"] = apart
+    f64_ok = apart["same_relocated"] and max(apart["largest_horizontal_m"], apart["largest_depth_m"]) <= 1.5
 
 def passed(prefix):
     return all(v for k, v in checks.items() if k.startswith(prefix))

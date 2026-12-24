@@ -1,0 +1,904 @@
+{
+  "files": [
+    "scripts/00_fetch_records.py",
+    "scripts/01_greens.py",
+    "scripts/02_scatter.py",
+    "scripts/03_pick.py",
+    "scripts/04_associate.py",
+    "scripts/05_compare.py",
+    "scripts/06_figures.py",
+    "scripts/40_oracles.py",
+    "scripts/arrivals.py",
+    "scripts/case.py",
+    "scripts/chains.py",
+    "scripts/figures.py",
+    "scripts/matching.py",
+    "scripts/records.py",
+    "scripts/seismograms.py",
+    "scripts/synthetic.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismology Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.0.1"
+      },
+      "uses": {
+        "seis.core.velocity": [
+          "scripts/01_greens.py:29",
+          "scripts/case.py:104"
+        ],
+        "seis.test.reference.hspec96": [
+          "scripts/01_greens.py:30"
+        ],
+        "seis.core.velocity.layered_model": [
+          "scripts/01_greens.py:38",
+          "scripts/case.py:106"
+        ],
+        "seis.test.reference.hspec96.compute_arrays": [
+          "scripts/01_greens.py:44"
+        ],
+        "seis.locate.hypoinverse": [
+          "scripts/04_associate.py:25",
+          "scripts/40_oracles.py:38"
+        ],
+        "seis.core": [
+          "scripts/04_associate.py:26"
+        ],
+        "seis.core.EventTables": [
+          "scripts/04_associate.py:41"
+        ],
+        "seis.locate.hypoinverse.origin_table": [
+          "scripts/04_associate.py:73",
+          "scripts/40_oracles.py:261"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/04_associate.py:73",
+          "scripts/40_oracles.py:266"
+        ],
+        "seis.associate.octo": [
+          "scripts/40_oracles.py:35",
+          "scripts/chains.py:10"
+        ],
+        "seis.associate.octo.core": [
+          "scripts/40_oracles.py:36",
+          "scripts/40_oracles.py:163"
+        ],
+        "seis.associate.real": [
+          "scripts/40_oracles.py:37",
+          "scripts/40_oracles.py:141",
+          "scripts/40_oracles.py:142",
+          "scripts/chains.py:11"
+        ],
+        "seis.pick": [
+          "scripts/40_oracles.py:39",
+          "scripts/chains.py:12"
+        ],
+        "seis.associate.real.compat": [
+          "scripts/40_oracles.py:40"
+        ],
+        "seis.core.velocity.velocity_at": [
+          "scripts/40_oracles.py:41",
+          "scripts/40_oracles.py:187"
+        ],
+        "seis.test.reference.hypoinverse": [
+          "scripts/40_oracles.py:42"
+        ],
+        "seis.test.reference.pick": [
+          "scripts/40_oracles.py:43"
+        ],
+        "seis.test.reference.pyocto": [
+          "scripts/40_oracles.py:44"
+        ],
+        "seis.test.reference.real": [
+          "scripts/40_oracles.py:45"
+        ],
+        "seis.pick.DEFAULTS": [
+          "scripts/40_oracles.py:86"
+        ],
+        "seis.test.reference.pick.trigger": [
+          "scripts/40_oracles.py:87"
+        ],
+        "seis.test.reference.pick.characteristic": [
+          "scripts/40_oracles.py:87"
+        ],
+        "seis.test.reference.pick.filterpicker110": [
+          "scripts/40_oracles.py:101"
+        ],
+        "seis.pick.filterpicker": [
+          "scripts/40_oracles.py:102",
+          "scripts/chains.py:17"
+        ],
+        "seis.associate.real.index": [
+          "scripts/40_oracles.py:142"
+        ],
+        "seis.associate.real.iloc": [
+          "scripts/40_oracles.py:142"
+        ],
+        "seis.associate.octo.core.associate_arrays": [
+          "scripts/40_oracles.py:148"
+        ],
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/40_oracles.py:151"
+        ],
+        "seis.associate.octo.core._SETTINGS": [
+          "scripts/40_oracles.py:175"
+        ],
+        "seis.test.reference.pyocto.load": [
+          "scripts/40_oracles.py:182"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/40_oracles.py:183"
+        ],
+        "seis.associate.octo.core.DEFAULTS.value": [
+          "scripts/40_oracles.py:183",
+          "scripts/40_oracles.py:185",
+          "scripts/40_oracles.py:186"
+        ],
+        "seis.test.reference.pyocto.associate": [
+          "scripts/40_oracles.py:191"
+        ],
+        "seis.associate.real.DEFAULTS": [
+          "scripts/40_oracles.py:205"
+        ],
+        "seis.associate.real.io.write_stations": [
+          "scripts/40_oracles.py:215"
+        ],
+        "seis.associate.real.io.write_picks": [
+          "scripts/40_oracles.py:216"
+        ],
+        "seis.associate.real.io.write_travel_time_table": [
+          "scripts/40_oracles.py:217"
+        ],
+        "seis.test.reference.real.run": [
+          "scripts/40_oracles.py:219"
+        ],
+        "seis.associate.real.compat.run": [
+          "scripts/40_oracles.py:220"
+        ],
+        "seis.test.reference.real.FILES": [
+          "scripts/40_oracles.py:221"
+        ],
+        "seis.associate.real.io.read_phase_sel": [
+          "scripts/40_oracles.py:224"
+        ],
+        "seis.test.reference.hypoinverse.locate": [
+          "scripts/40_oracles.py:273"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/40_oracles.py:274"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/40_oracles.py:275"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/40_oracles.py:276"
+        ],
+        "seis.taup": [
+          "scripts/chains.py:12"
+        ],
+        "seis.pick.model_pick": [
+          "scripts/chains.py:15",
+          "scripts/chains.py:16"
+        ],
+        "seis.pick.trigger": [
+          "scripts/chains.py:18"
+        ],
+        "seis.taup.travel_time_table": [
+          "scripts/chains.py:24"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/chains.py:28"
+        ],
+        "seis.associate.real.associate": [
+          "scripts/chains.py:29"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "obspy.Catalog": [
+          "scripts/00_fetch_records.py:9",
+          "scripts/00_fetch_records.py:19"
+        ],
+        "obspy.Stream": [
+          "scripts/00_fetch_records.py:9",
+          "scripts/00_fetch_records.py:26",
+          "scripts/records.py:137"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/00_fetch_records.py:9",
+          "scripts/00_fetch_records.py:13",
+          "scripts/records.py:136"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/00_fetch_records.py:10",
+          "scripts/00_fetch_records.py:17"
+        ],
+        "obspy": [
+          "scripts/02_scatter.py:16",
+          "scripts/records.py:9"
+        ],
+        "obspy.read": [
+          "scripts/02_scatter.py:50"
+        ],
+        "obspy.read_events": [
+          "scripts/02_scatter.py:51"
+        ],
+        "obspy.signal.spectral_estimation.get_nhnm": [
+          "scripts/case.py:87",
+          "scripts/case.py:91"
+        ],
+        "obspy.signal.spectral_estimation.get_nlnm": [
+          "scripts/case.py:87",
+          "scripts/case.py:91"
+        ],
+        "seis.pick.trigger": [
+          "scripts/chains.py:18"
+        ],
+        "obspy.Trace": [
+          "scripts/records.py:137"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "obspy.Catalog": [
+          "scripts/00_fetch_records.py:9",
+          "scripts/00_fetch_records.py:19"
+        ],
+        "obspy.Stream": [
+          "scripts/00_fetch_records.py:9",
+          "scripts/00_fetch_records.py:26",
+          "scripts/records.py:137"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/00_fetch_records.py:9",
+          "scripts/00_fetch_records.py:13",
+          "scripts/records.py:136"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/00_fetch_records.py:10",
+          "scripts/00_fetch_records.py:17"
+        ],
+        "obspy": [
+          "scripts/02_scatter.py:16",
+          "scripts/records.py:9"
+        ],
+        "obspy.read": [
+          "scripts/02_scatter.py:50"
+        ],
+        "obspy.read_events": [
+          "scripts/02_scatter.py:51"
+        ],
+        "obspy.signal.spectral_estimation.get_nhnm": [
+          "scripts/case.py:87",
+          "scripts/case.py:91"
+        ],
+        "obspy.signal.spectral_estimation.get_nlnm": [
+          "scripts/case.py:87",
+          "scripts/case.py:91"
+        ],
+        "seis.pick.trigger": [
+          "scripts/chains.py:18"
+        ],
+        "obspy.Trace": [
+          "scripts/records.py:137"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "obspy.Catalog": [
+          "scripts/00_fetch_records.py:9",
+          "scripts/00_fetch_records.py:19"
+        ],
+        "obspy.Stream": [
+          "scripts/00_fetch_records.py:9",
+          "scripts/00_fetch_records.py:26",
+          "scripts/records.py:137"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/00_fetch_records.py:9",
+          "scripts/00_fetch_records.py:13",
+          "scripts/records.py:136"
+        ],
+        "obspy.clients.fdsn.Client": [
+          "scripts/00_fetch_records.py:10",
+          "scripts/00_fetch_records.py:17"
+        ],
+        "obspy": [
+          "scripts/02_scatter.py:16",
+          "scripts/records.py:9"
+        ],
+        "obspy.read": [
+          "scripts/02_scatter.py:50"
+        ],
+        "obspy.read_events": [
+          "scripts/02_scatter.py:51"
+        ],
+        "obspy.signal.spectral_estimation.get_nhnm": [
+          "scripts/case.py:87",
+          "scripts/case.py:91"
+        ],
+        "obspy.signal.spectral_estimation.get_nlnm": [
+          "scripts/case.py:87",
+          "scripts/case.py:91"
+        ],
+        "seis.taup": [
+          "scripts/chains.py:12"
+        ],
+        "seis.pick.trigger": [
+          "scripts/chains.py:18"
+        ],
+        "seis.taup.travel_time_table": [
+          "scripts/chains.py:24"
+        ],
+        "obspy.Trace": [
+          "scripts/records.py:137"
+        ]
+      }
+    },
+    {
+      "key": "klein2002",
+      "type": "techreport",
+      "text": "Klein, F. W. (2002). User's Guide to HYPOINVERSE-2000, a Fortran Program to Solve for Earthquake Locations and Magnitudes (Open-File Report 2002-171). U.S. Geological Survey. https://doi.org/10.3133/ofr02171",
+      "fields": {
+        "author": "Klein, Fred W.",
+        "title": "User's Guide to {HYPOINVERSE-2000}, a {Fortran} Program to Solve for Earthquake Locations and Magnitudes",
+        "institution": "U.S. Geological Survey",
+        "type": "Open-File Report",
+        "number": "2002-171",
+        "year": "2002",
+        "doi": "10.3133/ofr02171"
+      },
+      "uses": {
+        "seis.locate.hypoinverse": [
+          "scripts/04_associate.py:25",
+          "scripts/40_oracles.py:38"
+        ],
+        "seis.locate.hypoinverse.origin_table": [
+          "scripts/04_associate.py:73",
+          "scripts/40_oracles.py:261"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/04_associate.py:73",
+          "scripts/40_oracles.py:266"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/40_oracles.py:274"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/40_oracles.py:275"
+        ],
+        "seis.locate.hypoinverse.locate_arrays": [
+          "scripts/40_oracles.py:276"
+        ]
+      }
+    },
+    {
+      "key": "munchmeyer2024pyocto",
+      "type": "article",
+      "text": "Münchmeyer, J. (2024). PyOcto: A high-throughput seismic phase associator. Seismica, 3(1). https://doi.org/10.26443/seismica.v3i1.1130",
+      "fields": {
+        "author": "M{\\\"u}nchmeyer, Jannes",
+        "title": "{PyOcto}: A high-throughput seismic phase associator",
+        "journal": "Seismica",
+        "year": "2024",
+        "volume": "3",
+        "number": "1",
+        "doi": "10.26443/seismica.v3i1.1130"
+      },
+      "uses": {
+        "seis.associate.octo": [
+          "scripts/40_oracles.py:35",
+          "scripts/chains.py:10"
+        ],
+        "seis.associate.octo.core": [
+          "scripts/40_oracles.py:36",
+          "scripts/40_oracles.py:163"
+        ],
+        "seis.associate.octo.core.associate_arrays": [
+          "scripts/40_oracles.py:148"
+        ],
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/40_oracles.py:151"
+        ],
+        "seis.associate.octo.core._SETTINGS": [
+          "scripts/40_oracles.py:175"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/40_oracles.py:183"
+        ],
+        "seis.associate.octo.core.DEFAULTS.value": [
+          "scripts/40_oracles.py:183",
+          "scripts/40_oracles.py:185",
+          "scripts/40_oracles.py:186"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/chains.py:28"
+        ]
+      }
+    },
+    {
+      "key": "zhang2019real",
+      "type": "article",
+      "text": "Zhang, M., Ellsworth, W. L., & Beroza, G. C. (2019). Rapid Earthquake Association and Location. Seismological Research Letters, 90(6), 2276–2284. https://doi.org/10.1785/0220190052",
+      "fields": {
+        "author": "Zhang, Miao and Ellsworth, William L. and Beroza, Gregory C.",
+        "title": "Rapid Earthquake Association and Location",
+        "journal": "Seismological Research Letters",
+        "year": "2019",
+        "volume": "90",
+        "number": "6",
+        "pages": "2276--2284",
+        "doi": "10.1785/0220190052"
+      },
+      "uses": {
+        "seis.associate.real": [
+          "scripts/40_oracles.py:37",
+          "scripts/40_oracles.py:141",
+          "scripts/40_oracles.py:142",
+          "scripts/chains.py:11"
+        ],
+        "seis.associate.real.compat": [
+          "scripts/40_oracles.py:40"
+        ],
+        "seis.associate.real.index": [
+          "scripts/40_oracles.py:142"
+        ],
+        "seis.associate.real.iloc": [
+          "scripts/40_oracles.py:142"
+        ],
+        "seis.associate.real.DEFAULTS": [
+          "scripts/40_oracles.py:205"
+        ],
+        "seis.associate.real.io.write_stations": [
+          "scripts/40_oracles.py:215"
+        ],
+        "seis.associate.real.io.write_picks": [
+          "scripts/40_oracles.py:216"
+        ],
+        "seis.associate.real.io.write_travel_time_table": [
+          "scripts/40_oracles.py:217"
+        ],
+        "seis.associate.real.compat.run": [
+          "scripts/40_oracles.py:220"
+        ],
+        "seis.associate.real.io.read_phase_sel": [
+          "scripts/40_oracles.py:224"
+        ],
+        "seis.associate.real.associate": [
+          "scripts/chains.py:29"
+        ]
+      }
+    },
+    {
+      "key": "lomax2012",
+      "type": "article",
+      "text": "Lomax, A., Satriano, C., & Vassallo, M. (2012). Automatic Picker Developments and Optimization: FilterPicker, a Robust, Broadband Picker for Real-Time Seismic Monitoring and Earthquake Early Warning. Seismological Research Letters, 83(3), 531–540. https://doi.org/10.1785/gssrl.83.3.531",
+      "fields": {
+        "author": "Lomax, Anthony and Satriano, Claudio and Vassallo, Maurizio",
+        "title": "Automatic Picker Developments and Optimization: {FilterPicker}, a Robust, Broadband Picker for Real-Time Seismic Monitoring and Earthquake Early Warning",
+        "journal": "Seismological Research Letters",
+        "volume": "83",
+        "number": "3",
+        "pages": "531--540",
+        "year": "2012",
+        "doi": "10.1785/gssrl.83.3.531"
+      },
+      "uses": {
+        "seis.pick.filterpicker": [
+          "scripts/40_oracles.py:102",
+          "scripts/chains.py:17"
+        ],
+        "seis.pick.trigger": [
+          "scripts/chains.py:18"
+        ]
+      }
+    },
+    {
+      "key": "lomax2000",
+      "type": "incollection",
+      "text": "Lomax, A., Virieux, J., Volant, P., & Berge-Thierry, C. (2000). Probabilistic Earthquake Location in 3D and Layered Models. In Thurber, C. H., & Rabinowitz, N. (Eds.), Advances in Seismic Event Location (pp. 101–134). Springer. https://doi.org/10.1007/978-94-015-9536-0_5",
+      "fields": {
+        "author": "Lomax, Anthony and Virieux, Jean and Volant, Philippe and Berge-Thierry, Catherine",
+        "title": "Probabilistic Earthquake Location in {3D} and Layered Models",
+        "booktitle": "Advances in Seismic Event Location",
+        "editor": "Thurber, Clifford H. and Rabinowitz, Nitzan",
+        "series": "Modern Approaches in Geophysics",
+        "publisher": "Springer",
+        "address": "Dordrecht",
+        "year": "2000",
+        "pages": "101--134",
+        "doi": "10.1007/978-94-015-9536-0_5"
+      },
+      "uses": {
+        "seis.associate.octo.core.associate_arrays": [
+          "scripts/40_oracles.py:148"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/chains.py:28"
+        ]
+      }
+    },
+    {
+      "key": "podvin1991",
+      "type": "article",
+      "text": "Podvin, P., & Lecomte, I. (1991). Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools. Geophysical Journal International, 105(1), 271–284. https://doi.org/10.1111/j.1365-246X.1991.tb03461.x",
+      "fields": {
+        "author": "Podvin, Pascal and Lecomte, Isabelle",
+        "title": "Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools",
+        "journal": "Geophysical Journal International",
+        "year": "1991",
+        "volume": "105",
+        "number": "1",
+        "pages": "271--284",
+        "doi": "10.1111/j.1365-246X.1991.tb03461.x"
+      },
+      "uses": {
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/40_oracles.py:151"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/40_oracles.py:183"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/chains.py:28"
+        ]
+      }
+    },
+    {
+      "key": "sethian1996",
+      "type": "article",
+      "text": "Sethian, J. A. (1996). A Fast Marching Level Set Method for Monotonically Advancing Fronts. Proceedings of the National Academy of Sciences, 93(4), 1591–1595. https://doi.org/10.1073/pnas.93.4.1591",
+      "fields": {
+        "author": "Sethian, James A.",
+        "title": "A Fast Marching Level Set Method for Monotonically Advancing Fronts",
+        "journal": "Proceedings of the National Academy of Sciences",
+        "year": "1996",
+        "volume": "93",
+        "number": "4",
+        "pages": "1591--1595",
+        "doi": "10.1073/pnas.93.4.1591"
+      },
+      "uses": {
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/40_oracles.py:151"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/40_oracles.py:183"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/chains.py:28"
+        ]
+      }
+    },
+    {
+      "key": "fomel2009",
+      "type": "article",
+      "text": "Fomel, S., Luo, S., & Zhao, H. (2009). Fast Sweeping Method for the Factored Eikonal Equation. Journal of Computational Physics, 228(17), 6440–6455. https://doi.org/10.1016/j.jcp.2009.05.029",
+      "fields": {
+        "author": "Fomel, Sergey and Luo, Songting and Zhao, Hongkai",
+        "title": "Fast Sweeping Method for the Factored Eikonal Equation",
+        "journal": "Journal of Computational Physics",
+        "year": "2009",
+        "volume": "228",
+        "number": "17",
+        "pages": "6440--6455",
+        "doi": "10.1016/j.jcp.2009.05.029"
+      },
+      "uses": {
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/40_oracles.py:151"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/40_oracles.py:183"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/chains.py:28"
+        ]
+      }
+    },
+    {
+      "key": "treister2016",
+      "type": "article",
+      "text": "Treister, E., & Haber, E. (2016). A Fast Marching Algorithm for the Factored Eikonal Equation. Journal of Computational Physics, 324, 210–225. https://doi.org/10.1016/j.jcp.2016.08.012",
+      "fields": {
+        "author": "Treister, Eran and Haber, Eldad",
+        "title": "A Fast Marching Algorithm for the Factored Eikonal Equation",
+        "journal": "Journal of Computational Physics",
+        "year": "2016",
+        "volume": "324",
+        "pages": "210--225",
+        "doi": "10.1016/j.jcp.2016.08.012"
+      },
+      "uses": {
+        "seis.associate.octo.core.resolve_model": [
+          "scripts/40_oracles.py:151"
+        ],
+        "seis.associate.octo.travel_time_table": [
+          "scripts/40_oracles.py:183"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/chains.py:28"
+        ]
+      }
+    },
+    {
+      "key": "buland1983",
+      "type": "article",
+      "text": "Buland, R., & Chapman, C. H. (1983). The Computation of Seismic Travel Times. Bulletin of the Seismological Society of America, 73(5), 1271–1302.",
+      "fields": {
+        "author": "Buland, Ray and Chapman, C. H.",
+        "title": "The Computation of Seismic Travel Times",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1983",
+        "volume": "73",
+        "number": "5",
+        "pages": "1271--1302"
+      },
+      "uses": {
+        "seis.taup": [
+          "scripts/chains.py:12"
+        ],
+        "seis.taup.travel_time_table": [
+          "scripts/chains.py:24"
+        ]
+      }
+    },
+    {
+      "key": "crotwell1999",
+      "type": "article",
+      "text": "Crotwell, H. P., Owens, T. J., & Ritsema, J. (1999). The TauP Toolkit: Flexible Seismic Travel-time and Ray-path Utilities. Seismological Research Letters, 70(2), 154–160. https://doi.org/10.1785/gssrl.70.2.154",
+      "fields": {
+        "author": "Crotwell, H. Philip and Owens, Thomas J. and Ritsema, Jeroen",
+        "title": "The {TauP} Toolkit: Flexible Seismic Travel-time and Ray-path Utilities",
+        "journal": "Seismological Research Letters",
+        "year": "1999",
+        "volume": "70",
+        "number": "2",
+        "pages": "154--160",
+        "doi": "10.1785/gssrl.70.2.154"
+      },
+      "uses": {
+        "seis.taup": [
+          "scripts/chains.py:12"
+        ],
+        "seis.taup.travel_time_table": [
+          "scripts/chains.py:24"
+        ]
+      }
+    },
+    {
+      "key": "zhu2019phasenet",
+      "type": "article",
+      "text": "Zhu, W., & Beroza, G. C. (2019). PhaseNet: A Deep-Neural-Network-Based Seismic Arrival-Time Picking Method. Geophysical Journal International, 216(1), 261–273. https://doi.org/10.1093/gji/ggy423",
+      "fields": {
+        "author": "Zhu, Weiqiang and Beroza, Gregory C.",
+        "title": "{PhaseNet}: A Deep-Neural-Network-Based Seismic Arrival-Time Picking Method",
+        "journal": "Geophysical Journal International",
+        "year": "2019",
+        "volume": "216",
+        "number": "1",
+        "pages": "261--273",
+        "doi": "10.1093/gji/ggy423"
+      },
+      "uses": {
+        "seis.pick.model_pick": [
+          "scripts/chains.py:15",
+          "scripts/chains.py:16"
+        ]
+      }
+    },
+    {
+      "key": "mousavi2020eqtransformer",
+      "type": "article",
+      "text": "Mousavi, S. M., Ellsworth, W. L., Zhu, W., Chuang, L. Y., & Beroza, G. C. (2020). Earthquake Transformer—An Attentive Deep-Learning Model for Simultaneous Earthquake Detection and Phase Picking. Nature Communications, 11(1), 3952. https://doi.org/10.1038/s41467-020-17591-w",
+      "fields": {
+        "author": "Mousavi, S. Mostafa and Ellsworth, William L. and Zhu, Weiqiang and Chuang, Lindsay Y. and Beroza, Gregory C.",
+        "title": "Earthquake Transformer---An Attentive Deep-Learning Model for Simultaneous Earthquake Detection and Phase Picking",
+        "journal": "Nature Communications",
+        "year": "2020",
+        "volume": "11",
+        "number": "1",
+        "pages": "3952",
+        "doi": "10.1038/s41467-020-17591-w"
+      },
+      "uses": {
+        "seis.pick.model_pick": [
+          "scripts/chains.py:15",
+          "scripts/chains.py:16"
+        ]
+      }
+    },
+    {
+      "key": "woollam2022seisbench",
+      "type": "article",
+      "text": "Woollam, J., Münchmeyer, J., Tilmann, F., Rietbrock, A., Lange, D., Bornstein, T., Diehl, T., Giunchi, C., Haslinger, F., Jozinović, D., Michelini, A., Saul, J., & Soto, H. (2022). SeisBench—A Toolbox for Machine Learning in Seismology. Seismological Research Letters, 93(3), 1695–1709. https://doi.org/10.1785/0220210324 (Also cite the paper of each SeisBench model used, given by its `citation` attribute.)",
+      "remark": "Also cite the paper of each SeisBench model used, given by its `citation` attribute.",
+      "fields": {
+        "author": "Woollam, Jack and M{\\\"u}nchmeyer, Jannes and Tilmann, Frederik and Rietbrock, Andreas and Lange, Dietrich and Bornstein, Thomas and Diehl, Tobias and Giunchi, Carlo and Haslinger, Florian and Jozinovi{\\'c}, Dario and Michelini, Alberto and Saul, Joachim and Soto, Hugo",
+        "title": "{SeisBench}---A Toolbox for Machine Learning in Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2022",
+        "volume": "93",
+        "number": "3",
+        "pages": "1695--1709",
+        "doi": "10.1785/0220210324"
+      },
+      "uses": {
+        "seis.pick.model_pick": [
+          "scripts/chains.py:15",
+          "scripts/chains.py:16"
+        ]
+      }
+    },
+    {
+      "key": "munchmeyer2022picker",
+      "type": "article",
+      "text": "Münchmeyer, J., Woollam, J., Rietbrock, A., Tilmann, F., Lange, D., Bornstein, T., Diehl, T., Giunchi, C., Haslinger, F., Jozinović, D., Michelini, A., Saul, J., & Soto, H. (2022). Which Picker Fits My Data? A Quantitative Evaluation of Deep Learning Based Seismic Pickers. Journal of Geophysical Research: Solid Earth, 127(1), e2021JB023499. https://doi.org/10.1029/2021JB023499",
+      "fields": {
+        "author": "M{\\\"u}nchmeyer, Jannes and Woollam, Jack and Rietbrock, Andreas and Tilmann, Frederik and Lange, Dietrich and Bornstein, Thomas and Diehl, Tobias and Giunchi, Carlo and Haslinger, Florian and Jozinovi{\\'c}, Dario and Michelini, Alberto and Saul, Joachim and Soto, Hugo",
+        "title": "Which Picker Fits My Data? {A} Quantitative Evaluation of Deep Learning Based Seismic Pickers",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "2022",
+        "volume": "127",
+        "number": "1",
+        "pages": "e2021JB023499",
+        "doi": "10.1029/2021JB023499"
+      },
+      "uses": {
+        "seis.pick.model_pick": [
+          "scripts/chains.py:15",
+          "scripts/chains.py:16"
+        ]
+      }
+    },
+    {
+      "key": "allen1978",
+      "type": "article",
+      "text": "Allen, R. V. (1978). Automatic Earthquake Recognition and Timing from Single Traces. Bulletin of the Seismological Society of America, 68(5), 1521–1532. https://doi.org/10.1785/BSSA0680051521",
+      "fields": {
+        "author": "Allen, Rex V.",
+        "title": "Automatic Earthquake Recognition and Timing from Single Traces",
+        "journal": "Bulletin of the Seismological Society of America",
+        "volume": "68",
+        "number": "5",
+        "pages": "1521--1532",
+        "year": "1978",
+        "doi": "10.1785/BSSA0680051521"
+      },
+      "uses": {
+        "seis.pick.trigger": [
+          "scripts/chains.py:18"
+        ]
+      }
+    },
+    {
+      "key": "withers1998",
+      "type": "article",
+      "text": "Withers, M., Aster, R., Young, C., Beiriger, J., Harris, M., Moore, S., & Trujillo, J. (1998). A Comparison of Select Trigger Algorithms for Automated Global Seismic Phase and Event Detection. Bulletin of the Seismological Society of America, 88(1), 95–106. https://doi.org/10.1785/BSSA0880010095",
+      "fields": {
+        "author": "Withers, Mitchell and Aster, Richard and Young, Christopher and Beiriger, Judy and Harris, Mark and Moore, Susan and Trujillo, Julian",
+        "title": "A Comparison of Select Trigger Algorithms for Automated Global Seismic Phase and Event Detection",
+        "journal": "Bulletin of the Seismological Society of America",
+        "volume": "88",
+        "number": "1",
+        "pages": "95--106",
+        "year": "1998",
+        "doi": "10.1785/BSSA0880010095"
+      },
+      "uses": {
+        "seis.pick.trigger": [
+          "scripts/chains.py:18"
+        ]
+      }
+    },
+    {
+      "key": "johnson1995",
+      "type": "article",
+      "text": "Johnson, C. E., Bittenbinder, A., Bogaert, B., Dietz, L., & Kohler, W. (1995). Earthworm: A Flexible Approach to Seismic Network Processing. IRIS Newsletter, 14(2), 1–4.",
+      "fields": {
+        "author": "Johnson, Carl E. and Bittenbinder, Alex and Bogaert, Barbara and Dietz, Lynn and Kohler, Will",
+        "title": "Earthworm: A Flexible Approach to Seismic Network Processing",
+        "journal": "IRIS Newsletter",
+        "volume": "14",
+        "number": "2",
+        "pages": "1--4",
+        "year": "1995"
+      },
+      "uses": {
+        "seis.pick.trigger": [
+          "scripts/chains.py:18"
+        ]
+      }
+    },
+    {
+      "key": "zhang2022locflow",
+      "type": "article",
+      "text": "Zhang, M., Liu, M., Feng, T., Wang, R., & Zhu, W. (2022). LOC-FLOW: An End-to-End Machine Learning-Based High-Precision Earthquake Location Workflow. Seismological Research Letters, 93(5), 2426–2438. https://doi.org/10.1785/0220220019",
+      "fields": {
+        "author": "Zhang, Miao and Liu, Min and Feng, Tian and Wang, Ruijia and Zhu, Weiqiang",
+        "title": "{LOC-FLOW}: An End-to-End Machine Learning-Based High-Precision Earthquake Location Workflow",
+        "journal": "Seismological Research Letters",
+        "year": "2022",
+        "volume": "93",
+        "number": "5",
+        "pages": "2426--2438",
+        "doi": "10.1785/0220220019"
+      },
+      "uses": {
+        "seis.associate.real.associate": [
+          "scripts/chains.py:29"
+        ]
+      }
+    },
+    {
+      "key": "ingber1989",
+      "type": "article",
+      "text": "Ingber, L. (1989). Very fast simulated re-annealing. Mathematical and Computer Modelling, 12(8), 967–973. https://doi.org/10.1016/0895-7177(89)90202-1",
+      "fields": {
+        "author": "Ingber, Lester",
+        "title": "Very fast simulated re-annealing",
+        "journal": "Mathematical and Computer Modelling",
+        "year": "1989",
+        "volume": "12",
+        "number": "8",
+        "pages": "967--973",
+        "doi": "10.1016/0895-7177(89)90202-1"
+      },
+      "uses": {
+        "seis.associate.real.associate": [
+          "scripts/chains.py:29"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

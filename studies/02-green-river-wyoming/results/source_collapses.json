@@ -1,6 +1,6 @@
 {
  "uu50109970": {
-  "stations_in_stream": 9,
+  "stations_in_stream": 4,
   "channels": [
    "BHE",
    "BHN",
@@ -16,7 +16,7 @@
    "UU.BMI..EHZ": true,
    "UU.BMUT..EHZ": true,
    "UU.DAU..EHZ": true,
-   "UU.FPU..EHZ": false,
+   "UU.FPU..EHZ": true,
    "UU.GZU..EHE": true,
    "UU.GZU..EHN": false,
    "UU.GZU..EHZ": false,
@@ -30,202 +30,224 @@
    "UU.JLU..EHZ": true,
    "UU.KLJ..EHZ": true,
    "UU.LDJ..EHZ": true,
-   "UU.LSUT..EHZ": false,
-   "UU.MCU..EHZ": false,
+   "UU.LSUT..EHZ": true,
+   "UU.MCU..EHZ": true,
    "UU.MOUT..EHZ": true,
    "UU.RCJ..EHE": true,
    "UU.RCJ..EHN": true,
    "UU.RCJ..EHZ": true,
    "UU.RSUT..EHZ": true,
-   "UU.TCUT..EHZ": false,
+   "UU.TCUT..EHZ": true,
    "UU.WLJ..EHZ": true,
-   "UU.WVUT..EHZ": false
+   "UU.WVUT..EHZ": true
   },
+  "eh_full_scale": 900.0,
+  "flagged_eh_without_full_scale": 0,
   "eh_peaks": {
    "UU.BEI..EHZ": [
     -948,
     948,
-    3310
+    3310,
+    6625
    ],
    "UU.BMI..EHE": [
     -969,
     905,
-    778
+    778,
+    8358
    ],
    "UU.BMI..EHN": [
     -99,
     95,
-    2
+    2,
+    12
    ],
    "UU.BMI..EHZ": [
     -955,
     912,
-    521
+    521,
+    7809
    ],
    "UU.BMUT..EHZ": [
     -1178,
     1225,
-    93
+    93,
+    10018
    ],
    "UU.DAU..EHZ": [
     -924,
     935,
-    1602
+    1602,
+    8352
    ],
    "UU.FPU..EHZ": [
     -1274,
     1313,
-    4
+    4,
+    8063
    ],
    "UU.GZU..EHE": [
     -1369,
     1338,
-    115
+    115,
+    475
    ],
    "UU.GZU..EHN": [
     -834,
     738,
-    1
+    1,
+    3
    ],
    "UU.GZU..EHZ": [
     -299,
     199,
-    1
+    1,
+    2
    ],
    "UU.HDU..EHZ": [
     -963,
     902,
-    162
+    162,
+    8467
    ],
    "UU.HLJ..EHE": [
     -981,
     900,
-    53
+    53,
+    7270
    ],
    "UU.HLJ..EHN": [
     -979,
     920,
-    67
+    67,
+    7137
    ],
    "UU.HLJ..EHZ": [
     -945,
     897,
-    468
+    468,
+    8388
    ],
    "UU.HTU..EHZ": [
     -1114,
     1089,
-    8
+    8,
+    2338
    ],
    "UU.JLU..EHE": [
     -970,
     955,
-    2027
+    2027,
+    7155
    ],
    "UU.JLU..EHN": [
     -965,
     957,
-    2030
+    2030,
+    7241
    ],
    "UU.JLU..EHZ": [
     -978,
     997,
-    1174
+    1174,
+    5252
    ],
    "UU.KLJ..EHZ": [
     -954,
     909,
-    254
+    254,
+    8517
    ],
    "UU.LDJ..EHZ": [
     -950,
     915,
-    399
+    399,
+    8046
    ],
    "UU.LSUT..EHZ": [
     -1043,
     1110,
-    7
+    7,
+    9169
    ],
    "UU.MCU..EHZ": [
     -1383,
     1251,
-    13
+    13,
+    6697
    ],
    "UU.MOUT..EHZ": [
     -954,
     967,
-    210
+    210,
+    8131
    ],
    "UU.RCJ..EHE": [
     -1386,
     938,
-    420
+    420,
+    1164
    ],
    "UU.RCJ..EHN": [
     -967,
     913,
-    394
+    394,
+    8625
    ],
    "UU.RCJ..EHZ": [
     -934,
     909,
-    1777
+    1777,
+    8824
    ],
    "UU.RSUT..EHZ": [
     -1317,
     1214,
-    89
+    89,
+    10821
    ],
    "UU.TCUT..EHZ": [
     -1140,
     1126,
-    5
+    5,
+    7284
    ],
    "UU.WLJ..EHZ": [
     -1088,
     1111,
-    233
+    233,
+    8672
    ],
    "UU.WVUT..EHZ": [
     -1176,
     1171,
-    3
+    3,
+    2401
    ]
   },
-  "flagged_eh": 22,
+  "flagged_eh": 27,
   "flagged_near_peak": 21,
   "P_r_power_n_all": {
    "stations": [
-    "BMI",
-    "FPU",
-    "LSUT",
-    "MCU",
-    "TCUT",
-    "WVUT"
+    "BMI"
    ],
-   "spectra": 6,
-   "fits_ok": 6,
-   "mw": 2.8606038360313386,
-   "fc": 0.9093226195756768,
-   "stress_drop": 218189.1249881289,
-   "n_stations": 6.0
+   "spectra": 1,
+   "fits_ok": 1,
+   "mw": 2.1355867341961736,
+   "fc": 0.9608901333625365,
+   "stress_drop": 1906.51209340909,
+   "n_stations": 1.0
   },
   "P_boatwright_all": {
    "stations": [
-    "BMI",
-    "FPU",
-    "LSUT",
-    "MCU",
-    "TCUT",
-    "WVUT"
+    "BMI"
    ],
-   "spectra": 6,
-   "fits_ok": 6,
-   "mw": 2.746950866402703,
-   "fc": 0.8724626721543719,
-   "stress_drop": 158766.41540999583,
-   "n_stations": 6.0
+   "spectra": 1,
+   "fits_ok": 1,
+   "mw": 2.0327485551056452,
+   "fc": 0.9608901363462369,
+   "stress_drop": 1336.5410432337624,
+   "n_stations": 1.0
   },
   "P_r_power_n_BH only": {
    "stations": [],
@@ -254,13 +276,11 @@
   ]
  },
  "uu50194715": {
-  "stations_in_stream": 30,
+  "stations_in_stream": 28,
   "channels": [
    "BHE",
    "BHN",
-   "BHZ",
-   "EHE",
-   "EHZ"
+   "BHZ"
   ],
   "eh_channels_with_over_20_samples_at_max": "23 of 26",
   "eh_flags": {
@@ -272,13 +292,13 @@
    "UU.GZU..EHN": true,
    "UU.GZU..EHZ": true,
    "UU.HDU..EHZ": true,
-   "UU.HLJ..EHE": false,
+   "UU.HLJ..EHE": true,
    "UU.HLJ..EHN": true,
    "UU.HLJ..EHZ": true,
    "UU.HTU..EHZ": true,
    "UU.JLU..EHE": true,
    "UU.JLU..EHN": true,
-   "UU.JLU..EHZ": false,
+   "UU.JLU..EHZ": true,
    "UU.KLJ..EHZ": true,
    "UU.LDJ..EHZ": true,
    "UU.MCU..EHZ": true,
@@ -291,140 +311,168 @@
    "UU.WLJ..EHZ": true,
    "UU.WVUT..EHZ": true
   },
+  "eh_full_scale": 1850.0,
+  "flagged_eh_without_full_scale": 18,
   "eh_peaks": {
    "UU.BEI..EHZ": [
     -2020,
     2075,
-    285
+    285,
+    1185
    ],
    "UU.BMUT..EHZ": [
     -2030,
     2065,
-    919
+    919,
+    1739
    ],
    "UU.DAU..EHZ": [
     -1861,
     1883,
-    203
+    203,
+    1713
    ],
    "UU.FPU..EHZ": [
     -2017,
     2038,
-    62
+    62,
+    217
    ],
    "UU.GZU..EHE": [
     -2061,
     2034,
-    1270
+    1270,
+    2112
    ],
    "UU.GZU..EHN": [
     -2052,
     2043,
-    1111
+    1111,
+    1675
    ],
    "UU.GZU..EHZ": [
     -2023,
     2072,
-    167
+    167,
+    640
    ],
    "UU.HDU..EHZ": [
     -1981,
     2065,
-    308
+    308,
+    1448
    ],
    "UU.HLJ..EHE": [
     -1935,
     2053,
-    57
+    57,
+    243
    ],
    "UU.HLJ..EHN": [
     -1791,
     2020,
-    102
+    102,
+    468
    ],
    "UU.HLJ..EHZ": [
     -1695,
     2031,
-    350
+    350,
+    1320
    ],
    "UU.HTU..EHZ": [
     -2042,
     2053,
-    1045
+    1045,
+    1763
    ],
    "UU.JLU..EHE": [
     -2011,
     2084,
-    42
+    42,
+    293
    ],
    "UU.JLU..EHN": [
     -2007,
     2088,
-    47
+    47,
+    154
    ],
    "UU.JLU..EHZ": [
     -1990,
     2074,
-    9
+    9,
+    80
    ],
    "UU.KLJ..EHZ": [
     -1999,
     2094,
-    500
+    500,
+    2398
    ],
    "UU.LDJ..EHZ": [
     -1914,
     1795,
-    63
+    63,
+    1488
    ],
    "UU.MCU..EHZ": [
     -1993,
     2102,
-    2052
+    2052,
+    6298
    ],
    "UU.MOUT..EHZ": [
     -2006,
     2089,
-    658
+    658,
+    2230
    ],
    "UU.RCJ..EHE": [
     -2061,
     2007,
-    7
+    7,
+    3190
    ],
    "UU.RCJ..EHN": [
     -2024,
     1985,
-    20
+    20,
+    4046
    ],
    "UU.RCJ..EHZ": [
     -2010,
     2020,
-    574
+    574,
+    2347
    ],
    "UU.RSUT..EHZ": [
     -2031,
     2064,
-    1130
+    1130,
+    1807
    ],
    "UU.TCUT..EHZ": [
     -2012,
     2054,
-    490
+    490,
+    2125
    ],
    "UU.WLJ..EHZ": [
     -2024,
     2071,
-    1151
+    1151,
+    3698
    ],
    "UU.WVUT..EHZ": [
     -2017,
     2078,
-    94
+    94,
+    353
    ]
   },
-  "flagged_eh": 24,
-  "flagged_near_peak": 22,
+  "flagged_eh": 26,
+  "flagged_near_peak": 23,
   "P_r_power_n_all": {
    "stations": [
     "AHID",
@@ -432,9 +480,9 @@
    ],
    "spectra": 2,
    "fits_ok": 2,
-   "mw": 3.8859178473089044,
-   "fc": 1.7096579706568018,
-   "stress_drop": 4628719.647234779,
+   "mw": 3.88591784508309,
+   "fc": 1.7096579748994962,
+   "stress_drop": 4628719.734512079,
    "n_stations": 2.0
   },
   "P_boatwright_all": {
@@ -444,9 +492,9 @@
    ],
    "spectra": 2,
    "fits_ok": 2,
-   "mw": 3.772864690135065,
-   "fc": 1.7585075092130436,
-   "stress_drop": 3366855.2761189183,
+   "mw": 3.772864692446258,
+   "fc": 1.7585074978273003,
+   "stress_drop": 3366855.176449969,
    "n_stations": 2.0
   },
   "P_r_power_n_BH only": {
@@ -456,9 +504,9 @@
    ],
    "spectra": 2,
    "fits_ok": 2,
-   "mw": 3.8859178473089044,
-   "fc": 1.7096579706568018,
-   "stress_drop": 4628719.647234779,
+   "mw": 3.88591784508309,
+   "fc": 1.7096579748994962,
+   "stress_drop": 4628719.734512079,
    "n_stations": 2.0
   },
   "P_boatwright_BH only": {
@@ -468,9 +516,9 @@
    ],
    "spectra": 2,
    "fits_ok": 2,
-   "mw": 3.772864690135065,
-   "fc": 1.7585075092130436,
-   "stress_drop": 3366855.2761189183,
+   "mw": 3.772864692446258,
+   "fc": 1.7585074978273003,
+   "stress_drop": 3366855.176449969,
    "n_stations": 2.0
   },
   "S_r_power_n_all": {
@@ -503,16 +551,20 @@
    "1 duplicate pick(s) left out (the first P and the first S pick of an event at a station are used): quakeml:uu.anss.org/Event/UU/50194715 P UU.SLC.01.ELN"
   ],
   [
-   "EnergyFailedWarning",
-   "3 fits have no radiated energy, Me or apparent stress (see seis.source.ENERGY_STATUS): quakeml:uu.anss.org/Event/UU/50109970:UU.FPU..EHH (energy status 3), quakeml:uu.anss.org/Event/UU/50109970:UU.LSU"
+   "EventSkippedWarning",
+   "1 event(s) without an S pick (phase='P' takes P picks) left out: quakeml:uu.anss.org/Event/UU/50109970"
   ],
   [
-   "MissingWaveformWarning",
-   "21 picked station(s) or channel(s) without a record that holds the pick: UU.BEI, UU.BMUT, US.BW06, IE.ECRI, UU.GMU, UU.HDU, UU.HONU, UU.HVU, UU.IMU, NN.KVN, UU.LTU, UU.MOUT, UU.MTUT, UU.NOQ, UU.NPI, U"
+   "EventSkippedWarning",
+   "1 event(s) without an S pick (phase='P' takes P picks) left out: quakeml:uu.anss.org/Event/UU/50194715"
   ],
   [
    "MissingWaveformWarning",
    "21 picked station(s) or channel(s) without a record that holds the pick: UU.BEI, UU.BMUT, UU.EPU, UU.FPU, UU.HDU, RC.IMW, WY.MCID, UU.MCU, UU.MLI, UU.MOUT, UU.MTUT, UU.NPI, UU.RBU, UU.RSUT, UU.SLC, UU"
+  ],
+  [
+   "MissingWaveformWarning",
+   "26 picked station(s) or channel(s) without a record that holds the pick: UU.BEI, UU.BMUT, US.BW06, IE.ECRI, UU.FPU, UU.GMU, UU.HDU, UU.HONU, UU.HVU, UU.IMU, NN.KVN, UU.LSUT, UU.LTU, UU.MCU, UU.MOUT, U"
   ],
   [
    "MissingWaveformWarning",

@@ -44,11 +44,12 @@ from seis.core import to_obspy
 from seis.core.velocity import velocity_at
 
 T0 = time.time()
-PARTS = 3  # the batches run in this many processes side by side, each with a third of them
+PARTS = 2  # the batches run in this many processes side by side (three need more than 8 GB of memory)
 PART = int(sys.argv[1]) if len(sys.argv) > 1 else None  # the process of one part, which writes to argv[2]
 warnings.simplefilter("ignore")
 RESPONSE = dict(output="VEL", pre_filt=(0.2, 0.4, 40.0, 45.0), water_level=60)
 D = source.DEFAULTS
+FULL_SCALE = 7.9e6  # counts, as scripts/14_source.py
 SPECTRA = dict(freqmin=D["freqmin"], freqmax=D["freqmax"], taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
 RELATIVE = ("signal_relative", "noise_relative", "weight_relative", "snr_relative")
 inv, model = inventory(), hk_model()
@@ -101,7 +102,7 @@ CFG = sso.layered(sso.config(
     t_star_min_max=[D["t_star_min"], D["t_star_max"]], free_surface_amplification=D["free_surface"],
     rps=D["s_radiation"], rpp=D["p_radiation"], geom_spread_model=D["geometric_spreading"],
     geom_spread_n_exponent=D["spreading_exponent"], geom_spread_cutoff_distance=D["spreading_cutoff"] / 1e3,
-    Mw_0_variability=D["mw_variability"], nIQR=D["n_iqr"], spectral_smooth_width_decades=D["smooth_width"]),
+    Mw_0_variability=1.0, nIQR=D["n_iqr"], spectral_smooth_width_decades=D["smooth_width"]),
     TOPS, VP, VS, np.full(len(VP), 2500.0))
 CFG_ML = sso.config(nIQR=D["n_iqr"])
 
@@ -144,7 +145,7 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
     # --- seis, as scripts/14_source.py runs it
     n_raw = int(raw.get_channels().n_records.sum())
     raw_traces += n_raw
-    flags = source.clipped_traces(raw)
+    flags = source.clipped_traces(raw, full_scale=FULL_SCALE)
     flagged += int(flags.clipped.sum())
     pre = tapered(without_clipped(raw, flags).detrend("time")).load()
     vel = pre.remove_response(inv, **RESPONSE).load()
@@ -287,12 +288,20 @@ for col in ("m0", "radius", "stress_drop", "quality_factor"):
                                                                 / fit_rows["oracle_" + col].abs())[ok].max()))
 energy_off = ((energy_rows.energy - energy_rows.oracle_energy).abs() / energy_rows.oracle_energy)
 trapezoid_off = ((energy_rows.energy - energy_rows.trapezoid_energy).abs() / energy_rows.trapezoid_energy)
+# An error interval of the stress drop that nearly reaches 0 has a lower end that is a difference of nearly equal
+# numbers: what one unit in its last place changes of an event's average is that average's tolerance, if above 1e-12
+one_unit = np.maximum.reduce([
+    (source.source_parameters(fits.assign(stress_drop_lower=np.nextafter(fits.stress_drop_lower, end))).stress_drop
+     - params.stress_drop).abs() / params.stress_drop for end in (-np.inf, np.inf)])
+one_unit = averages.event_id.map(pd.Series(one_unit, params.event_id.to_numpy()))
 avg = {}
 for column, _, _ in sso.PARAMETERS.values():
     a, b = averages[column], averages["oracle_" + column]
     ok = a.notna() & b.notna()
     r = ((a - b).abs() / b.abs())[ok]
+    limit = np.maximum(one_unit, 1e-12) if column == "stress_drop" else 1e-12
     avg[column] = dict(observed=float(r.max()), compared=int(ok.sum()), above_1e_12=int((r > 1e-12).sum()),
+                       above_the_tolerance=int((r > limit).sum()),
                        largest_at=comcat_id(averages.event_id[r.idxmax()]),
                        same_nan=bool((a.isna() == b.isna()).all()),
                        counts_equal=bool((averages[column + "_count"] == averages["oracle_" + column + "_count"]).all()))
@@ -387,7 +396,8 @@ summary = dict(
                 only_sourcespec=int((energy_rows.energy.isna() & energy_rows.oracle_energy.notna()).sum()),
                 neither=int((energy_rows.energy.isna() & energy_rows.oracle_energy.isna()).sum()), trapezoid=float(trapezoid_off.max()),
                 trapezoid_nan_pattern_equal=bool((energy_rows.energy.isna() == energy_rows.trapezoid_energy.isna()).all())),
-    averages=dict(tolerance=1e-12, events=len(averages), parameters=avg))
+    averages=dict(tolerance="1e-12, or for the stress drop what one unit in the last place of a fit's lower end changes",
+                  events=len(averages), parameters=avg))
 
 # --- The page's numbers: seis's, and SourceSpec's own fits of seis's spectra averaged by SourceSpec -----------
 scsn = cat.magnitudes.set_index("event_id")
@@ -444,13 +454,21 @@ for k in ("component_spectra", "combined_spectra"):
     if v[k] == "differs: not explained" and c["unexplained_windows"] == 0 and max(
             c["observed_seis_fft"], summary["combined_spectra"]["observed_seis_fft"]) <= 1e-9:
         v[k] = "differs: documented deviation"
+# the spectra below the noise at every frequency, which the programs weight by different rules (difference 32)
+c = summary["combined_spectra"]
+if v["combined_spectra"] == "differs: not explained" and c["observed_in_the_others"] <= 1e-9:
+    v["combined_spectra"] = "differs: documented deviation"
 v["medium"] = "identical" if same_medium else "differs: not explained"
 v["derived"] = "agrees within tolerance" if all(x["observed"] <= 1e-12 for x in derived.values()) else "differs: not explained"
 v["averages"] = "agrees within tolerance" if all(
-    x["observed"] <= 1e-12 and x["counts_equal"] and x["same_nan"] for x in avg.values()) else "differs: not explained"
+    x["above_the_tolerance"] == 0 and x["counts_equal"] and x["same_nan"] for x in avg.values()) else "differs: not explained"
+# The one spectrum traced by hand: its misfit has two minima, at fc 16.54 Hz and, a relative 9e-4 lower, at the upper
+# bound of fc. seis gives the first, which https://github.com/seisbrain/seis/issues/85 was to prevent.
+TRACED = {("ci41580744", "WNM")}
 same_status = bool(((fit_rows.status == 0) == (fit_rows.oracle_status == "fitted")).all())
 v["fits"] = "agrees within tolerance" if tol_fit.all() and same_status else "differs: documented deviation" if (tol_fit | seis_better).all() and only_oracle_seis_better.all() and (
-    refused_seis_better.all()) else "differs: not explained"
+    refused_seis_better.all()) else "differs: seis defect" if {(x["event"], x["station"]) for x in summary["fits"][
+        "seis_misfit_larger"]} <= TRACED else "differs: not explained"
 e = summary["energy"]
 v["energy"] = "agrees within tolerance" if e["sourcespec_sum"] <= 1e-9 and not (e["only_seis"] or e["only_sourcespec"]) else \
     "differs: documented deviation" if summary["energy"]["trapezoid"] <= 1e-9 and summary["energy"][

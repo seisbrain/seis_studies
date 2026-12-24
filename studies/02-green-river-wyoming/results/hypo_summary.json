@@ -298,8 +298,42 @@
    "6 channel(s) without coordinates, their picks are left out: IE.JGI.01.EHZ, IE.TMI.01.EHZ, RC.IMW.01.EHZ, UU.BDW.77.EHZ, UU.HVZU.01.EHZ, WY.YLZ.01.EHZ"
   ],
   [
-   "StationPositionWarning",
-   "37 channel(s) have no epoch at the pick time; the station's channels open then give the position: UU.BEI.01.EHZ, UU.DAU.01.EHZ, UU.DCU.01.EHZ, UU.EPU.01.EHZ, UU.GMU.01.EHZ, UU.GZU.01.EHZ, UU.JLU.01.EHZ, UU.LTU.01.EHZ, UU.MOUT.01.EHZ, UU.PTU.01.EHZ, UU.WVUT.01.EHZ, UU.BMUT.01.EHZ, UU.EMU.01.EHZ, UU.F"
+   "PickSkippedWarning",
+   "135 pick(s) not used, as their uncertainty is over the last of weight_thresholds (0.4 s): quakeml:uu.anss.org/Arrival/UU/289420, quakeml:uu.anss.org/Arrival/UU/929160, quakeml:uu.anss.org/Arrival/UU/1220290, quakeml:uu.anss.org/Arrival/UU/1315230, quakeml:uu.anss.org/Arrival/UU/1709635, quakeml:uu.a"
+  ],
+  [
+   "PoorFitWarning",
+   "4 event(s) for which another start finds another depth with a clearly lower RMS, so that the depth given may be wrong by more than its uncertainty; the lower RMS need not be the right one: compare the depths from several starts (trial_depth) with what is known of the area: quakeml:uu.anss.org/Event/"
+  ],
+  [
+   "PoorFitWarning",
+   "8 event(s) for which another start finds another depth with a clearly lower RMS, so that the depth given may be wrong by more than its uncertainty; the lower RMS need not be the right one: compare the depths from several starts (trial_depth) with what is known of the area: quakeml:uu.anss.org/Event/"
   ]
- ]
+ ],
+ "terms_without_weight_zero": {
+  "readings": 1498,
+  "of_weight_zero": 156,
+  "terms": 41,
+  "change_s_median": {
+   "P": 0.011,
+   "S": 0.048
+  },
+  "largest_changes_s": {
+   "WVUT P": 0.91,
+   "GMU P": 0.69,
+   "HDU P": 0.59,
+   "BRWY S": 0.46,
+   "BEI P": 0.12,
+   "BRWY P": 0.12
+  },
+  "events": 81,
+  "epicentres_moved_km_median": 0.141,
+  "epicentres_moved_km_largest": 2.35,
+  "moved_more_than_own_erh": 12,
+  "erh_km_median": 0.42,
+  "to_uuss_km_median": {
+   "with": 1.06,
+   "without": 1.02
+  }
+ }
 }
