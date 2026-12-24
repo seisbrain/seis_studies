@@ -25,6 +25,7 @@ import seis  # noqa: E402
 simulate, observe, stations = (import_module(m) for m in ("01_simulate", "02_observe", "06_stations"))
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 ALLOWED = {"data": 2.0, "curve": 3.0}  # %
+PEAKS = (0.8, 2.3)  # Hz, where the ratios of the stations over the basin are largest
 
 
 def size(records):
@@ -32,12 +33,12 @@ def size(records):
 
 
 def stations_ratio(name, source, variant):
-    """What the stations on soft ground have over those on rock below 2 Hz, without noise."""
+    """What the stations on soft ground have over those on rock at stations.FREQUENCIES, without noise."""
     x, along, _ = observe.motion(name, source, variant)
     at = [int(np.argmin(np.abs(x - s))) for s in case.STATIONS.x]
     a = stations.amplitudes(seis.Patch.from_timeseries(along[at], start=observed.ZERO, step=1 / case.RATE))
     rock = case.STATIONS.station.str.startswith("ROCK").to_numpy()
-    return (a[~rock] / np.exp(np.log(a[rock]).mean(0)))[:, stations.FREQUENCIES <= 2.0]
+    return (a[~rock] / np.exp(np.log(a[rock]).mean(0)))
 
 
 def data_check():
@@ -51,7 +52,9 @@ def data_check():
         if source in case.EVENTS:
             used, other = (stations_ratio(name, source, v) for v in ("", variant))
             ratio_off = 100 * np.abs(used / other - 1)
-            row |= dict(ratio_median=np.median(ratio_off), ratio_largest=ratio_off.max())
+            for which, (low, high) in (("ratio", (0.0, 2.0)), ("ratio_peaks", PEAKS)):
+                part = ratio_off[:, (stations.FREQUENCIES >= low) & (stations.FREQUENCIES <= high)]
+                row |= {f"{which}_median": np.median(part), f"{which}_largest": part.max()}
         rows.append(row)
     return pd.DataFrame(rows)
 

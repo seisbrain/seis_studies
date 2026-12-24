@@ -7,11 +7,13 @@
 - `seis.surface.dispersion` against srfdis96: the layers below each place of the cable, which gave the
   truth, and the profiles found over basin and hill in the first draw, whose curves the inversion uses.
 
-Writes results/oracle_summary.csv: what was compared, the number of values (for motion, of places), how
+Writes results/element_sides.csv (the places at the sides of elements, by either element) and
+results/oracle_summary.csv: what was compared, the number of values (for motion, of places), how
 many are within the tolerance, the largest relative difference and the tolerance.
 """
 
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from importlib import import_module
 from pathlib import Path
 
@@ -28,6 +30,7 @@ from seis.test.reference import surface as original  # noqa: E402
 
 simulate, truth = import_module("01_simulate"), import_module("03_truth")
 STUDY = Path(__file__).resolve().parents[1]
+BESIDE = ("hill", "basin", "both")  # the grounds with places outside the tolerance
 
 
 def row(what, ours, theirs, tolerance):
@@ -56,9 +59,11 @@ def port():
     return rows
 
 
-def carried_on(name="hill"):
+def carried_on(name):
     """The motion that seis has at the points of the elements beside the places close to a side, carried
-    on to these places as the original does it: whichever of the two is nearer to the original."""
+    on to these places as the original does it. How far seis's own motion and this one are from the
+    original's, a row for each place. The original does not say which element it took, so this shows
+    what explains a difference; it is no second chance to pass. Keeps the run in data/motion/."""
     source, mesh = simulate.PROOF, ground.mesh(name, simulate.PROOF)
     ours, theirs = (np.load(simulate.path_of(name, source, v)) for v in ("", "original"))
     sides, x, depth = mesh.x[0], ours["x"], ours["depth"]
@@ -83,16 +88,22 @@ def carried_on(name="hill"):
         down = 2 * (depth[q] - edge(0, e, across)) / (edge(1, e, across) - edge(0, e, across)) - 1
         there += [(a + (t + 1) * (b - a) / 2, edge(0, e, t) + (d + 1) / 2 * (edge(1, e, t) - edge(0, e, t))) for d in points for t in points]
         share.append(np.outer(weights(down), weights(across)).ravel())
-    patch = sf2.simulate(mesh, simulate.pushes(mesh, source)[1], pd.DataFrame(there, columns=["x", "depth"]),
-                         duration=case.DURATION, sampling_rate=case.RATE)
-    motion = patch.data.reshape(len(close), 25, 2, -1)[:, :, ::-1]  # along, up
+    path, there = simulate.path_of(name, source, "beside"), np.array(there)
+    if path.exists():
+        with np.load(path) as f:
+            motion = f["motion"] if str(f["made_from"]) == str(ours["made_from"]) and np.array_equal(f["there"], there) else None
+    else:
+        motion = None
+    if motion is None:
+        patch = sf2.simulate(mesh, simulate.pushes(mesh, source)[1], pd.DataFrame(there, columns=["x", "depth"]),
+                             duration=case.DURATION, sampling_rate=case.RATE)
+        motion = patch.data.reshape(len(close), 25, 2, -1)[:, :, ::-1]  # along, up
+        np.savez(path, motion=motion, there=there, made_from=ours["made_from"])
     carried = np.einsum("pk,pkcs->pcs", np.array(share), motion)
     b = np.stack([theirs["along"], theirs["up"]], axis=1).astype(float)
     a = np.stack([ours["along"], ours["up"]], axis=1).astype(float)
     own, other = (np.abs(v - b[close]).max((1, 2)) / np.abs(b).max() for v in (a[close], carried))
-    off = np.minimum(own, other)
-    return dict(what=f"motion, {name}: places at their sides, by the element that the original takes",
-                values=len(close), within=int((off <= 1e-6).sum()), largest=float(off.max()), tolerance=1e-6)
+    return pd.DataFrame(dict(ground=name, x=x[close], from_side=(1 - np.abs(at[close])) / 2, seis=own, carried_on=other))
 
 
 def curves_below():
@@ -125,7 +136,14 @@ def curves_found():
 
 
 def main():
-    table = pd.DataFrame([*port(), carried_on(), curves_below(), curves_found()])
+    with ProcessPoolExecutor(min(case.WORKERS, len(BESIDE))) as pool:
+        sides = pd.concat(pool.map(carried_on, BESIDE))
+    sides.to_csv(STUDY / "results" / "element_sides.csv", index=False, float_format="%.3g")
+    missed = sides[sides.seis > 1e-6]
+    print(sides.to_string(index=False))
+    explained = dict(what="motion: the places outside the tolerance, by the element beside", values=len(missed),
+                     within=int((missed.carried_on <= 1e-6).sum()), largest=float(missed.carried_on.max()), tolerance=1e-6)
+    table = pd.DataFrame([*port(), explained, curves_below(), curves_found()])
     table.to_csv(STUDY / "results" / "oracle_summary.csv", index=False, float_format="%.3g")
     print(table.to_string(index=False))
 

@@ -10,6 +10,10 @@ results/curve_errors.csv     each ground, window and place: velocities, median e
 results/profile_errors.csv   the same of the S velocity of the layers, and of the depth of the soft ground
 results/by_distance.csv      the table of the page: both, by where the stretch lies and which way the waves ran
 results/modes.csv            the same picks against the curves of the lowest three modes
+results/same_stretch.csv     where two or three of the blows (beyond the left end, beyond the right end, on the
+                             soft ground) gave a curve of one stretch in one draw, and the errors in these pairs
+
+A truth is inside the stated error if the two differ by no more than it, all in m/s.
 """
 
 import sys
@@ -26,6 +30,8 @@ STUDY = Path(__file__).resolve().parents[1]
 RESULTS, DATA = STUDY / "results", STUDY / "data"
 KEY = ["ground", "blows", "window", "x"]
 MODES = 6
+TOP = 30.0  # m: does a profile reach so deep?
+COMMON = 5  # frequencies that two curves need, as in 10_signs.py
 
 
 def where(window, x):
@@ -54,7 +60,7 @@ def layer_means(layers, tops, bottom):
 def summary(g):
     off = g.off.abs()
     return pd.Series(dict(values=len(g), draws=g.draw.nunique(), bias=g.off.median(), median=off.median(),
-                          worst_tenth=off.quantile(0.9), stated=g.stated.median(), inside=100 * (off <= g.stated).mean()))
+                          worst_tenth=off.quantile(0.9), stated=g.stated.median(), inside=100 * g.held.mean()))
 
 
 def curve_errors():
@@ -65,6 +71,7 @@ def curve_errors():
             curves.loc[i, f"true_{mode}"] = np.interp(1 / curves.loc[i, "period"], t.frequency, t.velocity, left=np.nan)
     curves["off"] = 100 * (curves.velocity / curves.true_0 - 1)
     curves["stated"] = 100 * curves.uncertainty / curves.velocity
+    curves["held"] = (curves.velocity - curves.true_0).abs() <= curves.uncertainty
     modes = curves[[f"true_{m}" for m in range(MODES)]].to_numpy()
     away = np.abs(curves.velocity.to_numpy()[:, None] / modes - 1)
     curves["higher"] = (curves.off.abs() > 5) & (np.nan_to_num(away[:, 1:], nan=9).min(1) < 0.05)
@@ -78,7 +85,8 @@ def profile_errors():
         bottom = 2 * p.depth.max() - p.depth.iloc[-2]  # the last layer as thick as the one above
         parts.append(p.assign(true=layer_means(ground.layers(name, x), p.depth.to_numpy(), bottom)))
     out = pd.concat(parts)
-    return out.assign(off=100 * (out.vs / out.true - 1), stated=100 * out.vs_uncertainty / out.vs)
+    return out.assign(off=100 * (out.vs / out.true - 1), stated=100 * out.vs_uncertainty / out.vs,
+                      held=(out.vs - out.true).abs() <= out.vs_uncertainty)
 
 
 def heading(t):
@@ -86,6 +94,32 @@ def heading(t):
     left_half = t.x < case.CABLE["length"] / 2
     right = np.where(t.blows == "near", left_half, ~left_half)
     return np.where(np.where(t.blows == "inside", t.x > next(iter(case.INSIDE.values())), right), "right", "left")
+
+
+def same_stretch(curves, stretches):
+    """How often the blows of two or three places gave a curve of the same stretch in the same draw, and the
+    median error of each in these pairs, at the frequencies of both."""
+    way = dict(right="left end", left="right end")  # the waves run right from the left end
+    curves, stretches = (t[t.ground.isin(["basin", "both"])] for t in (curves, stretches))
+    curves, stretches = (t.assign(way=np.where(t.blows == "inside", "soft ground", t.heading.map(way))) for t in (curves, stretches))
+    rows = []
+    for at, g in stretches.groupby(["ground", "window", "part"]):
+        c = curves[(curves.ground == at[0]) & (curves.window == at[1]) & (curves.part == at[2])]
+        c = c.assign(frequency=(1 / c.period).round(3))
+        ways = c.groupby(["draw", "x"]).way.agg(set)
+        row = dict(zip(("ground", "window", "part"), at), cases=len(g[["draw", "x"]].drop_duplicates()),
+                   can_soft_ground=int((g.way == "soft ground").sum()))
+        row |= {f"curve_{w.replace(' ', '_')}": sum(w in s for s in ways) for w in ("left end", "right end", "soft ground")}
+        row |= dict(two_or_more=sum(len(s) > 1 for s in ways), all_three=sum(len(s) == 3 for s in ways))
+        for a, b in (("left end", "right end"), ("left end", "soft ground"), ("right end", "soft ground")):
+            two = c[c.way == a].merge(c[c.way == b], on=["draw", "x", "frequency"], suffixes=("_a", "_b"))
+            two = two.groupby(["draw", "x"]).agg(n=("off_a", "size"), a=("off_a", "median"), b=("off_b", "median"))
+            two = two[two.n >= COMMON]
+            name = f"{a}+{b}".replace(" ", "_")
+            row |= {name: sum({a, b} <= s for s in ways), f"{name}_compared": len(two),
+                    f"{name}_first_off": two.a.abs().median(), f"{name}_second_off": two.b.abs().median()}
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def modes(curves):
@@ -132,7 +166,10 @@ def main():
             soft = rest[rest.true_depth > 0]
             row |= dict(depth_found=100 * soft.soft_depth.notna().mean(), depth_median=soft.depth_off.abs().median(),
                         depth_bias=soft.depth_off.median())
+        reach = rest.deepest.dropna()
+        row |= dict(profiles=len(reach), reach=reach.median(), short_of_30=int((reach < TOP).sum()))
         rows.append(row)
+    same_stretch(curves, s).round(2).to_csv(RESULTS / "same_stretch.csv", index=False)
     modes(curves).round(1).to_csv(RESULTS / "modes.csv", index=False)
     table = pd.DataFrame(rows)
     table.round(2).to_csv(RESULTS / "by_distance.csv", index=False)

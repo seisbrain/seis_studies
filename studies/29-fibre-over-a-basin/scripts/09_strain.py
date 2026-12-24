@@ -4,10 +4,13 @@
 
 The largest strain of each channel (the cable's strain rate integrated, 0.7 to 10 Hz) against the
 largest velocity of the ground along x at the same places, and the strain times the phase velocity
-that was picked for the stretch around the channel, which is the user's way back to velocity.
+that was picked for the stretch around the channel, a user's way back to velocity. It is a rough one:
+stretches of 200 m gave no curve on the rock, so the speed picked at either end of the basin is carried
+on over the rock, and some of the speeds are of the wrong wave.
 
 Reads data/{observed,motion}/, data/places-*.npz and data/curves.csv. Writes
-results/strain_motion.csv: basin over rock for each source and draw, on "basin".
+results/strain_motion.csv: basin over rock for each source and draw, on "basin", with the places of the
+first and last picked speed, and how far off the corrected ratio stays (%).
 """
 
 import sys
@@ -57,9 +60,11 @@ def main():
             c = c.groupby("x").velocity.median()
             speed = np.interp(records.x, c.index, c.to_numpy())
             rows.append(dict(source=source, draw=draw, motion=over(np.interp(true_x, x, moving), true_x),
-                             strain=over(strain, true_x), strain_times_speed=over(strain * speed, true_x)))
+                             strain=over(strain, true_x), strain_times_speed=over(strain * speed, true_x),
+                             first_speed_at=c.index.min(), last_speed_at=c.index.max()))
     out = pd.DataFrame(rows)
     out["overstated"] = out.strain / out.motion
+    out["corrected_off"] = 100 * (out.strain_times_speed / out.motion - 1)
     out.round(3).to_csv(STUDY / "results" / "strain_motion.csv", index=False)
     print(out.groupby("source", sort=False).median(numeric_only=True).round(2))
 

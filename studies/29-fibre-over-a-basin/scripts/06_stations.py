@@ -5,7 +5,8 @@
 The two events at a station on the soft ground over those at the rock stations: the frequency of the
 largest ratio is S velocity / (4 x depth). Without the cable the user can only guess the velocity;
 with it, it is the mean of the top 30 m of the nearest profile, from the blows beyond the nearer end of
-the cable, or from the one on the soft ground.
+the cable, or from the one on the soft ground. A profile reaches down to half the longest wave that was
+picked; where that is less than 30 m its last velocity is carried on, and `reach_*` says from where.
 
 Reads data/observed/ and data/profiles.csv. Writes results/station_depths.csv (each ground, draw and
 station) and results/station_ratios.csv (the ratios of the first draw).
@@ -71,6 +72,7 @@ def main():
                     centres = np.array([k[-1] for k in profiles if k[:4] == (name, draw, blows, w)])
                     if len(centres):
                         model = profiles[name, draw, blows, w, centres[np.abs(centres - s.x).argmin()]]
+                        row[f"reach_{blows}_{w:.0f}"] = model.depth.max()
                         row[f"velocity_{blows}_{w:.0f}"] = mean_velocity(model, TOP)
                         row[f"depth_{blows}_{w:.0f}"] = row[f"velocity_{blows}_{w:.0f}"] / 4 / row["frequency"]
                 rows.append(row)
