@@ -1,8 +1,8 @@
 ---
 title: "Synthetic: a fibre cable over a basin with topography"
-finding: "Where waves entered a soft basin over its thin end, the curves picked were twice too fast, with a stated error of 1 to 2 %: that error is about the peak, not about the wave. A blow on the soft ground gave the right one within 1 % (median), and a hill of 20 m cost less than 2 %."
+finding: "Where waves entered a soft basin over its thin end, the dispersion curves picked were twice too fast, with a stated error of 1 to 2 %. A blow on the soft ground gave the right curve within 1 % (median). Where curves from two sides differed, the slower one was right each time."
 subtitle: "Made-up records over known ground"
-description: "A fibre cable and five stations over a soft basin beside a hill: how near an edge a velocity profile holds, whether a hill matters, and what strong strain means."
+description: "A fibre cable and five stations over a soft basin beside a hill: when the curve is of the wrong wave, how to see it, how deep a cable looks, and what strong strain means."
 region: "A made-up basin"
 programs: ["Process · Waveforms", "Surface waves · Dispersion"]
 synthetic: true
@@ -62,7 +62,7 @@ The records of one blow over each ground are those of SPECFEM2D 8.1.0 within a m
 
 The causes of error are taken one by one, on five grounds: flat rock; the soft layer without end, which shows what the method gives without any edge; the hill alone; the basin alone; basin and hill.
 
-**The records** are by `seis.simulate.specfem2d`, a version of SPECFEM2D [1] in seis. The plan was to use the original program. A check then showed that the section had to be several times larger, and seis takes about half the time of the original on one core, so SPECFEM2D 8.1.0 itself now runs one blow over each ground and seis the rest. The two give the same motion within a millionth, but for 8 of 4,005 places (box below). The simulation gives how the ground moves, not strain. So a channel is the difference of the motion along the fibre at the two ends of its gauge, over the gauge length, which is what an interrogator measures.
+**The records** are by `seis.simulate.specfem2d`, a version of SPECFEM2D [1, 2] in seis. The plan was to use the original program. A check then showed that the section had to be several times larger, and seis takes about half the time of the original on one core, so SPECFEM2D 8.1.0 itself now runs one blow over each ground and seis the rest. The two give the same motion within a millionth, but for 8 of 4,005 places (box below). The simulation gives how the ground moves, not strain. So a channel is the difference of the motion along the fibre at the two ends of its gauge, over the gauge length, which is what an interrogator measures.
 
 | | What the user has | What is wrong with it |
 |---|---|---|
@@ -88,7 +88,7 @@ The noise and the places are drawn 10 times, the same for all grounds.
 | Check | Allowed (median) | Found |
 |---|---|---|
 | Curves over flat layers without noise, against the exact ones | 3 % | 0.2 to 0.3 % |
-| Strain with each element cut into four: blow over basin and hill | 2 % | @@HALF1 |
+| Strain with each element cut into four: blow over basin and hill | 2 % | 0.2 % |
 | The same: event over flat rock, which crosses the coarse elements | 2 % | 0.1 % |
 | Strain with every edge 1.5 times as far away: blow, basin and hill | 2 % | 0.2 % |
 | The same: event | 2 % | 1.2 %, and 10 % at the worst channel |
@@ -187,7 +187,7 @@ The signs are looked at with seis alone, as a user would ([`sign_counts.csv`](ht
 
 ## 5. The profiles, and the depth of the basin {#depth}
 
-The S velocities by depth are as good as the curves: over the level floor 4 % off (median) from the blows of the left end, and 103 % (200 m) and 53 % (400 m) over the sloping floor from those of the right end. Here the stated errors are wide, 34 to 37 %. They hold 98 % of the truths over the level floor, and 12 to 33 % where the curve is of the wrong wave ([`profile_errors.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/profile_errors.csv)).
+The S velocities by depth stand or fall with the curves: over the level floor they are 4 % off (median) from the blows of the left end, and 103 % (200 m) and 53 % (400 m) over the sloping floor from those of the right end. Here the stated errors are wide, 34 to 37 %. They hold 98 % of the truths over the level floor, and 12 to 33 % where the curve is of the wrong wave ([`profile_errors.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/profile_errors.csv)).
 
 **The depth of the basin was not found.** A profile reaches down to half its longest wave. With the blows beyond the ends that is 32 to 34 m over the level floor, whether the stretch is 200 or 400 m: the longer waves of the slow curve were not picked. With the blow on the soft ground and 400 m it is 61 to 63 m, just at the floor of 60 m. The lowest layer is 1.5 times as fast as the top there. It is that on the endless layer too, at 61 m, because the profile ends there: the length of the waves sets this depth, not the ground. To see a floor at 60 m, the waves should be some 200 m long, which takes 600 m of cable on soft ground that is level all along. This basin has no room for that beside a blow.
 

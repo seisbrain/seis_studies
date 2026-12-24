@@ -19,7 +19,7 @@ These are the scripts and the environment record of the case study at https://se
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    ```
 
-3. Run everything from this folder (most of a day on eight cores, nearly all of it the simulations; 8 GB of memory and 2 GB of disk):
+3. Run everything from this folder (some 50 hours of one core, nearly all of it the simulations, so about 8 hours on eight; the last ones run alone. 8 GB of memory and 1 GB of disk):
 
    ```bash
    WORKERS=8 bash scripts/run_all.sh

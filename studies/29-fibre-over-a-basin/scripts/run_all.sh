@@ -7,7 +7,8 @@
 #   scripts/run_all.sh          (PYTHON=... chooses the interpreter; default python)
 #
 # SEIS_BIN_DIR is the folder of the programs that seis's scripts/build_reference.sh builds
-# (REPRODUCE.md). The simulations take hours of one core each; data/motion/ keeps those that are done.
+# (REPRODUCE.md). The simulations take some 50 hours of one core in all;
+# data/motion/ keeps those that are done.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
@@ -47,4 +48,5 @@ fi
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
 $PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "$SEIS_COMMIT" \
-  --program "SPECFEM2D=8.1.0" --program "CPS=3.30"
+  --program "SPECFEM2D=8.1.0" --program "CPS=3.30" \
+  --note "Simulations that are done are kept; making them all takes some 50 hours of one core."
