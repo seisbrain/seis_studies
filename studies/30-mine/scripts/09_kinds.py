@@ -42,12 +42,13 @@ def shaped(name, peak):
 
 
 def kinds(depth):
-    """The three kinds of source in the rock at this depth, each of length 1."""
+    """The kinds of source, slip in both directions, in the rock at this depth, each of length 1."""
     rock = case.LAYERS[case.LAYERS.depth <= depth].iloc[-1]
     mu, stiff = rock.density * rock.vs**2, rock.density * rock.vp**2
     dip = np.radians(60.0)
-    out = {"collapse": -np.array([stiff - 2 * mu, stiff, 0.0]), "blast": np.array([1.0, 1.0, 0.0]),
-           "slip": np.array([np.sin(2 * dip), -np.sin(2 * dip), -np.cos(2 * dip)])}
+    out = {"collapse": -np.array([stiff - 2 * mu, stiff, 0.0]), "blast": np.array([1.0, 1.0, 0.0])}
+    out["slip down"] = np.array([np.sin(2 * dip), -np.sin(2 * dip), -np.cos(2 * dip)])  # (the rock above the fault goes down)
+    out["slip up"] = -out["slip down"]
     return {k: m / np.linalg.norm(m * SIZE) for k, m in out.items()}
 
 
@@ -98,7 +99,7 @@ for n, (place, (_, depth)) in enumerate(case.SOURCES.items()):
                     rows.append(dict(ground=ground, side=side, distance=float(distance), pulse=peak, kind=kind, draw=draw, named=named,
                                      like=like, size=np.linalg.norm(found * SIZE), misfit=(left**2).sum() / (data**2).sum()))
 table = pd.DataFrame(rows)
-table["right"] = table.named == table.kind
+table["right"] = table.named == table.kind.str.split().str[0]
 table[table.draw <= 1].round(4).to_csv(STUDY / "results" / "kinds_events.csv", index=False)
 by = ["ground", "pulse", "kind", "side"]
 out = table[table.draw > 0].groupby(by, sort=False).agg(fits=("right", "size"), right=("right", "sum"), share=("right", "mean"),

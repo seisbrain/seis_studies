@@ -23,7 +23,7 @@ $PY scripts/03_check_times.py  # results/{ray_check,ray_check_summary,ray_check_
 $PY scripts/04_picks.py        # data/picks.parquet, results/picks.csv
 $PY scripts/05_baseline.py     # results/{baseline,baseline_summary}.csv: stops if the right model does not give the truth
 $PY scripts/06_locate.py       # data/locations.parquet
-$PY scripts/07_compare.py      # results/{accuracy,coverage,side,panel_alone,warnings,shifts}.csv
+$PY scripts/07_compare.py      # results/{accuracy,coverage,side,panel_alone,layers_alone,warnings,shifts}.csv
 $PY scripts/08_picker.py       # results/{picker,picker_receivers}.csv
 $PY scripts/09_kinds.py        # results/{kinds,kinds_named,kinds_events,kinds_baseline}.csv
 $PY scripts/10_figures.py      # fig/

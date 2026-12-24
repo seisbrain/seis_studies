@@ -56,6 +56,12 @@ def tables_of(picks):
                                    time=picks.time, uncertainty=picks.uncertainty))})
 
 
+def unresolved(comments):
+    """Whether a comment of the origin says that the depth is not resolved. (seis writes it at the top of
+    NonLinLoc's search, and as Hypoinverse's remark "-".)"""
+    return isinstance(comments, (list, tuple, np.ndarray)) and any("not resolved" in c or "remark: -" in c for c in comments)
+
+
 def locate(program, tables, stations, model, delays=None, defaults=False, **changed):
     """The preferred origins (one row for each event, NaN if not located) and the arrivals.
 
@@ -78,7 +84,7 @@ def locate(program, tables, stations, model, delays=None, defaults=False, **chan
             phases=origins.used_phase_count.to_numpy(), depth_stated=origins.depth_uncertainty.to_numpy(),
             radius=origins.horizontal_uncertainty.to_numpy(), major=origins.max_horizontal_uncertainty.to_numpy(),
             minor=origins.min_horizontal_uncertainty.to_numpy(), azimuth=origins.azimuth_max_horizontal_uncertainty.to_numpy(),
-            warnings=[named[n] for n in some])))
+            warnings=[named[n] for n in some], unresolved=origins.comments.map(unresolved).to_numpy(bool))))
         a = out.arrivals.merge(out.picks[["resource_id", "station"]].rename(columns={"resource_id": "pick_id"}), on="pick_id")
         arrivals.append(a[["event_id", "station", "phase", "time_residual", "time_weight"]])
     return pd.concat(rows, ignore_index=True), pd.concat(arrivals, ignore_index=True)

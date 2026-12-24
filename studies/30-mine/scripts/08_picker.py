@@ -6,7 +6,8 @@ Records of the explosions below the panel (02_simulate.py) at the receivers on t
 wave goes round it, with noise of case.NOISE: standard deviation over the largest P motion that the
 same receiver gets without the panel. The same noise goes on the records without the panel. The picker
 is seis's FilterPicker, then `refine`, as its guide advises after a trigger. The error is the pick less
-the onset without noise: the time of the ray and of the pulse's beginning.
+the time at which the same record begins without noise (waves.onset: 2 % of its first swing). The
+receivers over the panel, its edges among them, and those beside it are counted apart.
 
 Writes results/{picker,picker_receivers}.csv.
 """
@@ -43,10 +44,11 @@ for n, (name, place) in enumerate((k, v) for k, v in case.SOURCES.items() if k.s
     at = np.array([[place[0], 0.0, place[1]]])
     ray, way = rays.first_times(case.LAYERS, "P", at, to, case.PANEL, section=True)
     solid, _ = rays.first_times(case.LAYERS, "P", at, to)
-    motion = {}
+    motion, begins = {}, {}
     for ground in ("panel", "solid"):
         parts = [waves.load(f"sources {name} {part} {ground}") for part in ("xx", "zz")]
         t, up = parts[0][1], (parts[0][0] + parts[1][0])[1][line]
+        begins[ground] = np.array([waves.onset(np.abs(u), t, case.FREQUENCY) for u in up])
         motion[ground] = up[:, ::int(round(1 / RATE / (t[1] - t[0])))]
     t = t[::int(round(1 / RATE / (t[1] - t[0])))]
     for i in np.flatnonzero(way[0] == "round"):
@@ -61,7 +63,8 @@ for n, (name, place) in enumerate((k, v) for k, v in case.SOURCES.items() if k.s
                     code = f"R{len(kept):05d}"
                     data = level * noise + np.r_[np.zeros(ahead), motion[ground][i]]
                     records.append(seis.Patch.from_timeseries(data, start=START, step=1 / RATE, channel=f"XX.{code}..HHZ"))
-                    kept.append(dict(station=code, source=name, x=x[i], draw=draw, noise=level, ground=ground, onset=r[0, i] + lead,
+                    kept.append(dict(station=code, source=name, x=x[i], draw=draw, noise=level, ground=ground, onset=begins[ground][i],
+                                     place="over" if abs(x[i]) <= case.PANEL["half_x"] else "beside", by_ray=r[0, i] + lead,
                                      late_by_panel=ray[0, i] - solid[0, i], weaker=peak["solid"] / peak["panel"]))
 kept = pd.DataFrame(kept)
 spool = seis.spool(records)
@@ -82,10 +85,11 @@ def one(g):
                           earliest_tenth_ms=ok.quantile(0.1), latest_tenth_ms=ok.quantile(0.9)))
 
 
-by = ["picker", "noise", "ground"]
+by = ["picker", "place", "noise", "ground"]
 table.groupby(by, sort=False)[table.columns.tolist()].apply(one).round(4).reset_index().to_csv(STUDY / "results" / "picker.csv", index=False)
 each = table.groupby([*by, "source", "x"], sort=False)[table.columns.tolist()].apply(one).reset_index()
 each = each.merge(kept.groupby(["source", "x"])[["late_by_panel", "weaker"]].first().reset_index(), on=["source", "x"])
 each["late_by_panel_ms"] = 1e3 * each.pop("late_by_panel")
 each.round(4).to_csv(STUDY / "results" / "picker_receivers.csv", index=False)
+print((1e3 * (kept.onset - kept.by_ray)).describe())  # (the records' beginnings against those of the rays)
 print(pd.read_csv(STUDY / "results" / "picker.csv").to_string())

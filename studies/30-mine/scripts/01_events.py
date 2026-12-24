@@ -46,6 +46,11 @@ events.insert(0, "event", [f"e{i:03d}" for i in range(len(events))])
 events["time"] = pd.Timestamp("2030-01-01") + pd.to_timedelta(3600.0 * np.arange(len(events)), unit="s")
 events["latitude"], events["longitude"] = case.to_latlon(events.x, events.y)
 
+# Straight up through the panel no wave goes: the time is that of a place 1 cm to the side
+for wave in "PS":
+    up, beside = (rays.first_times(case.LAYERS, wave, [[0.0, 0.0, 563.0]], [[x, 0.0, 0.0]], case.PANEL) for x in (0.0, 0.01))
+    assert up[1][0, 0] == "round" and abs(up[0][0, 0] - beside[0][0, 0]) < 1e-5
+
 at, stations = events[["x", "y", "depth"]].to_numpy(), case.STATIONS[["x", "y", "depth"]].to_numpy()
 times = []
 for truth, panel in (("panel", case.PANEL), ("solid", None)):

@@ -69,7 +69,10 @@ def _meets(start, way, h, near, far, panel):
         outside = np.where(np.abs(s) < half - 1e-6, -np.inf, np.inf)
         enter = np.maximum(enter, np.where(level, outside, np.minimum(one, two)))
         leave = np.minimum(leave, np.where(level, np.inf, np.maximum(one, two)))
-    return leave - enter > 1e-6 * (1 + h)
+    # (a piece straight up or down gains no distance: is its middle in the panel?)
+    middle = np.asarray(start) + way * (near + far) / 2
+    inside = (np.abs(middle[0]) < panel["half_x"] - 1e-6) & (np.abs(middle[1]) < panel["half_y"] - 1e-6)
+    return (leave - enter > 1e-6 * (1 + h)) | inside
 
 
 def _legs(tops, v, a, b, panel):

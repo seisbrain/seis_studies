@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The checks of the simulated waves, and of the times of rays.py against them.
 
-Onset of a record: when its motion first passes ONSET of its first swing. A pulse begins before its
+Onset of a record: when its motion first passes 2 % of its first swing. A pulse begins before its
 peak, so a wave that keeps the pulse's shape has its onset a fixed time before its ray's time; that time
 is the median over the records without the panel. What is left is the difference between waves and rays.
 If one is LIMIT or more, the smallest error of the picks, the study stops: its locations hang on the times.
@@ -25,20 +25,14 @@ import rays  # noqa: E402
 import waves  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
-ONSET, LIMIT, SAME = 0.02, 1e3 * min(case.PICKS["error"].values()), 0.02
-FAINT = 0.002  # of the largest motion: weaker is not a wave
+LIMIT, SAME = 1e3 * min(case.PICKS["error"].values()), 0.02
 
 
 def onsets(name, frequency):
     """The time (s) of the first wave at each receiver, on the pulse's own clock."""
     motion, t = waves.load(name)
     size = np.sqrt((motion**2).sum(0))
-    out = []
-    for a in size:
-        first = np.argmax(a > FAINT * a.max())
-        swing = a[first:first + int(1 / frequency / (t[1] - t[0]))].max()
-        out.append(t[np.argmax(a > ONSET * swing)])
-    return np.array(out)
+    return np.array([waves.onset(a, t, frequency) for a in size])
 
 
 def flat(points):

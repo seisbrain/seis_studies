@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Waves in the section through the middle of the panel, by the original SPECFEM2D.
 
+    onset(size, t, frequency)                 when a record without noise begins
     load(name)                                motion and times of a run of 02_simulate.py
     mesh(highest, panel, reach, bottom)       the ground of case.py as elements, with the panel or without
     run(mesh, source, x, depth, ...)          the motion at receivers, by SPECFEM2D, or by seis's version of it
@@ -22,6 +23,16 @@ from seis.test.reference.specfem2d import core as original  # (writes its files 
 WAVES = Path(__file__).resolve().parents[1] / "data" / "waves"
 #: Where the times of rays.py are checked: at the surface, and in the seam, above it and below it.
 NEAR = np.array([(x, 0.0) for x in np.arange(-1200.0, 1201.0, 100.0)] + [(293.0, 503.0), (-283.0, 433.0), (113.0, 603.0)])
+
+
+ONSET, FAINT = 0.02, 0.002  # of the first swing; and of the largest motion: weaker is not a wave
+
+
+def onset(size, t, frequency):
+    """The time at which a record without noise begins: it passes ONSET of its first swing."""
+    first = np.argmax(size > FAINT * size.max())
+    swing = size[first:first + int(1 / frequency / (t[1] - t[0]))].max()
+    return t[np.argmax(size > ONSET * swing)]
 
 
 def path_of(name):

@@ -3,7 +3,7 @@
 """How far off the locations are, which way, on which side of the panel, and whether the stated errors
 and the warnings say so.
 
-Writes results/{accuracy,coverage,side,panel_alone,warnings,shifts}.csv.
+Writes results/{accuracy,coverage,side,panel_alone,layers_alone,warnings,shifts}.csv.
 """
 
 import sys
@@ -36,7 +36,9 @@ accuracy(t, by).merge(air, on=by).round(2).to_csv(STUDY / "results" / "accuracy.
 shares = pd.concat([coverage(t, f"{what}_ratio", by).assign(what=what) for what in ("epicentre", "depth")])
 stated = t.assign(horizontal_stated=t.radius.where(hypo, t.major)).groupby(by, sort=False)[["horizontal_stated", "depth_stated"]].median()
 shares.merge(stated.reset_index(), on=by).round(4).to_csv(STUDY / "results" / "coverage.csv", index=False)
-warned(t, "far", by).to_csv(STUDY / "results" / "warnings.csv", index=False)
+said = t.assign(wrong_unresolved=t.far & t.unresolved, right_unresolved=~t.far & t.unresolved)
+said = said.groupby(by, sort=False)[["wrong_unresolved", "right_unresolved"]].sum().reset_index()
+warned(t, "far", by).merge(said, on=by).to_csv(STUDY / "results" / "warnings.csv", index=False)
 
 # The wrong side: events above the panel that are placed under its floor, and events below it placed
 # above its roof. A place between roof and floor is neither.
@@ -68,9 +70,17 @@ moved = pd.DataFrame(dict(down=pair.depth.panel - pair.depth.solid, across=np.hy
 moved["largest_down"] = moved.down.abs()
 alone = moved.groupby(["program", "network", "model", "group"], sort=False).agg(
     down_mean=("down", "mean"), down_median=("down", "median"), either_way_median=("largest_down", "median"),
-    either_way_worst_tenth=("largest_down", lambda x: x.quantile(0.9)), across_median=("across", "median"),
+    either_way_worst_tenth=("largest_down", lambda x: x.quantile(0.9)), either_way_largest=("largest_down", "max"),
+    pairs=("down", "size"), changed=("largest_down", lambda x: (x > 0.01).sum()), across_median=("across", "median"),
     across_worst_tenth=("across", lambda x: x.quantile(0.9)))
 alone.round(2).reset_index().to_csv(STUDY / "results" / "panel_alone.csv", index=False)
+
+# The part of the layers alone: the same without the panel, with other layers and with the true ones
+layers = plain[plain.truth == "solid"].pivot(index=["program", "network", "group", "event", "draw"], columns="model", values="depth")
+layers = pd.concat([(layers[m] - layers.true).dropna().rename("down").reset_index().assign(model=m) for m in ("fast", "one")])
+layers["either_way"] = layers.down.abs()
+layers = layers.groupby(["program", "network", "model", "group"], sort=False).agg(down_median=("down", "median"), either_way_median=("either_way", "median"))
+layers.round(2).reset_index().to_csv(STUDY / "results" / "layers_alone.csv", index=False)
 
 # The mean shift of each event, for the figure
 shift = t.groupby([*by, "event"], sort=False)[["east_error", "north_error", "depth_error"]].mean().reset_index()
