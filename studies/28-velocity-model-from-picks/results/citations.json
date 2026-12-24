@@ -1,0 +1,287 @@
+{
+  "files": [
+    "scripts/01_travel_times.py",
+    "scripts/02_picks.py",
+    "scripts/03_baseline.py",
+    "scripts/04_invert.py",
+    "scripts/05_locate.py",
+    "scripts/06_compare.py",
+    "scripts/07_figures.py",
+    "scripts/08_more_trials.py",
+    "scripts/40_velest.py",
+    "scripts/41_locators.py",
+    "scripts/case.py",
+    "scripts/figures.py",
+    "scripts/layertimes.py",
+    "scripts/raytimes.py",
+    "scripts/running.py",
+    "scripts/synthetic.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismology Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.0.1"
+      },
+      "uses": {
+        "seis.exceptions.ProgramError": [
+          "scripts/40_velest.py:42",
+          "scripts/40_velest.py:94"
+        ],
+        "seis.test.reference._programs.run_program": [
+          "scripts/40_velest.py:43",
+          "scripts/40_velest.py:93"
+        ],
+        "seis.io": [
+          "scripts/41_locators.py:42"
+        ],
+        "seis.core.tables.to_tables": [
+          "scripts/41_locators.py:43",
+          "scripts/41_locators.py:95",
+          "scripts/41_locators.py:145",
+          "scripts/running.py:16",
+          "scripts/running.py:48"
+        ],
+        "seis.test.reference.hypoinverse": [
+          "scripts/41_locators.py:44"
+        ],
+        "seis.test.reference.nonlinloc": [
+          "scripts/41_locators.py:45"
+        ],
+        "seis.test.reference.hypoinverse.locate": [
+          "scripts/41_locators.py:95"
+        ],
+        "seis.test.reference.nonlinloc.locate": [
+          "scripts/41_locators.py:145"
+        ],
+        "seis.io.read_grid": [
+          "scripts/41_locators.py:148"
+        ],
+        "seis.locate.hypoinverse": [
+          "scripts/running.py:12"
+        ],
+        "seis.locate.nonlinloc": [
+          "scripts/running.py:13"
+        ],
+        "seis.locate": [
+          "scripts/running.py:14"
+        ],
+        "seis.core.proj": [
+          "scripts/running.py:15"
+        ],
+        "seis.core.velocity": [
+          "scripts/running.py:15"
+        ],
+        "seis.core.velocity.layered_model": [
+          "scripts/running.py:28"
+        ],
+        "seis.core.proj.Projection.from_proj": [
+          "scripts/running.py:33"
+        ],
+        "seis.core.velocity.velocity_grid": [
+          "scripts/running.py:41"
+        ],
+        "seis.locate.invert_velocity_model": [
+          "scripts/running.py:82"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/running.py:117"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/running.py:119"
+        ],
+        "seis.locate.nonlinloc.travel_time_grids": [
+          "scripts/running.py:125"
+        ]
+      }
+    },
+    {
+      "key": "klein2002",
+      "type": "techreport",
+      "text": "Klein, F. W. (2002). User's Guide to HYPOINVERSE-2000, a Fortran Program to Solve for Earthquake Locations and Magnitudes (Open-File Report 2002-171). U.S. Geological Survey. https://doi.org/10.3133/ofr02171",
+      "fields": {
+        "author": "Klein, Fred W.",
+        "title": "User's Guide to {HYPOINVERSE-2000}, a {Fortran} Program to Solve for Earthquake Locations and Magnitudes",
+        "institution": "U.S. Geological Survey",
+        "type": "Open-File Report",
+        "number": "2002-171",
+        "year": "2002",
+        "doi": "10.3133/ofr02171"
+      },
+      "uses": {
+        "seis.locate.hypoinverse": [
+          "scripts/running.py:12"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/running.py:117"
+        ]
+      }
+    },
+    {
+      "key": "lomax2000",
+      "type": "incollection",
+      "text": "Lomax, A., Virieux, J., Volant, P., & Berge-Thierry, C. (2000). Probabilistic Earthquake Location in 3D and Layered Models. In Thurber, C. H., & Rabinowitz, N. (Eds.), Advances in Seismic Event Location (pp. 101–134). Springer. https://doi.org/10.1007/978-94-015-9536-0_5",
+      "fields": {
+        "author": "Lomax, Anthony and Virieux, Jean and Volant, Philippe and Berge-Thierry, Catherine",
+        "title": "Probabilistic Earthquake Location in {3D} and Layered Models",
+        "booktitle": "Advances in Seismic Event Location",
+        "editor": "Thurber, Clifford H. and Rabinowitz, Nitzan",
+        "series": "Modern Approaches in Geophysics",
+        "publisher": "Springer",
+        "address": "Dordrecht",
+        "year": "2000",
+        "pages": "101--134",
+        "doi": "10.1007/978-94-015-9536-0_5"
+      },
+      "uses": {
+        "seis.locate.nonlinloc": [
+          "scripts/running.py:13"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/running.py:119"
+        ],
+        "seis.locate.nonlinloc.travel_time_grids": [
+          "scripts/running.py:125"
+        ]
+      }
+    },
+    {
+      "key": "lomax2014",
+      "type": "incollection",
+      "text": "Lomax, A., Michelini, A., & Curtis, A. (2014). Earthquake Location, Direct, Global-Search Methods. In Meyers, R. A. (Ed.), Encyclopedia of Complexity and Systems Science (pp. 1–33). Springer. https://doi.org/10.1007/978-3-642-27737-5_150-2",
+      "fields": {
+        "author": "Lomax, Anthony and Michelini, Alberto and Curtis, Andrew",
+        "title": "Earthquake Location, Direct, Global-Search Methods",
+        "booktitle": "Encyclopedia of Complexity and Systems Science",
+        "editor": "Meyers, Robert A.",
+        "publisher": "Springer",
+        "address": "New York",
+        "year": "2014",
+        "pages": "1--33",
+        "doi": "10.1007/978-3-642-27737-5_150-2"
+      },
+      "uses": {
+        "seis.locate.nonlinloc": [
+          "scripts/running.py:13"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/running.py:119"
+        ],
+        "seis.locate.nonlinloc.travel_time_grids": [
+          "scripts/running.py:125"
+        ]
+      }
+    },
+    {
+      "key": "kissling1994",
+      "type": "article",
+      "text": "Kissling, E., Ellsworth, W. L., Eberhart-Phillips, D., & Kradolfer, U. (1994). Initial Reference Models in Local Earthquake Tomography. Journal of Geophysical Research: Solid Earth, 99(B10), 19635–19646. https://doi.org/10.1029/93JB03138",
+      "fields": {
+        "author": "Kissling, E. and Ellsworth, W. L. and Eberhart-Phillips, D. and Kradolfer, U.",
+        "title": "Initial Reference Models in Local Earthquake Tomography",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1994",
+        "volume": "99",
+        "number": "B10",
+        "pages": "19635--19646",
+        "doi": "10.1029/93JB03138"
+      },
+      "uses": {
+        "seis.locate.invert_velocity_model": [
+          "scripts/running.py:82"
+        ]
+      }
+    },
+    {
+      "key": "crosson1976",
+      "type": "article",
+      "text": "Crosson, R. S. (1976). Crustal Structure Modeling of Earthquake Data: 1. Simultaneous Least Squares Estimation of Hypocenter and Velocity Parameters. Journal of Geophysical Research, 81(17), 3036–3046. https://doi.org/10.1029/JB081i017p03036",
+      "fields": {
+        "author": "Crosson, Robert S.",
+        "title": "Crustal Structure Modeling of Earthquake Data: 1. {Simultaneous} Least Squares Estimation of Hypocenter and Velocity Parameters",
+        "journal": "Journal of Geophysical Research",
+        "year": "1976",
+        "volume": "81",
+        "number": "17",
+        "pages": "3036--3046",
+        "doi": "10.1029/JB081i017p03036"
+      },
+      "uses": {
+        "seis.locate.invert_velocity_model": [
+          "scripts/running.py:82"
+        ]
+      }
+    },
+    {
+      "key": "pavlis1980",
+      "type": "article",
+      "text": "Pavlis, G. L., & Booker, J. R. (1980). The Mixed Discrete-Continuous Inverse Problem: Application to the Simultaneous Determination of Earthquake Hypocenters and Velocity Structure. Journal of Geophysical Research: Solid Earth, 85(B9), 4801–4810. https://doi.org/10.1029/JB085iB09p04801",
+      "fields": {
+        "author": "Pavlis, Gary L. and Booker, John R.",
+        "title": "The Mixed Discrete-Continuous Inverse Problem: Application to the Simultaneous Determination of Earthquake Hypocenters and Velocity Structure",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1980",
+        "volume": "85",
+        "number": "B9",
+        "pages": "4801--4810",
+        "doi": "10.1029/JB085iB09p04801"
+      },
+      "uses": {
+        "seis.locate.invert_velocity_model": [
+          "scripts/running.py:82"
+        ]
+      }
+    },
+    {
+      "key": "tarantola1982",
+      "type": "article",
+      "text": "Tarantola, A., & Valette, B. (1982). Inverse Problems = Quest for Information. Journal of Geophysics, 50, 159–170.",
+      "fields": {
+        "author": "Tarantola, Albert and Valette, Bernard",
+        "title": "Inverse Problems = Quest for Information",
+        "journal": "Journal of Geophysics",
+        "year": "1982",
+        "volume": "50",
+        "pages": "159--170"
+      },
+      "uses": {
+        "seis.locate.invert_velocity_model": [
+          "scripts/running.py:82"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/running.py:119"
+        ]
+      }
+    },
+    {
+      "key": "podvin1991",
+      "type": "article",
+      "text": "Podvin, P., & Lecomte, I. (1991). Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools. Geophysical Journal International, 105(1), 271–284. https://doi.org/10.1111/j.1365-246X.1991.tb03461.x",
+      "fields": {
+        "author": "Podvin, Pascal and Lecomte, Isabelle",
+        "title": "Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools",
+        "journal": "Geophysical Journal International",
+        "year": "1991",
+        "volume": "105",
+        "number": "1",
+        "pages": "271--284",
+        "doi": "10.1111/j.1365-246X.1991.tb03461.x"
+      },
+      "uses": {
+        "seis.locate.nonlinloc.locate": [
+          "scripts/running.py:119"
+        ],
+        "seis.locate.nonlinloc.travel_time_grids": [
+          "scripts/running.py:125"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}
