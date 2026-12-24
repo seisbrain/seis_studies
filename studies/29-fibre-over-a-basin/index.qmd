@@ -43,8 +43,76 @@ The noise and the places are drawn 10 times, the same for all grounds.
 
 **It is a section, not a volume.** Blows and earthquakes are lines, and the basin goes on for ever across the section. So there are no waves from the side, no Love waves and no focusing in the third direction. Speeds of waves hold, and so do ratios between places for the same wave. Absolute amplitudes and magnitudes are left out. Waves of a line keep their strength along the surface, so real records are noisier far from the blow.
 
-**Checks.** CHECKS
+**Checks.** Before anything else, three things had to hold ([`results/data_check.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/data_check.csv), [`results/baseline.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/baseline.csv)):
+
+| Check | Allowed (median) | Found |
+|---|---|---|
+| Curves over flat layers without noise, against the exact ones | 3 % | @@BASE |
+| Strain with each element cut into four: blow over basin and hill | 2 % | @@HALF1 |
+| The same: event over flat rock, which crosses the coarse elements | 2 % | @@HALF2 |
+| Strain with every edge 1.5 times as far away: blow, basin and hill | 2 % | @@WIDE1 |
+| The same: event | 2 % | @@WIDE2 |
+
+- **The edges were too near at first.** With 2 km of rock beside the cable and 2.5 km below, waves came back from the edges, and the strain was 6.7 % off (median). Now there are 8 km beside the cable for blows, and 11 km beside and 7 km below for events. The picks had hardly changed: 0.04 % in the median.
+- **The pulse of the events was changed too.** A slip that stays gives long waves that the edges send back, and a real sensor does not record them. So the pulse is now weak below 0.7 Hz. All stations see the same pulse, so their ratio is still that of the grounds. It moves by @@RATIO with the edges further away.
 
 **The user** follows seis's guides with their defaults ([`scripts/observed.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/scripts/observed.py)). Stretches of 200 and of 400 m are moved along the cable in steps of 50 m. For each: `dispersion_phase_shift` of the two blows at the nearer end, `pick_dispersion`, and `invert_dispersion` with 1 % added to the errors of the curve, as the guide does. The start model is 1.1 times the phase velocity at a third of its wavelength, as seis's page on surface waves describes.
 
+**The truth of a stretch** is the ground right below its middle, and its exact curve is that of flat layers like these, by `srfdis96` [3].
+
 **Your own cable:** put your ground, cable, sources and noise into [`scripts/case.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/scripts/case.py) and run the study again.
+
+## 2. What was expected {#expected}
+
+The left column was written before the run and is unchanged.
+
+@@EXPECTED
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — a comparison with expectations, not a computation
+
+The numbers are those of the sections below, whose callouts compare them with other programs.
+:::
+
+## 3. The curves along the cable {#curves}
+
+@@CURVES
+
+## 4. Could the user have seen it? {#signs}
+
+@@SIGNS
+
+## 5. The profiles, and the depth of the basin {#depth}
+
+@@DEPTH
+
+## 6. The edges {#edges}
+
+@@EDGES
+
+## 7. Strain is not motion {#strain}
+
+@@STRAIN
+
+## 8. What to choose when
+
+@@CHOOSE
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — advice drawn from the sections above
+
+Each row repeats a number of sections 3 to 7, whose callouts compare them with other programs.
+:::
+
+## References
+
+1. Komatitsch, D., & Vilotte, J.-P. (1998). The spectral element method: An efficient tool to simulate the seismic response of 2D and 3D geological structures. *Bulletin of the Seismological Society of America*, 88(2), 368–392. <https://doi.org/10.1785/BSSA0880020368>
+2. Komatitsch, D., & Tromp, J. (1999). Introduction to the spectral element method for three-dimensional seismic wave propagation. *Geophysical Journal International*, 139(3), 806–822. <https://doi.org/10.1046/j.1365-246x.1999.00967.x>
+3. Herrmann, R. B. (2013). Computer Programs in Seismology: An evolving tool for instruction and research. *Seismological Research Letters*, 84(6), 1081–1088. <https://doi.org/10.1785/0220110096>
+4. Park, C. B., Miller, R. D., & Xia, J. (1998). Imaging dispersion curves of surface waves on multi-channel record. *SEG Technical Program Expanded Abstracts 1998*, 1377–1380. <https://doi.org/10.1190/1.1820161>
+
+## Bugs and friction found in seis {#bugs}
+
+@@BUGS
+
+{{< study-footer >}}

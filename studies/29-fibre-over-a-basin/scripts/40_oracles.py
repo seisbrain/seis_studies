@@ -29,20 +29,29 @@ simulate, truth = import_module("01_simulate"), import_module("03_truth")
 STUDY = Path(__file__).resolve().parents[1]
 
 
-def row(what, ours, theirs, tolerance, whole=False):
-    """`whole`: differences over the largest value of all, for records that pass zero."""
-    size = np.abs(theirs).max() if whole else np.abs(theirs)
-    off = np.abs(ours - theirs) / size
+def row(what, ours, theirs, tolerance):
+    off = np.abs(ours / theirs - 1)
     return dict(what=what, values=off.size, within=int((off <= tolerance).sum()), largest=float(off.max()), tolerance=tolerance)
 
 
 def port():
-    """One blow over each ground: the largest difference over the largest sample of all."""
+    """One blow over each ground: the largest difference over the largest sample of all. The original puts a
+    place close to the side of an element into its neighbour and carries the neighbour's polynomial on to
+    it (it prints local coordinates up to 1.01); seis takes the element that holds the place. So the
+    places within 1 % of an element's width of a side have a row, and a tolerance, of their own."""
     rows = []
     for name in case.GROUNDS:
         ours, theirs = (np.load(simulate.path_of(name, simulate.PROOF, v)) for v in ("", "original"))
-        two = (np.stack([f["along"], f["up"]]).astype(float) for f in (ours, theirs))
-        rows.append(row(f"motion, {name}, {simulate.PROOF}", *two, 1e-6, whole=True))  # kept in single precision
+        a, b = (np.stack([f["along"], f["up"]], axis=1).astype(float) for f in (ours, theirs))
+        a, b = a / np.abs(b).max(), b / np.abs(b).max()
+        sides, x = ground.mesh(name, simulate.PROOF).x[0], ours["x"]
+        i = np.searchsorted(sides, x) - 1
+        close = np.minimum(x - sides[i], sides[i + 1] - x) < 0.01 * (sides[i + 1] - sides[i])
+        for which, at, tolerance in (("inside elements", ~close, 1e-6), ("at their sides", close, 1e-4)):
+            if at.any():
+                off = np.abs(a[at] - b[at])
+                rows.append(dict(what=f"motion, {name}, {simulate.PROOF}: places {which}", places=int(at.sum()), values=off.size,
+                                 within=int((off <= tolerance).sum()), largest=float(off.max()), tolerance=tolerance))
     return rows
 
 

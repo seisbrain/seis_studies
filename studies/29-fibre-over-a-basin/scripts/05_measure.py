@@ -26,7 +26,7 @@ FEWEST = 5  # velocities that an inversion is tried with
 def one(name, draw):
     records = observed.Records(name, draw)
     curves, profiles, rows = [], [], []
-    ways = ["near", "far"] + ["inside"] * (name == "basin")
+    ways = ["near", "far"] + ["inside"] * (case.GROUNDS[name]["soft"] == "basin")
     for way, w in itertools.product(ways, case.WINDOWS):
         for start in np.arange(0, case.CABLE["length"] - w + 1, case.MOVED):
             key = dict(ground=name, draw=draw, blows=way, window=w, x=start + w / 2)

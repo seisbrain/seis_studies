@@ -51,7 +51,7 @@ BURIED = 0.5  # the fibre, below the ground
 # --- The sources -------------------------------------------------------------------------------
 #: Blows on the ground (x), and events: x, depth, and the moment tensor (xx, zz, xz).
 BLOWS = {"blow -75": -75.0, "blow -175": -175.0, "blow 2075": 2075.0, "blow 2175": 2175.0}
-#: One more blow, in the middle of the basin on the soft ground, over the basin alone.
+#: One more blow, in the middle of the basin on the soft ground, over the two grounds that have it.
 INSIDE = {"blow 955": 955.0}
 EVENTS = {"event below": (953.0, 1503.0, (0.6, -0.6, 0.8)), "event beside": (-697.0, 1503.0, (0.6, -0.6, 0.8))}
 CORNER = 6.0  # the spectra of all pulses fall as exp(-(f / CORNER)^2); HIGHEST is 2.5 times that

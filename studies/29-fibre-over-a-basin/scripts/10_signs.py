@@ -4,7 +4,7 @@
 
 warning     `pick_dispersion` gave a PoorFitWarning
 ends        the blows of the other end of the cable give a curve more than APART away
-inside      the same for the blow on the soft ground, in the basin alone
+inside      the same for the blow on the soft ground
 neighbour   the curve of the next stretch, 50 m on, is more than JUMP times as fast, or as slow
 second      the profile, whose curve is taken for that of the slowest mode, has a second mode too: the
             image has less than HEIGHT along it
@@ -13,8 +13,8 @@ A sign that cannot be asked, for want of a second curve or a profile, is left em
 of the wrong wave if its median is more than WRONG off the truth.
 
 Reads data/{curves,profiles}.csv, data/observed/ and results/{stretches,true_curves}.csv. Writes
-results/signs.csv (each ground, draw and stretch), results/sign_counts.csv and results/sign_ends.csv (pairs
-that differ, and in how many the slower curve is right).
+results/signs.csv (each ground, draw and stretch), results/sign_counts.csv and results/sign_ends.csv (stretches
+with two curves: how many differ, and in how many of those one is wrong and the slower one right).
 """
 
 import sys
@@ -64,7 +64,8 @@ def one(name, draw, curves, profiles, stretches):
         for sign, blows in (("ends", "far"), ("inside", "inside")):
             other = middle.get((blows, w, x))
             row[sign] = np.nan if other is None else abs(other / v - 1) > APART
-            if other is not None:  # the slower of the two, which a user would take where they differ
+            if other is not None:
+                row[f"other_off_{sign}"] = other_off[blows, w, x]
                 row[f"slower_off_{sign}"] = c.off.median() if v < other else other_off[blows, w, x]
         beside = [middle.get(("near", w, x + step)) for step in (-case.MOVED, case.MOVED)]
         beside = [max(b / v, v / b) for b in beside if b is not None]
@@ -98,8 +99,15 @@ def main():
             row |= {f"{s}_asked": int(g[s].notna().sum()), f"{s}_seen": int((g[s] == True).sum())}  # noqa: E712
         counts.append(row)
     counts = pd.DataFrame(counts)
-    pairs = pd.concat([out[out[s] == True].groupby("ground")[f"slower_off_{s}"].agg(  # noqa: E712
-        pairs="size", slower_right=lambda o: int((o.abs() <= WRONG).sum())).reset_index().assign(sign=s) for s in ("ends", "inside")])
+    pairs = []
+    for sign in ("ends", "inside"):
+        for name, g in out[out[sign].notna()].groupby("ground"):
+            first, second, slower = (g[c].abs() <= WRONG for c in ("off", f"other_off_{sign}", f"slower_off_{sign}"))
+            differ = g[sign].astype(bool)
+            pairs.append(dict(sign=sign, ground=name, pairs=len(g), differ=differ.sum(), one_wrong=(differ & (first != second)).sum(),
+                              both_wrong=(differ & ~first & ~second).sum(), slower_right=(differ & slower).sum(),
+                              agree=(~differ).sum(), agree_both_right=(~differ & first & second).sum()))
+    pairs = pd.DataFrame(pairs)
     pairs.to_csv(STUDY / "results" / "sign_ends.csv", index=False)
     print(pairs.to_string(index=False))
     counts.to_csv(STUDY / "results" / "sign_counts.csv", index=False)

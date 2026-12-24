@@ -88,7 +88,7 @@ def draw_noise(rng, records, true):
 
 
 def observe(name):
-    ready = {s: motion(name, s) for s in (*SOURCES, *(case.INSIDE if name == "basin" else ()))}
+    ready = {s: motion(name, s) for s in (*SOURCES, *(case.INSIDE if case.GROUNDS[name]["soft"] == "basin" else ()))}
     at = [int(np.argmin(np.abs(ready[SOURCES[0]][0] - x))) for x in case.STATIONS.x]
     for draw in ("clean", *range(case.DRAWS)):
         rng = None if draw == "clean" else np.random.default_rng([case.SEED, draw])

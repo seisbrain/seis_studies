@@ -4,12 +4,14 @@
 
 The two events at a station on the soft ground over those at the rock stations: the frequency of the
 largest ratio is S velocity / (4 x depth). Without the cable the user can only guess the velocity;
-with it, it is the mean of the top 30 m of the profile of the stretch around the station.
+with it, it is the mean of the top 30 m of the nearest profile, from the blows beyond the nearer end of
+the cable, or from the one on the soft ground.
 
 Reads data/observed/ and data/profiles.csv. Writes results/station_depths.csv (each ground, draw and
 station) and results/station_ratios.csv (the ratios of the first draw).
 """
 
+import itertools
 import sys
 from pathlib import Path
 
@@ -53,8 +55,8 @@ def mean_velocity(model, depth):
 
 
 def main():
-    profiles = pd.read_csv(STUDY / "data" / "profiles.csv").query("blows == 'near'")
-    profiles = dict(iter(profiles.groupby(["ground", "draw", "window", "x"])))
+    profiles = pd.read_csv(STUDY / "data" / "profiles.csv")
+    profiles = dict(iter(profiles.groupby(["ground", "draw", "blows", "window", "x"])))
     rows, shown = [], []
     for name in case.GROUNDS:
         for draw in range(case.DRAWS):
@@ -65,12 +67,12 @@ def main():
                            frequency=FREQUENCIES[k] if r[k] >= LEAST else np.nan)
                 for guess, v in zip(("least", "most"), case.SOFT_GUESS):
                     row[f"depth_guess_{guess}"] = v / 4 / row["frequency"]
-                for w in case.WINDOWS:
-                    centres = np.array([x for n, d, win, x in profiles if (n, d, win) == (name, draw, w)])
+                for blows, w in itertools.product(("near", "inside"), case.WINDOWS):
+                    centres = np.array([k[-1] for k in profiles if k[:4] == (name, draw, blows, w)])
                     if len(centres):
-                        model = profiles[name, draw, w, centres[np.abs(centres - s.x).argmin()]]
-                        row[f"velocity_{w:.0f}"] = mean_velocity(model, TOP)
-                        row[f"depth_{w:.0f}"] = row[f"velocity_{w:.0f}"] / 4 / row["frequency"]
+                        model = profiles[name, draw, blows, w, centres[np.abs(centres - s.x).argmin()]]
+                        row[f"velocity_{blows}_{w:.0f}"] = mean_velocity(model, TOP)
+                        row[f"depth_{blows}_{w:.0f}"] = row[f"velocity_{blows}_{w:.0f}"] / 4 / row["frequency"]
                 rows.append(row)
                 if draw == 0:
                     shown.append(pd.DataFrame(dict(ground=name, station=s.station, frequency=FREQUENCIES, ratio=r)))

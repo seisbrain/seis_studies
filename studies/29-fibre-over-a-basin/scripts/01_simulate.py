@@ -113,7 +113,7 @@ def main():
     os.environ.setdefault("RAYON_NUM_THREADS", "1")  # of each run, as there are many at a time
     MOTION.mkdir(parents=True, exist_ok=True)
     jobs = CHECKS + [(g, PROOF, "original") for g in ("both", "layer", "basin", "hill", "flat")]
-    jobs += [("basin", s, "") for s in case.INSIDE]
+    jobs += [(g, s, "") for s in case.INSIDE for g in ("basin", "both")]
     jobs += [(g, s, "") for s in (*case.BLOWS, *case.EVENTS) for g in ("both", "basin", "layer", "hill", "flat")]
     if len(sys.argv) > 1:  # python 01_simulate.py both "blow -75" halved
         jobs = [tuple(sys.argv[1:]) + ("",) * (4 - len(sys.argv))]
