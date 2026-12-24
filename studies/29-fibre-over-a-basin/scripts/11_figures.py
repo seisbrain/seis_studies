@@ -30,10 +30,12 @@ def draw(data, theme):
     fig, axes = plt.subplots(3, 1, figsize=(8, 8), sharex=True, height_ratios=[3, 3, 1.2], layout="constrained")
     for ax, (window, rows) in zip(axes, errors.groupby("window")):
         for name, (paint, marker, line) in LOOKS.items():
-            r = rows[rows.ground == name].sort_values("x")
+            r = rows[rows.ground == name].set_index("x")
+            r = r.reindex(np.arange(window / 2, case.CABLE["length"] - window / 2 + 1, case.MOVED)).reset_index()  # gaps stay gaps
             c = colour(paint, theme)
             ax.plot(r.x, r["median"], marker=marker, ls=line, color=c, ms=5, lw=1.5, label=case.GROUNDS[name]["label"])
-        ax.plot(rows.x.drop_duplicates(), rows.groupby("x").stated.median(), color=muted, lw=1.2, label="Stated by seis (median)")
+            if name == "both":
+                ax.plot(r.x, r.stated, color=THEMES[theme]["text"], lw=1.5, label="Stated by seis, basin and hill", zorder=5)
         ax.set(yscale="log", ylim=(0.05, 300), ylabel="error of the curve (%)",
                title=f"Stretches of {window:.0f} m")
         ax.grid(True, axis="y")

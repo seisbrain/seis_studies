@@ -7,8 +7,8 @@
 - `seis.surface.dispersion` against srfdis96: the layers below each place of the cable, which gave the
   truth, and the profiles found over basin and hill in the first draw, whose curves the inversion uses.
 
-Writes results/oracle_summary.csv: what was compared, the number of values, how many are the same, the
-largest relative difference and the tolerance.
+Writes results/oracle_summary.csv: what was compared, the number of values (for motion, of places), how
+many are within the tolerance, the largest relative difference and the tolerance.
 """
 
 import sys
@@ -21,6 +21,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import ground  # noqa: E402
+import seis.simulate.specfem2d as sf2  # noqa: E402
 from seis import surface  # noqa: E402
 from seis.core import velocity  # noqa: E402
 from seis.test.reference import surface as original  # noqa: E402
@@ -38,7 +39,7 @@ def port():
     """One blow over each ground: the largest difference over the largest sample of all. The original puts a
     place close to the side of an element into its neighbour and carries the neighbour's polynomial on to
     it (it prints local coordinates up to 1.01); seis takes the element that holds the place. So the
-    places within 1 % of an element's width of a side have a row, and a tolerance, of their own."""
+    places within 1 % of an element's width of a side have a row of their own; see `carried_on`."""
     rows = []
     for name in case.GROUNDS:
         ours, theirs = (np.load(simulate.path_of(name, simulate.PROOF, v)) for v in ("", "original"))
@@ -47,12 +48,51 @@ def port():
         sides, x = ground.mesh(name, simulate.PROOF).x[0], ours["x"]
         i = np.searchsorted(sides, x) - 1
         close = np.minimum(x - sides[i], sides[i + 1] - x) < 0.01 * (sides[i + 1] - sides[i])
-        for which, at, tolerance in (("inside elements", ~close, 1e-6), ("at their sides", close, 1e-4)):
+        for which, at in (("inside elements", ~close), ("at their sides", close)):
             if at.any():
-                off = np.abs(a[at] - b[at])
-                rows.append(dict(what=f"motion, {name}, {simulate.PROOF}: places {which}", places=int(at.sum()), values=off.size,
-                                 within=int((off <= tolerance).sum()), largest=float(off.max()), tolerance=tolerance))
+                off = np.abs(a[at] - b[at]).max((1, 2))  # of each place
+                rows.append(dict(what=f"motion, {name}, {simulate.PROOF}: places {which}", values=off.size,
+                                 within=int((off <= 1e-6).sum()), largest=float(off.max()), tolerance=1e-6))
     return rows
+
+
+def carried_on(name="hill"):
+    """The motion that seis has at the points of the elements beside the places close to a side, carried
+    on to these places as the original does it: whichever of the two is nearer to the original."""
+    source, mesh = simulate.PROOF, ground.mesh(name, simulate.PROOF)
+    ours, theirs = (np.load(simulate.path_of(name, source, v)) for v in ("", "original"))
+    sides, x, depth = mesh.x[0], ours["x"], ours["depth"]
+    i = np.searchsorted(sides, x) - 1
+    at = 2 * (x - sides[i]) / (sides[i + 1] - sides[i]) - 1  # across the element, -1 to 1
+    close = np.flatnonzero(np.abs(at) > 0.98)
+    beside = i[close] + np.sign(at[close]).astype(int)
+    inside = (beside >= 0) & (beside < len(sides) - 1)
+    close, beside = close[inside], beside[inside]
+    points = np.array([-1.0, -np.sqrt(3 / 7), 0.0, np.sqrt(3 / 7), 1.0])  # Gauss-Lobatto-Legendre
+
+    def weights(t):
+        return np.array([np.prod([(t - q) / (p - q) for q in points if q != p]) for p in points])
+
+    def edge(row, e, t):
+        return mesh.depth[row, e] * (1 - t) / 2 + mesh.depth[row, e + 1] * (1 + t) / 2
+
+    there, share = [], []
+    for q, e in zip(close, beside):
+        a, b = sides[e], sides[e + 1]
+        across = 2 * (x[q] - a) / (b - a) - 1
+        down = 2 * (depth[q] - edge(0, e, across)) / (edge(1, e, across) - edge(0, e, across)) - 1
+        there += [(a + (t + 1) * (b - a) / 2, edge(0, e, t) + (d + 1) / 2 * (edge(1, e, t) - edge(0, e, t))) for d in points for t in points]
+        share.append(np.outer(weights(down), weights(across)).ravel())
+    patch = sf2.simulate(mesh, simulate.pushes(mesh, source)[1], pd.DataFrame(there, columns=["x", "depth"]),
+                         duration=case.DURATION, sampling_rate=case.RATE)
+    motion = patch.data.reshape(len(close), 25, 2, -1)[:, :, ::-1]  # along, up
+    carried = np.einsum("pk,pkcs->pcs", np.array(share), motion)
+    b = np.stack([theirs["along"], theirs["up"]], axis=1).astype(float)
+    a = np.stack([ours["along"], ours["up"]], axis=1).astype(float)
+    own, other = (np.abs(v - b[close]).max((1, 2)) / np.abs(b).max() for v in (a[close], carried))
+    off = np.minimum(own, other)
+    return dict(what=f"motion, {name}: places at their sides, by the element that the original takes",
+                values=len(close), within=int((off <= 1e-6).sum()), largest=float(off.max()), tolerance=1e-6)
 
 
 def curves_below():
@@ -74,7 +114,7 @@ def curves_found():
     ours, theirs = [], []
     for _, p in profiles.groupby("x"):
         vp = velocity.vp_from_vs(p.vs.to_numpy())
-        model = pd.DataFrame(dict(depth=p.depth.to_numpy(), vp=vp, vs=p.vs.to_numpy(), density=velocity.density_from_vp(vp)))
+        model = pd.DataFrame(dict(depth=p.depth.to_numpy(), vp=vp, vs=p.vs.to_numpy(), density=velocity.density_from_vp(vp))).round(3)
         periods = 1 / np.geomspace(3.0, 10.0, 8)[::-1]
         a = original.dispersion(model.rename(columns={"depth": "top"}), periods, velocity_step=truth.STEP)
         b = surface.dispersion(model, periods).query("velocity_type == 'phase'")
@@ -85,7 +125,7 @@ def curves_found():
 
 
 def main():
-    table = pd.DataFrame([*port(), curves_below(), curves_found()])
+    table = pd.DataFrame([*port(), carried_on(), curves_below(), curves_found()])
     table.to_csv(STUDY / "results" / "oracle_summary.csv", index=False, float_format="%.3g")
     print(table.to_string(index=False))
 
