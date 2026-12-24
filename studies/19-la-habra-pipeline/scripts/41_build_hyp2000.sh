@@ -18,6 +18,9 @@
 #   checks that it, the build of seis's scripts/build_reference.sh and nlyr64 write the same
 #   archive for the study's model cut to its top 20 layers, so that raising the limit is the only
 #   change.
+# - build/hypoinverse/double/hyp2000: an experiment, not the oracle: nlyr64 with every REAL in double
+#   precision and exact angle constants, where the original's have six digits (seis's PORTING.md,
+#   "Exact angle constants").
 #
 # The flags are those seis's scripts/build_reference.sh gives hyp2000 (CMake Release, gfortran).
 set -euo pipefail
@@ -52,6 +55,15 @@ done
 perl -0pi -e 's/PARAMETER \(NLYR=20,LH=36\)/PARAMETER (NLYR=64,LH=36)/' "$out/src-nlyr64/common.inc"
 grep -qF "PARAMETER (NLYR=64,LH=36)" "$out/src-nlyr64/common.inc" || { echo "the edit of common.inc failed" >&2; exit 1; }
 [ "$(diff "$src/common.inc" "$out/src-nlyr64/common.inc" | grep -c '^[<>]')" = 2 ] || { echo "common.inc: more than NLYR changed" >&2; exit 1; }
+mkdir -p "$out/src-double"
+cp "$out/src-nlyr64"/* "$out/src-double/"
+perl -pi -e 's{/3\.14159,57\.2958,2}{/3.1415926536D0,57.295779513D0,2}' "$out/src-double/hybda.for"
+perl -pi -e 's{DATA DEGRAD /\.0174532/}{DATA DEGRAD /.0174532925199433D0/}' "$out/src-double/utmcal.for"
+grep -qF "57.295779513D0" "$out/src-double/hybda.for" && grep -qF ".0174532925199433D0" "$out/src-double/utmcal.for" ||
+  { echo "the edits of the angle constants failed" >&2; exit 1; }
 build nlyr20
 build nlyr64
-echo "built $out/nlyr20/hyp2000 and $out/nlyr64/hyp2000"
+flags+=(-freal-4-real-8)
+[ "$(uname)" = Darwin ] || flags+=(-static-libquadmath)
+build double
+echo "built hyp2000 in $out/{nlyr20,nlyr64,double}"

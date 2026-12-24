@@ -41,7 +41,7 @@ import obspy
 import pandas as pd
 import seis
 import sourcespec_oracle as sso
-from common import DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, p_picks_with_phase, read_event_stream, tapered, uuss_model
+from common import DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, p_picks_with_phase, read_event_stream, tapered, uuss_model, clipped
 from obspy.geodetics import gps2dist_azimuth
 from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
 from sourcespec import clipping_detection
@@ -127,8 +127,7 @@ for ev in ids:
     if not keep:
         continue
     st = obspy.Stream(keep).select(channel="[HBE]H?").merge(fill_value=0)
-    flags = source.clipped_traces(st)
-    st = obspy.Stream([tr for tr, bad in zip(st, flags.clipped, strict=True) if not bad])
+    st = obspy.Stream([tr for tr, bad in zip(st, clipped(st, cid[ev]), strict=True) if not bad])
     if not len(st):
         continue
     pre = tapered(seis.spool(st).demean("time"), None).load()
@@ -345,7 +344,7 @@ def run_config(name, spread=None):
                    t_star_min_max=t_star, free_surface_amplification=D["free_surface"], rps=D["s_radiation"],
                    rpp=D["p_radiation"], geom_spread_model=spread or D["geometric_spreading"],
                    geom_spread_n_exponent=D["spreading_exponent"],
-                   geom_spread_cutoff_distance=D["spreading_cutoff"] / 1e3, Mw_0_variability=D["mw_variability"],
+                   geom_spread_cutoff_distance=D["spreading_cutoff"] / 1e3, Mw_0_variability=1.0,
                    nIQR=D["n_iqr"], spectral_smooth_width_decades=D["smooth_width"],
                    **({("kp" if ph == "P" else "ks"): k} if k else {}))
     return sso.layered(c, TOPS, VP, VP / 1.74, np.full(len(VP), 2500.0))
@@ -389,13 +388,13 @@ for c in COLLAPSES:
                                                               coll_sta.loc[k].longitude)[0] <= 450000.0}
     raw = obspy.Stream([tr for tr in read_event_stream(c) if (tr.stats.network, tr.stats.station) in near]).select(
         channel="[HBES]H?").merge(fill_value=0)
-    flags = source.clipped_traces(raw)
-    for tr, bad in zip(raw, flags.clipped):
+    flags = clipped(raw, c)
+    for tr, bad in zip(raw, flags, strict=True):
         plain = obspy.Trace(np.array(tr.data, dtype=np.float64))  # SourceSpec detrends a copy
         score = float(clipping_detection.compute_clipping_score(plain))
         clip_rows.append(dict(collapse=c, trace=tr.id, seis_clipped=bool(bad), sourcespec_score=score,
                               sourcespec_clipped=score > 10.0, clipping_peaks=bool(clipping_detection.clipping_peaks(plain)[0])))
-    clean = obspy.Stream([tr for tr, bad in zip(raw, flags.clipped, strict=True) if not bad])
+    clean = obspy.Stream([tr for tr, bad in zip(raw, flags, strict=True) if not bad])
     vel = tapered(seis.spool(clean).demean("time"), None).remove_response(
         coll_inv, output="VEL", pre_filt=(0.05, 0.1, 8.0, 9.5), water_level=60).load()
     sp = source.spectra(one, vel, phase="P", window_length=10.0, freqmin=0.1, freqmax=8.0)
@@ -660,7 +659,8 @@ page["collapses"] = collapse_page
 summary["page"] = page
 summary["clipping"] = {
     "note": "the collapses' raw records within 450 km, as scripts/16_source_collapses.py screens them: seis's "
-            "source.clipped_traces (a flat-top count, difference 26) against SourceSpec 1.8's default screen "
+            "source.clipped_traces (samples at the largest and smallest value, or beyond the EH channels' "
+            "full_scale, difference 26) against SourceSpec 1.8's default screen "
             "(compute_clipping_score above clipping_score_threshold 10) and its clipping_peaks (sensitivity 3, "
             "percentile 10), on the whole record (SourceSpec screens the noise window's start to the signal's end)",
     **{c: {"records": int(len(x)), "EH records": int(x.trace.str.split(".").str[3].str.startswith("EH").sum()),

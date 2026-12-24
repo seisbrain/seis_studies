@@ -144,15 +144,17 @@ with tempfile.TemporaryDirectory() as tmp:
 theirs = runs["original"] = preferred(oracle)
 
 # --- Event by event, against the tolerances of seis's differential tests of the port --------------
-# (crates/seis-hypoinverse/PORTING.md, "Tolerances", default mode, as in studies 02 and 09): readings
-# are compared when either program weights them 0.1 or more; the error-axis comparison is left out
-# (the tables have no axes), and so is the rule's first case, which needs the true hypocentre. The
-# same limits hold for every mode, so that the steps compare; PORTING.md's for legacy mode are tighter
-# (epicentre 0.05 km, origin time 0.01 s) and are not applied.
+# (crates/seis-hypoinverse/PORTING.md, "Tolerances", free depths): readings are compared when either
+# program weights them 0.1 or more; the error-axis comparison is left out (the tables have no axes),
+# and so is the rule's first case, which needs the true hypocentre.
 TOL = dict(epicentre_km=0.1, depth_below_model_top_km=0.1, depth_below_sea_level_km=0.1 + 0.005 + 0.0005,
            datum_m=0.5, origin_time_s=0.015, rms_s=0.006, erh_km="0.015 km + 3 %", erz_km="0.015 km + 3 %",
            remark="equal", weighted_p=2, weighted_s=2, gap_deg=2, closest_km=0.6, residual_s=0.025, weight=0.04,
            distance_km=0.1, azimuth_deg=2, takeoff_deg=2)
+# what PORTING.md states otherwise for legacy mode, which has the original's truncations; the original against
+# its double-precision build is held to these too
+TOL_LEGACY = TOL | dict(epicentre_km=0.05, depth_below_sea_level_km=0.1 + 0.005, datum_m=0, origin_time_s=0.01,
+                        weighted_p=1, weighted_s=1, gap_deg=1, residual_s=0.03, weight=0.02)
 KM = 111.19492664455873
 
 
@@ -214,7 +216,7 @@ for mode, first, second in ((SEIS, SEIS, "original"), (FILES, FILES, "original")
             distance_km=float((both.distance_km - both.distance_km_o).abs().max()),
             azimuth_deg=float(((both.azimuth - both.azimuth_o + 180) % 360 - 180).abs().max()),
             takeoff_deg=float((both.takeoff - both.takeoff_o).abs().max()))
-        limit = dict(TOL, erh_km=0.015 + 0.03 * np.nan_to_num(b.horizontal_uncertainty) / 1000,
+        limit = dict(TOL if mode in (SEIS, FILES) else TOL_LEGACY, erh_km=0.015 + 0.03 * np.nan_to_num(b.horizontal_uncertainty) / 1000,
                      erz_km=0.015 + 0.03 * np.nan_to_num(b.depth_uncertainty) / 1000)
         beyond = [k for k, v in observed.items() if (not v if k == "remark" else v > limit[k] + 1e-12)]
         rule = dict(  # the tolerances' rule for an event outside them ("diverged"), second case
@@ -334,7 +336,8 @@ unexplained = s[s.explanation == "not explained"]
 report = {
     "settings": {"trial": "the SCSN origin", "depth": "free", "other settings": "Hypoinverse's defaults in seis"},
     "crh_layers": crh,
-    "tolerances": [dict(criterion=k, tolerance=v if isinstance(v, str) else f"<= {v}") for k, v in TOL.items()],
+    "tolerances": [dict(mode=m, criterion=k, tolerance=v if isinstance(v, str) else f"<= {v}")
+                   for m, t in (("default", TOL), ("legacy", TOL_LEGACY)) for k, v in t.items()],
     "comparisons": stats,
     "explanations": {str(k): int(v) for k, v in s.explanation.value_counts().items()},
     "original_restarted_from_its_own_solutions": dict(

@@ -8,11 +8,11 @@ their P and S picks, the filtered stream, the catalog and correlation differenti
 them and seis's two relocations against results/relocation.pkl, and then:
 
 - Correlation delays: seis's wf.correlation_differential_times is not a rewrite of an earlier
-  program, so it has no oracle. As in studies 12 and 16, each accepted lag (cc >= 0.7) is measured
+  program, so it has no oracle. As in studies 12 and 16, every lag that goes into the relocation is measured
   again with ObsPy's correlate_template (normalize="full", demeaned) on the same filtered samples:
   event 1's window (0.2 s before to 1 s after its pick, around the pick's nearest sample) against
   event 2's trace within 0.3 s of its pick, on the trace seis's docs name (of overlapping traces,
-  the one in which the pick is farthest from the ends), the horizontals of an S pick averaged after
+  the first that holds all the samples needed, of the instrument seis names in the row), the horizontals of an S pick averaged after
   moving each onto the first's lag grid. Its peak is refined here by the cosine of seis's docs
   (Cespedes et al. 1995; the parabola where the cosine would peak above 1.01) and the picks'
   offsets from their nearest samples added: lag and cc must equal seis's within 1e-9 (s). The
@@ -115,7 +115,7 @@ with warnings.catch_warnings():
     cc = wf.correlation_differential_times(sub, stream, max_separation=10000.0, pre=PRE, post=POST, max_lag=MAX_LAG)
 pd.testing.assert_frame_equal(ct, committed["ct"])
 pd.testing.assert_frame_equal(cc, committed["cc"])
-dt_all = pd.concat([ct.assign(cc=0.0), cc], ignore_index=True)
+dt_all = pd.concat([ct, cc], ignore_index=True)
 
 
 def moved(result, name):
@@ -128,10 +128,9 @@ def moved(result, name):
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     runs = {
-        "GrowClust, seis": moved(grow.relocate(sub, inv, model, differential_times=dt_all, min_cc=0.7,
+        "GrowClust, seis": moved(grow.relocate(sub, inv, model, differential_times=dt_all, fill_cc=0.0, min_cc=0.7,
                                                max_pair_station_distance=200000.0), "growclust"),
-        "HypoDD, seis": moved(hdd.relocate(sub, inv, model, differential_times=dt_all.assign(
-            cc=dt_all.cc.where(dt_all.kind == "cc")), max_centroid_distance=200000.0), "hypodd"),
+        "HypoDD, seis": moved(hdd.relocate(sub, inv, model, differential_times=dt_all, max_centroid_distance=200000.0, solver="lsqr"), "hypodd"),
     }
 for name, key in (("GrowClust, seis", "growclust"), ("HypoDD, seis", "hypodd")):
     want = committed["results"][key]
@@ -140,7 +139,7 @@ for name, key in (("GrowClust, seis", "growclust"), ("HypoDD, seis", "hypodd")):
         np.testing.assert_allclose(runs[name][c], want[c], rtol=0, atol=1e-9)
 print({k: len(v) for k, v in runs.items()})
 
-# --- Correlation delays: ObsPy's template match on the accepted lags -----------------------------
+# --- Correlation delays: ObsPy's template match on every lag of the relocation --------------------
 pick_objects = {str(p.resource_id): p for e in to_obspy(sub) for p in e.picks}
 by_channel = {}
 for tr in stream.to_obspy():
@@ -167,24 +166,17 @@ def refine(f, k):
     return 0.0, c0, "sample"
 
 
-def window(pick, component, padding):
-    """The samples around ``pick`` on ``component``, its fractional offset, the rate and the padding
-    (samples), from the trace seis's docs name: of the channel's traces that hold the pick's time,
-    the one in which it is farthest from the ends (the first of equals); None when the window
-    leaves that trace."""
-    seed = pick.waveform_id.get_seed_string()[:-1] + component
-    held = [tr for tr in by_channel.get(seed, []) if tr.stats.starttime <= pick.time <= tr.stats.endtime]
-    if not held:
-        return None
-    margins = [min(pick.time - tr.stats.starttime, tr.stats.endtime - pick.time) for tr in held]
-    tr = held[margins.index(max(margins))]
-    rate = tr.stats.sampling_rate
-    centre = (pick.time.ns - tr.stats.starttime.ns) * rate / 1e9
-    k = int(np.floor(centre + 0.5))
-    pad = round(padding * rate)
-    lo, hi = k - round(PRE * rate) - pad, k + round(POST * rate) + pad + 1
-    if lo >= 0 and hi <= len(tr):
-        return np.asarray(tr.data[lo:hi], dtype=float), centre - k, rate, pad
+def window(pick, channel, padding):
+    """The samples around ``pick`` on ``channel`` (its code), its fractional offset, the rate and the
+    padding (samples), from the first trace of the channel that holds them all."""
+    for tr in by_channel.get(channel, []):
+        rate = tr.stats.sampling_rate
+        centre = (pick.time.ns - tr.stats.starttime.ns) * rate / 1e9
+        k = int(np.floor(centre + 0.5))
+        pad = round(padding * rate)
+        lo, hi = k - round(PRE * rate) - pad, k + round(POST * rate) + pad + 1
+        if lo >= 0 and hi <= len(tr):
+            return np.asarray(tr.data[lo:hi], dtype=float), centre - k, rate, pad
     return None
 
 
@@ -194,8 +186,9 @@ def obspy_lag(row):
     functions, shifts, rates = [], [], set()
     pad = rate = None
     for component in COMPONENTS[row.phase]:
-        one = window(pick_objects[row.pick_id_1], component, 0)
-        two = window(pick_objects[row.pick_id_2], component, MAX_LAG)
+        channel = f"{row.network}.{row.station}.{row.location}.{row.channel[:2]}{component}"
+        one = window(pick_objects[row.pick_id_1], channel, 0)
+        two = window(pick_objects[row.pick_id_2], channel, MAX_LAG)
         if one is None or two is None:
             continue
         rates |= {one[2], two[2]}
@@ -218,10 +211,9 @@ def obspy_lag(row):
     return (k + d - pad + shifts[0]) / rate, (k - pad + shifts[0]) / rate, peak, rate, how, "checked"
 
 
-accepted = cc[cc.cc >= THRESHOLD].reset_index(drop=True)
-delays = accepted[["event_id_1", "event_id_2", "network", "station", "phase", "cc", "lag"]].copy()
+delays = cc[["event_id_1", "event_id_2", "network", "station", "phase", "cc", "lag"]].copy()
 delays[["obspy_lag", "obspy_whole_sample_lag", "obspy_cc", "rate", "refinement", "status"]] = [
-    obspy_lag(r) for r in accepted.itertuples()]
+    obspy_lag(r) for r in cc.itertuples()]
 delays["lag_difference"] = delays.obspy_lag - delays.lag
 delays["cc_difference"] = delays.obspy_cc - delays.cc
 delays["whole_sample_error"] = (delays.obspy_whole_sample_lag - delays.lag).abs() * delays.rate
@@ -229,15 +221,15 @@ delays.to_csv(OUT / "oracle_delays.csv", index=False)
 checked = delays[delays.status == "checked"]
 EXACT = 1e-9
 report = {"delays": dict(
-    accepted=len(delays), checked=len(checked), by_status=delays.status.value_counts().to_dict(),
+    count=len(delays), cc_from_threshold=int((delays.cc >= THRESHOLD).sum()), checked=len(checked), by_status=delays.status.value_counts().to_dict(),
     by_phase=checked.phase.value_counts().to_dict(), by_refinement=checked.refinement.value_counts().to_dict(),
     largest_lag_difference_s=float(checked.lag_difference.abs().max()),
     largest_cc_difference=float(checked.cc_difference.abs().max()),
     within_the_tolerance=int(((checked.lag_difference.abs() <= EXACT) & (checked.cc_difference.abs() <= EXACT)).sum()),
     largest_whole_sample_error=float(checked.whole_sample_error.max()),
     whole_sample_within_half_a_sample=int((checked.whole_sample_error <= 0.5 + 1e-9).sum()),
-    tolerance="lag and cc within 1e-9 (s) of seis's, refined by the rule of seis's docs, for every accepted lag "
-              "measured at one sampling rate",
+    tolerance="lag and cc within 1e-9 (s) of seis's, refined by the rule of seis's docs, for every lag that "
+              "goes into the relocation, measured at one sampling rate",
     check="passed" if ((checked.lag_difference.abs() <= EXACT).all() and (checked.cc_difference.abs() <= EXACT).all()
                        and len(checked) == (delays.status != "different sampling rates").sum()) else "failed")}
 print(report["delays"])
@@ -265,6 +257,8 @@ for i in range(n):
         # (k - pad) / rate plus the difference of the windows' starts from their origins (the second's
         # delay behind the first, the sign of the cluster's lag)
         f = correlate_template(y, x[pad:len(x) - pad], mode="valid", normalize="full", demean=True)
+        # and the other way round, as seis compares two windows of one length both ways and takes the mean
+        f = (f + correlate_template(x, y[pad:len(y) - pad], mode="valid", normalize="full", demean=True)[::-1]) / 2
         k = int(np.argmax(f))
         measured = 0 < k < len(f) - 1 and f[k] > 0  # a peak at max_lag, or no positive one, is not
         d, peak, how = refine(f, k) if measured else (np.nan, np.nan, "")
@@ -324,17 +318,22 @@ def growclust_run(work, binary=None):
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
     try:
-        result = ref_grow.relocate(objects, inv, model, differential_times=dt_all, min_cc=0.7,
+        result = ref_grow.relocate(objects, inv, model, differential_times=dt_all, fill_cc=0.0, min_cc=0.7,
                                    max_pair_station_distance=200000.0, workdir=work)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
     return moved(result, "growclust")
 
 
-def hypodd_run(work):
+def hypodd_run(work, binary=None):
+    """hypoDD through the wrapper; ``binary``: that folder."""
     work.mkdir()
-    return moved(ref_hdd.relocate(objects, inv, model, catalog_dt=ct, cross_dt=cc, max_centroid_distance=200000.0,
-                                  workdir=work), "hypodd")
+    os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
+    try:
+        return moved(ref_hdd.relocate(objects, inv, model, catalog_dt=ct, cross_dt=cc, max_centroid_distance=200000.0,
+                                      solver="lsqr", workdir=work), "hypodd")
+    finally:
+        os.environ["SEIS_BIN_DIR"] = str(BIN)
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -349,12 +348,14 @@ with tempfile.TemporaryDirectory() as tmp:
         rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", format="growclust.vzmodel", datum=datum,
                                           vp_vs_ratio=1.74)
         runs["GrowClust, seis on the original's rounded model"] = moved(grow.relocate(
-            sub, inv, rounded, differential_times=dt_all, min_cc=0.7, max_pair_station_distance=200000.0), "growclust")
+            sub, inv, rounded, differential_times=dt_all, fill_cc=0.0, min_cc=0.7, max_pair_station_distance=200000.0), "growclust")
         if F64.is_file():
             (tmp / "f64").mkdir()
             (tmp / "f64" / "growclust").symlink_to(F64)
             runs["GrowClust, double-precision original"] = growclust_run(tmp / "gc-f64", tmp / "f64")
         runs["HypoDD, original"] = hypodd_run(tmp / "dd")
+        if os.environ.get("HYPODD_F64_BIN_DIR"):  # the same source built in double precision (REPRODUCE.md), an experiment
+            runs["HypoDD, double-precision original"] = hypodd_run(tmp / "dd-f64", os.environ["HYPODD_F64_BIN_DIR"])
 start = o.loc[ids]
 
 
@@ -465,14 +466,15 @@ report["comparison"] = [pairwise(a, b) for a, b in (
     ("GrowClust, seis on the original's rounded model", "GrowClust, seis"),
     ("GrowClust, original", "GrowClust, seis on the original's rounded model"),
     ("GrowClust, double-precision original", "GrowClust, seis on the original's rounded model"),
-    ("HypoDD, original", "HypoDD, seis"))
+    ("HypoDD, original", "HypoDD, seis"),
+    ("HypoDD, double-precision original", "HypoDD, seis"))
     if a in runs and b in runs]
 by = {(c["run"], c["against"]): c for c in report["comparison"]}
 gc = by[("GrowClust, original", "GrowClust, seis")]
 dd = by[("HypoDD, original", "HypoDD, seis")]
 # The tolerances: seis's GrowClust tests against the single-precision original on its EXAMPLE
 # (PORTING.md, "Tolerances": percentiles over all events, relocated or not), and seis's HypoDD tests'
-# LSQR caps on HypoDD's example 1 (the study's 81 events take LSQR, as both programs choose above 50)
+# LSQR caps on HypoDD's example 1
 report["tolerances"] = [
     dict(criterion=f"GrowClust: {k}", tolerance=t, observed=v, met=bool(ok)) for k, t, v, ok in (
         ("same events relocated", "all", gc["same_relocated"], gc["same_relocated"]),
@@ -482,8 +484,8 @@ report["tolerances"] = [
     dict(criterion="HypoDD: same events relocated", tolerance="all", observed=dd["same_relocated"],
          met=dd["same_relocated"])] + [
     dict(criterion=f"HypoDD: {k}", tolerance=t, observed=dd.get(key), met=bool(dd.get(key, np.inf) < cap))
-    for k, key, t, cap in (("largest horizontal", "largest_horizontal_m", "< 6.7 m", 6.7),
-                           ("largest depth", "largest_depth_m", "< 7.8 m", 7.8))]
+    for k, key, t, cap in (("largest horizontal", "largest_horizontal_m", "< 0.75 m", 0.75),
+                           ("largest depth", "largest_depth_m", "< 2.05 m", 2.05))]
 met = {t["criterion"]: t["met"] for t in report["tolerances"]}
 # Deviations 1 and 2 of seis's GrowClust together: the original with every real in double precision
 # against seis on the original's rounded fine model, within a printed unit (1 m in depth; 1e-5 degrees each way,
@@ -493,12 +495,17 @@ f64_ok = bool(f64 and f64["same_relocated"] and f64.get("largest_horizontal_m", 
               and f64.get("largest_depth_m", 0) <= 1.0)
 gc_ok = all(v for k, v in met.items() if k.startswith("GrowClust"))
 dd_ok = all(v for k, v in met.items() if k.startswith("HypoDD"))
+# hypoDD in double precision under the same limits (PORTING.md, "Single vs double precision")
+dd_f64 = by.get(("HypoDD, double-precision original", "HypoDD, seis"))
+dd_f64_ok = bool(dd_f64 and dd_f64["same_relocated"] and dd_f64["largest_horizontal_m"] < 0.75
+                 and dd_f64["largest_depth_m"] < 2.05)
 report["verdicts"] = {
     "correlation delays": "none: no original program",
     "families": "none: no original program",
     "growclust": "agrees within tolerance" if gc_ok else "differs: documented deviation" if f64_ok
     else "differs: not explained",
-    "hypodd": "agrees within tolerance" if dd_ok else "differs: not explained"}
+    "hypodd": "agrees within tolerance" if dd_ok else "differs: documented deviation" if dd_f64_ok
+    else "differs: not explained"}
 report["builds"] = dict(
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
     double_precision=(STUDY / "build/growclust_f64/flags.txt").read_text().strip() if F64.is_file() else None,

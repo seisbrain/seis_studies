@@ -17,7 +17,9 @@ import seis
 from seis import source
 from common import (
     DATA,
+    EH_FULL_SCALE,
     OUT,
+    clipped,
     load_tables,
     p_picks_with_phase,
     read_event_stream,
@@ -62,9 +64,9 @@ for c in ("uu50109970", "uu50194715"):
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
         raw = st.select(channel="[HBES]H?").merge(fill_value=0)
-        flags = source.clipped_traces(raw)
+        flags = clipped(raw, c)
         st = tapered(seis.spool(raw).demean("time"), None).to_obspy()
-        clean = obspy.Stream([tr for tr, bad in zip(raw, flags.clipped, strict=True) if not bad])
+        clean = obspy.Stream([tr for tr, bad in zip(raw, flags, strict=True) if not bad])
         vel = (
             tapered(seis.spool(clean).demean("time"), None)
             .remove_response(
@@ -78,31 +80,35 @@ for c in ("uu50109970", "uu50194715"):
         }
         # the UU EH channels of 1995 and 2000 are 12-bit telemetry and clip (|counts| at ~950-1300 and ~2050-2100 for
         # hundreds of samples); the BH channels (broadband, 24-bit) do not
-        clipped = {}
+        near_peak = {}
         for tr in st.select(channel="EH?"):
             a = np.abs(tr.data.astype(float))
-            clipped[tr.id] = int((a >= 0.98 * a.max()).sum())
+            near_peak[tr.id] = int((a >= 0.98 * a.max()).sum())
         row["eh_channels_with_over_20_samples_at_max"] = (
-            f"{sum(v > 20 for v in clipped.values())} of {len(clipped)}"
+            f"{sum(v > 20 for v in near_peak.values())} of {len(near_peak)}"
         )
         row["eh_flags"] = {
             tr.id: bool(bad)
-            for tr, bad in zip(raw, flags.clipped)
+            for tr, bad in zip(raw, flags, strict=True)
             if tr.stats.channel.startswith("EH")
         }
-        # each raw EH channel's extremes (counts) and its samples within 2 % of its peak
+        row["eh_full_scale"] = EH_FULL_SCALE[c]
+        plain = source.clipped_traces(raw.select(channel="EH?"))
+        row["flagged_eh_without_full_scale"] = int(plain.clipped.sum())
+        # each raw EH channel's extremes (counts) and its samples within 2 % and within 20 % of its peak: a
+        # clipped channel has thousands of the latter, as its largest values pile up where the telemetry stops
         row["eh_peaks"] = {
             tr.id: [
                 int(np.min(tr.data)),
                 int(np.max(tr.data)),
-                int((np.abs(tr.data) >= 0.98 * np.abs(tr.data).max()).sum()),
+                *(int((np.abs(tr.data) >= share * np.abs(tr.data).max()).sum()) for share in (0.98, 0.8)),
             ]
             for tr in raw
             if tr.stats.channel.startswith("EH")
         }
         row["flagged_eh"] = sum(row["eh_flags"].values())
         row["flagged_near_peak"] = sum(
-            row["eh_flags"][key] for key, n in clipped.items() if n > 20
+            row["eh_flags"][key] for key, n in near_peak.items() if n > 20
         )
         for sel, ph, wl in (
             ("all", "P", 10.0),

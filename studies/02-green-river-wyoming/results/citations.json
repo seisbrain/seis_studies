@@ -53,12 +53,12 @@
           "scripts/08_nonlinloc.py:17",
           "scripts/09_location_figures.py:24",
           "scripts/10_hash_uu.py:17",
-          "scripts/11_polarity.py:25",
-          "scripts/12_phasenet.py:27",
-          "scripts/13_source.py:29",
+          "scripts/11_polarity.py:26",
+          "scripts/12_phasenet.py:28",
+          "scripts/13_source.py:30",
           "scripts/14_relocation.py:32",
           "scripts/15_polarity_mechanisms.py:23",
-          "scripts/16_source_collapses.py:27",
+          "scripts/16_source_collapses.py:29",
           "scripts/40_oracle_hypoinverse.py:55",
           "scripts/41_oracle_nonlinloc.py:45",
           "scripts/42_oracle_picks.py:43",
@@ -82,13 +82,13 @@
         ],
         "seis.core.station_table": [
           "scripts/07_hypoinverse.py:28",
-          "scripts/12_phasenet.py:33",
-          "scripts/13_source.py:35",
-          "scripts/16_source_collapses.py:35",
+          "scripts/12_phasenet.py:34",
+          "scripts/13_source.py:36",
+          "scripts/16_source_collapses.py:37",
           "scripts/40_oracle_hypoinverse.py:92",
           "scripts/42_oracle_picks.py:67",
           "scripts/46_oracle_sourcespec.py:93",
-          "scripts/46_oracle_sourcespec.py:374"
+          "scripts/46_oracle_sourcespec.py:375"
         ],
         "seis.locate.hypoinverse.locate": [
           "scripts/07_hypoinverse.py:51",
@@ -104,7 +104,7 @@
           "scripts/07_hypoinverse.py:70",
           "scripts/09_location_figures.py:35",
           "scripts/10_hash_uu.py:40",
-          "scripts/14_relocation.py:126",
+          "scripts/14_relocation.py:128",
           "scripts/15_polarity_mechanisms.py:128",
           "scripts/15_polarity_mechanisms.py:174",
           "scripts/40_oracle_hypoinverse.py:121",
@@ -112,8 +112,8 @@
           "scripts/40_oracle_hypoinverse.py:317",
           "scripts/41_oracle_nonlinloc.py:91",
           "scripts/41_oracle_nonlinloc.py:119",
-          "scripts/44_oracle_hash.py:513",
           "scripts/44_oracle_hash.py:145",
+          "scripts/44_oracle_hash.py:513",
           "scripts/45_oracle_relocation.py:123",
           "scripts/repro/f_hash_implosion.py:25"
         ],
@@ -145,7 +145,7 @@
         ],
         "seis.core.channel_table": [
           "scripts/08_nonlinloc.py:34",
-          "scripts/11_polarity.py:29",
+          "scripts/11_polarity.py:30",
           "scripts/41_oracle_nonlinloc.py:73",
           "scripts/41_oracle_nonlinloc.py:187"
         ],
@@ -188,7 +188,8 @@
           "scripts/16_source_collapses.py:17",
           "scripts/17_figures_source_relocation.py:14",
           "scripts/44_oracle_hash.py:61",
-          "scripts/46_oracle_sourcespec.py:48"
+          "scripts/46_oracle_sourcespec.py:48",
+          "scripts/common.py:147"
         ],
         "seis.source.hash.focal_mechanisms": [
           "scripts/10_hash_uu.py:35",
@@ -205,8 +206,8 @@
         ],
         "seis.source.kagan_angle": [
           "scripts/10_hash_uu.py:69",
-          "scripts/44_oracle_hash.py:431",
-          "scripts/44_oracle_hash.py:215"
+          "scripts/44_oracle_hash.py:215",
+          "scripts/44_oracle_hash.py:431"
         ],
         "seis": [
           "scripts/11_polarity.py:14",
@@ -218,109 +219,103 @@
           "scripts/46_oracle_sourcespec.py:42",
           "scripts/common.py:94",
           "scripts/common.py:100",
-          "scripts/common.py:134"
+          "scripts/common.py:162"
         ],
         "seis.pick": [
           "scripts/11_polarity.py:15",
           "scripts/42_oracle_picks.py:43"
         ],
         "seis.spool": [
-          "scripts/11_polarity.py:54",
+          "scripts/11_polarity.py:55",
           "scripts/13_source.py:99",
           "scripts/14_relocation.py:73",
-          "scripts/16_source_collapses.py:66",
-          "scripts/16_source_collapses.py:69",
-          "scripts/42_oracle_picks.py:227",
+          "scripts/16_source_collapses.py:68",
+          "scripts/16_source_collapses.py:71",
+          "scripts/42_oracle_picks.py:243",
           "scripts/45_oracle_relocation.py:110",
-          "scripts/46_oracle_sourcespec.py:134",
-          "scripts/46_oracle_sourcespec.py:397"
+          "scripts/46_oracle_sourcespec.py:133",
+          "scripts/46_oracle_sourcespec.py:398"
         ],
         "seis.pick.polarity": [
-          "scripts/11_polarity.py:61",
-          "scripts/42_oracle_picks.py:244"
+          "scripts/11_polarity.py:62",
+          "scripts/42_oracle_picks.py:260"
         ],
         "seis.pick.seisbench": [
           "scripts/12_phasenet.py:16",
           "scripts/42_oracle_picks.py:45"
         ],
         "seis.core.geo": [
-          "scripts/12_phasenet.py:28",
-          "scripts/13_source.py:30",
-          "scripts/16_source_collapses.py:28",
+          "scripts/12_phasenet.py:29",
+          "scripts/13_source.py:31",
+          "scripts/16_source_collapses.py:30",
           "scripts/42_oracle_picks.py:44",
           "scripts/46_oracle_sourcespec.py:49"
         ],
         "seis.core.traveltime": [
-          "scripts/12_phasenet.py:28",
+          "scripts/12_phasenet.py:29",
           "scripts/42_oracle_picks.py:44"
         ],
         "seis.pick.seisbench.pick": [
-          "scripts/12_phasenet.py:52",
+          "scripts/12_phasenet.py:53",
           "scripts/42_oracle_picks.py:106"
         ],
         "seis.core.geo.gps2dist_azimuth": [
-          "scripts/12_phasenet.py:61",
-          "scripts/13_source.py:85",
-          "scripts/16_source_collapses.py:56",
+          "scripts/12_phasenet.py:62",
+          "scripts/13_source.py:86",
+          "scripts/16_source_collapses.py:58",
           "scripts/42_oracle_picks.py:80",
           "scripts/46_oracle_sourcespec.py:124",
-          "scripts/46_oracle_sourcespec.py:386"
+          "scripts/46_oracle_sourcespec.py:387"
         ],
         "seis.core.traveltime.first_arrival": [
-          "scripts/12_phasenet.py:65",
+          "scripts/12_phasenet.py:66",
           "scripts/42_oracle_picks.py:82"
         ],
         "seis.core.EventTables": [
-          "scripts/13_source.py:71",
+          "scripts/13_source.py:72",
           "scripts/14_relocation.py:58",
           "scripts/15_polarity_mechanisms.py:55",
-          "scripts/16_source_collapses.py:45",
+          "scripts/16_source_collapses.py:47",
           "scripts/40_oracle_hypoinverse.py:56",
           "scripts/40_oracle_hypoinverse.py:189",
           "scripts/44_oracle_hash.py:104",
-          "scripts/44_oracle_hash.py:514",
           "scripts/44_oracle_hash.py:140",
           "scripts/44_oracle_hash.py:199",
+          "scripts/44_oracle_hash.py:514",
           "scripts/45_oracle_relocation.py:103",
           "scripts/46_oracle_sourcespec.py:110",
-          "scripts/46_oracle_sourcespec.py:378"
-        ],
-        "seis.source.clipped_traces": [
-          "scripts/13_source.py:93",
-          "scripts/16_source_collapses.py:65",
-          "scripts/46_oracle_sourcespec.py:130",
-          "scripts/46_oracle_sourcespec.py:390"
+          "scripts/46_oracle_sourcespec.py:379"
         ],
         "seis.source.wood_anderson": [
           "scripts/13_source.py:104",
-          "scripts/16_source_collapses.py:134",
-          "scripts/46_oracle_sourcespec.py:137",
-          "scripts/46_oracle_sourcespec.py:408"
+          "scripts/16_source_collapses.py:140",
+          "scripts/46_oracle_sourcespec.py:136",
+          "scripts/46_oracle_sourcespec.py:409"
         ],
         "seis.source.local_magnitudes": [
           "scripts/13_source.py:105",
-          "scripts/16_source_collapses.py:135",
-          "scripts/46_oracle_sourcespec.py:138",
-          "scripts/46_oracle_sourcespec.py:270"
+          "scripts/16_source_collapses.py:141",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:271"
         ],
         "seis.source.spectra": [
           "scripts/13_source.py:106",
           "scripts/13_source.py:107",
-          "scripts/16_source_collapses.py:113",
-          "scripts/46_oracle_sourcespec.py:139",
-          "scripts/46_oracle_sourcespec.py:399"
-        ],
-        "seis.source.source_parameters": [
-          "scripts/13_source.py:148",
-          "scripts/16_source_collapses.py:120",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:417"
+          "scripts/16_source_collapses.py:119",
+          "scripts/46_oracle_sourcespec.py:138",
+          "scripts/46_oracle_sourcespec.py:400"
         ],
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
+        ],
+        "seis.source.source_parameters": [
+          "scripts/13_source.py:148",
+          "scripts/16_source_collapses.py:126",
+          "scripts/46_oracle_sourcespec.py:154",
+          "scripts/46_oracle_sourcespec.py:418"
         ],
         "seis.locate.growclust": [
           "scripts/14_relocation.py:18",
@@ -349,24 +344,31 @@
         "seis.locate.growclust.relocate": [
           "scripts/14_relocation.py:104",
           "scripts/45_oracle_relocation.py:131",
-          "scripts/45_oracle_relocation.py:351"
+          "scripts/45_oracle_relocation.py:345"
         ],
         "seis.locate.hypodd.relocate": [
-          "scripts/14_relocation.py:115",
+          "scripts/14_relocation.py:116",
           "scripts/45_oracle_relocation.py:133"
         ],
         "seis.waveform.trim_to": [
-          "scripts/14_relocation.py:168"
+          "scripts/14_relocation.py:170"
         ],
         "seis.waveform.cluster": [
-          "scripts/14_relocation.py:170",
-          "scripts/45_oracle_relocation.py:247"
+          "scripts/14_relocation.py:172",
+          "scripts/45_oracle_relocation.py:239"
+        ],
+        "seis.locate.hypodd.relocate_tables": [
+          "scripts/14_relocation.py:189"
         ],
         "seis.read_inventory": [
-          "scripts/16_source_collapses.py:31",
-          "scripts/46_oracle_sourcespec.py:372",
+          "scripts/16_source_collapses.py:33",
+          "scripts/46_oracle_sourcespec.py:373",
           "scripts/common.py:96",
           "scripts/common.py:102"
+        ],
+        "seis.source.clipped_traces": [
+          "scripts/16_source_collapses.py:96",
+          "scripts/common.py:154"
         ],
         "seis.source.source_spectrum": [
           "scripts/17_figures_source_relocation.py:37"
@@ -401,9 +403,7 @@
           "scripts/40_oracle_hypoinverse.py:202"
         ],
         "seis.locate.nonlinloc.core": [
-          "scripts/41_oracle_nonlinloc.py:44",
-          "scripts/41_oracle_nonlinloc.py:89",
-          "scripts/41_oracle_nonlinloc.py:104"
+          "scripts/41_oracle_nonlinloc.py:44"
         ],
         "seis.test.reference.nonlinloc.core._layer_lines": [
           "scripts/41_oracle_nonlinloc.py:47",
@@ -411,23 +411,16 @@
         ],
         "seis.locate.nonlinloc.core._locate": [
           "scripts/41_oracle_nonlinloc.py:81",
-          "scripts/41_oracle_nonlinloc.py:104",
-          "scripts/41_oracle_nonlinloc.py:86"
-        ],
-        "seis.locate.nonlinloc.core.geometry": [
-          "scripts/41_oracle_nonlinloc.py:185",
-          "scripts/41_oracle_nonlinloc.py:186"
-        ],
-        "seis.io.read_grid": [
-          "scripts/41_oracle_nonlinloc.py:277"
-        ],
-        "seis.core.grid.travel_time": [
-          "scripts/41_oracle_nonlinloc.py:303",
-          "scripts/41_oracle_nonlinloc.py:304"
+          "scripts/41_oracle_nonlinloc.py:89",
+          "scripts/41_oracle_nonlinloc.py:104"
         ],
         "seis.locate.nonlinloc.DEFAULTS": [
           "scripts/41_oracle_nonlinloc.py:176",
           "scripts/41_oracle_nonlinloc.py:179"
+        ],
+        "seis.locate.nonlinloc.core.geometry": [
+          "scripts/41_oracle_nonlinloc.py:185",
+          "scripts/41_oracle_nonlinloc.py:186"
         ],
         "seis.locate.nonlinloc.io.write_obs": [
           "scripts/41_oracle_nonlinloc.py:219"
@@ -437,6 +430,13 @@
         ],
         "seis.locate.nonlinloc.io.read_scatter": [
           "scripts/41_oracle_nonlinloc.py:230"
+        ],
+        "seis.io.read_grid": [
+          "scripts/41_oracle_nonlinloc.py:277"
+        ],
+        "seis.core.grid.travel_time": [
+          "scripts/41_oracle_nonlinloc.py:303",
+          "scripts/41_oracle_nonlinloc.py:304"
         ],
         "seis.examples": [
           "scripts/44_oracle_hash.py:61",
@@ -454,10 +454,10 @@
         ],
         "seis.core.to_obspy": [
           "scripts/45_oracle_relocation.py:61",
-          "scripts/45_oracle_relocation.py:144",
-          "scripts/45_oracle_relocation.py:320",
+          "scripts/45_oracle_relocation.py:143",
+          "scripts/45_oracle_relocation.py:314",
           "scripts/46_oracle_sourcespec.py:49",
-          "scripts/46_oracle_sourcespec.py:270",
+          "scripts/46_oracle_sourcespec.py:271",
           "scripts/repro/f_hash_implosion.py:16"
         ],
         "seis.test.reference.growclust": [
@@ -466,34 +466,24 @@
         "seis.test.reference.hypodd": [
           "scripts/45_oracle_relocation.py:63"
         ],
-        "seis.io.read_velocity_model": [
-          "scripts/45_oracle_relocation.py:349"
-        ],
         "seis.test.reference.growclust.relocate": [
-          "scripts/45_oracle_relocation.py:327"
+          "scripts/45_oracle_relocation.py:321"
         ],
         "seis.test.reference.hypodd.relocate": [
-          "scripts/45_oracle_relocation.py:336"
+          "scripts/45_oracle_relocation.py:330"
+        ],
+        "seis.io.read_velocity_model": [
+          "scripts/45_oracle_relocation.py:343"
         ],
         "seis.core.velocity.velocity_at": [
           "scripts/46_oracle_sourcespec.py:50",
-          "scripts/46_oracle_sourcespec.py:248",
           "scripts/46_oracle_sourcespec.py:249",
-          "scripts/46_oracle_sourcespec.py:254",
-          "scripts/46_oracle_sourcespec.py:255"
+          "scripts/46_oracle_sourcespec.py:250",
+          "scripts/46_oracle_sourcespec.py:255",
+          "scripts/46_oracle_sourcespec.py:256"
         ],
         "seis.source.DEFAULTS": [
-          "scripts/46_oracle_sourcespec.py:70",
-          "scripts/46_oracle_sourcespec.py:71",
-          "scripts/46_oracle_sourcespec.py:264",
-          "scripts/46_oracle_sourcespec.py:400",
-          "scripts/46_oracle_sourcespec.py:340",
-          "scripts/46_oracle_sourcespec.py:342",
-          "scripts/46_oracle_sourcespec.py:343",
-          "scripts/46_oracle_sourcespec.py:344",
-          "scripts/46_oracle_sourcespec.py:345",
-          "scripts/46_oracle_sourcespec.py:346",
-          "scripts/46_oracle_sourcespec.py:347"
+          "scripts/46_oracle_sourcespec.py:70"
         ],
         "seis.core.velocity": [
           "scripts/common.py:77"
@@ -502,7 +492,7 @@
           "scripts/common.py:83"
         ],
         "seis.Spool": [
-          "scripts/common.py:145"
+          "scripts/common.py:173"
         ]
       }
     },
@@ -598,22 +588,20 @@
           "scripts/41_oracle_nonlinloc.py:246"
         ],
         "seis.locate.nonlinloc.core": [
-          "scripts/41_oracle_nonlinloc.py:44",
-          "scripts/41_oracle_nonlinloc.py:89",
-          "scripts/41_oracle_nonlinloc.py:104"
+          "scripts/41_oracle_nonlinloc.py:44"
         ],
         "seis.locate.nonlinloc.core._locate": [
           "scripts/41_oracle_nonlinloc.py:81",
-          "scripts/41_oracle_nonlinloc.py:104",
-          "scripts/41_oracle_nonlinloc.py:86"
-        ],
-        "seis.locate.nonlinloc.core.geometry": [
-          "scripts/41_oracle_nonlinloc.py:185",
-          "scripts/41_oracle_nonlinloc.py:186"
+          "scripts/41_oracle_nonlinloc.py:89",
+          "scripts/41_oracle_nonlinloc.py:104"
         ],
         "seis.locate.nonlinloc.DEFAULTS": [
           "scripts/41_oracle_nonlinloc.py:176",
           "scripts/41_oracle_nonlinloc.py:179"
+        ],
+        "seis.locate.nonlinloc.core.geometry": [
+          "scripts/41_oracle_nonlinloc.py:185",
+          "scripts/41_oracle_nonlinloc.py:186"
         ],
         "seis.locate.nonlinloc.io.write_obs": [
           "scripts/41_oracle_nonlinloc.py:219"
@@ -660,22 +648,20 @@
           "scripts/41_oracle_nonlinloc.py:246"
         ],
         "seis.locate.nonlinloc.core": [
-          "scripts/41_oracle_nonlinloc.py:44",
-          "scripts/41_oracle_nonlinloc.py:89",
-          "scripts/41_oracle_nonlinloc.py:104"
+          "scripts/41_oracle_nonlinloc.py:44"
         ],
         "seis.locate.nonlinloc.core._locate": [
           "scripts/41_oracle_nonlinloc.py:81",
-          "scripts/41_oracle_nonlinloc.py:104",
-          "scripts/41_oracle_nonlinloc.py:86"
-        ],
-        "seis.locate.nonlinloc.core.geometry": [
-          "scripts/41_oracle_nonlinloc.py:185",
-          "scripts/41_oracle_nonlinloc.py:186"
+          "scripts/41_oracle_nonlinloc.py:89",
+          "scripts/41_oracle_nonlinloc.py:104"
         ],
         "seis.locate.nonlinloc.DEFAULTS": [
           "scripts/41_oracle_nonlinloc.py:176",
           "scripts/41_oracle_nonlinloc.py:179"
+        ],
+        "seis.locate.nonlinloc.core.geometry": [
+          "scripts/41_oracle_nonlinloc.py:185",
+          "scripts/41_oracle_nonlinloc.py:186"
         ],
         "seis.locate.nonlinloc.io.write_obs": [
           "scripts/41_oracle_nonlinloc.py:219"
@@ -933,8 +919,8 @@
       "uses": {
         "seis.source.kagan_angle": [
           "scripts/10_hash_uu.py:69",
-          "scripts/44_oracle_hash.py:431",
-          "scripts/44_oracle_hash.py:215"
+          "scripts/44_oracle_hash.py:215",
+          "scripts/44_oracle_hash.py:431"
         ]
       }
     },
@@ -954,15 +940,15 @@
       },
       "uses": {
         "seis.spool": [
-          "scripts/11_polarity.py:54",
+          "scripts/11_polarity.py:55",
           "scripts/13_source.py:99",
           "scripts/14_relocation.py:73",
-          "scripts/16_source_collapses.py:66",
-          "scripts/16_source_collapses.py:69",
-          "scripts/42_oracle_picks.py:227",
+          "scripts/16_source_collapses.py:68",
+          "scripts/16_source_collapses.py:71",
+          "scripts/42_oracle_picks.py:243",
           "scripts/45_oracle_relocation.py:110",
-          "scripts/46_oracle_sourcespec.py:134",
-          "scripts/46_oracle_sourcespec.py:397"
+          "scripts/46_oracle_sourcespec.py:133",
+          "scripts/46_oracle_sourcespec.py:398"
         ],
         "obspy": [
           "scripts/13_source.py:16",
@@ -971,88 +957,90 @@
           "scripts/42_oracle_picks.py:36",
           "scripts/45_oracle_relocation.py:49",
           "scripts/46_oracle_sourcespec.py:40",
-          "scripts/common.py:121"
+          "scripts/common.py:121",
+          "scripts/common.py:134"
         ],
         "obspy.Stream": [
-          "scripts/13_source.py:92",
+          "scripts/13_source.py:93",
           "scripts/13_source.py:94",
           "scripts/14_relocation.py:73",
-          "scripts/16_source_collapses.py:61",
-          "scripts/16_source_collapses.py:67",
-          "scripts/42_oracle_picks.py:229",
+          "scripts/16_source_collapses.py:63",
+          "scripts/16_source_collapses.py:69",
           "scripts/42_oracle_picks.py:160",
           "scripts/45_oracle_relocation.py:110",
           "scripts/46_oracle_sourcespec.py:129",
-          "scripts/46_oracle_sourcespec.py:131",
-          "scripts/46_oracle_sourcespec.py:388",
-          "scripts/46_oracle_sourcespec.py:396",
-          "scripts/common.py:128"
+          "scripts/46_oracle_sourcespec.py:130",
+          "scripts/46_oracle_sourcespec.py:389",
+          "scripts/46_oracle_sourcespec.py:397",
+          "scripts/common.py:128",
+          "scripts/common.py:136"
         ],
         "seis.source.wood_anderson": [
           "scripts/13_source.py:104",
-          "scripts/16_source_collapses.py:134",
-          "scripts/46_oracle_sourcespec.py:137",
-          "scripts/46_oracle_sourcespec.py:408"
+          "scripts/16_source_collapses.py:140",
+          "scripts/46_oracle_sourcespec.py:136",
+          "scripts/46_oracle_sourcespec.py:409"
         ],
         "seis.source.local_magnitudes": [
           "scripts/13_source.py:105",
-          "scripts/16_source_collapses.py:135",
-          "scripts/46_oracle_sourcespec.py:138",
-          "scripts/46_oracle_sourcespec.py:270"
+          "scripts/16_source_collapses.py:141",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:271"
         ],
         "seis.read_inventory": [
-          "scripts/16_source_collapses.py:31",
-          "scripts/46_oracle_sourcespec.py:372",
+          "scripts/16_source_collapses.py:33",
+          "scripts/46_oracle_sourcespec.py:373",
           "scripts/common.py:96",
           "scripts/common.py:102"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/40_oracle_hypoinverse.py:53",
           "scripts/40_oracle_hypoinverse.py:289",
-          "scripts/40_oracle_hypoinverse.py:568",
           "scripts/40_oracle_hypoinverse.py:359",
           "scripts/40_oracle_hypoinverse.py:421",
+          "scripts/40_oracle_hypoinverse.py:568",
           "scripts/46_oracle_sourcespec.py:45",
-          "scripts/46_oracle_sourcespec.py:424",
-          "scripts/46_oracle_sourcespec.py:228"
+          "scripts/46_oracle_sourcespec.py:229",
+          "scripts/46_oracle_sourcespec.py:425"
         ],
         "obspy.read": [
           "scripts/42_oracle_picks.py:108",
-          "scripts/42_oracle_picks.py:229",
+          "scripts/42_oracle_picks.py:245",
           "scripts/common.py:128"
         ],
         "obspy.UTCDateTime": [
-          "scripts/42_oracle_picks.py:247",
-          "scripts/46_oracle_sourcespec.py:209"
+          "scripts/42_oracle_picks.py:263",
+          "scripts/46_oracle_sourcespec.py:210"
         ],
         "obspy.__version__": [
-          "scripts/42_oracle_picks.py:312",
-          "scripts/46_oracle_sourcespec.py:534"
+          "scripts/42_oracle_picks.py:334",
+          "scripts/46_oracle_sourcespec.py:535"
         ],
         "obspy.signal.cross_correlation.correlate_template": [
           "scripts/45_oracle_relocation.py:57",
-          "scripts/45_oracle_relocation.py:267",
-          "scripts/45_oracle_relocation.py:205"
+          "scripts/45_oracle_relocation.py:198",
+          "scripts/45_oracle_relocation.py:259",
+          "scripts/45_oracle_relocation.py:261"
         ],
         "obspy.signal.invsim.WOODANDERSON": [
           "scripts/46_oracle_sourcespec.py:46",
-          "scripts/46_oracle_sourcespec.py:181"
+          "scripts/46_oracle_sourcespec.py:182"
         ],
         "obspy.signal.invsim.simulate_seismometer": [
           "scripts/46_oracle_sourcespec.py:46",
-          "scripts/46_oracle_sourcespec.py:180"
+          "scripts/46_oracle_sourcespec.py:181"
         ],
         "obspy.read_inventory": [
           "scripts/46_oracle_sourcespec.py:92",
-          "scripts/46_oracle_sourcespec.py:373"
+          "scripts/46_oracle_sourcespec.py:374"
         ],
         "obspy.Trace": [
-          "scripts/46_oracle_sourcespec.py:392",
+          "scripts/46_oracle_sourcespec.py:393",
           "scripts/sourcespec_oracle.py:43",
           "scripts/sourcespec_oracle.py:150"
         ],
         "seis.Spool": [
-          "scripts/common.py:145"
+          "scripts/common.py:173"
         ]
       }
     },
@@ -1072,15 +1060,15 @@
       },
       "uses": {
         "seis.spool": [
-          "scripts/11_polarity.py:54",
+          "scripts/11_polarity.py:55",
           "scripts/13_source.py:99",
           "scripts/14_relocation.py:73",
-          "scripts/16_source_collapses.py:66",
-          "scripts/16_source_collapses.py:69",
-          "scripts/42_oracle_picks.py:227",
+          "scripts/16_source_collapses.py:68",
+          "scripts/16_source_collapses.py:71",
+          "scripts/42_oracle_picks.py:243",
           "scripts/45_oracle_relocation.py:110",
-          "scripts/46_oracle_sourcespec.py:134",
-          "scripts/46_oracle_sourcespec.py:397"
+          "scripts/46_oracle_sourcespec.py:133",
+          "scripts/46_oracle_sourcespec.py:398"
         ],
         "obspy": [
           "scripts/13_source.py:16",
@@ -1089,88 +1077,90 @@
           "scripts/42_oracle_picks.py:36",
           "scripts/45_oracle_relocation.py:49",
           "scripts/46_oracle_sourcespec.py:40",
-          "scripts/common.py:121"
+          "scripts/common.py:121",
+          "scripts/common.py:134"
         ],
         "obspy.Stream": [
-          "scripts/13_source.py:92",
+          "scripts/13_source.py:93",
           "scripts/13_source.py:94",
           "scripts/14_relocation.py:73",
-          "scripts/16_source_collapses.py:61",
-          "scripts/16_source_collapses.py:67",
-          "scripts/42_oracle_picks.py:229",
+          "scripts/16_source_collapses.py:63",
+          "scripts/16_source_collapses.py:69",
           "scripts/42_oracle_picks.py:160",
           "scripts/45_oracle_relocation.py:110",
           "scripts/46_oracle_sourcespec.py:129",
-          "scripts/46_oracle_sourcespec.py:131",
-          "scripts/46_oracle_sourcespec.py:388",
-          "scripts/46_oracle_sourcespec.py:396",
-          "scripts/common.py:128"
+          "scripts/46_oracle_sourcespec.py:130",
+          "scripts/46_oracle_sourcespec.py:389",
+          "scripts/46_oracle_sourcespec.py:397",
+          "scripts/common.py:128",
+          "scripts/common.py:136"
         ],
         "seis.source.wood_anderson": [
           "scripts/13_source.py:104",
-          "scripts/16_source_collapses.py:134",
-          "scripts/46_oracle_sourcespec.py:137",
-          "scripts/46_oracle_sourcespec.py:408"
+          "scripts/16_source_collapses.py:140",
+          "scripts/46_oracle_sourcespec.py:136",
+          "scripts/46_oracle_sourcespec.py:409"
         ],
         "seis.source.local_magnitudes": [
           "scripts/13_source.py:105",
-          "scripts/16_source_collapses.py:135",
-          "scripts/46_oracle_sourcespec.py:138",
-          "scripts/46_oracle_sourcespec.py:270"
+          "scripts/16_source_collapses.py:141",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:271"
         ],
         "seis.read_inventory": [
-          "scripts/16_source_collapses.py:31",
-          "scripts/46_oracle_sourcespec.py:372",
+          "scripts/16_source_collapses.py:33",
+          "scripts/46_oracle_sourcespec.py:373",
           "scripts/common.py:96",
           "scripts/common.py:102"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/40_oracle_hypoinverse.py:53",
           "scripts/40_oracle_hypoinverse.py:289",
-          "scripts/40_oracle_hypoinverse.py:568",
           "scripts/40_oracle_hypoinverse.py:359",
           "scripts/40_oracle_hypoinverse.py:421",
+          "scripts/40_oracle_hypoinverse.py:568",
           "scripts/46_oracle_sourcespec.py:45",
-          "scripts/46_oracle_sourcespec.py:424",
-          "scripts/46_oracle_sourcespec.py:228"
+          "scripts/46_oracle_sourcespec.py:229",
+          "scripts/46_oracle_sourcespec.py:425"
         ],
         "obspy.read": [
           "scripts/42_oracle_picks.py:108",
-          "scripts/42_oracle_picks.py:229",
+          "scripts/42_oracle_picks.py:245",
           "scripts/common.py:128"
         ],
         "obspy.UTCDateTime": [
-          "scripts/42_oracle_picks.py:247",
-          "scripts/46_oracle_sourcespec.py:209"
+          "scripts/42_oracle_picks.py:263",
+          "scripts/46_oracle_sourcespec.py:210"
         ],
         "obspy.__version__": [
-          "scripts/42_oracle_picks.py:312",
-          "scripts/46_oracle_sourcespec.py:534"
+          "scripts/42_oracle_picks.py:334",
+          "scripts/46_oracle_sourcespec.py:535"
         ],
         "obspy.signal.cross_correlation.correlate_template": [
           "scripts/45_oracle_relocation.py:57",
-          "scripts/45_oracle_relocation.py:267",
-          "scripts/45_oracle_relocation.py:205"
+          "scripts/45_oracle_relocation.py:198",
+          "scripts/45_oracle_relocation.py:259",
+          "scripts/45_oracle_relocation.py:261"
         ],
         "obspy.signal.invsim.WOODANDERSON": [
           "scripts/46_oracle_sourcespec.py:46",
-          "scripts/46_oracle_sourcespec.py:181"
+          "scripts/46_oracle_sourcespec.py:182"
         ],
         "obspy.signal.invsim.simulate_seismometer": [
           "scripts/46_oracle_sourcespec.py:46",
-          "scripts/46_oracle_sourcespec.py:180"
+          "scripts/46_oracle_sourcespec.py:181"
         ],
         "obspy.read_inventory": [
           "scripts/46_oracle_sourcespec.py:92",
-          "scripts/46_oracle_sourcespec.py:373"
+          "scripts/46_oracle_sourcespec.py:374"
         ],
         "obspy.Trace": [
-          "scripts/46_oracle_sourcespec.py:392",
+          "scripts/46_oracle_sourcespec.py:393",
           "scripts/sourcespec_oracle.py:43",
           "scripts/sourcespec_oracle.py:150"
         ],
         "seis.Spool": [
-          "scripts/common.py:145"
+          "scripts/common.py:173"
         ]
       }
     },
@@ -1190,15 +1180,15 @@
       },
       "uses": {
         "seis.spool": [
-          "scripts/11_polarity.py:54",
+          "scripts/11_polarity.py:55",
           "scripts/13_source.py:99",
           "scripts/14_relocation.py:73",
-          "scripts/16_source_collapses.py:66",
-          "scripts/16_source_collapses.py:69",
-          "scripts/42_oracle_picks.py:227",
+          "scripts/16_source_collapses.py:68",
+          "scripts/16_source_collapses.py:71",
+          "scripts/42_oracle_picks.py:243",
           "scripts/45_oracle_relocation.py:110",
-          "scripts/46_oracle_sourcespec.py:134",
-          "scripts/46_oracle_sourcespec.py:397"
+          "scripts/46_oracle_sourcespec.py:133",
+          "scripts/46_oracle_sourcespec.py:398"
         ],
         "obspy": [
           "scripts/13_source.py:16",
@@ -1207,88 +1197,90 @@
           "scripts/42_oracle_picks.py:36",
           "scripts/45_oracle_relocation.py:49",
           "scripts/46_oracle_sourcespec.py:40",
-          "scripts/common.py:121"
+          "scripts/common.py:121",
+          "scripts/common.py:134"
         ],
         "obspy.Stream": [
-          "scripts/13_source.py:92",
+          "scripts/13_source.py:93",
           "scripts/13_source.py:94",
           "scripts/14_relocation.py:73",
-          "scripts/16_source_collapses.py:61",
-          "scripts/16_source_collapses.py:67",
-          "scripts/42_oracle_picks.py:229",
+          "scripts/16_source_collapses.py:63",
+          "scripts/16_source_collapses.py:69",
           "scripts/42_oracle_picks.py:160",
           "scripts/45_oracle_relocation.py:110",
           "scripts/46_oracle_sourcespec.py:129",
-          "scripts/46_oracle_sourcespec.py:131",
-          "scripts/46_oracle_sourcespec.py:388",
-          "scripts/46_oracle_sourcespec.py:396",
-          "scripts/common.py:128"
+          "scripts/46_oracle_sourcespec.py:130",
+          "scripts/46_oracle_sourcespec.py:389",
+          "scripts/46_oracle_sourcespec.py:397",
+          "scripts/common.py:128",
+          "scripts/common.py:136"
         ],
         "seis.source.wood_anderson": [
           "scripts/13_source.py:104",
-          "scripts/16_source_collapses.py:134",
-          "scripts/46_oracle_sourcespec.py:137",
-          "scripts/46_oracle_sourcespec.py:408"
+          "scripts/16_source_collapses.py:140",
+          "scripts/46_oracle_sourcespec.py:136",
+          "scripts/46_oracle_sourcespec.py:409"
         ],
         "seis.source.local_magnitudes": [
           "scripts/13_source.py:105",
-          "scripts/16_source_collapses.py:135",
-          "scripts/46_oracle_sourcespec.py:138",
-          "scripts/46_oracle_sourcespec.py:270"
+          "scripts/16_source_collapses.py:141",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:271"
         ],
         "seis.read_inventory": [
-          "scripts/16_source_collapses.py:31",
-          "scripts/46_oracle_sourcespec.py:372",
+          "scripts/16_source_collapses.py:33",
+          "scripts/46_oracle_sourcespec.py:373",
           "scripts/common.py:96",
           "scripts/common.py:102"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/40_oracle_hypoinverse.py:53",
           "scripts/40_oracle_hypoinverse.py:289",
-          "scripts/40_oracle_hypoinverse.py:568",
           "scripts/40_oracle_hypoinverse.py:359",
           "scripts/40_oracle_hypoinverse.py:421",
+          "scripts/40_oracle_hypoinverse.py:568",
           "scripts/46_oracle_sourcespec.py:45",
-          "scripts/46_oracle_sourcespec.py:424",
-          "scripts/46_oracle_sourcespec.py:228"
+          "scripts/46_oracle_sourcespec.py:229",
+          "scripts/46_oracle_sourcespec.py:425"
         ],
         "obspy.read": [
           "scripts/42_oracle_picks.py:108",
-          "scripts/42_oracle_picks.py:229",
+          "scripts/42_oracle_picks.py:245",
           "scripts/common.py:128"
         ],
         "obspy.UTCDateTime": [
-          "scripts/42_oracle_picks.py:247",
-          "scripts/46_oracle_sourcespec.py:209"
+          "scripts/42_oracle_picks.py:263",
+          "scripts/46_oracle_sourcespec.py:210"
         ],
         "obspy.__version__": [
-          "scripts/42_oracle_picks.py:312",
-          "scripts/46_oracle_sourcespec.py:534"
+          "scripts/42_oracle_picks.py:334",
+          "scripts/46_oracle_sourcespec.py:535"
         ],
         "obspy.signal.cross_correlation.correlate_template": [
           "scripts/45_oracle_relocation.py:57",
-          "scripts/45_oracle_relocation.py:267",
-          "scripts/45_oracle_relocation.py:205"
+          "scripts/45_oracle_relocation.py:198",
+          "scripts/45_oracle_relocation.py:259",
+          "scripts/45_oracle_relocation.py:261"
         ],
         "obspy.signal.invsim.WOODANDERSON": [
           "scripts/46_oracle_sourcespec.py:46",
-          "scripts/46_oracle_sourcespec.py:181"
+          "scripts/46_oracle_sourcespec.py:182"
         ],
         "obspy.signal.invsim.simulate_seismometer": [
           "scripts/46_oracle_sourcespec.py:46",
-          "scripts/46_oracle_sourcespec.py:180"
+          "scripts/46_oracle_sourcespec.py:181"
         ],
         "obspy.read_inventory": [
           "scripts/46_oracle_sourcespec.py:92",
-          "scripts/46_oracle_sourcespec.py:373"
+          "scripts/46_oracle_sourcespec.py:374"
         ],
         "obspy.Trace": [
-          "scripts/46_oracle_sourcespec.py:392",
+          "scripts/46_oracle_sourcespec.py:393",
           "scripts/sourcespec_oracle.py:43",
           "scripts/sourcespec_oracle.py:150"
         ],
         "seis.Spool": [
-          "scripts/common.py:145"
+          "scripts/common.py:173"
         ]
       }
     },
@@ -1307,22 +1299,22 @@
       },
       "uses": {
         "seis.spool": [
-          "scripts/11_polarity.py:54",
+          "scripts/11_polarity.py:55",
           "scripts/13_source.py:99",
           "scripts/14_relocation.py:73",
-          "scripts/16_source_collapses.py:66",
-          "scripts/16_source_collapses.py:69",
-          "scripts/42_oracle_picks.py:227",
+          "scripts/16_source_collapses.py:68",
+          "scripts/16_source_collapses.py:71",
+          "scripts/42_oracle_picks.py:243",
           "scripts/45_oracle_relocation.py:110",
-          "scripts/46_oracle_sourcespec.py:134",
-          "scripts/46_oracle_sourcespec.py:397"
+          "scripts/46_oracle_sourcespec.py:133",
+          "scripts/46_oracle_sourcespec.py:398"
         ],
         "seis.waveform.cluster": [
-          "scripts/14_relocation.py:170",
-          "scripts/45_oracle_relocation.py:247"
+          "scripts/14_relocation.py:172",
+          "scripts/45_oracle_relocation.py:239"
         ],
         "seis.Spool": [
-          "scripts/common.py:145"
+          "scripts/common.py:173"
         ]
       }
     },
@@ -1342,8 +1334,8 @@
       },
       "uses": {
         "seis.pick.polarity": [
-          "scripts/11_polarity.py:61",
-          "scripts/42_oracle_picks.py:244"
+          "scripts/11_polarity.py:62",
+          "scripts/42_oracle_picks.py:260"
         ]
       }
     },
@@ -1363,8 +1355,8 @@
       },
       "uses": {
         "seis.pick.polarity": [
-          "scripts/11_polarity.py:61",
-          "scripts/42_oracle_picks.py:244"
+          "scripts/11_polarity.py:62",
+          "scripts/42_oracle_picks.py:260"
         ]
       }
     },
@@ -1389,7 +1381,7 @@
           "scripts/42_oracle_picks.py:45"
         ],
         "seis.pick.seisbench.pick": [
-          "scripts/12_phasenet.py:52",
+          "scripts/12_phasenet.py:53",
           "scripts/42_oracle_picks.py:106"
         ]
       }
@@ -1410,12 +1402,12 @@
       },
       "uses": {
         "seis.core.geo.gps2dist_azimuth": [
-          "scripts/12_phasenet.py:61",
-          "scripts/13_source.py:85",
-          "scripts/16_source_collapses.py:56",
+          "scripts/12_phasenet.py:62",
+          "scripts/13_source.py:86",
+          "scripts/16_source_collapses.py:58",
           "scripts/42_oracle_picks.py:80",
           "scripts/46_oracle_sourcespec.py:124",
-          "scripts/46_oracle_sourcespec.py:386"
+          "scripts/46_oracle_sourcespec.py:387"
         ]
       }
     },
@@ -1435,15 +1427,15 @@
       "uses": {
         "seis.source.wood_anderson": [
           "scripts/13_source.py:104",
-          "scripts/16_source_collapses.py:134",
-          "scripts/46_oracle_sourcespec.py:137",
-          "scripts/46_oracle_sourcespec.py:408"
+          "scripts/16_source_collapses.py:140",
+          "scripts/46_oracle_sourcespec.py:136",
+          "scripts/46_oracle_sourcespec.py:409"
         ],
         "seis.source.local_magnitudes": [
           "scripts/13_source.py:105",
-          "scripts/16_source_collapses.py:135",
-          "scripts/46_oracle_sourcespec.py:138",
-          "scripts/46_oracle_sourcespec.py:270"
+          "scripts/16_source_collapses.py:141",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:271"
         ]
       }
     },
@@ -1464,9 +1456,9 @@
       "uses": {
         "seis.source.local_magnitudes": [
           "scripts/13_source.py:105",
-          "scripts/16_source_collapses.py:135",
-          "scripts/46_oracle_sourcespec.py:138",
-          "scripts/46_oracle_sourcespec.py:270"
+          "scripts/16_source_collapses.py:141",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:271"
         ]
       }
     },
@@ -1487,9 +1479,9 @@
       "uses": {
         "seis.source.local_magnitudes": [
           "scripts/13_source.py:105",
-          "scripts/16_source_collapses.py:135",
-          "scripts/46_oracle_sourcespec.py:138",
-          "scripts/46_oracle_sourcespec.py:270"
+          "scripts/16_source_collapses.py:141",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:271"
         ]
       }
     },
@@ -1507,15 +1499,15 @@
       "uses": {
         "seis.source.local_magnitudes": [
           "scripts/13_source.py:105",
-          "scripts/16_source_collapses.py:135",
-          "scripts/46_oracle_sourcespec.py:138",
-          "scripts/46_oracle_sourcespec.py:270"
+          "scripts/16_source_collapses.py:141",
+          "scripts/46_oracle_sourcespec.py:137",
+          "scripts/46_oracle_sourcespec.py:271"
         ],
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1535,109 +1527,21 @@
         "seis.source.spectra": [
           "scripts/13_source.py:106",
           "scripts/13_source.py:107",
-          "scripts/16_source_collapses.py:113",
-          "scripts/46_oracle_sourcespec.py:139",
-          "scripts/46_oracle_sourcespec.py:399"
-        ],
-        "seis.source.source_parameters": [
-          "scripts/13_source.py:148",
-          "scripts/16_source_collapses.py:120",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:417"
+          "scripts/16_source_collapses.py:119",
+          "scripts/46_oracle_sourcespec.py:138",
+          "scripts/46_oracle_sourcespec.py:400"
         ],
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
-        ]
-      }
-    },
-    {
-      "key": "choy1995",
-      "type": "article",
-      "text": "Choy, G. L., & Boatwright, J. L. (1995). Global Patterns of Radiated Seismic Energy and Apparent Stress. Journal of Geophysical Research: Solid Earth, 100(B9), 18205–18228. https://doi.org/10.1029/95JB01969",
-      "fields": {
-        "author": "Choy, George L. and Boatwright, John L.",
-        "title": "Global Patterns of Radiated Seismic Energy and Apparent Stress",
-        "journal": "Journal of Geophysical Research: Solid Earth",
-        "year": "1995",
-        "volume": "100",
-        "number": "B9",
-        "pages": "18205--18228",
-        "doi": "10.1029/95JB01969"
-      },
-      "uses": {
-        "seis.source.source_parameters": [
-          "scripts/13_source.py:148",
-          "scripts/16_source_collapses.py:120",
-          "scripts/46_oracle_sourcespec.py:155",
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
           "scripts/46_oracle_sourcespec.py:417"
         ],
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
-        ]
-      }
-    },
-    {
-      "key": "choy2012",
-      "type": "incollection",
-      "text": "Choy, G. L., & Boatwright, J. L. (2012). Radiated Seismic Energy and Energy Magnitude. In Bormann, P. (Ed.), New Manual of Seismological Observatory Practice 2 (NMSOP-2). Information Sheet 3.6. Deutsches GeoForschungsZentrum GFZ. https://doi.org/10.2312/GFZ.NMSOP-2_IS_3.6",
-      "fields": {
-        "author": "Choy, George L. and Boatwright, John L.",
-        "title": "Radiated Seismic Energy and Energy Magnitude",
-        "booktitle": "New Manual of Seismological Observatory Practice 2 ({NMSOP-2})",
-        "editor": "Bormann, Peter",
-        "publisher": "Deutsches GeoForschungsZentrum GFZ",
-        "address": "Potsdam",
-        "year": "2012",
-        "note": "Information Sheet 3.6",
-        "doi": "10.2312/GFZ.NMSOP-2_IS_3.6"
-      },
-      "uses": {
         "seis.source.source_parameters": [
           "scripts/13_source.py:148",
-          "scripts/16_source_collapses.py:120",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:417"
-        ],
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
-        ]
-      }
-    },
-    {
-      "key": "digiacomo2010",
-      "type": "article",
-      "text": "Di Giacomo, D., Parolai, S., Bormann, P., Grosser, H., Saul, J., Wang, R., & Zschau, J. (2010). Suitability of Rapid Energy Magnitude Determinations for Emergency Response Purposes. Geophysical Journal International, 180(1), 361–374. https://doi.org/10.1111/j.1365-246X.2009.04416.x",
-      "fields": {
-        "author": "Di Giacomo, Domenico and Parolai, Stefano and Bormann, Peter and Grosser, Helmut and Saul, Joachim and Wang, Rongjiang and Zschau, Jochen",
-        "title": "Suitability of Rapid Energy Magnitude Determinations for Emergency Response Purposes",
-        "journal": "Geophysical Journal International",
-        "year": "2010",
-        "volume": "180",
-        "number": "1",
-        "pages": "361--374",
-        "doi": "10.1111/j.1365-246X.2009.04416.x"
-      },
-      "uses": {
-        "seis.source.source_parameters": [
-          "scripts/13_source.py:148",
-          "scripts/16_source_collapses.py:120",
-          "scripts/46_oracle_sourcespec.py:155",
-          "scripts/46_oracle_sourcespec.py:417"
-        ],
-        "seis.source.fit_spectra": [
-          "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:126",
+          "scripts/46_oracle_sourcespec.py:154",
+          "scripts/46_oracle_sourcespec.py:418"
         ]
       }
     },
@@ -1658,9 +1562,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ],
         "seis.source.source_spectrum": [
           "scripts/17_figures_source_relocation.py:37"
@@ -1684,9 +1588,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ],
         "seis.source.source_spectrum": [
           "scripts/17_figures_source_relocation.py:37"
@@ -1709,9 +1613,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ],
         "seis.source.source_spectrum": [
           "scripts/17_figures_source_relocation.py:37"
@@ -1733,9 +1637,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1756,9 +1660,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1779,9 +1683,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1802,9 +1706,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1825,9 +1729,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1848,9 +1752,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1871,9 +1775,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1894,9 +1798,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1917,9 +1821,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1940,9 +1844,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1962,9 +1866,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -1985,9 +1889,9 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
         ]
       }
     },
@@ -2008,9 +1912,97 @@
       "uses": {
         "seis.source.fit_spectra": [
           "scripts/13_source.py:134",
-          "scripts/16_source_collapses.py:117",
-          "scripts/46_oracle_sourcespec.py:153",
-          "scripts/46_oracle_sourcespec.py:416"
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
+        ]
+      }
+    },
+    {
+      "key": "choy1995",
+      "type": "article",
+      "text": "Choy, G. L., & Boatwright, J. L. (1995). Global Patterns of Radiated Seismic Energy and Apparent Stress. Journal of Geophysical Research: Solid Earth, 100(B9), 18205–18228. https://doi.org/10.1029/95JB01969",
+      "fields": {
+        "author": "Choy, George L. and Boatwright, John L.",
+        "title": "Global Patterns of Radiated Seismic Energy and Apparent Stress",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1995",
+        "volume": "100",
+        "number": "B9",
+        "pages": "18205--18228",
+        "doi": "10.1029/95JB01969"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
+        ],
+        "seis.source.source_parameters": [
+          "scripts/13_source.py:148",
+          "scripts/16_source_collapses.py:126",
+          "scripts/46_oracle_sourcespec.py:154",
+          "scripts/46_oracle_sourcespec.py:418"
+        ]
+      }
+    },
+    {
+      "key": "choy2012",
+      "type": "incollection",
+      "text": "Choy, G. L., & Boatwright, J. L. (2012). Radiated Seismic Energy and Energy Magnitude. In Bormann, P. (Ed.), New Manual of Seismological Observatory Practice 2 (NMSOP-2). Information Sheet 3.6. Deutsches GeoForschungsZentrum GFZ. https://doi.org/10.2312/GFZ.NMSOP-2_IS_3.6",
+      "fields": {
+        "author": "Choy, George L. and Boatwright, John L.",
+        "title": "Radiated Seismic Energy and Energy Magnitude",
+        "booktitle": "New Manual of Seismological Observatory Practice 2 ({NMSOP-2})",
+        "editor": "Bormann, Peter",
+        "publisher": "Deutsches GeoForschungsZentrum GFZ",
+        "address": "Potsdam",
+        "year": "2012",
+        "note": "Information Sheet 3.6",
+        "doi": "10.2312/GFZ.NMSOP-2_IS_3.6"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
+        ],
+        "seis.source.source_parameters": [
+          "scripts/13_source.py:148",
+          "scripts/16_source_collapses.py:126",
+          "scripts/46_oracle_sourcespec.py:154",
+          "scripts/46_oracle_sourcespec.py:418"
+        ]
+      }
+    },
+    {
+      "key": "digiacomo2010",
+      "type": "article",
+      "text": "Di Giacomo, D., Parolai, S., Bormann, P., Grosser, H., Saul, J., Wang, R., & Zschau, J. (2010). Suitability of Rapid Energy Magnitude Determinations for Emergency Response Purposes. Geophysical Journal International, 180(1), 361–374. https://doi.org/10.1111/j.1365-246X.2009.04416.x",
+      "fields": {
+        "author": "Di Giacomo, Domenico and Parolai, Stefano and Bormann, Peter and Grosser, Helmut and Saul, Joachim and Wang, Rongjiang and Zschau, Jochen",
+        "title": "Suitability of Rapid Energy Magnitude Determinations for Emergency Response Purposes",
+        "journal": "Geophysical Journal International",
+        "year": "2010",
+        "volume": "180",
+        "number": "1",
+        "pages": "361--374",
+        "doi": "10.1111/j.1365-246X.2009.04416.x"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/13_source.py:134",
+          "scripts/16_source_collapses.py:123",
+          "scripts/46_oracle_sourcespec.py:152",
+          "scripts/46_oracle_sourcespec.py:417"
+        ],
+        "seis.source.source_parameters": [
+          "scripts/13_source.py:148",
+          "scripts/16_source_collapses.py:126",
+          "scripts/46_oracle_sourcespec.py:154",
+          "scripts/46_oracle_sourcespec.py:418"
         ]
       }
     },
@@ -2036,7 +2028,7 @@
         "seis.locate.growclust.relocate": [
           "scripts/14_relocation.py:104",
           "scripts/45_oracle_relocation.py:131",
-          "scripts/45_oracle_relocation.py:351"
+          "scripts/45_oracle_relocation.py:345"
         ]
       }
     },
@@ -2062,7 +2054,7 @@
         "seis.locate.growclust.relocate": [
           "scripts/14_relocation.py:104",
           "scripts/45_oracle_relocation.py:131",
-          "scripts/45_oracle_relocation.py:351"
+          "scripts/45_oracle_relocation.py:345"
         ]
       }
     },
@@ -2086,8 +2078,11 @@
           "scripts/45_oracle_relocation.py:54"
         ],
         "seis.locate.hypodd.relocate": [
-          "scripts/14_relocation.py:115",
+          "scripts/14_relocation.py:116",
           "scripts/45_oracle_relocation.py:133"
+        ],
+        "seis.locate.hypodd.relocate_tables": [
+          "scripts/14_relocation.py:189"
         ]
       }
     },
@@ -2110,8 +2105,11 @@
           "scripts/45_oracle_relocation.py:54"
         ],
         "seis.locate.hypodd.relocate": [
-          "scripts/14_relocation.py:115",
+          "scripts/14_relocation.py:116",
           "scripts/45_oracle_relocation.py:133"
+        ],
+        "seis.locate.hypodd.relocate_tables": [
+          "scripts/14_relocation.py:189"
         ]
       }
     },
@@ -2135,8 +2133,8 @@
           "scripts/45_oracle_relocation.py:115"
         ],
         "seis.waveform.cluster": [
-          "scripts/14_relocation.py:170",
-          "scripts/45_oracle_relocation.py:247"
+          "scripts/14_relocation.py:172",
+          "scripts/45_oracle_relocation.py:239"
         ]
       }
     },
@@ -2160,8 +2158,8 @@
           "scripts/45_oracle_relocation.py:115"
         ],
         "seis.waveform.cluster": [
-          "scripts/14_relocation.py:170",
-          "scripts/45_oracle_relocation.py:247"
+          "scripts/14_relocation.py:172",
+          "scripts/45_oracle_relocation.py:239"
         ]
       }
     },
@@ -2181,8 +2179,11 @@
       },
       "uses": {
         "seis.locate.hypodd.relocate": [
-          "scripts/14_relocation.py:115",
+          "scripts/14_relocation.py:116",
           "scripts/45_oracle_relocation.py:133"
+        ],
+        "seis.locate.hypodd.relocate_tables": [
+          "scripts/14_relocation.py:189"
         ]
       }
     },
@@ -2200,8 +2201,8 @@
       },
       "uses": {
         "seis.waveform.cluster": [
-          "scripts/14_relocation.py:170",
-          "scripts/45_oracle_relocation.py:247"
+          "scripts/14_relocation.py:172",
+          "scripts/45_oracle_relocation.py:239"
         ]
       }
     }

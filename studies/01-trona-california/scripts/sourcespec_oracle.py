@@ -464,7 +464,8 @@ def averages(table, cfg):
     A parameter fixed in the fit (equal bounds) has an interval of zero in seis (PORTING.md,
     difference 25); SourceSpec's weighted mean cannot take intervals that are all zero (its
     `_weights` takes the smallest positive width), so an event's parameter whose intervals are all
-    zero is given to it without intervals, which it averages unweighted."""
+    zero is given to it without intervals, which it averages unweighted. A value without an upper bound
+    (Q where the interval of t* reaches 0) is left out before, as seis does (difference 33)."""
     rows = []
     for event, group in table[table.status == 0].groupby("event_id", sort=False):
         output = ssp_data_types.SourceSpecOutput()
@@ -480,6 +481,8 @@ def averages(table, cfg):
                     value = lower = upper = np.nan
                 if column in fixed:
                     lower = upper = np.nan
+                if np.isposinf(upper):
+                    value = lower = upper = np.nan
                 par[name] = ssp_data_types.SpectralParameter(name, value=value, lower_uncertainty=lower,
                                                              upper_uncertainty=upper)
             output.station_parameters[par.station_id] = par

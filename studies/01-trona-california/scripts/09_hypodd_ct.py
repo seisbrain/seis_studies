@@ -35,7 +35,7 @@ dt.to_pickle(OUT / "dt_ph2dt.pkl")
 t0 = time.time()
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
-    tab = hdd.relocate_tables(located, inv, model, differential_times=dt)
+    tab = hdd.relocate_tables(located, inv, model, differential_times=dt, solver="lsqr")
 print(f"hypoDD: {time.time() - t0:.1f} s")
 for x in w:
     print(type(x.message).__name__, str(x.message)[:300])

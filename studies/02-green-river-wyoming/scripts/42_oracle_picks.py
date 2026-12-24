@@ -44,7 +44,7 @@ from seis import core, pick  # noqa: E402
 from seis.core import geo, traveltime  # noqa: E402
 from seis.pick import seisbench as sb  # noqa: E402
 from common import (  # noqa: E402
-    DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, p_picks_with_phase, read_event_stream, tapered,
+    DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, one_sensor, p_picks_with_phase, read_event_stream, tapered,
     uuss_model)
 
 warnings.simplefilter("ignore")
@@ -103,9 +103,9 @@ for ev in H.index[H.time >= DETAIL_START]:
     st = read_event_stream(cid[ev])
     if st is None:
         continue
-    pk = sb.pick(model, st.select(channel="[HBE]H?"), **ARGS)
+    pk = sb.pick(model, one_sensor(st).select(channel="[HBE]H?"), **ARGS)
     mine.append(pk[["network", "station", "location", "channel", "phase_hint", "time", "strength"]].assign(event_id=ev))
-    out = oracle_model.classify(obspy.read(mseed(cid[ev])).select(channel="[HBE]H?"), **ARGS)
+    out = oracle_model.classify(one_sensor(obspy.read(mseed(cid[ev]))).select(channel="[HBE]H?"), **ARGS)
     codes = [p.trace_id.split(".") for p in out.picks]
     theirs.append(pd.DataFrame(dict(
         event_id=ev, network=[c[0] for c in codes], station=[c[1] for c in codes], location=[c[2] for c in codes],
@@ -207,6 +207,22 @@ def p_up(tr, t, other=False):
     return float((plus * mass).sum() / mass.sum()), on_sample
 
 
+def after_first_motion(x, fs, onset, sigma_t):
+    """Whether seis's rule for late picks holds (the docs of pick.polarity): in the 0.1 s before the expected
+    onset (10 pick uncertainties where that is longer) the trace has a peak or trough farther from the mean
+    of the noise before than 6 of its standard deviations, and than 0.3 of the next turning point."""
+    start = math.ceil((onset - max(0.1, 10 * sigma_t)) * fs - 1e-6)
+    at = math.floor(onset * fs + 1e-6)
+    noise = x[max(0, start - round(NOISE * fs)) : start]
+    away = x - noise.mean()
+    run, _, last = turning_steps(x)
+    following = last[run[at]] + 1
+    turns = last[np.unique(run[start - 1 : at])] + 1
+    turns = turns[(turns >= start) & (turns <= at)]
+    outward = np.sign(x[turns] - x[turns - 1]) == np.sign(away[turns])
+    return bool((outward & (np.abs(away[turns]) > max(6 * noise.std(), 0.3 * abs(away[following])))).any())
+
+
 def trace_of(st, net, sta, t):
     """The pick's trace by seis's rule: the station's vertical trace that holds the pick's time, of
     overlapping traces the one in which the pick is farthest from the ends (the first of equals)."""
@@ -224,9 +240,9 @@ for ev, g in picks[picks.event_id.isin(keep_ev) & (picks.phase_hint == "P")].gro
     st = read_event_stream(cid[ev])
     if st is None:
         continue
-    seis_st = tapered(seis.spool(st.select(channel="??Z")).detrend("time")).tr.filter("highpass", freq=1.0).load()
+    seis_st = tapered(seis.spool(one_sensor(st).select(channel="??Z")).detrend("time")).tr.filter("highpass", freq=1.0).load()
     # without network XH, as read_event_stream (data/SOURCE.md)
-    ob_st = preprocess_obspy(obspy.Stream([tr for tr in obspy.read(mseed(cid[ev])) if tr.stats.network != "XH"]))
+    ob_st = preprocess_obspy(one_sensor(tr for tr in obspy.read(mseed(cid[ev])) if tr.stats.network != "XH"))
     # (seis's records in ObsPy's order; the trace of no samples is not in seis's)
     ours = {}
     for tr in seis_st.to_obspy():
@@ -248,9 +264,14 @@ for ev, g in picks[picks.event_id.isin(keep_ev) & (picks.phase_hint == "P")].gro
         tr, equals = trace_of(ob_st, r.network, r.station, t)
         value, on_sample = p_up(tr, t) if tr is not None else (np.nan, False)
         other = p_up(tr, t, other=True)[0] if on_sample else np.nan
+        # seis gives up a decided polarity of a pick after the first motion
+        late = max(value, 1 - value) >= Q and after_first_motion(
+            np.asarray(tr.data, float), tr.stats.sampling_rate, t - tr.stats.starttime + OFFSET * SIGMA, SIGMA)
+        if late:
+            value, other = 0.5, 0.5 if on_sample else np.nan
         rows.append(dict(event_id=ev, resource_id=r.resource_id, network=r.network, station=r.station, time=r.time,
                          trace=tr.id if tr is not None else "", equally_good_traces=equals, p_up_check=value,
-                         window_on_sample=on_sample, p_up_other_side=other))
+                         window_on_sample=on_sample, p_up_other_side=other, after_first_motion=late))
 pre = pd.DataFrame(pre)
 chk = pd.DataFrame(rows)
 rerun = pd.concat(rerun, ignore_index=True)
@@ -306,6 +327,7 @@ polarity = dict(
     largest_p_up_difference=dict(tolerance=TOL, observed=float(chk.difference[both_m].max()),
                                  met=bool(chk.difference[both_m].max() <= TOL)),
     beyond_the_tolerance=int((chk.difference[both_m] > TOL).sum()),
+    after_the_first_motion=int(chk.after_first_motion.sum()),
     same_decisions=dict(observed=int(same.sum()), of=int(both_m.sum()), met=bool(same.all())),
     page=dict(seis=seis_page, check=check_page))
 preprocessing = dict(

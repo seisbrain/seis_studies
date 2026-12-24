@@ -2,20 +2,20 @@
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/16-magna-relocation/. The raw data is not included: the fetch scripts download it again, on the terms given in `data/SOURCE.md`.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit a7a89439b874649913c50de03e79bcd06cae4691; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 7b33ba50f331f06ae796c0f90014bcf1226708f7; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@a7a89439b874649913c50de03e79bcd06cae4691" matplotlib
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@7b33ba50f331f06ae796c0f90014bcf1226708f7" matplotlib
    ```
 
 2. Build the original programs the study compares seis with, its oracles: GrowClust, and `ph2dt` and `hypoDD` of HypoDD 2.1b. They are built from the seis sources at the same commit. seis vendors GrowClust with one change, its algorithm parameters read from an optional namelist instead of compiled in; it does not vendor HypoDD, which carries no licence: its `scripts/build_reference.sh` downloads the source from its upstream repository (commit fb40407) and compiles it for local use only; the build changes nothing in the source but its array dimensions (seis's `vendor/README.md`, "Modifications": `cmake/hypodd` only resizes array-dimension parameters). Do not redistribute the binaries. seis's HypoDD is a clean-room implementation, and these scripts only run the binaries. The build output is kept out of view, since compiler messages quote source lines (this needs CMake, Ninja, gfortran and a C compiler):
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src fetch -q origin a7a89439b874649913c50de03e79bcd06cae4691
-   git -C seis-src checkout a7a89439b874649913c50de03e79bcd06cae4691
+   git -C seis-src fetch -q origin 7b33ba50f331f06ae796c0f90014bcf1226708f7
+   git -C seis-src checkout 7b33ba50f331f06ae796c0f90014bcf1226708f7
    SEIS_HYPODD=ON bash seis-src/scripts/build_reference.sh > /dev/null 2>&1 || echo "the reference build failed"
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    ```
