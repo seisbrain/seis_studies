@@ -23,9 +23,9 @@ $PY scripts/02_picks.py           # data/picks/*.csv: the picks of each draw; re
 $PY scripts/03_baseline.py        # results/baseline_{model,events}.csv: stops if exact picks do not give the truth
 $PY scripts/04_invert.py          # results/{models,runs,delays}.csv, data/{hypocentres,fit}.parquet
 $PY scripts/05_locate.py          # results/locations.parquet (not committed)
-$PY scripts/06_compare.py         # results/{accuracy,coverage,layers,velocities,starts,told,mean_model,true_delays,hypocentres,warnings}.csv
+$PY scripts/06_compare.py         # results/{accuracy,coverage,delays_alone,layers,velocities,starts,told,refit,mean_model,true_delays,hypocentres,warnings}.csv
 $PY scripts/07_figures.py         # fig/
-$PY scripts/08_more_trials.py     # results/more_trials.csv: whether the default search ends at its best fit
+$PY scripts/08_more_trials.py     # results/more_trials.csv: what 100 trial models change, and how well the true velocities fit
 
 # The original programs.
 $PY scripts/40_velest.py          # results/oracle_velest{,_summary,_sums}.csv

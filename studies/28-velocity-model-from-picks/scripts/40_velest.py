@@ -5,7 +5,8 @@
 The same picks, first hypocentres and first models, with the control file of seis's oracle test
 (tests/velocity/velocity_helpers.py): 20 iterations, dampings of 1 for the velocities and 0.1 for
 the delays. The S picks weigh half as much as those of P, as seis is told that their errors are
-twice as large. The formats of VELEST hold names of 4 letters, and 0.01 km/s, 0.01 s and about 10 m.
+twice as large. The input of VELEST holds names of 4 letters, and 0.01 km/s, 0.01 s and about 10 m;
+it prints velocities to 0.001 km/s.
 Three kinds of picks:
 
     all     every pick, as in seis's run `default`, for every draw in both earths
@@ -15,15 +16,16 @@ Three kinds of picks:
 
 seis lets a wrong pick count less and adds to the uncertainties what the layers cannot explain;
 VELEST does neither. So they should agree best on `random` in the earth of layers: within TOLERANCE
-of seis's stated errors, as that test asks. Where they do not, one of them may have stopped at a
-poorer fit. To see which, seis is run on `random` once more with VELEST's velocities held, and the
-sum that seis minimises (`running.total`) is compared. Where VELEST's is lower, seis also runs with
-100 trial models in place of 20. SEIS_BIN_DIR is the folder of the programs that seis's
+of seis's stated errors. Where they do not, one of them may have stopped at a poorer fit. So on
+`random` VELEST also starts from seis's result: if it stays there, where it started made the
+difference. And seis runs once more with VELEST's velocities held, to compare the sum that seis
+minimises (`running.total`). Where VELEST's is lower, seis also runs with 100 trial models in place
+of 20. SEIS_BIN_DIR is the folder of the programs that seis's
 scripts/build_reference.sh builds.
 
 Writes results/oracle_velest.csv, a row for each layer and run, results/oracle_velest_summary.csv,
 the errors of both programs against the truth and the distance between them in seis's stated errors,
-and results/oracle_velest_sums.csv, the sums, with the warnings of seis.
+and results/oracle_velest_sums.csv, the sums and the runs from seis's result, with the warnings of seis.
 """
 
 import itertools
@@ -49,7 +51,7 @@ STUDY = Path(__file__).resolve().parents[1]
 ITERATIONS, VTHET, STATHET = 20, 1.0, 0.1
 S_WEIGHT = case.PICKS["error"]["P"][0] / case.PICKS["error"]["S"][0]  # of S picks beside P: seis is told their errors
 CHECKED = min(case.DRAWS, int(os.environ.get("CHECKED", 2)))
-TOLERANCE = 3.0  # of seis's stated errors: that of its oracle test (tests/oracle_tests/test_velocity.py)
+TOLERANCE = 3.0  # of seis's stated errors, as in its oracle test (tests/oracle_tests/test_velocity.py)
 NUMBER = r" +(-?\d+\.\d+)"
 stations = pd.read_csv(STUDY / "results" / "stations.csv")
 events = pd.read_csv(STUDY / "results" / "events.csv")
@@ -137,9 +139,11 @@ for earth, draw in itertools.product(("layers", "3d"), range(1, CHECKED + 1)):
         located, _ = running.quietly(running.hypo.locate, picks, stations, first)
         taken = located.select(running.chosen(located))
         model, late, out, fit, row = running.invert(taken, stations, first)
-        answers[earth, draw, name] = first, taken, (model, late, fit), {"P": row["p_unexplained"], "S": row["s_unexplained"]}, row["warnings"]
+        renamed = taken.picks.rename(columns={"phase_hint": "phase"})
+        again = velest(running.origins(out), renamed, model.vp, model.vs)
+        answers[earth, draw, name] = first, taken, (model, late, fit), {"P": row["p_unexplained"], "S": row["s_unexplained"]}, row["warnings"], again
         jobs.append((dict(earth=earth, draw=draw, first=name, data="random"), running.origins(taken),
-                     taken.picks.rename(columns={"phase_hint": "phase"}), model[KEEP], errors(running.origins(out), events, case.to_xy)))
+                     renamed, model[KEEP], errors(running.origins(out), events, case.to_xy)))
 with ThreadPoolExecutor(4) as pool:
     done = list(pool.map(one, jobs))
 
@@ -150,8 +154,7 @@ found = models[models.failed == ""]
 true = dict(zip(("vp", "vs"), (dict(zip(case.TOPS, v)) for v in case.mean_by_depth())))
 v = pd.concat([found[[*key, "data"]].assign(
     velest=100 * (found[f"{w}_velest"] / found.depth.map(true[w]) - 1).abs(), seis=100 * (found[w] / found.depth.map(true[w]) - 1).abs(),
-    # (VELEST prints 0.01 km/s)
-    apart=(found[f"{w}_velest"] - found[w]).abs() / np.hypot(found[f"{w}_uncertainty"], 5.0)) for w in true])
+    apart=(found[f"{w}_velest"] - found[w]).abs() / found[f"{w}_uncertainty"]) for w in true])
 h = pd.concat([x for _, x in done if x is not None])
 h = h.assign(depth_error_velest=h.depth_error_velest.abs(), depth_error=h.depth_error.abs())
 
@@ -174,13 +177,15 @@ table.round(3).to_csv(STUDY / "results" / "oracle_velest_summary.csv", index=Fal
 print(table.round(2).to_string())
 
 rows = []
-for (earth, draw, name), (first, taken, (model, late, fit), extra, warned) in answers.items():
+for (earth, draw, name), (first, taken, (model, late, fit), extra, warned, again) in answers.items():
     theirs, apart = (t[(t.data == "random") & (t.earth == earth) & (t.draw == draw) & (t["first"] == name)] for t in (found, v))
     held, late_held, _, fit_held, _ = running.invert(taken, stations, running.layers(theirs.vp_velest.to_numpy(), theirs.vs_velest.to_numpy()),
                                                      vp_uncertainty=0.0, vs_uncertainty=0.0)
     own = taken.picks.set_index("resource_id").uncertainty
+    from_seis = np.abs(np.r_[again[0] - model.vp, again[1] - model.vs]) / np.r_[model.vp_uncertainty, model.vs_uncertainty]
     row = dict(earth=earth, draw=draw, first=name, apart_largest=apart.apart.max(), within=(apart.apart <= TOLERANCE).sum(), warnings=warned,
-               sum_seis=running.total(model, first, late, fit, own, extra), sum_velest=running.total(held, first, late_held, fit_held, own, extra))
+               sum_seis=running.total(model, first, late, fit, own, extra), sum_velest=running.total(held, first, late_held, fit_held, own, extra),
+               largest_from_seis=from_seis.max(), within_from_seis=(from_seis <= TOLERANCE).sum())
     if row["sum_velest"] < row["sum_seis"]:
         more, late_more, _, fit_more, _ = running.invert(taken, stations, first, n_trials=100)
         row["sum_seis_100"] = running.total(more, first, late_more, fit_more, own, extra)

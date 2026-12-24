@@ -10,6 +10,8 @@ run returns, with the uncertainties of the picks in the default run.
     truth     the true mean velocities held, delays and hypocentres sought: a lower sum than that
               of 20 or 100 proves the same
 
+If neither is lower, that does not prove that the lowest minimum was found.
+
 For the first CHECKED draws, both earths and all first models. Writes results/more_trials.csv.
 """
 

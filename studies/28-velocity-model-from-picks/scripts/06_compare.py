@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The tables: how near the models are, whether their errors say so, and what the locations gain.
 
-Writes results/{accuracy,coverage,layers,velocities,starts,told,mean_model,true_delays,
-hypocentres,warnings}.csv. In the locations `network` is all groups of events but those outside the network.
+Writes results/{accuracy,coverage,delays_alone,layers,velocities,starts,told,refit,mean_model,
+true_delays,hypocentres,warnings}.csv. In the locations `network` is all groups of events but those outside the network.
 """
 
 import sys
@@ -61,7 +61,13 @@ told = pd.DataFrame({
     "error": (g.found["default"] - true).abs(), "stated": g.stated["default"],
     "random halves": (g.found["half 1"] - g.found["half 2"]).abs() / 2, "west and east": (g.found["west"] - g.found["east"]).abs() / 2,
     "error, tops": (g.found["tops"] - true).abs(), "stated, tops": g.stated["tops"]}).div(true, axis=0) * 100
-told.groupby(["wave", "depth"], sort=False).median().round(2).reset_index().to_csv(RESULTS / "told.csv", index=False)
+told.groupby(["wave", "depth"], sort=False).median().round(3).reset_index().to_csv(RESULTS / "told.csv", index=False)
+
+# A second run without the picks that the first left more than case.WRONG_PICK off: how many of the
+# velocities it moved by more than their stated error
+c = v[v.run.isin(["default", "clean"])].pivot(index=["earth", "first", "draw", "wave", "depth"], columns="run", values=["found", "stated"])
+moved = (c.found["clean"] - c.found["default"]).abs() > c.stated["default"]
+moved.groupby(level=["earth", "first"]).agg(velocities="size", moved="sum").reset_index().to_csv(RESULTS / "refit.csv", index=False)
 
 # Other ways to take the mean of the 3D earth: straight down under the stations, under those beside
 # the basin (less than 1 km of sediments), and along the straight lines between events and stations
@@ -124,5 +130,13 @@ t = running.error_ratios(pd.read_parquet(RESULTS / "locations.parquet"))
 t = pd.concat([t, t[t.group != "outside"].assign(group="network")])
 by = ["earth", "program", "first", "with", "group"]
 accuracy(t, by).round(3).to_csv(RESULTS / "accuracy.csv", index=False)
+
+# What the delays do on their own: the median errors (m) of each draw with the inverted model alone,
+# and with its delays
+a = t[(t.earth == "3d") & t["with"].isin(["inverted", "inverted+delays"]) & t.group.isin(["network", "outside"])]
+a = a.assign(epicentre=a.horizontal_error, depth=a.depth_error.abs(), way=a["with"].map({"inverted": "alone", "inverted+delays": "with_delays"}))
+a = a.groupby(["group", "program", "first", "draw", "way"])[["epicentre", "depth"]].median().unstack("way")
+a.columns = ["_".join(c) for c in a.columns]
+a.round(1).reset_index().to_csv(RESULTS / "delays_alone.csv", index=False)
 pd.concat([coverage(t[t.group.isin(["network", "outside"])], f"{what}_ratio", by).assign(what=what) for what in ("epicentre", "depth")]).round(4).to_csv(
     RESULTS / "coverage.csv", index=False)

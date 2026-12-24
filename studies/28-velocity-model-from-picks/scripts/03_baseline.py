@@ -3,10 +3,11 @@
 """The baseline that must work: an earth of layers, their tops known, and picks without errors.
 
 The inversion must give its velocities within VELOCITY from every first model, and NonLinLoc with
-the true layers the 60 events that are only located within MEDIAN (their median), or something in
-the study is wrong: it stops. For this the picks are stated as what they are, exact (to 1 ms). The
-same picks stated as good to 0.05 s are run beside it: then the first model counts as knowledge
-too, and holds back a layer that the picks see badly. Hypoinverse is run with the stations where
+the true layers the 48 events under and near the network that are only located within MEDIAN (their
+median), or something in the study is wrong: it stops. For this the picks are stated as what they
+are, exact (to 1 ms). In its first form this check had them stated as good to 0.05 s, and failed:
+then the first model counts as knowledge too, and holds back a layer that the picks see badly. That
+run is kept beside it. Hypoinverse is run with the stations where
 they are and all at the height of the highest: it puts those of an event at one height, so the
 hills cost it something even with the right model. Writes results/baseline_{model,events}.csv.
 """
