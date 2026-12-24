@@ -78,7 +78,7 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 - **Don't trust the stated errors when the model is wrong.** To hold 68\ % of the epicentres, Hypoinverse's would have to be 4.7 times as large here and NonLinLoc's 2.9 times. That is no factor to multiply by: in study 25 it was 1.9 to 2.5 for Hypoinverse. Of 715 locations more than 5 km off, with all models and mostly outside the network, 687 had no warning.
 - **Right layers are not enough.** In [study 25](studies/25-continuous-records/index.qmd), with these but unknown station delays, Hypoinverse's epicentres were a median 0.5 km off, and its error held 17 and 26\ % of them.
-- **With stations underground, as in a mine, take NonLinLoc, and not with its defaults.** Hypoinverse puts all stations at one height: it placed 184 of 200 events from below a mined-out panel above it. With NonLinLoc's defaults 199 of 200 events above the panel came out above the ground ([study 30](studies/30-mine/index.qmd#data) has settings that work).
+- **With stations underground, as in a mine, take NonLinLoc, and not with its defaults.** Hypoinverse puts all stations at one height: it placed 184 of 200 events from below a mined-out panel above it, NonLinLoc none. With NonLinLoc's defaults, and stations at the surface, 199 of 200 events above the panel came out above the ground ([study 30](studies/30-mine/index.qmd#data) has settings that work).
 - **These numbers may change** when the studies run again: Hypoinverse now takes a layered model's depths as below sea level, and NonLinLoc searches exactly to its limits.
 
 ## Relocation {#relocation}
