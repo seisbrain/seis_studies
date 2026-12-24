@@ -34,15 +34,21 @@ You have a cable over a soft basin, a few stations, and the same shots and small
 
 ## Summary
 
-- **A curve can be twice too fast and look sure.** Where the waves came in over the thin end of the basin, the velocities picked were 103 to 104 % too high (median), with a stated error of 1 to 2 %. None of the truths lay inside it. The stated error is about the peak that was picked. It does not say whether that peak is the right wave.
-- **The way in decides, not the slope.** Over the same sloping floor, waves from the other side gave curves within 1.6 % (200 m of cable) and 0.7 % (400 m).
-- **A blow on the soft ground cured it:** within 1.0 % on both sides, out to the edges of the basin.
-- **Two blows show it.** Wherever two curves of one stretch differed by more than 10 %, one was wrong, and it was the faster one. Warnings and jumps between neighbours did not tell.
-- **How deep the cable sees:** a third of the length of its stretch is the longest wave, and half of that the depth. So 200 m saw 32 m, and 400 m at best 63 m. The basin is 60 m deep, and 15 m at its thin end. No profile showed the floor.
-- **The hill** of 20 m hardly mattered: on it and at its foot the curves were 1.3 to 1.7 % off (median, 400 m), against 0.8 % at most on flat rock.
-- **Edges** of the basin were found within 13 m, in every draw.
-- **Stations** gave the depth within 11 to 18 % (median) with a velocity from the blow on the soft ground. Without the cable it lay anywhere from 20 % too shallow to 71 % too deep.
-- **Strain overstates the basin** against the rock 1.6 times for blows and 2.3 times for earthquakes (medians).
+**If you have a cable over soft ground:**
+
+- **Strike on the soft ground itself.** One such blow gave the right curve within 1.0 % (median) on both sides of it, out to the edges of the basin.
+- **Or strike from both ends and compare.** Where the two curves differ by more than 10 %, one is wrong. Here it was the faster one every time, and there is a [reason](#signs) for it.
+- **Otherwise:** where the waves came in from the rock over the thin end of the basin, the curves were 103 to 104 % too fast, with a stated error of 1 to 2 %. With such a curve a station's depth came out at 66 to 72 m where the floor is at 30 m.
+- **No warning shows it.** The stated error is about the peak that was picked. It does not say whether that peak is the right wave.
+
+**What else came out:**
+
+- **How deep the cable sees:** the longest wave picked is a third of the stretch, and a profile reaches down to half of that. So 200 m saw 32 m, and 400 m at best 63 m. The basin is 60 m deep, and 15 m at its thin end. No profile showed the floor.
+- **The hill** of 20 m hardly mattered: 1.7 % at most, against 0.8 % on flat rock (medians).
+- **The edges** of the basin were found within 13 m, in every draw.
+- **Strain overstates the basin** against the rock, 1.6 times for blows and 2.3 times for earthquakes (medians).
+
+This is one shape of basin, in two dimensions, with noise that is random and equally strong all along the cable but for one loose stretch.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SPECFEM2D 8.1.0, CPS 3.30 — agrees within tolerance
@@ -71,7 +77,13 @@ The noise and the places are drawn 10 times, the same for all grounds.
 
 **It is a section, not a volume.** Blows and earthquakes are lines, and the basin goes on for ever across the section. So there are no waves from the side, no Love waves and no focusing in the third direction. Speeds of waves hold, and so do ratios between places for the same wave. Absolute amplitudes and magnitudes are left out. Waves of a line keep their strength along the surface, so real records are noisier far from the blow.
 
-**Checks.** Before anything else, three things had to hold ([`results/data_check.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/data_check.csv), [`results/baseline.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/baseline.csv)):
+**Checks.** Before anything else, flat layers without noise had to give the exact curves within 3 %: they did within 0.2 to 0.3 % (median). Finer elements and edges further away had to change the strain by 2 % at most. The second check failed at first:
+
+- **The edges were too near at first.** With 2 km of rock beside the cable and 2.5 km below, waves came back from the edges, and the strain was 6.7 % off (median). Now there are 8 km beside the cable for blows, and 11 km beside and 7 km below for events. The picks changed by only 0.04 % (median) from the old section to the new one.
+- **The pulse of the events was changed too.** A slip that stays gives long waves that the edges send back, and a real sensor does not record them. So the pulse is now weak below 0.7 Hz. All stations see the same pulse, so their ratio is still that of the grounds. With the edges further away still it changes by 0.3 % (median) and 1.4 % at most between 0.8 and 2 Hz, where the peaks of the basin are. Below 0.6 Hz it changes by up to 15 %; the depths in [section 5](#depth) rest on peaks at 0.9 Hz and above.
+
+::: {.callout-note collapse="true"}
+## The checks one by one
 
 | Check | Allowed (median) | Found |
 |---|---|---|
@@ -79,10 +91,10 @@ The noise and the places are drawn 10 times, the same for all grounds.
 | Strain with each element cut into four: blow over basin and hill | 2 % | @@HALF1 |
 | The same: event over flat rock, which crosses the coarse elements | 2 % | 0.1 % |
 | Strain with every edge 1.5 times as far away: blow, basin and hill | 2 % | 0.2 % |
-| The same: event | 2 % | @@WIDE2 |
+| The same: event | 2 % | 1.2 %, and 10 % at the worst channel |
 
-- **The edges were too near at first.** With 2 km of rock beside the cable and 2.5 km below, waves came back from the edges, and the strain was 6.7 % off (median). Now there are 8 km beside the cable for blows, and 11 km beside and 7 km below for events. The picks changed by only 0.04 % (median) from the old section to the new one.
-- **The pulse of the events was changed too.** A slip that stays gives long waves that the edges send back, and a real sensor does not record them. So the pulse is now weak below 0.7 Hz. All stations see the same pulse, so their ratio is still that of the grounds. It moves by @@RATIO with the edges further away.
+From [`results/data_check.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/data_check.csv) and [`results/baseline.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/baseline.csv).
+:::
 
 **The user** follows seis's guides with their defaults ([`scripts/observed.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/scripts/observed.py)). Stretches of 200 and of 400 m are moved along the cable in steps of 50 m. For each: `dispersion_phase_shift` of the two blows at the nearer end, `pick_dispersion`, and `invert_dispersion` with 1 % added to the errors of the curve, as the guide does. The start model is 1.1 times the phase velocity at a third of its wavelength, as seis's page on surface waves describes.
 
@@ -125,20 +137,9 @@ The numbers are those of the sections below, whose callouts compare them with ot
 
 **Up to the middle, all is well.** With the blows of the left end the curves are within 1.1 % (200 m of cable) and 0.6 % (400 m) over the level floor.
 
-**From 1,000 m on, the blows of the right end are the nearer ones, and the curves are twice too fast.** To tell the slope from the way in, the same stretches were measured with the blows of either end, and with the one on the soft ground:
+**From 1,000 m on, the blows of the right end are the nearer ones, and the curves are twice too fast.** Is it the slope, or the way in? The same stretches over the sloping floor were measured with the blows of the other end and with the one on the soft ground. Both gave the right curve, so it is the way in. None of the truths lay inside the stated error of the wrong curves; for the right ones 28 to 58 % did.
 
-| Sloping floor, basin alone | Stretch | Stretches with a curve | Median off | Stated | Truth inside the stated error |
-|---|---|---|---|---|---|
-| Waves run toward the thin end, from beyond the steep side | 200 m | 39 % | 1.6 % | 2.2 % | 58 % |
-| | 400 m | 64 % | 0.7 % | 0.8 % | 58 % |
-| Waves come in over the thin end | 200 m | 42 % | 104 % | 2.0 % | 0 % |
-| | 400 m | 62 % | 103 % | 1.2 % | 0 % |
-| Waves run toward the thin end, from the blow on the soft ground | 200 m | 100 % | 0.9 % | 1.0 % | 57 % |
-| | 400 m | 100 % | 1.0 % | 0.4 % | 28 % |
-
-: {tbl-colwidths="[36,12,14,12,12,14]"}
-
-With the hill beside the basin the picture is the same: 118 % and 105 % over the thin end, 0.8 % and 0.9 % from the soft ground ([`by_distance.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/by_distance.csv)).
+Not every stretch gives a curve: over the sloping floor 39 to 64 % did with the blows beyond the ends, and all did with the blow on the soft ground. With the hill beside the basin the errors are the same: 118 % and 105 % over the thin end, 0.8 % and 0.9 % from the soft ground ([`by_distance.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/by_distance.csv)).
 
 ![One stretch of 400 m around 900 m, over basin and hill, by the blows of either end. Dark: what the image shows. Lines: the true curves of the ground below the middle.](fig/ends.png){#fig-ends fig-alt="Two panels of phase velocity over frequency. With the blows of the left end the picked points lie on the lowest true curve at 240 m/s between 3.5 and 5.3 Hz. With those of the right end they lie at 460 to 570 m/s between 5 and 7 Hz, on the curve of the third mode, while the lowest curve shows only a faint spot."}
 
@@ -168,16 +169,13 @@ Five things that a user could look at, without the truth. A curve counts as wron
 | The profile has a second mode where the image shows little | 208 of 223 | 942 of 962 | None |
 | `PoorFitWarning` from the picker | 30 of 329 | 149 of 1,986 | None |
 
-**Two curves of one stretch** are the sign that works:
+**Two curves of one stretch** are what works. Both ends gave a curve in 920 cases. In 126 the two differed: each time one was wrong, and the slower one right. In the other 794 both were right. The blow on the soft ground, beside those beyond the ends, differed in 180 of 410 cases, one wrong each time, and in the other 230 both were right.
 
-| Two curves from | Stretches with both | Differ by more than 10 % | ... one of them wrong | ... the slower one right | Agree | ... both right |
-|---|---|---|---|---|---|---|
-| the blows of the two ends | 920 | 126 | 126 | 126 | 794 | 794 |
-| the blow on the soft ground and those beyond the nearer end | 410 | 180 | 180 | 180 | 230 | 230 |
+**These are not 920 trials.** They are 104 stretches in up to 10 draws of the noise, over the same waves, and neighbours overlap. Only 20 share no cable, 5 of them among the 18 that differ. For the blow on the soft ground it is 44 stretches, 12 apart, and 7 of the 21 that differ. All that differ belong to one basin ([`sign_ends.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/sign_ends.csv)).
 
 - **Why the slower one:** at a given frequency the fundamental mode is the slowest wave on ground like this, and what is picked by mistake is a higher mode, which is faster. So it is not a matter of this basin only.
 - **When it fails:** when the slow pick is noise, or when a stiff layer lies on a softer one. There the slowest wave need not be the one you want.
-- **Its limit:** only 60 of the 329 wrong curves had a second one from the far end of the cable. The slow wave does not carry that far. The blow on the soft ground gave a second curve for 180 of 329.
+- **Its limit:** only 60 of the 329 wrong curves had a second one from the far end of the cable. The slow wave does not carry that far. The blow on the soft ground gave a second curve for 180.
 
 **The others don't help.** A jump between neighbours marks only the place where the wrong part begins. The second mode of the profile flags nearly every curve, right or wrong. `PoorFitWarning` came for 9 % of the wrong curves and for 8 % of the right ones.
 
@@ -191,16 +189,7 @@ The signs are looked at with seis alone, as a user would ([`sign_counts.csv`](ht
 
 The S velocities by depth are as good as the curves: over the level floor 4 % off (median) from the blows of the left end, and 103 % (200 m) and 53 % (400 m) over the sloping floor from those of the right end. Here the stated errors are wide, 34 to 37 %. They hold 98 % of the truths over the level floor, and 12 to 33 % where the curve is of the wrong wave ([`profile_errors.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/profile_errors.csv)).
 
-**The depth of the basin was not found.** A profile reaches down to half its longest wave:
-
-| Blow | Stretch | Profile ends at | The floor there |
-|---|---|---|---|
-| Beyond the steep side, level floor | 200 m | 32 m | 60 m |
-| Beyond the steep side, level floor | 400 m | 34 m: the longer waves of the slow curve were not picked | 60 m |
-| On the soft ground, level floor | 400 m | 61 to 63 m | 60 m |
-| On the soft ground, sloping floor | 400 m | 20 to 29 m | 22 to 34 m |
-
-The best case, the blow on the soft ground with 400 m of cable, ends just at the floor. Its lowest layer is 1.5 times as fast as the top there, but on the endless layer it is that too, at 61 m, because the profile ends there: the length of the waves sets this depth, not the ground. To see a floor at 60 m, the waves should be some 200 m long, which takes 600 m of cable on soft ground that is level all along. This basin has no room for that beside a blow.
+**The depth of the basin was not found.** A profile reaches down to half its longest wave. With the blows beyond the ends that is 32 to 34 m over the level floor, whether the stretch is 200 or 400 m: the longer waves of the slow curve were not picked. With the blow on the soft ground and 400 m it is 61 to 63 m, just at the floor of 60 m. The lowest layer is 1.5 times as fast as the top there. It is that on the endless layer too, at 61 m, because the profile ends there: the length of the waves sets this depth, not the ground. To see a floor at 60 m, the waves should be some 200 m long, which takes 600 m of cable on soft ground that is level all along. This basin has no room for that beside a blow.
 
 **The stations help.** The two earthquakes shake the soft ground more than the rock, most of all at one frequency, and depth = S velocity / (4 × frequency). Without the cable the velocity is a guess, here 180 to 360 m/s for soft soil. With it, it is that of the top 30 m of the nearest profile:
 
@@ -222,12 +211,9 @@ Of 593 velocities all are those of the original within 0.01 %, and the largest d
 
 A blow's waves run on, and an edge sends a part of them back. On the image of wavenumber against frequency (`dft` over distance and time) the two lie on opposite sides, so each can be brought back alone (`idft`). The edge is where the waves that come back end.
 
-| Edge | From the blows | Found in | Off by |
-|---|---|---|---|
-| Steep, at 400 m | left end | 10 of 10 draws | 2.5 to 12.5 m |
-| Thin end, 15 m deep, at 1,500 m | right end | 10 of 10 draws | 2.5 to 7.5 m |
+Both edges were found in all 10 draws, over both grounds with the basin: the steep one at 400 m within 2.5 to 12.5 m, the thin end at 1,500 m, still 15 m deep, within 7.5 m.
 
-With the hill the results are the same within 5 m. No edge was found on the grounds without one ([`edges.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/edges.csv)). Not tried: a basin that thins out to nothing.
+No edge was found on the grounds without one ([`edges.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/edges.csv)). Not tried: a basin that thins out to nothing.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — the rule for the edge is this study's own
@@ -237,18 +223,9 @@ With the hill the results are the same within 5 m. No edge was found on the grou
 
 ## 7. Strain is not motion {#strain}
 
-For one wave, strain is the velocity of the ground divided by the speed of the wave. A slow wave strains more for the same motion, so a cable makes soft ground look stronger than it is. Largest strain and largest velocity along the cable, basin over rock (medians of 10 draws, basin alone):
+For one wave, strain is the velocity of the ground divided by the speed of the wave. A slow wave strains more for the same motion, so a cable makes soft ground look stronger than it is. Take the largest strain, basin over rock, and the largest velocity at the same places. The first ratio is 1.3 to 1.9 times the second for the four blows, and 2.2 and 2.3 times for the two earthquakes (medians of 10 draws, basin alone).
 
-| Source | Motion | Strain | Strain over motion | Strain times the picked speed |
-|---|---|---|---|---|
-| Blow 75 m left of the cable | 5.7 | 8.5 | 1.5 | 5.3 |
-| Blow 175 m left | 5.8 | 7.7 | 1.3 | 5.9 |
-| Blow 75 m right | 1.0 | 1.7 | 1.7 | 0.8 |
-| Blow 175 m right | 1.0 | 1.8 | 1.9 | 0.9 |
-| Earthquake below | 1.7 | 4.0 | 2.3 | 2.1 |
-| Earthquake to the left | 4.2 | 9.4 | 2.2 | 5.4 |
-
-It is less than the ratio of the two speeds, near 4, because what shakes hardest in the basin is not always the slow wave. Multiplying by the picked speed brings the ratio back to within 30 % of the motion ([`strain_motion.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/strain_motion.csv)).
+It is less than the ratio of the two speeds, between 3 and 4, because what shakes hardest in the basin is not always the slow wave. Multiplying by the picked speed brings the ratio back to within 30 % of the motion ([`strain_motion.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/strain_motion.csv)).
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — a ratio of two records of the same run

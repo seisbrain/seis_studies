@@ -14,7 +14,8 @@ of the wrong wave if its median is more than WRONG off the truth.
 
 Reads data/{curves,profiles}.csv, data/observed/ and results/{stretches,true_curves}.csv. Writes
 results/signs.csv (each ground, draw and stretch), results/sign_counts.csv and results/sign_ends.csv (stretches
-with two curves: how many differ, and in how many of those one is wrong and the slower one right).
+with two curves: how many differ, and in how many of those one is wrong and the slower one right; and how
+many stretches these are when draws, and stretches that share cable, are not counted).
 """
 
 import sys
@@ -34,6 +35,18 @@ from seis.core import velocity  # noqa: E402
 STUDY = Path(__file__).resolve().parents[1]
 APART, JUMP, HEIGHT, WRONG = 0.1, 1.5, 0.5, 20.0
 SIGNS = ["warning", "ends", "inside", "neighbour", "second"]
+
+
+def apart(g):
+    """How many of these stretches of cable there are, the draws not counted, and how many that share no cable."""
+    places, alone = 0, 0
+    for (_, window), h in g.groupby(["ground", "window"]):
+        last = -np.inf
+        for x in sorted(h.x.unique()):
+            places += 1
+            if x - window / 2 >= last:
+                alone, last = alone + 1, x + window / 2
+    return places, alone
 
 
 def second_mode(records, start, end, profile):
@@ -104,7 +117,9 @@ def main():
         for name, g in out[out[sign].notna()].groupby("ground"):
             first, second, slower = (g[c].abs() <= WRONG for c in ("off", f"other_off_{sign}", f"slower_off_{sign}"))
             differ = g[sign].astype(bool)
-            pairs.append(dict(sign=sign, ground=name, pairs=len(g), differ=differ.sum(), one_wrong=(differ & (first != second)).sum(),
+            places, differ_places = apart(g), apart(g[differ])
+            pairs.append(dict(sign=sign, ground=name, pairs=len(g), stretches=places[0], stretches_apart=places[1],
+                              differ_stretches=differ_places[0], differ_apart=differ_places[1], differ=differ.sum(), one_wrong=(differ & (first != second)).sum(),
                               both_wrong=(differ & ~first & ~second).sum(), slower_right=(differ & slower).sum(),
                               agree=(~differ).sum(), agree_both_right=(~differ & first & second).sum()))
     pairs = pd.DataFrame(pairs)
