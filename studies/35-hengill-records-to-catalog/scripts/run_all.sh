@@ -2,7 +2,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 # Run the whole study: fetch, pick, associate, locate, compare, check, draw, then record the environment.
-# A small run, two hours of the first day: DAYS=2020-02-09 HOURS=7-9 bash scripts/run_all.sh
+# A small run, two hours of the first day (REPRODUCE.md): DAYS=2020-02-09 HOURS=7-9 bash scripts/run_all.sh
 #
 #   scripts/run_all.sh          (PYTHON=... chooses the interpreter; default python)
 #
@@ -23,6 +23,7 @@ $PY scripts/06_extra.py      # results/{kept_out,magnitude_shift}.csv
 $PY scripts/07_velocity.py   # results/{velocity,velocity_runs}.csv
 $PY scripts/08_figures.py    # fig/
 $PY scripts/09_held_velocities.py  # results/held_velocities.csv: a fault of seis, repaired since
+$PY scripts/10_known_model.py  # results/known_model.csv: made-up times in the published model, inverted like the picks
 
 # The oracles: SeisBench, PyOcto, Hypoinverse, NonLinLoc, GrowClust and HypoDD on the inputs that seis got.
 $PY scripts/40_oracles.py    # results/oracles.json

@@ -35,7 +35,7 @@ def events(picks, **options):
 
 
 def smallest(picker, options):
-    """The smallest number of picks an event with at most one chance event in 1 / CHANCE found, over both days."""
+    """The smallest number of picks an event with at most one chance event in 1 / CHANCE found, over both days; the largest tried if none has."""
     rows = []
     for n in TRIED[::-1]:
         chance = found = 0
@@ -49,7 +49,7 @@ def smallest(picker, options):
         if chance > CHANCE * found:
             break
     allowed = [r["min_picks"] for r in rows if r["from_moved_picks"] <= CHANCE * r["found"]]
-    return rows, min(allowed)
+    return rows, min(allowed, default=TRIED[-1])
 
 
 chance, chosen, said = [], [], []

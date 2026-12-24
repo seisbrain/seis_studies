@@ -1,9 +1,9 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """The second part: the 1D model from the operator's picks of 20 months, from two start models and from two halves of
-the events, against the published one.
+the events, against the published one. An inversion of its own, with other events and settings than the authors'.
 
-VELEST, with which its authors made it, gets the same picks. Writes results/{velocity,velocity_runs}.csv and data/measured/velocity.pkl."""
+VELEST, with which they made theirs, gets the same picks. Writes results/{velocity,velocity_runs}.csv and data/measured/velocity.pkl."""
 
 import pickle
 import sys

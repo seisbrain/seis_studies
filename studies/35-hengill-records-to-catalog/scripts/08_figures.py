@@ -12,7 +12,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import records as r  # noqa: E402
-from case import BEST, CENTRE, CHAINS, DATA, DAYS, M_LAT, M_LON, MEASURED, OUT  # noqa: E402
+from case import BEST, CENTRE, CHAINS, DATA, DAYS, M_LAT, M_LON, MEASURED, OUT, span  # noqa: E402
 from figures import THEMES, colour, save_figure  # noqa: E402
 
 BLUE = {"light": "#1f68bc", "dark": "#5894e0"}
@@ -57,7 +57,9 @@ def places():
     # the operator's events as the paper gives them, under CC0
     theirs = pd.read_csv(DATA / "figshare" / "catalogue_manual.csv", sep=r"\s+", skiprows=1, header=None,
                          names=["day", "time", "latitude", "longitude", "depth", "magnitude", "rms"])
-    theirs = theirs[theirs.day == day].assign(depth=lambda t: 1000 * t.depth)
+    begin, end = span(day)
+    when = pd.to_datetime(theirs.day + " " + theirs.time.str.rstrip("Z"))
+    theirs = theirs[(when >= begin) & (when < end)].assign(depth=lambda t: 1000 * t.depth)
     lists = {"operator": theirs, "located": r.origins(best["located"]), "relocated": r.origins(best["relocated"])}
     rows = []
     for of, o in lists.items():
@@ -95,7 +97,7 @@ def velocities():
 
 def draw_velocities(t, theme):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 4.2), sharey=True, layout="constrained")
-    looks = [("published", "", BLUE[theme], "-", 2.4), ("start of the authors", "start", THEMES[theme]["muted"], ":", 1.6),
+    looks = [("published", "", BLUE[theme], "-", 2.4), ("start: Tryggvason et al.", "start", THEMES[theme]["muted"], ":", 1.6),
              ("seis", "seis", colour("seis", theme), "-", 2.0), ("VELEST, same start", "velest", colour("hypodd", theme), "--", 1.6)]
     depth = np.append(t.depth.to_numpy(), 7600.0) / 1000
     for ax, v, title in zip(axes, ("vp", "vs"), ("P velocity", "S velocity"), strict=True):

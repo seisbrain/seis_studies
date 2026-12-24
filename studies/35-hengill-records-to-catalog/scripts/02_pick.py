@@ -21,7 +21,7 @@ from seis import pick  # noqa: E402
 def slow(patch, zero):
     """The record as if its samples were twice as far apart, and its time twice as long after `zero`."""
     time = patch.get_coord("time")
-    return seis.Patch.from_timeseries(patch.data, start=zero + 2 * (time.min() - zero), step=2 * time.step,
+    return seis.Patch.from_timeseries(patch.data, start=zero + 2 * (time.min() - zero), step=2 * time.step_exact,
                                       channel=patch.get_array("seed_id"))
 
 
@@ -32,7 +32,9 @@ def networks(waveforms, zero):
             yield f"{name}, half speed", normal  # 100 samples a second or fewer: at half speed too few are left
         else:
             found = pick.model_pick(seis.Spool([slow(p, zero) for p in waveforms]), model)
-            yield f"{name}, half speed", found.assign(time=zero + (found["time"] - zero) / 2)
+            for column in ("time", "start_time", "end_time"):
+                found[column] = zero + (found[column] - zero) / 2
+            yield f"{name}, half speed", found
 
 
 def classic(waveforms):

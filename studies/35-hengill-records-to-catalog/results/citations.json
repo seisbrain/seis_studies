@@ -9,6 +9,7 @@
     "scripts/07_velocity.py",
     "scripts/08_figures.py",
     "scripts/09_held_velocities.py",
+    "scripts/10_known_model.py",
     "scripts/40_oracles.py",
     "scripts/case.py",
     "scripts/figures.py",
@@ -62,21 +63,21 @@
         ],
         "seis.Spool": [
           "scripts/02_pick.py:34",
-          "scripts/02_pick.py:42",
-          "scripts/02_pick.py:49",
+          "scripts/02_pick.py:44",
+          "scripts/02_pick.py:51",
           "scripts/04_locate.py:44",
           "scripts/04_locate.py:45",
           "scripts/06_extra.py:80",
           "scripts/records.py:90"
         ],
         "seis.pick.filterpicker": [
-          "scripts/02_pick.py:46"
+          "scripts/02_pick.py:48"
         ],
         "seis.pick.ar_aic": [
-          "scripts/02_pick.py:52"
+          "scripts/02_pick.py:54"
         ],
         "seis.pick.refine": [
-          "scripts/02_pick.py:53"
+          "scripts/02_pick.py:55"
         ],
         "seis.associate.octo": [
           "scripts/03_associate.py:19",
@@ -114,6 +115,7 @@
           "scripts/04_locate.py:27",
           "scripts/07_velocity.py:22",
           "scripts/09_held_velocities.py:20",
+          "scripts/10_known_model.py:22",
           "scripts/40_oracles.py:36"
         ],
         "seis.locate.nonlinloc.locate": [
@@ -152,11 +154,13 @@
         ],
         "seis.core.traveltime": [
           "scripts/06_extra.py:24",
-          "scripts/09_held_velocities.py:21"
+          "scripts/09_held_velocities.py:21",
+          "scripts/10_known_model.py:23"
         ],
         "seis.core.traveltime.first_arrival": [
           "scripts/06_extra.py:42",
-          "scripts/09_held_velocities.py:38"
+          "scripts/09_held_velocities.py:38",
+          "scripts/10_known_model.py:41"
         ],
         "seis.source.wood_anderson": [
           "scripts/06_extra.py:79"
@@ -186,7 +190,8 @@
         ],
         "seis.locate.invert_velocity_model": [
           "scripts/07_velocity.py:73",
-          "scripts/09_held_velocities.py:47"
+          "scripts/09_held_velocities.py:47",
+          "scripts/10_known_model.py:52"
         ],
         "seis.associate.octo.core": [
           "scripts/40_oracles.py:24",
@@ -285,15 +290,15 @@
         ],
         "seis.Spool": [
           "scripts/02_pick.py:34",
-          "scripts/02_pick.py:42",
-          "scripts/02_pick.py:49",
+          "scripts/02_pick.py:44",
+          "scripts/02_pick.py:51",
           "scripts/04_locate.py:44",
           "scripts/04_locate.py:45",
           "scripts/06_extra.py:80",
           "scripts/records.py:90"
         ],
         "seis.pick.ar_aic": [
-          "scripts/02_pick.py:52"
+          "scripts/02_pick.py:54"
         ],
         "seis.source.wood_anderson": [
           "scripts/06_extra.py:79"
@@ -342,15 +347,15 @@
         ],
         "seis.Spool": [
           "scripts/02_pick.py:34",
-          "scripts/02_pick.py:42",
-          "scripts/02_pick.py:49",
+          "scripts/02_pick.py:44",
+          "scripts/02_pick.py:51",
           "scripts/04_locate.py:44",
           "scripts/04_locate.py:45",
           "scripts/06_extra.py:80",
           "scripts/records.py:90"
         ],
         "seis.pick.ar_aic": [
-          "scripts/02_pick.py:52"
+          "scripts/02_pick.py:54"
         ],
         "seis.source.wood_anderson": [
           "scripts/06_extra.py:79"
@@ -399,15 +404,15 @@
         ],
         "seis.Spool": [
           "scripts/02_pick.py:34",
-          "scripts/02_pick.py:42",
-          "scripts/02_pick.py:49",
+          "scripts/02_pick.py:44",
+          "scripts/02_pick.py:51",
           "scripts/04_locate.py:44",
           "scripts/04_locate.py:45",
           "scripts/06_extra.py:80",
           "scripts/records.py:90"
         ],
         "seis.pick.ar_aic": [
-          "scripts/02_pick.py:52"
+          "scripts/02_pick.py:54"
         ],
         "seis.source.wood_anderson": [
           "scripts/06_extra.py:79"
@@ -450,8 +455,8 @@
         ],
         "seis.Spool": [
           "scripts/02_pick.py:34",
-          "scripts/02_pick.py:42",
-          "scripts/02_pick.py:49",
+          "scripts/02_pick.py:44",
+          "scripts/02_pick.py:51",
           "scripts/04_locate.py:44",
           "scripts/04_locate.py:45",
           "scripts/06_extra.py:80",
@@ -563,7 +568,7 @@
       },
       "uses": {
         "seis.pick.filterpicker": [
-          "scripts/02_pick.py:46"
+          "scripts/02_pick.py:48"
         ]
       }
     },
@@ -582,7 +587,7 @@
       },
       "uses": {
         "seis.pick.ar_aic": [
-          "scripts/02_pick.py:52"
+          "scripts/02_pick.py:54"
         ]
       }
     },
@@ -599,7 +604,7 @@
       },
       "uses": {
         "seis.pick.ar_aic": [
-          "scripts/02_pick.py:52"
+          "scripts/02_pick.py:54"
         ]
       }
     },
@@ -619,7 +624,7 @@
       },
       "uses": {
         "seis.pick.refine": [
-          "scripts/02_pick.py:53"
+          "scripts/02_pick.py:55"
         ]
       }
     },
@@ -995,7 +1000,8 @@
         ],
         "seis.locate.invert_velocity_model": [
           "scripts/07_velocity.py:73",
-          "scripts/09_held_velocities.py:47"
+          "scripts/09_held_velocities.py:47",
+          "scripts/10_known_model.py:52"
         ]
       }
     },
@@ -1157,7 +1163,8 @@
       "uses": {
         "seis.locate.invert_velocity_model": [
           "scripts/07_velocity.py:73",
-          "scripts/09_held_velocities.py:47"
+          "scripts/09_held_velocities.py:47",
+          "scripts/10_known_model.py:52"
         ]
       }
     },
@@ -1178,7 +1185,8 @@
       "uses": {
         "seis.locate.invert_velocity_model": [
           "scripts/07_velocity.py:73",
-          "scripts/09_held_velocities.py:47"
+          "scripts/09_held_velocities.py:47",
+          "scripts/10_known_model.py:52"
         ]
       }
     },
@@ -1199,7 +1207,8 @@
       "uses": {
         "seis.locate.invert_velocity_model": [
           "scripts/07_velocity.py:73",
-          "scripts/09_held_velocities.py:47"
+          "scripts/09_held_velocities.py:47",
+          "scripts/10_known_model.py:52"
         ]
       }
     }

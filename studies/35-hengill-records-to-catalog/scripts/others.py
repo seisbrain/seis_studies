@@ -29,8 +29,7 @@ depth,vp,vs
 """).astype(float)
 
 #: Two older models of the area, as printed in the appendix of doi:10.5194/egusphere-2023-2465: velocities at the
-#: depths, linear between them. The authors of the published model started from the first (Tryggvason and others 2002);
-#: the national network, and the operator, locate with the second (SIL).
+#: depths, linear between them. The first is from Tryggvason and others (2002), the second from the national network (SIL).
 START_MODELS = {"Tryggvason": _table("""\
 depth,vp,vs
 0,3600,2050

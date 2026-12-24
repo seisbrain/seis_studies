@@ -17,7 +17,7 @@ These are the scripts, data sources and environment record of the case study at 
    export SEIS_BIN_DIR=/path/to/build/reference/seis/bin
    ```
 
-3. Run everything from this folder. It needs 5 GB of memory and 5 GB on the disk, and took 20 minutes after the downloads on 24 cores:
+3. Run everything from this folder. It needs 5 GB of memory and 5 GB on the disk, and took half an hour after the downloads on 24 cores:
 
    ```bash
    bash scripts/run_all.sh
@@ -25,7 +25,7 @@ These are the scripts, data sources and environment record of the case study at 
 
    The picks, the events and their places come out in `data/measured/`.
 
-   A small run, two hours of the first day: `DAYS=2020-02-09 HOURS=7-9 bash scripts/run_all.sh`. For another network or day, change `scripts/case.py`.
+   A small run, two hours of the first day: `DAYS=2020-02-09 HOURS=7-9 bash scripts/run_all.sh`. It still downloads the records of the whole day (2.2 GB) and makes the velocity model from all its events; after the downloads it took 8 minutes. For another network or day, change `scripts/case.py`.
 
 ## Licences
 

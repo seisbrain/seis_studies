@@ -14,7 +14,7 @@ DATA, OUT = STUDY / "data", STUDY / "results"
 MEASURED = DATA / "measured"  # picks and events of this study, not committed
 
 #: The two days, chosen by how complete the records are and by the number of events (data/SOURCE.md).
-#: A small run on a part of them: DAYS=2020-02-09 HOURS=6-9 bash scripts/run_all.sh
+#: A small run on a part of them: DAYS=2020-02-09 HOURS=7-9 bash scripts/run_all.sh
 DAYS = os.environ.get("DAYS", "2020-02-09,2019-07-23").split(",")
 FIRST, LAST = (int(h) for h in os.environ.get("HOURS", "0-24").split("-"))
 
