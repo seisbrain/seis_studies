@@ -1,0 +1,410 @@
+{
+  "files": [
+    "scripts/01_travel_times.py",
+    "scripts/02_picks.py",
+    "scripts/03_baseline.py",
+    "scripts/04_relocate.py",
+    "scripts/05_compare.py",
+    "scripts/06_figures.py",
+    "scripts/40_oracles.py",
+    "scripts/case.py",
+    "scripts/figures.py",
+    "scripts/measures.py",
+    "scripts/raytimes.py",
+    "scripts/relocating.py",
+    "scripts/synthetic.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismology Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.0.1"
+      },
+      "uses": {
+        "seis.core.tables.to_tables": [
+          "scripts/03_baseline.py:20",
+          "scripts/03_baseline.py:31"
+        ],
+        "seis.io": [
+          "scripts/04_relocate.py:23",
+          "scripts/40_oracles.py:31"
+        ],
+        "seis.warnings.SeisWarning": [
+          "scripts/04_relocate.py:24",
+          "scripts/04_relocate.py:31"
+        ],
+        "seis.io.read_events": [
+          "scripts/04_relocate.py:35",
+          "scripts/40_oracles.py:54"
+        ],
+        "seis.locate.hypodd": [
+          "scripts/40_oracles.py:32",
+          "scripts/relocating.py:12"
+        ],
+        "seis.locate": [
+          "scripts/40_oracles.py:33",
+          "scripts/relocating.py:14"
+        ],
+        "seis.core.to_obspy": [
+          "scripts/40_oracles.py:34",
+          "scripts/40_oracles.py:60"
+        ],
+        "seis.core._relative.event_numbers": [
+          "scripts/40_oracles.py:35",
+          "scripts/40_oracles.py:61"
+        ],
+        "seis.test.reference.growclust": [
+          "scripts/40_oracles.py:36"
+        ],
+        "seis.test.reference.hypodd": [
+          "scripts/40_oracles.py:37"
+        ],
+        "seis.test.reference.growclust.core.read_catalog": [
+          "scripts/40_oracles.py:38",
+          "scripts/40_oracles.py:77"
+        ],
+        "seis.locate.hypodd.ph2dt_differential_times": [
+          "scripts/40_oracles.py:65",
+          "scripts/relocating.py:65"
+        ],
+        "seis.test.reference.hypodd.relocate": [
+          "scripts/40_oracles.py:66"
+        ],
+        "seis.locate.hypodd.io.read_reloc": [
+          "scripts/40_oracles.py:67"
+        ],
+        "seis.locate.catalog_differential_times": [
+          "scripts/40_oracles.py:73",
+          "scripts/relocating.py:68"
+        ],
+        "seis.test.reference.growclust.relocate": [
+          "scripts/40_oracles.py:76"
+        ],
+        "seis.locate.growclust": [
+          "scripts/relocating.py:11"
+        ],
+        "seis.locate.hypoinverse": [
+          "scripts/relocating.py:13"
+        ],
+        "seis.core.velocity": [
+          "scripts/relocating.py:15"
+        ],
+        "seis.core.velocity.layered_model": [
+          "scripts/relocating.py:25"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/relocating.py:30"
+        ],
+        "seis.locate.hypodd.relocate_tables": [
+          "scripts/relocating.py:67"
+        ],
+        "seis.locate.growclust.relocate_tables": [
+          "scripts/relocating.py:71"
+        ],
+        "seis.locate.events_table": [
+          "scripts/relocating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "obspy": [
+          "scripts/02_picks.py:15"
+        ],
+        "obspy.core.event.Catalog": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:87"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:83"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:84"
+        ],
+        "obspy.core.event.QuantityError": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:86"
+        ],
+        "obspy.core.event.ResourceIdentifier": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:83",
+          "scripts/02_picks.py:84"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:85"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/02_picks.py:82"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "obspy": [
+          "scripts/02_picks.py:15"
+        ],
+        "obspy.core.event.Catalog": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:87"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:83"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:84"
+        ],
+        "obspy.core.event.QuantityError": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:86"
+        ],
+        "obspy.core.event.ResourceIdentifier": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:83",
+          "scripts/02_picks.py:84"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:85"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/02_picks.py:82"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "obspy": [
+          "scripts/02_picks.py:15"
+        ],
+        "obspy.core.event.Catalog": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:87"
+        ],
+        "obspy.core.event.Event": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:83"
+        ],
+        "obspy.core.event.Pick": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:84"
+        ],
+        "obspy.core.event.QuantityError": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:86"
+        ],
+        "obspy.core.event.ResourceIdentifier": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:83",
+          "scripts/02_picks.py:84"
+        ],
+        "obspy.core.event.WaveformStreamID": [
+          "scripts/02_picks.py:17",
+          "scripts/02_picks.py:85"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/02_picks.py:82"
+        ]
+      }
+    },
+    {
+      "key": "waldhauser2000",
+      "type": "article",
+      "text": "Waldhauser, F., & Ellsworth, W. L. (2000). A Double-Difference Earthquake Location Algorithm: Method and Application to the Northern Hayward Fault, California. Bulletin of the Seismological Society of America, 90(6), 1353–1368. https://doi.org/10.1785/0120000006",
+      "fields": {
+        "author": "Waldhauser, Felix and Ellsworth, William L.",
+        "title": "A Double-Difference Earthquake Location Algorithm: Method and Application to the Northern {Hayward} Fault, {California}",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2000",
+        "volume": "90",
+        "number": "6",
+        "pages": "1353--1368",
+        "doi": "10.1785/0120000006"
+      },
+      "uses": {
+        "seis.locate.hypodd": [
+          "scripts/40_oracles.py:32",
+          "scripts/relocating.py:12"
+        ],
+        "seis.locate.hypodd.ph2dt_differential_times": [
+          "scripts/40_oracles.py:65",
+          "scripts/relocating.py:65"
+        ],
+        "seis.locate.hypodd.io.read_reloc": [
+          "scripts/40_oracles.py:67"
+        ],
+        "seis.locate.hypodd.relocate_tables": [
+          "scripts/relocating.py:67"
+        ]
+      }
+    },
+    {
+      "key": "waldhauser2001",
+      "type": "techreport",
+      "text": "Waldhauser, F. (2001). hypoDD—A Program to Compute Double-Difference Hypocenter Locations (Open-File Report 2001-113). U.S. Geological Survey. https://doi.org/10.3133/ofr01113",
+      "fields": {
+        "author": "Waldhauser, Felix",
+        "title": "{hypoDD}---A Program to Compute Double-Difference Hypocenter Locations",
+        "institution": "U.S. Geological Survey",
+        "type": "Open-File Report",
+        "number": "2001-113",
+        "year": "2001",
+        "doi": "10.3133/ofr01113"
+      },
+      "uses": {
+        "seis.locate.hypodd": [
+          "scripts/40_oracles.py:32",
+          "scripts/relocating.py:12"
+        ],
+        "seis.locate.hypodd.ph2dt_differential_times": [
+          "scripts/40_oracles.py:65",
+          "scripts/relocating.py:65"
+        ],
+        "seis.locate.hypodd.io.read_reloc": [
+          "scripts/40_oracles.py:67"
+        ],
+        "seis.locate.hypodd.relocate_tables": [
+          "scripts/relocating.py:67"
+        ]
+      }
+    },
+    {
+      "key": "trugman2017",
+      "type": "article",
+      "text": "Trugman, D. T., & Shearer, P. M. (2017). GrowClust: A Hierarchical Clustering Algorithm for Relative Earthquake Relocation, with Application to the Spanish Springs and Sheldon, Nevada, Earthquake Sequences. Seismological Research Letters, 88(2A), 379–391. https://doi.org/10.1785/0220160188",
+      "fields": {
+        "author": "Trugman, Daniel T. and Shearer, Peter M.",
+        "title": "{GrowClust}: A Hierarchical Clustering Algorithm for Relative Earthquake Relocation, with Application to the {Spanish Springs} and {Sheldon}, {Nevada}, Earthquake Sequences",
+        "journal": "Seismological Research Letters",
+        "year": "2017",
+        "volume": "88",
+        "number": "2A",
+        "pages": "379--391",
+        "doi": "10.1785/0220160188"
+      },
+      "uses": {
+        "seis.locate.growclust": [
+          "scripts/relocating.py:11"
+        ],
+        "seis.locate.growclust.relocate_tables": [
+          "scripts/relocating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "trugman2023",
+      "type": "article",
+      "text": "Trugman, D. T., Chamberlain, C. J., Savvaidis, A., & Lomax, A. (2023). GrowClust3D.jl: A Julia Package for the Relative Relocation of Earthquake Hypocenters Using 3D Velocity Models. Seismological Research Letters, 94(1), 443–456. https://doi.org/10.1785/0220220193",
+      "fields": {
+        "author": "Trugman, Daniel T. and Chamberlain, Calum J. and Savvaidis, Alexandros and Lomax, Anthony",
+        "title": "{GrowClust3D.jl}: A {Julia} Package for the Relative Relocation of Earthquake Hypocenters Using {3D} Velocity Models",
+        "journal": "Seismological Research Letters",
+        "year": "2023",
+        "volume": "94",
+        "number": "1",
+        "pages": "443--456",
+        "doi": "10.1785/0220220193"
+      },
+      "uses": {
+        "seis.locate.growclust": [
+          "scripts/relocating.py:11"
+        ],
+        "seis.locate.growclust.relocate_tables": [
+          "scripts/relocating.py:71"
+        ]
+      }
+    },
+    {
+      "key": "klein2002",
+      "type": "techreport",
+      "text": "Klein, F. W. (2002). User's Guide to HYPOINVERSE-2000, a Fortran Program to Solve for Earthquake Locations and Magnitudes (Open-File Report 2002-171). U.S. Geological Survey. https://doi.org/10.3133/ofr02171",
+      "fields": {
+        "author": "Klein, Fred W.",
+        "title": "User's Guide to {HYPOINVERSE-2000}, a {Fortran} Program to Solve for Earthquake Locations and Magnitudes",
+        "institution": "U.S. Geological Survey",
+        "type": "Open-File Report",
+        "number": "2002-171",
+        "year": "2002",
+        "doi": "10.3133/ofr02171"
+      },
+      "uses": {
+        "seis.locate.hypoinverse": [
+          "scripts/relocating.py:13"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/relocating.py:30"
+        ]
+      }
+    },
+    {
+      "key": "paige1982",
+      "type": "article",
+      "text": "Paige, C. C., & Saunders, M. A. (1982). LSQR: An Algorithm for Sparse Linear Equations and Sparse Least Squares. ACM Transactions on Mathematical Software, 8(1), 43–71. https://doi.org/10.1145/355984.355989",
+      "fields": {
+        "author": "Paige, Christopher C. and Saunders, Michael A.",
+        "title": "{LSQR}: An Algorithm for Sparse Linear Equations and Sparse Least Squares",
+        "journal": "ACM Transactions on Mathematical Software",
+        "year": "1982",
+        "volume": "8",
+        "number": "1",
+        "pages": "43--71",
+        "doi": "10.1145/355984.355989"
+      },
+      "uses": {
+        "seis.locate.hypodd.relocate_tables": [
+          "scripts/relocating.py:67"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}
