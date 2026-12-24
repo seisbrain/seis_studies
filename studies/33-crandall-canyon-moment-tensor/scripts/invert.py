@@ -11,6 +11,7 @@ import seis.source.isola as isola
 from case import BAND, DATA, DEPTHS, ELEMENTS, EVENTS, RATE, WINDOW, faster, matrix
 from seis import core, greens
 from seis.core import geo
+from seis.exceptions import GreensStoreError
 
 FLAT = {"datum": 0.0, "receiver_depth": 0.0}  # one flat model for all stations, as in the paper
 
@@ -77,10 +78,18 @@ def green(event_id, stations, change=0.0):
     path = DATA / "derived" / f"greens-{event_id}{100 * change:+.0f}.zarr"
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
-        sio.write_greens(greens.compute_for_pairs(
-            faster(change), distances=distances(event_id, stations)[0][:, None], source_depths=np.array(DEPTHS)[None],
-            max_frequency=BAND["freqmax"], sampling_rate=RATE, duration=WINDOW + 20.0,
-            components=greens.MOMENT_COMPONENTS), path)
+        model, away = faster(change), distances(event_id, stations)[0]
+        wanted = {"sampling_rate": RATE, "duration": WINDOW + 20.0, "components": greens.MOMENT_COMPONENTS}
+        try:
+            store = greens.compute_for_pairs(
+                model, distances=away[:, None], source_depths=np.array(DEPTHS)[None],
+                max_frequency=BAND["freqmax"], **wanted)
+        except GreensStoreError:  # too much for one request: one for each depth, all with the band and the lead of the whole
+            store = greens.concat([
+                greens.hspec96.compute(model, distances=np.unique(away), source_depths=[depth], receiver_depths=[0.0],
+                                       max_frequency=4 * BAND["freqmax"], lead=1 / BAND["freqmax"], **wanted)
+                for depth in DEPTHS])
+        sio.write_greens(store, path)
     return sio.read_greens(path)
 
 
