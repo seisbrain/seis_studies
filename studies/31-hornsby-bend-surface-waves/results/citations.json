@@ -1,0 +1,388 @@
+{
+  "files": [
+    "scripts/01_fetch.py",
+    "scripts/02_guide_points.py",
+    "scripts/03_curves.py",
+    "scripts/04_profiles.py",
+    "scripts/05_compare.py",
+    "scripts/06_figures.py",
+    "scripts/07_near_and_far.py",
+    "scripts/40_oracles.py",
+    "scripts/case.py",
+    "scripts/elsewhere.py",
+    "scripts/figures.py",
+    "scripts/others.py",
+    "scripts/records.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismology Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.0.1"
+      },
+      "uses": {
+        "seis": [
+          "scripts/03_curves.py:27",
+          "scripts/06_figures.py:18",
+          "scripts/records.py:10"
+        ],
+        "seis.surface": [
+          "scripts/03_curves.py:28",
+          "scripts/04_profiles.py:26",
+          "scripts/40_oracles.py:30"
+        ],
+        "seis.surface.pick_dispersion": [
+          "scripts/03_curves.py:49"
+        ],
+        "seis.spool": [
+          "scripts/03_curves.py:108",
+          "scripts/06_figures.py:43"
+        ],
+        "seis.core.velocity": [
+          "scripts/04_profiles.py:27"
+        ],
+        "seis.core.velocity.layered_model": [
+          "scripts/04_profiles.py:57",
+          "scripts/04_profiles.py:59",
+          "scripts/04_profiles.py:79"
+        ],
+        "seis.core.velocity.vp_from_vs": [
+          "scripts/04_profiles.py:58"
+        ],
+        "seis.core.velocity.density_from_vp": [
+          "scripts/04_profiles.py:59"
+        ],
+        "seis.surface.dispersion": [
+          "scripts/04_profiles.py:79",
+          "scripts/40_oracles.py:97"
+        ],
+        "seis.surface.invert_dispersion": [
+          "scripts/04_profiles.py:97"
+        ],
+        "seis.test.reference.surface": [
+          "scripts/40_oracles.py:31"
+        ],
+        "seis.test.reference.surface.dispersion": [
+          "scripts/40_oracles.py:99"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/records.py:33"
+        ]
+      }
+    },
+    {
+      "key": "park1998",
+      "type": "inproceedings",
+      "text": "Park, C. B., Miller, R. D., & Xia, J. (1998). Imaging Dispersion Curves of Surface Waves on Multi-Channel Record. In SEG Technical Program Expanded Abstracts 1998 (pp. 1377–1380). https://doi.org/10.1190/1.1820161",
+      "fields": {
+        "author": "Park, Choon Byong and Miller, Richard D. and Xia, Jianghai",
+        "title": "Imaging Dispersion Curves of Surface Waves on Multi-Channel Record",
+        "booktitle": "SEG Technical Program Expanded Abstracts 1998",
+        "year": "1998",
+        "pages": "1377--1380",
+        "doi": "10.1190/1.1820161"
+      },
+      "uses": {
+        "seis.surface.pick_dispersion": [
+          "scripts/03_curves.py:49"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/03_curves.py:108",
+          "scripts/06_figures.py:43"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/records.py:33"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/03_curves.py:108",
+          "scripts/06_figures.py:43"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/records.py:33"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/03_curves.py:108",
+          "scripts/06_figures.py:43"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/records.py:33"
+        ]
+      }
+    },
+    {
+      "key": "virtanen2020",
+      "type": "article",
+      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
+      "fields": {
+        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
+        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
+        "journal": "Nature Methods",
+        "volume": "17",
+        "pages": "261--272",
+        "year": "2020",
+        "doi": "10.1038/s41592-019-0686-2"
+      },
+      "uses": {
+        "seis.spool": [
+          "scripts/03_curves.py:108",
+          "scripts/06_figures.py:43"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/records.py:33"
+        ]
+      }
+    },
+    {
+      "key": "brocher2005",
+      "type": "article",
+      "text": "Brocher, T. M. (2005). Empirical Relations between Elastic Wavespeeds and Density in the Earth's Crust. Bulletin of the Seismological Society of America, 95(6), 2081–2092. https://doi.org/10.1785/0120050077",
+      "fields": {
+        "author": "Brocher, Thomas M.",
+        "title": "Empirical Relations between Elastic Wavespeeds and Density in the {Earth}'s Crust",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2005",
+        "volume": "95",
+        "number": "6",
+        "pages": "2081--2092",
+        "doi": "10.1785/0120050077"
+      },
+      "uses": {
+        "seis.core.velocity.vp_from_vs": [
+          "scripts/04_profiles.py:58"
+        ],
+        "seis.core.velocity.density_from_vp": [
+          "scripts/04_profiles.py:59"
+        ],
+        "seis.surface.invert_dispersion": [
+          "scripts/04_profiles.py:97"
+        ]
+      }
+    },
+    {
+      "key": "herrmann2013cps",
+      "type": "article",
+      "text": "Herrmann, R. B. (2013). Computer Programs in Seismology: An Evolving Tool for Instruction and Research. Seismological Research Letters, 84(6), 1081–1088. https://doi.org/10.1785/0220110096",
+      "fields": {
+        "author": "Herrmann, Robert B.",
+        "title": "Computer Programs in Seismology: An Evolving Tool for Instruction and Research",
+        "journal": "Seismological Research Letters",
+        "year": "2013",
+        "volume": "84",
+        "number": "6",
+        "pages": "1081--1088",
+        "doi": "10.1785/0220110096"
+      },
+      "uses": {
+        "seis.surface.dispersion": [
+          "scripts/04_profiles.py:79",
+          "scripts/40_oracles.py:97"
+        ],
+        "seis.surface.invert_dispersion": [
+          "scripts/04_profiles.py:97"
+        ]
+      }
+    },
+    {
+      "key": "haskell1953",
+      "type": "article",
+      "text": "Haskell, N. A. (1953). The Dispersion of Surface Waves on Multilayered Media. Bulletin of the Seismological Society of America, 43(1), 17–34. https://doi.org/10.1785/BSSA0430010017",
+      "fields": {
+        "author": "Haskell, Norman A.",
+        "title": "The Dispersion of Surface Waves on Multilayered Media",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1953",
+        "volume": "43",
+        "number": "1",
+        "pages": "17--34",
+        "doi": "10.1785/BSSA0430010017"
+      },
+      "uses": {
+        "seis.surface.dispersion": [
+          "scripts/04_profiles.py:79",
+          "scripts/40_oracles.py:97"
+        ]
+      }
+    },
+    {
+      "key": "dunkin1965",
+      "type": "article",
+      "text": "Dunkin, J. W. (1965). Computation of Modal Solutions in Layered, Elastic Media at High Frequencies. Bulletin of the Seismological Society of America, 55(2), 335–358. https://doi.org/10.1785/BSSA0550020335",
+      "fields": {
+        "author": "Dunkin, John W.",
+        "title": "Computation of Modal Solutions in Layered, Elastic Media at High Frequencies",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1965",
+        "volume": "55",
+        "number": "2",
+        "pages": "335--358",
+        "doi": "10.1785/BSSA0550020335"
+      },
+      "uses": {
+        "seis.surface.dispersion": [
+          "scripts/04_profiles.py:79",
+          "scripts/40_oracles.py:97"
+        ]
+      }
+    },
+    {
+      "key": "wittrick1971",
+      "type": "article",
+      "text": "Wittrick, W. H., & Williams, F. W. (1971). A General Algorithm for Computing Natural Frequencies of Elastic Structures. The Quarterly Journal of Mechanics and Applied Mathematics, 24(3), 263–284. https://doi.org/10.1093/qjmam/24.3.263",
+      "fields": {
+        "author": "Wittrick, W. H. and Williams, F. W.",
+        "title": "A General Algorithm for Computing Natural Frequencies of Elastic Structures",
+        "journal": "The Quarterly Journal of Mechanics and Applied Mathematics",
+        "year": "1971",
+        "volume": "24",
+        "number": "3",
+        "pages": "263--284",
+        "doi": "10.1093/qjmam/24.3.263"
+      },
+      "uses": {
+        "seis.surface.dispersion": [
+          "scripts/04_profiles.py:79",
+          "scripts/40_oracles.py:97"
+        ]
+      }
+    },
+    {
+      "key": "schwab1972",
+      "type": "incollection",
+      "text": "Schwab, F. A., & Knopoff, L. (1972). Fast Surface Wave and Free Mode Computations. In Bolt, B. A. (Ed.), Seismology: Surface Waves and Earth Oscillations (pp. 87–180). Academic Press. https://doi.org/10.1016/B978-0-12-460811-5.50008-8",
+      "fields": {
+        "author": "Schwab, F. A. and Knopoff, L.",
+        "title": "Fast Surface Wave and Free Mode Computations",
+        "booktitle": "Seismology: Surface Waves and Earth Oscillations",
+        "series": "Methods in Computational Physics",
+        "volume": "11",
+        "editor": "Bolt, Bruce A.",
+        "publisher": "Academic Press",
+        "year": "1972",
+        "pages": "87--180",
+        "doi": "10.1016/B978-0-12-460811-5.50008-8"
+      },
+      "uses": {
+        "seis.surface.dispersion": [
+          "scripts/04_profiles.py:79",
+          "scripts/40_oracles.py:97"
+        ]
+      }
+    },
+    {
+      "key": "biswas1972",
+      "type": "article",
+      "text": "Biswas, N. N. (1972). Earth-Flattening Procedure for the Propagation of Rayleigh Wave. Pure and Applied Geophysics, 96(1), 61–74. https://doi.org/10.1007/BF00875629",
+      "fields": {
+        "author": "Biswas, N. N.",
+        "title": "Earth-Flattening Procedure for the Propagation of {Rayleigh} Wave",
+        "journal": "Pure and Applied Geophysics",
+        "year": "1972",
+        "volume": "96",
+        "number": "1",
+        "pages": "61--74",
+        "doi": "10.1007/BF00875629"
+      },
+      "uses": {
+        "seis.surface.dispersion": [
+          "scripts/04_profiles.py:79",
+          "scripts/40_oracles.py:97"
+        ]
+      }
+    },
+    {
+      "key": "herrmann2002inversion",
+      "type": "manual",
+      "text": "Herrmann, R. B., & Ammon, C. J. (2002). Computer Programs in Seismology: Surface Waves, Receiver Functions and Crustal Structure, Version 3.30. User manual, Saint Louis University, 14 June 2007. https://www.eas.slu.edu/eqc/eqc_cps/CPS/CPS330/cps330c.pdf",
+      "fields": {
+        "author": "Herrmann, Robert B. and Ammon, Charles J.",
+        "title": "Computer Programs in Seismology: Surface Waves, Receiver Functions and Crustal Structure, Version 3.30",
+        "year": "2002",
+        "note": "User manual, Saint Louis University, 14 June 2007",
+        "url": "https://www.eas.slu.edu/eqc/eqc_cps/CPS/CPS330/cps330c.pdf"
+      },
+      "uses": {
+        "seis.surface.invert_dispersion": [
+          "scripts/04_profiles.py:97"
+        ]
+      }
+    },
+    {
+      "key": "valentine2020",
+      "type": "article",
+      "text": "Valentine, A. P., & Sambridge, M. (2020). Gaussian process models—II. Lessons for discrete inversion. Geophysical Journal International, 220(3), 1648–1656. https://doi.org/10.1093/gji/ggz521",
+      "fields": {
+        "author": "Valentine, Andrew P. and Sambridge, Malcolm",
+        "title": "{Gaussian} process models---{II}. {Lessons} for discrete inversion",
+        "journal": "Geophysical Journal International",
+        "year": "2020",
+        "volume": "220",
+        "number": "3",
+        "pages": "1648--1656",
+        "doi": "10.1093/gji/ggz521"
+      },
+      "uses": {
+        "seis.surface.invert_dispersion": [
+          "scripts/04_profiles.py:97"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}
