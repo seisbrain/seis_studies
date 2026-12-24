@@ -27,7 +27,7 @@ A Utah network seismologist wants a quick relocated catalog of the 2020 Magna se
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf — differs: documented deviation
 
-The original GrowClust relocates the same 120 events in one cluster, and every number of the summary differs by at most 0.002 km or 0.04° (correlation 0.900 in both). Over all 121 events, single events differ by a median 1.6 m horizontally and 1.1 m in depth, the first a little more than seis's own tests allow (1.5 m). That is single precision ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-growclust/PORTING.md), deviation 1): the original compiled in double precision reproduces seis within 0.66 m horizontally and 0.49 m in depth ([2. Results](#results)).
+The original GrowClust relocates the same 120 events in one cluster, and every number of the summary differs by at most 0.002 km or 0.04° (correlation 0.900 in both). Over all 121 events, single events differ by a median 1.6 m horizontally and 1.1 m in depth, the first a little more than seis's own tests allow (1.5 m). That is single precision ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-growclust/PORTING.md), deviation 1): the original compiled in double precision reproduces seis to 0.66 m horizontally and 0.49 m in depth ([2. Results](#results)).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -38,7 +38,7 @@ The original ph2dt writes seis's 15,564 rows, times and weights included. hypoDD
 
 ## 1. Data
 
-The ComCat events of 2020-03-18T13:00 to 2020-03-20T13:10 near Magna with M ≥ 2 (123 events; ComCat refused the details of one event, and lists no UUSS phase data for another), the UUSS phase data of the other 121 (3,981 picks), every component of each picked UU instrument whose station is in the metadata, from 10 s before to 40 s after each origin (6,494 traces, from EarthScope), the UU station metadata, and the relocated catalog of Pang et al. (2020) from the ISC repository. The velocity model is the UUSS Wasatch Front model (layer tops 0, 1.4, 15.5, 25.4 and 42 km below a 1.5 km datum, Vp 3.4–7.9 km/s, Vp/Vs 1.74).
+The ComCat events of 2020-03-18T13:00 to 2020-03-20T13:10 near Magna with M ≥ 2 (123 events; ComCat refused the details of one event, and lists no UUSS phase data for another), the UUSS phase data of the other 121 (3,981 picks), every component that EarthScope has of each picked UU instrument whose station is in the metadata, from 10 s before to 40 s after each origin (6,494 traces), the UU station metadata, and the relocated catalog of Pang et al. (2020) from the ISC repository. The velocity model is the UUSS Wasatch Front model (layer tops 0, 1.4, 15.5, 25.4 and 42 km below a 1.5 km datum, Vp 3.4–7.9 km/s, Vp/Vs 1.74).
 
 ## 2. Results
 
@@ -66,7 +66,7 @@ Each catalog is compared with Pang's locations of the same events, after removin
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — no original program; ObsPy checks every lag used
 
-seis's `wf.correlation_differential_times` is not a rewrite of an earlier program, so the delays have no oracle of their own. The independent check is study 12's. ObsPy's `correlate_template` is a normalised template match on the same filtered samples, with the components of an S pick averaged as seis averages them. It finds all 11,455 accepted lags (cc ≥ 0.7; 10,782 P and 673 S) within half a sample of seis's refined lags (0.49999 samples at most, median 0.25; [`results/oracle_delays.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/oracle_delays.csv), [`scripts/42_oracle_delays.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/scripts/42_oracle_delays.py)). The original GrowClust and hypoDD below get the delays in full.
+seis's `wf.correlation_differential_times` is not a rewrite of an earlier program, so the delays have no oracle of their own. The independent check is study 12's. ObsPy's `correlate_template` is a normalised template match on the same filtered samples, with the components of an S pick averaged as seis averages them. It finds all 11,455 accepted lags (cc ≥ 0.7; 10,782 P and 673 S) within half a sample of seis's refined lags (median 0.25 samples; [`results/oracle_delays.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/results/oracle_delays.csv), [`scripts/42_oracle_delays.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/16-magna-relocation/scripts/42_oracle_delays.py)). The original GrowClust and hypoDD below get the delays in full.
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -103,7 +103,7 @@ Both relocations move the catalog toward Pang's: the median distance drops from 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: documented deviation
 
-The reading holds with the original programs: GrowClust's median distance is 0.478 km and its correlation 0.900, and hypoDD's correlation is 0.765, with its outlier 60020689 at 7.27 km depth in both programs. The single events that differ (up to 30 m in depth with GrowClust and 2.4 m with hypoDD) differ mostly by the originals' single precision ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-growclust/PORTING.md), [seis-hypodd PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hypodd/PORTING.md); [2. Results](#results)).
+The reading holds with the original programs: GrowClust's median distance is 0.478 km and its correlation 0.900, and hypoDD's correlation is 0.765, with its outlier 60020689 at 7.27 km depth in both programs. The single events that differ (up to 30 m in depth with GrowClust and 2.4 m with hypoDD) differ, as far as they go beyond the limits of seis's tests, by the originals' single precision ([seis-growclust PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-growclust/PORTING.md), [seis-hypodd PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hypodd/PORTING.md); [2. Results](#results)).
 :::
 
 ## References
