@@ -60,10 +60,11 @@ for event_id, event in EVENTS.iterrows():
                 least_squares(filtered(data, "seis", precision=p), filtered(g, "seis", precision=p),
                               np.eye(6), [int(found["shift"])])[2] * 1e20 for p in (np.float32, np.float64))
             for name, row in here.items():
+                apart = np.abs(row[ELEMENTS].to_numpy(float) - there) / moment
                 rows.append({
                     "event_id": event_id, "mode": mode, "seis": name, "functions": functions,
                     "depth": DEPTHS[int(found["point"]) - 1], "shift": found["shift"] / RATE, "fit": fit,
-                    "tensor_difference": np.abs(row[ELEMENTS].to_numpy(float) - there).max() / moment,
+                    "tensor_difference": apart.max(), "largest_in": ELEMENTS[int(apart.argmax())],
                     "of_single_precision": np.abs(single - double).max() / moment if mode == "full" else np.nan,
                     "fit_difference": row["fit"] - fit,
                     "depth_difference": row["depth"] - DEPTHS[int(found["point"]) - 1],

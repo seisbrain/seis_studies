@@ -1,7 +1,8 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """The first motion of the P wave at each station, up or down, against what the tensors say; and how many
-earthquakes would move all these stations down. The inversion doesn't use these waves."""
+double couples would move all these stations down. The inversion fits the same records at periods of 10 to 50 s, but
+is not given these signs."""
 import sys
 from pathlib import Path
 
@@ -81,11 +82,11 @@ for event_id, event in EVENTS.iterrows():
     for depth in (1000.0, 9000.0):
         ray = leaving(event_id, stations, depth)[2][read]
         down = ((normal @ ray.T) * (slip @ ray.T) < 0).all(axis=1)
-        # the plunge of the pressure axis, 90 degrees for the purest normal faults
+        # the plunge of the pressure axis: 0 degrees level, as in pure strike-slip and thrust faults, 90 straight down
         plunge = np.degrees(np.arcsin(np.abs(normal - slip)[:, 0] / np.sqrt(2)))
         chances.append({"event_id": event_id, "depth": depth, "stations": int(read.sum()),
-                        "all_down": 100 * down.mean(), "all_down_of_normal_faults": 100 * down[plunge > 60].mean(),
-                        "least_plunge": plunge[down].min() if down.any() else np.nan})
+                        "all_down": 100 * down.mean(), "all_down_of_steep_axes": 100 * down[plunge > 60].mean(),
+                        "least_plunge": plunge[down].min() if down.any() else np.nan})  # steep: above 60 degrees
 
 pd.DataFrame(rows).to_csv(OUT / "first_motions.csv", index=False)
 pd.DataFrame(chances).to_csv(OUT / "all_down.csv", index=False)

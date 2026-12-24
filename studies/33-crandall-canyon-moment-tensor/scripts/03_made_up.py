@@ -55,7 +55,7 @@ for kind, (depth, tensors_true) in KINDS.items():
             data = data + velocity[..., noise_from[i] : noise_from[i] + 2 * n]
             spools[name] = records.spool(stations, data, origin - pd.Timedelta(seconds=WINDOW))
         for model, store in stores.items():
-            for mode in ("full", "deviatoric") if model == 0 else ("full",):
+            for mode in ("full", "deviatoric"):
                 table = tensors(events, stations, spools, store, mode=mode)
                 out.append(table.assign(kind=kind, earth=earth, model=model, mode=mode))
         print(kind, earth, flush=True)

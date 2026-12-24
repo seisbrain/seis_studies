@@ -23,7 +23,7 @@ $PY scripts/02_events.py        # results/{by_depth,solutions,halves,defaults}.c
 $PY scripts/03_made_up.py       # results/{made_up,made_up_truth}.csv
 $PY scripts/04_checks.py        # results/{least_squares,peaks,held,first_values,double_couple_mode}.csv
 $PY scripts/05_first_motions.py # results/{first_motions,all_down}.csv
-$PY scripts/06_cases.py         # results/{cases,in_three_models,real_events,halves_spread}.csv
+$PY scripts/06_cases.py         # results/{cases,in_wrong_models,signs,cutoffs,real_events,halves_spread}.csv
 $PY scripts/07_figures.py       # fig/
 
 # The original ISOLA on the same records.

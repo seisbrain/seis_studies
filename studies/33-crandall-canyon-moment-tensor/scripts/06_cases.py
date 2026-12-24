@@ -13,15 +13,20 @@ from invert import angle, shape  # noqa: E402
 from others import PAPER, TENSORS  # noqa: E402
 from seis import source  # noqa: E402
 
-CLOSING = -0.25  # k below it: taken for a collapse. About halfway from a double couple, 0, to the crack, -0.57
+# Two signs of a collapse. k below CLOSING, about halfway from a double couple, 0, to the crack, -0.57: laid down before
+# the made-up events were run. A gain above GAIN points: drawn after their results with the paper's model were seen, not
+# moved after those with the two others
+CLOSING, GAIN = -0.25, 5.0
+KINDS = {"closing crack at 1 km": "cracks", "earthquake at 1 km": "earthquakes_1_km",
+         "earthquake at 9 km": "earthquakes_9_km"}
 
 
 def signs(table, by):
     """Shares (%) and middle values of the solutions of a table."""
-    table = table.assign(closing=table["k"] < CLOSING, shallow=table["depth"] <= 2000, down=table["highest"] < 0,
+    table = table.assign(closing=table["k"] < CLOSING, gaining=table["gain"] > GAIN, shallow=table["depth"] <= 2000, down=table["highest"] < 0,
                          no_quake=table["double_couple"] < 0.7)
     out = table.groupby(by, sort=False).agg(
-        events=("k", "size"), closing=("closing", "mean"), all_down=("down", "mean"), shallow=("shallow", "mean"),
+        events=("k", "size"), closing=("closing", "mean"), gaining=("gaining", "mean"), all_down=("down", "mean"), shallow=("shallow", "mean"),
         dc_under_70=("no_quake", "mean"), depth=("depth", "median"),
         k=("k", "median"), k_low=("k", lambda x: x.quantile(0.05)), k_high=("k", lambda x: x.quantile(0.95)),
         t=("t", "median"), double_couple=("double_couple", "median"), fit=("fit", "median"),
@@ -29,7 +34,7 @@ def signs(table, by):
         gain_high=("gain", lambda x: x.quantile(0.95)), gain_most=("gain", "max"),
         mw=("mw", "median"), mw_low=("mw", lambda x: x.quantile(0.05)),
         mw_high=("mw", lambda x: x.quantile(0.95)))
-    shares = ["closing", "all_down", "shallow", "dc_under_70", "double_couple"]
+    shares = ["closing", "gaining", "all_down", "shallow", "dc_under_70", "double_couple"]
     out[shares] *= 100
     return out.reset_index()
 
@@ -45,13 +50,36 @@ made = with_gain(pd.read_csv(OUT / "made_up.csv"), ["kind", "earth", "event_id",
 signs(made, ["kind", "earth", "mode", "model"]).to_csv(OUT / "cases.csv", index=False)
 
 # The same run with every model but the right one: how many events show a sign in all of them?
-right = made["earth"].map({"the model": 0.0, "5 % slower": -0.05, "5 % faster": 0.05})
-wrong = made[(made["mode"] == "full") & (made["model"] != right)].assign(
-    closing=lambda d: d["k"] < CLOSING, all_down=lambda d: d["highest"] < 0,
+RIGHT = {"the model": 0.0, "5 % slower": -0.05, "5 % faster": 0.05}
+free = made[made["mode"] == "full"].assign(
+    closing=lambda d: d["k"] < CLOSING, gaining=lambda d: d["gain"] > GAIN, all_down=lambda d: d["highest"] < 0,
     dc_under_70=lambda d: d["double_couple"] < 0.7)
-every = wrong.groupby(["kind", "earth", "event_id"], sort=False)[["closing", "all_down", "dc_under_70"]].all()
-(100 * every.groupby(["kind", "earth"], sort=False).mean()).reset_index().to_csv(
+wrong = free[free["model"] != free["earth"].map(RIGHT)]
+every = wrong.groupby(["kind", "earth", "event_id"], sort=False)[["closing", "gaining", "all_down", "dc_under_70"]].all()
+# And the largest gain that one of them has in all of them
+least = wrong.groupby(["kind", "earth", "event_id"], sort=False)["gain"].min().groupby(["kind", "earth"], sort=False).max()
+(100 * every.groupby(["kind", "earth"], sort=False).mean()).assign(gain_in_all=least).reset_index().round(4).to_csv(
     OUT / "in_wrong_models.csv", index=False)
+
+# The two signs side by side: of 100 events of each kind, how many does each take for a collapse?
+rows = []
+for models, table in {"the paper's": free[free["model"] == 0], "every wrong one": every.reset_index()}.items():
+    signs_of = {"k": table["closing"], "gain": table["gaining"], "both": table["closing"] & table["gaining"],
+                "either": table["closing"] | table["gaining"]}
+    for sign, shown in signs_of.items():
+        counts = shown.groupby([table["earth"], table["kind"]], sort=False).sum().unstack()
+        rows.append(counts.rename(columns=KINDS)[list(KINDS.values())].reset_index().assign(models=models, sign=sign))
+pd.concat(rows)[["models", "earth", "sign", *KINDS.values()]].to_csv(OUT / "signs.csv", index=False)
+
+# And with the paper's model, each at the cutoff that lets the same number of the 200 earthquakes through
+rows = []
+for earth, table in free[free["model"] == 0].groupby("earth", sort=False):
+    crack = table["kind"] == "closing crack at 1 km"
+    for false in (0, 5, 10, 20, 36):
+        k, gain = table["k"][~crack].sort_values().iloc[false], table["gain"][~crack].sort_values().iloc[-1 - false]
+        rows.append({"earth": earth, "earthquakes": false, "k": k, "cracks_by_k": (table["k"][crack] < k).sum(),
+                     "gain": gain, "cracks_by_gain": (table["gain"][crack] > gain).sum()})
+pd.DataFrame(rows).round(4).to_csv(OUT / "cutoffs.csv", index=False)
 
 # The real events: each solution against the paper's tensor, and the spread with half of the stations
 PLANE = ["strike_1", "dip_1", "rake_1"]
