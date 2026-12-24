@@ -1,54 +1,54 @@
 {
  "settings": {
   "iterations": [
-   [
-    4.0,
-    0.01,
-    0.005,
-    null,
-    null,
-    1.0,
-    0.5,
-    null,
-    null,
-    70.0
-   ],
-   [
-    4.0,
-    0.01,
-    0.005,
-    null,
-    null,
-    1.0,
-    0.5,
-    6.0,
-    null,
-    70.0
-   ],
-   [
-    4.0,
-    1.0,
-    0.5,
-    6.0,
-    null,
-    0.01,
-    0.005,
-    6.0,
-    null,
-    70.0
-   ],
-   [
-    4.0,
-    1.0,
-    0.5,
-    4.0,
-    null,
-    0.01,
-    0.005,
-    4.0,
-    null,
-    70.0
-   ]
+   {
+    "n_iterations": 4,
+    "weight_cc_p": 0.01,
+    "weight_cc_s": 0.005,
+    "max_residual_cc": null,
+    "max_separation_cc": null,
+    "weight_ct_p": 1.0,
+    "weight_ct_s": 0.5,
+    "max_residual_ct": null,
+    "max_separation_ct": null,
+    "damping": 70.0
+   },
+   {
+    "n_iterations": 4,
+    "weight_cc_p": 0.01,
+    "weight_cc_s": 0.005,
+    "max_residual_cc": null,
+    "max_separation_cc": null,
+    "weight_ct_p": 1.0,
+    "weight_ct_s": 0.5,
+    "max_residual_ct": 6.0,
+    "max_separation_ct": null,
+    "damping": 70.0
+   },
+   {
+    "n_iterations": 4,
+    "weight_cc_p": 1.0,
+    "weight_cc_s": 0.5,
+    "max_residual_cc": 6.0,
+    "max_separation_cc": null,
+    "weight_ct_p": 0.01,
+    "weight_ct_s": 0.005,
+    "max_residual_ct": 6.0,
+    "max_separation_ct": null,
+    "damping": 70.0
+   },
+   {
+    "n_iterations": 4,
+    "weight_cc_p": 1.0,
+    "weight_cc_s": 0.5,
+    "max_residual_cc": 4.0,
+    "max_separation_cc": null,
+    "weight_ct_p": 0.01,
+    "weight_ct_s": 0.005,
+    "max_residual_ct": 4.0,
+    "max_separation_ct": null,
+    "damping": 70.0
+   }
   ],
   "solver": "lsqr"
  },
@@ -69,6 +69,7 @@
    "both": 2625,
    "identical_to_the_print": 0,
    "same_relocated": false,
+   "median_depth_minus_the_other_m": -0.1963091260749934,
    "median_horizontal_m": 2.8309567764132733,
    "p90_horizontal_m": 7.01776014085906,
    "p99_horizontal_m": 24.946967544351363,
@@ -82,21 +83,22 @@
    "data": "catalog and correlation times",
    "run": "original",
    "against": "seis",
-   "beyond_100_m": 170,
-   "beyond_200_m_or_1_km_in_depth": 38,
-   "beyond_the_limits": 2202,
+   "beyond_100_m": 168,
+   "beyond_200_m_or_1_km_in_depth": 36,
+   "beyond_the_limits": 2200,
    "relocated": 2621,
-   "against_relocated": 2618,
-   "both": 2615,
+   "against_relocated": 2616,
+   "both": 2613,
    "identical_to_the_print": 1,
    "same_relocated": false,
-   "median_horizontal_m": 3.8774956680524473,
-   "p90_horizontal_m": 15.945617740856294,
-   "p99_horizontal_m": 184.14926080527547,
-   "largest_horizontal_m": 111233.41544584806,
-   "median_depth_m": 8.692303569301203,
-   "p90_depth_m": 84.4668050140295,
-   "p99_depth_m": 1017.8291144756641,
+   "median_depth_minus_the_other_m": -5.186484432138968,
+   "median_horizontal_m": 3.8771889446582017,
+   "p90_horizontal_m": 15.822231901826079,
+   "p99_horizontal_m": 171.36175482304336,
+   "largest_horizontal_m": 1154.2302214427357,
+   "median_depth_m": 8.659083559939972,
+   "p90_depth_m": 84.18733510931602,
+   "p99_depth_m": 979.0187757621301,
    "largest_depth_m": 43724.08246477625
   },
   {
@@ -111,6 +113,7 @@
    "both": 2626,
    "identical_to_the_print": 2,
    "same_relocated": false,
+   "median_depth_minus_the_other_m": -0.20292139728462644,
    "median_horizontal_m": 1.4104232888182695,
    "p90_horizontal_m": 4.68891485036613,
    "p99_horizontal_m": 20.824066675411462,
@@ -132,6 +135,7 @@
    "both": 2627,
    "identical_to_the_print": 0,
    "same_relocated": false,
+   "median_depth_minus_the_other_m": 0.0,
    "median_horizontal_m": 1.8944853780817232,
    "p90_horizontal_m": 5.711365512692414,
    "p99_horizontal_m": 17.411730564031885,
@@ -145,21 +149,22 @@
    "data": "catalog and correlation times",
    "run": "double-precision original",
    "against": "seis",
-   "beyond_100_m": 172,
-   "beyond_200_m_or_1_km_in_depth": 36,
-   "beyond_the_limits": 2067,
+   "beyond_100_m": 170,
+   "beyond_200_m_or_1_km_in_depth": 34,
+   "beyond_the_limits": 2065,
    "relocated": 2621,
-   "against_relocated": 2618,
-   "both": 2615,
+   "against_relocated": 2616,
+   "both": 2613,
    "identical_to_the_print": 4,
    "same_relocated": false,
-   "median_horizontal_m": 3.8596300575204245,
-   "p90_horizontal_m": 14.987718700580558,
-   "p99_horizontal_m": 170.9747248325422,
-   "largest_horizontal_m": 111232.74805249253,
-   "median_depth_m": 8.821255779139392,
-   "p90_depth_m": 84.48221924909627,
-   "p99_depth_m": 1041.4703952402022,
+   "median_depth_minus_the_other_m": -5.15313690370931,
+   "median_horizontal_m": 3.8508598327660972,
+   "p90_horizontal_m": 14.8670822399518,
+   "p99_horizontal_m": 164.86762161701793,
+   "largest_horizontal_m": 1153.5137661553745,
+   "median_depth_m": 8.79220165240713,
+   "p90_depth_m": 84.18733510931602,
+   "p99_depth_m": 998.996621512098,
    "largest_depth_m": 45054.08246477625
   },
   {
@@ -174,6 +179,7 @@
    "both": 2621,
    "identical_to_the_print": 39,
    "same_relocated": true,
+   "median_depth_minus_the_other_m": 0.0,
    "median_horizontal_m": 0.36091028655960145,
    "p90_horizontal_m": 0.7552998108528995,
    "p99_horizontal_m": 5.806658530153643,
@@ -244,10 +250,6 @@
   "ci41477440": [
    151.0,
    1595.4
-  ],
-  "ci41130343": [
-   192.0,
-   34199.1
   ],
   "ci41149944": [
    193.8,
@@ -332,31 +334,27 @@
   "ci41102439": [
    1154.2,
    17147.7
-  ],
-  "ci41485944": [
-   111233.4,
-   17953.4
   ]
  },
  "page": {
   "seis": {
-   "relocated": 2618,
-   "in_both": 2584,
+   "relocated": 2616,
+   "in_both": 2582,
    "dh_m": {
-    "0.5": 289.0,
-    "0.9": 629.0
+    "0.5": 288.0,
+    "0.9": 628.0
    },
    "dz_m": {
-    "0.1": -1016.0,
+    "0.1": -1017.0,
     "0.5": 162.0,
-    "0.9": 1501.0
+    "0.9": 1498.0
    },
-   "dz_abs_median_m": 589.4886961383982,
+   "dz_abs_median_m": 588.4819751262103,
    "deeper_by_0_5_to_1_5_km": 632,
    "depth_km": {
     "0.05": 2.78,
     "0.5": 6.92,
-    "0.95": 10.4
+    "0.95": 10.39
    },
    "sections": {
     "-16": {
@@ -378,9 +376,9 @@
      "dips_to": "NE"
     },
     "+8": {
-     "n": 484,
-     "across_iqr_km": 3.42,
-     "apparent_dip_deg": 85.0,
+     "n": 483,
+     "across_iqr_km": 3.4,
+     "apparent_dip_deg": 83.0,
      "dips_to": "SW"
     },
     "+16": {
@@ -483,7 +481,7 @@
    "data": "catalog and correlation times",
    "criterion": "largest_horizontal_m",
    "tolerance": "< 0.75 m",
-   "observed": 111233.41544584806,
+   "observed": 1154.2302214427357,
    "met": false
   },
   {

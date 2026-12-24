@@ -1,9 +1,9 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""Differential-time counts per relocation program, as 15_relocate.py builds them.
+"""Differential-time counts per relocation program, as 15_relocate.py and 25_hypodd.py build them.
 
 Added after the run, to back the counts on the page with a results file. It
-repeats the selection of 15_relocate.py without relocating and writes
+repeats their selection without relocating and writes
 results/dt_counts.json.
 """
 
