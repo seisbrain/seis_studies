@@ -24,7 +24,8 @@ END = START + pd.Timedelta(HOURS, "h")
 DAYS = [START + pd.Timedelta(k, "D") for k in range(-(-HOURS // 24))]
 QUIET = pd.Timestamp("2016-06-09")  # the day before: the noise for the thresholds
 BEFORE = pd.Timestamp("2016-06-08")  # a quiet day that no threshold saw, to count false events on
-#: This hour was looked at before the rules below were written, so it is left out of every comparison.
+#: This hour was looked at before the rules below were written, so it is left out of every score. Its known events
+#: stay among the templates.
 SEEN = (pd.Timestamp("2016-06-10T12:00"), pd.Timestamp("2016-06-10T13:00"))
 
 #: The 12 sites nearest to the mainshock with three components on these days, one station a site of 1 km,

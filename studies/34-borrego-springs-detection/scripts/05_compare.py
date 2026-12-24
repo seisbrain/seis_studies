@@ -77,7 +77,7 @@ for t, theirs in NEW.items():
         rows.append({"list": t, "way": way, "level": level, "chosen": choice[way][f"{t:g}"] == level, "events": len(mine),
                      "false_share": false_events(r)["false_share"], **share(hit, luck), "not_published": int((~mine).sum()),
                      "share_template_of_the_days": share(hit[days], luck[days])["share_beyond_chance"],
-                     "share_template_of_other_days": share(hit[~days], luck[~days])["share_beyond_chance"]})
+                     "share_other_template": share(hit[~days], luck[~days])["share_beyond_chance"]})
 curve = pd.DataFrame(rows)
 curve.to_csv(OUT / "found.csv", index=False)
 print(curve[curve.chosen].to_string())
@@ -94,8 +94,10 @@ for way in WAYS:
     for low, high in zip(STEPS[:-1], STEPS[1:], strict=True):
         inside = lambda t, low=low, high=high: (hours(t) >= low) & (hours(t) < high)  # noqa: E731
         i = inside(theirs)
+        # Of the two estimates of false events only this one can tell when: reversed records run backwards.
+        n = false_events(r, inside)
         by_time.append({"way": way, "level": level, "from_h": low, "to_h": high, **share(hit[i], luck[i]),
-                        **false_events(r, inside), "network": int(inside(net).sum())})
+                        "events": n["events"], "moved_apart": n["moved_apart"], "network": int(inside(net).sum())})
     for low, high in ((-3, 0.0), (0.0, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1.0), (1.0, 5)):
         i = theirs.magnitude.between(low, high, inclusive="left").to_numpy()
         by_size.append({"way": way, "level": level, "from": low, "to": high, **share(hit[i], luck[i])})
@@ -103,14 +105,16 @@ pd.DataFrame(matching).to_csv(OUT / "matching.csv", index=False)
 pd.DataFrame(by_time).to_csv(OUT / "by_time.csv", index=False)
 pd.DataFrame(by_size).to_csv(OUT / "by_magnitude.csv", index=False)
 
-# ---- The network's events, each half found with the templates of the other ----
-halves, rows = [frozenset(known(h).events.event_id) for h in (0, 1)], []
+# ---- The network's events, each half found with the templates of the other. The events that made the templates
+# are taken out of what each way finds before the two are compared, or they would count as chance. ----
+trained, rows = [known(h).origins.query("preferred") for h in (0, 1)], []
+halves = [frozenset(o.event_id) for o in trained]
 for way in WAYS:
     level = choice[way]["12"]
     both = [e.runs(way, half=(h, halves[h])) for h in (0, 1)]
     if None in both:
         continue
-    both = [e.at_level(r["found"][0], level, []) for r in both]
+    both = [e.at_level(r["found"][0], level, o.time) for r, o in zip(both, trained, strict=True)]
     for least in (0, STATIONS[2]):
         hits, lucks = [], []
         for h in (0, 1):

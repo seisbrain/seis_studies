@@ -66,11 +66,11 @@ def runs(way, half=None):
             "reversed": [of_seis(k, "reversed", together)], "before": [of_seis(k, "before", together)]}
 
 
-def at_level(table, level, network_times):
+def at_level(table, level, known_times):
     """The new events at a level, sorted: those of so many stations, or the peaks of so many deviations merged.
-    Those within KNOWN of the network's events are these."""
+    Those within KNOWN of the events that made the templates are these, and left out."""
     t = table[table.stations >= level] if "stations" in table else merged(table[table.ratio >= level])
-    return judged(t[~close(t.time, network_times, KNOWN)])
+    return judged(t[~close(t.time, known_times, KNOWN)])
 
 
 def of_seis(kept, run, together, apart=0.0):

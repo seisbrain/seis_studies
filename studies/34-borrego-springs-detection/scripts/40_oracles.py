@@ -21,6 +21,7 @@ from case import DETECT, OUT, RATE, records  # noqa: E402
 
 HOUR = pd.Timestamp("2016-06-10T10:00"), pd.Timestamp("2016-06-10T11:00")
 SAMPLE = 1 / RATE
+TOLERANCE = 1e-3  # of the statistic, a share of the energy (0 to 1), as in study 23; EQcorrscan has single precision
 
 
 def eqcorrscan(given):
@@ -65,6 +66,8 @@ for station in DETECT[:2]:
         "detectors": len(table), "waveforms": int(table.n_dimensions.sum()),
         "detections_of_seis": len(mine), "of_these_by_EQcorrscan_at_the_same_sample": int((near.time - near.there).abs().lt(pd.Timedelta("10ms")).sum()),
         "alone_for_9_s": int(first.alone.sum()), "alone_and_the_same_sample": int((first.alone & same).sum()),
+        "tolerance_of_the_statistic": TOLERANCE, "within_it": int((apart <= TOLERANCE).sum()),
+        "alone_and_within_it": int((first.alone & (apart <= TOLERANCE)).sum()),
         "largest_difference_of_the_statistic_alone": float(apart[first.alone & same].max()),
         "largest_difference_of_the_statistic": float(apart[same].max()),
         "detections_of_EQcorrscan": len(t), "within_9_s_of_one_of_seis": int((away <= 9).sum()), "farther": int((away > 9).sum())}
