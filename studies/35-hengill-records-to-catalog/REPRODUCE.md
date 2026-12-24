@@ -2,12 +2,12 @@
 
 These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/35-hengill-records-to-catalog/. The raw data is not included: the first script downloads it again (4.3 GB; about an hour, as it asks slowly), on the terms given in `data/SOURCE.md`.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 2d26721505ac609820d4a13da8e457149b5db774; installing seis from git needs a Rust toolchain). SeisBench with torch, and PyOcto, check the picks and the events:
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f; installing seis from git needs a Rust toolchain). SeisBench with torch, and PyOcto, check the picks and the events:
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@2d26721505ac609820d4a13da8e457149b5db774" matplotlib pyocto==0.2.2
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f" matplotlib pyocto==0.2.2
    pip install seisbench==0.13.0 torch --extra-index-url https://download.pytorch.org/whl/cpu
    ```
 
@@ -17,7 +17,7 @@ These are the scripts, data sources and environment record of the case study at 
    export SEIS_BIN_DIR=/path/to/build/reference/seis/bin
    ```
 
-3. Run everything from this folder. It needs 5 GB of memory and 5 GB on the disk, and took 22 minutes after the downloads on 24 cores:
+3. Run everything from this folder. It needs 5 GB of memory and 5 GB on the disk, and took 20 minutes after the downloads on 24 cores:
 
    ```bash
    bash scripts/run_all.sh

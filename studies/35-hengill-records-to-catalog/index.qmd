@@ -8,7 +8,7 @@ programs: ["Process · Waveforms", "Process · Cross-correlation", "Pick · Phas
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`2d26721`](https://github.com/seisbrain/seis/commit/2d26721505ac609820d4a13da8e457149b5db774) on 24 December 2026, and is shown as it came out. It met one fault in seis, repaired since; that and the friction are [below](#bugs).
+This study ran on seis 0.0.1 at commit [`a219e1a`](https://github.com/seisbrain/seis/commit/a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f) on 24 December 2026, and is shown as it came out. It met one fault in seis, repaired since; that and the friction are [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/35-hengill-records-to-catalog/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/35-hengill-records-to-catalog/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/data/SOURCE.md).
@@ -36,7 +36,7 @@ You have the continuous records of a local network and a velocity model, and not
 - **Most missed events lack picks.** How many moves with `min_picks`: from 10 to 11 it is 50 instead of 38, with the same picks and `max_residual=0.5`. With the operator's own picks Octo and Hypoinverse find 126 of 127 and 33 of 33 events; that check stops before relocation.
 - **Half speed helped on both days.** It was chosen on a third day, with the operator's list at hand ([section 3](#half-speed)).
 - **The epicentres are near the operator's,** in the median 0.5 and 0.3 km off. The depths are 1.2 and 0.4 km shallower, but so are those that seis gets from the operator's picks ([section 4](#places)).
-- **The velocity model did not come out as published:** 8.5 % off in the median, 37 % at worst.
+- **The velocity model did not come out as published:** 11.5 % off in the median, 53 % at worst.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SeisBench to HypoDD — differs: documented deviation
@@ -82,7 +82,7 @@ located = hypo.locate(events, stations, model)
 | AR-AIC on FilterPicker's windows, as in the guide | 30 | 68 | 1.0 km | 19 | 7 | 0.6 km |
 | The same with a band of 5 to 40 Hz (added afterwards) | 44 | 64 | 0.9 km | 24 | 7 | 0.6 km |
 | That band, and without `refine` | 47 | 62 | 0.6 km | 25 | 6 | 0.4 km |
-| **PhaseNet, half speed** | **87** | 15 | 0.5 km | **29** | 21 | 0.3 km |
+| **PhaseNet, half speed** | **87** | 15 | 0.5 km | **29** | 21 | 0.2 km |
 | EQTransformer, half speed | 77 | 20 | 0.5 km | 19 | 4 | 0.2 km |
 
 : Events found with each picker, and the median distance from the operator's epicentres. Octo has its defaults but for FilterPicker, with the option that its guide advises for triggers. The row "added afterwards" was run when the others were known ([`results/ways.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/ways.csv)). {#tbl-pickers}
@@ -128,7 +128,7 @@ picks["time"] = zero + (picks["time"] - zero) / 2
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SeisBench 0.13.0 and PyOcto 0.2.2 — agrees within tolerance
 
-SeisBench gives seis's picks at the same 5 stations: 2,021 with PhaseNet and 584 with EQTransformer. PyOcto gives the same events with the same picks: 152 of 152 with Octo's defaults, 152 of 152 with `max_residual=0.5`, and 133 of 134 with `min_picks=11` as well. PyOcto now and then takes a group of picks for one that it has tried already, Octo doesn't ([PORTING.md](https://github.com/seisbrain/seis/blob/2d26721505ac609820d4a13da8e457149b5db774/crates/seis-octo/PORTING.md)). The numbers: [`results/oracles.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/oracles.json).
+SeisBench gives seis's picks at the same 5 stations: 2,021 with PhaseNet and 584 with EQTransformer. PyOcto gives the same events with the same picks: 152 of 152 with Octo's defaults, 152 of 152 with `max_residual=0.5`, and 133 of 134 with `min_picks=11` as well. PyOcto now and then takes a group of picks for one that it has tried already, Octo doesn't ([PORTING.md](https://github.com/seisbrain/seis/blob/a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f/crates/seis-octo/PORTING.md)). The numbers: [`results/oracles.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/oracles.json).
 :::
 
 ## 4. Where the events are {#places}
@@ -164,7 +164,7 @@ The originals got the events of the "stricter" way, 89 and 45 ([`results/oracles
 
 : How far seis's events are from the original's: median (largest).
 
-- **Hypoinverse.** 86 of 89 and 32 of 45 events are within 50 m, and 100 m in depth, the limits of seis's own test. The original cuts times to 0.01 s, which can end its search at another step where the depth is poorly held ([PORTING.md](https://github.com/seisbrain/seis/blob/2d26721505ac609820d4a13da8e457149b5db774/crates/seis-hypoinverse/PORTING.md)). In seis's legacy mode, which cuts them too, 84 and 37 are, and the farthest of the quiet day is 0.16 km off instead of 2.5 km.
+- **Hypoinverse.** 86 of 89 and 32 of 45 events are within 50 m, and 100 m in depth, the limits of seis's own test. The original cuts times to 0.01 s, which can end its search at another step where the depth is poorly held ([PORTING.md](https://github.com/seisbrain/seis/blob/a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f/crates/seis-hypoinverse/PORTING.md)). In seis's legacy mode, which cuts them too, 84 and 37 are, and the farthest of the quiet day is 0.16 km off instead of 2.5 km.
 - **NonLinLoc.** No event is farther off than 0.16 of its own uncertainty.
 - **HypoDD.** The study uses SVD, with which the original takes minutes on the swarm day; it was left out.
 :::
@@ -193,16 +193,16 @@ The programs it uses are compared in sections 2 to 4.
 
 ## 6. The velocity model {#velocity}
 
-![The published model, seis's from the operator's picks with twice its uncertainties as a band, and VELEST's from the same picks and start.](fig/velocity.png){#fig-velocity fig-alt="Two panels of velocity over depth from 1 km above to 7.6 km below the sea, P on the left and S on the right. seis and VELEST lie close to each other and up to 0.8 km/s above the published model down to 4 km. Below that all agree."}
+![The published model, seis's from the operator's picks with twice its uncertainties as a band, and VELEST's from the same picks and start.](fig/velocity.png){#fig-velocity fig-alt="Two panels of velocity over depth from 1 km above to 7.6 km below the sea, P on the left and S on the right. Down to 4 km VELEST lies above the published model and seis above both, by up to 1.5 km/s. Below that all are close."}
 
-The authors made their model with VELEST from 91 events. `locate.invert_velocity_model` got the operator's picks of 162 events of magnitude 1.5 and more, the published layers and two start models. **It did not give the published velocities** from either. VELEST ends near seis's velocities from the authors' start, 50 m/s off in the median and 329 m/s at most, but stays near the published ones if started there. With the published velocities held, the picks fit almost as well. So the misfit alone doesn't single out one of these models. Only 2 of the 10 published velocities are within two of seis's uncertainties, and seis warned that other starts end farther away than these allow. The authors chose other events, and a reference station.
+The authors made their model with VELEST from 91 events. `locate.invert_velocity_model` got the operator's picks of 162 events of magnitude 1.5 and more, the published layers and two start models. **It did not give the published velocities:** from either start, and from each half of the events, it ends 11 % off in the median, and the events 1 km shallower than with the published velocities held. Yet with these the picks fit almost as well. VELEST ends 7.9 % off from the authors' start, 169 m/s from seis in the median and 920 m/s at most, but stays near the published model if started there. So the misfit alone doesn't single out one of these models. Only 2 of the 10 published velocities are within two of seis's uncertainties, and seis warned that other starts end farther away than these allow. The authors chose other events, and a reference station.
 
 | Run | Start | Off the published velocities: median (largest) | Median misfit, P and S | Events deeper than the operator's |
 |--------------------|--------------|--------------------------|--------------------|--------------------|
-| seis | the authors' [3, 4] | 8.5 % (37 %) | 0.018, 0.036 s | −1.25 km |
-| seis | SIL [4] | 8.5 % (37 %) | 0.018, 0.036 s | −1.25 km |
+| seis | the authors' [3, 4] | 11.5 % (53 %) | 0.017, 0.036 s | −1.70 km |
+| seis | SIL [4] | 11.4 % (52 %) | 0.017, 0.035 s | −1.69 km |
 | seis, velocities held | published | 0 | 0.019, 0.036 s | −0.66 km |
-| VELEST | the authors' | 7.9 % (33 %) | | −1.12 km |
+| VELEST | the authors' | 7.9 % (33 %) | | −1.11 km |
 | VELEST | SIL | 4.0 % (15 %) | | −0.85 km |
 | VELEST | published | 1.8 % (5 %) | | −0.72 km |
 
@@ -240,7 +240,7 @@ It rests on this one network.
 
 ## Bugs and friction found in seis {#bugs}
 
-**One fault, repaired since.** `invert_velocity_model` made the S corrections of the stations average 0 also where the velocities are held, so that nothing could take up what the stations share. A station whose S waves come much earlier or later than at the others then got a wrong correction, with a small uncertainty and no warning. With made-up times where S comes 1 s early at one station, seis now gives −1.01 ± 0.02 s ([`results/held_velocities.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/held_velocities.csv)).
+**One fault, repaired since.** In `invert_velocity_model` the S corrections of the stations had to average 0. With the velocities held, nothing could take up what the stations share. A station whose S waves come much earlier or later than at the others then got a wrong correction, with a small uncertainty and no warning. With made-up times where S comes 1 s early at one station, seis now gives −1.01 ± 0.02 s ([`results/held_velocities.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/held_velocities.csv)).
 
 Friction:
 
