@@ -1,0 +1,147 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+"""The oracles: the original Hypoinverse 1.41 and NonLinLoc on the first draw of the picks, with the
+panel in the ground, and SPECFEM2D beside seis's version of it for one event.
+
+Each program (SEIS_BIN_DIR: seis's scripts/build_reference.sh) gets the picks, the stations at the
+surface, each model and the settings that seis got. seis is run beside it as 06_locate.py runs it,
+which must reproduce data/locations.parquet, and then with what is known to differ taken away, one
+thing after the other. Hypoinverse: on the files that the original read, which round the picks to 0.01 s
+and the places to 0.01 minute; there in the legacy mode, which has the original's rounding and errors.
+NonLinLoc: the original's search and map; then also its travel times; then also picks rounded as in its file.
+
+Writes results/oracle_{events,summary,shares,waves}.csv.
+"""
+
+import sys
+import tempfile
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
+import case  # noqa: E402
+import seis.io as sio  # noqa: E402
+import seis.locate.hypoinverse as hypo  # noqa: E402
+import seis.locate.nonlinloc as nll  # noqa: E402
+import waves  # noqa: E402
+from locating import BOTTOM, GRID, MARGIN, PROGRAMS, SETTINGS, locate, model_of, tables_of  # noqa: E402
+from seis.core.tables import to_tables  # noqa: E402
+from seis.test.reference import hypoinverse as original_hypoinverse  # noqa: E402
+from seis.test.reference import nonlinloc as original_nonlinloc  # noqa: E402
+from synthetic import errors  # noqa: E402
+
+STUDY = Path(__file__).resolve().parents[1]
+RESULTS = STUDY / "results"
+#: Of seis's oracle tests (tests/oracle_tests): the epicentre and depth (m), origin time and RMS (s).
+TOLERANCE = {"hypoinverse": (50.0, 100.0, 0.015, 0.011), "nonlinloc": (0.085, 24.15, 0.0053, 0.0018)}
+WAVES_TOLERANCE = 1e-6  # of the largest motion, as in study 29; the files are rounded to 32 bits
+
+events = pd.read_csv(RESULTS / "events.csv").query("use == 'judged'")
+picks = pd.read_parquet(STUDY / "data" / "picks.parquet").query("truth == 'panel' and draw == 1 and use == 'judged'")
+stations = case.station_table("surface")
+picks = picks[picks.station.isin(stations.station)]
+tables = tables_of(picks)
+order = tables.events.event_id.tolist()
+study = pd.read_parquet(STUDY / "data" / "locations.parquet").query(
+    "draw == 1 and truth == 'panel' and network == 'surface' and setting == 'plain'")
+
+
+def rows(out, ids=None):
+    o = to_tables(out).origins
+    o = o[o.preferred].set_index("event_id").reindex(ids or order)
+    return pd.DataFrame(dict(
+        event=order, time=o.time.to_numpy(), latitude=o.latitude.to_numpy(), longitude=o.longitude.to_numpy(),
+        depth=o.depth.to_numpy(), rms=o.standard_error.to_numpy(), radius=o.horizontal_uncertainty.to_numpy(),
+        major=o.max_horizontal_uncertainty.to_numpy(), minor=o.min_horizontal_uncertainty.to_numpy(),
+        azimuth=o.azimuth_max_horizontal_uncertainty.to_numpy(), depth_stated=o.depth_uncertainty.to_numpy()))
+
+
+def run_original(program, name, work):
+    """The original's origins, and seis's with less and less that differs, {name: origins}."""
+    layers, given = case.MODELS[name][1], SETTINGS[program]
+    if program == "hypoinverse":
+        model, s = model_of(program, stations, layers)["velocity_model"], given["settings"]
+        commands = [f"CON 20 {s['dquit'] / 1000:.4f} {s['drqt']:.6f}", f"RMS 4 {s['rmscut']:.3f} 1.5 3"]
+        theirs = rows(original_hypoinverse.locate(tables, stations, model, start_from=given["start_from"], workdir=work, commands=commands,
+                                                  trial_depths=given["trial_depths"], pick_uncertainty=given["pick_uncertainty"]))
+        catalog, places, _ = hypo.io.read_inputs(work / "seis.sta", work / "seis.phs")
+        ids = to_tables(catalog).events.event_id.tolist()
+        assert len(ids) == len(order)  # each event has picks, in the order of the phase file
+        inputs = (catalog, places, work / "seis_p.crh")
+        keys = given | dict(s_velocity_model=work / "seis_s.crh")
+        return theirs, {"on the original's files": rows(hypo.locate(*inputs, **keys), ids),
+                        "on its files, legacy mode": rows(hypo.legacy.locate(*inputs, **keys), ids)}
+    model = hypo_free(layers)
+    node = given["settings"]["min_node_size"]
+    out = original_nonlinloc.locate(tables, stations, model, grid_spacing=GRID, search_spacing=100.0, margin=MARGIN, max_depth=BOTTOM,
+                                    gau2=given["model_uncertainty"], octtree=(10, 10, 5, node, 20000, 1000), workdir=work)
+    control = nll.io.read_inputs(work / "nll_P.in", root=work)[2]["settings"]
+    search = dict(search_grid=control["search_grid"], min_node_size=node)
+    theirs = [g for f in sorted((work / "time").glob("*.time.hdr")) for g in sio.read_grid(f, mmap=False)]
+    rounded = tables.replace(picks=tables.picks.assign(time=tables.picks.time.dt.round("100us")))
+    keys = dict(model_uncertainty=given["model_uncertainty"])
+    top = -control["search_grid"][1][2]
+    ours = nll.travel_time_grids(stations, model, grid_spacing=GRID, margin=MARGIN + 200.0, max_depth=BOTTOM + 200.0,
+                                 settings=dict(projection=control["projection"], search_spacing=top))
+    return rows(out), {
+        "the original's search": rows(nll.locate(tables, stations, grids=ours, **keys, settings=search)),
+        "its search and times": rows(nll.locate(tables, stations, grids=theirs, **keys, settings=search)),
+        "its search, times and rounded picks": rows(nll.locate(rounded, stations, grids=theirs, **keys, settings=search))}
+
+
+def hypo_free(layers):
+    from seis.core import velocity
+    return velocity.layered_model(layers.depth, layers.vp, layers.vs)
+
+
+def difference(mine, theirs):
+    """What seis and the original differ by: epicentre and depth (m), origin time and RMS (s)."""
+    x, y = case.to_xy(mine.latitude, mine.longitude)
+    x0, y0 = case.to_xy(theirs.latitude, theirs.longitude)
+    return pd.DataFrame(dict(horizontal=np.hypot(x - x0, y - y0), depth=(mine.depth - theirs.depth).abs(),
+                             time=(mine.time - theirs.time).dt.total_seconds().abs(), rms=(mine.rms - theirs.rms).abs()))
+
+
+group = events.set_index("event").group
+table, shares = [], []
+for name in case.MODELS:
+    for program in PROGRAMS:
+        ours, _ = locate(program, tables, stations, model_of(program, stations, case.MODELS[name][1]))
+        kept = study[(study.program == program) & (study.model == name)].set_index("event").loc[ours.event]
+        for column in ("time", "latitude", "longitude", "depth", "rms", "depth_stated"):
+            assert np.array_equal(ours[column], kept[column], equal_nan=True), (program, name, column)
+        with tempfile.TemporaryDirectory() as folder, warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            original, others = run_original(program, name, Path(folder))
+        for mode, mine in {"as the study ran it": ours, **others}.items():
+            found = difference(mine, original)
+            within = (found.to_numpy() <= np.array(TOLERANCE[program])).all(1) | (mine.depth.isna() & original.depth.isna()).to_numpy()
+            table.append(pd.DataFrame(dict(program=program, model=name, mode=mode, event=order, group=group.loc[order].to_numpy(),
+                                           **found, located=mine.depth.notna(), located_original=original.depth.notna(), within=within)))
+        for who, out in (("seis", ours), ("original", original)):
+            e = errors(out, events, case.to_xy).assign(group=group.loc[order].to_numpy())
+            for g, part in e.groupby("group", sort=False):
+                shares.append(dict(program=program, model=name, group=g, by=who, events=len(part), horizontal_median=part.horizontal_error.median(),
+                                   depth_bias=part.depth_error.mean(), depth_median=part.depth_error.abs().median(),
+                                   depths_inside=int((part.depth_error.abs() <= part.depth_stated).sum())))
+table = pd.concat(table, ignore_index=True)
+table.round(5).to_csv(RESULTS / "oracle_events.csv", index=False)
+summary = table.groupby(["program", "mode"], sort=False).agg(
+    locations=("within", "size"), within=("within", "sum"), horizontal_median=("horizontal", "median"), horizontal_largest=("horizontal", "max"),
+    depth_median=("depth", "median"), depth_largest=("depth", "max"), time_largest=("time", "max"), rms_largest=("rms", "max")).reset_index()
+summary.round(4).to_csv(RESULTS / "oracle_summary.csv", index=False)
+shares = pd.DataFrame(shares)
+shares.round(3).to_csv(RESULTS / "oracle_shares.csv", index=False)
+print(summary.round(3).to_string())
+print(shares[shares.group == "below"].round(1).to_string())
+
+theirs, t = waves.load("times below P panel")
+ours, t2 = waves.load("times below P panel, by seis")
+off = np.abs(ours - theirs).max((0, 2)) / np.abs(theirs).max()
+assert np.array_equal(t, t2)
+out = pd.DataFrame(dict(x=waves.NEAR[:, 0], depth=waves.NEAR[:, 1], largest_difference=off, within=off <= WAVES_TOLERANCE))
+out.to_csv(RESULTS / "oracle_waves.csv", index=False, float_format="%.3g")
+print(f"SPECFEM2D: {out.within.sum()} of {len(out)} receivers within {WAVES_TOLERANCE:g}, largest {off.max():.2g} of the largest motion")
