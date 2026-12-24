@@ -1,0 +1,143 @@
+# Part of seis_studies, https://github.com/seisbrain/seis_studies
+# SPDX-License-Identifier: GPL-3.0-only
+"""How far off the curves and profiles along the cable are, by distance from the edge of the basin.
+
+The truth of a stretch is the ground right below its middle. Reads data/{curves,profiles}.csv and
+results/{stretches,true_curves}.csv. Writes, with errors in %:
+
+results/curve_errors.csv     each ground, window and place: velocities, median error with sign, median
+                             and worst tenth of the size, stated error, share of truths inside it
+results/profile_errors.csv   the same of the S velocity of the layers, and of the depth of the soft ground
+results/by_distance.csv      the table of the page: both, by where the stretch lies and which way the waves ran
+results/modes.csv            the same picks against the curves of the lowest three modes
+"""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
+import case  # noqa: E402
+import ground  # noqa: E402
+
+STUDY = Path(__file__).resolve().parents[1]
+RESULTS, DATA = STUDY / "results", STUDY / "data"
+KEY = ["ground", "blows", "window", "x"]
+MODES = 6
+
+
+def where(window, x):
+    """The part of the cable that a stretch with its middle at x covers, on the grounds with the basin
+    (the same names serve the others, for comparison)."""
+    a, b = x - window / 2, x + window / 2
+    steep, gentle, floor_ends = case.EDGES["steep"], case.EDGES["gentle"], case.BASIN.x.iloc[2]
+    if a < steep < b:
+        return "steep edge inside"
+    if a < gentle < b:
+        return "gentle edge inside"
+    if b <= steep or a >= gentle:
+        return "rock"
+    return "level floor" if b <= floor_ends else "sloping floor"
+
+
+def layer_means(layers, tops, bottom):
+    """S velocity of the truth over each layer of a profile, as travel time."""
+    edges = np.r_[tops, bottom]
+    z = np.linspace(edges[:-1], edges[1:], 201)
+    z = (z[1:] + z[:-1]) / 2
+    v = layers.vs.to_numpy()[np.searchsorted(layers.depth.to_numpy(), z, side="right") - 1]
+    return 1 / (1 / v).mean(0)
+
+
+def summary(g):
+    off = g.off.abs()
+    return pd.Series(dict(values=len(g), draws=g.draw.nunique(), bias=g.off.median(), median=off.median(),
+                          worst_tenth=off.quantile(0.9), stated=g.stated.median(), inside=100 * (off <= g.stated).mean()))
+
+
+def curve_errors():
+    curves, true = pd.read_csv(DATA / "curves.csv"), pd.read_csv(RESULTS / "true_curves.csv")
+    for (name, x), i in curves.groupby(["ground", "x"]).groups.items():
+        for mode in range(MODES):
+            t = true[(true.ground == name) & (true.x == x) & (true["mode"] == mode)]
+            curves.loc[i, f"true_{mode}"] = np.interp(1 / curves.loc[i, "period"], t.frequency, t.velocity, left=np.nan)
+    curves["off"] = 100 * (curves.velocity / curves.true_0 - 1)
+    curves["stated"] = 100 * curves.uncertainty / curves.velocity
+    modes = curves[[f"true_{m}" for m in range(MODES)]].to_numpy()
+    away = np.abs(curves.velocity.to_numpy()[:, None] / modes - 1)
+    curves["higher"] = (curves.off.abs() > 5) & (np.nan_to_num(away[:, 1:], nan=9).min(1) < 0.05)
+    return curves
+
+
+def profile_errors():
+    profiles = pd.read_csv(DATA / "profiles.csv")
+    parts = []
+    for (name, _, _, _, x), p in profiles.groupby(["ground", "draw", "blows", "window", "x"]):
+        bottom = 2 * p.depth.max() - p.depth.iloc[-2]  # the last layer as thick as the one above
+        parts.append(p.assign(true=layer_means(ground.layers(name, x), p.depth.to_numpy(), bottom)))
+    out = pd.concat(parts)
+    return out.assign(off=100 * (out.vs / out.true - 1), stated=100 * out.vs_uncertainty / out.vs)
+
+
+def heading(t):
+    """Which way the waves ran: to the "right" the basin gets thinner, to the "left" thicker."""
+    left_half = t.x < case.CABLE["length"] / 2
+    right = np.where(t.blows == "near", left_half, ~left_half)
+    return np.where(np.where(t.blows == "inside", t.x > next(iter(case.INSIDE.values())), right), "right", "left")
+
+
+def modes(curves):
+    """How far the picks over soft ground lie from each of the lowest three modes, median of the size in %."""
+    rows = []
+    for key, g in curves[curves.ground.isin(["basin", "both", "layer"])].groupby(["ground", "struck", "window", "heading", "part"]):
+        off = {f"off_mode_{m}": 100 * (g.velocity / g[f"true_{m}"] - 1).abs().median() for m in range(3)}
+        near = {f"within_5_of_mode_{m}": 100 * ((g.velocity / g[f"true_{m}"] - 1).abs() < 0.05).mean() for m in range(3)}
+        rows.append(dict(zip(("ground", "struck", "window", "heading", "part"), key), values=len(g), **off, **near))
+    return pd.DataFrame(rows)
+
+
+def main():
+    curves, profiles = curve_errors(), profile_errors()
+    c = curves.groupby(KEY)[curves.columns].apply(summary).reset_index()
+    c = c.merge((100 * curves.groupby(KEY).higher.mean()).rename("on_higher_mode").reset_index())
+    c.round(2).to_csv(RESULTS / "curve_errors.csv", index=False)
+
+    p = profiles.groupby(KEY)[profiles.columns].apply(summary).reset_index()
+    s = pd.read_csv(RESULTS / "stretches.csv")
+    s["true_depth"] = [float(ground.soft_depth(n, x)) for n, x in zip(s.ground, s.x)]
+    s["depth_off"] = 100 * (s.soft_depth / s.true_depth.where(s.true_depth > 0) - 1)
+    d = s.groupby(KEY).agg(draws_all=("draw", "size"), deepest=("deepest", "median"), true_depth=("true_depth", "first"),
+                           depth_found=("soft_depth", "count"), depth=("soft_depth", "median"),
+                           depth_off=("depth_off", "median"),
+                           warned=("profile_warnings", lambda w: w.fillna("").str.contains("PoorFit").sum()))
+    d.reset_index().merge(p, how="left").round(2).to_csv(RESULTS / "profile_errors.csv", index=False)
+
+    rows = []
+    for t in (curves, profiles, s):
+        t["part"] = [where(w, x) for w, x in zip(t.window, t.x)]
+        t["heading"] = heading(t)
+        t["struck"] = np.where(t.blows == "inside", "in the basin", "beyond the ends")
+    by = ["ground", "struck", "window", "heading", "part"]
+    picks, layers = dict(iter(curves.groupby(by))), dict(iter(profiles.groupby(by)))
+    for key, rest in s.groupby(by, sort=False):
+        row = dict(zip(by, key), stretches=rest.x.nunique(), with_curve=100 * (rest.velocities > 0).mean())
+        for what, g in (("curve", picks.get(key, ())), ("vs", layers.get(key, ()))):
+            if what == "curve" and len(g):
+                row["on_higher_mode"] = 100 * g.higher.mean()
+            if len(g):
+                row |= {f"{what}_{k}": v for k, v in summary(g).items() if k not in ("values", "draws")}
+        if (rest.true_depth > 0).any():
+            soft = rest[rest.true_depth > 0]
+            row |= dict(depth_found=100 * soft.soft_depth.notna().mean(), depth_median=soft.depth_off.abs().median(),
+                        depth_bias=soft.depth_off.median())
+        rows.append(row)
+    modes(curves).round(1).to_csv(RESULTS / "modes.csv", index=False)
+    table = pd.DataFrame(rows)
+    table.round(2).to_csv(RESULTS / "by_distance.csv", index=False)
+    print(table.round(1).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()

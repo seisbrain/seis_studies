@@ -1,0 +1,50 @@
+---
+title: "Synthetic: a fibre cable over a basin with topography"
+finding: "FINDING"
+subtitle: "Made-up records over known ground"
+description: "A fibre cable and five stations over a soft basin beside a hill: how near an edge a velocity profile holds, whether a hill matters, and what strong strain means."
+region: "A made-up basin"
+programs: ["Process · Waveforms", "Surface waves · Dispersion"]
+synthetic: true
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.0.1 at commit [`1e99bfe`](https://github.com/seisbrain/seis/commit/1e99bfe49926b8dd5e358d983ac52949eb7a425a) on DATE, and is shown as it came out. What it met in seis is [below](#bugs).
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/29-fibre-over-a-basin/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/29-fibre-over-a-basin/results).
+
+TOPTABLE
+
+## The question
+
+You have a cable over a soft basin, a few stations, and the same shots and small earthquakes on both. What does the cable tell that the stations don't, and where does it mislead? The method that turns surface waves into a velocity profile is made for flat layers. A basin has edges and a hill has slopes: how far off is it there, and does it say so?
+
+## Summary
+
+SUMMARY
+
+## 1. Data
+
+**The ground.** Rock in three layers, with S velocities of 900, 1,700 and 2,400 m/s from 0, 120 and 400 m depth. In it a basin of soft ground, 250 m/s, 1.1 km long and 60 m deep. Its left side is steep: full depth after 30 m. Its floor rises over the last 600 m to a depth of 15 m, where it ends. Beside it, on rock, a hill of 20 m. The ground damps the waves.
+
+The causes of error are taken one by one, on five grounds: flat rock; the soft layer without end, which shows what the method gives without any edge; the hill alone; the basin alone; basin and hill.
+
+**The records** are by SPECFEM2D 8.1.0 [1], the original program, on meshes that seis makes. It writes how the ground moves, not strain. So a channel is the difference of the motion along the fibre at the two ends of its gauge, over the gauge length, which is what an interrogator measures.
+
+| | What the user has | What is wrong with it |
+|---|---|---|
+| Sources | 4 blows on the ground, 75 and 175 m beyond each end of the cable; 2 small earthquakes at 1.5 km depth, one below the basin and one to the left | |
+| Cable | 2 km, a channel every 5 m, gauge length 10 m | The fibre is 1 % longer than the ground, so the places of channels are off by up to PLACES m between three known points. 60 m of it lie loose: a tenth of the signal, five times the noise. Each channel has noise, 5 % of the median channel's largest sample, and all share as much again |
+| Stations | 5: one on rock at each end, three in the basin | Noise, 1 % of the largest sample |
+| Ground | "Soft over rock" | No word of depth, edges or velocities |
+
+The noise and the places are drawn 10 times, the same for all grounds.
+
+**It is a section, not a volume.** Blows and earthquakes are lines, and the basin goes on for ever across the section. So there are no waves from the side, no Love waves and no focusing in the third direction. Speeds of waves hold, and so do ratios between places for the same wave. Absolute amplitudes and magnitudes are left out. Waves of a line keep their strength along the surface, so real records are noisier far from the blow.
+
+**Checks.** CHECKS
+
+**The user** follows seis's guides with their defaults ([`scripts/observed.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/scripts/observed.py)). Stretches of 200 and of 400 m are moved along the cable in steps of 50 m. For each: `dispersion_phase_shift` of the two blows at the nearer end, `pick_dispersion`, and `invert_dispersion` with 1 % added to the errors of the curve, as the guide does. The start model is 1.1 times the phase velocity at a third of its wavelength, as seis's page on surface waves describes.
+
+**Your own cable:** put your ground, cable, sources and noise into [`scripts/case.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/scripts/case.py) and run the study again.
