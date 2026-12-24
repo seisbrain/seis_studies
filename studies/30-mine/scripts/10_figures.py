@@ -63,10 +63,11 @@ def shifts(data, theme):
         ax.set_xticks(range(len(GROUP)), ["above", "below", "beside", "away"])
         ax.set_title(PROGRAM[program], loc="left")
         handles, labels = ax.get_legend_handles_labels()
-        ax.legend(handles[:2], labels[:2], frameon=False, loc="upper right")
+        ax.legend(handles[:2], labels[:2], frameon=False, loc="lower right")
         ax.grid(axis="y", lw=0.6)
         ax.set_axisbelow(True)
-    axes[0].set_ylabel("Depth found less true (m)\ndeeper is up")
+    axes[0].invert_yaxis()  # (for both, as they share it)
+    axes[0].set_ylabel("Depth found less true depth (m)")
     return fig
 
 
@@ -103,7 +104,7 @@ s = pd.read_csv(RESULTS / "shifts.csv").query("network == 'surface' and model ==
 save_figure("shifts", shifts, s.pivot(index=["program", "group", "event"], columns="truth", values="depth_error").reset_index())
 
 check = pd.read_csv(RESULTS / "ray_check.csv").query("event == 'below' and wave == 'P' and depth == 0 and frequency == @case.CHECK_FREQUENCY")
-c = pd.read_csv(RESULTS / "ray_check.csv").query("wave == 'P' and ground == 'solid'")
+c = pd.read_csv(RESULTS / "ray_check.csv").query("wave == 'P' and ground == 'solid' and frequency == @case.CHECK_FREQUENCY")
 lead = (c.onset_ms - c.ray_ms).median()
 shown = check[(check.x.abs() <= 700) & (check.x % 100 == 0)]
 records, largest = [], {}

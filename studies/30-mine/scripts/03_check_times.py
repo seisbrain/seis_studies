@@ -10,7 +10,7 @@ If one is LIMIT or more, the smallest error of the picks, the study stops: its l
 Two simulations of a source again, with smaller elements and with edges further away, must agree with the
 first within SAME of its largest motion (root mean square over that of the record, for each receiver).
 
-Writes results/{ray_check,ray_check_summary,wave_check}.csv.
+Writes results/{ray_check,ray_check_summary,ray_check_pulse,wave_check}.csv.
 """
 
 import sys
@@ -48,7 +48,7 @@ def flat(points):
 
 rows = []
 runs = [(e, w, p, "", case.CHECK_FREQUENCY) for e in case.CHECKED for w in "PS" for p in ("panel", "solid")]
-runs.append(("beside", "P", "panel", ", twice the frequency", 2 * case.CHECK_FREQUENCY))
+runs += [(e, "P", p, ", twice the frequency", 2 * case.CHECK_FREQUENCY) for e, p in (("beside", "panel"), ("away", "solid"))]
 for event, wave, ground, more, frequency in runs:
     at, to = flat(case.CHECKED[event]), flat(waves.NEAR)
     t, way = rays.first_times(case.LAYERS, wave, at, to, case.PANEL if ground == "panel" else None, section=True)
@@ -58,12 +58,17 @@ for event, wave, ground, more, frequency in runs:
         ray_ms=1e3 * t[0], late_by_panel_ms=1e3 * (t - solid)[0], onset_ms=1e3 * onsets(f"times {event} {wave} {ground}{more}", frequency))))
 table = pd.concat(rows, ignore_index=True)
 raw = table.onset_ms - table.ray_ms
-lead = raw[table.ground == "solid"].groupby(table.wave).median()
+lead = raw[(table.ground == "solid") & (table.frequency == case.CHECK_FREQUENCY)].groupby(table.wave).median()
 # (a pulse of twice the frequency begins half as long before its peak)
 table["difference_ms"] = raw - table.wave.map(lead) * case.CHECK_FREQUENCY / table.frequency
 table.round(3).to_csv(STUDY / "results" / "ray_check.csv", index=False)
 table["size"] = table.difference_ms.abs()
 table["round_edge"] = table.way == "round"
+twice = table[table.frequency > case.CHECK_FREQUENCY].merge(
+    table[table.frequency == case.CHECK_FREQUENCY], on=["event", "wave", "ground", "x", "depth", "way"], suffixes=("_twice", "_once"))
+twice[["event", "ground", "x", "depth", "way", "difference_ms_once", "difference_ms_twice"]].round(3).to_csv(
+    STUDY / "results" / "ray_check_pulse.csv", index=False)
+print(twice.groupby("event")[["size_once", "size_twice"]].max())
 worst = table.loc[table.groupby(["wave", "ground", "frequency", "round_edge"])["size"].idxmax()]
 number = table.groupby(["wave", "ground", "frequency", "round_edge"])["size"].agg(["size", "median"]).reset_index()
 summary = number.rename(columns={"size": "records", "median": "median_ms"}).merge(

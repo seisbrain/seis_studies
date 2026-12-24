@@ -28,9 +28,11 @@ import seis.locate.hypoinverse as hypo  # noqa: E402
 import seis.locate.nonlinloc as nll  # noqa: E402
 import waves  # noqa: E402
 from locating import BOTTOM, GRID, MARGIN, PROGRAMS, SETTINGS, locate, model_of, tables_of  # noqa: E402
+from seis.core import velocity  # noqa: E402
 from seis.core.tables import to_tables  # noqa: E402
 from seis.test.reference import hypoinverse as original_hypoinverse  # noqa: E402
 from seis.test.reference import nonlinloc as original_nonlinloc  # noqa: E402
+from seis.test.reference.nonlinloc import core as original_control  # noqa: E402
 from synthetic import errors  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -47,6 +49,20 @@ tables = tables_of(picks)
 order = tables.events.event_id.tolist()
 study = pd.read_parquet(STUDY / "data" / "locations.parquet").query(
     "draw == 1 and truth == 'panel' and network == 'surface' and setting == 'plain'")
+
+size_of = original_control._size_grid
+
+
+def from_the_ground(*args):
+    """The box that the original searches, from the ground down, as seis's does in 06_locate.py. (By itself
+    the script that runs the original starts it 1 km higher. With one velocity and all stations at one height
+    a place as far above the ground as the event is below it has the same times.)"""
+    grid = size_of(*args)
+    grid.z_min = -GRID / 1000.0
+    return grid
+
+
+original_control._size_grid = from_the_ground
 
 
 def rows(out, ids=None):
@@ -74,27 +90,20 @@ def run_original(program, name, work):
         keys = given | dict(s_velocity_model=work / "seis_s.crh")
         return theirs, {"on the original's files": rows(hypo.locate(*inputs, **keys), ids),
                         "on its files, legacy mode": rows(hypo.legacy.locate(*inputs, **keys), ids)}
-    model = hypo_free(layers)
+    model = velocity.layered_model(layers.depth, layers.vp, layers.vs)
     node = given["settings"]["min_node_size"]
-    out = original_nonlinloc.locate(tables, stations, model, grid_spacing=GRID, search_spacing=100.0, margin=MARGIN, max_depth=BOTTOM,
+    out = original_nonlinloc.locate(tables, stations, model, grid_spacing=GRID, search_spacing=GRID, margin=MARGIN, max_depth=BOTTOM,
                                     gau2=given["model_uncertainty"], octtree=(10, 10, 5, node, 20000, 1000), workdir=work)
     control = nll.io.read_inputs(work / "nll_P.in", root=work)[2]["settings"]
     search = dict(search_grid=control["search_grid"], min_node_size=node)
-    theirs = [g for f in sorted((work / "time").glob("*.time.hdr")) for g in sio.read_grid(f, mmap=False)]
+    theirs = [g for f in sorted((work / "time").glob("*.time.hdr")) for g in sio.read_grid(f)]
     rounded = tables.replace(picks=tables.picks.assign(time=tables.picks.time.dt.round("100us")))
     keys = dict(model_uncertainty=given["model_uncertainty"])
-    top = -control["search_grid"][1][2]
-    ours = nll.travel_time_grids(stations, model, grid_spacing=GRID, margin=MARGIN + 200.0, max_depth=BOTTOM + 200.0,
-                                 settings=dict(projection=control["projection"], search_spacing=top))
     return rows(out), {
-        "the original's search": rows(nll.locate(tables, stations, grids=ours, **keys, settings=search)),
+        "the original's search": rows(nll.locate(tables, stations, model, grid_spacing=GRID, **keys,
+                                                 settings=search | dict(projection=control["projection"]))),
         "its search and times": rows(nll.locate(tables, stations, grids=theirs, **keys, settings=search)),
         "its search, times and rounded picks": rows(nll.locate(rounded, stations, grids=theirs, **keys, settings=search))}
-
-
-def hypo_free(layers):
-    from seis.core import velocity
-    return velocity.layered_model(layers.depth, layers.vp, layers.vs)
 
 
 def difference(mine, theirs):

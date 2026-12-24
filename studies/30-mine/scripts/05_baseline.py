@@ -4,10 +4,10 @@
 
 Hypoinverse takes no layer that is slower than the one above it, so the soft seam is one with that
 layer for it (case.rising). It is judged with times through those layers; how far off it is with the
-times of the true ones is given beside it, and what its defaults give. NonLinLoc is judged with almost no error of the model in its probability, as that error makes the
-best place broad; the setting that the study uses is given beside it. If the median is off by more
+times of the true ones is given beside it, and what its defaults give. NonLinLoc is judged with almost no error of the model in its probability, as
+that error makes the best place broad; the setting that the study uses is given beside it. If the median is off by more
 than MEDIAN or an event by more than LIMIT, something in the study is wrong: it stops.
-Writes results/baseline.csv.
+Writes results/{baseline,baseline_summary}.csv.
 """
 
 import sys
@@ -67,6 +67,8 @@ table["depth_error"] = table.depth_error.abs()
 by = ["program", "network", "times", "setting"]
 found = table.groupby(by, sort=False)[["horizontal_error", "depth_error"]].agg(["median", "max"])
 print(found.round(2).to_string())
+found.columns = [f"{a.split('_')[0]}_{'largest' if b == 'max' else b}" for a, b in found.columns]
+found.round(2).reset_index().to_csv(STUDY / "results" / "baseline_summary.csv", index=False)
 judged = table[((table.program == "hypoinverse") & (table.times == "its own layers") & (table.setting == "as in the study"))
                | (table.setting == "almost no model error")]
 judged = judged.groupby(by)[["horizontal_error", "depth_error"]]

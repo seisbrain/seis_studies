@@ -31,7 +31,8 @@ hypo = t.program == "hypoinverse"
 t["epicentre_ratio"] = np.sqrt((along / t.major) ** 2 + (across / t.minor) ** 2).where(~hypo, t.horizontal_error / t.radius)
 t["depth_ratio"] = t.depth_error.abs() / t.depth_stated
 t["far"] = (t.horizontal_error > FAR) | (t.depth_error.abs() > FAR)
-accuracy(t, by).round(2).to_csv(STUDY / "results" / "accuracy.csv", index=False)
+air = t.assign(above_ground=t.depth < 0).groupby(by, sort=False).above_ground.sum().reset_index()
+accuracy(t, by).merge(air, on=by).round(2).to_csv(STUDY / "results" / "accuracy.csv", index=False)
 shares = pd.concat([coverage(t, f"{what}_ratio", by).assign(what=what) for what in ("epicentre", "depth")])
 stated = t.assign(horizontal_stated=t.radius.where(hypo, t.major)).groupby(by, sort=False)[["horizontal_stated", "depth_stated"]].median()
 shares.merge(stated.reset_index(), on=by).round(4).to_csv(STUDY / "results" / "coverage.csv", index=False)
@@ -42,9 +43,9 @@ warned(t, "far", by).to_csv(STUDY / "results" / "warnings.csv", index=False)
 level = np.select([t.depth < case.PANEL["roof"], t.depth > case.PANEL["floor"]], ["above", "below"], "level")
 over = t[t.group.isin(["above", "below"]) & t.depth.notna()].assign(level=level[t.group.isin(["above", "below"]) & t.depth.notna()])
 over["wrong"], over["level"] = (over.level != over.group) & (over.level != "level"), over.level == "level"
-# ... and whether the stated error says that the side is open: the roof (floor) within one error of the depth
-to_other = np.where(over.group == "above", case.PANEL["floor"] - over.depth, over.depth - case.PANEL["roof"])
-over["open"] = to_other < over.depth_stated
+# ... and whether the stated error of a wrong one reaches back to the right side of the panel
+back = np.where(over.group == "above", over.depth - case.PANEL["roof"], case.PANEL["floor"] - over.depth)
+over["open"] = back < over.depth_stated
 
 
 def share(g):

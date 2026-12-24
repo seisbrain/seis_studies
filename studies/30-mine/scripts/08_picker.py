@@ -31,7 +31,7 @@ RATE, BEFORE = 500.0, 10.0  # samples a second, and seconds of noise before each
 EARLY, LATEST = 0.05, 0.15
 START = pd.Timestamp("2030-01-01")
 
-check = pd.read_csv(STUDY / "results" / "ray_check.csv").query("wave == 'P' and ground == 'solid'")
+check = pd.read_csv(STUDY / "results" / "ray_check.csv").query("wave == 'P' and ground == 'solid' and frequency == @case.CHECK_FREQUENCY")
 lead = 1e-3 * (check.onset_ms - check.ray_ms).median() * case.CHECK_FREQUENCY / case.FREQUENCY  # (negative)
 band = butter(4, (1.0, 50.0), "band", fs=RATE, output="sos")
 line = np.flatnonzero(np.arange(len(case.RECEIVERS)) >= (case.STATIONS.station.str[0] == "S").sum())  # the even ones

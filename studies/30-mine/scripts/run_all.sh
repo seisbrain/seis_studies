@@ -19,9 +19,9 @@ mkdir -p data results fig
 
 $PY scripts/01_events.py       # results/{events,travel_times}.csv: the truth
 $PY scripts/02_simulate.py     # data/waves/, results/simulations.csv
-$PY scripts/03_check_times.py  # results/{ray_check,ray_check_summary,wave_check}.csv: stops if rays and waves differ
+$PY scripts/03_check_times.py  # results/{ray_check,ray_check_summary,ray_check_pulse,wave_check}.csv: stops if rays and waves differ
 $PY scripts/04_picks.py        # data/picks.parquet, results/picks.csv
-$PY scripts/05_baseline.py     # results/baseline.csv: stops if the right model does not give the truth
+$PY scripts/05_baseline.py     # results/{baseline,baseline_summary}.csv: stops if the right model does not give the truth
 $PY scripts/06_locate.py       # data/locations.parquet
 $PY scripts/07_compare.py      # results/{accuracy,coverage,side,panel_alone,warnings,shifts}.csv
 $PY scripts/08_picker.py       # results/{picker,picker_receivers}.csv

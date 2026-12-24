@@ -3,7 +3,7 @@
 """The waves in the section, by the original SPECFEM2D (waves.py), with the panel and without it.
 
 times     explosions (P) and forces across the section (S) at the events of case.CHECKED, to check the
-          times of rays.py. One also with a pulse of twice the frequency, and one by seis.
+          times of rays.py. Two also with a pulse of twice the frequency, and one by seis.
 sources   each part of a moment tensor (xx, zz, xz) at each place of case.SOURCES, for the picker and
           the kinds of source; and checks of one source: smaller elements, and edges further away.
 
@@ -40,8 +40,9 @@ def jobs():
             for panel in (True, False):
                 out[f"times {name} {wave} {'panel' if panel else 'solid'}"] = (place, at, panel, near | keys, dict(highest=2.5 * f))
     keys = near | dict(duration=0.75)
-    out["times beside P panel, twice the frequency"] = (
-        case.CHECKED["beside"], (1.0, 1.0, 0.0), True, keys | dict(frequency=2 * f, rate=8000.0), dict(highest=5 * f))
+    for name, panel in (("beside", True), ("away", False)):
+        out[f"times {name} P {'panel' if panel else 'solid'}, twice the frequency"] = (
+            case.CHECKED[name], (1.0, 1.0, 0.0), panel, keys | dict(frequency=2 * f, rate=8000.0), dict(highest=5 * f))
     out["times below P panel, by seis"] = (case.CHECKED["below"], (1.0, 1.0, 0.0), True, keys | dict(by="seis"), dict(highest=2.5 * f))
     line = dict(receivers=np.c_[case.RECEIVERS, 0 * case.RECEIVERS], rate=1000.0, frequency=case.FREQUENCY, duration=1.5)
     room = ROOM | dict(highest=2.5 * case.FREQUENCY)
