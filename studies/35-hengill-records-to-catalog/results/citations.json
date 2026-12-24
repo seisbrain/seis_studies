@@ -1,0 +1,1208 @@
+{
+  "files": [
+    "scripts/01_fetch.py",
+    "scripts/02_pick.py",
+    "scripts/03_associate.py",
+    "scripts/04_locate.py",
+    "scripts/05_compare.py",
+    "scripts/06_extra.py",
+    "scripts/07_velocity.py",
+    "scripts/08_figures.py",
+    "scripts/09_held_velocities.py",
+    "scripts/40_oracles.py",
+    "scripts/case.py",
+    "scripts/figures.py",
+    "scripts/others.py",
+    "scripts/records.py",
+    "scripts/run_velest.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismology Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.0.1"
+      },
+      "uses": {
+        "seis": [
+          "scripts/01_fetch.py:89",
+          "scripts/02_pick.py:16",
+          "scripts/04_locate.py:19",
+          "scripts/06_extra.py:19",
+          "scripts/records.py:7"
+        ],
+        "seis.core": [
+          "scripts/01_fetch.py:90",
+          "scripts/40_oracles.py:36",
+          "scripts/records.py:11"
+        ],
+        "seis.core.channel_table": [
+          "scripts/01_fetch.py:92",
+          "scripts/records.py:27"
+        ],
+        "seis.read_inventory": [
+          "scripts/01_fetch.py:92",
+          "scripts/06_extra.py:72",
+          "scripts/records.py:27"
+        ],
+        "seis.pick": [
+          "scripts/02_pick.py:18"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/02_pick.py:24"
+        ],
+        "seis.pick.model_pick": [
+          "scripts/02_pick.py:30",
+          "scripts/02_pick.py:34"
+        ],
+        "seis.Spool": [
+          "scripts/02_pick.py:34",
+          "scripts/02_pick.py:42",
+          "scripts/02_pick.py:49",
+          "scripts/04_locate.py:44",
+          "scripts/04_locate.py:45",
+          "scripts/06_extra.py:76",
+          "scripts/records.py:90"
+        ],
+        "seis.pick.filterpicker": [
+          "scripts/02_pick.py:46"
+        ],
+        "seis.pick.ar_aic": [
+          "scripts/02_pick.py:52"
+        ],
+        "seis.pick.refine": [
+          "scripts/02_pick.py:53"
+        ],
+        "seis.associate.octo": [
+          "scripts/03_associate.py:19",
+          "scripts/04_locate.py:20",
+          "scripts/05_compare.py:18",
+          "scripts/06_extra.py:20"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/03_associate.py:34",
+          "scripts/04_locate.py:56",
+          "scripts/05_compare.py:177",
+          "scripts/05_compare.py:183",
+          "scripts/06_extra.py:56"
+        ],
+        "seis.locate.growclust": [
+          "scripts/04_locate.py:21",
+          "scripts/40_oracles.py:25"
+        ],
+        "seis.locate.hypodd": [
+          "scripts/04_locate.py:22",
+          "scripts/40_oracles.py:26"
+        ],
+        "seis.locate.hypoinverse": [
+          "scripts/04_locate.py:23",
+          "scripts/06_extra.py:21",
+          "scripts/40_oracles.py:27"
+        ],
+        "seis.locate.nonlinloc": [
+          "scripts/04_locate.py:24"
+        ],
+        "seis.waveform": [
+          "scripts/04_locate.py:25"
+        ],
+        "seis.locate": [
+          "scripts/04_locate.py:27",
+          "scripts/07_velocity.py:22",
+          "scripts/09_held_velocities.py:19",
+          "scripts/40_oracles.py:36"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/04_locate.py:35"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/04_locate.py:59",
+          "scripts/04_locate.py:65",
+          "scripts/06_extra.py:56",
+          "scripts/40_oracles.py:166",
+          "scripts/40_oracles.py:172"
+        ],
+        "seis.waveform.correlation_differential_times": [
+          "scripts/04_locate.py:74"
+        ],
+        "seis.locate.growclust.relocate": [
+          "scripts/04_locate.py:76",
+          "scripts/40_oracles.py:196"
+        ],
+        "seis.locate.catalog_differential_times": [
+          "scripts/04_locate.py:77",
+          "scripts/40_oracles.py:178"
+        ],
+        "seis.locate.hypodd.relocate": [
+          "scripts/04_locate.py:78",
+          "scripts/40_oracles.py:188",
+          "scripts/40_oracles.py:190"
+        ],
+        "seis.locate.hypodd.ph2dt_differential_times": [
+          "scripts/04_locate.py:79",
+          "scripts/40_oracles.py:186"
+        ],
+        "seis.source": [
+          "scripts/06_extra.py:23",
+          "scripts/records.py:11"
+        ],
+        "seis.core.traveltime": [
+          "scripts/06_extra.py:24",
+          "scripts/09_held_velocities.py:20"
+        ],
+        "seis.core.traveltime.first_arrival": [
+          "scripts/06_extra.py:42",
+          "scripts/09_held_velocities.py:37"
+        ],
+        "seis.source.wood_anderson": [
+          "scripts/06_extra.py:75"
+        ],
+        "seis.source.local_magnitudes": [
+          "scripts/06_extra.py:76"
+        ],
+        "seis.io": [
+          "scripts/07_velocity.py:18",
+          "scripts/records.py:8"
+        ],
+        "seis.core.velocity": [
+          "scripts/07_velocity.py:23",
+          "scripts/09_held_velocities.py:20",
+          "scripts/records.py:12"
+        ],
+        "seis.core.velocity.layered_model": [
+          "scripts/07_velocity.py:34",
+          "scripts/07_velocity.py:66",
+          "scripts/09_held_velocities.py:24",
+          "scripts/records.py:34",
+          "scripts/records.py:47"
+        ],
+        "seis.io.read_events": [
+          "scripts/07_velocity.py:41",
+          "scripts/records.py:61"
+        ],
+        "seis.locate.invert_velocity_model": [
+          "scripts/07_velocity.py:73",
+          "scripts/09_held_velocities.py:46"
+        ],
+        "seis.associate.octo.core": [
+          "scripts/40_oracles.py:24",
+          "scripts/40_oracles.py:128"
+        ],
+        "seis.locate.hypoinverse.legacy": [
+          "scripts/40_oracles.py:28"
+        ],
+        "seis.test.reference.growclust": [
+          "scripts/40_oracles.py:29"
+        ],
+        "seis.test.reference.hypodd": [
+          "scripts/40_oracles.py:30"
+        ],
+        "seis.test.reference.hypoinverse": [
+          "scripts/40_oracles.py:31"
+        ],
+        "seis.test.reference.nonlinloc": [
+          "scripts/40_oracles.py:32"
+        ],
+        "seis.test.reference.pyocto": [
+          "scripts/40_oracles.py:33"
+        ],
+        "seis.test.reference.pyocto.load": [
+          "scripts/40_oracles.py:100"
+        ],
+        "seis.test.reference.pyocto.associate": [
+          "scripts/40_oracles.py:107"
+        ],
+        "seis.associate.octo.core._octo": [
+          "scripts/40_oracles.py:125"
+        ],
+        "seis.associate.octo.core.eikonal_table": [
+          "scripts/40_oracles.py:126"
+        ],
+        "seis.associate.octo.core.associate": [
+          "scripts/40_oracles.py:132"
+        ],
+        "seis.core.to_tables": [
+          "scripts/40_oracles.py:143"
+        ],
+        "seis.core.to_catalog": [
+          "scripts/40_oracles.py:165",
+          "scripts/40_oracles.py:176",
+          "scripts/40_oracles.py:194"
+        ],
+        "seis.test.reference.hypoinverse.locate": [
+          "scripts/40_oracles.py:167"
+        ],
+        "seis.locate.hypoinverse.legacy.locate": [
+          "scripts/40_oracles.py:169"
+        ],
+        "seis.test.reference.nonlinloc.locate": [
+          "scripts/40_oracles.py:175"
+        ],
+        "seis.test.reference.growclust.relocate": [
+          "scripts/40_oracles.py:179"
+        ],
+        "seis.test.reference.hypodd.relocate": [
+          "scripts/40_oracles.py:194"
+        ],
+        "seis.spool": [
+          "scripts/records.py:22"
+        ],
+        "seis.source.clipped_traces": [
+          "scripts/records.py:87"
+        ],
+        "seis.test.reference._programs.run_program": [
+          "scripts/run_velest.py:13",
+          "scripts/run_velest.py:52"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "seis.read_inventory": [
+          "scripts/01_fetch.py:92",
+          "scripts/06_extra.py:72",
+          "scripts/records.py:27"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/02_pick.py:24"
+        ],
+        "seis.Spool": [
+          "scripts/02_pick.py:34",
+          "scripts/02_pick.py:42",
+          "scripts/02_pick.py:49",
+          "scripts/04_locate.py:44",
+          "scripts/04_locate.py:45",
+          "scripts/06_extra.py:76",
+          "scripts/records.py:90"
+        ],
+        "seis.pick.ar_aic": [
+          "scripts/02_pick.py:52"
+        ],
+        "seis.source.wood_anderson": [
+          "scripts/06_extra.py:75"
+        ],
+        "seis.source.local_magnitudes": [
+          "scripts/06_extra.py:76"
+        ],
+        "obspy": [
+          "scripts/40_oracles.py:19"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/40_oracles.py:46",
+          "scripts/40_oracles.py:47"
+        ],
+        "obspy.read": [
+          "scripts/40_oracles.py:47",
+          "scripts/40_oracles.py:68"
+        ],
+        "seis.spool": [
+          "scripts/records.py:22"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "seis.read_inventory": [
+          "scripts/01_fetch.py:92",
+          "scripts/06_extra.py:72",
+          "scripts/records.py:27"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/02_pick.py:24"
+        ],
+        "seis.Spool": [
+          "scripts/02_pick.py:34",
+          "scripts/02_pick.py:42",
+          "scripts/02_pick.py:49",
+          "scripts/04_locate.py:44",
+          "scripts/04_locate.py:45",
+          "scripts/06_extra.py:76",
+          "scripts/records.py:90"
+        ],
+        "seis.pick.ar_aic": [
+          "scripts/02_pick.py:52"
+        ],
+        "seis.source.wood_anderson": [
+          "scripts/06_extra.py:75"
+        ],
+        "seis.source.local_magnitudes": [
+          "scripts/06_extra.py:76"
+        ],
+        "obspy": [
+          "scripts/40_oracles.py:19"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/40_oracles.py:46",
+          "scripts/40_oracles.py:47"
+        ],
+        "obspy.read": [
+          "scripts/40_oracles.py:47",
+          "scripts/40_oracles.py:68"
+        ],
+        "seis.spool": [
+          "scripts/records.py:22"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "seis.read_inventory": [
+          "scripts/01_fetch.py:92",
+          "scripts/06_extra.py:72",
+          "scripts/records.py:27"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/02_pick.py:24"
+        ],
+        "seis.Spool": [
+          "scripts/02_pick.py:34",
+          "scripts/02_pick.py:42",
+          "scripts/02_pick.py:49",
+          "scripts/04_locate.py:44",
+          "scripts/04_locate.py:45",
+          "scripts/06_extra.py:76",
+          "scripts/records.py:90"
+        ],
+        "seis.pick.ar_aic": [
+          "scripts/02_pick.py:52"
+        ],
+        "seis.source.wood_anderson": [
+          "scripts/06_extra.py:75"
+        ],
+        "seis.source.local_magnitudes": [
+          "scripts/06_extra.py:76"
+        ],
+        "obspy": [
+          "scripts/40_oracles.py:19"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/40_oracles.py:46",
+          "scripts/40_oracles.py:47"
+        ],
+        "obspy.read": [
+          "scripts/40_oracles.py:47",
+          "scripts/40_oracles.py:68"
+        ],
+        "seis.spool": [
+          "scripts/records.py:22"
+        ]
+      }
+    },
+    {
+      "key": "virtanen2020",
+      "type": "article",
+      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
+      "fields": {
+        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
+        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
+        "journal": "Nature Methods",
+        "volume": "17",
+        "pages": "261--272",
+        "year": "2020",
+        "doi": "10.1038/s41592-019-0686-2"
+      },
+      "uses": {
+        "seis.Patch.from_timeseries": [
+          "scripts/02_pick.py:24"
+        ],
+        "seis.Spool": [
+          "scripts/02_pick.py:34",
+          "scripts/02_pick.py:42",
+          "scripts/02_pick.py:49",
+          "scripts/04_locate.py:44",
+          "scripts/04_locate.py:45",
+          "scripts/06_extra.py:76",
+          "scripts/records.py:90"
+        ],
+        "seis.spool": [
+          "scripts/records.py:22"
+        ]
+      }
+    },
+    {
+      "key": "zhu2019phasenet",
+      "type": "article",
+      "text": "Zhu, W., & Beroza, G. C. (2019). PhaseNet: A Deep-Neural-Network-Based Seismic Arrival-Time Picking Method. Geophysical Journal International, 216(1), 261–273. https://doi.org/10.1093/gji/ggy423",
+      "fields": {
+        "author": "Zhu, Weiqiang and Beroza, Gregory C.",
+        "title": "{PhaseNet}: A Deep-Neural-Network-Based Seismic Arrival-Time Picking Method",
+        "journal": "Geophysical Journal International",
+        "year": "2019",
+        "volume": "216",
+        "number": "1",
+        "pages": "261--273",
+        "doi": "10.1093/gji/ggy423"
+      },
+      "uses": {
+        "seis.pick.model_pick": [
+          "scripts/02_pick.py:30",
+          "scripts/02_pick.py:34"
+        ]
+      }
+    },
+    {
+      "key": "mousavi2020eqtransformer",
+      "type": "article",
+      "text": "Mousavi, S. M., Ellsworth, W. L., Zhu, W., Chuang, L. Y., & Beroza, G. C. (2020). Earthquake Transformer—An Attentive Deep-Learning Model for Simultaneous Earthquake Detection and Phase Picking. Nature Communications, 11(1), 3952. https://doi.org/10.1038/s41467-020-17591-w",
+      "fields": {
+        "author": "Mousavi, S. Mostafa and Ellsworth, William L. and Zhu, Weiqiang and Chuang, Lindsay Y. and Beroza, Gregory C.",
+        "title": "Earthquake Transformer---An Attentive Deep-Learning Model for Simultaneous Earthquake Detection and Phase Picking",
+        "journal": "Nature Communications",
+        "year": "2020",
+        "volume": "11",
+        "number": "1",
+        "pages": "3952",
+        "doi": "10.1038/s41467-020-17591-w"
+      },
+      "uses": {
+        "seis.pick.model_pick": [
+          "scripts/02_pick.py:30",
+          "scripts/02_pick.py:34"
+        ]
+      }
+    },
+    {
+      "key": "woollam2022seisbench",
+      "type": "article",
+      "text": "Woollam, J., Münchmeyer, J., Tilmann, F., Rietbrock, A., Lange, D., Bornstein, T., Diehl, T., Giunchi, C., Haslinger, F., Jozinović, D., Michelini, A., Saul, J., & Soto, H. (2022). SeisBench—A Toolbox for Machine Learning in Seismology. Seismological Research Letters, 93(3), 1695–1709. https://doi.org/10.1785/0220210324 (Also cite the paper of each SeisBench model used, given by its `citation` attribute.)",
+      "remark": "Also cite the paper of each SeisBench model used, given by its `citation` attribute.",
+      "fields": {
+        "author": "Woollam, Jack and M{\\\"u}nchmeyer, Jannes and Tilmann, Frederik and Rietbrock, Andreas and Lange, Dietrich and Bornstein, Thomas and Diehl, Tobias and Giunchi, Carlo and Haslinger, Florian and Jozinovi{\\'c}, Dario and Michelini, Alberto and Saul, Joachim and Soto, Hugo",
+        "title": "{SeisBench}---A Toolbox for Machine Learning in Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2022",
+        "volume": "93",
+        "number": "3",
+        "pages": "1695--1709",
+        "doi": "10.1785/0220210324"
+      },
+      "uses": {
+        "seis.pick.model_pick": [
+          "scripts/02_pick.py:30",
+          "scripts/02_pick.py:34"
+        ]
+      }
+    },
+    {
+      "key": "munchmeyer2022picker",
+      "type": "article",
+      "text": "Münchmeyer, J., Woollam, J., Rietbrock, A., Tilmann, F., Lange, D., Bornstein, T., Diehl, T., Giunchi, C., Haslinger, F., Jozinović, D., Michelini, A., Saul, J., & Soto, H. (2022). Which Picker Fits My Data? A Quantitative Evaluation of Deep Learning Based Seismic Pickers. Journal of Geophysical Research: Solid Earth, 127(1), e2021JB023499. https://doi.org/10.1029/2021JB023499",
+      "fields": {
+        "author": "M{\\\"u}nchmeyer, Jannes and Woollam, Jack and Rietbrock, Andreas and Tilmann, Frederik and Lange, Dietrich and Bornstein, Thomas and Diehl, Tobias and Giunchi, Carlo and Haslinger, Florian and Jozinovi{\\'c}, Dario and Michelini, Alberto and Saul, Joachim and Soto, Hugo",
+        "title": "Which Picker Fits My Data? {A} Quantitative Evaluation of Deep Learning Based Seismic Pickers",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "2022",
+        "volume": "127",
+        "number": "1",
+        "pages": "e2021JB023499",
+        "doi": "10.1029/2021JB023499"
+      },
+      "uses": {
+        "seis.pick.model_pick": [
+          "scripts/02_pick.py:30",
+          "scripts/02_pick.py:34"
+        ]
+      }
+    },
+    {
+      "key": "lomax2012",
+      "type": "article",
+      "text": "Lomax, A., Satriano, C., & Vassallo, M. (2012). Automatic Picker Developments and Optimization: FilterPicker, a Robust, Broadband Picker for Real-Time Seismic Monitoring and Earthquake Early Warning. Seismological Research Letters, 83(3), 531–540. https://doi.org/10.1785/gssrl.83.3.531",
+      "fields": {
+        "author": "Lomax, Anthony and Satriano, Claudio and Vassallo, Maurizio",
+        "title": "Automatic Picker Developments and Optimization: {FilterPicker}, a Robust, Broadband Picker for Real-Time Seismic Monitoring and Earthquake Early Warning",
+        "journal": "Seismological Research Letters",
+        "volume": "83",
+        "number": "3",
+        "pages": "531--540",
+        "year": "2012",
+        "doi": "10.1785/gssrl.83.3.531"
+      },
+      "uses": {
+        "seis.pick.filterpicker": [
+          "scripts/02_pick.py:46"
+        ]
+      }
+    },
+    {
+      "key": "leonard1999",
+      "type": "article",
+      "text": "Leonard, M., & Kennett, B. L. N. (1999). Multi-Component Autoregressive Techniques for the Analysis of Seismograms. Physics of the Earth and Planetary Interiors, 113, 247–263. https://doi.org/10.1016/S0031-9201(99)00054-0",
+      "fields": {
+        "author": "Leonard, M. and Kennett, B. L. N.",
+        "title": "Multi-Component Autoregressive Techniques for the Analysis of Seismograms",
+        "journal": "Physics of the Earth and Planetary Interiors",
+        "volume": "113",
+        "pages": "247--263",
+        "year": "1999",
+        "doi": "10.1016/S0031-9201(99)00054-0"
+      },
+      "uses": {
+        "seis.pick.ar_aic": [
+          "scripts/02_pick.py:52"
+        ]
+      }
+    },
+    {
+      "key": "akazawa2004",
+      "type": "inproceedings",
+      "text": "Akazawa, T. (2004). A Technique for Automatic Detection of Onset Time of P- and S-Phases in Strong Motion Records. In Proceedings of the 13th World Conference on Earthquake Engineering. Vancouver, Canada.",
+      "fields": {
+        "author": "Akazawa, Takashi",
+        "title": "A Technique for Automatic Detection of Onset Time of {P}- and {S}-Phases in Strong Motion Records",
+        "booktitle": "Proceedings of the 13th World Conference on Earthquake Engineering",
+        "address": "Vancouver, Canada",
+        "year": "2004"
+      },
+      "uses": {
+        "seis.pick.ar_aic": [
+          "scripts/02_pick.py:52"
+        ]
+      }
+    },
+    {
+      "key": "maeda1985",
+      "type": "article",
+      "text": "Maeda, N. (1985). A Method for Reading and Checking Phase Time in Auto-Processing System of Seismic Wave Data. Zisin, 38(3), 365–379. https://doi.org/10.4294/zisin1948.38.3_365",
+      "fields": {
+        "author": "Maeda, Naoki",
+        "title": "A Method for Reading and Checking Phase Time in Auto-Processing System of Seismic Wave Data",
+        "journal": "Zisin",
+        "volume": "38",
+        "number": "3",
+        "pages": "365--379",
+        "year": "1985",
+        "doi": "10.4294/zisin1948.38.3_365"
+      },
+      "uses": {
+        "seis.pick.refine": [
+          "scripts/02_pick.py:53"
+        ]
+      }
+    },
+    {
+      "key": "munchmeyer2024pyocto",
+      "type": "article",
+      "text": "Münchmeyer, J. (2024). PyOcto: A high-throughput seismic phase associator. Seismica, 3(1). https://doi.org/10.26443/seismica.v3i1.1130",
+      "fields": {
+        "author": "M{\\\"u}nchmeyer, Jannes",
+        "title": "{PyOcto}: A high-throughput seismic phase associator",
+        "journal": "Seismica",
+        "year": "2024",
+        "volume": "3",
+        "number": "1",
+        "doi": "10.26443/seismica.v3i1.1130"
+      },
+      "uses": {
+        "seis.associate.octo": [
+          "scripts/03_associate.py:19",
+          "scripts/04_locate.py:20",
+          "scripts/05_compare.py:18",
+          "scripts/06_extra.py:20"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/03_associate.py:34",
+          "scripts/04_locate.py:56",
+          "scripts/05_compare.py:177",
+          "scripts/05_compare.py:183",
+          "scripts/06_extra.py:56"
+        ],
+        "seis.associate.octo.core": [
+          "scripts/40_oracles.py:24",
+          "scripts/40_oracles.py:128"
+        ],
+        "seis.associate.octo.core._octo": [
+          "scripts/40_oracles.py:125"
+        ],
+        "seis.associate.octo.core.eikonal_table": [
+          "scripts/40_oracles.py:126"
+        ],
+        "seis.associate.octo.core.associate": [
+          "scripts/40_oracles.py:132"
+        ]
+      }
+    },
+    {
+      "key": "lomax2000",
+      "type": "incollection",
+      "text": "Lomax, A., Virieux, J., Volant, P., & Berge-Thierry, C. (2000). Probabilistic Earthquake Location in 3D and Layered Models. In Thurber, C. H., & Rabinowitz, N. (Eds.), Advances in Seismic Event Location (pp. 101–134). Springer. https://doi.org/10.1007/978-94-015-9536-0_5",
+      "fields": {
+        "author": "Lomax, Anthony and Virieux, Jean and Volant, Philippe and Berge-Thierry, Catherine",
+        "title": "Probabilistic Earthquake Location in {3D} and Layered Models",
+        "booktitle": "Advances in Seismic Event Location",
+        "editor": "Thurber, Clifford H. and Rabinowitz, Nitzan",
+        "series": "Modern Approaches in Geophysics",
+        "publisher": "Springer",
+        "address": "Dordrecht",
+        "year": "2000",
+        "pages": "101--134",
+        "doi": "10.1007/978-94-015-9536-0_5"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/03_associate.py:34",
+          "scripts/04_locate.py:56",
+          "scripts/05_compare.py:177",
+          "scripts/05_compare.py:183",
+          "scripts/06_extra.py:56"
+        ],
+        "seis.locate.nonlinloc": [
+          "scripts/04_locate.py:24"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/04_locate.py:35"
+        ],
+        "seis.associate.octo.core.associate": [
+          "scripts/40_oracles.py:132"
+        ]
+      }
+    },
+    {
+      "key": "podvin1991",
+      "type": "article",
+      "text": "Podvin, P., & Lecomte, I. (1991). Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools. Geophysical Journal International, 105(1), 271–284. https://doi.org/10.1111/j.1365-246X.1991.tb03461.x",
+      "fields": {
+        "author": "Podvin, Pascal and Lecomte, Isabelle",
+        "title": "Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools",
+        "journal": "Geophysical Journal International",
+        "year": "1991",
+        "volume": "105",
+        "number": "1",
+        "pages": "271--284",
+        "doi": "10.1111/j.1365-246X.1991.tb03461.x"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/03_associate.py:34",
+          "scripts/04_locate.py:56",
+          "scripts/05_compare.py:177",
+          "scripts/05_compare.py:183",
+          "scripts/06_extra.py:56"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/04_locate.py:35"
+        ],
+        "seis.associate.octo.core.associate": [
+          "scripts/40_oracles.py:132"
+        ]
+      }
+    },
+    {
+      "key": "sethian1996",
+      "type": "article",
+      "text": "Sethian, J. A. (1996). A Fast Marching Level Set Method for Monotonically Advancing Fronts. Proceedings of the National Academy of Sciences, 93(4), 1591–1595. https://doi.org/10.1073/pnas.93.4.1591",
+      "fields": {
+        "author": "Sethian, James A.",
+        "title": "A Fast Marching Level Set Method for Monotonically Advancing Fronts",
+        "journal": "Proceedings of the National Academy of Sciences",
+        "year": "1996",
+        "volume": "93",
+        "number": "4",
+        "pages": "1591--1595",
+        "doi": "10.1073/pnas.93.4.1591"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/03_associate.py:34",
+          "scripts/04_locate.py:56",
+          "scripts/05_compare.py:177",
+          "scripts/05_compare.py:183",
+          "scripts/06_extra.py:56"
+        ],
+        "seis.associate.octo.core.associate": [
+          "scripts/40_oracles.py:132"
+        ]
+      }
+    },
+    {
+      "key": "fomel2009",
+      "type": "article",
+      "text": "Fomel, S., Luo, S., & Zhao, H. (2009). Fast Sweeping Method for the Factored Eikonal Equation. Journal of Computational Physics, 228(17), 6440–6455. https://doi.org/10.1016/j.jcp.2009.05.029",
+      "fields": {
+        "author": "Fomel, Sergey and Luo, Songting and Zhao, Hongkai",
+        "title": "Fast Sweeping Method for the Factored Eikonal Equation",
+        "journal": "Journal of Computational Physics",
+        "year": "2009",
+        "volume": "228",
+        "number": "17",
+        "pages": "6440--6455",
+        "doi": "10.1016/j.jcp.2009.05.029"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/03_associate.py:34",
+          "scripts/04_locate.py:56",
+          "scripts/05_compare.py:177",
+          "scripts/05_compare.py:183",
+          "scripts/06_extra.py:56"
+        ],
+        "seis.associate.octo.core.associate": [
+          "scripts/40_oracles.py:132"
+        ]
+      }
+    },
+    {
+      "key": "treister2016",
+      "type": "article",
+      "text": "Treister, E., & Haber, E. (2016). A Fast Marching Algorithm for the Factored Eikonal Equation. Journal of Computational Physics, 324, 210–225. https://doi.org/10.1016/j.jcp.2016.08.012",
+      "fields": {
+        "author": "Treister, Eran and Haber, Eldad",
+        "title": "A Fast Marching Algorithm for the Factored Eikonal Equation",
+        "journal": "Journal of Computational Physics",
+        "year": "2016",
+        "volume": "324",
+        "pages": "210--225",
+        "doi": "10.1016/j.jcp.2016.08.012"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/03_associate.py:34",
+          "scripts/04_locate.py:56",
+          "scripts/05_compare.py:177",
+          "scripts/05_compare.py:183",
+          "scripts/06_extra.py:56"
+        ],
+        "seis.associate.octo.core.associate": [
+          "scripts/40_oracles.py:132"
+        ]
+      }
+    },
+    {
+      "key": "trugman2017",
+      "type": "article",
+      "text": "Trugman, D. T., & Shearer, P. M. (2017). GrowClust: A Hierarchical Clustering Algorithm for Relative Earthquake Relocation, with Application to the Spanish Springs and Sheldon, Nevada, Earthquake Sequences. Seismological Research Letters, 88(2A), 379–391. https://doi.org/10.1785/0220160188",
+      "fields": {
+        "author": "Trugman, Daniel T. and Shearer, Peter M.",
+        "title": "{GrowClust}: A Hierarchical Clustering Algorithm for Relative Earthquake Relocation, with Application to the {Spanish Springs} and {Sheldon}, {Nevada}, Earthquake Sequences",
+        "journal": "Seismological Research Letters",
+        "year": "2017",
+        "volume": "88",
+        "number": "2A",
+        "pages": "379--391",
+        "doi": "10.1785/0220160188"
+      },
+      "uses": {
+        "seis.locate.growclust": [
+          "scripts/04_locate.py:21",
+          "scripts/40_oracles.py:25"
+        ],
+        "seis.locate.growclust.relocate": [
+          "scripts/04_locate.py:76",
+          "scripts/40_oracles.py:196"
+        ]
+      }
+    },
+    {
+      "key": "trugman2023",
+      "type": "article",
+      "text": "Trugman, D. T., Chamberlain, C. J., Savvaidis, A., & Lomax, A. (2023). GrowClust3D.jl: A Julia Package for the Relative Relocation of Earthquake Hypocenters Using 3D Velocity Models. Seismological Research Letters, 94(1), 443–456. https://doi.org/10.1785/0220220193",
+      "fields": {
+        "author": "Trugman, Daniel T. and Chamberlain, Calum J. and Savvaidis, Alexandros and Lomax, Anthony",
+        "title": "{GrowClust3D.jl}: A {Julia} Package for the Relative Relocation of Earthquake Hypocenters Using {3D} Velocity Models",
+        "journal": "Seismological Research Letters",
+        "year": "2023",
+        "volume": "94",
+        "number": "1",
+        "pages": "443--456",
+        "doi": "10.1785/0220220193"
+      },
+      "uses": {
+        "seis.locate.growclust": [
+          "scripts/04_locate.py:21",
+          "scripts/40_oracles.py:25"
+        ],
+        "seis.locate.growclust.relocate": [
+          "scripts/04_locate.py:76",
+          "scripts/40_oracles.py:196"
+        ]
+      }
+    },
+    {
+      "key": "waldhauser2000",
+      "type": "article",
+      "text": "Waldhauser, F., & Ellsworth, W. L. (2000). A Double-Difference Earthquake Location Algorithm: Method and Application to the Northern Hayward Fault, California. Bulletin of the Seismological Society of America, 90(6), 1353–1368. https://doi.org/10.1785/0120000006",
+      "fields": {
+        "author": "Waldhauser, Felix and Ellsworth, William L.",
+        "title": "A Double-Difference Earthquake Location Algorithm: Method and Application to the Northern {Hayward} Fault, {California}",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2000",
+        "volume": "90",
+        "number": "6",
+        "pages": "1353--1368",
+        "doi": "10.1785/0120000006"
+      },
+      "uses": {
+        "seis.locate.hypodd": [
+          "scripts/04_locate.py:22",
+          "scripts/40_oracles.py:26"
+        ],
+        "seis.locate.hypodd.relocate": [
+          "scripts/04_locate.py:78",
+          "scripts/40_oracles.py:188",
+          "scripts/40_oracles.py:190"
+        ],
+        "seis.locate.hypodd.ph2dt_differential_times": [
+          "scripts/04_locate.py:79",
+          "scripts/40_oracles.py:186"
+        ]
+      }
+    },
+    {
+      "key": "waldhauser2001",
+      "type": "techreport",
+      "text": "Waldhauser, F. (2001). hypoDD—A Program to Compute Double-Difference Hypocenter Locations (Open-File Report 2001-113). U.S. Geological Survey. https://doi.org/10.3133/ofr01113",
+      "fields": {
+        "author": "Waldhauser, Felix",
+        "title": "{hypoDD}---A Program to Compute Double-Difference Hypocenter Locations",
+        "institution": "U.S. Geological Survey",
+        "type": "Open-File Report",
+        "number": "2001-113",
+        "year": "2001",
+        "doi": "10.3133/ofr01113"
+      },
+      "uses": {
+        "seis.locate.hypodd": [
+          "scripts/04_locate.py:22",
+          "scripts/40_oracles.py:26"
+        ],
+        "seis.locate.hypodd.relocate": [
+          "scripts/04_locate.py:78",
+          "scripts/40_oracles.py:188",
+          "scripts/40_oracles.py:190"
+        ],
+        "seis.locate.hypodd.ph2dt_differential_times": [
+          "scripts/04_locate.py:79",
+          "scripts/40_oracles.py:186"
+        ]
+      }
+    },
+    {
+      "key": "klein2002",
+      "type": "techreport",
+      "text": "Klein, F. W. (2002). User's Guide to HYPOINVERSE-2000, a Fortran Program to Solve for Earthquake Locations and Magnitudes (Open-File Report 2002-171). U.S. Geological Survey. https://doi.org/10.3133/ofr02171",
+      "fields": {
+        "author": "Klein, Fred W.",
+        "title": "User's Guide to {HYPOINVERSE-2000}, a {Fortran} Program to Solve for Earthquake Locations and Magnitudes",
+        "institution": "U.S. Geological Survey",
+        "type": "Open-File Report",
+        "number": "2002-171",
+        "year": "2002",
+        "doi": "10.3133/ofr02171"
+      },
+      "uses": {
+        "seis.locate.hypoinverse": [
+          "scripts/04_locate.py:23",
+          "scripts/06_extra.py:21",
+          "scripts/40_oracles.py:27"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/04_locate.py:59",
+          "scripts/04_locate.py:65",
+          "scripts/06_extra.py:56",
+          "scripts/40_oracles.py:166",
+          "scripts/40_oracles.py:172"
+        ],
+        "seis.locate.hypoinverse.legacy": [
+          "scripts/40_oracles.py:28"
+        ],
+        "seis.locate.hypoinverse.legacy.locate": [
+          "scripts/40_oracles.py:169"
+        ]
+      }
+    },
+    {
+      "key": "lomax2014",
+      "type": "incollection",
+      "text": "Lomax, A., Michelini, A., & Curtis, A. (2014). Earthquake Location, Direct, Global-Search Methods. In Meyers, R. A. (Ed.), Encyclopedia of Complexity and Systems Science (pp. 1–33). Springer. https://doi.org/10.1007/978-3-642-27737-5_150-2",
+      "fields": {
+        "author": "Lomax, Anthony and Michelini, Alberto and Curtis, Andrew",
+        "title": "Earthquake Location, Direct, Global-Search Methods",
+        "booktitle": "Encyclopedia of Complexity and Systems Science",
+        "editor": "Meyers, Robert A.",
+        "publisher": "Springer",
+        "address": "New York",
+        "year": "2014",
+        "pages": "1--33",
+        "doi": "10.1007/978-3-642-27737-5_150-2"
+      },
+      "uses": {
+        "seis.locate.nonlinloc": [
+          "scripts/04_locate.py:24"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/04_locate.py:35"
+        ]
+      }
+    },
+    {
+      "key": "tarantola1982",
+      "type": "article",
+      "text": "Tarantola, A., & Valette, B. (1982). Inverse Problems = Quest for Information. Journal of Geophysics, 50, 159–170.",
+      "fields": {
+        "author": "Tarantola, Albert and Valette, Bernard",
+        "title": "Inverse Problems = Quest for Information",
+        "journal": "Journal of Geophysics",
+        "year": "1982",
+        "volume": "50",
+        "pages": "159--170"
+      },
+      "uses": {
+        "seis.locate.nonlinloc.locate": [
+          "scripts/04_locate.py:35"
+        ],
+        "seis.locate.invert_velocity_model": [
+          "scripts/07_velocity.py:73",
+          "scripts/09_held_velocities.py:46"
+        ]
+      }
+    },
+    {
+      "key": "schaff2004",
+      "type": "article",
+      "text": "Schaff, D. P., Bokelmann, G. H. R., Ellsworth, W. L., Zanzerkia, E., Waldhauser, F., & Beroza, G. C. (2004). Optimizing correlation techniques for improved earthquake location. Bulletin of the Seismological Society of America, 94(2), 705–721. https://doi.org/10.1785/0120020238",
+      "fields": {
+        "author": "Schaff, David P. and Bokelmann, G{\\\"o}tz H. R. and Ellsworth, William L. and Zanzerkia, Eva and Waldhauser, Felix and Beroza, Gregory C.",
+        "title": "Optimizing correlation techniques for improved earthquake location",
+        "journal": "Bulletin of the Seismological Society of America",
+        "volume": "94",
+        "number": "2",
+        "pages": "705--721",
+        "year": "2004",
+        "doi": "10.1785/0120020238"
+      },
+      "uses": {
+        "seis.waveform.correlation_differential_times": [
+          "scripts/04_locate.py:74"
+        ]
+      }
+    },
+    {
+      "key": "cespedes1995",
+      "type": "article",
+      "text": "Céspedes, I., Huang, Y., Ophir, J., & Spratt, S. (1995). Methods for estimation of subsample time delays of digitized echo signals. Ultrasonic Imaging, 17(2), 142–171. https://doi.org/10.1177/016173469501700204",
+      "fields": {
+        "author": "C{\\'e}spedes, I. and Huang, Y. and Ophir, J. and Spratt, S.",
+        "title": "Methods for estimation of subsample time delays of digitized echo signals",
+        "journal": "Ultrasonic Imaging",
+        "volume": "17",
+        "number": "2",
+        "pages": "142--171",
+        "year": "1995",
+        "doi": "10.1177/016173469501700204"
+      },
+      "uses": {
+        "seis.waveform.correlation_differential_times": [
+          "scripts/04_locate.py:74"
+        ]
+      }
+    },
+    {
+      "key": "paige1982",
+      "type": "article",
+      "text": "Paige, C. C., & Saunders, M. A. (1982). LSQR: An Algorithm for Sparse Linear Equations and Sparse Least Squares. ACM Transactions on Mathematical Software, 8(1), 43–71. https://doi.org/10.1145/355984.355989",
+      "fields": {
+        "author": "Paige, Christopher C. and Saunders, Michael A.",
+        "title": "{LSQR}: An Algorithm for Sparse Linear Equations and Sparse Least Squares",
+        "journal": "ACM Transactions on Mathematical Software",
+        "year": "1982",
+        "volume": "8",
+        "number": "1",
+        "pages": "43--71",
+        "doi": "10.1145/355984.355989"
+      },
+      "uses": {
+        "seis.locate.hypodd.relocate": [
+          "scripts/04_locate.py:78",
+          "scripts/40_oracles.py:188",
+          "scripts/40_oracles.py:190"
+        ]
+      }
+    },
+    {
+      "key": "uhrhammer1990",
+      "type": "article",
+      "text": "Uhrhammer, R. A., & Collins, E. R. (1990). Synthesis of Wood-Anderson Seismograms from Broadband Digital Records. Bulletin of the Seismological Society of America, 80(3), 702–716.",
+      "fields": {
+        "author": "Uhrhammer, R. A. and Collins, E. R.",
+        "title": "Synthesis of {Wood-Anderson} Seismograms from Broadband Digital Records",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1990",
+        "volume": "80",
+        "number": "3",
+        "pages": "702--716"
+      },
+      "uses": {
+        "seis.source.wood_anderson": [
+          "scripts/06_extra.py:75"
+        ],
+        "seis.source.local_magnitudes": [
+          "scripts/06_extra.py:76"
+        ]
+      }
+    },
+    {
+      "key": "hutton1987",
+      "type": "article",
+      "text": "Hutton, L. K., & Boore, D. M. (1987). The ML Scale in Southern California. Bulletin of the Seismological Society of America, 77(6), 2074–2094. https://doi.org/10.1785/BSSA0770062074",
+      "fields": {
+        "author": "Hutton, L. K. and Boore, David M.",
+        "title": "The {M$_L$} Scale in Southern {California}",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1987",
+        "volume": "77",
+        "number": "6",
+        "pages": "2074--2094",
+        "doi": "10.1785/BSSA0770062074"
+      },
+      "uses": {
+        "seis.source.local_magnitudes": [
+          "scripts/06_extra.py:76"
+        ]
+      }
+    },
+    {
+      "key": "bakun1984",
+      "type": "article",
+      "text": "Bakun, W. H., & Joyner, W. B. (1984). The ML Scale in Central California. Bulletin of the Seismological Society of America, 74(5), 1827–1843. https://doi.org/10.1785/BSSA0740051827",
+      "fields": {
+        "author": "Bakun, W. H. and Joyner, W. B.",
+        "title": "The {M$_L$} Scale in Central {California}",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1984",
+        "volume": "74",
+        "number": "5",
+        "pages": "1827--1843",
+        "doi": "10.1785/BSSA0740051827"
+      },
+      "uses": {
+        "seis.source.local_magnitudes": [
+          "scripts/06_extra.py:76"
+        ]
+      }
+    },
+    {
+      "key": "iaspei2013",
+      "type": "misc",
+      "text": "IASPEI (2013). Summary of Magnitude Working Group Recommendations on Standard Procedures for Determining Earthquake Magnitudes from Digital Data. Revision of 27 March 2013. http://download.iaspei.org/commissions/CSOI/Summary_WG_recommendations_20130327.pdf",
+      "fields": {
+        "author": "{IASPEI}",
+        "title": "Summary of Magnitude Working Group Recommendations on Standard Procedures for Determining Earthquake Magnitudes from Digital Data",
+        "year": "2013",
+        "note": "Revision of 27 March 2013",
+        "url": "http://download.iaspei.org/commissions/CSOI/Summary_WG_recommendations_20130327.pdf"
+      },
+      "uses": {
+        "seis.source.local_magnitudes": [
+          "scripts/06_extra.py:76"
+        ]
+      }
+    },
+    {
+      "key": "kissling1994",
+      "type": "article",
+      "text": "Kissling, E., Ellsworth, W. L., Eberhart-Phillips, D., & Kradolfer, U. (1994). Initial Reference Models in Local Earthquake Tomography. Journal of Geophysical Research: Solid Earth, 99(B10), 19635–19646. https://doi.org/10.1029/93JB03138",
+      "fields": {
+        "author": "Kissling, E. and Ellsworth, W. L. and Eberhart-Phillips, D. and Kradolfer, U.",
+        "title": "Initial Reference Models in Local Earthquake Tomography",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1994",
+        "volume": "99",
+        "number": "B10",
+        "pages": "19635--19646",
+        "doi": "10.1029/93JB03138"
+      },
+      "uses": {
+        "seis.locate.invert_velocity_model": [
+          "scripts/07_velocity.py:73",
+          "scripts/09_held_velocities.py:46"
+        ]
+      }
+    },
+    {
+      "key": "crosson1976",
+      "type": "article",
+      "text": "Crosson, R. S. (1976). Crustal Structure Modeling of Earthquake Data: 1. Simultaneous Least Squares Estimation of Hypocenter and Velocity Parameters. Journal of Geophysical Research, 81(17), 3036–3046. https://doi.org/10.1029/JB081i017p03036",
+      "fields": {
+        "author": "Crosson, Robert S.",
+        "title": "Crustal Structure Modeling of Earthquake Data: 1. {Simultaneous} Least Squares Estimation of Hypocenter and Velocity Parameters",
+        "journal": "Journal of Geophysical Research",
+        "year": "1976",
+        "volume": "81",
+        "number": "17",
+        "pages": "3036--3046",
+        "doi": "10.1029/JB081i017p03036"
+      },
+      "uses": {
+        "seis.locate.invert_velocity_model": [
+          "scripts/07_velocity.py:73",
+          "scripts/09_held_velocities.py:46"
+        ]
+      }
+    },
+    {
+      "key": "pavlis1980",
+      "type": "article",
+      "text": "Pavlis, G. L., & Booker, J. R. (1980). The Mixed Discrete-Continuous Inverse Problem: Application to the Simultaneous Determination of Earthquake Hypocenters and Velocity Structure. Journal of Geophysical Research: Solid Earth, 85(B9), 4801–4810. https://doi.org/10.1029/JB085iB09p04801",
+      "fields": {
+        "author": "Pavlis, Gary L. and Booker, John R.",
+        "title": "The Mixed Discrete-Continuous Inverse Problem: Application to the Simultaneous Determination of Earthquake Hypocenters and Velocity Structure",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1980",
+        "volume": "85",
+        "number": "B9",
+        "pages": "4801--4810",
+        "doi": "10.1029/JB085iB09p04801"
+      },
+      "uses": {
+        "seis.locate.invert_velocity_model": [
+          "scripts/07_velocity.py:73",
+          "scripts/09_held_velocities.py:46"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}
