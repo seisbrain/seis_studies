@@ -225,7 +225,7 @@ No edge was found on the grounds without one ([`edges.csv`](https://github.com/s
 
 For one wave, strain is the velocity of the ground divided by the speed of the wave. A slow wave strains more for the same motion, so a cable makes soft ground look stronger than it is. Take the largest strain, basin over rock, and the largest velocity at the same places. The first ratio is 1.3 to 1.9 times the second for the four blows, and 2.2 and 2.3 times for the two earthquakes (medians of 10 draws, basin alone).
 
-It is less than the ratio of the two speeds, between 3 and 4, because what shakes hardest in the basin is not always the slow wave. Multiplying by the picked speed brings the ratio back to within 30 % of the motion ([`strain_motion.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/strain_motion.csv)).
+It is less than the ratio of the two speeds, between 3 and 4, probably because what shakes hardest in the basin is not always the slow wave; that was not tested. Multiplying by the picked speed brings the ratio back to within 30 % of the motion ([`strain_motion.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/29-fibre-over-a-basin/results/strain_motion.csv)).
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — a ratio of two records of the same run
@@ -244,7 +244,7 @@ From this study's numbers alone, for ground like this:
 | The curves look sure, with 1 to 2 % | That is the error of the peak. It says nothing about the wave. |
 | You want the velocity of the top | 200 m of cable is enough for the top 30 m. |
 | You want the depth of the basin | Take the stations' frequency and the cable's velocity together. |
-| You want what is deeper, or a curve on rock | Use 400 m. It did not blur the steep edge more than 200 m did, as its long waves still fit. |
+| You want what is deeper, or a curve on rock | Use 400 m. It did not blur the steep edge more than 200 m did (1.1 % off against 5.7 %). |
 | The basin's edge is in question | Part the waves that run on from those that come back. |
 | There is a small hill on rock | Leave it. |
 | You want to say how much stronger the basin shakes | Don't read it off the strain. Multiply by the wave's speed first. |
