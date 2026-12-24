@@ -6,7 +6,7 @@ from pathlib import Path
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
-for name in ("scedc", "clean", "hypo", "nll", "grow", "hdd", "wfpol"):
+for name in ("scedc", "clean", "hypo", "nll", "grow", "wfpol"):
     directory = OUT / f"tables_{name}"
     if directory.is_symlink():
         continue

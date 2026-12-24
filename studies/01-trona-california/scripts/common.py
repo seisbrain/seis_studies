@@ -53,6 +53,22 @@ def load_tables(name):
     return core.EventTables(**{n: pd.read_pickle(d / f"{n}.pkl") for n in NAMES})
 
 
+def hypodd_table(catalog):
+    """A row for each event that HypoDD was given: whether it was relocated, its new origin and the
+    RMS residuals of its times (s), or the reason why it was not."""
+    new = catalog.origins[catalog.origins.method_id.str.contains("hypodd", case=False, na=False)]
+    columns = ["latitude", "longitude", "depth", "cluster", "n_dt_p", "n_dt_s"]
+    table = catalog.events[["event_id"]].merge(new[["event_id", *columns, "comments"]], how="left")
+    said = table.comments.map(lambda c: " ".join(c) if isinstance(c, (list, tuple)) else "")
+    for kind in ("ct", "cc"):
+        table[f"rms_{kind}"] = said.str.extract(rf"rms {kind} ([0-9.]+) s", expand=False).astype(float)
+    left_out = catalog.events.comments.map(lambda c: " ".join(c or ()))
+    table["why"] = left_out.str.extract(r"HypoDD: not relocated \((.*)\)", expand=False).to_numpy()
+    table["relocated"] = table.latitude.notna()
+    assert (table.relocated == table.why.isna()).all()
+    return table.drop(columns="comments")
+
+
 def xy(lat, lon):
     """km east and north of Trona (local flat projection)."""
     return (

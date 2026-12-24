@@ -9,7 +9,7 @@ files from the same located catalog, stations and model and reads their outputs.
 - ph2dt on the catalog's picks against seis's ph2dt_differential_times (scripts/09_hypodd_ct.py),
   row by row: event pair, station, phase, travel times and weight.
 - hypoDD on seis's ph2dt rows alone (scripts/09_hypodd_ct.py) and with the correlation times the
-  study keeps (scripts/15_relocate.py), with the same settings and iterations, event by event.
+  study keeps (scripts/25_hypodd.py), with the same settings and iterations, event by event.
 
 Writes results/oracle_ph2dt.json, oracle_hypodd_events.csv and oracle_hypodd.json.
 """
@@ -25,11 +25,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts dir (python 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import seis.locate.hypodd as hdd  # noqa: E402
-from seis.core import to_obspy  # noqa: E402
-from seis.core._relative import event_numbers  # noqa: E402
+from seis.core import to_catalog  # noqa: E402
 from seis.test.reference import hypodd as ref_hdd  # noqa: E402
 from seis.test.reference.hypodd.core import _read_reloc  # noqa: E402
-from common import OUT, comcat_id, hk_model, inventory, load_tables, rotate, xy  # noqa: E402
+from common import OUT, comcat_id, hk_model, hypodd_table, inventory, load_tables, rotate, xy  # noqa: E402
 
 BIN = Path(os.environ.get("SEIS_BIN_DIR", ""))
 if not all((BIN / p).is_file() for p in ("ph2dt", "hypoDD")):
@@ -50,7 +49,7 @@ def strict(x):
     return x
 
 
-# --- The inputs of scripts/09 and 15, and seis as it ran --------------------------------------------
+# --- The inputs of scripts/09 and 25, and seis as it ran --------------------------------------------
 located, inv, model = load_tables("tables_hypo"), inventory(), hk_model()
 TOP = float(model["depth"].iloc[0])
 ph = pd.read_pickle(OUT / "dt_ph2dt.pkl")
@@ -62,12 +61,10 @@ summary = json.loads((OUT / "relocation_summary.json").read_text())
 assert len(good) == summary["n_cc_kept"] and len(ph) == json.loads((OUT / "ph2dt.json").read_text())["rows"]
 CC_TEXT = good.astype({c: str for c in good.select_dtypes("category")})
 BOTH = pd.concat([ph, good], ignore_index=True)
-SCHEDULE = hdd.DEFAULTS["iterations"]
 
 
 def seis_run(times):
-    out = hdd.relocate_tables(located, inv, model, differential_times=times, solver="lsqr")
-    return out.set_index("event_id")
+    return hypodd_table(hdd.relocate(located, inv, model, differential_times=times, solver="lsqr")).set_index("event_id")
 
 
 def same(mine, kept):
@@ -83,12 +80,11 @@ runs = {(CT, "seis"): seis_run(ph), (ALL, "seis"): seis_run(BOTH)}
 same(runs[CT, "seis"], "hypodd_ct_table.pkl")
 same(runs[ALL, "seis"], "hypodd_table.pkl")
 assert int(runs[CT, "seis"].relocated.sum()) == json.loads((OUT / "hypodd_ct.json").read_text())["relocated"]
-assert int(runs[ALL, "seis"].relocated.sum()) == summary["hypodd"]["n_relocated"]
+assert int(runs[ALL, "seis"].relocated.sum()) == json.loads((OUT / "hypodd.json").read_text())["relocated"]
 
 # --- The originals ----------------------------------------------------------------------------------
-objects = to_obspy(located)
-numbers = event_numbers(objects)
-by_number = {v: k for k, v in numbers.items()}
+objects = to_catalog(located)
+by_number = dict(enumerate(located.events.event_id, start=1))  # as the wrapper numbers them
 
 
 BIN, F64 = os.environ["SEIS_BIN_DIR"], os.environ.get("HYPODD_F64_BIN_DIR")
@@ -187,7 +183,8 @@ def pairwise(data, name, base):
     xa, ya = xy(a.loc[both].latitude, a.loc[both].longitude)
     xb, yb = xy(b.loc[both].latitude, b.loc[both].longitude)
     h = np.hypot(xa - xb, ya - yb) * 1000
-    z = np.abs(a.loc[both].depth.to_numpy() - b.loc[both].depth.to_numpy())
+    down = a.loc[both].depth.to_numpy() - b.loc[both].depth.to_numpy()
+    z = np.abs(down)
     # the same latitude, longitude and depth to the digits hypoDD prints (1e-6 degrees, 1 m)
     same = np.all([np.round(a.loc[both, c].to_numpy(float) * u) == np.round(b.loc[both, c].to_numpy(float) * u)
                    for c, u in (("latitude", 1e6), ("longitude", 1e6), ("depth", 1.0))], axis=0)
@@ -195,7 +192,7 @@ def pairwise(data, name, base):
                 beyond_200_m_or_1_km_in_depth=int(((h > 200) | (z > 1000)).sum()),
                 beyond_the_limits=int(((h >= CAPS["largest_horizontal_m"]) | (z >= CAPS["largest_depth_m"])).sum()), relocated=len(a), against_relocated=len(b), both=len(both),
                 identical_to_the_print=int(same.sum()),
-                same_relocated=set(a.index) == set(b.index),
+                same_relocated=set(a.index) == set(b.index), median_depth_minus_the_other_m=float(np.median(down)),
                 **{f"{q}_horizontal_m": float(np.quantile(h, p)) for q, p in (("median", 0.5), ("p90", 0.9), ("p99", 0.99), ("largest", 1))},
                 **{f"{q}_depth_m": float(np.quantile(z, p)) for q, p in (("median", 0.5), ("p90", 0.9), ("p99", 0.99), ("largest", 1))})
 
@@ -266,7 +263,7 @@ for data in (CT, ALL):
                         met=c["same_relocated"])] + [
         dict(data=data, criterion=k, tolerance=f"< {v} m", observed=c[k], met=c[k] < v) for k, v in CAPS.items()]
     verdicts[f"hypodd, {data}"] = "agrees within tolerance" if within(c) else "differs: not explained"
-report = dict(settings=dict(iterations=[list(r) for r in SCHEDULE], solver="lsqr"),
+report = dict(settings=dict(iterations=hdd.SCHEDULE.to_dict("records"), solver="lsqr"),
               inputs=dict(catalog_rows=len(ph), correlation_rows=len(good)), comparison=comparison, tail_horizontal_and_depth_m=tail, page=numbers,
               tolerances=tolerances, verdicts=verdicts)
 (OUT / "oracle_hypodd.json").write_text(json.dumps(strict(report), indent=1, ensure_ascii=False, allow_nan=False) + "\n")
