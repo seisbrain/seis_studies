@@ -61,7 +61,11 @@ pd.concat([a, b]).round(4).to_csv(RESULTS / "stated.csv", index=False)
 
 # --- Events
 catalog = pd.read_parquet(RESULTS / "catalog.parquet")
-chance = pd.read_csv(RESULTS / "shifted.csv").groupby(["hour", "picker", "associator"]).events.mean()
+RUN = ["hour", "picker", "associator"]
+chance = pd.read_csv(RESULTS / "shifted.csv").set_index([*RUN, "draw"]).events
+false = catalog[catalog.event == ""].groupby([*RUN, "draw"]).size().reindex(chance.index, fill_value=0)
+more = (chance > false).groupby(RUN).sum()  # draws in which the shifted picks give more events than are false
+chance = chance.groupby(RUN).mean()
 events = truth.drop_duplicates(["hour", "draw", "event"])[["hour", "draw", "event", "mw"]]
 events["size"] = matching.rounded(events.mw, SIZES)
 chains, sizes = [], []
@@ -75,7 +79,7 @@ for (hour, picker, associator), g in catalog.groupby(["hour", "picker", "associa
     enough = (s.share >= 0.9) | (s.events == 0)
     above = [enough[i:].all() and s.events[i:].sum() > 0 for i in range(len(s))]
     chains.append(dict(names, hours=runs[hour], events=len(t), found=int(t.found.sum()), false_per_hour=(g.event == "").sum() / runs[hour], shifted_per_hour=chance.get((hour, picker, associator), np.nan),
-                       split_per_hour=g.split.sum() / runs[hour], merged_per_hour=g.merged.sum() / runs[hour],
+                       split_per_hour=g.split.sum() / runs[hour], merged_per_hour=g.merged[g.event != ""].sum() / runs[hour], shifted_more_draws=more.get((hour, picker, associator), np.nan),
                        complete_from=SIZES[above.index(True)] if any(above) else np.nan))
 chains = pd.DataFrame(chains)
 chains.round(3).to_csv(RESULTS / "chains.csv", index=False)

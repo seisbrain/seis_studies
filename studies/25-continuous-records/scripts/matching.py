@@ -32,8 +32,7 @@ def match_picks(picks, arrivals):
 def match_events(associated, matched):
     """One row for each event of `associated` (EventTables), made of the picks `matched` by
     match_picks: its picks, the true `event` that more than half of them belong to (empty: a false
-    event), how many do, and `merged`: other true events with 5 picks or more in it (as few as
-    REAL makes an event of)."""
+    event), how many do, and `merged`: other true events with 5 picks or more in it."""
     p = associated.picks[["event_id", "resource_id"]].merge(matched[["resource_id", "event"]], on="resource_id", validate="many_to_one")
     assert len(p) == len(associated.picks)
     rows = []
