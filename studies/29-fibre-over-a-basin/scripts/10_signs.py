@@ -1,9 +1,10 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""Could the user have seen that a curve is of the wrong wave? Four signs, none of which needs the truth.
+"""Could the user have seen that a curve is of the wrong wave? Five signs, none of which needs the truth.
 
 warning     `pick_dispersion` gave a PoorFitWarning
 ends        the blows of the other end of the cable give a curve more than APART away
+inside      the same for the blow on the soft ground, in the basin alone
 neighbour   the curve of the next stretch, 50 m on, is more than JUMP times as fast, or as slow
 second      the profile, whose curve is taken for that of the slowest mode, has a second mode too: the
             image has less than HEIGHT along it
@@ -32,7 +33,7 @@ from seis.core import velocity  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
 APART, JUMP, HEIGHT, WRONG = 0.1, 1.5, 0.5, 20.0
-SIGNS = ["warning", "ends", "neighbour", "second"]
+SIGNS = ["warning", "ends", "inside", "neighbour", "second"]
 
 
 def second_mode(records, start, end, profile):
@@ -54,16 +55,17 @@ def second_mode(records, start, end, profile):
 def one(name, draw, curves, profiles, stretches):
     records = observed.Records(name, draw)
     middle = curves.groupby(["blows", "window", "x"]).velocity.median()
-    far_off = curves[curves.blows == "far"].groupby(["window", "x"]).off.median()
+    other_off = curves.groupby(["blows", "window", "x"]).off.median()
     warned = stretches[stretches.blows == "near"].set_index(["window", "x"]).curve_warnings.fillna("")
     rows = []
     for (w, x), c in curves[curves.blows == "near"].groupby(["window", "x"]):
         v = middle["near", w, x]
         row = dict(ground=name, draw=draw, window=w, x=x, off=c.off.median(), warning="PoorFit" in warned[w, x])
-        other = middle.get(("far", w, x))
-        row["ends"] = np.nan if other is None else abs(other / v - 1) > APART
-        if other is not None:  # the slower of the two, which a user would take where they differ
-            row["slower_off"] = c.off.median() if v < other else far_off[w, x]
+        for sign, blows in (("ends", "far"), ("inside", "inside")):
+            other = middle.get((blows, w, x))
+            row[sign] = np.nan if other is None else abs(other / v - 1) > APART
+            if other is not None:  # the slower of the two, which a user would take where they differ
+                row[f"slower_off_{sign}"] = c.off.median() if v < other else other_off[blows, w, x]
         beside = [middle.get(("near", w, x + step)) for step in (-case.MOVED, case.MOVED)]
         beside = [max(b / v, v / b) for b in beside if b is not None]
         row["neighbour"] = max(beside) > JUMP if beside else np.nan
@@ -96,8 +98,8 @@ def main():
             row |= {f"{s}_asked": int(g[s].notna().sum()), f"{s}_seen": int((g[s] == True).sum())}  # noqa: E712
         counts.append(row)
     counts = pd.DataFrame(counts)
-    pairs = out[out.ends == True].groupby("ground").slower_off.agg(  # noqa: E712
-        pairs="size", slower_right=lambda o: int((o.abs() <= WRONG).sum())).reset_index()
+    pairs = pd.concat([out[out[s] == True].groupby("ground")[f"slower_off_{s}"].agg(  # noqa: E712
+        pairs="size", slower_right=lambda o: int((o.abs() <= WRONG).sum())).reset_index().assign(sign=s) for s in ("ends", "inside")])
     pairs.to_csv(STUDY / "results" / "sign_ends.csv", index=False)
     print(pairs.to_string(index=False))
     counts.to_csv(STUDY / "results" / "sign_counts.csv", index=False)

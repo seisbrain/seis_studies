@@ -27,7 +27,7 @@ LOOKS = {"layer": ("filterpicker", "x", ":"), "hill": ("obspy", "^", "--"),
 def draw(data, theme):
     errors, section = data["errors"], data["section"]
     muted = THEMES[theme]["muted"]
-    fig, axes = plt.subplots(3, 1, figsize=(8, 8), sharex=True, height_ratios=[3, 3, 1.3], layout="constrained")
+    fig, axes = plt.subplots(3, 1, figsize=(8, 8), sharex=True, height_ratios=[3, 3, 1.2], layout="constrained")
     for ax, (window, rows) in zip(axes, errors.groupby("window")):
         for name, (paint, marker, line) in LOOKS.items():
             r = rows[rows.ground == name].sort_values("x")
@@ -40,7 +40,10 @@ def draw(data, theme):
         for edge in case.EDGES.values():
             ax.axvspan(edge - window / 2, edge + window / 2, color=muted, alpha=0.15, lw=0)
             ax.axvline(edge, color=muted, lw=1, ls="--")
-    axes[0].legend(ncols=2, loc="upper center", framealpha=0.9)
+        for x, side, end in ((985, "right", "left"), (1015, "left", "right")):
+            ax.text(x, 0.07, f"blows of the {end} end", ha=side, color=THEMES[theme]["text"])
+        ax.axvline(1000, color=muted, lw=1, ls=":")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=2)
     ax = axes[2]
     ax.fill_between(section.x, section.surface, 80, color=muted, alpha=0.35, lw=0)
     ax.fill_between(section.x, section.surface, section.bottom, where=section.bottom > section.surface,
@@ -78,7 +81,8 @@ if "--redraw" in sys.argv:  # a presentation fix: no raw data needed
 import ground  # noqa: E402
 import observed  # noqa: E402
 
-x = np.arange(0.0, 2001.0, 10.0)
+x = np.r_[np.arange(0.0, 2001.0, 10.0), [401.0, 1499.0]]
+x.sort()
 top = ground.height("both", x)
 found = pd.read_csv(STUDY / "results" / "curve_errors.csv")
 save_figure("errors", draw, {
