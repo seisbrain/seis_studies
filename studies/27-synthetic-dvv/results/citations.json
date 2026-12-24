@@ -1,0 +1,463 @@
+{
+  "files": [
+    "scripts/01_waves.py",
+    "scripts/02_truth.py",
+    "scripts/03_baseline.py",
+    "scripts/04_correlations.py",
+    "scripts/05_measure.py",
+    "scripts/06_compare.py",
+    "scripts/07_figures.py",
+    "scripts/40_oracle.py",
+    "scripts/case.py",
+    "scripts/figures.py",
+    "scripts/measuring.py",
+    "scripts/noise.py",
+    "scripts/synthetic.py",
+    "scripts/waves.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismology Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.0.1"
+      },
+      "uses": {
+        "seis.test.reference.surface": [
+          "scripts/02_truth.py:25"
+        ],
+        "seis.test.reference.surface.dispersion": [
+          "scripts/02_truth.py:77"
+        ],
+        "seis.dvv": [
+          "scripts/05_measure.py:26",
+          "scripts/measuring.py:23"
+        ],
+        "seis.examples": [
+          "scripts/05_measure.py:26"
+        ],
+        "seis.examples.make_dvv_pair": [
+          "scripts/05_measure.py:52"
+        ],
+        "seis.dvv.wcc": [
+          "scripts/05_measure.py:55",
+          "scripts/measuring.py:73",
+          "scripts/measuring.py:101"
+        ],
+        "seis.test.reference.dvv": [
+          "scripts/40_oracle.py:25"
+        ],
+        "seis._seis.dvv": [
+          "scripts/40_oracle.py:26",
+          "scripts/40_oracle.py:144"
+        ],
+        "seis.test.reference.dvv.run": [
+          "scripts/40_oracle.py:81",
+          "scripts/40_oracle.py:143"
+        ],
+        "seis._seis.dvv.stretching": [
+          "scripts/40_oracle.py:82"
+        ],
+        "seis._seis.dvv.mwcs": [
+          "scripts/40_oracle.py:110"
+        ],
+        "seis": [
+          "scripts/measuring.py:21"
+        ],
+        "seis.waveform": [
+          "scripts/measuring.py:22"
+        ],
+        "seis.warnings.RiskySettingWarning": [
+          "scripts/measuring.py:24",
+          "scripts/measuring.py:74"
+        ],
+        "seis.Patch.from_timeseries": [
+          "scripts/measuring.py:40"
+        ],
+        "seis.waveform.reject_windows": [
+          "scripts/measuring.py:41"
+        ],
+        "seis.spool": [
+          "scripts/measuring.py:41",
+          "scripts/measuring.py:52",
+          "scripts/measuring.py:95"
+        ],
+        "seis.waveform.stack": [
+          "scripts/measuring.py:48",
+          "scripts/measuring.py:52"
+        ],
+        "seis.Patch": [
+          "scripts/measuring.py:66"
+        ],
+        "seis.dvv.stretching": [
+          "scripts/measuring.py:99"
+        ],
+        "seis.dvv.mwcs": [
+          "scripts/measuring.py:100"
+        ],
+        "seis.dvv.dtw": [
+          "scripts/measuring.py:102"
+        ]
+      }
+    },
+    {
+      "key": "snieder2002",
+      "type": "article",
+      "text": "Snieder, R., Grêt, A., Douma, H., & Scales, J. (2002). Coda wave interferometry for estimating nonlinear behavior in seismic velocity. Science, 295(5563), 2253–2255. https://doi.org/10.1126/science.1070015",
+      "fields": {
+        "author": "Snieder, Roel and Gr{\\^e}t, Alexandre and Douma, Huub and Scales, John",
+        "title": "Coda wave interferometry for estimating nonlinear behavior in seismic velocity",
+        "journal": "Science",
+        "volume": "295",
+        "number": "5563",
+        "pages": "2253--2255",
+        "year": "2002",
+        "doi": "10.1126/science.1070015"
+      },
+      "uses": {
+        "seis.dvv.wcc": [
+          "scripts/05_measure.py:55",
+          "scripts/measuring.py:73",
+          "scripts/measuring.py:101"
+        ],
+        "seis.dvv.stretching": [
+          "scripts/measuring.py:99"
+        ],
+        "seis.dvv.mwcs": [
+          "scripts/measuring.py:100"
+        ],
+        "seis.dvv.dtw": [
+          "scripts/measuring.py:102"
+        ]
+      }
+    },
+    {
+      "key": "mikesell2015",
+      "type": "article",
+      "text": "Mikesell, T. D., Malcolm, A. E., Yang, D., & Haney, M. M. (2015). A comparison of methods to estimate seismic phase delays: numerical examples for coda wave interferometry. Geophysical Journal International, 202(1), 347–360. https://doi.org/10.1093/gji/ggv138",
+      "fields": {
+        "author": "Mikesell, T. Dylan and Malcolm, Alison E. and Yang, Di and Haney, Matthew M.",
+        "title": "A comparison of methods to estimate seismic phase delays: numerical examples for coda wave interferometry",
+        "journal": "Geophysical Journal International",
+        "volume": "202",
+        "number": "1",
+        "pages": "347--360",
+        "year": "2015",
+        "doi": "10.1093/gji/ggv138"
+      },
+      "uses": {
+        "seis.dvv.wcc": [
+          "scripts/05_measure.py:55",
+          "scripts/measuring.py:73",
+          "scripts/measuring.py:101"
+        ],
+        "seis.dvv.dtw": [
+          "scripts/measuring.py:102"
+        ]
+      }
+    },
+    {
+      "key": "cespedes1995",
+      "type": "article",
+      "text": "Céspedes, I., Huang, Y., Ophir, J., & Spratt, S. (1995). Methods for estimation of subsample time delays of digitized echo signals. Ultrasonic Imaging, 17(2), 142–171. https://doi.org/10.1177/016173469501700204",
+      "fields": {
+        "author": "C{\\'e}spedes, I. and Huang, Y. and Ophir, J. and Spratt, S.",
+        "title": "Methods for estimation of subsample time delays of digitized echo signals",
+        "journal": "Ultrasonic Imaging",
+        "volume": "17",
+        "number": "2",
+        "pages": "142--171",
+        "year": "1995",
+        "doi": "10.1177/016173469501700204"
+      },
+      "uses": {
+        "seis.dvv.wcc": [
+          "scripts/05_measure.py:55",
+          "scripts/measuring.py:73",
+          "scripts/measuring.py:101"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "seis.Patch.from_timeseries": [
+          "scripts/measuring.py:40"
+        ],
+        "seis.spool": [
+          "scripts/measuring.py:41",
+          "scripts/measuring.py:52",
+          "scripts/measuring.py:95"
+        ],
+        "seis.Patch": [
+          "scripts/measuring.py:66"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "seis.Patch.from_timeseries": [
+          "scripts/measuring.py:40"
+        ],
+        "seis.spool": [
+          "scripts/measuring.py:41",
+          "scripts/measuring.py:52",
+          "scripts/measuring.py:95"
+        ],
+        "seis.Patch": [
+          "scripts/measuring.py:66"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "seis.Patch.from_timeseries": [
+          "scripts/measuring.py:40"
+        ],
+        "seis.spool": [
+          "scripts/measuring.py:41",
+          "scripts/measuring.py:52",
+          "scripts/measuring.py:95"
+        ],
+        "seis.Patch": [
+          "scripts/measuring.py:66"
+        ]
+      }
+    },
+    {
+      "key": "virtanen2020",
+      "type": "article",
+      "text": "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., Carey, C. J., Polat, İ., Feng, Y., Moore, E. W., VanderPlas, J., Laxalde, D., Perktold, J., Cimrman, R., Henriksen, I., Quintero, E. A., Harris, C. R., Archibald, A. M., Ribeiro, A. H., Pedregosa, F., van Mulbregt, P., & SciPy 1.0 Contributors (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2",
+      "fields": {
+        "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C. J. and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and van Mulbregt, Paul and {SciPy 1.0 Contributors}",
+        "title": "{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}",
+        "journal": "Nature Methods",
+        "volume": "17",
+        "pages": "261--272",
+        "year": "2020",
+        "doi": "10.1038/s41592-019-0686-2"
+      },
+      "uses": {
+        "seis.Patch.from_timeseries": [
+          "scripts/measuring.py:40"
+        ],
+        "seis.spool": [
+          "scripts/measuring.py:41",
+          "scripts/measuring.py:52",
+          "scripts/measuring.py:95"
+        ],
+        "seis.Patch": [
+          "scripts/measuring.py:66"
+        ]
+      }
+    },
+    {
+      "key": "bensen2007",
+      "type": "article",
+      "text": "Bensen, G. D., Ritzwoller, M. H., Barmin, M. P., Levshin, A. L., Lin, F., Moschetti, M. P., Shapiro, N. M., & Yang, Y. (2007). Processing Seismic Ambient Noise Data to Obtain Reliable Broad-Band Surface Wave Dispersion Measurements. Geophysical Journal International, 169(3), 1239–1260. https://doi.org/10.1111/j.1365-246X.2007.03374.x",
+      "fields": {
+        "author": "Bensen, G. D. and Ritzwoller, M. H. and Barmin, M. P. and Levshin, A. L. and Lin, F. and Moschetti, M. P. and Shapiro, N. M. and Yang, Y.",
+        "title": "Processing Seismic Ambient Noise Data to Obtain Reliable Broad-Band Surface Wave Dispersion Measurements",
+        "journal": "Geophysical Journal International",
+        "year": "2007",
+        "volume": "169",
+        "number": "3",
+        "pages": "1239--1260",
+        "doi": "10.1111/j.1365-246X.2007.03374.x"
+      },
+      "uses": {
+        "seis.waveform.reject_windows": [
+          "scripts/measuring.py:41"
+        ],
+        "seis.waveform.stack": [
+          "scripts/measuring.py:48",
+          "scripts/measuring.py:52"
+        ]
+      }
+    },
+    {
+      "key": "lobkis2003",
+      "type": "article",
+      "text": "Lobkis, O. I., & Weaver, R. L. (2003). Coda-wave interferometry in finite solids: recovery of P-to-S conversion rates in an elastodynamic billiard. Physical Review Letters, 90(25), 254302. https://doi.org/10.1103/PhysRevLett.90.254302",
+      "fields": {
+        "author": "Lobkis, Oleg I. and Weaver, Richard L.",
+        "title": "Coda-wave interferometry in finite solids: recovery of {P}-to-{S} conversion rates in an elastodynamic billiard",
+        "journal": "Physical Review Letters",
+        "volume": "90",
+        "number": "25",
+        "pages": "254302",
+        "year": "2003",
+        "doi": "10.1103/PhysRevLett.90.254302"
+      },
+      "uses": {
+        "seis.dvv.stretching": [
+          "scripts/measuring.py:99"
+        ]
+      }
+    },
+    {
+      "key": "sensschonfelder2006",
+      "type": "article",
+      "text": "Sens-Schönfelder, C., & Wegler, U. (2006). Passive image interferometry and seasonal variations of seismic velocities at Merapi Volcano, Indonesia. Geophysical Research Letters, 33(21), L21302. https://doi.org/10.1029/2006GL027797",
+      "fields": {
+        "author": "Sens-Sch{\\\"o}nfelder, Christoph and Wegler, Ulrich",
+        "title": "Passive image interferometry and seasonal variations of seismic velocities at {Merapi} Volcano, {Indonesia}",
+        "journal": "Geophysical Research Letters",
+        "volume": "33",
+        "number": "21",
+        "pages": "L21302",
+        "year": "2006",
+        "doi": "10.1029/2006GL027797"
+      },
+      "uses": {
+        "seis.dvv.stretching": [
+          "scripts/measuring.py:99"
+        ]
+      }
+    },
+    {
+      "key": "weaver2011",
+      "type": "article",
+      "text": "Weaver, R. L., Hadziioannou, C., Larose, E., & Campillo, M. (2011). On the precision of noise correlation interferometry. Geophysical Journal International, 185(3), 1384–1392. https://doi.org/10.1111/j.1365-246X.2011.05015.x",
+      "fields": {
+        "author": "Weaver, Richard L. and Hadziioannou, C{\\'e}line and Larose, Eric and Campillo, Michel",
+        "title": "On the precision of noise correlation interferometry",
+        "journal": "Geophysical Journal International",
+        "volume": "185",
+        "number": "3",
+        "pages": "1384--1392",
+        "year": "2011",
+        "doi": "10.1111/j.1365-246X.2011.05015.x"
+      },
+      "uses": {
+        "seis.dvv.stretching": [
+          "scripts/measuring.py:99"
+        ]
+      }
+    },
+    {
+      "key": "poupinet1984",
+      "type": "article",
+      "text": "Poupinet, G., Ellsworth, W. L., & Fréchet, J. (1984). Monitoring velocity variations in the crust using earthquake doublets: an application to the Calaveras Fault, California. Journal of Geophysical Research: Solid Earth, 89(B7), 5719–5731. https://doi.org/10.1029/JB089iB07p05719",
+      "fields": {
+        "author": "Poupinet, Georges and Ellsworth, William L. and Fr{\\'e}chet, Julien",
+        "title": "Monitoring velocity variations in the crust using earthquake doublets: an application to the {Calaveras} {Fault}, {California}",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "volume": "89",
+        "number": "B7",
+        "pages": "5719--5731",
+        "year": "1984",
+        "doi": "10.1029/JB089iB07p05719"
+      },
+      "uses": {
+        "seis.dvv.mwcs": [
+          "scripts/measuring.py:100"
+        ]
+      }
+    },
+    {
+      "key": "clarke2011",
+      "type": "article",
+      "text": "Clarke, D., Zaccarelli, L., Shapiro, N. M., & Brenguier, F. (2011). Assessment of resolution and accuracy of the Moving Window Cross Spectral technique for monitoring crustal temporal variations using ambient seismic noise. Geophysical Journal International, 186(2), 867–882. https://doi.org/10.1111/j.1365-246X.2011.05074.x",
+      "fields": {
+        "author": "Clarke, Daniel and Zaccarelli, Lucia and Shapiro, Nikolai M. and Brenguier, Florent",
+        "title": "Assessment of resolution and accuracy of the {Moving} {Window} {Cross} {Spectral} technique for monitoring crustal temporal variations using ambient seismic noise",
+        "journal": "Geophysical Journal International",
+        "volume": "186",
+        "number": "2",
+        "pages": "867--882",
+        "year": "2011",
+        "doi": "10.1111/j.1365-246X.2011.05074.x"
+      },
+      "uses": {
+        "seis.dvv.mwcs": [
+          "scripts/measuring.py:100"
+        ]
+      }
+    },
+    {
+      "key": "lecocq2014",
+      "type": "article",
+      "text": "Lecocq, T., Caudron, C., & Brenguier, F. (2014). MSNoise, a Python package for monitoring seismic velocity changes using ambient seismic noise. Seismological Research Letters, 85(3), 715–726. https://doi.org/10.1785/0220130073",
+      "fields": {
+        "author": "Lecocq, Thomas and Caudron, Corentin and Brenguier, Florent",
+        "title": "{MSNoise}, a {Python} package for monitoring seismic velocity changes using ambient seismic noise",
+        "journal": "Seismological Research Letters",
+        "volume": "85",
+        "number": "3",
+        "pages": "715--726",
+        "year": "2014",
+        "doi": "10.1785/0220130073"
+      },
+      "uses": {
+        "seis.dvv.mwcs": [
+          "scripts/measuring.py:100"
+        ]
+      }
+    },
+    {
+      "key": "hale2013",
+      "type": "article",
+      "text": "Hale, D. (2013). Dynamic warping of seismic images. Geophysics, 78(2), S105–S115. https://doi.org/10.1190/geo2012-0327.1",
+      "fields": {
+        "author": "Hale, Dave",
+        "title": "Dynamic warping of seismic images",
+        "journal": "Geophysics",
+        "volume": "78",
+        "number": "2",
+        "pages": "S105--S115",
+        "year": "2013",
+        "doi": "10.1190/geo2012-0327.1"
+      },
+      "uses": {
+        "seis.dvv.dtw": [
+          "scripts/measuring.py:102"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}
