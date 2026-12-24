@@ -70,7 +70,7 @@ found = {"FilterPicker": triggers, "FilterPicker, refined": pick.refine(spool, t
 rows = []
 for picker, picks in found.items():
     p = picks[["station", "time"]].merge(kept[["station", "onset"]], on="station")
-    p["error"] = (p.time - START).dt.total_seconds() - (BEFORE + t[0]) - p.onset
+    p["error"] = (p.time - START).dt.total_seconds() - BEFORE + t[0] - p.onset
     first = p[p.error.between(-EARLY, LATEST)].sort_values("error").groupby("station").error.first()
     rows.append(kept.assign(picker=picker, error_ms=1e3 * kept.station.map(first)))
 table = pd.concat(rows, ignore_index=True)

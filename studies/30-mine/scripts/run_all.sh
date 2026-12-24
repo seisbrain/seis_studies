@@ -13,7 +13,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=SEISCOMMIT  # the seis that is installed
+SEIS_COMMIT=13dd55506317ed1d765bd3170db6a5c4a36c0ace  # the seis that is installed
 export OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1  # one core for each of WORKERS
 mkdir -p data results fig
 
@@ -25,7 +25,7 @@ $PY scripts/05_baseline.py     # results/{baseline,baseline_summary}.csv: stops 
 $PY scripts/06_locate.py       # data/locations.parquet
 $PY scripts/07_compare.py      # results/{accuracy,coverage,side,panel_alone,warnings,shifts}.csv
 $PY scripts/08_picker.py       # results/{picker,picker_receivers}.csv
-$PY scripts/09_kinds.py        # results/{kinds,kinds_events,kinds_baseline}.csv
+$PY scripts/09_kinds.py        # results/{kinds,kinds_named,kinds_events,kinds_baseline}.csv
 $PY scripts/10_figures.py      # fig/
 
 # The oracles: the original programs on the first draw, and SPECFEM2D beside seis's version of it.

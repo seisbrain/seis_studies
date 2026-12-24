@@ -5,7 +5,7 @@
 times     explosions (P) and forces across the section (S) at the events of case.CHECKED, to check the
           times of rays.py. Two also with a pulse of twice the frequency, and one by seis.
 sources   each part of a moment tensor (xx, zz, xz) at each place of case.SOURCES, for the picker and
-          the kinds of source; and checks of one source: smaller elements, and edges further away.
+          the kinds of source; and checks of one source: elements half as large, and edges further away.
 
 Writes data/waves/<name>.npz and results/simulations.csv. A run that is there already, made with the
 same settings, is kept.
@@ -28,6 +28,9 @@ STUDY = Path(__file__).resolve().parents[1]
 PARTS = {"xx": (1.0, 0.0, 0.0), "zz": (0.0, 1.0, 0.0), "xz": (0.0, 0.0, 1.0)}
 #: The section for the sources: no S wave comes back from its sides or its bottom in the time that is kept.
 ROOM = dict(reach=(-3000.0, 3000.0), bottom=2500.0)
+#: The mesh is fine enough up to so many times the pulse's peak frequency. With 2.5 the records with the
+#: panel changed by up to 3.4 % with smaller elements, those without it by 1.7 %; 2 % is allowed.
+FINE = {True: 3.75, False: 2.5}  # with the panel, without it
 WIDER = dict(reach=(-4500.0, 4500.0), bottom=3750.0)
 
 
@@ -45,15 +48,17 @@ def jobs():
             case.CHECKED[name], (1.0, 1.0, 0.0), panel, keys | dict(frequency=2 * f, rate=8000.0), dict(highest=5 * f))
     out["times below P panel, by seis"] = (case.CHECKED["below"], (1.0, 1.0, 0.0), True, keys | dict(by="seis"), dict(highest=2.5 * f))
     line = dict(receivers=np.c_[case.RECEIVERS, 0 * case.RECEIVERS], rate=1000.0, frequency=case.FREQUENCY, duration=1.5)
-    room = ROOM | dict(highest=2.5 * case.FREQUENCY)
     for name, place in case.SOURCES.items():
         for part, at in PARTS.items():
             for panel in (True, False):
-                out[f"sources {name} {part} {'panel' if panel else 'solid'}"] = (place, at, panel, line, room)
-    for name, more in (("smaller elements", dict(highest=5 * case.FREQUENCY)), ("wider", WIDER)):
-        for panel in (True, False):
-            what = "panel" if panel else "solid"
-            out[f"sources below 40 zz {what}, {name}"] = (case.SOURCES["below 40"], PARTS["zz"], panel, line, room | more)
+                out[f"sources {name} {part} {'panel' if panel else 'solid'}"] = (
+                    place, at, panel, line, ROOM | dict(highest=FINE[panel] * case.FREQUENCY))
+    for panel, what in ((True, "panel"), (False, "solid")):
+        fine = FINE[panel] * case.FREQUENCY
+        out[f"sources below 40 zz {what}, wider"] = (case.SOURCES["below 40"], PARTS["zz"], panel, line, WIDER | dict(highest=fine))
+        # (that with the panel by seis, as it is the largest run; 40_oracles.py compares the two)
+        out[f"sources below 40 zz {what}, smaller elements"] = (
+            case.SOURCES["below 40"], PARTS["zz"], panel, line | (dict(by="seis") if panel else {}), ROOM | dict(highest=2 * fine))
     return out
 
 
@@ -63,7 +68,7 @@ def one(name, place, at, panel, keys, room):
     made_from = json.dumps([place, at, {k: v for k, v in keys.items() if k != "receivers"}, float(np.abs(keys["receivers"]).sum()),
                             mesh.material.shape, float(np.sum(mesh.x**2) + np.sum(mesh.depth**2)),
                             float(mesh.materials[["vp", "vs", "density"]].to_numpy().sum()), int((mesh.material < 0).sum())])
-    if path.exists():
+    if path.exists():  # (made with the same settings: kept)
         with np.load(path) as f:
             if str(f["made_from"]) == made_from:
                 return dict(run=name, elements=int(f["elements"]), steps=int(f["steps"])), 0.0

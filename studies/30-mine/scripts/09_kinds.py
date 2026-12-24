@@ -10,7 +10,7 @@ most like: the cosine of the angle between them, for a slip that of the nearest 
 
 Baseline: a source without the panel and without noise must come back within 1 %. As data and waves of
 the same simulation would give that whatever the program does, the data are those of the check with
-smaller elements. Writes results/{kinds,kinds_events,kinds_baseline}.csv.
+smaller elements. Writes results/{kinds,kinds_named,kinds_events,kinds_baseline}.csv.
 """
 
 import sys
@@ -107,3 +107,7 @@ wrong = table[(table.draw > 0) & ~table.right].groupby(by, sort=False).named.agg
 out = out.merge(wrong.rename("mostly_named").reset_index(), on=by, how="left")
 out.round(4).to_csv(STUDY / "results" / "kinds.csv", index=False)
 print(out.round(2).to_string())
+# Turned round: of the sources that got a name, what they were (as many of each kind were there)
+turned = pd.crosstab([table[table.draw > 0][c] for c in ("ground", "pulse", "side", "named")], table[table.draw > 0].kind).reset_index()
+turned.to_csv(STUDY / "results" / "kinds_named.csv", index=False)
+print(turned.to_string())
