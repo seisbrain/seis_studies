@@ -47,7 +47,7 @@ You have continuous records and want a catalog. Which picker and which associato
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: seven original programs — differs: documented deviation
 
-On the first of the ten draws of both hours, in picks, events, places and times ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/scripts/40_oracles.py)). PhaseNet, EQTransformer and STA/LTA give the picks of SeisBench and ObsPy. seis's legacy modes give those of FilterPicker 1.1.0 and the events of PyOcto and REAL. As the study ran them, FilterPicker and REAL differ by their documented deviations, and Octo in one event of 157. Hypoinverse differs by more than its tolerances in the place or time of 4 of 42 events. Which and why is in the sections below. Not compared: the other draws, and the shifted picks.
+On the first of the ten draws of both hours, in picks, events, places and times ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/scripts/40_oracles.py)). PhaseNet, EQTransformer and STA/LTA give the picks of SeisBench and ObsPy. seis's legacy modes give those of FilterPicker 1.1.0 and the events of PyOcto and REAL. As the study ran them, FilterPicker and REAL differ by their documented deviations, and Octo in one event of 157. Hypoinverse differs by more than its tolerances in the place, time or RMS of 4 of 42 events, and in the stated errors of 5. Which and why is in the sections below. Not compared: the other draws, and the shifted picks.
 :::
 
 ## 1. Data
@@ -84,7 +84,7 @@ The left column was written before the run of the study. A try had been seen: 42
 | FilterPicker finds the most P waves, its S picks are poor, and with Octo it gives the most false events. | **Wrong:** PhaseNet finds the most P waves, and STA/LTA gives the most false events. FilterPicker finds the most S waves, with many false S picks. |
 | Octo finds more events than REAL, most of all in the busy hour. | **Half right:** in the quiet hour, except with STA/LTA. In the busy hour REAL finds a few more with the learned pickers. |
 | 90 % of the events are found from about Mw 1 on in the quiet hour, and from half a unit more in the busy one. | **Wrong:** from Mw 1.5 on with PhaseNet and Octo, in both. |
-| Of the picks to which a learned picker gives a probability of 0.5, not half are true. | **Wrong but for PhaseNet's P picks:** of those with 0.45 to 0.55, 38 and 29 % are true. Of the others it is 67 to 85 %. |
+| Of the picks to which a learned picker gives a probability of 0.5, not half are true. | (Meant: fewer than half.) **Wrong but for PhaseNet's P picks:** of those with 0.45 to 0.55, 38 and 29 % are true. Of the others it is 67 to 85 %. |
 | Half or twice the scattered waves change how much each picker finds, not which finds most. | **Right,** in the quiet hour, the only one tried. |
 | The picks of each station shifted by a random time and associated again give at least as many events as the catalog has false ones, and not more than some three times as many: the shifted picks of real earthquakes are chance picks too. | **Wrong:** in no combination do they give more on average, and with FilterPicker and Octo far fewer. |
 
@@ -126,7 +126,7 @@ FilterPicker 1.1.0 gives 2,524 picks and seis 3,469, of which 2,062 are the same
 
 - **The largest events of the busy hour are few:** 12 of Mw 2 to 2.5 and 4 above, in all ten draws ([`results/events_by_size.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/events_by_size.csv)).
 - **What are the false events made of?** Not of noise alone. A look outside the scripts at those of Octo: with FilterPicker half of their picks or more are arrivals of true events, right or taken for the other phase, and most others lie in the waves of an event. With STA/LTA 45 % of the picks in the quiet hour and 76 % in the busy one lie elsewhere, in the noise.
-- **Splitting** an event into two, or joining two into one, hardly happens: once in ten hours at most in any combination.
+- **Splitting** an event into two, or joining two into one (at least five picks of a second earthquake), hardly happens: once in ten hours at most in any combination.
 - **Without any noise** the learned pickers with Octo find all 40 events of a quiet hour and no false one. FilterPicker and STA/LTA then make more false events with Octo than with noise, 15 and 30 in the one hour tried: earthquakes alone are enough to make them.
 
 ### A check that needs no truth
@@ -171,7 +171,7 @@ The events of PhaseNet and Octo, located by Hypoinverse with the right velocitie
 
 : The median, and in brackets what the worst tenth exceeds, for 261 and 119 events ([`results/accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/accuracy.csv), [`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/coverage.csv)). "True" puts the event's own picks at the true arrival times, which include the stations' delays. Picks that are not the event's stay as they are. {#tbl-places}
 
-- **The picker's errors in time matter little:** with the true times the places are hardly better. What is left are the stations' delays, wrong picks in the event, and the few stations that have a small event.
+- **The picker's errors in time matter little for the median error:** with the true times the places are hardly better. What is left are the stations' delays, wrong picks in the event, and the few stations that have a small event.
 - **The stated errors are too small.** The epicentre's is Hypoinverse's `horizontal_uncertainty`, the farthest that one standard error reaches sideways. It would have to be 1.9 to 2.5 times as large to hold 68 % of the epicentres. Hypoinverse knows nothing of the delays.
 - **Depths come out too shallow,** on average by 0.8 to 0.9 km with the picked times and 0.5 to 0.6 km with the true ones.
 
@@ -180,7 +180,7 @@ The events of PhaseNet and Octo, located by Hypoinverse with the right velocitie
 
 The 42 events of the first draw of both hours ([`results/oracle_locations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/oracle_locations.csv)). As the study ran it, 38 are within the tolerances of seis's own tests (100 m, 0.015 s, RMS 0.006 s), and the other four up to 0.27 km in epicentre and 5.4 km in depth away: by the rounding of the original's files or the deviations that the legacy mode takes back ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hypoinverse/PORTING.md)).
 
-The stated errors of 37 agree within 15 m and 3 %. Of the others the stated depth errors differ most, by up to 50 km, for events whose depth is hardly known.
+The stated errors of 37 agree within 15 m plus 3 %. Of the others the stated depth errors differ most, by up to 50 km, for events whose depth is hardly known.
 
 In legacy mode, on the original's files, the stated errors of all 42 agree, and 41 are within the tighter tolerances of that mode (50 m in epicentre, 100 m in depth, 0.010 s). The other one is 0.15 km away in both. That is the original's single precision: against a build of it in double precision (by study 01's script, tried outside the scripts here) all 42 agree within 14 m and 10 m.
 :::
@@ -196,7 +196,7 @@ From this study's numbers alone, for a network like this one:
 | You must take a classic picker | Take REAL, not Octo with its defaults, and expect false events with STA/LTA all the same. |
 | You want to know how many events are false | Shifting the picks and associating again tells too few on average. A small number proves nothing. |
 | You filter picks by probability | Do not read 0.5 as "every other one is true". |
-| You use Hypoinverse's stated errors | Expect the epicentres to be about twice as far off as stated if the stations have delays you do not know. |
+| You use Hypoinverse's stated errors | Double them if the stations have delays you do not know: about twice the stated error held 68 % of the epicentres here. |
 
 What this does not show: wrong velocities, other settings of the pickers and associators than those of section 1, single-component stations, and larger networks.
 
