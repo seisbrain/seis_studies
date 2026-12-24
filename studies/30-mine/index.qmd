@@ -18,7 +18,7 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 
 - **Above or below the workings?** You can tell, if the layers are about right: of 400 locations of events above the panel none ended under it, and of 400 of events below it 1 ended above. With one velocity for all, 53 of the 400 events above were placed below.
 - **How deep under the workings?** Too deep by 58 m (Hypoinverse) and 50 m (NonLinLoc), the medians, where 16 and 13 m would come out without the panel. The stated depth error holds 19 and 44 % of the truths, where 68 % should be. No warning tells ([section 1](#location)).
-- **Stations underground?** They take a third off that error, with NonLinLoc and good layers. With poor layers they make other events worse. Station delays hardly help ([section 2](#remedy)).
+- **Stations underground?** They take a third off that error, with NonLinLoc and good layers. With one velocity for all they make events 1 km away far worse. Station delays hardly help ([section 2](#remedy)).
 - **Your picks** at the stations over the panel: at 1 % of noise the picker missed a quarter of the first waves that came round the edge and was 10 ms late at the others; at 3 % it missed four in five ([section 3](#picks)).
 - **"It was a collapse"** can be believed here; "it was a blast" cannot, as a slip under the panel is often named so ([section 4](#kind)). That is a test of the idea, in a section, and not of a program.
 - **Set the program for a mine.** With NonLinLoc's defaults 199 of 200 events above the panel came out above the ground.
@@ -49,7 +49,7 @@ Each number is one of the sections below, whose callouts say what was compared w
 
 : {tbl-colwidths="[12,46,42]"}
 
-**Settings.** The defaults of both programs are for earthquakes tens of km apart, so the study sets three things in each:
+**Settings.** The defaults of both programs are for earthquakes tens of km apart, so the study changes them:
 
 - **Hypoinverse:** start at 500 m under the first station (`start_from`, `trial_depths`), pick errors of 6 ms (`pick_uncertainty`), and shorter last steps with a stricter weight for picks that do not fit (`dquit`, `drqt`, `rmscut`). These were chosen on picks without errors, before any result with the panel was seen. Hypoinverse takes no layer that is slower than the one above it, so the seam and the layer above are one layer for it.
 - **NonLinLoc:** travel times every 10 m in place of 500 m, a model error of at least 2 ms in place of 50 ms, and a search 1 km around the stations down to cells of 1 m.
@@ -59,8 +59,7 @@ All are in [`scripts/locating.py`](https://github.com/seisbrain/seis_studies/blo
 **Checks before the results**
 
 - **The times of the rays** against the first waves of SPECFEM2D, in the section, for five events at 28 receivers, P and S, with and without the panel: the largest difference is 3.7 ms, for the P wave of the event 1 km away, at 200 m on the surface. It is a wave that ran along the top of the fast layer; the panel is not in its way. Of waves that came round the panel, the largest is 3.7 ms too, for the same event at 500 m; the medians are 0.8 ms (P) and 0.7 ms (S). The limit is the smallest error of the picks, 4 ms. **It was set after the first look at these differences,** as the plan named none. The delay by the panel that is studied here is larger: 13.5 ms for P and 24 ms for S at the station over it.
-- **The difference is that of the pulse, not of the ray.** With a pulse of twice the frequency it falls from 3.7 to 0.5 ms at that place, and from 2.0 to 0.4 ms at the worst one for the event beside the panel. A bent wave begins more gently, so its first 2 % come later ([`ray_check_pulse.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/30-mine/results/ray_check_pulse.csv)).
-
+- **Most of the difference is the pulse's.** With a pulse of twice the frequency, tried for two events, it falls from 3.7 to 0.5 ms at that place, and from 2.0 to 0.4 ms at the worst one for the event beside the panel; the largest left is 2.2 ms. The time is read at 2 % of the first swing, and a wave that runs along a layer or round an edge begins more gently than one that goes straight ([`ray_check_pulse.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/30-mine/results/ray_check_pulse.csv)).
 - **The simulations,** for one source, with elements half as large and with edges further away: 2 % of change is allowed. At the 33 places on the surface the largest is 1.2 % with the panel and 1.7 % without it for the elements, and 0.3 % and 0.2 % for the edges ([`wave_check.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/30-mine/results/wave_check.csv)). This check failed at first, with 3.4 % over the panel. So the runs with the panel were made again with elements a third smaller; the 2 % stayed.
 - **Without panel and with exact picks** the programs give the truth. NonLinLoc's defaults do not ([`baseline_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/30-mine/results/baseline_summary.csv)):
 
@@ -163,9 +162,9 @@ Both hold 61 of 120 true depths inside the stated error ([`oracle_shares.csv`](h
 
 ## 2. Station delays, or stations underground? {#remedy}
 
-**Your answer: stations underground take a third off the depth error of events under the panel, if you use NonLinLoc. Station delays hardly help. With layers this good that still leaves some 30 m; with poor layers stations underground make things worse.**
+**Your answer: stations underground take a third off the depth error of events under the panel, if you use NonLinLoc. Station delays hardly help. With the true layers that still leaves some 30 m. With one velocity for all, stations underground make things worse.**
 
-Events below the panel, true layers, but for the last row:
+Events below the panel, true layers, but for the last two rows:
 
 | What was done | Program | Mean shift down | Median depth error | True depth inside the stated error |
 |---|---|---|---|---|
@@ -183,10 +182,10 @@ Events below the panel, true layers, but for the last row:
 
 From the same files as above.
 
-- **Why delays do little.** They were measured on ten other events of the same group, as a user would. A delay is one number for a station. What the panel adds is not: at the station over it, P is late by up to 35 ms for one event and hardly for another, by where the event lies.
+- **Why delays do little.** They were measured on ten other events of the same group, as a user would. A delay is one number for a station. What the panel adds is not: at the station over it, P is late by 3 to 35 ms, by where the event lies.
 - **Why stations underground help.** The waves to them do not cross the panel, so they are on time: four good stations against one late one. The late one still pulls.
 - **Hypoinverse puts all stations at one height,** so a station 500 m down is a station at the surface for it. It then placed 184 of 200 events from below the panel above it. seis's guide says so and sends you to NonLinLoc.
-- **Near stations need good velocities.** With one velocity for all, those underground pull events 1 km away 407 m sideways (median), where the stations at the surface alone gave 46 m.
+- **Near stations need layers.** With one velocity for all, those underground pull events 1 km away 407 m sideways (median), where the stations at the surface alone gave 46 m.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — the same programs as in section 1, compared there
@@ -198,7 +197,7 @@ The original programs were run with the stations at the surface and without dela
 
 **Your answer: where the first wave came round the panel, trust the pick only on quiet records. At 1 % of noise a quarter are missing and the rest are 10 ms late (median). At 3 % four in five are missing, and the rest are 24 ms late.** That is on top of the delay of the wave itself.
 
-Explosions 25, 40, 80 and 150 m below the panel, recorded at the surface wherever the first wave goes round it: 54 records in 20 draws of noise. The picker is seis's FilterPicker, and `refine` after it as the guide advises.
+Explosions 25, 40, 80 and 150 m below the panel, recorded at the surface wherever the first wave goes round it: 54 records in 20 draws of noise, with a pulse of 20 Hz. The picker is seis's FilterPicker, and `refine` after it as the guide advises.
 
 | Noise | Panel in the ground | First waves picked | Late by: median | The latest tenth, more than |
 |---|---|---|---|---|
@@ -263,7 +262,7 @@ The waves are by the original SPECFEM2D 8.1.0. The fit is a plain least-squares 
 | You ask if an event was above or below the panel | Believe the place, if your layers are about right; with one velocity for all, do not. |
 | An event is placed under the panel | Expect it to be less deep: here the depths were 50 to 90 m off (median), nearly always too deep, and more than the stated error says. |
 | You plan stations right over the workings | Add others beside them: with three over the panel the depths got worse, 90 m in place of 50 to 60 m. |
-| You can put stations underground | Do so if you know the layers, and locate with NonLinLoc: the error fell from 50 to 33 m. |
+| You can put stations underground | Do so if you have a model of layers, and locate with NonLinLoc: the error fell from 50 to 33 m. |
 | You have one velocity for all | Get better layers first: that error is as large as the one from the panel, and it hits every event. |
 | You use the programs' defaults | Change them for a mine: NonLinLoc's put events above the ground. |
 | Records over the panel are noisy | Look at each first wave by eye: the picker missed four in five at 3 % of noise. |
