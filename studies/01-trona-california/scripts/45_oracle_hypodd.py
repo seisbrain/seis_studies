@@ -87,7 +87,7 @@ objects = to_catalog(located)
 by_number = dict(enumerate(located.events.event_id, start=1))  # as the wrapper numbers them
 
 
-BIN, F64 = os.environ["SEIS_BIN_DIR"], os.environ.get("HYPODD_F64_BIN_DIR")
+BIN, F64 = os.environ["SEIS_BIN_DIR"], os.environ["HYPODD_F64_BIN_DIR"]
 
 
 def original(work, binary=BIN, **kw):
@@ -146,8 +146,8 @@ with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     for k, (data, kw) in enumerate(inputs.items()):
         runs[data, ORIGINAL] = original(tmp / f"dd{k}", **kw)
-        if F64:  # the same source built in double precision (REPRODUCE.md), an experiment
-            runs[data, DOUBLE] = original(tmp / f"dd{k}-f64", F64, **kw)
+        # the same source built in double precision (REPRODUCE.md), an experiment
+        runs[data, DOUBLE] = original(tmp / f"dd{k}-f64", F64, **kw)
     original(tmp / "ph2dt")
     ph2dt = {"comparison": compare_ph2dt(read_dt_ct(tmp / "ph2dt" / "dt.ct"))}
 
@@ -211,8 +211,7 @@ far = far[(far.horizontal_m > 200) | (far.depth_m > 1000)].sort_values("horizont
 tail = {comcat_id(e): [round(float(v), 1) for v in r] for e, r in zip(far.index, far.to_numpy())}
 comparison = [pairwise(data, ORIGINAL, "seis") for data in (CT, ALL)]
 by = {c["data"]: c for c in comparison}
-if F64:
-    comparison += [pairwise(data, DOUBLE, other) for data in (CT, ALL) for other in ("seis", ORIGINAL)]
+comparison += [pairwise(data, DOUBLE, other) for data in (CT, ALL) for other in ("seis", ORIGINAL)]
 
 # --- The page's numbers from each program (scripts/18_relocation_figures.py and 23_report_checks.py) --
 grow = pd.read_pickle(OUT / "growclust_table.pkl").set_index("event_id")

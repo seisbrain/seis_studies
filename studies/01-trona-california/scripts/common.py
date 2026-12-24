@@ -57,7 +57,7 @@ def hypodd_table(catalog):
     """A row for each event that HypoDD was given: whether it was relocated, its new origin and the
     RMS residuals of its times (s), or the reason why it was not."""
     new = catalog.origins[catalog.origins.method_id.str.contains("hypodd", case=False, na=False)]
-    columns = ["latitude", "longitude", "depth", "cluster", "n_dt_p", "n_dt_s"]
+    columns = ["latitude", "longitude", "depth", "cluster"]
     table = catalog.events[["event_id"]].merge(new[["event_id", *columns, "comments"]], how="left")
     said = table.comments.map(lambda c: " ".join(c) if isinstance(c, (list, tuple)) else "")
     for kind in ("ct", "cc"):

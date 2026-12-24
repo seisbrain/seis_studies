@@ -31,7 +31,7 @@ hyp2000's epicentres lie a median 0.40 km from SCSN's, as seis's do, with a medi
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: GrowClust 53226cf, hypoDD 2.1b — differs: not explained
 
-hypoDD relocates 2,621 events and seis 2,616. The 2,613 in both are a median 4 m apart horizontally and 9 m in depth, with seis's a median 5 m deeper, and 36 of them lie more than 200 m or 1 km in depth apart. That is not explained ([seis#82](https://github.com/seisbrain/seis/issues/82)); hypoDD's single precision changes single events, but not how many lie far apart. ph2dt writes seis's 403,680 times, 266 of them with a travel time that differs by 1 ms. The original GrowClust relocates 2,607 events and seis 2,605. All 2,658 positions are a median 10 m apart horizontally and in depth, through documented deviations: the original's single precision and rounded model. The two originals are a median 287 m apart horizontally, as seis's two are (288 m), and the band is 0.9–3.5 km wide in both (section 4's notes).
+hypoDD relocates 2,621 events and seis 2,616. The 2,613 in both are a median 4 m apart horizontally and 9 m in depth, with seis's a median 5 m deeper, and 36 of them lie more than 200 m or 1 km in depth apart. That is not explained ([seis#82](https://github.com/seisbrain/seis/issues/82)); hypoDD's single precision changes single events, but doesn't explain how many lie far apart. ph2dt writes seis's 403,680 times, 266 of them with a travel time that differs by 1 ms. The original GrowClust relocates 2,607 events and seis 2,605. All 2,658 positions are a median 10 m apart horizontally and in depth, through documented deviations: the original's single precision and rounded model. The two originals are a median 287 m apart horizontally, as seis's two are (288 m), and the band is 0.9–3.5 km wide in both (section 4's notes).
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -150,7 +150,7 @@ The section's numbers from the original (seis's in brackets where they differ):
 Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_nonlinloc.json), per event [`results/oracle_nonlinloc.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_nonlinloc.csv), and [`results/oracle_nonlinloc_pdf.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/01-trona-california/results/oracle_nonlinloc_pdf.csv).
 :::
 
-## 4. Relative relocation (`07`, `09`, `13`, `15`, `18`, `19`)
+## 4. Relative relocation (`07`, `09`, `13`, `15`, `25`, `18`, `19`)
 
 - **Catalog differential times.**
   - `locate.catalog_differential_times(max_separation=5000, min_observations=8)` gave 6.93 M differential times for 304,977 pairs.
@@ -169,7 +169,7 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
 - **HypoDD** (Waldhauser & Ellsworth 2000; clean-room `hdd.relocate`, ct+cc iterations), with `solver="lsqr"`, since the default, SVD, takes at most 200 events per cluster. LSQR brings a damping of 70 with it.
   - 2,616 events relocated in 2 clusters. Median RMS: ct 0.070 s, cc 0.005 s (of the 989 events with correlation times).
   - 42 events were not relocated: 14 went above the surface, 18 have no usable differential times, and 10 had fewer than four times left at the end.
-- **Two events that hypoDD relocates and seis doesn't.** ci41485944 and ci41130343 are among those 10 and keep their first locations. In the original, 185 and 187 times hold them (counted outside the scripts).
+- **The two events that ran off before.** ci41485944 and ci41130343 are among those 10 and keep their first locations. In the original, 185 and 187 times hold them (counted outside the scripts).
 - **Picks of weight 0.** Hypoinverse gives 11,404 picks no weight; SCSN gives 10,280 of them some. The previous version of seis used them in the differential times. One experiment outside these scripts put them back and left everything else as it is: without them, HypoDD's events lie nearer to SCSN's own locations, with catalog times alone and with correlations; GrowClust's do with correlations, and don't change clearly without. SCSN's locations are made from the same picks, so this is no independent proof.
 - **Comparison (2,582 events relocated by both).**
   - Epicentres: median difference 288 m (90 %: 628 m).
@@ -241,10 +241,12 @@ So far apart, the programs are beyond the tolerances of seis's tests (0.75 and 2
 | seis and hypoDD built in double precision | 170 | 23 |
 | The two builds of hypoDD | 9 | 16 |
 
+The table is from this run. The experiments outside the scripts that follow used seis before its repair (7b33ba5) and, for the iterations, the double-precision build.
+
 - **Single precision** changes single events, but doesn't explain the count: seis is as far from the double-precision build as from the original. The previous version of this page took it for a large part.
-- **Three documented differences** are not it either: the end of hypoDD's rays up to 20 m from the station, its shorter epicentral distances, and its conversion of a step east to longitude. Put into seis outside the scripts, alone and together, they leave as many events far apart.
-- **The step in which the correlation times lead** is the same in both programs (outside the scripts): from the same places and times, one such iteration ends a median 0.14 m apart. What differs is where the eight iterations before it end.
-- **Where they part** (outside the scripts): through the eighth of the 16 iterations the depths are a median 1 m apart, and 7 m after the ninth, the first in which the correlation times lead.
+- **Three documented differences** are not it either: the end of hypoDD's rays up to 20 m from the station, its shorter epicentral distances, and its conversion of a step east to longitude. Put into seis, alone and together, they leave about as many events far apart (170 to 177 beyond 100 m, against 170 and 172 without them).
+- **The step in which the correlation times lead** agrees: from the same places and times, one such iteration ends a median 0.14 m apart horizontally. What differs is where the eight iterations before it end.
+- **Where they part:** through the eighth of the 16 iterations the depths are a median 1 m apart, and 7 m after the ninth, the first in which the correlation times lead.
 
 The section's numbers from the original (seis's in brackets):
 
