@@ -35,22 +35,17 @@
           "scripts/02_truth.py:69"
         ],
         "seis.dvv": [
-          "scripts/05_measure.py:26",
+          "scripts/05_measure.py:25",
           "scripts/measuring.py:23"
         ],
         "seis.examples": [
-          "scripts/05_measure.py:26"
+          "scripts/05_measure.py:25"
         ],
         "seis.examples.make_dvv_pair": [
-          "scripts/05_measure.py:55",
-          "scripts/05_measure.py:66"
-        ],
-        "seis.dvv.stretching": [
-          "scripts/05_measure.py:56",
-          "scripts/measuring.py:98"
+          "scripts/05_measure.py:51"
         ],
         "seis.dvv.wcc": [
-          "scripts/05_measure.py:69",
+          "scripts/05_measure.py:54",
           "scripts/measuring.py:73",
           "scripts/measuring.py:100"
         ],
@@ -59,17 +54,17 @@
         ],
         "seis._seis.dvv": [
           "scripts/40_oracle.py:26",
-          "scripts/40_oracle.py:144"
-        ],
-        "seis.test.reference.dvv.run": [
-          "scripts/40_oracle.py:82",
           "scripts/40_oracle.py:143"
         ],
+        "seis.test.reference.dvv.run": [
+          "scripts/40_oracle.py:81",
+          "scripts/40_oracle.py:142"
+        ],
         "seis._seis.dvv.stretching": [
-          "scripts/40_oracle.py:83"
+          "scripts/40_oracle.py:82"
         ],
         "seis._seis.dvv.mwcs": [
-          "scripts/40_oracle.py:110"
+          "scripts/40_oracle.py:109"
         ],
         "seis": [
           "scripts/measuring.py:21"
@@ -99,6 +94,9 @@
         "seis.Patch": [
           "scripts/measuring.py:66"
         ],
+        "seis.dvv.stretching": [
+          "scripts/measuring.py:98"
+        ],
         "seis.dvv.mwcs": [
           "scripts/measuring.py:99"
         ],
@@ -122,83 +120,19 @@
         "doi": "10.1126/science.1070015"
       },
       "uses": {
-        "seis.dvv.stretching": [
-          "scripts/05_measure.py:56",
-          "scripts/measuring.py:98"
-        ],
         "seis.dvv.wcc": [
-          "scripts/05_measure.py:69",
+          "scripts/05_measure.py:54",
           "scripts/measuring.py:73",
           "scripts/measuring.py:100"
+        ],
+        "seis.dvv.stretching": [
+          "scripts/measuring.py:98"
         ],
         "seis.dvv.mwcs": [
           "scripts/measuring.py:99"
         ],
         "seis.dvv.dtw": [
           "scripts/measuring.py:101"
-        ]
-      }
-    },
-    {
-      "key": "lobkis2003",
-      "type": "article",
-      "text": "Lobkis, O. I., & Weaver, R. L. (2003). Coda-wave interferometry in finite solids: recovery of P-to-S conversion rates in an elastodynamic billiard. Physical Review Letters, 90(25), 254302. https://doi.org/10.1103/PhysRevLett.90.254302",
-      "fields": {
-        "author": "Lobkis, Oleg I. and Weaver, Richard L.",
-        "title": "Coda-wave interferometry in finite solids: recovery of {P}-to-{S} conversion rates in an elastodynamic billiard",
-        "journal": "Physical Review Letters",
-        "volume": "90",
-        "number": "25",
-        "pages": "254302",
-        "year": "2003",
-        "doi": "10.1103/PhysRevLett.90.254302"
-      },
-      "uses": {
-        "seis.dvv.stretching": [
-          "scripts/05_measure.py:56",
-          "scripts/measuring.py:98"
-        ]
-      }
-    },
-    {
-      "key": "sensschonfelder2006",
-      "type": "article",
-      "text": "Sens-Schönfelder, C., & Wegler, U. (2006). Passive image interferometry and seasonal variations of seismic velocities at Merapi Volcano, Indonesia. Geophysical Research Letters, 33(21), L21302. https://doi.org/10.1029/2006GL027797",
-      "fields": {
-        "author": "Sens-Sch{\\\"o}nfelder, Christoph and Wegler, Ulrich",
-        "title": "Passive image interferometry and seasonal variations of seismic velocities at {Merapi} Volcano, {Indonesia}",
-        "journal": "Geophysical Research Letters",
-        "volume": "33",
-        "number": "21",
-        "pages": "L21302",
-        "year": "2006",
-        "doi": "10.1029/2006GL027797"
-      },
-      "uses": {
-        "seis.dvv.stretching": [
-          "scripts/05_measure.py:56",
-          "scripts/measuring.py:98"
-        ]
-      }
-    },
-    {
-      "key": "weaver2011",
-      "type": "article",
-      "text": "Weaver, R. L., Hadziioannou, C., Larose, E., & Campillo, M. (2011). On the precision of noise correlation interferometry. Geophysical Journal International, 185(3), 1384–1392. https://doi.org/10.1111/j.1365-246X.2011.05015.x",
-      "fields": {
-        "author": "Weaver, Richard L. and Hadziioannou, C{\\'e}line and Larose, Eric and Campillo, Michel",
-        "title": "On the precision of noise correlation interferometry",
-        "journal": "Geophysical Journal International",
-        "volume": "185",
-        "number": "3",
-        "pages": "1384--1392",
-        "year": "2011",
-        "doi": "10.1111/j.1365-246X.2011.05015.x"
-      },
-      "uses": {
-        "seis.dvv.stretching": [
-          "scripts/05_measure.py:56",
-          "scripts/measuring.py:98"
         ]
       }
     },
@@ -218,7 +152,7 @@
       },
       "uses": {
         "seis.dvv.wcc": [
-          "scripts/05_measure.py:69",
+          "scripts/05_measure.py:54",
           "scripts/measuring.py:73",
           "scripts/measuring.py:100"
         ],
@@ -243,7 +177,7 @@
       },
       "uses": {
         "seis.dvv.wcc": [
-          "scripts/05_measure.py:69",
+          "scripts/05_measure.py:54",
           "scripts/measuring.py:73",
           "scripts/measuring.py:100"
         ]
@@ -381,6 +315,66 @@
         "seis.waveform.stack": [
           "scripts/measuring.py:48",
           "scripts/measuring.py:52"
+        ]
+      }
+    },
+    {
+      "key": "lobkis2003",
+      "type": "article",
+      "text": "Lobkis, O. I., & Weaver, R. L. (2003). Coda-wave interferometry in finite solids: recovery of P-to-S conversion rates in an elastodynamic billiard. Physical Review Letters, 90(25), 254302. https://doi.org/10.1103/PhysRevLett.90.254302",
+      "fields": {
+        "author": "Lobkis, Oleg I. and Weaver, Richard L.",
+        "title": "Coda-wave interferometry in finite solids: recovery of {P}-to-{S} conversion rates in an elastodynamic billiard",
+        "journal": "Physical Review Letters",
+        "volume": "90",
+        "number": "25",
+        "pages": "254302",
+        "year": "2003",
+        "doi": "10.1103/PhysRevLett.90.254302"
+      },
+      "uses": {
+        "seis.dvv.stretching": [
+          "scripts/measuring.py:98"
+        ]
+      }
+    },
+    {
+      "key": "sensschonfelder2006",
+      "type": "article",
+      "text": "Sens-Schönfelder, C., & Wegler, U. (2006). Passive image interferometry and seasonal variations of seismic velocities at Merapi Volcano, Indonesia. Geophysical Research Letters, 33(21), L21302. https://doi.org/10.1029/2006GL027797",
+      "fields": {
+        "author": "Sens-Sch{\\\"o}nfelder, Christoph and Wegler, Ulrich",
+        "title": "Passive image interferometry and seasonal variations of seismic velocities at {Merapi} Volcano, {Indonesia}",
+        "journal": "Geophysical Research Letters",
+        "volume": "33",
+        "number": "21",
+        "pages": "L21302",
+        "year": "2006",
+        "doi": "10.1029/2006GL027797"
+      },
+      "uses": {
+        "seis.dvv.stretching": [
+          "scripts/measuring.py:98"
+        ]
+      }
+    },
+    {
+      "key": "weaver2011",
+      "type": "article",
+      "text": "Weaver, R. L., Hadziioannou, C., Larose, E., & Campillo, M. (2011). On the precision of noise correlation interferometry. Geophysical Journal International, 185(3), 1384–1392. https://doi.org/10.1111/j.1365-246X.2011.05015.x",
+      "fields": {
+        "author": "Weaver, Richard L. and Hadziioannou, C{\\'e}line and Larose, Eric and Campillo, Michel",
+        "title": "On the precision of noise correlation interferometry",
+        "journal": "Geophysical Journal International",
+        "volume": "185",
+        "number": "3",
+        "pages": "1384--1392",
+        "year": "2011",
+        "doi": "10.1111/j.1365-246X.2011.05015.x"
+      },
+      "uses": {
+        "seis.dvv.stretching": [
+          "scripts/measuring.py:98"
         ]
       }
     },
