@@ -9,8 +9,9 @@ measured again with ObsPy's correlate_template (normalize="full", demeaned) on t
 samples as scripts/02_catalog.py: event 1's window (0.25 s before to 0.75 s after its pick, around
 the pick's nearest sample) against event 2's trace within 0.2 s of its pick, the components of an
 S pick (N, E) averaged after moving each onto the first's lag grid, and the picks' offsets from
-their nearest samples added. Of the overlapping per-event windows of the pick's location code that
-hold a pick, it takes the one in which the pick is farthest from the ends, as seis does. Its peak
+their nearest samples added. Both records are of the instrument that seis names in the row (the first
+by code that recorded both picks); of overlapping per-event windows it takes the first that holds all
+the samples needed, as seis does. Its peak
 is a whole-sample peak, so it must lie within half a sample of seis's refined lag.
 
 Writes results/oracle_delays.csv (per accepted row) and oracle_delays.json.
@@ -45,7 +46,7 @@ picks = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location":
                     usecols=["resource_id", "network", "station", "location", "channel", "phase_hint", "time"])
 events = octo.associate(picks, inv, model, depth_range=(0.0, 25000.0), min_picks=8, min_p_picks=4, min_s_picks=2,
                         min_p_and_s_picks=2)
-located = hypo.locate(events, inv, model, trial_depth=6000.0)
+located = hypo.locate(events, inv, model)
 st = seis.spool(DATA / "waveforms.mseed")
 windows = []
 for event in core.to_catalog(located):
@@ -59,37 +60,30 @@ assert (len(windows), len(measured), len(accepted)) == (committed["windows"], co
 pick_of = {str(p.resource_id): p for e in to_obspy(located) for p in e.picks}
 traces = {}
 for tr in filtered.to_obspy():
-    traces.setdefault((tr.stats.network, tr.stats.station, tr.stats.channel[-1]), []).append(tr)
+    traces.setdefault((tr.stats.network, tr.stats.station, tr.stats.location, tr.stats.channel), []).append(tr)
 
 
-def window(pick, component, padding):
-    """The samples around ``pick`` on ``component``, its fractional offset, the rate and the
-    padding, from the window of the station's channel in which the pick is farthest from the ends
-    (the first of equals), of the pick's location code where it has one (PASC's picks are on 00 or
-    10; the picks carry no channel code)."""
-    wid = pick.waveform_id
-    key = (wid.network_code, wid.station_code, component)
-    holding = [tr for tr in traces.get(key, []) if tr.stats.starttime <= pick.time <= tr.stats.endtime
-               and (not wid.location_code or tr.stats.location == wid.location_code)]
-    if not holding:
-        return None
-    tr = max(holding, key=lambda t: min(pick.time - t.stats.starttime, t.stats.endtime - pick.time))
-    rate = tr.stats.sampling_rate
-    centre = (pick.time.ns - tr.stats.starttime.ns) * rate / 1e9
-    k = int(np.floor(centre + 0.5))
-    pad = round(padding * rate)
-    lo, hi = k - round(PRE * rate) - pad, k + round(POST * rate) + pad + 1
-    if lo < 0 or hi > len(tr):
-        return None
-    return np.asarray(tr.data[lo:hi], dtype=float), centre - k, rate, pad
+def window(pick, channel, padding):
+    """The samples around ``pick`` on ``channel`` (its codes), its fractional offset, the rate and the
+    padding, from the first window of the channel that holds them all."""
+    for tr in traces.get(channel, []):
+        rate = tr.stats.sampling_rate
+        centre = (pick.time.ns - tr.stats.starttime.ns) * rate / 1e9
+        k = int(np.floor(centre + 0.5))
+        pad = round(padding * rate)
+        lo, hi = k - round(PRE * rate) - pad, k + round(POST * rate) + pad + 1
+        if lo >= 0 and hi <= len(tr):
+            return np.asarray(tr.data[lo:hi], dtype=float), centre - k, rate, pad
+    return None
 
 
 def obspy_lag(row):
     """The whole-sample lag (s) of ObsPy's normalised template match, as study 12 measures it."""
     functions, shifts, rates = [], [], set()
     for component in COMPONENTS[row.phase]:
-        one = window(pick_of[row.pick_id_1], component, 0)
-        two = window(pick_of[row.pick_id_2], component, MAX_LAG)
+        channel = (row.network, row.station, row.location, row.channel[:2] + component)
+        one = window(pick_of[row.pick_id_1], channel, 0)
+        two = window(pick_of[row.pick_id_2], channel, MAX_LAG)
         if one is None or two is None:
             continue
         rates |= {one[2], two[2]}

@@ -29,7 +29,7 @@ scsn = sub.picks.loc[
 ].set_index("resource_id")
 res = {}
 for label, picks_unc, offset in (
-    ("own_uncertainty", None, None),
+    ("own_uncertainty", "own", None),
     ("fixed_0.02s_offset0", 0.02, 0.0),
 ):
     # blank: only polarities measured here remain
