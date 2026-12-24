@@ -25,13 +25,13 @@ $PY scripts/04_baseline.py   # results/{data_check,baseline}.csv: stops if flat 
 $PY scripts/05_measure.py    # data/{curves,profiles}.csv, results/stretches.csv
 $PY scripts/06_stations.py   # results/station_{depths,ratios}.csv
 $PY scripts/07_edges.py      # results/edges.csv
-$PY scripts/08_compare.py    # results/{curve_errors,profile_errors,by_distance,modes}.csv
+$PY scripts/08_compare.py    # results/{curve_errors,profile_errors,by_distance,modes,same_stretch}.csv
 $PY scripts/09_strain.py     # results/strain_motion.csv
 $PY scripts/10_signs.py      # results/{signs,sign_counts,sign_ends}.csv
 $PY scripts/11_figures.py    # fig/
 
 # The records and curves of seis against those of the original programs.
-$PY scripts/40_oracles.py    # results/oracle_*.{csv,json}
+$PY scripts/40_oracles.py    # results/{element_sides,oracle_summary}.csv
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
