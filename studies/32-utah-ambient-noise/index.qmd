@@ -152,7 +152,7 @@ Networks: USArray Transportable Array (<https://doi.org/10.7914/SN/TA>) and Unit
 
 No wrong result was found. Friction:
 
-- **`measure_dispersion` leaves out much that can be measured** ([above](#difference)). A curve ends where the squared width of the wave's envelope is more than 30 % off that of a single wave. There is no setting for this.
+- **`measure_dispersion` leaves out much that can be measured** ([above](#difference)). A curve ends where the squared width of the wave's envelope is more than 30 % off that of a single wave. There is no setting for this. Ending only the group velocities there was tried afterwards on these stacks: 157 values to rely on and not 210, and 3 of them a cycle off. So the rule stays ([why](https://seisbrain.github.io/seis/about/surface.html#measuring-a-curve)).
 - **How to save a stack of correlations was not said.** `write` knows miniSEED and SAC, which do not hold a row and a column of stations, so this study pickles them. The way to save them, by DASCore, has since been added to the guide.
 - **The order of steps is not free:** cut the records with `chunk` first, then take out the response. The other way round is refused.
 - **`get_array("seed_id")` gives texts that cannot be sorted or compared** until `.tolist()` is called.
