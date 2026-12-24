@@ -8,7 +8,7 @@
 #
 # SEIS_BIN_DIR is the folder of the original programs that seis's scripts/build_reference.sh builds
 # (REPRODUCE.md): SPECFEM2D makes the waves, Hypoinverse and NonLinLoc are the oracles. The
-# simulations take some 5 hours of one core in all; data/waves/ keeps those that are done.
+# simulations take some 11 hours of one core in all; data/waves/ keeps those that are done.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
@@ -47,4 +47,4 @@ ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
 $PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "$SEIS_COMMIT" \
   --program "SPECFEM2D=8.1.0" --program "Hypoinverse=1.41" --program "NonLinLoc=7.1.07" \
-  --note "Simulations that are done are kept; making them all takes some 5 hours of one core."
+  --note "Simulations that are done are kept; making them all takes some 11 hours of one core."
