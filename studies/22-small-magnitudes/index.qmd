@@ -53,7 +53,7 @@ On the first of the 10 draws, with noise and sites ([`scripts/40_oracles.py`](ht
 
 **The earthquakes:** 42 of Mw 1.5 to 4.5 at 5, 9 and 13 km depth, with stress drops of 1, 3 and 10 MPa and drawn mechanisms. Their spectra are Brune's, and their corner frequencies 0.9 to 61 Hz.
 
-**The records** are the full seismograms of the original hspec96 in flat layers with attenuation, at 12 stations up to 56 km away, 50 samples a second. The same steps give the exact seismogram of a whole space within about 1 % of its peak, for a source of 1 Hz between 0.5 and 4 Hz ([`results/check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/check.json)).
+**The records** are the full seismograms of the original hspec96 in flat layers with attenuation, at 12 stations up to 56 km away, 50 samples a second. The same steps give the exact seismogram of a whole space within about 1 % of its peak, for a source of 1 Hz between 0.5 and 4 Hz ([`results/check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/check.json)). Two of them, one near and one far, were made again outside the scripts with seis's hspec96 and four times the damping (`alp` 10): between 0.2 and 4 Hz they differ by at most 0.2 % of the record's peak, and ML by 0.0015.
 
 **What the user does not know** is drawn 10 times:
 
