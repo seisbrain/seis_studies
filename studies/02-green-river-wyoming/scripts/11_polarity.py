@@ -18,6 +18,7 @@ from common import (
     OUT,
     load_tables,
     load_wf_inventory,
+    one_sensor,
     p_picks_with_phase,
     read_event_stream,
     tapered,
@@ -51,7 +52,7 @@ for ev, g in picks[picks.event_id.isin(keep_ev) & (picks.phase_hint == "P")].gro
     st = read_event_stream(cid[ev])
     if st is None:
         continue
-    st = tapered(seis.spool(st.select(channel="??Z")).detrend("time")).tr.filter(
+    st = tapered(seis.spool(one_sensor(st).select(channel="??Z")).detrend("time")).tr.filter(
         "highpass", freq=1.0
     )
     # the pick's own channel may be absent (EH picked, HH archived): use the station's vertical

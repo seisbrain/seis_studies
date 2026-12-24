@@ -1,6 +1,6 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""Relative relocation with GrowClust and HypoDD from catalog + cross-correlation times.
+"""Relative relocation with GrowClust from catalog + cross-correlation times.
 cc rows are kept where cc >= the 99th percentile of the noise null distribution (per phase)."""
 
 import sys
@@ -12,7 +12,6 @@ import json, time, warnings
 import pandas as pd
 import seis.locate.growclust as grow
 from seis import locate
-import seis.locate.hypodd as hdd
 from common import OUT, hk_model, inventory, load_tables, save_tables
 
 NBOOT = int(sys.argv[1]) if len(sys.argv) > 1 else 50
@@ -79,43 +78,6 @@ summary["growclust"] = {
     "boot_et_s": r.time_uncertainty.quantile([0.5, 0.9]).round(4).to_dict(),
     "rms_p_median": float(r.rms_p.median()),
     "rms_s_median": float(r.rms_s.median()),
-}
-
-del kw, dt_g, ct, dup, cc, null
-# --- HypoDD: ph2dt catalog pairs + the same cc rows, the documented schedule for both kinds
-dt_h = pd.concat([pd.read_pickle(OUT / "dt_ph2dt.pkl"), good], ignore_index=True)
-t0 = time.time()
-with warnings.catch_warnings(record=True) as w:
-    warnings.simplefilter("always")
-    htab = hdd.relocate_tables(
-        located,
-        inv,
-        model,
-        differential_times=dt_h,
-        iterations=hdd.DEFAULTS["iterations_both"],
-    )
-caught(w)
-print(f"HypoDD relocate_tables: {time.time() - t0:.1f} s")
-summary["hypodd_seconds"] = time.time() - t0
-htab.to_pickle(OUT / "hypodd_table.pkl")
-with warnings.catch_warnings(record=True) as w:
-    warnings.simplefilter("always")
-    hcat = hdd.relocate(
-        located,
-        inv,
-        model,
-        differential_times=dt_h,
-        iterations=hdd.DEFAULTS["iterations_both"],
-    )
-caught(w)
-save_tables(hcat, "tables_hdd")
-summary["hypodd"] = {
-    "n_relocated": int(htab.relocated.sum()),
-    "status": htab.status.value_counts().to_dict(),
-    "n_clusters": int(htab[htab.relocated].cluster.nunique()),
-    "rms_ct_median": float(htab.rms_ct.median()),
-    "rms_cc_median": float(htab.rms_cc.median()),
-    "selection": htab.attrs.get("selection"),
 }
 json.dump(summary, open(OUT / "relocation_summary.json", "w"), indent=1, default=str)
 print(json.dumps(summary, indent=1, default=str))

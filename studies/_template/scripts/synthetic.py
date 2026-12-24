@@ -58,6 +58,19 @@ def accuracy(table, by):
     return out.astype({"events": int, "located": int})
 
 
+def number(table, by):
+    """The same for a single number, such as a magnitude, from the column `error` (found less
+    true; NaN where nothing was found): the median error, the error that the worst tenth exceeds,
+    the mean of all (bias), and the scatter from one draw of the noise to the next."""
+    def one(g):
+        ok = g[g.error.notna()]
+        return pd.Series({
+            "events": len(g), "found": len(ok), "median": ok.error.abs().median(), "worst_tenth": ok.error.abs().quantile(0.9),
+            "bias": ok.error.mean(), "scatter": np.sqrt(ok.groupby("event").error.var().mean())})
+    out = table.groupby(by, sort=False)[table.columns.tolist()].apply(one).reset_index()
+    return out.astype({"events": int, "found": int})
+
+
 def coverage(table, ratio, by, seed=0):
     """The share of located events whose truth is inside the stated error, with the 95 % range of
     the share when other events are taken: whole events with all their draws, as those of one

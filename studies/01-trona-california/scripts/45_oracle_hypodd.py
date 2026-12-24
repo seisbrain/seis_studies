@@ -9,7 +9,7 @@ files from the same located catalog, stations and model and reads their outputs.
 - ph2dt on the catalog's picks against seis's ph2dt_differential_times (scripts/09_hypodd_ct.py),
   row by row: event pair, station, phase, travel times and weight.
 - hypoDD on seis's ph2dt rows alone (scripts/09_hypodd_ct.py) and with the correlation times the
-  study keeps (scripts/15_relocate.py), with the same settings and iterations, event by event.
+  study keeps (scripts/25_hypodd.py), with the same settings and iterations, event by event.
 
 Writes results/oracle_ph2dt.json, oracle_hypodd_events.csv and oracle_hypodd.json.
 """
@@ -25,11 +25,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts dir (python 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import seis.locate.hypodd as hdd  # noqa: E402
-from seis.core import to_obspy  # noqa: E402
-from seis.core._relative import event_numbers  # noqa: E402
+from seis.core import to_catalog  # noqa: E402
 from seis.test.reference import hypodd as ref_hdd  # noqa: E402
 from seis.test.reference.hypodd.core import _read_reloc  # noqa: E402
-from common import OUT, comcat_id, hk_model, inventory, load_tables, rotate, xy  # noqa: E402
+from common import OUT, comcat_id, hk_model, hypodd_table, inventory, load_tables, rotate, xy  # noqa: E402
 
 BIN = Path(os.environ.get("SEIS_BIN_DIR", ""))
 if not all((BIN / p).is_file() for p in ("ph2dt", "hypoDD")):
@@ -50,7 +49,7 @@ def strict(x):
     return x
 
 
-# --- The inputs of scripts/09 and 15, and seis as it ran --------------------------------------------
+# --- The inputs of scripts/09 and 25, and seis as it ran --------------------------------------------
 located, inv, model = load_tables("tables_hypo"), inventory(), hk_model()
 TOP = float(model["depth"].iloc[0])
 ph = pd.read_pickle(OUT / "dt_ph2dt.pkl")
@@ -62,12 +61,10 @@ summary = json.loads((OUT / "relocation_summary.json").read_text())
 assert len(good) == summary["n_cc_kept"] and len(ph) == json.loads((OUT / "ph2dt.json").read_text())["rows"]
 CC_TEXT = good.astype({c: str for c in good.select_dtypes("category")})
 BOTH = pd.concat([ph, good], ignore_index=True)
-SCHEDULE = hdd.DEFAULTS["iterations_both"]
 
 
-def seis_run(times, **kw):
-    out = hdd.relocate_tables(located, inv, model, differential_times=times, **kw)
-    return out.set_index("event_id")
+def seis_run(times):
+    return hypodd_table(hdd.relocate(located, inv, model, differential_times=times, solver="lsqr")).set_index("event_id")
 
 
 def same(mine, kept):
@@ -78,22 +75,29 @@ def same(mine, kept):
 
 
 CT, ALL = "catalog times", "catalog and correlation times"
-runs = {(CT, "seis"): seis_run(ph), (ALL, "seis"): seis_run(BOTH, iterations=SCHEDULE)}
+ORIGINAL, DOUBLE = "original", "double-precision original"
+runs = {(CT, "seis"): seis_run(ph), (ALL, "seis"): seis_run(BOTH)}
 same(runs[CT, "seis"], "hypodd_ct_table.pkl")
 same(runs[ALL, "seis"], "hypodd_table.pkl")
 assert int(runs[CT, "seis"].relocated.sum()) == json.loads((OUT / "hypodd_ct.json").read_text())["relocated"]
-assert int(runs[ALL, "seis"].relocated.sum()) == summary["hypodd"]["n_relocated"]
+assert int(runs[ALL, "seis"].relocated.sum()) == json.loads((OUT / "hypodd.json").read_text())["relocated"]
 
 # --- The originals ----------------------------------------------------------------------------------
-objects = to_obspy(located)
-numbers = event_numbers(objects)
-by_number = {v: k for k, v in numbers.items()}
+objects = to_catalog(located)
+by_number = dict(enumerate(located.events.event_id, start=1))  # as the wrapper numbers them
 
 
-def original(work, **kw):
-    """hypoDD through the wrapper; its relocated events, depths below sea level."""
+BIN, F64 = os.environ["SEIS_BIN_DIR"], os.environ["HYPODD_F64_BIN_DIR"]
+
+
+def original(work, binary=BIN, **kw):
+    """hypoDD of the folder ``binary`` through the wrapper; its relocated events, depths below sea level."""
     work.mkdir()
-    ref_hdd.relocate(objects, inv, model, workdir=work, **kw)
+    os.environ["SEIS_BIN_DIR"] = binary
+    try:
+        ref_hdd.relocate(objects, inv, model, solver="lsqr", workdir=work, **kw)
+    finally:
+        os.environ["SEIS_BIN_DIR"] = BIN
     r = _read_reloc(work / "hypoDD.reloc")
     r = r[r.number.isin(list(by_number))]
     return pd.DataFrame(dict(latitude=r.latitude.to_numpy(), longitude=r.longitude.to_numpy(),
@@ -134,30 +138,41 @@ def compare_ph2dt(theirs):
         original_only=int((m["_merge"] == "right_only").sum()), seis_pairs=len(pairs[0]), original_pairs=len(pairs[1]),
         common_pairs=len(pairs[0] & pairs[1]), rows_with_the_events_in_the_other_order=int((both.swap != both.swap_o).sum()),
         largest_travel_time_difference_s=float(tt.max()), same_printed_travel_times=int((tt < 5e-7).sum()),
-        largest_weight_difference=float((both.weight.round(4) - both.weight_o).abs().max()))
+        largest_weight_difference=float((both.weight - both.weight_o).abs().max()))
 
 
-inputs = {CT: dict(catalog_dt=ph), ALL: dict(catalog_dt=ph, cross_dt=CC_TEXT, iterations=[list(r) for r in SCHEDULE])}
+inputs = {CT: dict(catalog_dt=ph), ALL: dict(catalog_dt=ph, cross_dt=CC_TEXT)}
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     for k, (data, kw) in enumerate(inputs.items()):
-        runs[data, "original"] = original(tmp / f"dd{k}", **kw)
+        runs[data, ORIGINAL] = original(tmp / f"dd{k}", **kw)
+        # the same source built in double precision (REPRODUCE.md), an experiment
+        runs[data, DOUBLE] = original(tmp / f"dd{k}-f64", F64, **kw)
     original(tmp / "ph2dt")
     ph2dt = {"comparison": compare_ph2dt(read_dt_ct(tmp / "ph2dt" / "dt.ct"))}
 
 
-def rows_identical(c):
-    return (c["seis_only"] == c["original_only"] == 0 and c["same_printed_travel_times"] == c["common"]
-            and c["largest_weight_difference"] < 5e-5)
+def judge(c):
+    """The same rows; times within 1.1 ms and weights within 5.1e-5 of the printed ones (1 ms, 1e-4) agree within the
+    tolerances of seis's own tests."""
+    if c["seis_only"] or c["original_only"] or c["largest_weight_difference"] > 5.1e-5:
+        return "differs: not explained"
+    if c["same_printed_travel_times"] == c["common"]:
+        return "identical"
+    return "agrees within tolerance" if c["largest_travel_time_difference_s"] <= 1.1e-3 else "differs: not explained"
 
 
-ph2dt["verdicts"] = {"ph2dt": "identical" if rows_identical(ph2dt["comparison"]) else "differs: not explained"}
+ph2dt["verdicts"] = {"ph2dt": judge(ph2dt["comparison"])}
 (OUT / "oracle_ph2dt.json").write_text(json.dumps(strict(ph2dt), indent=1, allow_nan=False) + "\n")
 print(json.dumps(strict(ph2dt), indent=1))
 
 for k, t in runs.items():
     runs[k] = t[t.relocated][["latitude", "longitude", "depth"]]
-events = pd.concat([runs[ALL, k].add_suffix(f" ({k})") for k in ("seis", "original")], axis=1).sort_index()
+# The largest differences that seis's HypoDD tests allow by LSQR on HypoDD's example 1 (PORTING.md), as in
+# studies 02 and 16
+CAPS = dict(largest_horizontal_m=0.75, largest_depth_m=2.05)
+NAMES = [n for n in ("seis", ORIGINAL, DOUBLE) if (ALL, n) in runs]
+events = pd.concat([runs[ALL, k].add_suffix(f" ({k})") for k in NAMES], axis=1).sort_index()
 events.index = events.index.map(comcat_id)
 events.round({c: 1 if c.startswith("depth") else 7 for c in events}).to_csv(OUT / "oracle_hypodd_events.csv")
 
@@ -168,18 +183,18 @@ def pairwise(data, name, base):
     xa, ya = xy(a.loc[both].latitude, a.loc[both].longitude)
     xb, yb = xy(b.loc[both].latitude, b.loc[both].longitude)
     h = np.hypot(xa - xb, ya - yb) * 1000
-    z = np.abs(a.loc[both].depth.to_numpy() - b.loc[both].depth.to_numpy())
+    down = a.loc[both].depth.to_numpy() - b.loc[both].depth.to_numpy()
+    z = np.abs(down)
     # the same latitude, longitude and depth to the digits hypoDD prints (1e-6 degrees, 1 m)
     same = np.all([np.round(a.loc[both, c].to_numpy(float) * u) == np.round(b.loc[both, c].to_numpy(float) * u)
                    for c, u in (("latitude", 1e6), ("longitude", 1e6), ("depth", 1.0))], axis=0)
-    return dict(data=data, run=name, against=base, relocated=len(a), against_relocated=len(b), both=len(both),
+    return dict(data=data, run=name, against=base, beyond_100_m=int(((h > 100) | (z > 100)).sum()),
+                beyond_200_m_or_1_km_in_depth=int(((h > 200) | (z > 1000)).sum()),
+                beyond_the_limits=int(((h >= CAPS["largest_horizontal_m"]) | (z >= CAPS["largest_depth_m"])).sum()), relocated=len(a), against_relocated=len(b), both=len(both),
                 identical_to_the_print=int(same.sum()),
-                same_relocated=set(a.index) == set(b.index),
+                same_relocated=set(a.index) == set(b.index), median_depth_minus_the_other_m=float(np.median(down)),
                 **{f"{q}_horizontal_m": float(np.quantile(h, p)) for q, p in (("median", 0.5), ("p90", 0.9), ("p99", 0.99), ("largest", 1))},
                 **{f"{q}_depth_m": float(np.quantile(z, p)) for q, p in (("median", 0.5), ("p90", 0.9), ("p99", 0.99), ("largest", 1))})
-
-
-ORIGINAL = "original"
 
 
 def apart(a, b, ids):
@@ -196,6 +211,7 @@ far = far[(far.horizontal_m > 200) | (far.depth_m > 1000)].sort_values("horizont
 tail = {comcat_id(e): [round(float(v), 1) for v in r] for e, r in zip(far.index, far.to_numpy())}
 comparison = [pairwise(data, ORIGINAL, "seis") for data in (CT, ALL)]
 by = {c["data"]: c for c in comparison}
+comparison += [pairwise(data, DOUBLE, other) for data in (CT, ALL) for other in ("seis", ORIGINAL)]
 
 # --- The page's numbers from each program (scripts/18_relocation_figures.py and 23_report_checks.py) --
 grow = pd.read_pickle(OUT / "growclust_table.pkl").set_index("event_id")
@@ -235,10 +251,6 @@ assert {str(k): v for k, v in s["depth_km"].items()} == kept["depth_q_HypoDD"]
 assert all(s["sections"][k] == kept[f"section_HypoDD_{k}"] for k in s["sections"])
 
 # --- Tolerances and verdicts ---------------------------------------------------------------------------
-# seis's HypoDD tests' LSQR caps on HypoDD's example 1 (as study 02 uses them); 2,658 events take LSQR
-CAPS = dict(largest_horizontal_m=6.7, largest_depth_m=7.8)
-
-
 def within(c):
     return bool(c and c["same_relocated"] and all(c[k] < v for k, v in CAPS.items()))
 
@@ -250,7 +262,7 @@ for data in (CT, ALL):
                         met=c["same_relocated"])] + [
         dict(data=data, criterion=k, tolerance=f"< {v} m", observed=c[k], met=c[k] < v) for k, v in CAPS.items()]
     verdicts[f"hypodd, {data}"] = "agrees within tolerance" if within(c) else "differs: not explained"
-report = dict(settings=dict(iterations=[list(r) for r in SCHEDULE], solver="lsqr (more than 50 events)"),
+report = dict(settings=dict(iterations=hdd.SCHEDULE.to_dict("records"), solver="lsqr"),
               inputs=dict(catalog_rows=len(ph), correlation_rows=len(good)), comparison=comparison, tail_horizontal_and_depth_m=tail, page=numbers,
               tolerances=tolerances, verdicts=verdicts)
 (OUT / "oracle_hypodd.json").write_text(json.dumps(strict(report), indent=1, ensure_ascii=False, allow_nan=False) + "\n")

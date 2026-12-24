@@ -8,10 +8,14 @@
 # (-I) because data/ is untrusted.
 #
 #   scripts/run_all.sh          (PYTHON=... chooses the interpreter; default python)
+#
+# HypoDD's steps (09, 25 and 45) need a later seis than the others, with other names: PYTHON_HYPODD
+# is the python of its environment (REPRODUCE.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 R="${PYTHON:-python} -I"
+H="${PYTHON_HYPODD:?the python of the environment with the later seis, REPRODUCE.md} -I"
 mkdir -p results fig
 if [[ ${OFFLINE:-0} != 1 ]]; then bash scripts/00_fetch_data.sh            # catalogs, stations, faults -> data/
 fi
@@ -25,11 +29,12 @@ $R scripts/04_prepare.py              # cleaned picks -> results/tables_clean
 $R scripts/05_locate.py               # Hypoinverse -> results/tables_hypo
 $R scripts/06_compare_locations.py    # vs SCSN; fig/hypo_vs_scsn.json
 $R scripts/07_catalog_dt.py           # catalog dt -> results/dt_ct.pkl
-$R scripts/09_hypodd_ct.py            # ph2dt pairs -> results/dt_ph2dt.pkl (and a catalog-only HypoDD run)
+$H scripts/09_hypodd_ct.py            # ph2dt pairs -> results/dt_ph2dt.pkl (and a catalog-only HypoDD run)
 $R scripts/10_scsn_mechanisms.py      # SCSN mechanisms table
 $R scripts/12_nonlinloc.py            # NonLinLoc, M >= 1.5
 $R scripts/13_cc_dt.py                # cross-correlation dt + noise null
-$R scripts/15_relocate.py 30          # GrowClust (30 bootstrap) and HypoDD -> tables_grow, tables_hdd
+$R scripts/15_relocate.py 30          # GrowClust (30 bootstrap) -> tables_grow
+$H scripts/25_hypodd.py               # HypoDD, the same correlation times -> results/hypodd_table.pkl
 $R scripts/18_relocation_figures.py   # maps, sections, comparison
 $R scripts/11_hash.py tables_hypo scsn_hypo  # HASH from SCSN polarities on Hypoinverse locations
 $R scripts/11_hash.py tables_grow scsn  # HASH from SCSN polarities on GrowClust locations
@@ -47,7 +52,7 @@ $R scripts/24_figures.py
 # The oracles, each on the inputs its seis step got (REPRODUCE.md). SEIS_BIN_DIR is the folder of
 # the original programs that seis's scripts/build_reference.sh builds (with SEIS_HYPODD=ON), and
 # SEIS_SOURCE that seis checkout, from whose vendored sources two programs are built here:
-# hyp2000 and GrowClust in double precision (experiments, not oracles). SourceSpec 1.8 is a Python package. Each
+# hyp2000 and GrowClust in double precision (experiments, not oracles); HYPODD_F64_BIN_DIR names such a hypoDD. SourceSpec 1.8 is a Python package. Each
 # oracle script first checks that its copy of the seis step reproduces what this run wrote.
 bash scripts/39_build_hyp2000_double.sh  # build/hyp2000-double/
 bash scripts/47_build_growclust_f64.sh   # build/growclust_f64/
@@ -55,7 +60,7 @@ $R scripts/40_oracle_hypoinverse.py     # Hypoinverse
 $R scripts/41_oracle_nonlinloc.py       # NonLinLoc, M >= 1.5
 $R scripts/42_oracle_delays.py          # ObsPy and SciPy: correlation delays, SLA families
 $R scripts/44_oracle_hash.py            # HASH, the three runs of 11_hash.py
-$R scripts/45_oracle_hypodd.py          # ph2dt and hypoDD
+$H scripts/45_oracle_hypodd.py          # ph2dt and hypoDD
 $R scripts/46_oracle_sourcespec.py      # SourceSpec and ObsPy
 $R scripts/48_oracle_growclust.py       # GrowClust, without the bootstrap
 $R scripts/49_oracle_polarity.py        # Pugh et al.'s equations in numpy
@@ -77,14 +82,14 @@ if [ "${CHECK_COMMITTED:-0}" = 1 ]; then
   [ -f "$CHECK_TOOL" ] || { echo "CHECK_COMMITTED=1 needs a checkout of seis_studies" >&2; exit 1; }
   $R "$CHECK_TOOL" --timed input.json:seconds --timed cc_summary.json:seconds --timed settings.json:seconds \
     --timed pairs.json:seconds --timed nll_compare.json:seconds --timed source_summary.json:response_seconds \
-    --timed relocation_summary.json:grow_seconds --timed relocation_summary.json:hypodd_seconds
+    --timed relocation_summary.json:grow_seconds --timed hypodd.json:seconds
 fi
 
 # Last: record the environment (tools/environment.py sits beside scripts/ in
 # reproduce.zip, and at the root of the seis_studies repository).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$R "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "a7a89439b874649913c50de03e79bcd06cae4691" \
+$R "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "7b33ba50f331f06ae796c0f90014bcf1226708f7" \
   --program "Hypoinverse=1.41" --program "NonLinLoc=7.1.07" --program "GrowClust=53226cf" --program "HypoDD=2.1b" \
   --program "HASH=1.2" --program "SourceSpec=1.8" --program "ObsPy=1.5.2" \
-  --note "Oracle builds, conda-forge gcc and gfortran 15.3, by seis's build_reference.sh with SEIS_HYPODD=ON: hyp2000 of Hypoinverse 1.41 (CMake Release, -O3 -std=legacy -fallow-argument-mismatch), NonLinLoc 7.1.07 (upstream commit 3eb0c1e, unmodified; -O3 -DNDEBUG), GrowClust as seis vendors it (upstream commit 53226cf; -O3 -mcmodel=medium), hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) and HASH v1.2 as hash_seis. Experiments, not oracles: hyp2000 with -freal-4-real-8 (scripts/39_build_hyp2000_double.sh) and GrowClust with -fdefault-real-8 -fdefault-double-8 (scripts/47_build_growclust_f64.sh). SourceSpec 1.8 (with six) was installed without its dependencies."
+  --note "HypoDD's steps (scripts 09, 25 and 45) ran on seis b33a21750ea704073f90390221c3ef1b10f1fb5c, in an environment with the same versions of the other packages. Oracle builds, conda-forge gcc and gfortran 15.3, by seis's build_reference.sh with SEIS_HYPODD=ON: hyp2000 of Hypoinverse 1.41 (CMake Release, -O3 -std=legacy -fallow-argument-mismatch), NonLinLoc 7.1.07 (upstream commit 3eb0c1e, unmodified; -O3 -DNDEBUG), GrowClust as seis vendors it (upstream commit 53226cf; -O3 -mcmodel=medium), hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) and HASH v1.2 as hash_seis. Experiments, not oracles: hyp2000 with -freal-4-real-8 and its angle constants in full (scripts/39_build_hyp2000_double.sh), GrowClust with -fdefault-real-8 -fdefault-double-8 (scripts/47_build_growclust_f64.sh), and hypoDD with the same flags. SourceSpec 1.8 (with six) was installed without its dependencies."
