@@ -9,6 +9,8 @@
 5. Compare every result with the original program, the oracle (see [Oracles](#oracles)).
 6. Open a pull request. CI renders the site without running anything and fails if a page would need to execute code.
 
+Where a study's results bear on the choice of a program, also update [`which-program.qmd`](which-program.qmd), the page that gathers them. It is no study: it has no number, no scripts and no numbers of its own, and carries the AI warning in its text. When a study is rerun, check the numbers that the page takes from it.
+
 ## Running a study
 
 Studies are run and rendered on one machine, and rerun only on purpose (see below). The site build only publishes what that machine produced.
