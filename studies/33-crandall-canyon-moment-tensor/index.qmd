@@ -74,7 +74,7 @@ The original program, given the same records and Green's functions, finds the sa
 - **Tremonton: held but for the fit.** Planes within 10° (4.5°), at least 80 % double couple (89 %), magnitude within 0.1 (0.01), best depth within 2 km of 9 km (9 km). The fit is 28 points lower than the paper's.
 - **At most 5 of 100 made-up earthquakes taken for a collapse: only partly.** With velocities 5 % off everywhere it was 0 and 2 at 9 km and 6 and 5 at 1 km, and with an error on each path 18 at both ([section 3](#made-up)).
 
-**Why the fits are lower is open.** The records are the same, and a plain least-squares fit in NumPy gives seis's tensor and fit. With the paper's filter in it, the collapse goes from 44 to 41 % and Tremonton from 37 to 40 %, so the filter isn't the reason. A window of 230 s in place of 256 s gives 45 and 43 %: noise after the waves counts against the fit ([`results/least_squares.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/least_squares.csv)). The paper doesn't say how long its window was, whether each station was shifted on its own, or how stations were weighted. That was not followed up.
+**Why the fits are lower is open.** The records are the same, and a plain least-squares fit in NumPy gives seis's tensor and fit. With the paper's filter in it, the collapse goes from 44 to 41 % and Tremonton from 37 to 40 %, so the filter isn't the reason. A window of 230 s in place of 256 s gives 45 and 43 %: what comes after the main waves counts against the fit ([`results/least_squares.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/least_squares.csv)). The paper doesn't say how long its window was, whether each station was shifted on its own, or how stations were weighted. That was not followed up.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: ISOLA-BaBoo 2024 — agrees within tolerance
@@ -115,7 +115,7 @@ They are compared with what was put in. The original ISOLA was not run on them; 
 ![The first half second of the P wave at each station, nearest at the top, up is up. The dotted line is the onset as seis picked it; large swings are cut off. Some, as at R18A, hardly stand out of the noise. The inversion doesn't use these waves.](fig/first_motions.png){#fig-first-motions fig-alt="Two panels of short wiggles, one for each station. Collapse: 15 stations, and every trace bends down after the onset; one is marked as not clear. Tremonton: 15 stations, six bend up, seven down and two are not clear."}
 
 - **The sign.** A cavity that closes pulls the ground in from all sides, so the first motion is down everywhere. It was: down at 14 of the 15 stations where seis found an onset, not clear at the other. Tremonton has both, up at 6 stations and down at 7 ([`results/first_motions.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/first_motions.csv)).
-- **What that rules out.** Not every earthquake. From 1 km all these waves leave steeply, 27 to 36° from straight down. Of random double couples at that depth 5 % would also give 14 times down, all of them on normal faults, where the ground stretches, or close to it. Strike-slip and thrust faults are out, and so is any earthquake at 9 km: there none of 100,000 did ([`results/all_down.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/all_down.csv)).
+- **What that rules out.** Not every earthquake. From 1 km all these waves leave steeply, 27 to 36° from straight down. Of random double couples at that depth 5 % would also give 14 times down, all of them on faults where the ground mostly stretches, normal faults. Strike-slip and thrust faults are out, and so is any earthquake at 9 km: there none of 100,000 did ([`results/all_down.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/all_down.csv)).
 - **The depth.** With the paper's model, no earthquake at 9 km came out shallower than 3 km. But a crack at 1 km can come out at 9 km. So a shallow best depth speaks against a usual earthquake, and a deep one says nothing.
 
 **In plain words:** at 1 km the shape alone doesn't separate a collapse from an earthquake once the model is wrong. The gain does, and the first motions leave only the steep normal faults. For Crandall Canyon all signs point the same way.
@@ -138,7 +138,7 @@ runs = {
         trial_depths=depths, mode=mode,
     )
     for name, model in models.items()  # yours, 5 % slower, 5 % faster
-    for mode in ("full", "deviatoric")  # with and without a change of volume
+    for mode in ("full", "deviatoric")  # volume free, volume kept
 }
 ```
 
