@@ -31,7 +31,7 @@ for event_id in EVENTS.index:
             for depth in DEPTHS:
                 row = tensors(event, stations, spool, store, [depth], mode)
                 by_depth.append(row.assign(**key))
-            best = tensors(event, stations, spool, store, mode=mode, errors=True)
+            best = tensors(event, stations, spool, store, mode=mode, comments=True)
             solutions.append(best.assign(**key))
             said[f"{event_id}, {mode}, {100 * change:+g} %"] = best.attrs["warnings"]
         if change == 0:
@@ -41,20 +41,21 @@ for event_id in EVENTS.index:
                 row = tensors(event, stations, spool, store, station_settings=chosen[["network", "station"]])
                 halves.append(row.assign(draw=n))
     # As a user runs it: no options but the mode, the depth of the catalog, and each station's ground as the model's
-    # top. The network has the collapse 2.5 km above the sea, and the earthquake 6.85 km below it.
+    # top. The network has the collapse 2.5 km above the sea, higher than the stations: seis skips it and asks for
+    # trial depths. It then gets those of the default ones, up to 5 km above and below, that are below the ground.
     own = catalog(event_id, depth={"collapse": -2500.0, "earthquake": 6850.0}[event_id])
+    usual = own.origins["depth"].iloc[0] + np.arange(-5000.0, 5001.0, 1000.0)
     for mode in ("deviatoric", "full"):  # the default first
-        try:
-            row = tensors(own, stations, spool, None, None, mode, errors=True, model=MODEL, settings={})
-            defaults.append(row.assign(mode=mode))
-            said[f"{event_id}, no options, {mode}"] = row.attrs["warnings"]
-        except ValueError as error:
-            said[f"{event_id}, no options, {mode}"] = [f"ValueError: {error}"]
+        row = tensors(own, stations, spool, None, None, mode, comments=True, model=MODEL, settings={})
+        said[f"{event_id}, no options, {mode}"] = row.attrs["warnings"]
+        if row.empty:
+            below = usual[usual > -stations["elevation"].min()].tolist()
+            row = tensors(own, stations, spool, None, below, mode, comments=True, model=MODEL, settings={})
+            said[f"{event_id}, trial depths below the ground, {mode}"] = row.attrs["warnings"]
+        defaults.append(row.assign(mode=mode))
 
 pd.concat(by_depth).to_csv(OUT / "by_depth.csv", index=False)
 pd.concat(solutions).to_csv(OUT / "solutions.csv", index=False)
 pd.concat(halves).to_csv(OUT / "halves.csv", index=False)
-(OUT / "defaults.csv").unlink(missing_ok=True)  # no old one, should seis refuse these runs: warnings.json says why
-if defaults:
-    pd.concat(defaults).to_csv(OUT / "defaults.csv", index=False)
+pd.concat(defaults).to_csv(OUT / "defaults.csv", index=False)
 (OUT / "warnings.json").write_text(json.dumps(said, indent=2) + "\n")

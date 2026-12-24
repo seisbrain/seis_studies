@@ -35,22 +35,6 @@
         "seis.source.double_couple_tensor": [
           "scripts/03_made_up.py:38"
         ],
-        "seis.greens": [
-          "scripts/04_checks.py:19",
-          "scripts/invert.py:12"
-        ],
-        "seis.greens.compute_for_pairs": [
-          "scripts/04_checks.py:68",
-          "scripts/invert.py:84"
-        ],
-        "seis.greens.MOMENT_COMPONENTS": [
-          "scripts/04_checks.py:70",
-          "scripts/invert.py:82"
-        ],
-        "seis.greens.basis_seismograms": [
-          "scripts/04_checks.py:73",
-          "scripts/invert.py:101"
-        ],
         "seis": [
           "scripts/05_first_motions.py:11",
           "scripts/records.py:6"
@@ -104,20 +88,20 @@
         ],
         "seis.greens._synth.basis_arrays": [
           "scripts/40_oracle_isola.py:18",
-          "scripts/40_oracle_isola.py:39"
+          "scripts/40_oracle_isola.py:37"
         ],
         "seis.test.reference.isola": [
           "scripts/40_oracle_isola.py:19"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/40_oracle_isola.py:48",
-          "scripts/invert.py:20"
+          "scripts/40_oracle_isola.py:44",
+          "scripts/invert.py:19"
         ],
         "seis.source.isola.legacy.moment_tensors": [
-          "scripts/40_oracle_isola.py:48"
+          "scripts/40_oracle_isola.py:44"
         ],
         "seis.test.reference.isola.invert": [
-          "scripts/40_oracle_isola.py:51"
+          "scripts/40_oracle_isola.py:46"
         ],
         "seis.io": [
           "scripts/invert.py:9"
@@ -125,30 +109,35 @@
         "seis.core": [
           "scripts/invert.py:12"
         ],
+        "seis.greens": [
+          "scripts/invert.py:12"
+        ],
         "seis.core.geo": [
           "scripts/invert.py:13"
         ],
-        "seis.exceptions.GreensStoreError": [
-          "scripts/invert.py:14",
-          "scripts/invert.py:87"
-        ],
         "seis.core.geo.gps2dist_azimuth": [
-          "scripts/invert.py:72"
-        ],
-        "seis.greens.concat": [
-          "scripts/invert.py:88"
-        ],
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:89"
+          "scripts/invert.py:64"
         ],
         "seis.io.write_greens": [
-          "scripts/invert.py:92"
+          "scripts/invert.py:75"
+        ],
+        "seis.greens.concat": [
+          "scripts/invert.py:75"
+        ],
+        "seis.greens.hspec96.compute": [
+          "scripts/invert.py:76"
+        ],
+        "seis.greens.MOMENT_COMPONENTS": [
+          "scripts/invert.py:79"
         ],
         "seis.io.read_greens": [
-          "scripts/invert.py:93"
+          "scripts/invert.py:81"
+        ],
+        "seis.greens.basis_seismograms": [
+          "scripts/invert.py:89"
         ],
         "seis.core.EventTables": [
-          "scripts/invert.py:116"
+          "scripts/invert.py:104"
         ],
         "seis.waveform": [
           "scripts/records.py:7"
@@ -177,22 +166,6 @@
         "seis.source.double_couple_tensor": [
           "scripts/03_made_up.py:38"
         ],
-        "seis.greens": [
-          "scripts/04_checks.py:19",
-          "scripts/invert.py:12"
-        ],
-        "seis.greens.compute_for_pairs": [
-          "scripts/04_checks.py:68",
-          "scripts/invert.py:84"
-        ],
-        "seis.greens.MOMENT_COMPONENTS": [
-          "scripts/04_checks.py:70",
-          "scripts/invert.py:82"
-        ],
-        "seis.greens.basis_seismograms": [
-          "scripts/04_checks.py:73",
-          "scripts/invert.py:101"
-        ],
         "seis.source.decompose_moment_tensor": [
           "scripts/06_cases.py:88",
           "scripts/06_cases.py:93",
@@ -200,161 +173,28 @@
         ],
         "seis.greens._synth.basis_arrays": [
           "scripts/40_oracle_isola.py:18",
-          "scripts/40_oracle_isola.py:39"
+          "scripts/40_oracle_isola.py:37"
         ],
-        "seis.greens.concat": [
-          "scripts/invert.py:88"
-        ],
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:89"
-        ],
-        "seis.io.write_greens": [
-          "scripts/invert.py:92"
-        ],
-        "seis.io.read_greens": [
-          "scripts/invert.py:93"
-        ]
-      }
-    },
-    {
-      "key": "minson2008",
-      "type": "article",
-      "text": "Minson, S. E., & Dreger, D. S. (2008). Stable Inversions for Complete Moment Tensors. Geophysical Journal International, 174(2), 585–592. https://doi.org/10.1111/j.1365-246X.2008.03797.x",
-      "fields": {
-        "author": "Minson, Sarah E. and Dreger, Douglas S.",
-        "title": "Stable Inversions for Complete Moment Tensors",
-        "journal": "Geophysical Journal International",
-        "year": "2008",
-        "volume": "174",
-        "number": "2",
-        "pages": "585--592",
-        "doi": "10.1111/j.1365-246X.2008.03797.x"
-      },
-      "uses": {
         "seis.greens": [
-          "scripts/04_checks.py:19",
           "scripts/invert.py:12"
         ],
-        "seis.greens.compute_for_pairs": [
-          "scripts/04_checks.py:68",
-          "scripts/invert.py:84"
-        ],
-        "seis.greens.MOMENT_COMPONENTS": [
-          "scripts/04_checks.py:70",
-          "scripts/invert.py:82"
-        ],
-        "seis.greens.basis_seismograms": [
-          "scripts/04_checks.py:73",
-          "scripts/invert.py:101"
-        ],
-        "seis.greens._synth.basis_arrays": [
-          "scripts/40_oracle_isola.py:18",
-          "scripts/40_oracle_isola.py:39"
+        "seis.io.write_greens": [
+          "scripts/invert.py:75"
         ],
         "seis.greens.concat": [
-          "scripts/invert.py:88"
+          "scripts/invert.py:75"
         ],
         "seis.greens.hspec96.compute": [
-          "scripts/invert.py:89"
+          "scripts/invert.py:76"
         ],
-        "seis.io.write_greens": [
-          "scripts/invert.py:92"
+        "seis.greens.MOMENT_COMPONENTS": [
+          "scripts/invert.py:79"
         ],
         "seis.io.read_greens": [
-          "scripts/invert.py:93"
-        ]
-      }
-    },
-    {
-      "key": "herrmann2013cps",
-      "type": "article",
-      "text": "Herrmann, R. B. (2013). Computer Programs in Seismology: An Evolving Tool for Instruction and Research. Seismological Research Letters, 84(6), 1081–1088. https://doi.org/10.1785/0220110096",
-      "fields": {
-        "author": "Herrmann, Robert B.",
-        "title": "Computer Programs in Seismology: An Evolving Tool for Instruction and Research",
-        "journal": "Seismological Research Letters",
-        "year": "2013",
-        "volume": "84",
-        "number": "6",
-        "pages": "1081--1088",
-        "doi": "10.1785/0220110096"
-      },
-      "uses": {
-        "seis.greens.compute_for_pairs": [
-          "scripts/04_checks.py:68",
-          "scripts/invert.py:84"
+          "scripts/invert.py:81"
         ],
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:89"
-        ]
-      }
-    },
-    {
-      "key": "bouchon1981",
-      "type": "article",
-      "text": "Bouchon, M. (1981). A Simple Method to Calculate Green's Functions for Elastic Layered Media. Bulletin of the Seismological Society of America, 71(4), 959–971. https://doi.org/10.1785/BSSA0710040959",
-      "fields": {
-        "author": "Bouchon, Michel",
-        "title": "A Simple Method to Calculate {Green's} Functions for Elastic Layered Media",
-        "journal": "Bulletin of the Seismological Society of America",
-        "year": "1981",
-        "volume": "71",
-        "number": "4",
-        "pages": "959--971",
-        "doi": "10.1785/BSSA0710040959"
-      },
-      "uses": {
-        "seis.greens.compute_for_pairs": [
-          "scripts/04_checks.py:68",
-          "scripts/invert.py:84"
-        ],
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:89"
-        ]
-      }
-    },
-    {
-      "key": "wang1980",
-      "type": "article",
-      "text": "Wang, C.-Y., & Herrmann, R. B. (1980). A Numerical Study of P-, SV-, and SH-Wave Generation in a Plane Layered Medium. Bulletin of the Seismological Society of America, 70(4), 1015–1036. https://doi.org/10.1785/BSSA0700041015",
-      "fields": {
-        "author": "Wang, Chien-Ying and Herrmann, Robert B.",
-        "title": "A Numerical Study of {P}-, {SV}-, and {SH}-Wave Generation in a Plane Layered Medium",
-        "journal": "Bulletin of the Seismological Society of America",
-        "year": "1980",
-        "volume": "70",
-        "number": "4",
-        "pages": "1015--1036",
-        "doi": "10.1785/BSSA0700041015"
-      },
-      "uses": {
-        "seis.greens.compute_for_pairs": [
-          "scripts/04_checks.py:68",
-          "scripts/invert.py:84"
-        ],
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:89"
-        ]
-      }
-    },
-    {
-      "key": "brune1970",
-      "type": "article",
-      "text": "Brune, J. N. (1970). Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes. Journal of Geophysical Research, 75(26), 4997–5009. https://doi.org/10.1029/JB075i026p04997",
-      "fields": {
-        "author": "Brune, James N.",
-        "title": "Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes",
-        "journal": "Journal of Geophysical Research",
-        "year": "1970",
-        "volume": "75",
-        "number": "26",
-        "pages": "4997--5009",
-        "doi": "10.1029/JB075i026p04997"
-      },
-      "uses": {
         "seis.greens.basis_seismograms": [
-          "scripts/04_checks.py:73",
-          "scripts/invert.py:101"
+          "scripts/invert.py:89"
         ]
       }
     },
@@ -622,18 +462,18 @@
       }
     },
     {
-      "key": "vavrycuk2001",
+      "key": "vavrycuk2015",
       "type": "article",
-      "text": "Vavryčuk, V. (2001). Inversion for Parameters of Tensile Earthquakes. Journal of Geophysical Research: Solid Earth, 106(B8), 16339–16355. https://doi.org/10.1029/2001JB000372",
+      "text": "Vavryčuk, V. (2015). Moment Tensor Decompositions Revisited. Journal of Seismology, 19(1), 231–252. https://doi.org/10.1007/s10950-014-9463-y",
       "fields": {
         "author": "Vavryčuk, Václav",
-        "title": "Inversion for Parameters of Tensile Earthquakes",
-        "journal": "Journal of Geophysical Research: Solid Earth",
-        "year": "2001",
-        "volume": "106",
-        "number": "B8",
-        "pages": "16339--16355",
-        "doi": "10.1029/2001JB000372"
+        "title": "Moment Tensor Decompositions Revisited",
+        "journal": "Journal of Seismology",
+        "year": "2015",
+        "volume": "19",
+        "number": "1",
+        "pages": "231--252",
+        "doi": "10.1007/s10950-014-9463-y"
       },
       "uses": {
         "seis.source.decompose_moment_tensor": [
@@ -732,11 +572,11 @@
           "scripts/invert.py:10"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/40_oracle_isola.py:48",
-          "scripts/invert.py:20"
+          "scripts/40_oracle_isola.py:44",
+          "scripts/invert.py:19"
         ],
         "seis.source.isola.legacy.moment_tensors": [
-          "scripts/40_oracle_isola.py:48"
+          "scripts/40_oracle_isola.py:44"
         ]
       }
     },
@@ -760,11 +600,11 @@
           "scripts/invert.py:10"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/40_oracle_isola.py:48",
-          "scripts/invert.py:20"
+          "scripts/40_oracle_isola.py:44",
+          "scripts/invert.py:19"
         ],
         "seis.source.isola.legacy.moment_tensors": [
-          "scripts/40_oracle_isola.py:48"
+          "scripts/40_oracle_isola.py:44"
         ]
       }
     },
@@ -790,11 +630,11 @@
           "scripts/invert.py:10"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/40_oracle_isola.py:48",
-          "scripts/invert.py:20"
+          "scripts/40_oracle_isola.py:44",
+          "scripts/invert.py:19"
         ],
         "seis.source.isola.legacy.moment_tensors": [
-          "scripts/40_oracle_isola.py:48"
+          "scripts/40_oracle_isola.py:44"
         ]
       }
     },
@@ -818,11 +658,11 @@
           "scripts/invert.py:10"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/40_oracle_isola.py:48",
-          "scripts/invert.py:20"
+          "scripts/40_oracle_isola.py:44",
+          "scripts/invert.py:19"
         ],
         "seis.source.isola.legacy.moment_tensors": [
-          "scripts/40_oracle_isola.py:48"
+          "scripts/40_oracle_isola.py:44"
         ]
       }
     },
@@ -845,11 +685,11 @@
           "scripts/invert.py:10"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/40_oracle_isola.py:48",
-          "scripts/invert.py:20"
+          "scripts/40_oracle_isola.py:44",
+          "scripts/invert.py:19"
         ],
         "seis.source.isola.legacy.moment_tensors": [
-          "scripts/40_oracle_isola.py:48"
+          "scripts/40_oracle_isola.py:44"
         ]
       }
     },
@@ -871,11 +711,11 @@
           "scripts/invert.py:10"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/40_oracle_isola.py:48",
-          "scripts/invert.py:20"
+          "scripts/40_oracle_isola.py:44",
+          "scripts/invert.py:19"
         ],
         "seis.source.isola.legacy.moment_tensors": [
-          "scripts/40_oracle_isola.py:48"
+          "scripts/40_oracle_isola.py:44"
         ]
       }
     },
@@ -899,11 +739,53 @@
           "scripts/invert.py:10"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/40_oracle_isola.py:48",
-          "scripts/invert.py:20"
+          "scripts/40_oracle_isola.py:44",
+          "scripts/invert.py:19"
         ],
         "seis.source.isola.legacy.moment_tensors": [
-          "scripts/40_oracle_isola.py:48"
+          "scripts/40_oracle_isola.py:44"
+        ]
+      }
+    },
+    {
+      "key": "minson2008",
+      "type": "article",
+      "text": "Minson, S. E., & Dreger, D. S. (2008). Stable Inversions for Complete Moment Tensors. Geophysical Journal International, 174(2), 585–592. https://doi.org/10.1111/j.1365-246X.2008.03797.x",
+      "fields": {
+        "author": "Minson, Sarah E. and Dreger, Douglas S.",
+        "title": "Stable Inversions for Complete Moment Tensors",
+        "journal": "Geophysical Journal International",
+        "year": "2008",
+        "volume": "174",
+        "number": "2",
+        "pages": "585--592",
+        "doi": "10.1111/j.1365-246X.2008.03797.x"
+      },
+      "uses": {
+        "seis.greens._synth.basis_arrays": [
+          "scripts/40_oracle_isola.py:18",
+          "scripts/40_oracle_isola.py:37"
+        ],
+        "seis.greens": [
+          "scripts/invert.py:12"
+        ],
+        "seis.io.write_greens": [
+          "scripts/invert.py:75"
+        ],
+        "seis.greens.concat": [
+          "scripts/invert.py:75"
+        ],
+        "seis.greens.hspec96.compute": [
+          "scripts/invert.py:76"
+        ],
+        "seis.greens.MOMENT_COMPONENTS": [
+          "scripts/invert.py:79"
+        ],
+        "seis.io.read_greens": [
+          "scripts/invert.py:81"
+        ],
+        "seis.greens.basis_seismograms": [
+          "scripts/invert.py:89"
         ]
       }
     },
@@ -923,8 +805,8 @@
       },
       "uses": {
         "seis.source.isola.moment_tensors": [
-          "scripts/40_oracle_isola.py:48",
-          "scripts/invert.py:20"
+          "scripts/40_oracle_isola.py:44",
+          "scripts/invert.py:19"
         ]
       }
     },
@@ -944,7 +826,87 @@
       },
       "uses": {
         "seis.core.geo.gps2dist_azimuth": [
-          "scripts/invert.py:72"
+          "scripts/invert.py:64"
+        ]
+      }
+    },
+    {
+      "key": "herrmann2013cps",
+      "type": "article",
+      "text": "Herrmann, R. B. (2013). Computer Programs in Seismology: An Evolving Tool for Instruction and Research. Seismological Research Letters, 84(6), 1081–1088. https://doi.org/10.1785/0220110096",
+      "fields": {
+        "author": "Herrmann, Robert B.",
+        "title": "Computer Programs in Seismology: An Evolving Tool for Instruction and Research",
+        "journal": "Seismological Research Letters",
+        "year": "2013",
+        "volume": "84",
+        "number": "6",
+        "pages": "1081--1088",
+        "doi": "10.1785/0220110096"
+      },
+      "uses": {
+        "seis.greens.hspec96.compute": [
+          "scripts/invert.py:76"
+        ]
+      }
+    },
+    {
+      "key": "bouchon1981",
+      "type": "article",
+      "text": "Bouchon, M. (1981). A Simple Method to Calculate Green's Functions for Elastic Layered Media. Bulletin of the Seismological Society of America, 71(4), 959–971. https://doi.org/10.1785/BSSA0710040959",
+      "fields": {
+        "author": "Bouchon, Michel",
+        "title": "A Simple Method to Calculate {Green's} Functions for Elastic Layered Media",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1981",
+        "volume": "71",
+        "number": "4",
+        "pages": "959--971",
+        "doi": "10.1785/BSSA0710040959"
+      },
+      "uses": {
+        "seis.greens.hspec96.compute": [
+          "scripts/invert.py:76"
+        ]
+      }
+    },
+    {
+      "key": "wang1980",
+      "type": "article",
+      "text": "Wang, C.-Y., & Herrmann, R. B. (1980). A Numerical Study of P-, SV-, and SH-Wave Generation in a Plane Layered Medium. Bulletin of the Seismological Society of America, 70(4), 1015–1036. https://doi.org/10.1785/BSSA0700041015",
+      "fields": {
+        "author": "Wang, Chien-Ying and Herrmann, Robert B.",
+        "title": "A Numerical Study of {P}-, {SV}-, and {SH}-Wave Generation in a Plane Layered Medium",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1980",
+        "volume": "70",
+        "number": "4",
+        "pages": "1015--1036",
+        "doi": "10.1785/BSSA0700041015"
+      },
+      "uses": {
+        "seis.greens.hspec96.compute": [
+          "scripts/invert.py:76"
+        ]
+      }
+    },
+    {
+      "key": "brune1970",
+      "type": "article",
+      "text": "Brune, J. N. (1970). Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes. Journal of Geophysical Research, 75(26), 4997–5009. https://doi.org/10.1029/JB075i026p04997",
+      "fields": {
+        "author": "Brune, James N.",
+        "title": "Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes",
+        "journal": "Journal of Geophysical Research",
+        "year": "1970",
+        "volume": "75",
+        "number": "26",
+        "pages": "4997--5009",
+        "doi": "10.1029/JB075i026p04997"
+      },
+      "uses": {
+        "seis.greens.basis_seismograms": [
+          "scripts/invert.py:89"
         ]
       }
     }

@@ -1,56 +1,61 @@
 {
   "collapse, full, +0 %": [
-    "PoorFitWarning: 1 event(s) with a condition number above 10: collapse (CN 20.5)",
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: collapse (VR 0.44; worst: TA.R17A -0.15, TA.S17A -0.07, TA.N18A 0.00)",
-    "SearchEdgeWarning: 1 event(s) with the best solution at an end of the search, which bounds it: widen the search (time_shift, trial_depths or search_radius): collapse (depth 600 m)"
+    "PoorFitWarning: 1 event(s) with a condition number above 10: collapse (CN 14.7)",
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: collapse (44 %; worst: TA.R17A -16 %, TA.S17A -9 %, TA.N18A 1 %)"
   ],
   "collapse, deviatoric, +0 %": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: collapse (VR 0.33; worst: TA.S17A -0.20, TA.R17A -0.04, TA.O11A 0.02)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: collapse (33 %; worst: TA.S17A -20 %, TA.R17A -4 %, TA.O11A 2 %)"
   ],
   "collapse, full, -5 %": [
     "PoorFitWarning: 1 event(s) with a condition number above 10: collapse (CN 19.4)",
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: collapse (VR 0.29; worst: TA.P13A -0.78, TA.T11A -0.56, TA.S17A -0.38)",
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: collapse (29 %; worst: TA.P13A -78 %, TA.T11A -56 %, TA.S17A -39 %)",
     "SearchEdgeWarning: 1 event(s) with the best solution at an end of the search, which bounds it: widen the search (time_shift, trial_depths or search_radius): collapse (depth 600 m)"
   ],
   "collapse, deviatoric, -5 %": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: collapse (VR 0.22; worst: TA.P13A -0.51, TA.O11A -0.44, TA.S17A -0.42)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: collapse (22 %; worst: TA.P13A -51 %, TA.O11A -44 %, TA.S17A -42 %)"
   ],
   "collapse, full, +5 %": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: collapse (VR 0.36; worst: TA.T11A -0.72, TA.N18A -0.42, TA.O11A -0.18)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: collapse (36 %; worst: TA.T11A -72 %, TA.N18A -42 %, TA.O11A -18 %)"
   ],
   "collapse, deviatoric, +5 %": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: collapse (VR 0.28; worst: TA.T11A -0.30, TA.N18A -0.11, TA.O11A -0.11)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: collapse (28 %; worst: TA.T11A -30 %, TA.N18A -11 %, TA.O11A -11 %)"
   ],
   "collapse, no options, deviatoric": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: collapse (VR 0.29; worst: TA.R17A -0.04, TA.S17A -0.00, TA.O11A 0.00)",
+    "EventSkippedWarning: 1 event(s) without a moment tensor: collapse (the catalog's depth, -2500 m, is not below the model's top at -1283 m: give deeper trial_depths, or a higher top with the setting datum)"
+  ],
+  "collapse, trial depths below the ground, deviatoric": [
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: collapse (29 %; worst: TA.R17A -4 %, TA.S17A -0 %, TA.O11A 0 %)",
     "SearchEdgeWarning: 1 event(s) with the best solution at an end of the search, which bounds it: widen the search (time_shift, trial_depths or search_radius): collapse (depth -500 m)"
   ],
   "collapse, no options, full": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: collapse (VR 0.44; worst: TA.R17A -0.03, TA.N18A 0.02, TA.S17A 0.03)",
+    "EventSkippedWarning: 1 event(s) without a moment tensor: collapse (the catalog's depth, -2500 m, is not below the model's top at -1283 m: give deeper trial_depths, or a higher top with the setting datum)"
+  ],
+  "collapse, trial depths below the ground, full": [
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: collapse (44 %; worst: TA.R17A -3 %, TA.N18A 2 %, TA.S17A 3 %)",
     "SearchEdgeWarning: 1 event(s) with the best solution at an end of the search, which bounds it: widen the search (time_shift, trial_depths or search_radius): collapse (depth -500 m)"
   ],
   "earthquake, full, +0 %": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: earthquake (VR 0.37; worst: TA.O18A 0.04, US.BW06 0.10, TA.M12A 0.14)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: earthquake (37 %; worst: TA.O18A 4 %, US.BW06 10 %, TA.M12A 14 %)"
   ],
   "earthquake, deviatoric, +0 %": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: earthquake (VR 0.37; worst: TA.O18A 0.04, US.BW06 0.10, TA.M12A 0.14)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: earthquake (37 %; worst: TA.O18A 4 %, US.BW06 10 %, TA.M12A 14 %)"
   ],
   "earthquake, full, -5 %": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: earthquake (VR 0.30; worst: TA.S17A -0.75, TA.R18A -0.40, TA.O12A -0.15)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: earthquake (30 %; worst: TA.S17A -75 %, TA.R18A -40 %, TA.O12A -15 %)"
   ],
   "earthquake, deviatoric, -5 %": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: earthquake (VR 0.30; worst: TA.S17A -0.75, TA.R18A -0.40, TA.O12A -0.15)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: earthquake (30 %; worst: TA.S17A -75 %, TA.R18A -40 %, TA.O12A -15 %)"
   ],
   "earthquake, full, +5 %": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: earthquake (VR 0.27; worst: TA.O18A -0.08, TA.S17A -0.04, TA.P15A 0.10)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: earthquake (27 %; worst: TA.O18A -8 %, TA.S17A -4 %, TA.P15A 10 %)"
   ],
   "earthquake, deviatoric, +5 %": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: earthquake (VR 0.27; worst: TA.O18A -0.08, TA.S17A -0.04, TA.P15A 0.11)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: earthquake (27 %; worst: TA.O18A -8 %, TA.S17A -4 %, TA.P15A 11 %)"
   ],
   "earthquake, no options, deviatoric": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: earthquake (VR 0.37; worst: TA.O18A 0.04, US.BW06 0.10, TA.M12A 0.14)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: earthquake (37 %; worst: TA.O18A 4 %, US.BW06 10 %, TA.M12A 14 %)"
   ],
   "earthquake, no options, full": [
-    "PoorFitWarning: 1 event(s) with a variance reduction below 0.5: earthquake (VR 0.37; worst: TA.O18A 0.04, US.BW06 0.10, TA.M12A 0.14)"
+    "PoorFitWarning: 1 event(s) with a variance reduction, of all stations together, below 50 %: earthquake (37 %; worst: TA.O18A 4 %, US.BW06 10 %, TA.M12A 14 %)"
   ]
 }

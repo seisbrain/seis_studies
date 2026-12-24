@@ -75,7 +75,7 @@ pd.concat(rows)[["models", "earth", "sign", *KINDS.values()]].to_csv(OUT / "sign
 rows = []
 for earth, table in free[free["model"] == 0].groupby("earth", sort=False):
     crack = table["kind"] == "closing crack at 1 km"
-    for false in (0, 5, 10, 20, 36):
+    for false in [n for n in (0, 5, 10, 20, 36) if n < (~crack).sum()]:
         k, gain = table["k"][~crack].sort_values().iloc[false], table["gain"][~crack].sort_values().iloc[-1 - false]
         rows.append({"earth": earth, "earthquakes": false, "k": k, "cracks_by_k": (table["k"][crack] < k).sum(),
                      "gain": gain, "cracks_by_gain": (table["gain"][crack] > gain).sum()})
@@ -96,8 +96,7 @@ real = real.assign(
     mw_bowers_hudson=source.moment_magnitude(real["m0_bowers_hudson"].to_numpy()),
     angle_to_paper=[angle(m, TENSORS[e]) for e, m in zip(real["event_id"], real[ELEMENTS].to_numpy(), strict=True)],
     kagan_to_paper=source.kagan_angle(*planes[PLANE].to_numpy().T, *theirs[PLANE].to_numpy().T))
-real[["event_id", "mode", "model", "depth", "shift", "k", "t", "highest", "double_couple", "mw", "mw_error",
-      "depth_error", "mw_bowers_hudson", "fit", "gain", "angle_to_paper", "kagan_to_paper"]].to_csv(
+real[["event_id", "mode", "model", "depth", "shift", "k", "t", "highest", "double_couple", "mw", "mw_bowers_hudson", "fit", "gain", "angle_to_paper", "kagan_to_paper"]].to_csv(
     OUT / "real_events.csv", index=False)
 
 halves = pd.read_csv(OUT / "halves.csv")

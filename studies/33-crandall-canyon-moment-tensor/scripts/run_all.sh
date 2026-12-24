@@ -14,14 +14,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=8f97913d2a3354ae4fa711aa2bead679abee156a  # the seis that is installed
+SEIS_COMMIT=74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830  # the seis that is installed
 mkdir -p data results fig
 rm -rf data/derived  # the Green's functions of an earlier run
 
 $PY scripts/01_fetch.py         # data/records/<event>/ (36 MB; files that are there stay)
 $PY scripts/02_events.py        # results/{by_depth,solutions,halves,defaults}.csv, warnings.json
 $PY scripts/03_made_up.py       # results/{made_up,made_up_truth}.csv
-$PY scripts/04_checks.py        # results/{least_squares,peaks,held,first_values,double_couple_mode}.csv
+$PY scripts/04_checks.py        # results/{least_squares,peaks,held}.csv
 $PY scripts/05_first_motions.py # results/{first_motions,all_down}.csv
 $PY scripts/06_cases.py         # results/{cases,in_wrong_models,signs,cutoffs,real_events,halves_spread}.csv
 $PY scripts/07_figures.py       # fig/
