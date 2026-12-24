@@ -54,6 +54,7 @@ for event_id in EVENTS.index:
 pd.concat(by_depth).to_csv(OUT / "by_depth.csv", index=False)
 pd.concat(solutions).to_csv(OUT / "solutions.csv", index=False)
 pd.concat(halves).to_csv(OUT / "halves.csv", index=False)
+(OUT / "defaults.csv").unlink(missing_ok=True)  # no old one, should seis refuse these runs: warnings.json says why
 if defaults:
     pd.concat(defaults).to_csv(OUT / "defaults.csv", index=False)
 (OUT / "warnings.json").write_text(json.dumps(said, indent=2) + "\n")
