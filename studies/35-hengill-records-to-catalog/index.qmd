@@ -249,6 +249,8 @@ It rests on this one network.
 
 **One fault, repaired since.** In `invert_velocity_model` the S corrections of the stations had to average 0. With the velocities held, nothing could take up what the stations share. A station whose S waves come much earlier or later than at the others then got a wrong correction, with a small uncertainty and no warning. With made-up times where S comes 1 s early at one station, seis now gives −1.01 ± 0.02 s ([`results/held_velocities.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/held_velocities.csv)).
 
+**Another, open:** with a start model that is far off in the upper layers, the search for the velocity model can end in a poorer minimum, as with the made-up times of [section 6](#velocity) ([#248](https://github.com/seisbrain/seis/issues/248)).
+
 Friction:
 
 - Hypoinverse's call gives no warning when a model begins above the stations ([section 4](#places)); later versions cut or extend the model themselves ([#243](https://github.com/seisbrain/seis/pull/243)).
