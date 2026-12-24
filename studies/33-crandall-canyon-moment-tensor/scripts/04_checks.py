@@ -1,7 +1,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """Checks with plain least squares in NumPy, at the paper's depth: is seis's answer the least-squares one, what do
-the paper's filter and the weakest elements change, and are these the paper's records?"""
+the paper's filter and the weakest elements change, and are these the paper's records? And two faults of seis."""
 import sys
 from pathlib import Path
 
@@ -10,10 +10,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import records  # noqa: E402
-from case import ELEMENTS, EVENTS, OUT, RATE, WINDOW, matrix  # noqa: E402
-from invert import angle, distances, elements, shape  # noqa: E402
+from case import DEPTHS, ELEMENTS, EVENTS, OUT, RATE, WINDOW, matrix  # noqa: E402
+from invert import FLAT, angle, catalog, distances, elements, green, shape, tensors  # noqa: E402
 from others import CRACK, PEAKS, TENSORS  # noqa: E402
 from plain import filtered, least_squares, n  # noqa: E402
+from seis import greens  # noqa: E402
 
 FREE = {"all six": np.eye(6), "Mxz = Myz = 0": np.eye(6)[[0, 1, 2, 5]],
         "no volume change": np.array([[-1, 1, 0, 0, 0, 0], [-1, 0, 1, 0, 0, 0], *np.eye(6)[3:]])}
@@ -55,6 +56,24 @@ for event_id, event in EVENTS.iterrows():
                          "weakest_is_crack": abs(parts[:, 0] @ closing),
                          **{k: np.linalg.norm(v @ waves) / np.sqrt(values[-1]) for k, v in size.items()}})
 
+# Two faults of seis. The displacement of the Green's functions isn't 0 where the traces begin: the largest first value
+# of any station and element, in shares of the trace's largest one
+event = EVENTS.loc["collapse"]
+stations, velocity, after = records.load("collapse")
+begins = []
+for depth in DEPTHS:
+    x = greens.basis_seismograms(
+        green("collapse", stations), (event.latitude, event.longitude, depth), stations, quantity="displacement",
+        elements=["Mrr", "Mtt", "Mpp", "Mrt", "Mrp", "Mtp"], **FLAT).data
+    begins.append({"depth": depth, "first_value": 100 * (np.abs(x[..., 0]) / np.abs(x).max(axis=-1)).max()})
+# And the mode "double_couple" on a clean crack at 1 km gives a tensor that is none
+crack = np.einsum("scet,e->sct", elements("collapse", stations, 1000.0, before=n), CRACK)
+crack = records.spool(stations, crack, event.time - pd.Timedelta(seconds=WINDOW))
+refused = tensors(catalog("collapse"), stations, crack, green("collapse", stations), mode="double_couple", errors=True)
+refused = refused[["depth", "double_couple", "fit"]].assign(warnings="; ".join(refused.attrs["warnings"]))
+
+pd.DataFrame(begins).to_csv(OUT / "first_values.csv", index=False)
+refused.to_csv(OUT / "double_couple_mode.csv", index=False)
 pd.DataFrame(rows).to_csv(OUT / "least_squares.csv", index=False)
 pd.concat(peaks).to_csv(OUT / "peaks.csv", index=False)
 pd.DataFrame(held).to_csv(OUT / "held.csv", index=False)

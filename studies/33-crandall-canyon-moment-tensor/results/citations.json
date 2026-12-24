@@ -35,52 +35,60 @@
         "seis.source.double_couple_tensor": [
           "scripts/03_made_up.py:38"
         ],
+        "seis.greens": [
+          "scripts/04_checks.py:17",
+          "scripts/invert.py:12"
+        ],
+        "seis.greens.basis_seismograms": [
+          "scripts/04_checks.py:65",
+          "scripts/invert.py:92"
+        ],
         "seis": [
           "scripts/05_first_motions.py:10",
           "scripts/records.py:6"
         ],
         "seis.pick": [
-          "scripts/05_first_motions.py:17"
+          "scripts/05_first_motions.py:16"
         ],
         "seis.taup": [
-          "scripts/05_first_motions.py:17"
+          "scripts/05_first_motions.py:16"
         ],
         "seis.taup.travel_times": [
-          "scripts/05_first_motions.py:25"
+          "scripts/05_first_motions.py:24"
         ],
         "seis.read_inventory": [
-          "scripts/05_first_motions.py:48",
+          "scripts/05_first_motions.py:47",
           "scripts/records.py:19"
         ],
         "seis.Spool": [
-          "scripts/05_first_motions.py:53",
+          "scripts/05_first_motions.py:52",
           "scripts/records.py:23",
           "scripts/records.py:37"
         ],
         "seis.spool": [
-          "scripts/05_first_motions.py:54",
+          "scripts/05_first_motions.py:53",
           "scripts/records.py:20"
         ],
         "seis.pick.filterpicker": [
-          "scripts/05_first_motions.py:56"
+          "scripts/05_first_motions.py:55"
         ],
         "seis.pick.polarity": [
-          "scripts/05_first_motions.py:61"
+          "scripts/05_first_motions.py:60"
         ],
         "seis.pick.refine": [
-          "scripts/05_first_motions.py:61"
+          "scripts/05_first_motions.py:60"
         ],
         "seis.source.decompose_moment_tensor": [
-          "scripts/06_cases.py:57",
-          "scripts/06_cases.py:62",
-          "scripts/06_cases.py:63"
+          "scripts/06_cases.py:60",
+          "scripts/06_cases.py:65",
+          "scripts/06_cases.py:66"
         ],
         "seis.source.moment_magnitude": [
-          "scripts/06_cases.py:59",
-          "scripts/06_cases.py:65"
+          "scripts/06_cases.py:62",
+          "scripts/06_cases.py:68"
         ],
         "seis.source.kagan_angle": [
-          "scripts/06_cases.py:67"
+          "scripts/06_cases.py:70"
         ],
         "seis.source.isola": [
           "scripts/40_oracle_isola.py:11",
@@ -109,9 +117,6 @@
         "seis.core": [
           "scripts/invert.py:12"
         ],
-        "seis.greens": [
-          "scripts/invert.py:12"
-        ],
         "seis.core.geo": [
           "scripts/invert.py:13"
         ],
@@ -129,9 +134,6 @@
         ],
         "seis.io.read_greens": [
           "scripts/invert.py:84"
-        ],
-        "seis.greens.basis_seismograms": [
-          "scripts/invert.py:92"
         ],
         "seis.core.EventTables": [
           "scripts/invert.py:107"
@@ -163,17 +165,22 @@
         "seis.source.double_couple_tensor": [
           "scripts/03_made_up.py:38"
         ],
+        "seis.greens": [
+          "scripts/04_checks.py:17",
+          "scripts/invert.py:12"
+        ],
+        "seis.greens.basis_seismograms": [
+          "scripts/04_checks.py:65",
+          "scripts/invert.py:92"
+        ],
         "seis.source.decompose_moment_tensor": [
-          "scripts/06_cases.py:57",
-          "scripts/06_cases.py:62",
-          "scripts/06_cases.py:63"
+          "scripts/06_cases.py:60",
+          "scripts/06_cases.py:65",
+          "scripts/06_cases.py:66"
         ],
         "seis.greens._synth.basis_arrays": [
           "scripts/40_oracle_isola.py:18",
           "scripts/40_oracle_isola.py:39"
-        ],
-        "seis.greens": [
-          "scripts/invert.py:12"
         ],
         "seis.io.write_greens": [
           "scripts/invert.py:80"
@@ -186,8 +193,67 @@
         ],
         "seis.io.read_greens": [
           "scripts/invert.py:84"
+        ]
+      }
+    },
+    {
+      "key": "minson2008",
+      "type": "article",
+      "text": "Minson, S. E., & Dreger, D. S. (2008). Stable Inversions for Complete Moment Tensors. Geophysical Journal International, 174(2), 585–592. https://doi.org/10.1111/j.1365-246X.2008.03797.x",
+      "fields": {
+        "author": "Minson, Sarah E. and Dreger, Douglas S.",
+        "title": "Stable Inversions for Complete Moment Tensors",
+        "journal": "Geophysical Journal International",
+        "year": "2008",
+        "volume": "174",
+        "number": "2",
+        "pages": "585--592",
+        "doi": "10.1111/j.1365-246X.2008.03797.x"
+      },
+      "uses": {
+        "seis.greens": [
+          "scripts/04_checks.py:17",
+          "scripts/invert.py:12"
         ],
         "seis.greens.basis_seismograms": [
+          "scripts/04_checks.py:65",
+          "scripts/invert.py:92"
+        ],
+        "seis.greens._synth.basis_arrays": [
+          "scripts/40_oracle_isola.py:18",
+          "scripts/40_oracle_isola.py:39"
+        ],
+        "seis.io.write_greens": [
+          "scripts/invert.py:80"
+        ],
+        "seis.greens.compute_for_pairs": [
+          "scripts/invert.py:80"
+        ],
+        "seis.greens.MOMENT_COMPONENTS": [
+          "scripts/invert.py:83"
+        ],
+        "seis.io.read_greens": [
+          "scripts/invert.py:84"
+        ]
+      }
+    },
+    {
+      "key": "brune1970",
+      "type": "article",
+      "text": "Brune, J. N. (1970). Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes. Journal of Geophysical Research, 75(26), 4997–5009. https://doi.org/10.1029/JB075i026p04997",
+      "fields": {
+        "author": "Brune, James N.",
+        "title": "Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes",
+        "journal": "Journal of Geophysical Research",
+        "year": "1970",
+        "volume": "75",
+        "number": "26",
+        "pages": "4997--5009",
+        "doi": "10.1029/JB075i026p04997"
+      },
+      "uses": {
+        "seis.greens.basis_seismograms": [
+          "scripts/04_checks.py:65",
           "scripts/invert.py:92"
         ]
       }
@@ -207,10 +273,10 @@
       },
       "uses": {
         "seis.taup": [
-          "scripts/05_first_motions.py:17"
+          "scripts/05_first_motions.py:16"
         ],
         "seis.taup.travel_times": [
-          "scripts/05_first_motions.py:25"
+          "scripts/05_first_motions.py:24"
         ]
       }
     },
@@ -230,10 +296,10 @@
       },
       "uses": {
         "seis.taup": [
-          "scripts/05_first_motions.py:17"
+          "scripts/05_first_motions.py:16"
         ],
         "seis.taup.travel_times": [
-          "scripts/05_first_motions.py:25"
+          "scripts/05_first_motions.py:24"
         ]
       }
     },
@@ -253,22 +319,22 @@
       },
       "uses": {
         "seis.taup": [
-          "scripts/05_first_motions.py:17"
+          "scripts/05_first_motions.py:16"
         ],
         "seis.taup.travel_times": [
-          "scripts/05_first_motions.py:25"
+          "scripts/05_first_motions.py:24"
         ],
         "seis.read_inventory": [
-          "scripts/05_first_motions.py:48",
+          "scripts/05_first_motions.py:47",
           "scripts/records.py:19"
         ],
         "seis.Spool": [
-          "scripts/05_first_motions.py:53",
+          "scripts/05_first_motions.py:52",
           "scripts/records.py:23",
           "scripts/records.py:37"
         ],
         "seis.spool": [
-          "scripts/05_first_motions.py:54",
+          "scripts/05_first_motions.py:53",
           "scripts/records.py:20"
         ],
         "seis.Patch.from_timeseries": [
@@ -292,16 +358,16 @@
       },
       "uses": {
         "seis.read_inventory": [
-          "scripts/05_first_motions.py:48",
+          "scripts/05_first_motions.py:47",
           "scripts/records.py:19"
         ],
         "seis.Spool": [
-          "scripts/05_first_motions.py:53",
+          "scripts/05_first_motions.py:52",
           "scripts/records.py:23",
           "scripts/records.py:37"
         ],
         "seis.spool": [
-          "scripts/05_first_motions.py:54",
+          "scripts/05_first_motions.py:53",
           "scripts/records.py:20"
         ],
         "seis.Patch.from_timeseries": [
@@ -325,16 +391,16 @@
       },
       "uses": {
         "seis.read_inventory": [
-          "scripts/05_first_motions.py:48",
+          "scripts/05_first_motions.py:47",
           "scripts/records.py:19"
         ],
         "seis.Spool": [
-          "scripts/05_first_motions.py:53",
+          "scripts/05_first_motions.py:52",
           "scripts/records.py:23",
           "scripts/records.py:37"
         ],
         "seis.spool": [
-          "scripts/05_first_motions.py:54",
+          "scripts/05_first_motions.py:53",
           "scripts/records.py:20"
         ],
         "seis.Patch.from_timeseries": [
@@ -357,12 +423,12 @@
       },
       "uses": {
         "seis.Spool": [
-          "scripts/05_first_motions.py:53",
+          "scripts/05_first_motions.py:52",
           "scripts/records.py:23",
           "scripts/records.py:37"
         ],
         "seis.spool": [
-          "scripts/05_first_motions.py:54",
+          "scripts/05_first_motions.py:53",
           "scripts/records.py:20"
         ],
         "seis.Patch.from_timeseries": [
@@ -386,10 +452,10 @@
       },
       "uses": {
         "seis.pick.filterpicker": [
-          "scripts/05_first_motions.py:56"
+          "scripts/05_first_motions.py:55"
         ],
         "seis.pick.polarity": [
-          "scripts/05_first_motions.py:61"
+          "scripts/05_first_motions.py:60"
         ]
       }
     },
@@ -409,7 +475,7 @@
       },
       "uses": {
         "seis.pick.polarity": [
-          "scripts/05_first_motions.py:61"
+          "scripts/05_first_motions.py:60"
         ]
       }
     },
@@ -429,7 +495,7 @@
       },
       "uses": {
         "seis.pick.refine": [
-          "scripts/05_first_motions.py:61"
+          "scripts/05_first_motions.py:60"
         ]
       }
     },
@@ -449,9 +515,9 @@
       },
       "uses": {
         "seis.source.decompose_moment_tensor": [
-          "scripts/06_cases.py:57",
-          "scripts/06_cases.py:62",
-          "scripts/06_cases.py:63"
+          "scripts/06_cases.py:60",
+          "scripts/06_cases.py:65",
+          "scripts/06_cases.py:66"
         ]
       }
     },
@@ -471,9 +537,9 @@
       },
       "uses": {
         "seis.source.decompose_moment_tensor": [
-          "scripts/06_cases.py:57",
-          "scripts/06_cases.py:62",
-          "scripts/06_cases.py:63"
+          "scripts/06_cases.py:60",
+          "scripts/06_cases.py:65",
+          "scripts/06_cases.py:66"
         ]
       }
     },
@@ -493,13 +559,13 @@
       },
       "uses": {
         "seis.source.decompose_moment_tensor": [
-          "scripts/06_cases.py:57",
-          "scripts/06_cases.py:62",
-          "scripts/06_cases.py:63"
+          "scripts/06_cases.py:60",
+          "scripts/06_cases.py:65",
+          "scripts/06_cases.py:66"
         ],
         "seis.source.moment_magnitude": [
-          "scripts/06_cases.py:59",
-          "scripts/06_cases.py:65"
+          "scripts/06_cases.py:62",
+          "scripts/06_cases.py:68"
         ]
       }
     },
@@ -516,13 +582,13 @@
       },
       "uses": {
         "seis.source.decompose_moment_tensor": [
-          "scripts/06_cases.py:57",
-          "scripts/06_cases.py:62",
-          "scripts/06_cases.py:63"
+          "scripts/06_cases.py:60",
+          "scripts/06_cases.py:65",
+          "scripts/06_cases.py:66"
         ],
         "seis.source.moment_magnitude": [
-          "scripts/06_cases.py:59",
-          "scripts/06_cases.py:65"
+          "scripts/06_cases.py:62",
+          "scripts/06_cases.py:68"
         ]
       }
     },
@@ -542,7 +608,7 @@
       },
       "uses": {
         "seis.source.kagan_angle": [
-          "scripts/06_cases.py:67"
+          "scripts/06_cases.py:70"
         ]
       }
     },
@@ -742,45 +808,6 @@
       }
     },
     {
-      "key": "minson2008",
-      "type": "article",
-      "text": "Minson, S. E., & Dreger, D. S. (2008). Stable Inversions for Complete Moment Tensors. Geophysical Journal International, 174(2), 585–592. https://doi.org/10.1111/j.1365-246X.2008.03797.x",
-      "fields": {
-        "author": "Minson, Sarah E. and Dreger, Douglas S.",
-        "title": "Stable Inversions for Complete Moment Tensors",
-        "journal": "Geophysical Journal International",
-        "year": "2008",
-        "volume": "174",
-        "number": "2",
-        "pages": "585--592",
-        "doi": "10.1111/j.1365-246X.2008.03797.x"
-      },
-      "uses": {
-        "seis.greens._synth.basis_arrays": [
-          "scripts/40_oracle_isola.py:18",
-          "scripts/40_oracle_isola.py:39"
-        ],
-        "seis.greens": [
-          "scripts/invert.py:12"
-        ],
-        "seis.io.write_greens": [
-          "scripts/invert.py:80"
-        ],
-        "seis.greens.compute_for_pairs": [
-          "scripts/invert.py:80"
-        ],
-        "seis.greens.MOMENT_COMPONENTS": [
-          "scripts/invert.py:83"
-        ],
-        "seis.io.read_greens": [
-          "scripts/invert.py:84"
-        ],
-        "seis.greens.basis_seismograms": [
-          "scripts/invert.py:92"
-        ]
-      }
-    },
-    {
       "key": "kikuchi1991",
       "type": "article",
       "text": "Kikuchi, M., & Kanamori, H. (1991). Inversion of Complex Body Waves—III. Bulletin of the Seismological Society of America, 81(6), 2335–2350. https://doi.org/10.1785/BSSA0810062335",
@@ -878,26 +905,6 @@
       "uses": {
         "seis.greens.compute_for_pairs": [
           "scripts/invert.py:80"
-        ]
-      }
-    },
-    {
-      "key": "brune1970",
-      "type": "article",
-      "text": "Brune, J. N. (1970). Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes. Journal of Geophysical Research, 75(26), 4997–5009. https://doi.org/10.1029/JB075i026p04997",
-      "fields": {
-        "author": "Brune, James N.",
-        "title": "Tectonic Stress and the Spectra of Seismic Shear Waves from Earthquakes",
-        "journal": "Journal of Geophysical Research",
-        "year": "1970",
-        "volume": "75",
-        "number": "26",
-        "pages": "4997--5009",
-        "doi": "10.1029/JB075i026p04997"
-      },
-      "uses": {
-        "seis.greens.basis_seismograms": [
-          "scripts/invert.py:92"
         ]
       }
     }
