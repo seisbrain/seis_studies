@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=2d26721505ac609820d4a13da8e457149b5db774  # the seis that is installed
+SEIS_COMMIT=a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f  # the seis that is installed
 mkdir -p data results fig
 
 $PY scripts/01_fetch.py      # data/{stations.xml,figshare,catalogs,model_events,records}/: skips what is there
