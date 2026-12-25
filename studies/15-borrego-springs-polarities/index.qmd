@@ -1,129 +1,141 @@
 ---
 title: "Borrego Springs: automatic first motions"
-finding: "With the defaults seis decides few first motions for the Borrego Springs aftershocks; one keyword, `pick_uncertainty`, fixes it."
-subtitle: "37 SCSN A and B mechanisms after the 10 June 2016 Mw 5.2 Borrego Springs earthquake"
-description: "First-motion polarities measured with the Pugh method at the analysts' P picks, then HASH mechanisms from analyst, automatic and restricted polarities, compared with the SCSN catalog."
+finding: "At the network's P picks seis decides 1,804 of 2,310 first motions and contradicts the network once in 1,063. HASH then solves all 37 events. With the network's own pick uncertainties seis decides 487, and ten events get no mechanism."
+subtitle: "37 SCSN A and B mechanisms around the 10 June 2016 Mw 5.2 Borrego Springs earthquake"
+description: "First-motion polarities measured with the Pugh method at the network's P picks, then HASH mechanisms from the network's, seis's and restricted polarities, compared with the SCSN catalog."
 region: "Borrego Springs, California, USA"
 programs: ["Pick · Classic pickers", "Mechanisms · HASH"]
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`a7a8943`](https://github.com/seisbrain/seis/commit/a7a89439b874649913c50de03e79bcd06cae4691) on 23 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`e56d6aa`](https://github.com/seisbrain/seis/commit/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c) on 25 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/15-borrego-springs-polarities/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/15-borrego-springs-polarities/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/data/SOURCE.md).
 
 ## The question
 
-A southern California network seismologist wants first motions for small aftershocks that analysts leave undecided, without lowering the mechanism catalog's quality: if I measure polarities automatically at the analysts' P picks, do I get the same polarities as the analysts, and does HASH then return the network's A and B mechanisms for the 2016 Borrego Springs aftershocks?
+A southern California network seismologist wants more first motions of small earthquakes, without lowering the quality of the mechanism catalog: if I measure polarities with seis at the network's P picks, do I get the network's polarities, and does HASH then return its A and B mechanisms for the 2016 Borrego Springs sequence?
 
 ## Summary
 
-- **Defaults.** With the default Pugh method and each pick's own time uncertainty, the automatic polarities agree with the analysts on 150 of 152 joint decisions (98.7 %), but only 154 of 2,309 measured picks get a sign. HASH then solves 8 of 37 events, with a median rotation of 40.4° from SCSN.
-- **The warning.** seis warned that 2,155 of the picks are undecidable and that 1,749 of them would be decided with a 0.01 s onset uncertainty, because the catalog's uncertainties (median 0.15 s) are weight classes, not onset-time errors; it names `pick_uncertainty=`. The polarity guide names it too.
-- **After the warning.** With `pick_uncertainty=0.01`, 1,900 picks get a sign (783 of them undecided by the analysts), agreement is 1,113 of 1,117 (99.6 %), and HASH solves all 37 events with a median rotation of 14.5°, 36 of them within 35°, close to the analyst control (12.7°, 36 within 35°).
-- **Acceptance.** Defaults: 6 of 12 limits met, 5 missed (all mechanism limits of the automatic runs), 1 not run: with the defaults seis decided no HNZ polarity, so there is no HNZ agreement rate to score. After the warning: 9 of 9 met.
+- **First motions.** With its defaults seis decides 1,804 of the 2,310 picks it can measure. The network decided 1,063 of these too, and the two agree on 1,062 (99.9 %). The other 741 are picks that the network left undecided, and nothing here can check them. The network's polarities are not all by people: 854 of the 1,063 are of its automatic picker, 209 were reviewed by an analyst. Of these 209 seis agrees on 208.
+- **Mechanisms.** From these polarities HASH solves all 37 events, with a median rotation of 16.9° from SCSN, 35 of them within 35°. From the network's polarities (the control) it is 14.6°, also with 35 within 35°.
+- **Don't take the network's pick uncertainties for errors of the onset.** seis takes 0.01 s for every pick, or one sample where that is longer. The network states 0.03, 0.06, 0.15 or 0.30 s and nothing between, which looks like grades of quality and not like measured errors. With them (`pick_uncertainty="own"`) seis decides only 487 picks, and HASH solves 27 events, with a median rotation of 18.6°. On the same 27 events it is 13.6° with the defaults.
+- **Acceptance.** With the defaults all 9 limits are met, and all 3 of the control. With the network's uncertainties 6 of 9 are met and 2 missed, both because ten events have no mechanism. The last, the agreement on HNZ, could not be scored, as no HNZ pick was decided.
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: none — Pugh's method has no original program
+## Oracle: none — seis wrote Pugh's method from the paper
 
-The polarities: every probability of an upward first motion seis computed, 2,309 picks with the defaults and 2,310 after the warning, within 4.6e-14 and 1.71e-13 of an independent evaluation of seis's documented equations (tolerance 1e-9), with the same decision for every pick ([`results/oracle_polarity_check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_polarity_check.json)). seis's `pick.polarity` implements the Bayesian method of Pugh et al. (2016) from the paper's equations, with no code of any implementation, and seis has no oracle for it ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-pick/PORTING.md) of seis's pickers). So [`scripts/41_polarity_check.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/scripts/41_polarity_check.py) evaluates the equations as seis's docstring and About note state them, in NumPy and SciPy on the records as ObsPy reads them, for every pick seis measured. The differences are consistent with floating-point rounding, plausibly from sums that run in another order; the comparison does not isolate their source. Where the onset window starts exactly on a sample (152 and 153 picks), that sample starts the onset window and the noise window ends before it, the rule seis states and applies; the check applies it to the sample, not to its own floating-point product of time and sampling rate, which can land on either side (on those picks too the largest differences are 3.4e-14 and 1.4e-13). The check tests the arithmetic of the equations as seis documents them, not whether they are the paper's; for that, this study has no second implementation to compare with.
+The polarities: every probability of an upward first motion seis computed, 2,310 picks with the defaults and 2,309 with the picks' own uncertainties, within 1.37e-13 and 3.9e-14 of an independent evaluation of seis's documented equations (tolerance 1e-9), with the same decision for every pick ([`results/oracle_polarity_check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_polarity_check.json)). seis's `pick.polarity` implements the Bayesian method of Pugh et al. (2016) from the paper's equations, with no code of any implementation, and seis has no oracle for it ([`PORTING.md`](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-pick/PORTING.md) of seis's pickers). So [`scripts/41_polarity_check.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/scripts/41_polarity_check.py) evaluates the equations as seis's docstring and About note state them, in NumPy and SciPy on the records as ObsPy reads them, for every pick seis measured. The differences are consistent with floating-point rounding, plausibly from sums that run in another order; the comparison does not isolate their source. Where the onset window starts exactly on a sample (153 and 152 picks), that sample starts the onset window and the noise window ends before it, the rule seis states and applies; the check applies it to the sample, not to its own floating-point product of time and sampling rate, which can land on either side (on those picks too the largest differences are 5.8e-14 and 3.4e-14). The check tests the arithmetic of the equations as seis documents them, not whether they are the paper's; for that, this study has no second implementation to compare with.
 :::
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HASH v1.2 — differs: documented deviation
 
-The original HASH v1.2, on the polarities, stations, model and settings seis got, solves the same events (37 in the control, 8 with the defaults, 37 after the warning), with median rotations from SCSN of 14.0°, 36.4° and 14.2° against seis's 12.7°, 40.4° and 14.5°, and gives every acceptance verdict the same ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_summary.csv)). The mechanisms are not identical because the two draw different random numbers and subsets ([seis-hash PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hash/PORTING.md), deviations 8 and 9) and because seis fixes three bugs of HASH v1.2 (deviations 1 to 3), which change grades: 22 of the 37 control events and 12 of 37 after the warning have the original's grade. With `legacy_hash_v12=True`, which restores the three, seis meets every limit of its Monte-Carlo test against the original in the three runs of 37 events. The default runs solve too few events for that test; compared event by event they show no difference (p = 0.37 as run, 0.23 in legacy mode; the results' note).
+The original HASH v1.2, on the polarities, stations, model and settings seis got, solves the same events (37 in the control, 37 with the defaults, 27 with the picks' own uncertainties), with median rotations from SCSN of 14.0°, 14.9° and 22.2° against seis's 14.6°, 16.9° and 18.6° ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_summary.csv)). One acceptance verdict differs: with the picks' own uncertainties the original has 23 events within 35°, and 25 were asked for; seis has 25.
+
+The mechanisms are not identical because the two draw different random numbers and subsets ([seis-hash PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-hash/PORTING.md), deviations 8 and 9), because seis fixes three bugs of HASH v1.2 (deviations 1 to 3), and because its rays end at the mean elevation of the stations (deviation 29). The last changes the takeoff angles, the others mostly the grades: 25 of the 37 control events and 19 of the 37 with the defaults have the original's grade. With `seis.source.hash.legacy`, which takes these four back, seis meets every limit of its Monte-Carlo test against the original in all five runs.
 :::
 
 ## 1. Data
 
-From the SCEDC: the SCSN 2016 HASH catalog and its 37 lines near the mainshock (10–13 June 2016, within 15 km of 33.43° N, 116.44° W, quality A or B, M 1.5–3.19, at least 15 P polarities), the 37 events with 4,118 analyst picks (of 2,324 P picks, 587 up, 566 down, 1,171 undecidable), the vertical records of every P-picked instrument from 10 s before to 30 s after each origin (2,344 traces on 139 channels), and their StationXML. The velocity model is HASH's `vz.socal`, with Vp/Vs 1.73.
+From the SCEDC: the SCSN 2016 HASH catalog and its 37 lines near the mainshock (10–13 June 2016, within 15 km of 33.43° N, 116.44° W, quality A or B, M 1.5–3.19, at least 15 P polarities), the 37 events (one of them two seconds before the mainshock) with the network's 4,118 picks (of 2,324 P picks, 587 up, 566 down, 1,171 undecidable), the vertical records of 139 of the 142 channels with P picks, from 10 s before to 30 s after each origin (2,344 traces), and their StationXML. The velocity model is HASH's `vz.socal`, with Vp/Vs 1.73.
+
+The network marks 1,095 of the P picks as automatic and 1,229 as reviewed by an analyst. The analysts left 979 of theirs undecided, the automatic picker 192 ([`results/by_mode.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/by_mode.csv)). Both are "the network's" on this page.
 
 ## 2. Results
 
-[`scripts/01_mechanisms.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/scripts/01_mechanisms.py) copies the analyst polarities, removes every P polarity, and checks orientation and sign: all 305 channel epochs have a dip of −90° and positive sensitivity, so the records are used as raw counts, unfiltered, to keep the first excursion undistorted. 13 picks are on three channels missing from the StationXML ([`results/missing.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/missing.csv)). `pick.polarity` measures the P picks with the default Pugh method, then again with `pick_uncertainty=0.01` ([`results/polarity.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/polarity.csv), [`results/polarity_after_warning.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/polarity_after_warning.csv)). HASH runs three times on the SCSN origins, with the settings of Yang et al. (2012) (5° grid, 30 trials, 5 % bad polarities, 120 km, gaps of 360° in azimuth and 90° in takeoff, 45° probability angle, 0.1 multiple-solution probability): with the analyst polarities (control), with the automatic ones, and with the automatic ones only where the analysts decided (restricted). Each preferred solution is joined to the catalog by event ID and compared by the minimum rotation.
+[`scripts/01_mechanisms.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/scripts/01_mechanisms.py) copies the network's polarities, removes every P polarity, and checks orientation and sign: all 305 channel epochs have a dip of −90° and positive sensitivity, so the records are used as raw counts, unfiltered, to keep the first excursion undistorted. 13 picks are on three channels missing from the StationXML ([`results/missing.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/missing.csv)). `pick.polarity` measures the P picks twice: with seis's defaults, which take 0.01 s as the uncertainty of every pick, or one sample for the few BHZ picks at 40 samples a second ([`results/polarity.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/polarity.csv)), and with each pick's own uncertainty, `pick_uncertainty="own"` ([`results/polarity_own_uncertainty.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/polarity_own_uncertainty.csv)). These 13 picks have no record either, and one or two more lie too close to the start of theirs. HASH runs on the SCSN origins, with the settings of Yang et al. (2012) (5° grid, 30 trials, 5 % bad polarities, 120 km, gaps of 360° in azimuth and 90° in takeoff, 45° probability angle, 0.1 multiple-solution probability): with the network's polarities (control), and for both ways of measuring with seis's (called automatic in the tables and figures) and with those of them that the network decided too (restricted). Each preferred solution is joined to the catalog by event ID and compared by the minimum rotation.
 
-| Channel | Joint decisions, default | Agreement | Joint decisions, after the warning | Agreement |
+| Channel | Both decided, defaults | Agreement | Both decided, own uncertainties | Agreement |
 |---|---|---|---|---|
-| HHZ | 132 | 98.5 % | 884 | 99.5 % |
-| EHZ | 20 | 100 % | 202 | 100 % |
-| HNZ | 0 | not run | 29 | 100 % |
-| All (with BHZ) | 152 | 98.7 % | 1,117 | 99.6 % |
+| HHZ | 842 | 99.9 % | 412 | 100 % |
+| EHZ | 194 | 100 % | 73 | 100 % |
+| HNZ | 25 | 100 % | 0 | not run |
+| All (with BHZ) | 1,063 | 99.9 % | 485 | 100 % |
 
-: Polarity agreement with the analysts where both decided ([`results/agreement.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/agreement.csv)).
+: Polarity agreement with the network where both decided ([`results/agreement.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/agreement.csv)).
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: none — Pugh's method has no original program
+## Oracle: none — seis wrote Pugh's method from the paper
 
-The agreement table rests on seis's polarities, and no original program computes them (the summary's note): an independent evaluation of seis's documented equations gives the same 2,309 and 2,310 decisions and every probability of both runs within 1.71e-13 of seis's (tolerance 1e-9; the summary's note). So the table's counts are those of the equations as documented ([`results/oracle_polarity_check.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_polarity_check.csv), per pick).
+The two tables above and below this note rest on seis's polarities, for which seis has no oracle (the summary's note): an independent evaluation of seis's documented equations gives the same decisions for all 2,310 and 2,309 picks, and every probability of both runs within 1.37e-13 of seis's (tolerance 1e-9). So the counts are those of the equations as documented ([`results/oracle_polarity_check.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_polarity_check.csv), per pick).
 :::
 
-| Criterion | Limit | Default or control | After the warning |
-|---|---|---|---|
-| Agreement, each channel and overall | ≥ 90 % | met (HNZ not run: no HNZ decision) | met |
-| Control solutions | 37 | 37 (met) | — |
-| Control median rotation | ≤ 25° | 12.7° (met) | — |
-| Control within 35° | ≥ 30 of 37 | 36 (met) | — |
-| Automatic solutions | 37 | 8 (missed) | 37 (met) |
-| Restricted solutions | 37 | 8 (missed) | 37 (met) |
-| Automatic median rotation | ≤ 35° | 40.4° (missed) | 14.5° (met) |
-| Automatic within 35° | ≥ 25 of 37 | 4 (missed) | 36 (met) |
-| Automatic median above the control's | ≤ 10° | 27.7° (missed) | 1.8° (met) |
+**What the network's uncertainties cost.** The larger the stated uncertainty, the farther from the pick seis looks for the onset, and later swings then count too:
 
-: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/acceptance.json)); the per-event tables are [`control.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/control.csv), [`automatic.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/automatic.csv), [`restricted.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/restricted.csv) and their `_after_warning` versions.
+| Uncertainty of the pick (s) | Picks | Decided by the network | By seis, with its default | By seis, with this uncertainty |
+|---|---|---|---|---|
+| 0.03 | 812 | 790 | 763 | 459 |
+| 0.06 | 382 | 363 | 333 | 26 |
+| 0.15 | 1,116 | 0 | 701 | 2 |
+| 0.30 | 14 | 0 | 7 | 0 |
 
-With the defaults, the automatic and restricted runs are the same (95 polarities each). After the warning, the restricted run uses 1,117 polarities and has a median rotation of 13.8° with all 37 within 35°; adding the 783 picks the analysts left undecided raises the median to 14.5° and does not add events, since both runs solve all 37. Those 783 polarities have no analyst to check them against.
+: P picks by the uncertainty in the network's catalog ([`results/by_uncertainty.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/by_uncertainty.csv)). It has four values only, and it decided no pick of the two largest.
 
-![Automatic decisions per analyst label, with the defaults and with `pick_uncertainty=0.01`.](fig/coverage.png){#fig-coverage fig-alt="Automatic decisions rise from 154 to 1,900. Decisions on previously undecided analyst picks rise from two to 783."}
+| Criterion | Limit | Control | Defaults | Own uncertainties |
+|---|---|---|---|---|
+| Agreement on HHZ, EHZ, HNZ and overall | ≥ 90 % | — | met | met (HNZ not run: no HNZ decision) |
+| Solutions | 37 | 37 (met) | 37 (met) | 27 (missed) |
+| Restricted solutions | 37 | — | 37 (met) | 27 (missed) |
+| Median rotation | control ≤ 25°, automatic ≤ 35° | 14.6° (met) | 16.9° (met) | 18.6° (met) |
+| Within 35° | control ≥ 30, automatic ≥ 25 of 37 | 35 (met) | 35 (met) | 25 (met) |
+| Automatic median above the control's | ≤ 10° | — | 2.3° (met) | 4.0° (met) |
 
-![Cumulative rotation from the SCSN mechanisms of the solutions each run returned; the vertical line marks 35°. With the defaults, the automatic and restricted curves coincide.](fig/rotations.png){#fig-rotations fig-alt="Four of eight default automatic solutions lie within 35° of SCSN. After the warning, 36 of 37 automatic and all 37 restricted solutions lie within 35°."}
+: Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/acceptance.json)); the per-event tables are [`control.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/control.csv), [`automatic.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/automatic.csv), [`restricted.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/restricted.csv) and their `_own_uncertainty` versions.
+
+The median and the count within 35° of the last column are of 27 events, the others of 37. The limits do not see that ten are missing, but the count of solutions does. On the 27 events that both runs solve, the defaults have a median rotation of 13.6° ([`results/summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/summary.json), `median_same_events`). HASH grades 17 of 37 mechanisms A and 2 D with the defaults, and 4 of 27 A and 11 D with the own uncertainties.
+
+With the defaults, the restricted run uses 1,063 polarities and has a median rotation of 15.5°, with all 37 within 35°. The 741 polarities of picks that the network left undecided raise the median to 16.9° and add no events, since both runs solve all 37. With the own uncertainties the automatic and restricted runs have the same mechanisms.
+
+![First motions that seis decides, with its default (0.01 s, or one sample where that is longer) and with each pick's own uncertainty, by whether the network decided them too.](fig/coverage.png){#fig-coverage fig-alt="Two bars. With the default 1,804 first motions are decided, 741 of them left undecided by the network. With each pick's own uncertainty it is 487, all but two decided by the network too."}
+
+![Cumulative rotation from the SCSN mechanisms of the solutions each run returned; the vertical line marks 35°. The number of solutions is in brackets. With the picks' own uncertainties, the automatic and restricted curves coincide.](fig/rotations.png){#fig-rotations fig-alt="Two panels of cumulative curves. With the defaults the automatic and restricted curves stay close to the control's, and 35 and 37 of 37 solutions lie within 35°. With the picks' own uncertainties 25 of 27 do, and most of the curve lies to the right of the control's."}
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HASH v1.2 — differs: documented deviation
 
-The original gives the same verdict on every limit and solves the same events in all five runs. Its grades are seis's for 22, 8, 8, 12 and 24 of their events (control, the two default runs, the two runs after the warning), and its median rotations from SCSN are within 4.0° of seis's. Over eight realizations of each program (control, defaults, automatic and restricted after the warning), the largest rotation between the two programs is 90.0°, 92.4°, 28.9° and 66.1°, of the size of each program's own largest between its realizations (the original's 74.7°, 94.4°, 20.1° and 65.1°, seis's 88.2°, 89.7°, 23.9° and 63.8°; [`results/oracle_mechanisms.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_mechanisms.csv), [`results/oracle_noise.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_noise.csv)). They differ by the random numbers and the three fixed bugs ([seis-hash PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hash/PORTING.md), deviations 1 to 3, 8 and 9).
+The original gives the same verdict on every limit but one, and solves the same events in all five runs. Its grades are seis's for 25, 19, 20, 24 and 20 of their events (control, automatic with the defaults and with the own uncertainties, restricted with both). Its median rotations from SCSN are within 3.7° of seis's. Over eight realizations of each program (control, and automatic with the defaults and with the own uncertainties), the largest rotation between the two programs is 88.5°, 34.0° and 78.5°, about the size of each program's own largest between its realizations (the original's 74.7°, 30.7° and 63.6°, seis's 82.4°, 30.8° and 76.7°) ([`results/oracle_mechanisms.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_mechanisms.csv), [`results/oracle_noise.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_noise.csv)). They differ by the random numbers, the three fixed bugs and the height at which rays end ([seis-hash PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-hash/PORTING.md), deviations 1 to 3, 8, 9 and 29).
 
-| Criterion | Limit | Default or control | After the warning |
-|---|---|---|---|
-| Control solutions | 37 | 37 (met) | — |
-| Control median rotation | ≤ 25° | 14.0° (met) | — |
-| Control within 35° | ≥ 30 of 37 | 36 (met) | — |
-| Automatic solutions | 37 | 8 (missed) | 37 (met) |
-| Restricted solutions | 37 | 8 (missed) | 37 (met) |
-| Automatic median rotation | ≤ 35° | 36.4° (missed) | 14.2° (met) |
-| Automatic within 35° | ≥ 25 of 37 | 3 (missed) | 36 (met) |
-| Automatic median above the control's | ≤ 10° | 22.4° (missed) | 0.2° (met) |
+| Criterion | Limit | Control | Defaults | Own uncertainties |
+|---|---|---|---|---|
+| Solutions | 37 | 37 (met) | 37 (met) | 27 (missed) |
+| Restricted solutions | 37 | — | 37 (met) | 27 (missed) |
+| Median rotation | control ≤ 25°, automatic ≤ 35° | 14.0° (met) | 14.9° (met) | 22.2° (met) |
+| Within 35° | control ≥ 30, automatic ≥ 25 of 37 | 36 (met) | 35 (met) | 23 (missed; seis 25) |
+| Automatic median above the control's | ≤ 10° | — | 0.9° (met) | 8.3° (met) |
 
 : The mechanism limits with the original's solutions ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_summary.csv); per event, with seis's: [`results/oracle_mechanisms.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_mechanisms.csv)). The polarity agreement limits do not involve HASH.
 
 The original is `hash_seis`, the driver seis's `scripts/build_reference.sh` builds around HASH v1.2's subroutines with seis's include files (larger takeoff tables, 1,000 picks). It is run as seis's oracle tests run it (`seis.test.reference.hash`), on what the study gave seis.
 
-**The default runs, event by event.** With 8 events, fewer than the 10 that seis's Monte-Carlo test asks for, the default runs are compared per event, over 256 realizations of each program. The statistic is the energy statistic of the rotation angles between mechanisms, summed over the events and tested against 99,999 relabellings of the runs; seis differs if p < 0.01. The rule and the sizes were committed before the run ([`a04f90b`](https://github.com/seisbrain/seis_studies/commit/a04f90b8e6ba6d4cf279dd2423f0bf255f1c46df)), and legacy mode decides. With the study's 30 trials p = 0.23 there, and 0.37 as run: no difference found, which does not prove that there is none. This is the test's third version; the first two, over 32 realizations, had rejected ([their account](https://github.com/seisbrain/seis_studies/blob/a8419d4/studies/15-borrego-springs-polarities/index.qmd)). With one trial the test does reject (p = 0.0049), because of one event, 37376823 ([`results/oracle_default_runs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_default_runs.csv)). That is likely chance: both programs find the same acceptable mechanisms for it, and in 39 new pairs of 256 realizations no p is below 0.05 ([seis#90](https://github.com/seisbrain/seis/issues/90#issuecomment-7984185636)).
-
-![The rotation figure above with the original's solutions: cumulative rotation from the SCSN mechanisms of seis's (terracotta) and the original's (blue) first realizations; the vertical line marks 35°. The axis runs to 95° because three of the original's eight default solutions lie beyond 85°.](fig/oracle_rotations.png){#fig-oracle-rotations fig-alt="Two panels of cumulative rotation curves. With the catalog uncertainties the control curves of seis and the original nearly coincide, rising to about 97 percent by 35 degrees, with one original control solution near 71 degrees; the eight default automatic solutions spread from 12 to 90 degrees in the original and 15 to 61 degrees in seis. After the warning all curves rise together and reach about 95 percent by 35 degrees."}
+![The rotation figure above with the original's solutions: cumulative rotation from the SCSN mechanisms of seis's (terracotta) and the original's (blue) first realizations; the vertical line marks 35°.](fig/oracle_rotations.png){#fig-oracle-rotations fig-alt="Two panels of cumulative rotation curves. With the defaults the curves of seis and the original run close together for the control, the automatic and the restricted polarities, and nearly all reach about 95 percent by 35 degrees. With the picks' own uncertainties seis's automatic curve lies mostly a few degrees to the left of the original's, and reaches 93 percent by 35 degrees, the original's 85."}
 :::
 
 ## 3. Interpretation
 
-Where both the automatic polarities and the analysts decide, they agree on 150 of 152 picks with the defaults and 1,113 of 1,117 after the warning; the 783 automatic decisions on picks the analysts left undecided are unchecked. With the catalog's own pick uncertainties seis rarely decides, because a weight class of 0.15 s spreads the onset over many samples. seis says so at run time and names the fix, and with it the automatic mechanisms match the network's about as well as the analyst-polarity control. For the seismologist's goal, the extra polarities on undecided picks did not add mechanisms here (all 37 already had enough decided analyst picks), and they cannot be checked against analysts.
+Where both seis and the network decide, they agree on 1,062 of 1,063 picks. Most of this is one automatic program against another: only 209 of the picks were reviewed by an analyst. The 741 decisions on picks that the network left undecided are unchecked. The mechanisms from seis's polarities match the network's nearly as well as those from the network's own polarities. For the seismologist's goal, the extra polarities did not add mechanisms here, as all 37 events have enough picks that the network decided.
+
+With the network's own uncertainties seis agrees on all 485 picks that both decide, so the agreement shows nothing wrong. What a user loses are three of four decisions, ten events, and most of the good grades. Of the 1,116 picks with 0.15 s seis decides 701 when it takes 0.01 s and 2 when it takes the network's value. The network decided none of them, so nobody can say here how many of the 701 are right.
 
 The control is a partial replication: the catalog used S/P ratios for 36 of the 37 events and SCSN's velocity-model ensemble, which a P-only run with one model lacks.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HASH v1.2 — differs: documented deviation
 
-The interpretation's comparison holds in the original: the automatic mechanisms after the warning are 14.2° from SCSN and the control's 14.0° (seis 14.5° and 12.7°). As the study ran it, seis misses two kinds of limits of its Monte-Carlo test against the original, below; with `legacy_hash_v12=True`, which restores deviations 1 to 3 ([seis-hash PORTING.md](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hash/PORTING.md)), it meets all of them ([`results/oracle_tolerances.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_tolerances.json), `monte_carlo`).
+The interpretation's comparison holds in the original: with seis's default polarities the mechanisms are 14.9° from SCSN and the control's 14.0° (seis 16.9° and 14.6°), and with the picks' own uncertainties ten events have none. As the study ran it, seis misses two of the limits of its Monte-Carlo test against the original in each run, below; with `seis.source.hash.legacy`, which takes back deviations 1 to 3 and 29 ([seis-hash PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-hash/PORTING.md)), it meets all of them ([`results/oracle_tolerances.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_tolerances.json), `monte_carlo`).
 
-| Run | Grade disagreements (limit) | Probability bias, seis minus the original (limit) |
+| Run | Grade disagreements (limit) | Bias, seis minus the original (limit) |
 |---|---|---|
-| Control | 12.6 (5.0) | −0.0126 (±0.0052) |
-| After the warning, automatic | 24.8 (2.9) | −0.0077 (±0.0051) |
-| After the warning, restricted | 12.5 (4.3) | −0.0108 (±0.0045) |
+| Control | 11.1 (5.0) | stated uncertainty −0.22° (±0.21°) |
+| Automatic, defaults | 19.0 (5.7) | probability −0.0111 (±0.0076) |
+| Automatic and restricted, own uncertainties | 7.0 (3.7) | probability −0.0147 (±0.0094) |
+| Restricted, defaults | 14.0 (6.0) | stated uncertainty −0.37° (±0.20°) |
 
-: The limits seis as run misses in the three runs of 37 events, means over eight realizations. They are those of seis's `diff_mc.rs`: the original's own grade disagreements between its realizations plus 2, and three standard errors of the bias.
+: The limits seis as run misses, means over eight realizations. They are those of seis's `diff_mc.rs`: the original's own grade disagreements between its realizations plus 2, and three standard errors of the bias.
 
-seis as run grades 18 of 37 control events A, the original 9, and seis with `legacy_hash_v12=True` 10 ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_summary.csv)). With one trial and the legacy switch, where only the subsets HASH draws from events with more than 500 acceptable mechanisms are random, seis gives the original's mechanisms on all the other events within 0.008°, with the same grades ([`results/oracle_single_trial.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_single_trial.csv)).
+seis as run grades 17 of 37 control events A, the original 9, and seis with `seis.source.hash.legacy` 10 ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_summary.csv)). With one trial and the legacy mode, where only the subsets HASH draws from events with more than 500 acceptable mechanisms are random, seis gives the original's mechanisms on all the other events within 0.008°, with the same grades. On the events with such subsets single mechanisms differ much more, by up to 77.1° in eight realizations, and none of the five runs meets seis's one-trial test as a whole. On average over these events the two programs differ no more than the scatter limits of the Monte-Carlo test allow ([`results/oracle_single_trial.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/15-borrego-springs-polarities/results/oracle_single_trial.csv)).
 :::
 
 ## References
@@ -140,7 +152,6 @@ No bugs.
 
 ### Friction
 
-- A pick that already has an `undecidable` label keeps it under the default overwrite policy, even when the probabilities favour a sign; for a blind test the polarity column must be removed first. The guide's blind-test example could show that.
-- A high agreement rate can hide how few picks were decided; showing coverage next to agreement, as the warning does, keeps both in view.
+- A high agreement with the network can hide how few picks were decided: with the network's uncertainties it is 100 %, on 485 picks. seis does not say that most picks stayed undecided.
 
 {{< study-footer >}}
