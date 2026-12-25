@@ -269,9 +269,9 @@ Twenty waveforms whose velocity is 2 % higher, from seis's own example:
 import numpy as np
 from seis import dvv, examples
 
-reference, current = examples.make_dvv_pair(dvv=np.full(20, 0.02), noise=0.4)
+reference, current = examples.make_dvv_pair(dvv=np.full(20, 0.02), noise_level=0.4)
 table = dvv.wcc(
-    reference, current, lag_window=(10, 60), window_length=10, max_dvv=0.006
+    reference, current, lag_min=10, lag_max=60, window_length=10, max_dvv=0.006
 )
 print(table[["dvv", "cc", "status"]].median())
 ```
