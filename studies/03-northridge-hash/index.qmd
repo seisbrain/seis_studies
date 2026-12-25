@@ -27,12 +27,11 @@ A southern California network seismologist extending a focal mechanism catalog a
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HASH v1.2 — differs: documented deviation
 
-The original HASH v1.2, run by its own sample drivers on the story's files, has the same S/P ratio counts as seis for all 72 solutions and the same polarity counts for 70: for event 3150947, in examples 2 and 3, it uses a station's repeated reading too. seis is a median 3.9°, 0.67° and 0.44° from it in examples 1 to 3 (largest 15.3°, 2.9° and 9.0°), within every limit of seis's Monte-Carlo test in example 1 and outside one and two of them, by little, in examples 2 and 3 ([`results/oracle_tolerances.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_tolerances.json), `monte_carlo`). Five things differ, each isolated in section 3's oracle note:
+The original HASH v1.2, run by its own sample drivers on the story's files, has the same S/P ratio counts as seis for all 72 solutions and the same polarity counts for 70: for event 3150947, in examples 2 and 3, it uses a station's repeated reading too. seis is a median 3.9°, 0.67° and 0.44° from it in examples 1 to 3 (largest 15.3°, 2.9° and 9.0°), within every limit of seis's Monte-Carlo test in example 1 and outside one and two of them, by little, in examples 2 and 3 ([`results/oracle_tolerances.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_tolerances.json), `monte_carlo`). Four things differ, each isolated in section 3's oracle note:
 
 - the random numbers ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hash/PORTING.md), deviations 8 and 9), the whole difference in example 1;
 - the larger takeoff tables of seis's defaults (deviation 11);
 - the repeated readings: `north2.phase` lists SIP twice for event 3150947, and HASH uses both where seis takes the first reading of each station and phase;
-- the velocity model: `seis.io` gives constant layers where HASH reads `vz.socal` as a profile (the study's input);
 - the drivers' reading of the files: distances and azimuths on a flat earth, where seis takes the WGS84 geodesic (deviation 22), from the station rows their binary search finds, and the S/P corrections without their fourth decimal (deviation 17). With 30 trials, HASH given the drivers' reading, with one reading of SIP on both sides, gives the drivers' mechanisms within the prints for every event of every run.
 
 The drivers `hash_driver1` to `hash_driver3` are compiled from the HASH sources seis vendors, with v1.2's takeoff tables and picks per event put back ([`scripts/40_build_hash_drivers.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/scripts/40_build_hash_drivers.sh); seis's [`vendor/README.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/vendor/README.md), "Modifications"). `rot.inc` keeps seis's smallest grid spacing, 2°; a build with 5° prints the same. They are built as seis builds its reference, at `-O3`, and at `-O0` without seis's per-file flags. They read the unchanged phase, amplitude, station and velocity files, and the bundled control files with the model list cut to `vz.socal` for the story's runs. The comparisons with the bundled outputs use the whole degrees of the output files, those with seis the full angles the drivers print.
@@ -62,7 +61,7 @@ HASH v1.2's example files: the phase files `north1.phase` (with measured takeoff
 
 ## 2. Results
 
-[`scripts/01_mechanisms.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/scripts/01_mechanisms.py) decodes the phase, amplitude and station records, applies `scsn.reverse` on each event's date (80 polarities reversed in each phase input), and runs HASH with the controls' settings and `legacy_hash_v12=True` (5° grid, 30 trials). Example 3 turns `max_station_distance` and `min_observations` off (1,000 km and 0): the original's example 3 driver reads them but never applies them, as seis's [HASH notes](https://seisbrain.github.io/seis/about/hash.html) say. Example 1 goes through `hash.focal_mechanisms_arrays` with the measured rays and their errors; examples 2 and 3 through `hash.focal_mechanisms` with the origins, the station coordinates and `vz.socal`. Example 3 adds linear S/P ratios, corrected with `north3.statcor`, where both signals exceed three times the noise ([`results/ratios.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/ratios.csv)).
+[`scripts/01_mechanisms.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/scripts/01_mechanisms.py) decodes the phase, amplitude and station records, applies `scsn.reverse` on each event's date (80 polarities reversed in each phase input), and runs HASH with the controls' settings through `hash.legacy.focal_mechanisms`, which keeps the errors of HASH v1.2 (5° grid, 30 trials). Example 3 turns `max_station_distance` and `min_picks` off (1,000 km and 0): the original's example 3 driver reads them but never applies them, as seis's [HASH notes](https://seisbrain.github.io/seis/about/hash.html) say. Example 1 gets the catalog with the measured rays and their errors; examples 2 and 3 the origins, the station coordinates and `vz.socal`. Example 3 adds linear S/P ratios, corrected with `north3.statcor`, where both signals exceed three times the noise ([`results/ratios.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/ratios.csv)).
 
 | Run | Polarities | S/P ratios | Grades A / B / C / D | Original's grades | Median misfit | Median rotation | Largest rotation |
 |---|---|---|---|---|---|---|---|
@@ -134,19 +133,19 @@ Decoding the inputs took judgement. The v1.2 manual and the sample files disagre
 
 On the inputs the study gave seis, the interpretation's Monte-Carlo noise is the whole difference from HASH: with one trial, counts and grades are identical for all 72 events and every limit of seis's one-trial test is met on the events that are not sampled, and over eight realizations every limit of seis's Monte-Carlo test is met in all five runs ([`results/oracle_tolerances.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_tolerances.json), [`scripts/41_oracle_hash.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/scripts/41_oracle_hash.py)). The programs draw different random numbers for the perturbations and for the subsets of events with more than 500 acceptable mechanisms ([`PORTING.md`](https://github.com/seisbrain/seis/blob/a7a89439b874649913c50de03e79bcd06cae4691/crates/seis-hash/PORTING.md), deviations 8 and 9).
 
-**The oracle.** `hash_seis`, the driver seis's `scripts/build_reference.sh` builds around HASH's subroutines with seis's include files, gets the study's polarities, S/P ratios, station positions, settings and velocity models (as `seis.io.read_velocity_model` read them, constant layers). Example 1 goes to `hash_driver1`, which reads the measured rays from the same phase file. On the 30-trial runs `hash_seis` is a median 0.20° from seis in example 2 and 0.24° in example 3 (largest 1.9° and 3.1°), 0.86° and 0.45° with five models ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_summary.csv)).
+**The oracle.** `hash_seis`, the driver seis's `scripts/build_reference.sh` builds around HASH's subroutines with seis's include files, gets the study's polarities, S/P ratios, station positions, settings and velocity models, and in example 1 the measured rays. On the 30-trial runs `hash_seis` is a median 0.20° from seis in example 2 and 0.24° in example 3 (largest 1.9° and 3.1°), 0.86° and 0.45° with five models ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_summary.csv)).
 
 **One trial.** The first trial uses the unperturbed rays, so only the subsets are random ([`results/oracle_single_trial_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_single_trial_summary.csv)):
 
 | Run | Oracle | Events sampled | Median rotation (all 24) | Largest | Above 0.1° (not sampled) | Largest probability difference (not sampled) |
 |---|---|---|---|---|---|---|
-| Example 1 | `hash_driver1` | 7 | 0.00004° | 1.50° | 7 (0) | 0.014 (0.0046) |
+| Example 1 | `hash_seis` | 7 | 0.00004° | 1.50° | 7 (0) | 0.014 (0.0046) |
 | Example 2 | `hash_seis` | 6 | 0.005° | 1.52° | 7 (1) | 0.022 (0.0002) |
 | Example 3 | `hash_seis` | 3 | 0.004° | 1.33° | 3 (0) | 0.014 (0.00005) |
 
 : seis's one-trial solutions against the oracle's, 24 events each; in brackets, the events that are not sampled.
 
-seis's one-trial test requires a median rotation below 0.02°, at most 5 of 24 events above 0.1°, none at 5° or more, and probabilities within 0.01, or 0.04 for sampled events (PORTING.md, "Differential tests and tolerances"). With S/P ratios it allows 10 events and 0.01 more in probability; the limits here are the stricter ones for all three examples. Examples 1 and 2 have 7 events above 0.1°, all sampled but one, 3148018 (0.17°), whose acceptable set differs by one mechanism. Of the 39 events of examples 2 and 3 that are not sampled, 36 have identical sets of acceptable mechanisms ([`results/oracle_single_trial_sets.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_single_trial_sets.csv)).
+seis's one-trial test requires a median rotation below 0.02°, at most 5 of 24 events above 0.1°, none at 5° or more, and probabilities within 0.01, or 0.04 for sampled events (PORTING.md, "Differential tests and tolerances"). With S/P ratios it allows 10 events and 0.01 more in probability; the limits here are the stricter ones for all three examples. Examples 1 and 2 have 7 events above 0.1°, all sampled but one, 3148018 (0.17°), whose number of acceptable mechanisms differs by one. Of the 39 events of examples 2 and 3 that are not sampled, 36 have the same number of acceptable mechanisms ([`results/oracle_single_trial_sets.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_single_trial_sets.csv)).
 
 **Random numbers.** Reordering the events gives HASH other random numbers; seis takes a seed. Eight realizations of each program, compared with the statistics of seis's Monte-Carlo test `diff_mc.rs` ([`results/oracle_noise.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_noise.csv), [`results/oracle_grades.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/03-northridge-hash/results/oracle_grades.csv)):
 
@@ -158,7 +157,7 @@ seis's one-trial test requires a median rotation below 0.02°, at most 5 of 24 e
 | Example 2, all five models | 1.01° / 0.85° / 0.98° (≤ 2.26°) | 0.009 / 0.011 (≤ 0.022) | 0.37° / 0.30° (≤ 0.96°) | 1.57 / 1.38 (≤ 3.57) |
 | Example 3, all five models | 0.56° / 0.47° / 0.47° (≤ 1.70°) | 0.003 / 0.003 (≤ 0.014) | 0.21° / 0.20° (≤ 0.76°) | 0.00 / 0.00 (≤ 2.00) |
 
-: Seven oracle–oracle and seis–seis pairs and eight seis–oracle pairs per run, 24 events each; the oracle is `hash_seis`, and `hash_driver1` for example 1 (recorded under the sample drivers). The limits are `diff_mc.rs`'s: 1.25 times the oracle–oracle value plus 1°, 0.01 and 0.5° (the uncertainty is the mean of HASH's RMS angles of the two planes), and the oracle–oracle grade disagreements plus 2.
+: Seven oracle–oracle and seis–seis pairs and eight seis–oracle pairs per run, 24 events each; the oracle is `hash_seis`. The limits are `diff_mc.rs`'s: 1.25 times the oracle–oracle value plus 1°, 0.01 and 0.5° (the uncertainty is the mean of HASH's RMS angles of the two planes), and the oracle–oracle grade disagreements plus 2.
 
 So example 1's 3.8° is the size of the Monte-Carlo noise.
 
@@ -166,11 +165,8 @@ So example 1's 3.8° is the size of the Monte-Carlo noise.
 
 | Step | Example 2 | Example 3 |
 |---|---|---|
-| seis against `hash_seis`: seis's tables, the layers (the study's inputs) | 0.005° (1.52°) | 0.004° (1.33°) |
-| The tables: `hash_seis` with v1.2's against seis's, the layers | 0.000° (1.14°) | 0.095° (1.20°) |
-| seis against `hash_seis`: v1.2's tables, the layers | 0.005° (1.12°) | 0.005° (1.02°) |
-| The model: `hash_seis` with `vz.socal` against the layers, v1.2's tables | 0.66° (3.50°) | 0.63° (5.83°) |
-| seis against `hash_seis`: v1.2's tables, `vz.socal` | 0.005° (0.74°) | 0.005° (2.27°) |
+| seis against `hash_seis`: seis's tables (the study's inputs) | 0.005° (1.52°) | 0.004° (1.33°) |
+| The tables: `hash_seis` with v1.2's against seis's | 0.000° (1.14°) | 0.095° (1.20°) |
 | The drivers' reading: the sample driver against `hash_seis`, v1.2's tables, `vz.socal` | 0.29° (0.93°) | 0.48° (3.43°) |
 | The repeated reading: the sample driver with both readings of SIP against with one | 0.00° (2.38°) | 0.00° (0.00°) |
 | Everything: the sample driver against seis as the study ran it | 0.64° (4.23°) | 0.96° (7.76°) |
@@ -194,8 +190,7 @@ No bugs.
 
 ### Friction
 
-- The S/P counts and misfits of a HASH solution are only in the focal mechanism's comment text; numeric columns would save parsing.
+- The S/P count of a HASH solution is only in the focal mechanism's comment text; a numeric column would save parsing.
 - The HASH v1.2 manual and the example files disagree on some columns; the reader docstrings settle it, but the HASH guide could say so.
-- `hash.focal_mechanisms` takes velocity models, and `seis.io.read_velocity_model` reads HASH's `vz.*` files as constant layers at each interval's mean velocity (as `hash.io.read_velocity` says), where HASH traces rays in the profile between the points. Only `hash.io.read_velocity` with `hash.TakeoffTable` and `focal_mechanisms_arrays` give seis HASH's own model, and then the one-trial mechanisms of example 2 move by a median 0.66° (largest 3.5°; section 3's oracle note). A HASH user reading the example files with `seis.io` gets other rays than HASH.
 
 {{< study-footer >}}

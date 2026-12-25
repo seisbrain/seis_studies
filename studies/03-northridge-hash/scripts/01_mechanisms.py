@@ -6,7 +6,6 @@ from pathlib import Path
 import json
 import numpy as np
 import pandas as pd
-import re
 import seis.source.hash as hash
 import seis.io as sio
 from seis import source
@@ -39,32 +38,33 @@ available=[s for s in models if (root/s).exists()]
 # The story supplies vz.socal only. HASH v1.2 ships all five models; the runs ending in
 # "_all" use them, beyond the story, and are reported but not scored.
 story_models=["vz.socal"]
-options=dict(n_trials=30,grid_spacing=5,max_mechanisms=500,bad_fraction=.1,
-             cutoff_angle=45,min_multiple_probability=.25,legacy_hash_v12=True)
+options=dict(n_trials=30,bad_fraction=.1,settings=dict(dang=5,nmax0=500,cangle=45,prob_max=.25))
 rev=hash.io.read_reversals(root/"scsn.reverse")
-events,raw=hash.io.read_fpfit_phase(root/"north1.phase")
-p=hash.io.apply_reversals(raw,events,rev)
-flips=[(p.polarity!=raw.polarity).sum()]
-p=p[p.polarity.isin(["positive","negative"]) & (p.weight<=1)]
-counts=p.groupby("event_id",sort=False).size().reindex(events.event_id)
-r=hash.focal_mechanisms_arrays(p.azimuth.to_numpy()%360,p.epicentral_distance.to_numpy(),
-    p.polarity.map({"positive":1,"negative":-1}).to_numpy(int),p.onset.eq("impulsive").to_numpy(),
-    np.r_[0,counts.cumsum()],takeoff=p.takeoff.to_numpy(),
-    azimuth_sigma=p.azimuth_uncertainty.fillna(0).to_numpy(),
-    takeoff_sigma=p.takeoff_uncertainty.fillna(0).to_numpy(),
-    event_id=events.event_id.to_numpy(),max_output=300,max_station_distance=120000,**options)
-rows=[]
-for j,i in enumerate(r["solution_event"]):
-    rows.append(dict(event_id=events.event_id.iloc[i],grade=str(r["solution_quality"][j]),
-        n=r["n_polarities"][i],ratios=0,misfit=r["misfit_fraction"][j],
-        **{k:r[k][j] for k in ("strike","dip","rake","probability")}))
-solutions={"1":pd.DataFrame(rows)}
+flips=[]
 
-events,raw=hash.io.read_scedc_phase(root/"north2.phase")
-fixed=hash.io.apply_reversals(raw,events,rev)
-flips.append((fixed.polarity!=raw.polarity).sum())
-cat=sio.read_events(root/"north2.phase")
-cat=cat.replace(picks=cat.picks.assign(polarity=cat.picks.resource_id.map(fixed.set_index("resource_id").polarity)))
+
+def read_phases(path,format):
+    """The catalog of a phase file, its polarities reversed as scsn.reverse says."""
+    cat=sio.read_events(path,format)
+    polarity=hash.io.apply_reversals(cat.picks,cat.origins,rev).polarity
+    flips.append((polarity!=cat.picks.polarity).sum())
+    return cat.replace(picks=cat.picks.assign(polarity=polarity))
+
+
+def rows(result):
+    """The solutions of HASH, one row each."""
+    fm=result.catalog.focal_mechanisms
+    ratios=fm.comments.astype(str).str.extract(r"S/P ratios (\d+)")[0].fillna("0").astype(int)
+    return pd.DataFrame(dict(event_id=fm.event_id,grade=fm.quality,n=fm.station_polarity_count,ratios=ratios,
+        sp_misfit=fm.sp_misfit,misfit=fm.misfit,probability=fm.probability,strike=fm.strike_1,dip=fm.dip_1,rake=fm.rake_1))
+
+
+# Example 1's rays come with the picks; the file gives every azimuth the same error, 1 degree.
+example1=read_phases(root/"north1.phase","hash.fpfit_phase")
+solutions={"1":rows(hash.legacy.focal_mechanisms(example1,max_station_distance=120000,
+    **options|dict(settings=options["settings"]|dict(sazi=1))))}
+
+cat=read_phases(root/"north2.phase","hash.scedc_phase")
 stations=hash.io.read_stations(root/"scsn.stations")
 # Count conflicting repeated rows separately from the picks actually used.
 with warnings.catch_warnings(record=True) as messages:
@@ -78,36 +78,26 @@ assert cor.network.eq("XX").all()
 amp["observed_channel"]=amp.channel
 alias=amp.station.isin(["NHL","GRH","SMF","SYL"]) & amp.channel.str.startswith("E")
 amp.loc[alias,"channel"]="V"+amp.loc[alias,"channel"].str[1:]
-a=amp[amp.event_id.isin(events.event_id)].merge(cor.drop(columns="network"),on=["station","channel"],validate="m:1")
+a=amp[amp.event_id.isin(cat.events.event_id)].merge(cor.drop(columns="network"),on=["station","channel"],validate="m:1")
 a=a[(a.p_amplitude.abs()>=3*a.p_noise)&(a.s_amplitude>=3*a.s_noise)&(a.p_amplitude!=0)].copy()
 a["sp_ratio"]=a.s_amplitude/a.p_amplitude.abs()*10**(-a.correction)
 a.to_csv(OUT/"ratios.csv",index=False)
 for run in ("2","3","3_open","2_all","3_all"):
     kwargs=dict(max_station_distance=120000)
     if run[0]=="3":
-        kwargs=dict(sp_ratios=a,min_observations=0,sp_noise=.3,max_station_distance=1000000)
+        kwargs=dict(sp_ratios=a[["event_id","network","station","sp_ratio"]],min_picks=0,max_station_distance=1000000)
     if run=="3_open":
         kwargs.update(max_azimuthal_gap=360,max_takeoff_gap=180)
     if run.endswith("_all") and len(available)<5:
         raise SystemExit(f"the five-model runs need HASH's five models; found {available}: rerun scripts/fetch_examples.sh")
     use=available if run.endswith("_all") else story_models
-    result=hash.focal_mechanisms(cat,stations,[sio.read_velocity_model(root/f,vp_vs_ratio=1.73) for f in use],**options,**kwargs)
-    fm=result.focal_mechanisms
-    fm=fm[fm.preferred]
-    rows=[]
-    for f in fm.itertuples():
-        comment=str(f.comments)
-        match=re.search(r"S/P ratios (\d+)",comment)
-        rows.append(dict(event_id=f.event_id,grade=f.quality,n=f.station_polarity_count,
-            ratios=int(match[1]) if match else 0,
-            sp_misfit=float(re.search(r"misfit ([0-9.]+)",comment)[1]) if match else np.nan,misfit=f.misfit,probability=f.probability,
-            strike=f.strike_1,dip=f.dip_1,rake=f.rake_1,comment=comment))
-    solutions[run]=pd.DataFrame(rows)
-positions=stations.merge(fixed[["network","station","channel"]].drop_duplicates())
+    velocity=[sio.read_velocity_model(root/f,"hash.velocity") for f in use]
+    solutions[run]=rows(hash.legacy.focal_mechanisms(cat,stations,velocity,**options,**kwargs))
+positions=stations.merge(cat.picks[["network","station","channel"]].drop_duplicates())
 positions=positions.drop_duplicates()
 positions[positions.duplicated(["network","station","channel"],keep=False)].to_csv(OUT/"positions.csv",index=False)
 save("inputs",dict(controls=controls,models=story_models,models_all=available,reversals=flips,settings=options,
-    vp_vs=1.73,ratio_max_distance=1000000,open_gaps=[360,180],alias_rows=alias.sum(),
+    ratio_max_distance=1000000,open_gaps=[360,180],alias_rows=alias.sum(),
     station_rows=len(stations),seed=0))
 summaries=[]
 plot = []
