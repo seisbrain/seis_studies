@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Story 16 data: two co-located M3 Ridgecrest aftershocks (Shearer et al. 2024, BSSA).
 
-Fetches from SCEDC FDSN: the two events with analyst picks (QuakeML), StationXML with
+Fetches from SCEDC FDSN: the two events with the network's picks (QuakeML), StationXML with
 responses for the 16 stations the paper uses (12 for P, 9 for S), and three-component
 waveforms from 60 s before to 120 s after each origin. Run: python -I fetch.py OUTDIR
 """

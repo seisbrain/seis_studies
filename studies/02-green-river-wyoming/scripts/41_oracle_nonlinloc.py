@@ -1,15 +1,13 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""The oracle of the NonLinLoc locations: the original Vel2Grid, Grid2Time and NLLoc on the arrays
+"""The oracle of the NonLinLoc locations: the original Vel2Grid, Grid2Time and NLLoc on the picks
 seis located in scripts/08_nonlinloc.py.
 
-As in study 09, the arrays seis's `nll.locate` and `nll.locate_arrays` hand to their locator
-(station labels, phases, times, errors, events, delays and settings) are captured during the
-study's own calls and written as an NLLOC_OBS file; the control file sets seis's projection, its
-travel-time grid geometry, layers and stations (Vel2Grid, Grid2Time with Podvin-Lecomte, P and S,
-2D grids with angles), its search grid, its defaults (oct-tree, EDT_OT_WT, LOCGAU, LOCGAU2...)
-and the station terms as LOCDELAY lines at full precision. Three calls: the catalog runs with and
-without the station terms, and the arrays run that keeps the pdf samples.
+As in study 09, the picks go to the original as an NLLOC_OBS file (nll.io.write_obs); the control file
+sets seis's projection, its travel-time grid geometry, layers and stations (Vel2Grid, Grid2Time with
+Podvin-Lecomte, P and S, 2D grids with angles), its search grid, its defaults (oct-tree, EDT_OT_WT,
+LOCGAU, LOCGAU2...) and the station terms as LOCDELAY lines at full precision. Two runs: with and
+without the station terms.
 
 Compared with the original:
 
@@ -21,7 +19,7 @@ Compared with the original:
   The samples are random, from different generators (PORTING.md, deviation 13), so both programs
   also run with four other seeds, to see how far the statistics move by chance.
 
-Writes results/oracle_nonlinloc.csv (per call, comparison and event), oracle_nonlinloc_pdf.csv
+Writes results/oracle_nonlinloc.csv (per run, comparison and event), oracle_nonlinloc_pdf.csv
 (the pdf statistics per program and seed) and oracle_nonlinloc.json (tolerances, observed values,
 verdicts).
 """
@@ -41,11 +39,9 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import seis.io as sio  # noqa: E402
 import seis.locate.nonlinloc as nll  # noqa: E402
-import seis.locate.nonlinloc.core as nll_core  # noqa: E402
-from seis import core  # noqa: E402
-from seis.core import grid as G, proj, tables as ctables, times  # noqa: E402
+from seis.core import grid as G, proj, times  # noqa: E402
 from seis.test.reference.nonlinloc.core import _layer_lines  # noqa: E402
-from common import DETAIL_START, OUT, km_xy, load_inventory, load_tables, uuss_model  # noqa: E402
+from common import DETAIL_START, OUT, km_xy, load_inventory, load_tables, picked_first, uuss_model  # noqa: E402
 
 BIN = Path(os.environ.get("SEIS_BIN_DIR", ""))
 if not all((BIN / p).is_file() for p in ("Vel2Grid", "Grid2Time", "NLLoc")):
@@ -59,51 +55,41 @@ def save(name, value):
         value, indent=2, ensure_ascii=False, allow_nan=False, default=lambda x: x.item()) + "\n")
 
 
-# --- seis, as scripts/08_nonlinloc.py runs it, with its locator's inputs captured --------------
+# --- seis, as scripts/08_nonlinloc.py runs it ---------------------------------------------------
 tables, cid = load_tables()
 inv = load_inventory()
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
-P = proj.Projection.from_trans("AZIMUTHAL_EQUIDIST WGS-84 41.6 -109.8 0.0")
-DATUM = 1990.0
-model = uuss_model(datum=DATUM)
+TRANS = "AZIMUTHAL_EQUIDIST WGS-84 41.6 -109.8 0.0"
+P = proj.Projection.from_trans(TRANS)
+model = uuss_model()
 rec_ids = tables.origins[tables.origins.preferred & (tables.origins.time >= DETAIL_START)].event_id.tolist()
 rec = tables.select(rec_ids)
 struct = {k: v - hyp["elev"].get(k, 0.0) for k, v in hyp["terms"].items()}
-CODES = [(s, ph, d) for (s, ph), d in struct.items() if d]
-labels = core.channel_table(inv).drop_duplicates(["network", "station", "location"])
-labels = {s: [G.station_label(r.network, r.station, r.location) for r in g.itertuples()]
-          for s, g in labels.groupby("station")}
-DELAYS = [(lab, ph, d) for s, ph, d in CODES for lab in labels.get(s, [])]
+DELAYS = [(s, ph, d) for (s, ph), d in struct.items() if d]
+RUNS = {"terms": DELAYS, "none": []}
+PICKED = set()  # the stations with a pick (below)
 SEARCH = ((121, 121, 69), (-30000.0, -30000.0, -2600.0), (500.0, 500.0, 250.0))
-grids = nll.travel_time_angle_grids(inv, model, projection=P, grid_spacing=250.0, max_depth=30000.0)
-
-captured = []
-_locate = nll_core._locate
-
-
-def capture(*args, **kwargs):
-    captured.append((args, kwargs))
-    return _locate(*args, **kwargs)
+channels = picked_first(inv, rec.picks)
+grids = nll.travel_time_grids(channels, model, grid_spacing=250.0, depth_max=30000.0, angles=True,
+                              settings={"projection": TRANS})
 
 
-nll_core._locate = capture
-try:
-    runs = {name: core.to_tables(nll.locate(rec, inv, grids=grids, search_grid=SEARCH, delays=dl))
-            for name, dl in (("terms", CODES), ("none", []))}
-    picks = rec.picks.merge(rec.arrivals[["pick_id", "phase"]].rename(columns={"pick_id": "resource_id"}), how="left")
-    picks["phase_hint"] = picks["phase_hint"].where(picks["phase_hint"] != "", picks["phase"])
-    ids = rec.events["event_id"]
-    picks = picks.set_index("event_id").loc[ids].reset_index()
-    n = picks.groupby("event_id", sort=False).size()[ids].to_numpy()
-    arrays = nll.locate_arrays(
-        [G.station_label(*c) for c in zip(picks.network, picks.station, picks.location)], picks["phase_hint"].tolist(),
-        times.epoch_seconds(picks["time"]), picks["uncertainty"].fillna(0.05).to_numpy(),
-        np.concatenate([[0], np.cumsum(n)]), grids, SEARCH, projection=P, random_stream=ctables.stream_ids(rec),
-        keep_scatter=True, delays=DELAYS)
-finally:
-    nll_core._locate = _locate
-calls = dict(zip(("terms", "none", "arrays"), captured, strict=True))
-EVENT_IDS = ids.tolist()
+def seis_locate(name, grids_):
+    """seis's locations of a run, with ``grids_``."""
+    # Grid2Time ran for the picked stations only; seis refuses delays of stations without a grid
+    # (they change nothing)
+    delays = [d for d in RUNS[name] if grids_ is grids or d[0] in PICKED]
+    return nll.locate(rec, inv, grids=grids_, delays=delays, settings={"search_grid": SEARCH}).catalog
+
+
+def seis_samples(grids_, seed=0):
+    """Samples of the depth PDFs with the station terms, with ``grids_`` and another seed."""
+    delays = [d for d in DELAYS if grids_ is grids or d[0] in PICKED]
+    return nll.location_samples(rec, inv, grids=grids_, delays=delays, settings={"search_grid": SEARCH, "seed": seed})
+
+
+runs = {name: seis_locate(name, grids) for name in RUNS}
+samples = seis_samples(grids)
 
 # the study's own results (results/nll.pkl), reproduced
 study = pickle.load(open(OUT / "nll.pkl", "rb"))
@@ -116,44 +102,42 @@ def ml_table(t):
 
 
 for name in runs:
-    pd.testing.assert_frame_equal(ml_table(runs[name])[COLS], ml_table(core.to_tables(study["runs"][name]))[COLS])
-for k in ("hypocenter", "rms", "scatter", "scatter_event"):
-    np.testing.assert_array_equal(arrays[k], study["arrays"][k])
-assert study["event_ids"] == EVENT_IDS
+    pd.testing.assert_frame_equal(ml_table(runs[name])[COLS], ml_table(study["runs"][name])[COLS])
+pd.testing.assert_frame_equal(samples, study["samples"])
 
 
 # --- The original on the same inputs -----------------------------------------------------------
-def control(params, stations, search, phase="P", seed=None):
+def control(name, phase="P", seed=0):
     """An NLLoc control file with seis's settings (study 09's, with LOCDELAY and angles)."""
     (_, z0), (dx, _), (ny, nz) = GEOMETRY
-    shape, origin, spacing = search
-    oct_ = params["octree"]
+    shape, origin, spacing = SEARCH
+    d = nll.SETTINGS
     lines = [
-        f"CONTROL 1 {params['seed'] if seed is None else seed}",
-        f"TRANS {P.trans}",
+        f"CONTROL 1 {seed}",
+        f"TRANS {TRANS}",
         "VGOUT ./model/layer", "VGTYPE P", "VGTYPE S",
         f"VGGRID 2 {ny} {nz} 0.0 0.0 {z0 / 1000:.4f} {dx / 1000} {dx / 1000} {dx / 1000} SLOW_LEN",
         *_layer_lines(model, z0 / 1000),
         f"GTFILES ./model/layer ./time/layer {phase}",
         "GTMODE GRID2D ANGLES_YES",
         *(f"GTSRCE {label} LATLON {lat:.6f} {lon:.6f} {depth / 1000:.4f} {elev / 1000:.4f}"
-          for label, (lat, lon, elev, depth) in stations.items()),
+          for label, (lat, lon, elev, depth) in STATIONS.items()),
         "GT_PLFD 1.0e-3 0",
         "LOCSIG seis_studies oracle",
         "LOCFILES ./seis.obs NLLOC_OBS ./time/layer ./loc/seis",
-        "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2 FILENAME_PUBLIC_ID",
-        f"LOCSEARCH OCT {oct_[0]} {oct_[1]} {oct_[2]} {oct_[3] / 1000} {oct_[4]} {params['n_samples']} 0 {int(oct_[5])}",
+        "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2",
+        "LOCSEARCH OCT {} {} {} {} {} {} 0 {}".format(*d["init_num_cells"], d["min_node_size"] / 1000, d["max_num_nodes"],
+                                                      d["num_scatter"], int(d["stop_on_min_node_size"])),
         f"LOCGRID {shape[0]} {shape[1]} {shape[2]} {origin[0] / 1000} {origin[1] / 1000} {origin[2] / 1000} "
         f"{spacing[0] / 1000} {spacing[1] / 1000} {spacing[2] / 1000} PROB_DENSITY SAVE",
-        f"LOCMETH {params['method']} {min(params['max_station_grid_distance'] / 1000, 9999.0)} {params['min_picks']} -1 "
-        f"{params['min_s_picks'] or -1} -1 6 {params['min_station_grid_distance'] / 1000 or -1.0} {int(params['duplicates'] == 'reject')}",
-        f"LOCGAU {params['sigma_time']} {params['correlation_length'] / 1000}",
-        "LOCGAU2 {} {} {}".format(*params["gau2"]),
-        *(f"LOCPHASEID {p} {' '.join(ids_)}" for p, ids_ in params["phase_ids"]),
-        "LOCQUAL2ERR {} {} {} {} {}".format(*params["qual2err"]),
+        f"LOCMETH {d['method']} {min(d['max_dist_sta_grid'] / 1000, 9999.0)} 4 -1 {d['min_num_s_phases'] or -1} -1 6 -1.0 1",
+        f"LOCGAU {d['sigma_time']} {d['corr_len'] / 1000}",
+        "LOCGAU2 0.02 0.05 2.0",
+        *(f"LOCPHASEID {p} {' '.join(ids_)}" for p, ids_ in d["phase_ids"]),
+        "LOCQUAL2ERR 0.1 0.5 1.0 2.0 99999.9",
         "LOCANGLES ANGLES_YES 5",
         # the station terms at full precision (%lf); float() so that a numpy scalar prints as a number
-        *(f"LOCDELAY {label} {ph} 1 {float(d)!r}" for label, ph, d in (params.get("delays") or [])),
+        *(f"LOCDELAY {label} {ph} 1 {float(d_)!r}" for s, ph, d_ in RUNS[name] for label in LABELS.get(s, [])),
     ]
     return "\n".join(lines) + "\n"
 
@@ -165,108 +149,72 @@ def run(work, program, ctl):
     return proc.stdout
 
 
-# the settings the control file states; any other setting must be the default
-STATED = {"projection", "seed", "octree", "n_samples", "method", "max_station_grid_distance", "min_picks",
-          "min_s_picks", "min_station_grid_distance", "duplicates", "sigma_time", "correlation_length", "gau2",
-          "phase_ids", "qual2err", "delays", "keep_scatter"}
-
-
-def params_of(call):
-    args, kwargs = call
-    params = dict(nll.DEFAULTS) | {k: v for k, v in kwargs.items()
-                                   if k not in ("weight", "instrument", "random_stream", "_debug_input_addresses")}
-    assert kwargs.get("weight") is None and kwargs.get("instrument") is None
-    defaults = dict(nll.DEFAULTS)
-    other = {k for k in params if k not in STATED and params[k] != defaults.get(k)}
-    assert not other, f"settings the control file does not state: {sorted(other)}"
-    return params
-
-
-GEOMETRY = nll_core.geometry(grids[0])
-assert all(nll_core.geometry(g) == GEOMETRY for g in grids)
-channels = core.channel_table(inv)
-used = sorted({label for args, _ in calls.values() for label in args[0]})
-STATIONS = {}
-for label in used:
+GEOMETRY = G.geometry(grids[0])
+assert all(G.geometry(g) == GEOMETRY for g in grids)
+with tempfile.TemporaryDirectory() as tmp:  # the picks seis uses, as the original gets them
+    nll.io.write_obs(rec, inv, Path(tmp) / "seis.obs")
+    OBSERVATIONS = (Path(tmp) / "seis.obs").read_text()
+    OBS = nll.io.read_obs(text=OBSERVATIONS)
+STATIONS, LABELS = {}, {}
+for label in sorted(set(OBS["station"])):
     net, sta, loc = label.split("_")
     c = channels[(channels.network == net) & (channels.station == sta)
                  & (channels.location == ("" if loc == "--" else loc))].iloc[0]
     STATIONS[label] = (c.latitude, c.longitude, c.elevation, c.depth)
+    LABELS.setdefault(sta, []).append(label)
+PICKED.update(LABELS)
 
 
 def grids_folder(tmp):
-    """Vel2Grid and Grid2Time (P and S) for every station any call uses."""
+    """Vel2Grid and Grid2Time (P and S) for every station a run uses."""
     work = Path(tmp) / "grids"
     for d in ("model", "time"):
         (work / d).mkdir(parents=True)
-    params = params_of(calls["terms"])
     for ph in ("P", "S"):
-        (work / f"grid_{ph}.in").write_text(control(params, STATIONS, SEARCH, ph))
+        (work / f"grid_{ph}.in").write_text(control("terms", ph))
     run(work, "Vel2Grid", "grid_P.in")
     for ph in ("P", "S"):
         run(work, "Grid2Time", f"grid_{ph}.in")
     return work
 
 
-def nlloc(tmp, name, call, gridwork, seed=None):
-    """NLLoc on a call's arrays, with the grids of ``gridwork``; the located events by index."""
-    args, _ = call
-    station, phase, time, error, offsets = args[:5]
-    params = params_of(call)
-    work = Path(tmp) / f"nll-{name}"
+def nlloc(tmp, name, gridwork, seed=0):
+    """NLLoc's run with the grids of ``gridwork``; the events by id."""
+    work = Path(tmp) / f"nll-{name}-{seed}"
     (work / "loc").mkdir(parents=True)
     (work / "time").symlink_to(gridwork / "time", target_is_directory=True)
-    nll.io.write_obs(station, phase, time, error, offsets, work / "seis.obs",
-                     public_id=[str(i + 1) for i in range(len(offsets) - 1)])
-    (work / "nll.in").write_text(control(params, STATIONS, SEARCH, seed=seed))
+    (work / "seis.obs").write_text(OBSERVATIONS)
+    (work / "nll.in").write_text(control(name, seed=seed))
     run(work, "NLLoc", "nll.in")
     out = {}
     for path in (work / "loc").glob("seis.*.grid0.loc.hyp"):
         if ".sum." in path.name:
             continue
         (h,) = nll.io.read_hyp(path)
-        k = int(h["text"]["PUBLIC_ID"]) - 1
         scat = path.with_suffix(".scat")
         h["scatter"] = nll.io.read_scatter(scat)[1] if scat.exists() else None
-        out[k] = h
+        out[h["text"]["PUBLIC_ID"].strip()] = h
     shutil.rmtree(work)
     return out
 
 
-def seis_arrays(call, grids_, seed=None):
-    """seis's locator on a call's arrays, with ``grids_`` (and another seed)."""
-    args, kwargs = call
-    kw = {k: v for k, v in kwargs.items() if k != "_debug_input_addresses"}
-    if seed is not None:
-        kw["seed"] = seed
-    if grids_ is not grids and kw.get("delays"):
-        # Grid2Time ran for the picked stations only; seis refuses delays of stations it has neither
-        # a pick nor a grid of (they change nothing)
-        kw["delays"] = [d for d in kw["delays"] if d[0] in set(args[0])]
-    return nll.locate_arrays(*args[:5], grids_, args[6], **kw)
-
-
-def located_original(hyps, n_events):
+def located_original(hyps):
     rows = {}
-    for k in range(n_events):
-        h = hyps.get(k)
-        if h is None or h["status"] != "LOCATED":
+    for eid, h in hyps.items():
+        if h["status"] != "LOCATED":
             continue
         v = h["values"]
-        rows[EVENT_IDS[k]] = dict(latitude=v["GEOGRAPHIC.Lat"], longitude=v["GEOGRAPHIC.Long"], depth=v["GEOGRAPHIC.Depth"],
-                                  x=v["HYPOCENTER.x"], y=v["HYPOCENTER.y"], time=h["origin_time"], rms=v["QUALITY.RMS"],
-                                  phases=int(v["QUALITY.Nphs"]), depth_uncertainty=float(np.sqrt(v["STATISTICS.ZZ"])))
+        rows[eid] = dict(latitude=v["GEOGRAPHIC.Lat"], longitude=v["GEOGRAPHIC.Long"], depth=v["GEOGRAPHIC.Depth"],
+                         x=v["HYPOCENTER.x"], y=v["HYPOCENTER.y"], time=h["origin_time"], rms=v["QUALITY.RMS"],
+                         phases=int(v["QUALITY.Nphs"]), depth_uncertainty=float(np.sqrt(v["STATISTICS.ZZ"])))
     return pd.DataFrame(rows).T.infer_objects()
 
 
-def located_seis(out):
-    ok = np.asarray(out["status"]) == 0  # located
-    rows = {}
-    for k in np.flatnonzero(ok):
-        rows[EVENT_IDS[k]] = dict(latitude=out["latitude"][k], longitude=out["longitude"][k],
-                                  depth=out["hypocenter"][k, 2], x=out["hypocenter"][k, 0], y=out["hypocenter"][k, 1],
-                                  time=out["origin_time"][k], rms=out["rms"][k], phases=int(out["used_phase_count"][k]))
-    return pd.DataFrame(rows).T.infer_objects()
+def located_seis(catalog):
+    o = ml_table(catalog)
+    x, y = P.to_xy(o.latitude.to_numpy(), o.longitude.to_numpy())
+    return o[["latitude", "longitude", "depth"]].assign(
+        x=x, y=y, time=times.epoch_seconds(o.time), rms=o.standard_error, phases=o.used_phase_count.astype(int))
 
 
 THEIRS = "seis on the original's grids"
@@ -277,29 +225,28 @@ with tempfile.TemporaryDirectory() as tmp:
     original_grids = [sio.read_grid(h)[0] for h in sorted((gridwork / "time").glob("layer.*.time.hdr"))]
     by_key, seis_by_key = ({(g.attrs["station"], g.attrs["phase"]): g for g in some if g.attrs["grid_type"].startswith("TIME")} for some in (original_grids, grids))
     hyps, tabs = {}, {}
-    for name, call in calls.items():
-        hyps[name] = nlloc(tmp, name, call, gridwork)
-        n_events = len(call[0][4]) - 1
-        tabs[(name, "original")] = located_original(hyps[name], n_events)
-        tabs[(name, "seis")] = located_seis(seis_arrays(call, grids))
-        tabs[(name, THEIRS)] = located_seis(seis_arrays(call, original_grids))
+    for name in RUNS:
+        hyps[name] = nlloc(tmp, name, gridwork)
+        tabs[(name, "original")] = located_original(hyps[name])
+        tabs[(name, "seis")] = located_seis(runs[name])
+        tabs[(name, THEIRS)] = located_seis(seis_locate(name, original_grids))
     # the pdf samples with other seeds: each program's own random draws
-    pdf_runs = {("seis", None): arrays}
+    pdf_runs = {("seis", None): samples}
     for seed in SEEDS:
-        pdf_runs[("seis", seed)] = seis_arrays(calls["arrays"], grids, seed)
-        pdf_runs[("original", seed)] = nlloc(tmp, f"arrays-seed-{seed}", calls["arrays"], gridwork, seed)
-    pdf_runs[("original", None)] = hyps["arrays"]
-    pdf_runs[("seis on the original's grids", None)] = seis_arrays(calls["arrays"], original_grids)
+        pdf_runs[("seis", seed)] = seis_samples(grids, seed)
+        pdf_runs[("original", seed)] = nlloc(tmp, "terms", gridwork, seed)
+    pdf_runs[("original", None)] = hyps["terms"]
+    pdf_runs[("seis on the original's grids", None)] = seis_samples(original_grids)
     # each pick's travel time from both programs' grids at the original's hypocentres (terms run)
-    args = calls["terms"][0]
     pick_times = []
-    for k, h in hyps["terms"].items():
-        if h["status"] != "LOCATED":
+    for k, eid in enumerate(OBS["public_id"]):
+        h = hyps["terms"].get(eid)
+        if h is None or h["status"] != "LOCATED":
             continue
         v = h["values"]
-        for j in range(args[4][k], args[4][k + 1]):
-            key = (args[0][j], "S" if args[1][j].startswith("S") else "P")
-            pick_times.append(dict(event_id=EVENT_IDS[k], station=key[0], phase=key[1],
+        for j in range(OBS["offsets"][k], OBS["offsets"][k + 1]):
+            key = (OBS["station"][j], "S" if OBS["phase"][j].startswith("S") else "P")
+            pick_times.append(dict(event_id=eid, station=key[0], phase=key[1],
                                    seis_s=float(G.travel_time(seis_by_key[key], v["HYPOCENTER.x"], v["HYPOCENTER.y"], v["HYPOCENTER.z"])),
                                    original_s=float(G.travel_time(by_key[key], v["HYPOCENTER.x"], v["HYPOCENTER.y"],
                                                                    v["HYPOCENTER.z"]))))
@@ -317,7 +264,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 # --- Event by event -----------------------------------------------------------------------------
 rows = []
-for name in calls:
+for name in RUNS:
     o = tabs[(name, "original")]
     for mine in COMPARISONS:
         s = tabs[(name, mine)]
@@ -367,7 +314,7 @@ def page_numbers(terms, none):
 
 
 def pdf_numbers(samples):
-    """The page's pdf statistics (scripts/09_location_figures.py) from (event index, depths) pairs."""
+    """The page's pdf statistics (scripts/09_location_figures.py) from (event, depths) pairs."""
     q = []
     for _, z in samples:
         q.append((*np.percentile(z, [16, 50, 84]), np.mean((z > MINE_BSL - 500) & (z < MINE_BSL + 500))))
@@ -378,13 +325,13 @@ def pdf_numbers(samples):
                 events_z84_above_sea_level=int((q.z84 < 0).sum()))
 
 
-def samples_seis(out):
-    ev = np.asarray(out["scatter_event"])
-    return [(k, out["scatter"][ev == k, 2]) for k in np.unique(ev)]
+def samples_seis(table):
+    return list(table.groupby("event_id").depth)
 
 
 def samples_original(hyps_):
-    return [(k, h["scatter"][:, 2]) for k, h in sorted(hyps_.items()) if h["scatter"] is not None and len(h["scatter"])]
+    """The depths of each located event (seis draws samples of no others)."""
+    return [(k, h["scatter"][:, 2]) for k, h in sorted(hyps_.items()) if h["status"] == "LOCATED"]
 
 
 summary = {prog: page_numbers(tabs[("terms", prog)], tabs[("none", prog)]) for prog in ("seis", "original")}
@@ -400,8 +347,8 @@ assert (s["none_events"], s["none_depth_m_bsl_median"], s["none_rms_s_median"]) 
     checks["nonlinloc"]["none"]["rms_s_median"])
 pdf = []
 for (prog, seed), out in pdf_runs.items():
-    samples = samples_original(out) if prog == "original" else samples_seis(out)
-    pdf.append(dict(program=prog, seed="study" if seed is None else seed, **pdf_numbers(samples)))
+    drawn = samples_original(out) if prog == "original" else samples_seis(out)
+    pdf.append(dict(program=prog, seed="study" if seed is None else seed, **pdf_numbers(drawn)))
 pdf = pd.DataFrame(pdf)
 pdf.to_csv(OUT / "oracle_nonlinloc_pdf.csv", index=False)
 mine = pdf[(pdf.program == "seis") & (pdf.seed == "study")].iloc[0]
@@ -465,7 +412,7 @@ PDF_COLS = ("width68_m_median", "median_depth_below_surface_m", "prob_within_500
 pdf_spread = {col: {prog: spread(prog, col) for prog in ("seis", "original")} for col in PDF_COLS}
 overlap = {col: bool(r["seis"][0] <= r["original"][1] and r["original"][0] <= r["seis"][1]) for col, r in pdf_spread.items()}
 report = dict(
-    control=control_text, delays=len(params_of(calls["terms"]).get("delays") or []), stations=len(STATIONS),
+    control=control_text, delays=sum(line.startswith("LOCDELAY") for line in control_text), stations=len(STATIONS),
     comparisons=comparisons, tolerances=tolerances,
     pick_times=dict(picks=len(pt), largest_s=float((pt.seis_s - pt.original_s).abs().max()),
                     median_abs_s=float((pt.seis_s - pt.original_s).abs().median()),

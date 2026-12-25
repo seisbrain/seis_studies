@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f  # the seis that is installed
+SEIS_COMMIT=e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c  # the seis that is installed
 mkdir -p data results fig
 
 $PY scripts/01_fetch.py      # data/{stations.xml,figshare,catalogs,model_events,records}/: skips what is there
@@ -22,8 +22,8 @@ $PY scripts/05_compare.py    # results/{days,ways,min_picks_after,losses,by_magn
 $PY scripts/06_extra.py      # results/{kept_out,magnitude_shift}.csv
 $PY scripts/07_velocity.py   # results/{velocity,velocity_runs}.csv
 $PY scripts/08_figures.py    # fig/
-$PY scripts/09_held_velocities.py  # results/held_velocities.csv: a fault of seis, repaired since
-$PY scripts/10_known_model.py  # results/known_model.csv: made-up times in the published model, inverted like the picks
+$PY scripts/09_known_model.py  # results/known_model.csv: made-up times in the published model, inverted like the picks
+$PY scripts/10_recipes.py    # results/recipes.csv: which records the classic pickers need
 
 # The oracles: SeisBench, PyOcto, Hypoinverse, NonLinLoc, GrowClust and HypoDD on the inputs that seis got.
 $PY scripts/40_oracles.py    # results/oracles.json

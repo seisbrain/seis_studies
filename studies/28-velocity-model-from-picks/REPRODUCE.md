@@ -2,19 +2,19 @@
 
 These are the scripts and the environment record of the case study at https://seisbrain.github.io/seis_studies/studies/28-velocity-model-from-picks/. The scripts make all data.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830" matplotlib scipy ttcrpy==1.6.0 pyproj
+   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" matplotlib scipy ttcrpy==1.6.0 pyproj
    ```
 
 2. Build the original programs the study compares seis with, from the seis sources at the same commit. They vendor Hypoinverse and NonLinLoc; VELEST is downloaded from ETH Zurich (this needs CMake, Ninja, gfortran and a C compiler):
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src checkout 74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830
+   git -C seis-src checkout e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c
    SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    export SEIS_SOURCE="$PWD/seis-src"

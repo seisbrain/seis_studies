@@ -6,11 +6,11 @@ and `xfac`:
 
 The first version of the check failed. It had no quiet time around the traces, kept the attenuation and
 compared with QSEIS at 2 km too. The limits are those of that version. Not checked: layered models nearer
-than 5 km, and the sampling rate and `max_frequency` of ISOLA's stores (user.py, 07_stated_errors.py).
+than 5 km, and the sampling rate and `frequency_max` of ISOLA's stores (user.py).
 
 - `whole space`: seis's hspec96 against the exact formula, near the source;
 - `store`: seis's hspec96 in the user's model, at depths of trial sources, one of them at the top of a
-  layer (15 km), against another method, QSEIS, as seis has it (`greens.qseis`); `true store` the same
+  layer (15 km), against another method, QSEIS, as seis has it (`synthetic.qseis`); `true store` the same
   in the true model (2 and 16 km), for 07_stated_errors.py. Both without attenuation, as hspec96's
   slows low frequencies down and QSEIS's does not. From 5 km on;
 - `records`: the original hspec96 in the true model, at depths of true events (the shallowest of the
@@ -35,9 +35,10 @@ from scipy.signal import butter, sosfiltfilt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
+import seis  # noqa: E402
 import seismograms as sg  # noqa: E402
 import user  # noqa: E402
-from seis import greens  # noqa: E402
+from seis import synthetic  # noqa: E402
 from seis.test.reference import hspec96 as original  # noqa: E402
 
 ALLOWED, ALLOWED_START = 3.0, 1.0  # %
@@ -52,13 +53,13 @@ HIGHEST = 0.6  # Hz: four times the highest frequency that is used
 
 
 def layered(layers, attenuation=True):
-    n = len(layers["depth"])
+    n = len(layers["depth_min"])
     return user.model(layers if attenuation else layers | dict(qp=[np.inf] * n, qs=[np.inf] * n))
 
 
 def from_store(engine, model, depth, distances=DISTANCES, **settings):
     """(distance, component of sg.NAMES, time) at `TIMES`, and the first samples in %."""
-    block = engine.compute(model, source_depths=[depth], distances=distances, sampling_rate=RATE, duration=60.0, max_frequency=HIGHEST, components=sg.NAMES, settings=settings)[0]
+    block = engine.compute(model, source_depths=[depth], distances=distances, sampling_rate=RATE, duration=60.0, frequency_max=HIGHEST, components=sg.NAMES, settings=settings)[0]
     data, t0, last = np.asarray(block.data)[0, 0].astype(float), block.get_array("t0")[0, 0], block.get_array("static")[0, 0]
     lag = np.arange(data.shape[-1]) / RATE
     traces = np.array([[np.interp(TIMES, t + lag, trace, left=0.0, right=end) for trace, end in zip(one, ends)] for t, one, ends in zip(t0, data, last)])
@@ -120,17 +121,17 @@ def compare(what, depth, ours, start, theirs, distances=DISTANCES):
 
 
 def main():
-    space = user.velocity.layered_model([0.0], [SPACE["vp"]], [SPACE["vs"]], density=[SPACE["density"]], qp=[np.inf], qs=[np.inf])
+    space = seis.LayeredModel(depth_min=[0.0], vp=[SPACE["vp"]], vs=[SPACE["vs"]], density=[SPACE["density"]], qp=[np.inf], qs=[np.inf])
     near = DISTANCES[:4]
     for depth in (1e3, 2e3, 5e3):
-        ours, start = from_store(greens.hspec96, space, depth, near, top_boundary="halfspace")
+        ours, start = from_store(synthetic.hspec96, space, depth, near, top_boundary="halfspace")
         add("whole space", depth, near, start, [np.nan] * len(near), [max(apart(x, y) for x, y in zip(seen(a), exact(depth, d))) for a, d in zip(ours, near)])
     for what, layers in (("store", case.TEXTBOOK), ("true store", case.LAYERS)):
         for depth in TRIAL_DEPTHS[what]:
-            (ours, start), (theirs, _) = (from_store(e, layered(layers, attenuation=False), depth, DISTANCES[1:]) for e in (greens.hspec96, greens.qseis))
+            (ours, start), (theirs, _) = (from_store(e, layered(layers, attenuation=False), depth, DISTANCES[1:]) for e in (synthetic.hspec96, synthetic.qseis))
             compare(what, depth, ours, start, theirs, DISTANCES[1:])
     for depth in TRUE_DEPTHS:
-        compare("records", depth, *from_original(depth), from_store(greens.hspec96, layered(case.LAYERS), depth)[0])
+        compare("records", depth, *from_original(depth), from_store(synthetic.hspec96, layered(case.LAYERS), depth)[0])
     table = pd.DataFrame(rows)
     table["allowed"], table["allowed_start"] = ALLOWED, np.where(table.traces_of == "records", np.nan, ALLOWED_START)
     table.to_csv(Path(__file__).resolve().parents[1] / "results" / "low_frequencies.csv", index=False, float_format="%.3g")

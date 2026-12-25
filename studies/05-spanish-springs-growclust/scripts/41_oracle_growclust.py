@@ -44,14 +44,15 @@ def save(name, value):
 events = grow.io.read_evlist_inputs(files / "evlist.txt", fmt=1)
 stations = grow.io.read_stlist_inputs(files / "stlist.txt", fmt=1)
 dt = grow.io.read_xcordat_inputs(files / "xcordata.txt", tdif_fmt=12)
-settings = dict(vp_vs_ratio=1.732, min_ray_parameter=0, min_depth=0, max_depth=26000, depth_spacing=1000,
-                min_distance=0, max_distance=200000, distance_spacing=2000, min_cc=0.6, max_pair_station_distance=80000,
-                max_rms=0.2, min_pair_cc=0, min_cc_keep=0, min_good=0, p_only=False, n_bootstrap=0)
+options = dict(min_good_cc=0.6, max_rms=0.2, min_obs=0, n_bootstrap=0,
+               settings=dict(rpsavgmin=0, delmax=80000, rayparam_min=0, tt_dep1=26000, tt_ddep=1000,
+                             tt_del1=200000, tt_ddel=2000))
 
 
-def seis_run(model_file):
-    model = sio.read_velocity_model(model_file, format="growclust.vzmodel", datum=0, vp_vs_ratio=1.732)
-    return grow.relocate_tables(events, stations, model, differential_times=dt, **settings).set_index("event_id")
+def seis_run(model_file, **ratio):  # vzfine.txt has S velocities, vzmodel.txt has zeros
+    model = sio.read_velocity_model(model_file, "growclust.vzmodel", **ratio)
+    relocated = grow.relocate(events, stations, model, differential_times=dt, **options).catalog
+    return relocated.origins.query("preferred").set_index("event_id")
 
 
 # --- The original, and its double-precision build, in copies of the example folder ------------
@@ -97,13 +98,13 @@ with tempfile.TemporaryDirectory() as tmp:
     shutil.copy(o1 / "TT/vzfine.txt", OUT / "oracle_vzfine.txt")  # kept with the run (not committed)
     sols = {"original": grow.io.read_catalog(o1 / "OUT/out.growclust_cat").set_index("event_id"),
             "original_f64": grow.io.read_catalog(o2 / "OUT/out.growclust_cat").set_index("event_id"),
-            "seis": seis_run(files / "vzmodel.txt"),
+            "seis": seis_run(files / "vzmodel.txt", vp_vs_ratio=1.732),
             "seis_rounded_model": seis_run(o1 / "TT/vzfine.txt")}
 
-study = pd.read_csv(OUT / "membership.csv", index_col=0)
-study.index = study.index.astype(sols["seis"].index.dtype)
+study = pd.read_csv(OUT / "membership.csv", dtype={"event_id": str}).set_index("event_id")
 for k in ("latitude", "longitude", "depth", "cluster"):  # the same seis, the same result
-    assert np.array_equal(sols["seis"].loc[study.index, k].to_numpy(), study[k].to_numpy()), k
+    assert np.array_equal(sols["seis"].loc[study.index, k].to_numpy(), study[k].to_numpy(),
+                          equal_nan=True), k
 
 
 def offsets(a, b):
@@ -123,7 +124,7 @@ pairs = {  # key: (label, seis or original, compared with)
     "f64": ("seis / double-precision original", "seis", "original_f64"),
     "both": ("seis with the rounded model / double-precision original", "seis_rounded_model", "original_f64"),
     "original": ("double-precision original / original", "original_f64", "original")}
-WORST = sols["seis"].index.dtype.type(1043388)  # the study's largest vertical difference
+WORST = "1043388"  # the study's largest vertical difference
 rows, cdf = [], []
 for key, (label, x, y) in pairs.items():
     a, b = sols[x], sols[y].loc[sols[x].index]
@@ -140,7 +141,6 @@ for key, (label, x, y) in pairs.items():
     only = set().union(*ca) ^ set().union(*cb)  # relocated (in a cluster of two or more) by one only
     rows.append(dict(key=key, pair=label, events=len(a), relocated=sum(map(len, ca)), relocated_other=sum(map(len, cb)),
                      same_clusters=sum(c in cb for c in ca), clusters=len(ca), main_common=len(common),
-                     same_cluster_numbers=int((a.cluster == b.cluster).sum()),
                      same_printed_position=int(printed.sum()),
                      same_printed_position_relocated=int(printed[sorted(set().union(*ca) & set().union(*cb))].sum()),
                      relocated_by_one_only=" ".join(map(str, sorted(only))),

@@ -38,7 +38,7 @@ def main():
     found = pd.read_parquet(ROOT / "data" / "measured.parquet")
     found["records"] = found.case.str.removesuffix("_100").str.removesuffix("_plain")
     found = found.merge(days.rename(columns={"case": "records", "day": "draw"}), on=["records", "patch"])
-    found["found"], found["stated"], found["max_dvv"] = 100 * found.dvv, 100 * found.dvv_error, 100 * found.max_dvv
+    found["found"], found["stated"], found["max_dvv"] = 100 * found.dvv, 100 * found.dvv_uncertainty, 100 * found.max_dvv
 
     # how alike a day and the reference are where they are compared
     found["alike"] = found.cc.fillna(found.coherence)
@@ -115,7 +115,7 @@ def main():
 
     # the layer: which part of its change comes out
     true = pd.read_csv(RESULTS / "layer_truth.csv")
-    keys = ["freqmin", "freqmax", "lag_from", "lag_to"]
+    keys = ["frequency_min", "frequency_max", "lag_from", "lag_to"]
     a = found[found.case == "layer"].merge(true, on=["event", *keys])
     a["truth"] = a.part * 100 * case.LAYER
     a["error"] = a.found - a.truth

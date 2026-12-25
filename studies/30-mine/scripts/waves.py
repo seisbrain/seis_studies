@@ -16,8 +16,8 @@ import numpy as np
 import pandas as pd
 
 import case
-import seis.simulate.specfem2d as sf2
-from seis.core import velocity
+import seis
+import seis.synthetic.specfem2d as sf2
 from seis.test.reference.specfem2d import core as original  # (writes its files and runs it)
 
 WAVES = Path(__file__).resolve().parents[1] / "data" / "waves"
@@ -53,12 +53,12 @@ def mesh(highest, panel=True, reach=(-1300.0, 1300.0), bottom=800.0):
     """
     t = case.LAYERS
     p = case.PANEL
-    seam = t[t.depth < p["roof"]].iloc[-1]
-    rows = pd.concat([t, pd.DataFrame([seam, seam]).assign(depth=[p["roof"], p["floor"]])]).sort_values("depth")
-    model = velocity.layered_model(rows.depth, rows.vp, rows.vs, density=rows.density)
+    seam = t[t.depth_min < p["roof"]].iloc[-1]
+    rows = pd.concat([t, pd.DataFrame([seam, seam]).assign(depth_min=[p["roof"], p["floor"]])]).sort_values("depth_min")
     x, roof, floor = p["half_x"], p["roof"], p["floor"]
-    empty = [sf2.body([-x, x, x, -x], [roof, roof, floor, floor])] if panel else []
-    return sf2.mesh(sf2.section(model, x=reach, max_depth=bottom, bodies=empty), max_frequency=highest)
+    empty = pd.DataFrame({"x": [-x, x, x, -x], "depth": [roof, roof, floor, floor]})
+    model = seis.SectionModel(seis.LayeredModel(**rows), cavities=[empty] if panel else [])
+    return sf2.mesh(model, x_min=reach[0], x_max=reach[1], depth_max=bottom, frequency_max=highest)
 
 
 def run(m, x, depth, at, receivers, *, frequency, duration, rate, sh=False, by="original"):

@@ -46,11 +46,11 @@ def arrivals(table):
     rows = []
     for e in table.itertuples():
         tensor = moment_tensor(e.strike, e.dip, e.rake)
-        at = np.searchsorted(case.LAYERS["depth"], e.depth, side="left") - 1
+        at = np.searchsorted(case.LAYERS["depth_min"], e.depth, side="left") - 1
         for s in case.STATIONS.itertuples():
             east, north = s.x - e.x, s.y - e.y
             distance, azimuth = np.hypot(east, north), np.degrees(np.arctan2(east, north)) % 360
-            takeoff, _, name = rays.first(case.LAYERS["depth"], case.LAYERS["vp"], e.depth, distance)
+            takeoff, _, name = rays.first(case.LAYERS["depth_min"], case.LAYERS["vp"], e.depth, distance)
             p, sh = radiation(tensor, azimuth, takeoff)
             rows.append((e.event, s.station, distance, azimuth, takeoff, name, p, np.log10((_VP[at] / _VS[at]) ** 3 * sh / abs(p))))
     return pd.DataFrame(rows, columns=["event", "station", "distance", "azimuth", "takeoff", "wave", "p", "log_ratio"])

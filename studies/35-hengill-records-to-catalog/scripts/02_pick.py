@@ -14,7 +14,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import records  # noqa: E402
 import seis  # noqa: E402
-from case import CLASSIC, DAYS, MEASURED, NETWORKS, span  # noqa: E402
+from case import DAYS, GUIDE, MEASURED, NEAR, NETWORKS, RAW, RECIPES, SEARCH, span  # noqa: E402
 from seis import pick  # noqa: E402
 
 
@@ -32,27 +32,29 @@ def networks(waveforms, zero):
             yield f"{name}, half speed", normal  # 100 samples a second or fewer: at half speed too few are left
         else:
             found = pick.model_pick(seis.Spool([slow(p, zero) for p in waveforms]), model)
-            for column in ("time", "start_time", "end_time"):
+            for column in ("time", "time_min", "time_max"):
                 found[column] = zero + (found[column] - zero) / 2
             yield f"{name}, half speed", found
 
 
 def classic(waveforms):
-    """FilterPicker, and AR-AIC on windows around its picks, as in the guide of seis.pick; changed, AR-AIC gets
-    another band, and its picks are refined or not."""
+    """FilterPicker, AR-AIC on windows around its picks, and `refine`, with the records that RECIPES gives to each."""
     # a record broken off for a moment leaves pieces of a second or less, which cannot be tapered
-    vertical = seis.Spool([p for p in waveforms.select(channel="*Z") if (c := p.get_coord("time")).max() - c.min() > np.timedelta64(10, "s")])
-    if not len(vertical):
+    raw = seis.Spool([p for p in waveforms if (c := p.get_coord("time")).max() - c.min() > np.timedelta64(10, "s")])
+    if not len(raw.select(channel="*Z")):
         return
-    band = vertical.detrend("time").taper(time=(1.0, "s")).pass_filter(time=(2.0, 20.0), zerophase=False)
-    found = pick.filterpicker(band)
-    yield "FilterPicker", found
+    copies = {band: raw.detrend("time").taper(time=(1.0, "s")).pass_filter(time=band, zerophase=False).load()
+              for band in {b for recipe in RECIPES.values() for b in recipe if b}}
+    copies[RAW] = raw
+    found = {band: pick.filterpicker(copies[band]) for band in (GUIDE, NEAR)}
+    yield "FilterPicker", found[GUIDE]
     before, after = pd.Timedelta("10s"), pd.Timedelta("30s")
-    windows = seis.Spool([w for p in found.itertuples() for w in waveforms.select(time=(p.time - before, p.time + after))])
-    for name, (options, refined) in CLASSIC.items():
-        if len(found):
-            both = pick.ar_aic(windows, **options).drop_duplicates(["network", "station", "phase_hint", "time"])
-            yield name, pick.refine(waveforms, both) if refined else both
+    for name, (first, second, last) in RECIPES.items():
+        if len(found[first]):
+            windows = seis.Spool([w for p in found[first].itertuples() for w in copies[second].select(time=(p.time - before, p.time + after))])
+            both = pick.ar_aic(windows, **SEARCH[first])
+            both = both if last is None else pick.refine(copies[last], both)
+            yield name, both.drop_duplicates(["network", "station", "phase_hint", "time"])
 
 
 said = []

@@ -28,9 +28,10 @@ import numpy as np
 import pandas as pd
 from obspy import UTCDateTime
 from obspy.geodetics import gps2dist_azimuth
+import seis
+from seis import core
 import seis.io as sio
 import seis.locate.nonlinloc as nll
-from seis.core import velocity
 
 STUDY = Path(__file__).resolve().parents[1]
 ROOT = STUDY / "data" / "nonlinloc"
@@ -82,73 +83,79 @@ def hyp_lines(path):
 def seis_inputs():
     """As scripts/01_peaks.py reads them."""
     control = ROOT / CONTROL
-    c = nll.io.read_control_inputs(control, root=ROOT)
-    files = dict(nll.io.read_control(control, root=ROOT))
-    p = nll.io.read_obs_inputs(ROOT / files["LOCFILES"]["obs_files"], qual2err=c["qual2err"], phase_ids=c["phase_ids"])
-    layers = c["layers"]
-    model = velocity.layered_model(*layers[:, [0, 1, 3]].T)
-    rows = []
-    for keyword, f in nll.io.read_control(ROOT / "obs/station_coordinates.txt"):
-        if keyword == "GTSRCE":
-            net, sta, loc = f["label"].split("_")
-            lat, lon, d, e = f["coordinates"]
-            rows.append((net, sta, loc.replace("--", ""), lat, lon, d * 1000, e * 1000))
-    stations = pd.DataFrame(rows, columns="network station location latitude longitude depth elevation".split())
-    return c, p, model, stations
+    inputs = nll.io.read_inputs(control, root=ROOT)
+    # The control file's LAYER statements: depths in km, velocities in km/s
+    layers = 1000 * pd.DataFrame([f for key, f in nll.io.read_control(control, root=ROOT) if key == "LAYER"])[["depth", "vp", "vs"]]
+    return inputs, seis.LayeredModel(depth_min=layers.depth, vp=layers.vp, vs=layers.vs)
 
 
-def locate(c, p, grids, **change):
+def labels(picks):
+    """The stations of picks as the observation file names them."""
+    full = picks.network + "_" + picks.station + "_" + picks.location.replace("", "--")
+    return picks.station.where(picks.network == "", full)
+
+
+def locate(inputs, grids, **change):
+    """The new origins, one row for each event of the file, and their arrivals with station and pick time."""
+    inputs = inputs | dict(settings=inputs["settings"] | change)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return nll.locate_arrays(**p, grids=grids, **(c["locate"] | change))
+        catalog = nll.locate(**inputs, grids=grids).catalog
+    picks = catalog.picks
+    picks = pd.DataFrame(dict(pick_id=picks.resource_id, label=labels(picks), time=core.times.epoch_seconds(picks.time).round(4)))
+    origins = catalog.origins.query("preferred").set_index("event_id").reindex(catalog.events.event_id)
+    arrivals = catalog.arrivals.merge(picks, on="pick_id")
+    return origins.reset_index(), arrivals
 
 
-def compare(events, out, p, label):
-    """seis's result `out` against the original's hyp events, block by block."""
+def compare(events, found, label):
+    """seis's origins and arrivals against the original's hyp events, block by block."""
+    origins, arrivals = found
     rows = []
-    for i, h in enumerate(events):
+    for (i, h), o in zip(enumerate(events), origins.itertuples()):
         v = h["values"]
         lat, lon, depth = v["GEOGRAPHIC.Lat"], v["GEOGRAPHIC.Long"], v["GEOGRAPHIC.Depth"]
         ph = h["phases"]
         used_o = {(s, t) for s, t, w in zip(ph["station"], np.round(ph["time"], 4), ph["weight"]) if w > 0}
-        sel = out["arrival_event"] == i
-        used_s = {(p["station"][k], round(float(p["time"][k]), 4)) for k in out["arrival_pick"][sel]}
+        a = arrivals[arrivals.event_id == o.event_id]
+        used_s = set(zip(a.label, a.time))
         rows.append(dict(
-            comparison=label, block=i + 1, status=nll.STATUS[out["status"][i]],
-            horizontal_m=gps2dist_azimuth(lat, lon, out["latitude"][i], out["longitude"][i])[0],
-            depth_m=out["hypocenter"][i, 2] - depth, depth_original_km=depth / 1000,
-            depth_seis_km=out["hypocenter"][i, 2] / 1000, depth_sd_original_km=np.sqrt(v["STATISTICS.ZZ"]) / 1000,
-            origin_time_s=out["origin_time"][i] - h["origin_time"],
-            rms_s=out["rms"][i] - v["QUALITY.RMS"], phases_original=int(v["QUALITY.Nphs"]),
-            phases_seis=int(out["used_phase_count"][i]), same_phases_used=used_o == used_s))
+            comparison=label, block=i + 1, status="located" if pd.notna(o.depth) else "not located",
+            horizontal_m=gps2dist_azimuth(lat, lon, o.latitude, o.longitude)[0],
+            depth_m=o.depth - depth, depth_original_km=depth / 1000,
+            depth_seis_km=o.depth / 1000, depth_sd_original_km=np.sqrt(v["STATISTICS.ZZ"]) / 1000,
+            origin_time_s=core.times.epoch_seconds(o.time) - h["origin_time"],
+            rms_s=o.standard_error - v["QUALITY.RMS"], phases_original=int(v["QUALITY.Nphs"]),
+            phases_seis=int(o.used_phase_count), same_phases_used=used_o == used_s))
     return rows
 
 
-def residuals(events, out, p):
+def residuals(events, found):
     """Largest |difference| of the used phases' residuals (s), matched by station and time."""
+    origins, arrivals = found
     worst = 0.0
-    for i, h in enumerate(events):
+    for h, event in zip(events, origins.event_id):
         ph = h["phases"]
         ref = {(s, round(float(t), 4)): r for s, t, r, w in zip(ph["station"], ph["time"], ph["residual"], ph["weight"]) if w > 0}
-        sel = np.flatnonzero(out["arrival_event"] == i)
-        for j in sel:
-            k = out["arrival_pick"][j]
-            worst = max(worst, abs(out["arrival_residual"][j] - ref[(p["station"][k], round(float(p["time"][k]), 4))]))
+        for a in arrivals[arrivals.event_id == event].itertuples():
+            worst = max(worst, abs(a.time_residual - ref[a.label, a.time]))
     return worst
 
 
 # seis as the study ran it, before any original runs: the same results, block by block
-c, p, model, stations = seis_inputs()
-grids = nll.travel_time_grids(stations, model, projection=c["projection"], phases=["P"], grid_spacing=1000,
-                              max_distance=400000, top=-5000, max_depth=100000)
-seis = locate(c, p, grids)
+inputs, model = seis_inputs()
+grids = nll.travel_time_grids(inputs["stations"], model, phases=["P"], grid_spacing=1000, depth_min=-5000,
+                              depth_max=100000, settings=dict(projection=inputs["settings"]["projection"]))
+grids = [g.select(distance=(0, 400000)) for g in grids]  # as the control's grids
+found = locate(inputs, grids)
+origins = found[0]
 study = pd.read_csv(OUT / "peaks.csv")
-assert [nll.STATUS[x] for x in seis["status"]] == study.status.tolist()
-for column, values in (("latitude", seis["latitude"]), ("longitude", seis["longitude"]),
-                       ("depth_km", seis["hypocenter"][:, 2] / 1000), ("rms", seis["rms"])):
+assert origins.depth.notna().tolist() == study.status.eq("located").tolist()
+for column, values in (("latitude", origins.latitude), ("longitude", origins.longitude),
+                       ("depth_km", origins.depth / 1000), ("rms", origins.standard_error)):
     assert np.array_equal(values, study[column]), column
 # the study wrote origin times as text, to the microsecond
-assert all(abs(t - float(UTCDateTime(u))) < 1e-6 for t, u in zip(seis["origin_time"], study.time))
+assert all(abs(UTCDateTime(ns=t.value) - UTCDateTime(u)) < 1e-6 for t, u in zip(origins.time, study.time))
 
 report, rows = {"program": {}}, []
 with tempfile.TemporaryDirectory() as tmp:
@@ -173,8 +180,8 @@ with tempfile.TemporaryDirectory() as tmp:
     report["files"] = files
 
     # 2. seis as the study ran it (checked above), against the original
-    rows += compare(original, seis, p, "seis / original here (the oracle)")
-    rows += compare(bundled, seis, p, "seis / bundled files (the study)")
+    rows += compare(original, found, "seis / original here (the oracle)")
+    rows += compare(bundled, found, "seis / bundled files (the study)")
 
     # 3. The travel times: seis's grids against Grid2Time's, at every node of the 2D grids
     tt = []
@@ -193,9 +200,9 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # 4. seis's locator on Grid2Time's grids
     original_grids = [sio.read_grid(h)[0] for h in sorted((work / "time").glob("layer.P.*.time.hdr"))]
-    on_original = locate(c, p, original_grids)
-    rows += compare(original, on_original, p, "seis on the original's grids / original here")
-    report["residuals_on_original_grids_largest_s"] = residuals(original, on_original, p)
+    on_original = locate(inputs, original_grids)
+    rows += compare(original, on_original, "seis on the original's grids / original here")
+    report["residuals_on_original_grids_largest_s"] = residuals(original, on_original)
 
     # 5. Other seeds: the original (NLLoc on the same grids) and seis
     text = (ROOT / CONTROL).read_text()
@@ -206,10 +213,10 @@ with tempfile.TemporaryDirectory() as tmp:
         ev = hyp_events(w / "loc")
         geo = [[e["values"][k] for k in ("GEOGRAPHIC.Lat", "GEOGRAPHIC.Long", "GEOGRAPHIC.Depth")] + [e["origin_time"]] for e in ev]
         ref = [[e["values"][k] for k in ("GEOGRAPHIC.Lat", "GEOGRAPHIC.Long", "GEOGRAPHIC.Depth")] + [e["origin_time"]] for e in original]
-        s = locate(c, p, grids, seed=seed)
+        s, _ = locate(inputs, grids, seed=seed)
         seeds[seed] = dict(original_same_maximum_likelihood=geo == ref,
-                           seis_same_maximum_likelihood=bool(np.array_equal(s["hypocenter"], seis["hypocenter"])
-                                                             and np.array_equal(s["origin_time"], seis["origin_time"])))
+                           seis_same_maximum_likelihood=bool(
+                               s[["latitude", "longitude", "depth", "time"]].equals(origins[["latitude", "longitude", "depth", "time"]])))
     report["seeds"] = seeds
 
 table = pd.DataFrame(rows)

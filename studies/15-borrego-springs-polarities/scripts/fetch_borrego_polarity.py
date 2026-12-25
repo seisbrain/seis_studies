@@ -1,13 +1,13 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""Story 13 data: first-motion polarities of the 2016 Mw 5.2 Borrego Springs aftershocks.
+"""First-motion polarities of the 2016 Mw 5.2 Borrego Springs sequence.
 
 Reference mechanisms: SCSN HASH catalog for 2016 (Yang, Hauksson & Shearer 2012 method;
 file sc2016_hash_ABCD_so.focmec.scedc from SCEDC). Selection: 2016-06-10T08:00 to
 2016-06-13T00:00, within 15 km of 33.43 N 116.44 W, quality A or B, M >= 1.5 and >= 15 P
-first motions. Fetches the mechanism file, each event's QuakeML with analyst picks (SCEDC
+first motions. Fetches the mechanism file, each event's QuakeML with picks (SCEDC
 FDSN), the vertical channel of every P-picked instrument from 10 s before to 30 s after the
-origin, and StationXML with responses. Run: python -I fetch.py OUTDIR
+origin, and StationXML with responses. Run: python -I scripts/fetch_borrego_polarity.py OUTDIR
 """
 import json
 import math

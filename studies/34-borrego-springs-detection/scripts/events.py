@@ -21,11 +21,6 @@ def load(name):
     return pickle.loads((MEASURED / "detections" / f"{name}.pkl").read_bytes())
 
 
-@functools.cache
-def network_ids():
-    return frozenset(known().events.event_id)
-
-
 def judged(table):
     """The events, sorted by time, without the hour that was seen before the rules were written."""
     inside = (table.time >= BEFORE) & (table.time < END) & ~((table.time >= SEEN[0]) & (table.time < SEEN[1]))
@@ -36,7 +31,7 @@ def network():
     """The network's events with their magnitudes and the number of detection stations with a P pick."""
     t = known()
     out = t.origins.query("preferred")[["event_id", "time"]].copy()
-    size = t.magnitudes.drop_duplicates("event_id").set_index("event_id").mag
+    size = t.magnitudes.drop_duplicates("event_id").set_index("event_id").magnitude
     codes = [s.split(".")[1] for s in DETECT]
     picks = t.picks[(t.picks.phase_hint == "P") & t.picks.station.isin(codes)].groupby("event_id").station.nunique()
     return judged(out.assign(magnitude=out.event_id.map(size), picked=out.event_id.map(picks).fillna(0).astype(int)))
@@ -60,9 +55,9 @@ def runs(way, half=None):
         return {"found": [p[p.moved == 0]], "moved": [p[p.moved == i + 1] for i in range(len(APART))], "reversed": [r]}
     if half:
         part = f"half {half[0]}"
-        return {"found": [of_seis(kept[part], "days", together)]} if part in kept else None
+        return {"found": [of_seis(kept[part], "days", together, half[0])]} if part in kept else None
     k = kept["all"]
-    return {"found": [of_seis(k, "days", together)], "moved": [of_seis(k, "days", together, a) for a in APART],
+    return {"found": [of_seis(k, "days", together)], "moved": [of_seis(k, "days", together, apart=a) for a in APART],
             "reversed": [of_seis(k, "reversed", together)], "before": [of_seis(k, "before", together)]}
 
 
@@ -73,17 +68,17 @@ def at_level(table, level, known_times):
     return judged(t[~close(t.time, known_times, KNOWN)])
 
 
-def of_seis(kept, run, together, apart=0.0):
-    """The new events of the detections, joined where LEAST stations agree within `together` seconds. `apart`
-    moves the detections of each station by a time of its own (s)."""
-    detectors, found = kept["detectors"], kept[run]
+def of_seis(kept, run, together, half=None, apart=0.0):
+    """The new events of the detections, joined where LEAST stations agree within `together` seconds. The detectors
+    are those of all known events or of one `half`. `apart` moves the detections of each station by a time of its own (s)."""
+    found = kept[run]
     if apart:
-        own = found.station.map({s: i for i, s in enumerate(dict.fromkeys(detectors.table.station))}) * apart
+        own = found.station.map({s: i for i, s in enumerate(dict.fromkeys(kept["detectors"].table.station))}) * apart
         length = (END - START).total_seconds()  # what leaves at the end comes in at the beginning
         found = found.assign(time=START + pd.to_timedelta((seconds(found.time) + own.to_numpy()) % length, "s"))
         found = found.sort_values("time", ignore_index=True)
-    events = detect.associate(found, detectors, min_stations=LEAST, max_time_difference=together)
-    new = events.origins[events.origins.preferred & ~events.origins.event_id.isin(network_ids())]
+    events = detect.associate(found, known(half), min_stations=LEAST, max_time_difference=together).catalog
+    new = events.select(events.events.query("is_new").event_id).origins
     return new.assign(stations=new.associated_station_count)[["time", "stations"]]
 
 

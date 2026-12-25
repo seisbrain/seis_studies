@@ -16,7 +16,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import measuring  # noqa: E402
-from seis.core import velocity  # noqa: E402
+from seis.core import earth  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 DAY = 60 * case.HOURS
@@ -44,10 +44,11 @@ def exact(site):
 
 def known(model, site):
     """The start model with the site's true P velocities and densities, as from first arrivals."""
-    tops, bottom = model.depth.to_numpy(), 1.15 * model.depth.max()
+    layers = model.to_frame()
+    tops, bottom = layers.depth_min, 1.15 * layers.depth_min.max()
     vp, density = (case.layer_mean(site, tops, bottom, c) for c in ("vp", "density"))
     # (where the S velocities at the start are too high for them, as fast as rock may have it)
-    return model.assign(vp=np.maximum(vp, 1.5 * model.vs), density=density)
+    return model.replace(vp=np.maximum(vp, 1.5 * layers.vs), density=density)
 
 
 def one(site, way, draw, start, setting, curve):
@@ -56,13 +57,14 @@ def one(site, way, draw, start, setting, curve):
     if setting == "vp known":
         model, options = known(model, site), dict(vp_rule="fixed")
     if setting == "faster below":
-        vs = model.vs.to_numpy(copy=True)
+        vs = model.to_frame().vs.to_numpy(copy=True)
         vs[-1] *= 1.2
-        vp = velocity.vp_from_vs(vs)
-        model = velocity.layered_model(model.depth, vp, vs, density=velocity.density_from_vp(vp))
-    found, said = measuring.caught(lambda: measuring.inverted(curve, model, **options))
+        vp = earth.vp_from_vs(vs)
+        model = model.replace(vp=vp, vs=vs, density=earth.density_from_vp(vp))
+    result, said = measuring.caught(lambda: measuring.inverted(curve, model, **options))
+    found = result.layers
     labels = dict(site=site, way=way, draw=draw, start=start, setting=setting)
-    tops = found.depth.to_numpy()
+    tops = found.depth_min.to_numpy()
     layers = pd.DataFrame(dict(
         labels, layer=range(len(tops) - 1), top=tops[:-1], bottom=tops[1:], vs=found.vs[:-1],
         vs_uncertainty=found.vs_uncertainty[:-1], vs_resolution=found.vs_resolution[:-1],
@@ -71,7 +73,7 @@ def one(site, way, draw, start, setting, curve):
         longest_wave=2 * tops[-1], misfit=found.attrs["rms_misfit"], converged=found.attrs["converged"],
         warnings=" ".join(s for s in said if s != "RiskySettingWarning"),
         vs30=case.mean_to(tops, found.vs, 30.0),
-        true_vs30=case.mean_to(case.SITES[site][1].top, case.SITES[site][1].vs, 30.0))
+        true_vs30=case.mean_to(case.SITES[site][1].depth_min, case.SITES[site][1].vs, 30.0))
     return layers, run
 
 

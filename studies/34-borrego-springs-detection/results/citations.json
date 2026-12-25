@@ -30,7 +30,7 @@
         "seis": [
           "scripts/02_prepare.py:18",
           "scripts/06_check.py:27",
-          "scripts/case.py:92"
+          "scripts/case.py:93"
         ],
         "seis.core": [
           "scripts/02_prepare.py:21"
@@ -40,7 +40,7 @@
         ],
         "seis.spool": [
           "scripts/02_prepare.py:26",
-          "scripts/case.py:94"
+          "scripts/case.py:95"
         ],
         "seis.Patch.from_timeseries": [
           "scripts/02_prepare.py:38"
@@ -67,12 +67,16 @@
           "scripts/03_detect.py:31",
           "scripts/06_check.py:66"
         ],
+        "seis.detect.set_thresholds": [
+          "scripts/03_detect.py:32",
+          "scripts/06_check.py:66"
+        ],
         "seis.detect.scan": [
-          "scripts/03_detect.py:34",
+          "scripts/03_detect.py:35",
           "scripts/06_check.py:67"
         ],
         "seis.detect.associate": [
-          "scripts/events.py:85"
+          "scripts/events.py:80"
         ]
       }
     },
@@ -93,7 +97,7 @@
       "uses": {
         "seis.spool": [
           "scripts/02_prepare.py:26",
-          "scripts/case.py:94"
+          "scripts/case.py:95"
         ],
         "seis.Patch.from_timeseries": [
           "scripts/02_prepare.py:38"
@@ -136,7 +140,7 @@
       "uses": {
         "seis.spool": [
           "scripts/02_prepare.py:26",
-          "scripts/case.py:94"
+          "scripts/case.py:95"
         ],
         "seis.Patch.from_timeseries": [
           "scripts/02_prepare.py:38"
@@ -179,7 +183,7 @@
       "uses": {
         "seis.spool": [
           "scripts/02_prepare.py:26",
-          "scripts/case.py:94"
+          "scripts/case.py:95"
         ],
         "seis.Patch.from_timeseries": [
           "scripts/02_prepare.py:38"
@@ -221,7 +225,7 @@
       "uses": {
         "seis.spool": [
           "scripts/02_prepare.py:26",
-          "scripts/case.py:94"
+          "scripts/case.py:95"
         ],
         "seis.Patch.from_timeseries": [
           "scripts/02_prepare.py:38"
@@ -229,8 +233,8 @@
         "seis.Spool": [
           "scripts/02_prepare.py:45"
         ],
-        "seis.detect.make_detectors": [
-          "scripts/03_detect.py:31",
+        "seis.detect.set_thresholds": [
+          "scripts/03_detect.py:32",
           "scripts/06_check.py:66"
         ]
       }
@@ -257,12 +261,16 @@
           "scripts/03_detect.py:31",
           "scripts/06_check.py:66"
         ],
+        "seis.detect.set_thresholds": [
+          "scripts/03_detect.py:32",
+          "scripts/06_check.py:66"
+        ],
         "seis.detect.scan": [
-          "scripts/03_detect.py:34",
+          "scripts/03_detect.py:35",
           "scripts/06_check.py:67"
         ],
         "seis.detect.associate": [
-          "scripts/events.py:85"
+          "scripts/events.py:80"
         ]
       }
     },
@@ -290,12 +298,16 @@
           "scripts/03_detect.py:31",
           "scripts/06_check.py:66"
         ],
+        "seis.detect.set_thresholds": [
+          "scripts/03_detect.py:32",
+          "scripts/06_check.py:66"
+        ],
         "seis.detect.scan": [
-          "scripts/03_detect.py:34",
+          "scripts/03_detect.py:35",
           "scripts/06_check.py:67"
         ],
         "seis.detect.associate": [
-          "scripts/events.py:85"
+          "scripts/events.py:80"
         ]
       }
     },
@@ -314,8 +326,8 @@
         "doi": "10.1002/j.1538-7305.1945.tb00453.x"
       },
       "uses": {
-        "seis.detect.make_detectors": [
-          "scripts/03_detect.py:31",
+        "seis.detect.set_thresholds": [
+          "scripts/03_detect.py:32",
           "scripts/06_check.py:66"
         ]
       }

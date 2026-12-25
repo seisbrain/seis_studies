@@ -4,11 +4,11 @@
 
 Each stage's original got the inputs seis's stage got (scripts/43_oracle_catalog.py and
 44_oracle_magnitudes.py), so each row is scored with that stage's original in place of seis and
-everything else as seis made it: Hypoinverse 1.41's origins for the location rows, the original
+everything else as seis made it: PyOcto 0.2.2's events for the association row, Hypoinverse 1.41's origins for the location rows, the original
 GrowClust's for the relocation rows, each realization of HASH v1.2 for the mechanism rows (those of
 scripts/43_oracle_catalog.py, the original's and seis's), SourceSpec 1.8's local magnitudes and Mw
 for the magnitude rows (its average of seis's station fits, the stage's oracle; and of its own
-fits, through the fit stage); the picks and the associations are the originals' own (identical).
+fits, through the fit stage); the picks are the original's own (identical).
 The scoring is scripts/03_compare.py itself, run on a copy of results/ with that stage's file
 replaced.
 
@@ -42,7 +42,7 @@ COMPARE = (COMPARE.replace('OUT = STUDY / "results"', 'OUT = Path(__import__("os
 
 def scored(**files):
     """03_compare.py on a copy of results/ in which each NAME=TABLE replaces results/NAME.csv:
-    its acceptance rows, its metrics and its relocation figure table."""
+    its acceptance rows, its metrics, its relocation figure table and the names it defined."""
     with tempfile.TemporaryDirectory() as tmp:
         for f in OUT.glob("*.csv"):
             shutil.copy(f, tmp)
@@ -51,8 +51,8 @@ def scored(**files):
         saved = os.environ.get("ORACLE_RESULTS")
         os.environ["ORACLE_RESULTS"] = tmp
         try:
-            exec(compile(COMPARE, "03_compare.py (results copy)", "exec"),
-                 {"__name__": "__compare__", "__file__": str(STUDY / "scripts/03_compare.py")})
+            names = {"__name__": "__compare__", "__file__": str(STUDY / "scripts/03_compare.py")}
+            exec(compile(COMPARE, "03_compare.py (results copy)", "exec"), names)
         finally:
             if saved is None:
                 del os.environ["ORACLE_RESULTS"]
@@ -60,22 +60,38 @@ def scored(**files):
                 os.environ["ORACLE_RESULTS"] = saved
         return (json.loads((Path(tmp) / "acceptance.json").read_text()),
                 json.loads((Path(tmp) / "metrics.json").read_text()),
-                pd.read_csv(Path(tmp) / "relative.csv"))
+                pd.read_csv(Path(tmp) / "relative.csv"), names)
 
 
-seis_rows, seis_metrics, seis_relative = scored()
+seis_rows, seis_metrics, seis_relative, names = scored()
 assert seis_rows == json.loads((OUT / "acceptance.json").read_text()), "03_compare.py on the copy is the study's"
 assert seis_relative.equals(pd.read_csv(STUDY / "fig/relative.csv"))
 STAGES = {"Hypoinverse distance": "location", "Hypoinverse dz": "location", "Relative improvement": "relocation",
           "GrowClust": "relocation", "Mainshock": "mechanisms", "Other B/C": "mechanisms", "ML": "magnitudes",
           "Mw": "magnitudes", "P recall": "picks", "P median absolute error": "picks", "M ≥ 2": "association"}
 assert set(STAGES) == {r["criterion"] for r in seis_rows} and len(STAGES) == len(seis_rows)
-# The rows of the picks and the association take seis's scores for the originals': only while the two
-# programs' results are the same, every pick and every event (scripts/40_ and 43_).
-same = {"picks": json.loads((OUT / "oracle_seisbench.json").read_text())["verdict"],
-        "association": json.loads((OUT / "oracle_catalog.json").read_text())["association"]["default"]["verdict"]}
+# The rows of the picks take seis's scores for the original's: only while every pick is the same
+# (scripts/40_oracle_seisbench.py).
+same = {"picks": json.loads((OUT / "oracle_seisbench.json").read_text())["verdict"]}
 if set(same.values()) != {"identical"}:
-    raise SystemExit(f"the originals' picks or events are not seis's, so they need scores of their own: {same}")
+    raise SystemExit(f"the original's picks are not seis's, so they need scores of their own: {same}")
+
+# PyOcto's events, matched with SCSN's as 03_compare.py matches seis's. The later stages stay seis's.
+scsn, octo_seis = names["o"], names["octo"]
+
+
+def association(octo):
+    """How many SCSN events, all and those of M >= 2, are in `octo`, and its depths against theirs (km)."""
+    pairs = names["match"](scsn, octo, 3)
+    found = scsn.loc[[i for i, _, _ in pairs]]
+    deeper = (octo.loc[[j for _, j, _ in pairs]].depth.to_numpy() - found.depth.to_numpy()) / 1000
+    return dict(events=len(octo), found=len(pairs), big_found=int((found.magnitude >= 2).sum()),
+                median_depth_difference=float(np.median(deeper)), deeper=int((deeper > 0).sum()))
+
+
+pyocto = pd.read_csv(OUT / "oracle_octo_origins.csv", parse_dates=["time"]).set_index("event_id")
+associations = {"seis": association(octo_seis), "PyOcto 0.2.2": association(pyocto)}
+assert associations["seis"]["big_found"] == seis_metrics["big_found"] and associations["seis"]["found"] == seis_metrics["found"]
 
 # The originals' results in the study's formats.
 hypo = pd.read_csv(OUT / "oracle_hypo.csv")
@@ -120,6 +136,9 @@ for k, row in enumerate(seis_rows):
         met, of = spread["original"]["met"], spread["original"]["of"]
         entry.update(original=spread["original"]["median"],
                      original_verdict="met" if met == of else "missed" if met == 0 else "varies", realizations=spread)
+    elif stage == "association":
+        n = associations[ORACLES[stage]]["big_found"]
+        entry.update(original=n, original_verdict="met" if n >= 18 else "missed")
     else:
         x = row if stage in same else runs[{"relocation": "GrowClust"}.get(stage, ORACLES[stage])][0][k]
         entry.update(original=x["observed"], original_verdict=x["verdict"])
@@ -141,7 +160,8 @@ result = dict(
     same_verdicts=sum(r["same_verdict"] for r in table), of=len(table),
     metrics={name: {k: v for k, v in run[1].items() if k in ("rel_horizontal", "rel_depth", "before", "after",
                                                             "ml", "ml_bias", "mw", "relocated")}
-             for name, run in runs.items()})
+             for name, run in runs.items()},
+    association=associations)
 (OUT / "oracle_acceptance.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
 
 # The relocation figure, with the original GrowClust's points beside seis's.

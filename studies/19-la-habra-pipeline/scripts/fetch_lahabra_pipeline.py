@@ -6,7 +6,7 @@ References: the SCSN catalog and its published products: the Hauksson, Yang & Sh
 relocated catalog (current SCEDC release) and the Yang, Hauksson & Shearer (2012) HASH
 mechanisms (2014 file). Fetches:
 - SCEDC FDSN: SCSN events 2014-03-29T03:00 to 07:00 in 33.82-34.02 N, 118.04-117.84 W, each
-  with analyst picks; continuous HH? waveforms for the same 4 h at the 16 broadband stations
+  with the network's picks; continuous HH? waveforms for the same 4 h at the 16 broadband stations
   with the most P picks in those events; StationXML with responses.
 - SCEDC FTP: the 2014 HASH mechanism file; the relocated catalog cut to the box and to
   2014-03-28 to 2014-04-01 (streamed; only matching lines kept), with its notes PDF.

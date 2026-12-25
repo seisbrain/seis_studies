@@ -108,24 +108,24 @@ def year():
 
 def layer():
     t = pd.read_csv(RESULTS / "layer.csv")
-    t = t[((t.freqmin != 0.5) | (t.freqmax != 2.0)) & ((t.lag_from != measuring.LAGS[0]) | (t.lag_to != measuring.LAGS[1]))]
+    t = t[((t.frequency_min != 0.5) | (t.frequency_max != 2.0)) & ((t.lag_from != measuring.LAGS[0]) | (t.lag_to != measuring.LAGS[1]))]
 
     def draw(data, theme):
         fig, axes = plt.subplots(1, 2, figsize=(7.8, 5.0), sharey=True, layout="constrained")
         for ax, (first, last) in zip(axes, measuring.HALVES):
             d = data[(data.lag_from == first) & (data.lag_to == last)]
-            one = d[d.method == METHODS[0]].sort_values("freqmin")
+            one = d[d.method == METHODS[0]].sort_values("frequency_min")
             x = np.arange(len(one))
             ax.bar(x, one.true_percent, width=0.8, color=THEMES[theme]["grid"], label="true, from clean waves")
             ax.hlines(one.surface_waves, x - 0.4, x + 0.4, color=THEMES[theme]["muted"], ls="--", label="surface waves alone")
             for k, (method, colour, mark) in enumerate(zip(METHODS, COLOURS[theme], MARKS)):
-                m = d[d.method == method].sort_values("freqmin")
+                m = d[d.method == method].sort_values("frequency_min")
                 ax.plot(x + 0.17 * (k - 1.5), m.found_percent, mark, color=colour, ms=6, label=method)
                 for i, value in enumerate(m.found_percent):
                     if value < BOTTOM:
                         ax.annotate(f"{value:.1f}", (i + 0.17 * (k - 1.5), BOTTOM), (0, 14), textcoords="offset points", ha="center",
                                     color=colour, arrowprops=dict(arrowstyle="->", color=colour))
-            ax.set_xticks(x, [f"{a:g} to {b:g}" for a, b in zip(one.freqmin, one.freqmax)])
+            ax.set_xticks(x, [f"{a:g} to {b:g}" for a, b in zip(one.frequency_min, one.frequency_max)])
             ax.axhline(0, color=THEMES[theme]["muted"], lw=0.8)
             ax.set(title=f"Lags of {first:g} to {last:g} s", xlabel="Frequency (Hz)")
             ax.grid(True, axis="y")
@@ -134,7 +134,7 @@ def layer():
         axes[0].legend(loc="lower left")
         return fig
 
-    save_figure("layer", draw, t[["method", "freqmin", "freqmax", "lag_from", "lag_to", "true_percent", "surface_waves", "found_percent"]])
+    save_figure("layer", draw, t[["method", "frequency_min", "frequency_max", "lag_from", "lag_to", "true_percent", "surface_waves", "found_percent"]])
 
 
 if __name__ == "__main__":

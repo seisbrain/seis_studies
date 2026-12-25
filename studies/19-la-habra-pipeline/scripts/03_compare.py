@@ -34,26 +34,34 @@ def match(left, right, tolerance):
 
 ref = sio.read_events(DATA / "scsn_events.xml")
 auto = pd.read_csv(OUT / "picks.csv", parse_dates=["time"])
-analyst = ref.picks[ref.picks.station.isin(auto.station) & (ref.picks.network == "CI")]
+scsn_picks = ref.picks[ref.picks.station.isin(auto.station) & (ref.picks.network == "CI")]
 rows = []
-for (sta, phase), g in analyst.groupby(["station", "phase_hint"]):
+for (sta, phase), g in scsn_picks.groupby(["station", "phase_hint"]):
     possible = auto[(auto.station == sta) & (auto.phase_hint == phase)]
     for i, j, d in match(g, possible, 0.5):
         rows.append(
             dict(
                 station=sta,
                 phase=phase,
-                analyst=analyst.at[i, "time"],
+                scsn=scsn_picks.at[i, "time"],
+                scsn_mode=scsn_picks.at[i, "evaluation_mode"],
                 automatic=auto.at[j, "time"],
+                automatic_row=j,
                 difference=d,
             )
         )
 pairs = pd.DataFrame(rows)
-pairs.to_csv(OUT / "paired_picks.csv", index=False)
+pairs.drop(columns="automatic_row").to_csv(OUT / "paired_picks.csv", index=False)
 stats = {}
 for phase, g in pairs.groupby("phase"):
-    n = int((analyst.phase_hint == phase).sum())
+    n = int((scsn_picks.phase_hint == phase).sum())
+    # The automatic picks without a partner that are within 0.5 s of a network pick that has one.
+    alone = auto[(auto.phase_hint == phase) & ~auto.index.isin(g.automatic_row)]
+    near = sum(bool(((g.scsn[g.station == a.station] - a.time).abs() <= pd.Timedelta("0.5s")).any())
+               for a in alone.itertuples())
     stats[phase] = dict(
+        unpaired=len(alone),
+        unpaired_near_a_paired_one=near,
         total=n,
         matched=len(g),
         automatic=int((auto.phase_hint == phase).sum()),
@@ -61,12 +69,38 @@ for phase, g in pairs.groupby("phase"):
         median_abs=g.difference.abs().median(),
     )
 
+# Who made the network's picks: people ("manual") or a program ("automatic").
+stats["scsn_picks"] = {
+    f"{phase}, {mode}": dict(total=len(g), matched=int(((pairs.phase == phase) & (pairs.scsn_mode == mode)).sum()))
+    for (phase, mode), g in scsn_picks.groupby(["phase_hint", "evaluation_mode"])}
+
 xyz = ["latitude", "longitude", "depth"]
 o = ref.origins.query("preferred")[["event_id", "time", *xyz]].merge(
-    ref.magnitudes.query("preferred")[["event_id", "mag", "magnitude_type"]]
+    ref.magnitudes.query("preferred")[["event_id", "magnitude", "magnitude_type"]]
 )
 o["id"] = o.pop("event_id").str.split("=").str[-1].astype(int)
-o = o[o.id != 37183173].set_index("id")
+# What the fetch brought, and the event left out: a duplicate of the mainshock without picks.
+fetched = json.loads((DATA / "fetch_log.json").read_text())
+DUPLICATE = 37183173
+twin, main_row = (o[o.id == i].iloc[0] for i in (DUPLICATE, MAIN))
+twin_origin = ref.origins[ref.origins.event_id.str.endswith(f"={DUPLICATE}")].iloc[0]
+twin_picks = int(ref.picks.event_id.str.endswith(f"={DUPLICATE}").sum())
+assert twin_picks == 0 and fetched["events"] == len(ref.events) and fetched["picks"] == len(ref.picks)
+relocated_lines = (DATA / "relocated_lahabra.gc").read_text().splitlines()
+relocated_days = [tuple(map(int, line.split()[:3])) for line in relocated_lines]
+(OUT / "inputs.json").write_text(json.dumps(dict(
+    window=fetched["window"], box=fetched["box"], scsn_events=len(ref.events), scsn_picks=len(ref.picks),
+    stations=len(fetched["stations"]), traces=fetched["traces"],
+    relocated_catalog=dict(rows=len(relocated_lines), selected="the box, 28 March to 1 April 2014",
+                           first_day="-".join(f"{x:02d}" for x in min(relocated_days)),
+                           last_day="-".join(f"{x:02d}" for x in max(relocated_days))),
+    left_out=dict(event=DUPLICATE, picks=twin_picks, magnitude=float(twin.magnitude), magnitude_type=twin.magnitude_type,
+                  time=str(twin.time), evaluation_mode=twin_origin.evaluation_mode,
+                  evaluation_status=twin_origin.evaluation_status,
+                  seconds_from_mainshock=float((twin.time - main_row.time).total_seconds()),
+                  km_from_mainshock=gps2dist_azimuth(twin.latitude, twin.longitude, main_row.latitude,
+                                                     main_row.longitude)[0] / 1000)), indent=2) + "\n")
+o = o[o.id != DUPLICATE].set_index("id")
 octo = pd.read_csv(OUT / "octo.csv", parse_dates=["time"]).set_index("event_id")
 links = pd.DataFrame(
     match(o, octo, 3), columns=["id", "event_id", "octo_dt"]
@@ -130,7 +164,7 @@ for label in ("hypo", "grow"):
     cat.loc[gc.index, label + "_3d"] = np.linalg.norm(
         centered(label + "_") - centered("rel_"), axis=1
     )
-cat["ml_diff"] = (cat.ml - cat.mag).where(
+cat["ml_diff"] = (cat.ml - cat.magnitude).where(
     (cat.magnitude_type == "Ml") & (cat.stations >= 2)
 )
 mw = pd.read_csv(OUT / "mw.csv").iloc[0]
@@ -138,7 +172,7 @@ assert mw.event_id == cat.at[MAIN, "event_id"]
 cat.to_csv(OUT / "comparison.csv")
 bc = cat[(cat.index != MAIN) & cat.grade.isin(["B", "C"])].angle.dropna()
 d = cat[cat.grade == "D"].angle.dropna()
-big = cat[cat.mag >= 2]
+big = cat[cat.magnitude >= 2]
 n = int(big.event_id.count())
 before, after = cat.hypo_3d.median(), cat.grow_3d.median()
 stats.update(
@@ -161,14 +195,33 @@ stats.update(
     after=after,
     scales=[110.92, 92.45],
     main=MAIN,
-    duplicate=37183173,
+    duplicate=DUPLICATE,
 )
 # Picks per Octo event, for the events that match SCSN and the extra ones.
-picks = pd.read_csv(OUT / "assignments.csv").groupby("event_id").size()
+assigned = pd.read_csv(OUT / "assignments.csv")
+picks = assigned.groupby("event_id").size()
 picks = picks.reindex(octo.index).fillna(0)
 matched = picks.index.isin(set(cat.event_id.dropna()))
 stats.update(picks_matched_median=float(picks[matched].median()),
              picks_extra_median=float(picks[~matched].median()))
+# The extra events with an Octo epicentre in SCSN's box; the matched events' largest distance (they are
+# matched by time alone); the relocation's gain event by event; and the events in which fewer than two
+# stations have both phases.
+box, extra = fetched["box"], octo[~matched]
+apart = cat.dropna(subset=["event_id"]).apply(lambda r: gps2dist_azimuth(
+    r.latitude, r.longitude, octo.latitude[r.event_id], octo.longitude[r.event_id])[0] / 1000, axis=1)
+both = assigned.groupby(["event_id", "station"]).phase_hint.nunique().eq(2).groupby("event_id").sum()
+gain = cat.hypo_3d - cat.grow_3d
+stats.update(
+    extra_in_box=int((extra.latitude.between(box["minlatitude"], box["maxlatitude"])
+                      & extra.longitude.between(box["minlongitude"], box["maxlongitude"])).sum()),
+    farthest_match=dict(event=int(apart.idxmax()), octo_km=float(apart.max()), octo_seconds=float(cat.octo_dt[apart.idxmax()]),
+                        hypo_km=float(cat.distance[apart.idxmax()])),
+    farther_than_10_km=int((apart > 10).sum()),
+    median_gain=float(gain.median()), closer=int((gain > 0).sum()),
+    fewer_than_two_stations_with_both_phases={
+        e: dict(time=str(octo.time[e]), stations=int(both[e]), matched=bool(e in set(cat.event_id)))
+        for e in both.index[both < 2]})
 (OUT / "metrics.json").write_text(json.dumps(stats, indent=2))
 scores = []
 
@@ -230,6 +283,6 @@ for label, x, reason in [
     score(label, "≤0.30", x, x <= 0.3, reason)
 (OUT / "acceptance.json").write_text(json.dumps(scores, indent=2))
 cat[["hypo_3d", "grow_3d"]].dropna().to_csv(STUDY / "fig/relative.csv", index=False)
-cat.loc[cat.ml_diff.notna(), ["mag", "ml"]].to_csv(
+cat.loc[cat.ml_diff.notna(), ["magnitude", "ml"]].to_csv(
     STUDY / "fig/magnitudes.csv", index=False
 )

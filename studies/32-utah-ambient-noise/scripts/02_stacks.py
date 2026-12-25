@@ -45,8 +45,8 @@ for month in chosen_months():
     stack = wf.stack(correlations)[0]
     (OUT / "stacks" / f"{month:%Y-%m}.pickle").write_bytes(pickle.dumps(stack))
 
-    there = pd.Series([i for w in windows for i in w.get_array("seed_id").tolist()]).value_counts()
-    ids = stack.get_array("seed_id").tolist()
+    there = pd.Series([i for w in windows for i in w.get_array("seed_id")]).value_counts()
+    ids = stack.get_array("seed_id")
     used = stack.get_array("n_windows").diagonal()
     rows += [
         dict(month=f"{month:%Y-%m}", station=i.split("..")[0], n_possible=6 * month.days_in_month,

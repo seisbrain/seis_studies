@@ -23,8 +23,7 @@ from case import BEST, CENTRE, DAYS, KEPT_OUT, M_LAT, M_LON, MEASURED, OUT, SEEN
 from seis import source  # noqa: E402
 from seis.core import traveltime  # noqa: E402
 
-places, model = r.stations(), r.model()
-cut = r.model_from_the_stations(places)
+places, model = r.stations(), r.MODEL
 picker, options = WAYS[BEST]
 options = dict(options) | {"min_picks": int(pd.read_csv(OUT / "min_picks.csv").set_index("way").min_picks[BEST])}
 found = pickle.loads((MEASURED / "found.pkl").read_bytes())
@@ -39,7 +38,7 @@ def picks_there(origins, picks, there):
         for phase in "PS":
             times = picks.time[(picks.station == s.station) & (picks.phase_hint == phase)]
             if len(times):
-                travel = np.array([float(traveltime.first_arrival(model, max(z, 100.0), d, phase)[0])
+                travel = np.array([traveltime.first_arrival(model, max(z, 100.0), d, phase).travel_time
                                    for z, d in zip(origins.depth, far, strict=True)])
                 off = r.seconds(origins.time, times) + travel[:, None]
                 count += (np.abs(off) <= SEEN).any(axis=1)
@@ -53,7 +52,7 @@ for day in DAYS:
     near = np.hypot((have.latitude - CENTRE[0]) * M_LAT, (have.longitude - CENTRE[1]) * M_LON)
     out = have.iloc[np.argsort(near.to_numpy())].iloc[KEPT_OUT]
     kept = ~picks.station.isin(out.station)
-    ours = r.origins(hypo.locate(octo.associate(picks[kept], places, model, **options), places, cut))
+    ours = r.origins(hypo.locate(octo.associate(picks[kept], places, model, **options).catalog, places, model).catalog)
     theirs = found[day]["theirs"]
     common = np.isin(np.arange(len(ours)), r.same(ours, theirs)[:, 0])
     seen = picks_there(ours, picks, out) >= SEEN_PICKS
@@ -77,8 +76,8 @@ for day in DAYS:
     for _, waveforms in r.windows(day, r.origins(best).time):
         ground = waveforms.select(channel="*[NE12]").remove_response(inventory, pre_filt=(0.5, 1.0, 35.0, 45.0), water_level=None)
         wood += [p.update(data=np.asarray(p.data, np.float32)) for p in source.wood_anderson(ground)]
-    m = source.local_magnitudes(best, inventory, seis.Spool(wood)).magnitudes.query("magnitude_type == 'ML'")
-    m = m[m.station_count >= 3].set_index("event_id").mag
+    m = source.local_magnitudes(best, inventory, seis.Spool(wood)).catalog.magnitudes.query("magnitude_type == 'ML'")
+    m = m[m.station_count >= 3].set_index("event_id").magnitude
     ours, theirs, pairs = found[day]["ours"], found[day]["theirs"], found[day]["pairs"]
     ml = ours.event_id.map(m).to_numpy(float)
     off = theirs.magnitude.to_numpy()[pairs[:, 1]] - ml[pairs[:, 0]]

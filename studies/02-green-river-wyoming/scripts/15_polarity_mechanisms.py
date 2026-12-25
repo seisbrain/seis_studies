@@ -19,7 +19,7 @@ sys.path.insert(
 import numpy as np
 import pandas as pd
 import seis.source.hash as hash
-from common import plot_data, OUT, load_inventory, load_tables, uuss_model
+from common import moment_tensor, plot_data, OUT, load_inventory, load_tables, uuss_model
 from seis import core
 
 tables, cid = load_tables()
@@ -27,7 +27,7 @@ inv = load_inventory()
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
 cat = hyp["catalogs"]["fixed_terms"]
 pol = pd.read_pickle(OUT / "polarity_wf.pkl")
-model = uuss_model(datum=1990.0)
+model = uuss_model()
 DEC = ["positive", "negative"]
 
 # merged polarity: UUSS where decided, else seis (waveform) where decided
@@ -50,9 +50,7 @@ merged = picks.polarity.where(
     picks.polarity.isin(DEC), seis_pol.where(seis_pol.isin(DEC), picks.polarity)
 )
 picks = picks.assign(polarity=merged)
-d = cat.as_dict()
-d["picks"] = picks
-cat_m = core.EventTables(**d)
+cat_m = cat.replace(picks=picks)
 
 o = cat_m.origins[cat_m.origins.preferred].set_index("event_id")
 pp = picks[picks.phase_hint == "P"]
@@ -117,13 +115,12 @@ KW = dict(
     max_azimuthal_gap=180.0,
     max_takeoff_gap=90.0,
     max_station_distance=300000.0,
-    min_observations=6,
+    min_picks=6,
 )
 caught = []
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
-    res = hash.focal_mechanisms(cat_m, inv, model, **KW)
-    inp = hash.focal_mechanism_inputs(cat_m, inv, model, max_station_distance=300000.0)
+    res = hash.focal_mechanisms(cat_m, inv, model, **KW).catalog
 caught += [(x.category.__name__, str(x.message)[:300]) for x in w]
 fm = core.to_tables(res).focal_mechanisms
 fm = fm[fm.preferred].set_index("event_id")
@@ -139,7 +136,7 @@ summ["hash"] = {
     .round(1)
     .to_dict(),
 }
-# focal_mechanism_inputs gives distances and azimuths but no takeoff angles: take them from the located arrivals
+# the rays within 300 km to the stations with a decided polarity, from the located arrivals
 arr = cat_m.arrivals[
     cat_m.arrivals.origin_id.isin(cat_m.origins[cat_m.origins.preferred].resource_id)
 ]
@@ -150,10 +147,11 @@ arr = arr.drop(columns=["event_id"], errors="ignore").merge(
     on="pick_id",
 )
 arr = arr[arr.polarity.isin(DEC)]
-dist = np.asarray(inp["distance"])
+arr = arr[arr.distance * 111.195 <= 300]
 summ["rays"] = {
-    "distance_km_p5_50_95": (np.percentile(dist, [5, 50, 95]) / 1000).round(0).tolist(),
-    "takeoff_deg_p5_50_95": np.percentile(arr.takeoff_angle.dropna(), [5, 50, 95])
+    "readings": int(len(arr)),
+    "distance_km_p5_50_95": np.percentile(arr.distance * 111.195, [5, 50, 95]).round(0).tolist(),
+    "takeoff_deg_p5_50_95": np.percentile(arr.takeoff_angle, [5, 50, 95])
     .round(0)
     .tolist(),
 }
@@ -168,8 +166,8 @@ with warnings.catch_warnings(record=True) as w:
         max_azimuthal_gap=300.0,
         max_takeoff_gap=90.0,
         max_station_distance=450000.0,
-        min_observations=6,
-    )
+        min_picks=6,
+    ).catalog
 caught += [(x.category.__name__, str(x.message)[:300]) for x in w]
 fc = core.to_tables(rc).focal_mechanisms
 fc = fc[fc.preferred]
@@ -201,4 +199,5 @@ plot_data(
     counts=g[g.n >= 3][["group", "n", "fneg"]].values,
     rays=e2[["azimuth", "takeoff_angle", "polarity"]].values,
     mechanisms=fm[["group", "p_plunge"]].values,
+    tensor_p_axis=[moment_tensor(cid[col[1]])[k] for k in ("p_azimuth", "p_plunge")],
 )

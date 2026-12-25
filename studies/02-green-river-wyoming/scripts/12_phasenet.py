@@ -1,6 +1,6 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""PhaseNet (SeisBench, through seis.pick.seisbench) picks on the event windows since 2018-08: checked
+"""PhaseNet (SeisBench, through seis.pick.model_pick) picks on the event windows since 2018-08: checked
 against the UUSS P and S picks, used to add S picks, and to count uncatalogued events in the windows."""
 
 import json
@@ -13,7 +13,6 @@ sys.path.insert(
 )  # scripts dir (python -I)
 import numpy as np
 import pandas as pd
-from seis.pick import seisbench
 import seisbench.models as sbm
 from common import (
     DETAIL_START,
@@ -25,19 +24,19 @@ from common import (
     read_event_stream,
     uuss_model,
 )
-from seis import core
+from seis import core, pick
 from seis.core import geo, traveltime
 
 tables, cid = load_tables()
 inv = load_wf_inventory()
 sta = (
-    core.station_table(inv)
+    core.channel_table(inv)
     .drop_duplicates(["network", "station"])
     .set_index(["network", "station"])
 )
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
 H = hyp["results"]["fixed_terms"]
-model = uuss_model(datum=1990.0)
+model = uuss_model()
 terms = hyp["terms"]
 uu = p_picks_with_phase(tables)
 WEIGHTS = "2"  # the PhaseNet "original" weights version this study ran with
@@ -50,7 +49,7 @@ for ev in H.index[H.time >= DETAIL_START]:
     st = one_sensor(st).select(channel="[HBE]H?")
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        pk = seisbench.pick(model_pn, st, P_threshold=0.3, S_threshold=0.3)
+        pk = pick.model_pick(st, model_pn, p_threshold=0.3, s_threshold=0.3)
     caught += [(x.category.__name__, str(x.message)[:200]) for x in w]
     o = H.loc[ev]
     t0 = pd.Timestamp(o.time)
@@ -89,7 +88,7 @@ for ev in H.index[H.time >= DETAIL_START]:
                         "location": gp.loc[k, "location"],
                         "phase": ph,
                         "time": gp.loc[k, "time"],
-                        "strength": gp.loc[k, "strength"],
+                        "probability": gp.loc[k, "probability"],
                         "dist": d,
                         "pred_res": dt[k],
                     }
@@ -104,7 +103,7 @@ for ev in H.index[H.time >= DETAIL_START]:
                     "station": r.station,
                     "time": r.time,
                     "after_s": (r.time - t0).total_seconds(),
-                    "strength": r.strength,
+                    "probability": r.probability,
                 }
             )
 pn = pd.DataFrame(rows)

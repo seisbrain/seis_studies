@@ -38,7 +38,7 @@ def catalog(fig, c, d):
             label=f"{name} ({len(g)})",
         )
     a.axvline(
-        pd.Timestamp(d["start"]), color=c["reference"], ls=":", label="GAWY installed"
+        pd.Timestamp(d["start"]), color=c["reference"], ls=":", label="August 2018"
     )
     a.set(ylabel="ComCat magnitude", title="Green River district")
     a.legend(ncol=2, loc="upper left")
@@ -232,13 +232,15 @@ def depth(fig, c, d):
         ["NonLinLoc peak", "Hypoinverse", "UUSS"],
         ["nonlinloc", "hypoinverse", "reference"],
     ):
+        z = np.array(z)
+        shown = z[z <= 12]
         b.hist(
-            z,
-            bins=np.arange(-2, 16, 0.25),
+            shown,
+            bins=np.arange(-2, 12.25, 0.25),
             histtype="step",
             density=True,
             color=c[key],
-            label=label,
+            label=f"{label} ({len(shown)} of {len(z)})",
         )
     b.axvline(0, color=c["muted"])
     b.axvline(0.48, color=c["reference"], ls="--")
@@ -334,7 +336,8 @@ def polarities(fig, c, d):
         ]
         if points:
             b.scatter(*zip(*points), marker=marker, color=c[key], label=pv)
-    b.scatter(0, 0, marker="s", color=c["reference"], label="TDMT P axis")
+    azimuth, plunge = np.radians(d["tensor_p_axis"])
+    b.scatter(azimuth, np.sqrt(2) * np.sin((np.pi / 2 - plunge) / 2), marker="s", color=c["reference"], label="TDMT P axis")
     b.legend(bbox_to_anchor=(1, 0.1), loc="lower left")
     f.hist(hist, bins=np.arange(0, 91, 10), stacked=True, color=colors, label=labels)
     f.set(xlabel="P-axis plunge (°)", ylabel="Events", title="HASH solutions")
@@ -353,10 +356,10 @@ def spectra(fig, c, d):
         ml, mw, m0, fc = np.array(group, float).T
         a.scatter(ml, mw, color=c[key], s=15, label=f"Mw ({name})")
         b.scatter(m0, fc, color=c[key], s=15, label=name)
-    a.plot([2, 4.2], [2, 4.2], "--", color=c["reference"])
-    a.set(xlim=(2.2, 4), ylim=(1.6, 4), xlabel="UUSS ML", ylabel="seis magnitude")
+    a.plot([1.5, 4.2], [1.5, 4.2], "--", color=c["reference"])
+    a.set(xlim=(1.4, 4), ylim=(1.1, 4.3), xlabel="UUSS ML", ylabel="seis magnitude")
     a.legend()
-    moments = np.logspace(11.5, 15)
+    moments = np.logspace(10.8, 15)
     for ds in (0.01, 0.1, 1, 10):
         fc = 0.3724 * 3400 / 1.74 / (7 / 16 * moments / (ds * 1e6)) ** (1 / 3)
         b.plot(moments, fc, color=c["muted"], lw=0.8)
@@ -366,7 +369,7 @@ def spectra(fig, c, d):
         yscale="log",
         xlabel="Moment (N m)",
         ylabel="Corner frequency (Hz)",
-        xlim=(2e11, 7e15),
+        xlim=(6e10, 7e15),
     )
     b.legend()
     free, tstar, fixed = np.array(d["trade"], float).T
