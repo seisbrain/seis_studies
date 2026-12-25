@@ -8,10 +8,10 @@ programs: ["Process · Waveforms", "Process · Responses", "Travel times · TauP
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`74fb8ca`](https://github.com/seisbrain/seis/commit/74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830) on 24 December 2026, and is shown as it came out. Three faults that a first run had met are repaired in it; they and the friction are [below](#bugs).
+This study ran on seis 0.0.1 at commit [`e56d6aa`](https://github.com/seisbrain/seis/commit/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c) on 25 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
 :::
 
-The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/33-crandall-canyon-moment-tensor/scripts) (run in order by `scripts/run_all.sh`, which took 30 minutes on 24 cores) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/33-crandall-canyon-moment-tensor/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/data/SOURCE.md).
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/33-crandall-canyon-moment-tensor/scripts) (run in order by `scripts/run_all.sh`, which took 21 minutes on 24 cores) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/33-crandall-canyon-moment-tensor/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/data/SOURCE.md).
 
 ## The question
 
@@ -44,7 +44,7 @@ Would you see the difference with seis's ISOLA, and how sure could you be of it?
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: ISOLA-BaBoo 2024 — agrees within tolerance
 
-The original program, given the same records and Green's functions, finds the same depth and time in all four runs. No element of a tensor differs by more than 0.0025 % of the moment, where 0.01 % was allowed ([section 2](#events)).
+The original program, given the same records and Green's functions, finds the same depth and time in all four runs. No element of a tensor differs by more than 0.0015 % of the moment, where 0.01 % was allowed ([section 2](#events)).
 :::
 
 ## 1. Data
@@ -79,7 +79,7 @@ The original program, given the same records and Green's functions, finds the sa
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: ISOLA-BaBoo 2024 — agrees within tolerance
 
-`isola_nocova`, the inversion of the original [3, 4], got the same records and the same seismograms of the six elements, for both events with and without a change of volume, at all ten depths and 81 time shifts. In all four runs it finds seis's depth and time, and the fits agree within 0.007 points. No element of a tensor is off by more than 0.0025 % of the moment. The limit was 0.01 %, as in seis's tests, because the original computes in single precision; that alone, in the filter, moves these tensors by up to 0.006 % ([`results/oracle_isola.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/oracle_isola.csv)). `isola.legacy` gives the same tensors here.
+`isola_nocova`, the inversion of the original [3, 4], got the same records and the same seismograms of the six elements, for both events with and without a change of volume, at all ten depths and 81 time shifts. In all four runs it finds seis's depth and time, and the fits agree within 0.007 points. No element of a tensor is off by more than 0.0015 % of the moment. The limit was 0.01 %, as in seis's tests, because the original computes in single precision; that alone, in the filter, moves these tensors by up to 0.006 % ([`results/oracle_isola.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/results/oracle_isola.csv)). `isola.legacy` gives the same tensors here.
 
 The Green's functions are seis's in both, so they are not checked here.
 :::
@@ -122,7 +122,7 @@ So use both. Neither separates the two for sure.
 - **The gain above 5: hardly.** No earthquake passed. But the only cracks that did were those in an earth like the paper's, where both other models are 5 % off. In the other earths one of the wrong models is 10 % off, or each path has its own error. The least gain of the models still tells something: for the collapse it is 6.6, and no made-up earthquake kept more than 2.4 in every wrong model.
 - **The double couple: no.** Under 70 % in every wrong model were 47 to 61 of 100 earthquakes at 1 km and 0 to 8 at 9 km, and with an error on each path 62 and 42. So a part that is no double couple means nothing if one model lacks it, and little even if all have it.
 
-**How far these counts go.** The line at *k* = −0.25 was laid down before the made-up events were run. The gain, and its line of 5 points, came after a look at their results with the paper's model, just above the largest gain of an earthquake. So the zeros in the upper half are no test of it. The runs without a change of volume in the two other models came later, and the line was not moved after them. Both lines also stayed as they were for this last run, on the repaired seis. The scenarios aren't independent: the same 100 directions, pieces of noise and sets of path errors come back in each. Nor are the kinds equally loud. A crack and an earthquake of the same moment stand out of the noise differently: with the paper's model for both the waves and the search, the fit is 83 % in the median for the cracks, and 98 to 99 % for the earthquakes. The gain depends on that, so its 5 points hold for these events, not elsewhere.
+**How far these counts go.** The line at *k* = −0.25 was laid down before the made-up events were run. The gain, and its line of 5 points, came after a look at their results with the paper's model, just above the largest gain of an earthquake. So the zeros in the upper half are no test of it. The runs without a change of volume in the two other models came later, and the line was not moved after them. Both lines also stayed as they were in the runs since, on newer versions of seis. The scenarios aren't independent: the same 100 directions, pieces of noise and sets of path errors come back in each. Nor are the kinds equally loud. A crack and an earthquake of the same moment stand out of the noise differently: with the paper's model for both the waves and the search, the fit is 83 % in the median for the cracks, and 98 to 99 % for the earthquakes. The gain depends on that, so its 5 points hold for these events, not elsewhere.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — made-up events, whose truth is known
@@ -162,7 +162,7 @@ runs = {
 }
 ```
 
-`trial_depths` count from sea level, so a shallow source in the mountains has negative ones; all have to be below the ground of the lowest station. For one flat model under all stations, as here, give `settings={"datum": 0.0, "receiver_depth": 0.0}`. If seis refuses a call as too much work, give it half of the depths at a time and keep the better fit.
+`trial_depths` count from sea level, so a shallow source in the mountains has negative ones; all have to be below the ground of the lowest station. For one flat model under all stations, as here, give `settings={"datum": 0.0, "receiver_depth": 0.0}`.
 
 1. **Look at *k*,** in every model. Well below 0 in all of them, it is a hint of a collapse. seis has no function for it; `shape()` in [`scripts/invert.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/33-crandall-canyon-moment-tensor/scripts/invert.py) gives it in a few lines.
 2. **Compare the fits of the two modes.** Many points more with `"full"` is strong evidence for a change of volume. Few points more is no evidence against one. Where "many" begins depends on your stations, the size and the place, so try it with made-up events of your own.
@@ -188,16 +188,9 @@ Not tested on another event.
 
 ## Bugs and friction found in seis {#bugs}
 
-The study first ran on a seis some hours older ([`8f97913`](https://github.com/seisbrain/seis/commit/8f97913d2a3354ae4fa711aa2bead679abee156a)). The three faults it met there are repaired:
+No bugs. Friction:
 
-- **A mode that didn't keep its word.** With `mode="double_couple"` a clean made-up crack got a tensor that was 6 % double couple, without a warning, as the original does where its search for a double couple fails. Now seis gives a double couple or no tensor ([#238](https://github.com/seisbrain/seis/pull/238)).
-- **Green's functions that didn't begin at 0.** Seconds before the first wave, when nothing moves yet, the computed displacement was off by up to 4.5 % of a trace's largest value, most for a source at 0.6 km. ISOLA and `quantity="velocity"` put 0 before the trace, which made a jump in the first sample. It moved the tensor of the collapse by 0.8 % of the moment at that depth. hspec96 had three errors at low frequencies: the matrices of the layers lost their precision, a trend that is subtracted from the kernels was dropped too early, and the sum over wavenumbers stopped abruptly ([#253](https://github.com/seisbrain/seis/pull/253)). With the repair the best depth of the collapse went from 0.6 to 0.8 km and *k* from −0.51 to −0.50, and no count in @tbl-signs changed by more than 1.
-- **Trial depths above the ground were dropped without a word.** For the collapse 4 of the default 11 were left. Now seis skips such an event and says why ([#238](https://github.com/seisbrain/seis/pull/238)).
-
-Friction:
-
-- **A faster model was too much for one call.** With velocities 5 % higher seis refused the ten depths for these 16 stations, just over its limit on the work, and the parts that `synthetic.compute_for_pairs()` gave for single depths couldn't be joined with `synthetic.concat()`. Both work now.
-- Neither a low fit nor the mode draws a warning. That the default mode can't show a change of volume is said in the description of `mode` and in the guide (since [#238](https://github.com/seisbrain/seis/pull/238)).
+- Neither a low fit nor the mode draws a warning. That the default mode can't show a change of volume is said in the description of `mode` and in the guide.
 - There is no function for *k* and −2ε, by which papers show a source's type.
 - The fit of each station is given only for the three worst ones, and of the bootstrap only the middle angle. How far *k* spreads has to be found with runs of one's own.
 - `datum` is a parameter in `seis.synthetic` and a setting in ISOLA. `source.double_couple_tensor()` takes one mechanism, while its neighbours take arrays.
