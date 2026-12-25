@@ -53,7 +53,7 @@ Hypoinverse 1.41's `testone` example: the station file `allseed.sta`, the phase 
 
 ## 2. Results
 
-[`scripts/01_datum.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/scripts/01_datum.py) passes the station, phase and delay cards to `hypo.io.read_inputs` and the model to `read_crh`, then locates with the control's settings: 5 km trial depth, Vp/Vs 1.78, 0.10 s reading error, and the RMS, DI1, DIS and WET weightings of `testone.hyp` ([`results/solution.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/solution.json)). The comparison uses the archive and summary lines for time and position, and the print listing for the two depths.
+[`scripts/01_datum.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/scripts/01_datum.py) reads the station, phase and delay files with `hypo.io.read_inputs` and the model with `sio.read_velocity_model`, moves the model's depths from the datum at 710 m to sea level, from which seis counts them, then locates with the control's settings: 5 km trial depth, Vp/Vs 1.78, 0.10 s reading error, and the RMS, DI1, DIS and WET weightings of `testone.hyp` ([`results/solution.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/solution.json)). The comparison uses the archive and summary lines for time and position, and the print listing for the two depths.
 
 | Criterion | Limit | Observed | Verdict |
 |---|---|---|---|
@@ -72,7 +72,7 @@ Hypoinverse 1.41's `testone` example: the station file `allseed.sta`, the phase 
 
 The residual and weight of each reading in the archive: of the 86 readings seis weights, 59 residuals identical to the oracle's printed precision (5 ms) and the largest difference 22.2 ms (tolerance 25 ms); 98 of 126 weights identical to 0.005 and the largest difference 0.032 (tolerance 0.04). They are not identical because the original truncates each calculated travel time to 0.01 s and seis does not; seis's legacy mode, which restores the truncation, leaves 80 of the 81 weighted P residuals at one constant offset.
 
-The archive in the figure above is the oracle's: the original, run here on the same files, writes it byte for byte as bundled. Of the 126 readings, 86 have a positive weight in seis and 83 in the oracle. The other 3 have weights of 0.001 to 0.005 in seis, which the archive prints as 0.00: NC.NHF P at 88.6 km, BK.SUTB P at 100.4 km and BK.OHLN S at 101.4 km ([`results/oracle_residuals.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_residuals.csv)). The remaining 40 have no weight in either program, and 37 of them have residuals within 14.5 ms of the oracle's. The last 3 cannot be compared in the archive: it stores a residual in hundredths of a second, limited to −9.99 s (`KPRES` and `KSRES` in `hylst.for`), and theirs are below that. seis gives −11.066 s for the two horizontal channels of BK.CVS, which the oracle's print listing gives as −11.06 s, and −25.93 s for BK.JRSC at 164.5 km, which the listing leaves out as unweighted (columns `clipped` and `listing_residual`).
+The archive in the figure above is the oracle's: the original, run here on the same files, writes it byte for byte as bundled. Of the 126 readings, 86 have a positive weight in seis and 83 in the oracle. The other 3 have weights of 0.001 to 0.005 in seis, which the archive prints as 0.00: NC.NHF P at 88.6 km, BK.SUTB P at 100.4 km and BK.OHLN S at 101.4 km ([`results/oracle_residuals.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_residuals.csv)). The others have no weight in either program, and their residuals are within 14.5 ms of the oracle's. `hypo.io.read_inputs` rejects the picks that the phase file gives no weight, so they are not compared.
 
 | Readings weighted in seis (86) | seis, default mode | seis, legacy mode |
 |---|---|---|
@@ -85,7 +85,7 @@ The archive in the figure above is the oracle's: the original, run here on the s
 | Largest residual difference among them | 16.4 ms (BG.SB4 S) | 12.5 ms (NC.KRK P) |
 | Port's tolerance: residual, weight | 25 ms, 0.04 | 30 ms, 0.02 |
 
-: The per-reading comparison in seis's default mode, which the study ran, and in its legacy mode (`legacy_hypoinverse141=True`), which restores the original's precision accidents ([`results/oracle_solution.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_solution.json)).
+: The per-reading comparison in seis's default mode, which the study ran, and in its legacy mode (`hypo.legacy.locate`), which restores the original's precision accidents ([`results/oracle_solution.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/04-geysers-hypoinverse/results/oracle_solution.json)).
 
 ![seis's residual minus the oracle's for every reading weighted in either mode, against distance. In default mode the P differences lie between −8 and +4 ms and the five S differences between −8 and −22 ms; in legacy mode 80 of the 81 P readings sit on one line at −2.5 ms.](fig/oracle_residuals.png){#fig-oracle-residuals fig-alt="Scatter plot of seis minus Hypoinverse residual in milliseconds against epicentral distance on a log axis from 1 to 100 km, with a grey band from −5 to +5 ms. Filled circles, default mode: P readings between −8 and +4 ms, the five S readings between −8 and −22 ms. Open squares, legacy mode: P readings on a horizontal line at −2.5 ms except one at −12.5 ms at 89 km; S readings at −6 to −7 ms within 5 km, and one at −25 ms at 101 km."}
 
@@ -116,7 +116,6 @@ No bugs.
 
 ### Friction
 
-- The story asked to pass the text of the card files. `hypo.io.read_inputs` treats every string as a path, so passing the cards as a string failed with a "file name too long" error from the operating system; wrapping the text in `io.StringIO` worked. The docstring could say which file-like objects it accepts, and a string with newlines could get a clear message.
 - The archive depth is only meaningful with its datum. The Hypoinverse guide's summary example could show `depth`, `model_depth` and `depth_datum` side by side.
 - seis and the original weight different numbers of readings (79 and 78); plots of residuals need the weighted subset kept explicit.
 
