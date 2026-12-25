@@ -9,7 +9,7 @@ synthetic: true
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`74fb8ca`](https://github.com/seisbrain/seis/commit/74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830) on 24 December 2026, and is shown as it came out. The picks are drawn 5 times, not 10 as planned: that took too long. What it met in seis is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`e56d6aa`](https://github.com/seisbrain/seis/commit/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c) on 25 December 2026, and is shown as it came out. The picks are drawn 5 times, not 10 as planned: that took too long. What it met in seis is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/28-velocity-model-from-picks/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/28-velocity-model-from-picks/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/28-velocity-model-from-picks/data/SOURCE.md).
@@ -136,33 +136,33 @@ In the earth of layers and on picks with random errors alone, 77 of 80 velocitie
 
 : The ten velocities from four first models and five draws (two with random errors alone), and the median depth error of the events that went in ([`results/oracle_velest_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/28-velocity-model-from-picks/results/oracle_velest_summary.csv)). {#tbl-velest}
 
-**The start makes the difference here.** The other three velocities come from two runs of the first draw. Started from seis's results, VELEST is within the tolerance for all 160 velocities of both earths ([`results/oracle_velest_sums.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/28-velocity-model-from-picks/results/oracle_velest_sums.csv)). seis starts from 20 more models: deviation 6 in [PORTING.md](https://github.com/seisbrain/seis/blob/74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830/crates/seis-velocity/PORTING.md). By the sum that seis minimises, its velocities fit better than VELEST's in all 16 runs.
+**The start makes the difference here.** The other three velocities come from two runs of the first draw. Started from seis's results, VELEST is within the tolerance for all 160 velocities of both earths ([`results/oracle_velest_sums.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/28-velocity-model-from-picks/results/oracle_velest_sums.csv)). seis starts from 20 more models: deviation 6 in [PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-velocity/PORTING.md). By the sum that seis minimises, its velocities fit better than VELEST's in all 16 runs.
 
 **With wrong and late picks, and in the 3D earth,** deviations 1, 4 and 5 come in too: seis takes uncertainties where VELEST takes dampings, adds what layers cannot explain to them, and lets a pick that is more than three times its uncertainty off count less. What each of them does was not tested.
 :::
 
 ## 4. Do the stated errors say so? {#errors}
 
-In the earth of layers they nearly do. In the 3D earth they do not, as the guide warns. Its two remedies tell this, beside the true error:
+In the earth of layers they nearly do. In the 3D earth they do not, as the guide warns. It advises to invert again with two halves of the events, and with other tops of the layers. What that tells, beside the true error:
 
-| Layer | True error, % | Stated, % | From two halves of the events drawn at random, % | From a western and an eastern half, % | Stated with `top_uncertainty=1000`, % |
+| Layer | True error, % | Stated, % | Two halves of the events drawn at random, % | A western and an eastern half, % | Tops 1 km higher and 1 km deeper, % |
 |---|---|---|---|---|---|
-| P, −1 to 1 km | 11.7 | 2.6 | 1.5 | 2.3 | 5.5 |
-| P, 1 to 3 km | 1.3 | 1.0 | 0.9 | 0.3 | 2.6 |
-| P, 3 to 6 km | 3.3 | 0.8 | 1.4 | 0.9 | 1.9 |
-| P, 6 to 10 km | 3.3 | 1.0 | 0.4 | 1.9 | 1.9 |
-| P, below 10 km | 1.8 | 1.8 | 0.8 | 2.2 | 2.4 |
-| S, −1 to 1 km | 13.5 | 2.5 | 1.1 | 2.9 | 4.6 |
-| S, 1 to 3 km | 1.7 | 1.4 | 1.8 | 4.1 | 5.0 |
-| S, 3 to 6 km | 3.3 | 0.9 | 0.9 | 1.2 | 2.2 |
-| S, 6 to 10 km | 2.9 | 1.0 | 1.2 | 1.2 | 2.1 |
-| S, below 10 km | 1.9 | 1.4 | 1.3 | 1.8 | 2.0 |
+| P, −1 to 1 km | 11.7 | 2.6 | 1.5 | 2.3 | 3.2 |
+| P, 1 to 3 km | 1.3 | 1.0 | 0.9 | 0.3 | 2.8 |
+| P, 3 to 6 km | 3.3 | 0.8 | 1.4 | 0.9 | 1.4 |
+| P, 6 to 10 km | 3.3 | 1.0 | 0.4 | 1.9 | 1.1 |
+| P, below 10 km | 1.8 | 1.8 | 0.8 | 2.2 | 1.1 |
+| S, −1 to 1 km | 13.5 | 2.5 | 1.1 | 2.9 | 1.2 |
+| S, 1 to 3 km | 1.7 | 1.4 | 1.8 | 4.1 | 5.1 |
+| S, 3 to 6 km | 3.3 | 0.9 | 0.9 | 1.2 | 1.4 |
+| S, 6 to 10 km | 2.9 | 1.0 | 1.2 | 1.2 | 1.7 |
+| S, below 10 km | 1.9 | 1.4 | 1.3 | 1.8 | 0.5 |
 
-: 3D earth, good first model, the median of the draws. The columns of halves are half the distance between the two results ([`results/told.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/28-velocity-model-from-picks/results/told.csv)). {#tbl-told}
+: 3D earth, good first model, the median of the draws. The last three columns are half the distance between two results; in the last one all tops but the first are moved ([`results/told.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/28-velocity-model-from-picks/results/told.csv)). {#tbl-told}
 
 - **Halves drawn at random** tell no more than the stated errors, as both see the same basin: 9 of the 10 values here are below the true error, and 7 of the full distances.
 - **Halves by place** tell more for some layers, up to 4.1 %, and nothing for others.
-- **`top_uncertainty`** changes the errors alone. They then hold 36 and 74 % of the velocities within one and two, in place of 14 and 36 %, but none of the first layer's within one.
+- **Other tops** tell more than the stated errors for 7 of the 10 values, but 3.2 and 1.2 % for the first layer, which is 12 and 14 % off. And not all of it is error: a layer put elsewhere has another true velocity too. In the median these models are no nearer to the truth, 3.4 and 3.7 % off, and 8 of the 10 runs gave a `PoorFitWarning`.
 - **A second run without the picks that fit badly,** more than 0.5 s off, told the two earths apart: it moved 79 of 200 velocities by more than their stated error in the 3D earth, and 10 of 200 in the earth of layers ([`results/refit.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/28-velocity-model-from-picks/results/refit.csv)). But no check showed how far off the first layer is.
 
 **Warnings.** Only `PoorFitWarning` came: other start models fit about as well but end further off than the stated errors. It came in 7 of the 20 runs in the earth of layers, in 13 of the 20 in the 3D earth, and with exact picks in three of four, which are right to 0.01 %, but not in two runs whose first layer is 19 and 16 % off for S ([`results/warnings.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/28-velocity-model-from-picks/results/warnings.csv)).
@@ -196,7 +196,7 @@ The original on the first draw of the picks in the 3D earth: the 60 other events
 | The same, against the original compiled in double precision with longer angle constants ([`scripts/39_build_hyp2000_double.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/28-velocity-model-from-picks/scripts/39_build_hyp2000_double.sh)) | 356 |
 | The other 4, against the nearest of 24 runs of the original on picks moved by up to 5 ms, half the unit of its files | 4 of 4 |
 
-So the differences come from rounding, documented deviations, and the original's precision and angle constants ([PORTING.md](https://github.com/seisbrain/seis/blob/74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830/crates/seis-hypoinverse/PORTING.md)). As the original measures depth from the stations, not from sea level, it got each event by itself, with the model cut at the height that seis states (`depth_datum`).
+So the differences come from rounding, documented deviations, and the original's precision and angle constants ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-hypoinverse/PORTING.md)). As the original measures depth from the stations, not from sea level, it got each event by itself, with the model cut at the height that seis states (`depth_datum`).
 
 **Against the truth** the two are equally good. Their median errors for the 48 events differ by 54 m or less horizontally and 64 m in depth. The true epicentre is inside the stated error for 8 of 288 locations with either, the true depth for 106 with seis and 103 with the original. Not compared: the other draws, the earth of layers, the other two first models, and first models that are held.
 :::
@@ -204,7 +204,7 @@ So the differences come from rounding, documented deviations, and the original's
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: NonLinLoc 7.1.07 — differs: documented deviation
 
-The original on the same 360 cases. None is within the tolerances of seis's tests (0.085 m, 24 m in depth, 0.0053 s, RMS 0.0018 s), which hold for the same search: NonLinLoc has no default search, and seis's test wrapper gives the original one of another place and size than `nll.locate` takes. The median difference is 46 m horizontally and 24 m in depth; 3 locations differ by more than 1 km; the largest differences are 4.3 and 4.0 km. seis's travel times also differ from the original's ([PORTING.md](https://github.com/seisbrain/seis/blob/74fb8ca66d440b7e3ad197bb2c8f5c406e6c5830/crates/seis-nonlinloc/PORTING.md)):
+The original on the same 360 cases. None is within the tolerances of seis's tests (0.085 m, 24 m in depth, 0.0053 s, RMS 0.0018 s), which hold for the same search: NonLinLoc has no default search, and seis's test wrapper gives the original one of another place and size than `nll.locate` takes. The median difference is 46 m horizontally and 24 m in depth; 3 locations differ by more than 1 km; the largest differences are 4.3 and 4.0 km. seis's travel times also differ from the original's ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-nonlinloc/PORTING.md)):
 
 | seis | Within the tolerances |
 |---|---|
@@ -230,7 +230,7 @@ For a network like this one:
 | You want the velocities themselves | Invert again with other events and without the picks that fit badly. Do not trust a velocity that moves by more than its stated error, even if the fit is good and no warning comes. |
 | Your stations lie at very different heights | Locate with NonLinLoc: with the right model and exact picks Hypoinverse was 0.3 km off here. |
 
-What this does not show: other structures, networks and numbers of events, and first models whose layers have wrong tops.
+What this does not show: other structures, networks and numbers of events, and what other tops of the layers do to the locations.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — advice drawn from the sections above
@@ -253,7 +253,6 @@ In the first runs of this study it did so once from the model that is 10 % too f
 
 ### Friction
 
-- The guide does not say that holding all velocities gives the delays of a model that one trusts. Here that did as well as inverting.
 - The guide says that two halves of the earthquakes show how much an earth without layers matters. Halves drawn at random did not show it here. A western and an eastern half did for some layers.
 
 {{< study-footer >}}
