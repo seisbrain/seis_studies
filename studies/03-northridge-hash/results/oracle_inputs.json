@@ -20,7 +20,7 @@
     6,
     7
   ],
-  "compiler": "GNU Fortran (conda-forge gcc 15.3.0-8) 15.3.0",
+  "compiler": "GNU Fortran (conda-forge gcc 16.2.0-10) 16.2.0",
   "builds": {
     "v1.2": "HASH v1.2's sources as seis vendors them, with vel.inc (takeoff tables 0-39 km deep in 3 km steps, 0-200 km in distance) and param.inc (npick0 500) put back to v1.2's values; rot.inc, the third include file seis changed, keeps seis's dang0 2.0 (ncoor 472410), because seis does not record v1.2's choice",
     "v1.2-rot5": "the v1.2 build with rot.inc's dang0 5.0 (ncoor 31032), the examples' grid spacing: its drivers print the same as the v1.2 build (rot5_identical_printed)",
@@ -28,7 +28,7 @@
   },
   "programs": {
     "original as distributed": "hash_driver1 to 3, v1.2, -O3 and -O0, on the files",
-    "like for like": "hash_driver1 (v1.2, -O3) for example 1; hash_seis with seis's tables (SEIS_BIN_DIR, -O3) for the modelled rays; build/hash/seis/O0 only against -O3 (section 8)"
+    "like for like": "hash_seis with seis's tables (SEIS_BIN_DIR, -O3), and hash_driver1 for example 1 with one trial; build/hash/seis/O0 only against -O3 (section 8)"
   },
   "rot5_identical_printed": {
     "1": 24,

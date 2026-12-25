@@ -59,10 +59,18 @@ def rows(result):
         sp_misfit=fm.sp_misfit,misfit=fm.misfit,probability=fm.probability,strike=fm.strike_1,dip=fm.dip_1,rake=fm.rake_1))
 
 
-# Example 1's rays come with the picks; the file gives every azimuth the same error, 1 degree.
+# Example 1's rays come with the picks. The file gives them errors of 10 degrees (takeoff angle) and 1
+# degree (azimuth), and in three events none: HASH takes those rays as they are, which is one trial.
 example1=read_phases(root/"north1.phase","hash.fpfit_phase")
-solutions={"1":rows(hash.legacy.focal_mechanisms(example1,max_station_distance=120000,
-    **options|dict(settings=options["settings"]|dict(sazi=1))))}
+arrivals=example1.arrivals
+assert arrivals.takeoff_angle_uncertainty.isna().groupby(arrivals.event_id).nunique().eq(1).all()
+exact=arrivals.event_id[arrivals.takeoff_angle_uncertainty.isna()].unique()
+varied=example1.events.event_id[~example1.events.event_id.isin(exact)]
+solutions={"1":pd.concat([
+    rows(hash.legacy.focal_mechanisms(example1.select(varied),max_station_distance=120000,
+        **options|dict(settings=options["settings"]|dict(sazi=1)))),
+    rows(hash.legacy.focal_mechanisms(example1.select(exact),max_station_distance=120000,
+        **options|dict(n_trials=1)))],ignore_index=True)}
 
 cat=read_phases(root/"north2.phase","hash.scedc_phase")
 stations=hash.io.read_stations(root/"scsn.stations")
@@ -98,7 +106,7 @@ positions=positions.drop_duplicates()
 positions[positions.duplicated(["network","station","channel"],keep=False)].to_csv(OUT/"positions.csv",index=False)
 save("inputs",dict(controls=controls,models=story_models,models_all=available,reversals=flips,settings=options,
     ratio_max_distance=1000000,open_gaps=[360,180],alias_rows=alias.sum(),
-    station_rows=len(stations),seed=0))
+    station_rows=len(stations),seed=0,example1_events_without_errors=list(exact)))
 summaries=[]
 plot = []
 for run, s in solutions.items():

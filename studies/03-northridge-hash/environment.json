@@ -1,23 +1,23 @@
 {
   "schema": 1,
   "recorded": "at the end of the run",
-  "run_date": "2026-12-23",
-  "run_time_s": 1702,
+  "run_date": "2026-12-25",
+  "run_time_s": 948,
   "seis": {
     "version": "0.0.1",
-    "commit": "a7a89439b874649913c50de03e79bcd06cae4691"
+    "commit": "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c"
   },
-  "python": "3.14.0 (CPython)",
+  "python": "3.14.10 (CPython)",
   "packages": {
     "obspy": "1.5.2",
     "numpy": "2.5.5",
     "scipy": "1.18.1",
     "pandas": "3.1.2",
     "xarray": null,
-    "pyarrow": "26.0.1",
-    "seisbench": "0.13.0",
-    "torch": "2.16.0+cpu",
-    "obsplus": "0.3.5",
+    "pyarrow": "27.0.0",
+    "seisbench": null,
+    "torch": null,
+    "obsplus": null,
     "matplotlib": "3.11.2"
   },
   "programs": {
@@ -25,13 +25,11 @@
     "HASH-seis-tables": "1.2-modified"
   },
   "machine": {
-    "cpu": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
-    "cpu_count": 16,
-    "ram_gb": 31.1,
-    "gpus": [
-      "NVIDIA GeForce RTX 3060 Laptop GPU"
-    ],
-    "os": "Ubuntu 24.04.5 LTS",
+    "cpu": "Intel(R) Core(TM) Ultra 7 265",
+    "cpu_count": 20,
+    "ram_gb": 62.3,
+    "gpus": [],
+    "os": "Ubuntu 22.04.5 LTS",
     "architecture": "x86_64"
   },
   "note": "HASH 1.2: rebuilt from seis's vendored sources with v1.2's vel.inc and param.inc put back (rot.inc keeps seis's 2-degree grid); HASH-seis-tables: hash_seis with seis's modified include files (larger takeoff tables, 1,000 picks). Both built with -O3 and -O0, plus a diagnostic copy of hash_driver3 that prints its first trial's rays. The -O3 builds have the per-file flags of seis's vendor/hash/CMakeLists.txt (fmamp_subs.f -fno-automatic, uncert_subs.f -finit-integer=1), the -O0 builds do not."

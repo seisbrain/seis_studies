@@ -19,7 +19,7 @@ The comparisons:
    and against the bundled outputs.
 2. Like for like: hash_seis with seis's tables on what the study gave seis (the observations, the
    models, the settings; in example 1 the measured rays); seis's tables are seis's build's
-   (PORTING.md, deviation 11).
+   (PORTING.md, deviation 11). With one trial example 1 goes to hash_driver1 too.
 3. The causes between the two, with one trial (nothing random but the subsets of events with more
    than 500 acceptable mechanisms): the tables, the drivers' reading of the files, a
    channel read twice and the optimisation level. The drivers' reading is replayed: hash_driver2 prints its first trial's rays,
@@ -59,8 +59,11 @@ from scipy.optimize import linear_sum_assignment
 import seis.io as sio
 import seis.source.hash as hash
 from seis import source
+from seis._seis.hash import TakeoffTable
+from seis.core.earth import points
 from seis.core.geo import gps2dist_azimuth
 from seis.source.hash._catalog import collect
+from seis.source.hash.core import SETTINGS, engine, takeoff_table
 from seis.test.reference.hash import focal_mechanisms as original
 from seis.test.reference.hash.core import _velocity_file, read_output, write_input
 
@@ -74,6 +77,7 @@ SHIFTS = [0] + [3 * k for k in range(1, REALIZATIONS)]
 RUNS = ("1", "2", "3", "3_open", "2_all", "3_all")
 FILE_RUNS = ("1", "2", "3", "2_all", "3_all")  # the drivers have no 3_open: its gaps change nothing (section 2)
 V12 = {"O3": BUILD / "v1.2" / "O3", "O0": BUILD / "v1.2" / "O0"}
+V12_GRID = dict(max_depth=39000.0, depth_spacing=3000.0, max_distance=200000.0, distance_spacing=2000.0)
 SENSITIVE = "3153955"  # where the five-model replays start to differ (section 6b); no other event was tried
 if not os.environ.get("SEIS_BIN_DIR"):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (hash_seis): seis's scripts/build_reference.sh")
@@ -108,6 +112,8 @@ def read_phases(path, format):
 
 
 example1 = read_phases(root / "north1.phase", "hash.fpfit_phase")
+# the events whose rays have no errors in the file: HASH takes them as they are, as one trial does
+EXACT = example1.arrivals.event_id[example1.arrivals.takeoff_angle_uncertainty.isna()].unique()
 cat = read_phases(root / "north2.phase", "hash.scedc_phase")
 stations = hash.io.read_stations(root / "scsn.stations")
 amp = hash.io.read_amplitudes(root / "north3.amp")
@@ -125,7 +131,7 @@ def catalog_inputs(run, n_trials=30):
     """What scripts/01_mechanisms.py gives focal_mechanisms for `run`: the catalog, the stations and
     the models (none for example 1, whose rays come with the picks), and the keywords."""
     if run == "1":
-        # the file gives every azimuth the same error, 1 degree; one trial takes the rays as they are
+        # the file gives azimuths an error of 1 degree (but for EXACT); one trial takes the rays as they are
         error = dict(sazi=1) if n_trials > 1 else {}
         return example1, None, None, options | dict(
             max_station_distance=120000, settings=options["settings"] | error)
@@ -151,12 +157,14 @@ def preferred(rows):
 def from_catalog(catalog):
     fm = catalog.focal_mechanisms
 
-    def noted(text):
-        """The whole number after `text` in HASH's comment (0 where it is not there)."""
-        return fm.comments.astype(str).str.extract(rf"{text} (\d+)")[0].fillna("0").astype(int)
+    def noted(text, missing=None):
+        """The whole number after `text` in HASH's comment (`missing` where it is not there)."""
+        found = fm.comments.astype(str).str.extract(rf"{text} (\d+)")[0]
+        assert missing is not None or found.notna().all(), text
+        return found.fillna(str(missing)).astype(int)
 
     return preferred(dict(
-        event_id=fm.event_id, grade=fm.quality, n=fm.station_polarity_count, ratios=noted("S/P ratios"),
+        event_id=fm.event_id, grade=fm.quality, n=fm.station_polarity_count, ratios=noted("S/P ratios", 0),
         misfit=fm.misfit, probability=fm.probability, strike=fm.strike_1, dip=fm.dip_1, rake=fm.rake_1,
         rms_angle=noted("fault plane uncertainty"), aux_rms_angle=noted("auxiliary plane uncertainty"),
         n_acceptable=fm.n_acceptable))
@@ -164,10 +172,63 @@ def from_catalog(catalog):
 
 def seis_run(run, n_trials=30, seed=0):
     """seis's preferred mechanisms of `run`, as scripts/01_mechanisms.py runs it."""
+    if run == "1" and n_trials > 1:
+        varied = example1.events.event_id[~example1.events.event_id.isin(EXACT)]
+        return pd.concat([seis_run1(example1.select(varied), n_trials, seed),
+                          seis_run1(example1.select(EXACT), 1, seed)], ignore_index=True)
     *inputs, kwargs = catalog_inputs(run, n_trials)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         return from_catalog(hash.legacy.focal_mechanisms(*inputs, **kwargs, n_trials=n_trials, seed=seed).catalog)
+
+
+def seis_run1(catalog, n_trials, seed):
+    """Example 1 for some of its events."""
+    kwargs = catalog_inputs("1", n_trials)[-1]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return from_catalog(hash.legacy.focal_mechanisms(catalog, **kwargs, n_trials=n_trials, seed=seed).catalog)
+
+
+def seis_engine(run, grid=None, rays=None):
+    """One trial of seis's engine on the observations of `run` (2 or 3), which also returns the rays it
+    used: traced in tables of another `grid` (V12_GRID; None: seis's), or given by `rays` (hash_seis's).
+    Returns the preferred solutions and the used rays (event_index, observation, azimuth, takeoff_hash)."""
+    catalog, station_table, use, kwargs = catalog_inputs(run)
+    sp = kwargs.pop("sp_ratios", None)
+    params = {k: v for k, v in (SETTINGS | kwargs.pop("settings")).items() if k not in ("sazi", "sthe", "dep2")}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        inputs = collect(catalog, station_table, True, sp_ratios=sp, takeoff_uncertainty=None, bottom=100000.0)
+    obs, ev = inputs.observations, inputs.events
+    azimuth, log_sp = obs.azimuth, obs.log_sp
+    if rays is not None:
+        azimuth, log_sp = rays.azimuth, rays.log_sp
+        source = dict(takeoff=180 - rays.takeoff_hash.to_numpy(), azimuth_sigma=np.zeros(len(obs)),
+                      takeoff_sigma=np.zeros(len(obs)))
+    else:
+        tables = []
+        for m in use:
+            if grid is None:
+                tables.append(takeoff_table(m, 0.0, 100000.0, 300000.0))
+            else:
+                x = points(m, 0.0, 200000.0)
+                tables.append(TakeoffTable(np.ascontiguousarray(x["depth"]), np.ascontiguousarray(x["vp"]),
+                                           min_depth=0.0, **grid))
+        source = dict(tables=tables, depth=ev.depth, depth_sigma=ev.depth_error)
+    params = dict(min_picks=8, max_azimuthal_gap=90.0, max_takeoff_gap=60.0) | params | kwargs
+    r = engine(azimuth, obs.distance, obs.polarity, obs.impulsive, inputs.offsets, log_sp_ratio=log_sp,
+               random_stream=ev.random_stream, **source, **params, n_trials=1, seed=0, use_sp_ratios=sp is not None,
+               legacy_hash_v12=True)
+    i, ids = r["solution_event"], ev.event_id.to_numpy()
+    best = preferred(dict(
+        event_id=ids[i], grade=r["solution_quality"], n=r["n_polarities"][i], ratios=r["n_sp_ratios"][i],
+        misfit=r["misfit_fraction"], n_acceptable=r["n_acceptable"][i],
+        rms_angle=np.round(r["fault_plane_uncertainty"]), aux_rms_angle=np.round(r["aux_plane_uncertainty"]),
+        **{k: r[k] for k in ("strike", "dip", "rake", "probability")}))
+    return best, pd.DataFrame(dict(
+        event_index=r["used_event"], observation=r["used_observation"] - inputs.offsets[r["used_event"]],
+        azimuth=r["used_azimuth"] % 360, takeoff_hash=180 - r["used_takeoff"]))
 
 
 def reordered(catalog, order):
@@ -203,14 +264,31 @@ def in_full(path, rays):
     Path(path).write_text("\n".join(lines) + "\n")
 
 
-def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, rays=None, exact=False, drop=None):
+def without_errors(path, events):
+    """Rewrite write_input's file `path` with errors of 0 for the rays of `events` (True or False for
+    each, in order), as HASH reads the blanks of a phase file."""
+    lines, k = Path(path).read_text().splitlines(), -1
+    for i, line in enumerate(lines):
+        x = line.split()
+        if len(x) == 7:  # an event
+            k += 1
+        elif events[k]:
+            x[2] = x[3] = "0"  # of the azimuth and of the takeoff angle
+            lines[i] = " ".join(x)
+    assert k + 1 == len(events)
+    Path(path).write_text("\n".join(lines) + "\n")
+
+
+def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, rays=None, exact=False, drop=None, files_as_given=False,
+              blank_errors=0):
     """hash_seis (`binary`) on the observations seis received for `run`, events cyclically shifted by
     `shift`, as seis.test.reference.hash runs it (its _run, written out to choose the program and
     to keep what it prints). `rays` (one row per observation) replaces any of the
     observations' azimuth, distance (m), takeoff angle (takeoff_hash, from the upward vertical; then no
     model is used) and log10 S/P ratio (log_sp), written with write_input's decimals or, with `exact`,
-    in full. `drop` leaves that event out (after `rays` are placed). Returns the preferred solutions,
-    the acceptable planes, the first trial's rays and the inputs."""
+    in full. `drop` leaves that event out (after `rays` are placed). With `files_as_given` HASH reads
+    the vz files themselves, not the models seis read from them. The rays of EXACT get no error, or with `blank_errors`
+    None those seis takes where there is none. Returns the preferred solutions, the acceptable planes, the first trial's rays and the inputs."""
     catalog, station_table, use, kwargs = catalog_inputs(run)
     sp = kwargs.get("sp_ratios")
     order = np.roll(np.arange(len(catalog.events)), -shift)
@@ -241,10 +319,15 @@ def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, rays=None, exact=Fals
         write_input(Path(wd, "hash.inp"), inputs, azimuth_uncertainty=kwargs["settings"].get("sazi", 5))
         if exact:
             in_full(Path(wd, "hash.inp"), rays)
+        if run == "1" and blank_errors is not None:
+            without_errors(Path(wd, "hash.inp"), inputs.events.event_id.isin(EXACT).to_numpy())
         files = []
         for k, model in enumerate([] if given or use is None else use):
             files.append(f"vz{k + 1}.txt")
-            _velocity_file(Path(wd, files[-1]), model)
+            if files_as_given:
+                shutil.copy(root / model_files(run)[k], Path(wd, files[-1]))
+            else:
+                _velocity_file(Path(wd, files[-1]), model)
         gaps = f"{kwargs.get('max_azimuthal_gap', 90)} {kwargs.get('max_takeoff_gap', 60)}"
         line = (f"{kwargs.get('min_picks', 8)} {gaps} {options['settings']['dang']} {n_trials} 500 "
                 f"{options['bad_fraction']} {kwargs['max_station_distance'] / 1000.0} 45 0.25")
@@ -487,7 +570,7 @@ for run in RUNS:
     as_run[run] = s
 seis_reals = {run: [as_run[run]] + [seis_run(run, seed=k) for k in range(1, REALIZATIONS)] for run in RUNS}
 # every origin lies inside v1.2's tables (0 to 39 km), so no run here leaves them
-assert cat.origins.depth.max() < 39000
+assert cat.origins.depth.max() < V12_GRID["max_depth"]
 
 # --- 2. The original as distributed: HASH v1.2's sample drivers on the story's files ----------
 # originals: as the mechanism files print them (whole degrees), compared with the bundled outputs and
@@ -516,10 +599,16 @@ assert all(v == 24 for v in rot5.values()), rot5
 like = {}
 for run in RUNS:
     like[run] = [hash_seis(run, shift=k)[0] for k in SHIFTS]
-    both = oracle_catalog(run).merge(like[run][0], on="event_id", suffixes=("", "_d"))  # as seis's tests run it
+    # as seis's tests run it (which has no rays without errors)
+    plain = hash_seis(run, blank_errors=None)[0] if run == "1" else like[run][0]
+    both = oracle_catalog(run).merge(plain, on="event_id", suffixes=("", "_d"))
     assert len(both) == 24 and all((both[k] == both[k + "_d"]).all() for k in KEEP[1:]), run
 # hash_seis built with -O0, for section 8 only: at -O0 HASH v1.2's FOCALAMP_MC reads a stale step of its S/P
 # tables after its first call (seis's vendor/README.md), so the -O0 builds are not compared with seis
+# the models seis read are those of HASH's files: with the files themselves hash_seis gives the same
+for run in ("2", "3", "2_all", "3_all"):
+    x = hash_seis(run, files_as_given=True)[0]
+    assert x.reset_index(drop=True).equals(like[run][0].reset_index(drop=True)), run
 like_O0 = {run: hash_seis(run, SEIS_TABLES_O0)[0] for run in ("2", "3", "2_all", "3_all")}
 
 summary = []
@@ -679,13 +768,28 @@ for run in RUNS:
     monte_carlo(run, LIKE, like[run], seis_reals[run])
     monte_carlo(run, ORIG, originals_full[run, "O3"], seis_reals[run])
 pd.DataFrame(noise).to_csv(OUT / "oracle_noise.csv", index=False)
+# each realization against the bundled outputs: how much of the results table is one draw
+against_bundled = []
+for run in FILE_RUNS:
+    tail = 25 if run == "1" else 35
+    for program, rs in (("seis", seis_reals[run]), ("sample driver, v1.2, -O3", originals[run, "O3"])):
+        for k, r in enumerate(rs):
+            rot = rotations(r, bundled(run))
+            against_bundled.append(dict(run=run, program=program, realization=k, median_rotation=rot.median(),
+                                        largest_rotation=rot.max(), tail=tail, within_tail=int(rot.le(tail).sum()),
+                                        positive_rake=int(r.rake.between(0, 180).sum())))
+pd.DataFrame(against_bundled).to_csv(OUT / "oracle_realizations.csv", index=False)
 pd.DataFrame(grades).to_csv(OUT / "oracle_grades.csv", index=False)
 
 # --- 5. One trial, like for like: nothing random (2_all and 3_all use only their first model) ---
+# Example 1 also against hash_driver1, which reads the rays from the same file (with one reading of SIP in
+# event 3150947, as seis takes it). It does not print the number of acceptable mechanisms.
+DRIVER1 = "1, hash_driver1"
 single, single_oracle = [], {}
-for run in ("1", "2", "3"):
-    s = seis_run(run, n_trials=1)
-    o = hash_seis(run, n_trials=1)[0]
+for run in ("1", DRIVER1, "2", "3"):
+    s = seis_run(run[0], n_trials=1)
+    o = (driver_full(1, control(1, n_trials=1), once=True).assign(n_acceptable=np.nan) if run == DRIVER1
+         else hash_seis(run, n_trials=1)[0])
     single_oracle[run] = o
     df = joined(s, o, "oracle")
     df["rotation"] = df.event_id.map(rotations(s, o))
@@ -720,6 +824,8 @@ exe = {"O3": V12["O3"] / "hash_seis"}
 for run in ("2", "3"):
     n, c1 = file_control(run, n_trials=1)
     seis_default = seis_run(run, n_trials=1)
+    assert rotations(seis_default, seis_engine(run)[0]).max() < 1e-6  # the study's seis, through its engine
+    seis_v12 = seis_engine(run, V12_GRID)[0]
     for build in ("O3",):  # -O0 is not compared with seis (section 3)
         tables_seis = hash_seis(run, REFERENCE, n_trials=1)[0]
         tables_v12 = hash_seis(run, exe[build], n_trials=1)[0]
@@ -727,6 +833,7 @@ for run in ("2", "3"):
         own_once = driver_full(n, c1, bindir=V12[build], once=True)
         cause("seis against hash_seis: seis's tables (as the study ran seis)", run, build, seis_default, tables_seis)
         cause("the tables: hash_seis with v1.2's against seis's", run, build, tables_v12, tables_seis)
+        cause("seis against hash_seis: v1.2's tables", run, build, seis_v12, tables_v12)
         cause("the drivers' reading: the sample driver against hash_seis, v1.2's tables", run, build,
               own_once, tables_v12)
         cause("the repeated reading: the sample driver with both readings of SIP in 3150947 against with one", run,
@@ -846,15 +953,16 @@ def stream_pattern(rot, sampled):
                 largest_rotation_before_it=float(rot.loc[order[:i]].max()) if i else None)
 
 
-def against(label, run, x, own, rounded=None, n_trials=1, **extra):
+def against(label, run, x, own, rounded=None, n_trials=1, capped=True, **extra):
     """One replay: x against the driver's own solutions with as many trials. `sampled`: the events x
-    sampled, from its own count of acceptable mechanisms: hash_seis prints at most 500 (min(nmax0, nf)),
-    so 500 counts as sampled (with exactly 500 HASH draws nothing). With `rounded`, also each event's rotation from that replay's mechanism."""
+    sampled, from its own count of acceptable mechanisms: more than 500 for seis (capped=False);
+    hash_seis prints at most 500 (min(nmax0, nf)), so 500 counts as sampled there (with exactly 500
+    HASH draws nothing). With `rounded`, also each event's rotation from that replay's mechanism."""
     m = x.merge(own, on="event_id", suffixes=("", "_driver"))
     assert len(m) == len(own) == len(x), label
     rot = rotations(x, own)
     count = x.set_index("event_id").n_acceptable.astype(float)
-    sampled = set(count.index[count >= 500])
+    sampled = set(count.index[count >= 500] if capped else count.index[count > 500])
     replay_events.append(pd.DataFrame(dict(
         run=run, replay=label, n_trials=n_trials, event_id=rot.index, rotation=rot.to_numpy(),
         sampled=rot.index.isin(sampled),
@@ -934,6 +1042,10 @@ for run in ("2", "3"):
     against("hash_seis given the driver's reading, in full", run, full, own)
     rounded, planes_rounded, _, _ = hash_seis(run, exe["O3"], n_trials=1, rays=values(**reading_cols))
     against("hash_seis given the driver's reading, with write_input's decimals", run, rounded, own)
+    seis_given = seis_engine(run, rays=values(**reading_cols))[0]
+    against("seis given the driver's reading", run, seis_given, own, capped=False,
+            seis_against_hash_seis_median=float(rotations(seis_given, full).median()),
+            seis_against_hash_seis_largest=float(rotations(seis_given, full).max()))
     if run == "2":
         replay_sets.update(driver=planes_driver, full=planes_full, rounded=planes_rounded, ids=ev.event_id.to_numpy(),
                            own=own, given_full=full, given_rounded=rounded)
@@ -1031,18 +1143,38 @@ def matched(sa, sb, tol):
     return int((d[i, j] < tol).sum())
 
 
-# --- 7. One trial, inside the search: the number of acceptable mechanisms ----------------------
+def nearest_distinct(t):
+    """The smallest largest-component difference between two mechanisms of one set."""
+    if len(t) < 2:
+        return np.inf
+    d = np.abs(t[:, None, :] - t[None, :, :]).max(-1)
+    return float(d[~np.eye(len(t), dtype=bool)].min())
+
+
+# --- 7. One trial, inside the search: the number of acceptable mechanisms, and the rays ---------
+# (seis returns no acceptable mechanisms, only their number)
+takeoff_difference = {}
+for run in ("2", "3"):
+    mine, (_, _, theirs, inputs) = seis_engine(run)[1], hash_seis(run, n_trials=1)
+    j = mine.merge(theirs, on=["event_index", "observation"], how="outer", suffixes=("", "_oracle"), indicator=True)
+    assert (j._merge == "both").all() and np.allclose(j.azimuth, j.azimuth_oracle, rtol=0, atol=6e-4), run
+    largest = (j.takeoff_hash - j.takeoff_hash_oracle).abs().groupby(j.event_index).max()
+    takeoff_difference |= {(run, inputs.events.event_id.iat[k]): v for k, v in largest.items()}
 inside = single[["run", "event_id", "n_acceptable", "n_acceptable_oracle"]].assign(
     sampled=single.n_acceptable > 500,
     # hash_seis prints at most 500
     same_number=single.n_acceptable.clip(upper=500) == single.n_acceptable_oracle,
-    rotation=single.rotation, probability_difference=(single.probability - single.probability_oracle).abs())
+    rotation=single.rotation, probability_difference=(single.probability - single.probability_oracle).abs(),
+    largest_takeoff_difference=[takeoff_difference.get(k, np.nan) for k in zip(single.run, single.event_id)])
+inside = inside.astype({"same_number": object})
+inside.loc[inside.run == DRIVER1, "same_number"] = np.nan  # hash_driver1 does not print the number
 inside.to_csv(OUT / "oracle_single_trial_sets.csv", index=False)
 
 # hash_driver2's own sets of acceptable mechanisms against hash_seis's given its reading, in full and with
 # write_input's decimals, compared as double-couple moment tensors, matched one to one. Both print
 # rounded angles (two bounds): three bounds leave a margin.
 tol = 3 * rounding_bound(pd.concat([*replay_sets["driver"].values(), replay_sets["full"], replay_sets["rounded"]]))
+closest = min(nearest_distinct(tensors(x)) for x in replay_sets["driver"].values())
 ray_events = []
 rr = reading_tables[reading_tables.run == "2"]
 rot_full = rotations(replay_sets["given_full"], replay_sets["own"])
@@ -1091,7 +1223,8 @@ for run, g in single.groupby("run", sort=False):
     gp = (g.probability - g.probability_oracle).abs().to_numpy()
     rot = g.rotation.to_numpy()
     counts_same = ((g.grade == g.grade_oracle) & (g.n == g.n_oracle) & (g.ratios == g.ratios_oracle))
-    limit = .005 if run == "1" else .01
+    # example 1: 0.005, the rounding of hash_driver1's printed probability (two decimals), stricter than the test
+    limit = .005 if run[0] == "1" else .01
     entry = {
         "median rotation, degrees": dict(tolerance="below 0.02", observed=float(np.median(rot)),
                                          met=bool(np.median(rot) < .02)),
@@ -1104,18 +1237,19 @@ for run, g in single.groupby("run", sort=False):
             tolerance=.04, observed=float(gp[~unsampled].max()) if (~unsampled).any() else None,
             met=bool(gp[~unsampled].max() <= .04) if (~unsampled).any() else True),
         "largest probability difference, not sampled": dict(
-            tolerance=limit, observed=float(gp[unsampled].max()), met=bool(gp[unsampled].max() <= limit)),
+            tolerance=limit, observed=float(gp[unsampled].max()), met=bool(gp[unsampled].max() <= limit + 1e-12)),
         "same grades, polarity and S/P counts": dict(tolerance="all", observed=int(counts_same.sum()),
                                                      met=bool(counts_same.all()))}
     one_trial[run] = entry
 save("oracle_tolerances", {
-    "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis a7a8943): the one-trial "
+    "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis e56d6aa2): the one-trial "
               "limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
     "one_trial": one_trial,
     "monte_carlo": {"note": "like for like: hash_seis on seis's inputs. "
                             "The -O0 builds are not compared with seis: at -O0 HASH v1.2's FOCALAMP_MC ignores the "
                             "S/P ratios after the first event (seis's vendor/README.md)", **mc_limits},
-    "acceptable_sets": dict(print_step_degrees=PRINT_STEP, rounding_bound=tol / 3, tolerance=tol),
+    "acceptable_sets": dict(print_step_degrees=PRINT_STEP, rounding_bound=tol / 3, tolerance=tol,
+                            nearest_distinct_mechanisms=closest),
     "drivers_reading": {
         "note": "hash_seis (v1.2's build, -O3) given each sample driver's own first-trial reading in full, against "
                 "the driver with one trial: the same within the prints (hash_seis prints angles with two decimals, "
@@ -1140,5 +1274,6 @@ save("oracle_inputs", dict(
             "seis's": "hash_seis with seis's include files: tables 0-100 km deep and 0-300 km in distance in 2 km "
                       "steps, npick0 1000 (seis's vendor/README.md, 'Modifications')"},
     programs={"original as distributed": "hash_driver1 to 3, v1.2, -O3 and -O0, on the files",
-              "like for like": "hash_seis with seis's tables (SEIS_BIN_DIR, -O3); build/hash/seis/O0 only against -O3 (section 8)"},
+              "like for like": "hash_seis with seis's tables (SEIS_BIN_DIR, -O3), and hash_driver1 for example 1 with "
+                               "one trial; build/hash/seis/O0 only against -O3 (section 8)"},
     rot5_identical_printed=rot5))

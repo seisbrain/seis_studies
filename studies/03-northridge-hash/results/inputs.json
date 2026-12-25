@@ -82,14 +82,14 @@
   ],
   "settings": {
     "n_trials": 30,
-    "grid_spacing": 5,
-    "max_mechanisms": 500,
     "bad_fraction": 0.1,
-    "cutoff_angle": 45,
-    "min_multiple_probability": 0.25,
-    "legacy_hash_v12": true
+    "settings": {
+      "dang": 5,
+      "nmax0": 500,
+      "cangle": 45,
+      "prob_max": 0.25
+    }
   },
-  "vp_vs": 1.73,
   "ratio_max_distance": 1000000,
   "open_gaps": [
     360,
@@ -97,5 +97,10 @@
   ],
   "alias_rows": 53,
   "station_rows": 15215,
-  "seed": 0
+  "seed": 0,
+  "example1_events_without_errors": [
+    "3148018",
+    "3150301",
+    "3150490"
+  ]
 }
