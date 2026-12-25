@@ -473,9 +473,10 @@ def verdict(program, rows):
                         and (program != "GrowClust" or f64.loc[k].same_clusters) for k in beyond):
         return "differs: documented deviation"
     # HypoDD: what precision leaves is in seis-hypodd's PORTING.md, "Ray tolerance and steps under a
-    # layer top": with hypoDD's rays, distances and steps put into seis, the final runs of an earlier
-    # run of this study (without the delays at UU.SRU) were within 1 to 6 m in depth of the
-    # double-precision build. This holds only while the two relocate the same events in every run.
+    # layer top". With hypoDD's ray tolerance put into a copy of seis, the primary, collapse-kept and
+    # LSQR runs are within 0.8 m and 3 m of the double-precision build (an experiment of 25 December
+    # 2026 on this study's input files). This holds only while the two relocate the same events in
+    # every run.
     if program == "HypoDD" and len(f64) and f64.same_relocated.all() and f64.same_clusters.all():
         return "differs: documented deviation"
     return "differs: not explained"
