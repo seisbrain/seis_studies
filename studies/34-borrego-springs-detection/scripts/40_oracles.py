@@ -1,7 +1,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """The oracle of the detections: EQcorrscan's subspace detector with the waveforms and the thresholds of seis's
-default detectors, on one hour of the filtered records of the two nearest stations.
+detectors of groups, on one hour of the filtered records of the two nearest stations.
 
 Writes results/oracle_detection.json."""
 
@@ -34,7 +34,7 @@ def eqcorrscan(given):
         return np.load(f"{folder}/out.npz")["rows"]
 
 
-kept = e.load("default")["all"]
+kept = e.load("groups")["all"]
 detectors, ours, out = kept["detectors"], kept["days"], {}
 for station in DETECT[:2]:
     code = station.split(".")[1]

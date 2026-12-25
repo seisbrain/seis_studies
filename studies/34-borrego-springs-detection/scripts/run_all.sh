@@ -16,7 +16,7 @@ mkdir -p data results fig
 
 $PY scripts/01_fetch.py      # data/{published,network,records}/: skips what is there
 $PY scripts/02_prepare.py    # data/filtered/, data/measured/{network.pkl,published.csv}, results/stations.csv
-$PY scripts/03_detect.py     # data/measured/detections/{default,single,single 100}.pkl, results/{detectors,warnings}.csv
+$PY scripts/03_detect.py     # data/measured/detections/{groups,single,single 100}.pkl, results/{detectors,warnings}.csv
 $PY scripts/04_authors.py    # data/measured/detections/{authors,authors wide}.pkl, results/authors_templates.csv
 $PY scripts/05_compare.py    # results/{false_events,found,matching,by_time,by_magnitude,halves,published_counts}.csv, choice.json
 $PY scripts/06_check.py      # results/check.csv

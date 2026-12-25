@@ -22,13 +22,14 @@ from seis import detect  # noqa: E402
 (MEASURED / "detections").mkdir(exist_ok=True)
 days, reverse, quiet, before = (records(f, DETECT) for f in ("days", "reversed", "quiet", "before"))
 rows, notes = [], []
-for way, options in DETECTORS.items():
+for way, (min_cc, false_alarm_rate) in DETECTORS.items():
     kept = {}
     for name, half in [("all", None)] + [("half 0", 0), ("half 1", 1)] * (way != "single 100"):
         begin = time.time()
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            detectors = detect.make_detectors(known(half), days, quiet, **WINDOW, **options)
+            detectors = detect.make_detectors(known(half), days, **WINDOW, min_cc=min_cc)
+            detectors = detect.set_thresholds(detectors, quiet, false_alarm_rate=false_alarm_rate)
             made = time.time() - begin
             runs = {"days": days, "reversed": reverse, "before": before} if half is None else {"days": days}
             kept[name] = {"detectors": detectors} | {k: detect.scan(r, detectors) for k, r in runs.items()}

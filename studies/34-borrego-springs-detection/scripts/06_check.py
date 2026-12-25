@@ -63,7 +63,7 @@ def origins_at(name):
         noise = records("quiet", stations)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        detectors = detect.make_detectors(tables, days, noise, **WINDOW, min_cc=1.0)
+        detectors = detect.set_thresholds(detect.make_detectors(tables, days, **WINDOW), noise)
         found = detect.scan(days, detectors)
     origin = tables.origins.query("preferred").set_index("event_id").time
     p = tables.picks[tables.picks.phase_hint == "P"].drop_duplicates(["event_id", "station"])
