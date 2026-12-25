@@ -23,7 +23,7 @@ def stack(path):
     # one record for each component, all with the same times
     channels = spool.get_channels().sort_values("channel")
     assert [c[-1] for c in channels.channel] == list("ENZ") and (channels.n_records == 1).all()
-    assert channels.starttime.nunique() == channels.n_samples.nunique() == 1
+    assert channels.time_min.nunique() == channels.n_samples.nunique() == 1
     raw = [spool.select(channel=c)[0] for c in channels.channel]
     n = int(channels.n_samples[0]) // 144000
     if not n:

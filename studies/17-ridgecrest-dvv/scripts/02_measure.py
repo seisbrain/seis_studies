@@ -9,25 +9,28 @@ import numpy as np
 import pandas as pd
 import seis
 import seis.io as sio
-from seis import core
-import seis.waveform as wf
+from seis import core, dvv
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
 start = perf_counter()
-lags = dict(zero_lag="center", side="both", lag_window=(2., 10.))
-band = dict(freqmin=1., freqmax=7., max_dvv=0.02)
-windows = dict(window_length=2., window_step=0.5)
-methods = {"stretching": (wf.stretching, band), "wcc": (wf.wcc, windows),
-           "mwcs": (wf.mwcs, band | windows)}
+lags = dict(lag_min=2., lag_max=10., side="both")
+band = dict(frequency_min=1., frequency_max=7., max_dvv=0.02)
+windows = dict(window_length=2., settings=dict(window_step=0.5))
+methods = {"stretching": (dvv.stretching, band), "wcc": (dvv.wcc, windows),
+           "mwcs": (dvv.mwcs, band | windows)}
+# The largest change WCC looks for: for each reference the largest that its RiskySettingWarning
+# calls safe, as beyond it a window can take the correlation peak of another period.
+WCC_MAX_DVV = dict(CLC=dict(EE=0.0116, EN=0.0132, EZ=0.0105, NN=0.0152, NZ=0.0149, ZZ=0.0115),
+                   SRT=dict(EE=0.0231, EN=0.0190, EZ=0.0202, NN=0.0188, NZ=0.0186, ZZ=0.0217))
+LAG = seis.get_coord(start=-20., step=0.05, shape=801)
 rows = []
 
 
 def patch(rows):
-    """Correlations, one to a row, as a patch with a channel for each. (Its times need a date.)"""
-    time = seis.get_coord(start="1970-01-01", step=0.05, shape=rows.shape[1])
-    return seis.Patch(rows, coords={"channel": range(len(rows)), "time": time},
-                      dims=("channel", "time"))
+    """Correlations, one to a row, as a patch with a channel for each."""
+    return seis.Patch(rows, coords={"channel": range(len(rows)), "lag_time": LAG},
+                      dims=("channel", "lag_time"))
 
 
 for station in ("CLC", "SRT"):
@@ -38,6 +41,8 @@ for station in ("CLC", "SRT"):
         ref = patch(stacks.mean(axis=0, keepdims=True))
         current = patch(stacks)
         for method, (function, options) in methods.items():
+            if method == "wcc":
+                options = options | dict(max_dvv=WCC_MAX_DVV[station][pair])
             t = function(ref, current, **lags, **options)
             rows.append(t.assign(date=dates, station=station, pair=pair, method=method))
 pairs = pd.concat(rows, ignore_index=True)
@@ -94,5 +99,5 @@ shocks = sio.read_events(STUDY / "data/ridgecrest-dvv/mainshocks.xml")
 events = sorted((str(e.preferred_origin().time), e.preferred_magnitude().mag) for e in core.to_catalog(shocks))
 plot = dict(events=events, daily=daily.to_dict("records"))
 (STUDY / "fig/dvv.json").write_text(json.dumps(plot))
-(OUT / "measurement.json").write_text(json.dumps(dict(**lags, **band, **windows,
+(OUT / "measurement.json").write_text(json.dumps(dict(**lags, **band, **windows, wcc_max_dvv=WCC_MAX_DVV,
     events=events, seconds=perf_counter()-start, fits=len(pairs), valid=len(valid)), indent=2))

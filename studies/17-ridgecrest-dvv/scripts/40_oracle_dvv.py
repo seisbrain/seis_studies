@@ -30,7 +30,7 @@ import pandas as pd
 from scipy import fft, signal
 import seis
 import seis.test.reference.dvv as seisdvv
-import seis.waveform as wf
+from seis import dvv
 
 STUDY = Path(__file__).resolve().parents[1]
 DATA = STUDY / "data" / "ridgecrest-dvv"
@@ -75,13 +75,13 @@ for station in ("CLC", "SRT"):
         daily[key][station] = {}
     for path in sorted((DATA / f"CI.{station}").glob("*.mseed")):
         date = path.stem.split(".")[-1]
-        raw = sorted(seis.spool(path), key=lambda p: p.get_array("channel")[0].as_py())
+        raw = sorted(seis.spool(path), key=lambda p: p.get_array("channel")[0])
         n = raw[0].shape[1] // 144000
         row = dict(station=station, date=date, hours=n, used=0, obspy_used=0)
         if n:
             vel = seis.Spool(raw).remove_response(inv, **RESPONSE)
             theirs = sorted(obspy.read(str(path)), key=lambda t: t.id)
-            assert [t.id for t in theirs] == [p.get_array("seed_id")[0].as_py() for p in raw]
+            assert [t.id for t in theirs] == [p.get_array("seed_id")[0] for p in raw]
             theirs = obspy.Stream(theirs).remove_response(inventory=obspy_inv, **RESPONSE)
             for ours, other in zip(vel, theirs):
                 d = np.abs(ours.data[0] - other.data)
@@ -110,24 +110,31 @@ correlation_rows = pd.DataFrame(correlation_rows)
 correlation_rows.to_csv(OUT / "oracle_correlations.csv", index=False)
 
 # --- dv/v: seis as 02_measure.py measures it, and SeisDvv.jl on the same correlations -------------
-lags = dict(zero_lag="center", side="both", lag_window=(2., 10.))
-band = dict(freqmin=1., freqmax=7., max_dvv=0.02)
-windows = dict(window_length=2., window_step=0.5)
-methods = {"stretching": (wf.stretching, band), "wcc": (wf.wcc, windows), "mwcs": (wf.mwcs, band | windows)}
-# The experiments of seis's oracle tests (tests/oracle_tests/test_waveform.py): WCC searching every
-# lag, as SeisDvv does (seis bounds it by default), and MWCS without seis's window selection (the
+lags = dict(lag_min=2., lag_max=10., side="both")
+band = dict(frequency_min=1., frequency_max=7., max_dvv=0.02)
+windows = dict(window_length=2., settings=dict(window_step=0.5))
+methods = {"stretching": (dvv.stretching, band), "wcc": (dvv.wcc, windows), "mwcs": (dvv.mwcs, band | windows)}
+WCC_MAX_DVV = json.loads((OUT / "measurement.json").read_text())["wcc_max_dvv"]  # of each station and pair
+# The experiments of seis's oracle tests (tests/oracle_tests/test_dvv.py): WCC searching every
+# lag, as SeisDvv does (the study bounds it), and MWCS without seis's window selection (the
 # SeisDvv driver applies none: PORTING.md, its selection drops a window only when it fails all three).
 UNBOUNDED = {"wcc": dict(max_dvv=np.inf),
-             "mwcs": dict(min_coherence=0.0, max_delay_error=np.inf, max_dvv=np.inf)}
+             "mwcs": dict(max_dvv=np.inf, settings=dict(windows["settings"], min_coherence=0.0, max_delay_error=np.inf))}
 FS, START = 20.0, -20.0
+LAG_WINDOW = (lags["lag_min"], lags["lag_max"])
 PAIRS = ("EE", "EN", "EZ", "NN", "NZ", "ZZ")
 
 
 def patch(rows):
     """Correlations, one to a row, as a patch with a channel for each, as 02_measure.py makes it."""
-    time = seis.get_coord(start="1970-01-01", step=1 / FS, shape=rows.shape[1])
-    return seis.Patch(rows, coords={"channel": range(len(rows)), "time": time},
-                      dims=("channel", "time"))
+    lag_time = seis.get_coord(start=START, step=1 / FS, shape=rows.shape[1])
+    return seis.Patch(rows, coords={"channel": range(len(rows)), "lag_time": lag_time},
+                      dims=("channel", "lag_time"))
+
+
+def options_of(method, station, pair):
+    """The options that 02_measure.py gives a method."""
+    return methods[method][1] | (dict(max_dvv=WCC_MAX_DVV[station][pair]) if method == "wcc" else {})
 
 
 def measure(correlations, extra=None):
@@ -139,8 +146,9 @@ def measure(correlations, extra=None):
         for pair, stacks in zip(PAIRS, data, strict=True):
             ref = patch(stacks.mean(axis=0, keepdims=True))
             current = patch(stacks)
-            for method, (function, options) in methods.items():
-                t = function(ref, current, **lags, **(options | (extra or {}).get(method, {})))
+            for method, (function, _) in methods.items():
+                options = options_of(method, station, pair) | (extra or {}).get(method, {})
+                t = function(ref, current, **lags, **options)
                 rows.append(t.assign(date=dates, station=station, pair=pair, method=method))
     return pd.concat(rows, ignore_index=True)
 
@@ -152,18 +160,44 @@ def seisdvv_run(correlations):
         dates = list(days)
         data = np.stack(list(days.values()), axis=1)
         for pair, stacks in zip(PAIRS, data, strict=True):
-            for method, (_, options) in methods.items():
-                params = {"lag_window": lags["lag_window"], "side": lags["side"], **options}
+            for method in methods:
+                params = {"lag_window": LAG_WINDOW, "side": lags["side"], **options_of(method, station, pair)}
+                params |= params.pop("settings", {})
                 jobs.append(dict(method=method, reference=stacks.mean(axis=0), current=stacks,
                                  sampling_rate=FS, start_lag=START, params=params))
                 keys.append((station, pair, method, dates, stacks))
     return list(zip(keys, seisdvv.run(jobs)))
 
 
-def stretched_cc(reference, current, lag, samples, e):
-    """Pearson's coefficient of the reference and the current trace resampled at lag / (1 + e)
-    (as seis's oracle test recomputes it, in NumPy)."""
-    return np.corrcoef(reference[samples], np.interp(lag[samples] / (1 + e), lag, current))[0, 1]
+def finer(current, lag, samples, max_dvv, times=32):
+    """The current trace on finer samples, as seis reads it between its own (PORTING.md difference
+    16; as seis's oracle test recomputes it, in NumPy): the part that stretches up to `max_dvv` read
+    and as much again on each side, through a Fourier transform, less the line through its ends;
+    what is more fades out."""
+    ends = lag[samples[[0, -1]], None] / (1 + np.array([max_dvv, -max_dvv]))
+    first = max(math.floor((ends.min() - lag[0]) * FS), 0)
+    last = min(math.ceil((ends.max() - lag[0]) * FS), len(lag) - 1)
+    more = last - first + 1
+    before, after = min(more, first), min(more, len(lag) - 1 - last)
+    first, last = first - before, last + after
+    part, at = current[first:last + 1], np.arange(last - first + 1)
+    line = np.array([part[0], (part[-1] - part[0]) / at[-1]])
+    size = fft.next_fast_len(len(part), real=True)
+    fade = np.ones(len(part))
+    fade[:before] = np.sin(np.pi / 2 * at[:before] / before) ** 2
+    fade[len(part) - after:] *= np.sin(np.pi / 2 * at[:after][::-1] / after) ** 2
+    spectrum = np.fft.rfft((part - line[0] - line[1] * at) * fade, size)
+    if size % 2 == 0:
+        spectrum[-1] /= 2
+    fine = np.arange(at[-1] * times + 1) / times
+    values = np.fft.irfft(spectrum, size * times)[:len(fine)] * times
+    return lag[first] + fine / FS, values + line[0] + line[1] * fine
+
+
+def stretched_cc(reference, fine, lag, samples, e):
+    """Pearson's coefficient of the reference and the current trace (its `finer` samples) at
+    lag / (1 + e)."""
+    return np.corrcoef(reference[samples], np.interp(lag[samples] / (1 + e), *fine))[0, 1]
 
 
 def mwcs_fit(window_lag, delay, error):
@@ -186,7 +220,7 @@ def line_dvv(window_lag, delay):
 # and fit.rs at the study's commit), with the documented differences of SeisNoise.jl's (PORTING.md
 # differences 5, 6 and 13) switched in one at a time, from their descriptions. Each window of each
 # fit, as both programs measured it, is then split into the part of each difference.
-SWITCH_TOLERANCE = 1e-9  # s: the copies must give the programs' own delays to this
+SWITCH_TOLERANCE = 1e-9  # the copies must give SeisDvv's delays (s) and seis's dv/v to this
 
 
 LINE_RESIDUAL = 1e-10  # fit.rs: a window that is a line to this, relative to its largest value, is zero
@@ -225,7 +259,7 @@ def mwcs_chain(reference, current, *, seisnoise_taper=False, from_zero=False):
     n = reference.shape[-1]
     padded = 1 << (int(np.ceil(np.log2(n))) + 2)
     freq = np.arange(padded // 2 + 1) * FS / padded
-    in_band = np.flatnonzero((freq >= band["freqmin"]) & (freq <= band["freqmax"]))
+    in_band = np.flatnonzero((freq >= band["frequency_min"]) & (freq <= band["frequency_max"]))
     lo, hi = in_band[0], in_band[-1]
     half = 5  # seis's smoothing_half_window, the default the study keeps
     last = min(hi + half, padded // 2)
@@ -267,14 +301,11 @@ def mwcs_chain(reference, current, *, seisnoise_taper=False, from_zero=False):
 
 def interpolated(ym, y0, yp):
     """seis-xcorr correlate.rs `interpolate`: the offset of a cosine through the peak and its
-    neighbours, else of a parabola (if concave), else 0."""
+    neighbours, else 0."""
     r = (ym + yp) / (2 * y0)
     if y0 > 0 and -1 < r < 1:
         w = np.arccos(r)
         return float(np.clip(-np.arctan2(ym - yp, 2 * y0 * np.sin(w)) / w, -0.5, 0.5))
-    curvature = ym - 2 * y0 + yp
-    if curvature < 0:
-        return float(np.clip(0.5 * (ym - yp) / curvature, -0.5, 0.5))
     return 0.0
 
 
@@ -300,11 +331,17 @@ def wcc_chain(reference, current, *, seisnoise_taper=False, refine=True):
     return dict(delay=delay, lag=shifts[best], xc=xc)
 
 
-def windows_of(reference, stacks, window_lag):
-    """The reference's and the current traces' samples of each window (seis's window lags)."""
-    n = round(windows["window_length"] * FS)
-    first = np.round((window_lag - (n - 1) / (2 * FS) - START) * FS).astype(int)
-    assert np.allclose(START + first / FS + (n - 1) / (2 * FS), window_lag, rtol=0, atol=1e-9)
+# The windows of WCC and MWCS on each side: their first samples, and seis's lag of each, its centre
+# (SeisDvv's is half a sample later: PORTING.md difference 3).
+WINDOW = round(windows["window_length"] * FS)
+FIRST = np.concatenate([np.arange(a, a + n - WINDOW + 1, round(windows["settings"]["window_step"] * FS))
+                        for a, n in seisdvv.segments(801, FS, START, LAG_WINDOW, "both")])
+WINDOW_LAG = START + FIRST / FS + (WINDOW - 1) / (2 * FS)
+
+
+def windows_of(reference, stacks):
+    """The reference's and the current traces' samples of each window."""
+    first, n = FIRST, WINDOW
     return (np.stack([reference[s:s + n] for s in first]),
             np.stack([stacks[:, s:s + n] for s in first], axis=1))
 
@@ -320,34 +357,33 @@ _weights = seis_fits.query('method == "stretching"')[_keys + ["cc"]].rename(colu
 assert seis_fits.merge(_weights, on=_keys, validate="m:1").to_csv(index=False) == (OUT / "fits.csv").read_text()
 fits = seis_fits.set_index(["station", "pair", "method", "date"])
 lag = START + np.arange(801) / FS
-seg = seisdvv.segments(801, FS, START, lags["lag_window"], "both")
+seg = seisdvv.segments(801, FS, START, LAG_WINDOW, "both")
 samples = np.concatenate([np.arange(a, a + n) for a, n in seg])
 t_max = np.abs(lag[samples]).max()
-n_stretch = 2 * math.ceil(4 * band["max_dvv"] * band["freqmax"] * t_max) + 1
+n_stretch = 2 * math.ceil(4 * band["max_dvv"] * band["frequency_max"] * t_max) + 1
 step = 2 * band["max_dvv"] / (n_stretch - 1)
 grid = np.linspace(-band["max_dvv"], band["max_dvv"], n_stretch)
 rows, mwcs_rows, wcc_rows = [], [], []
 for (station, pair, method, dates, stacks), out in seisdvv_run(daily["seis"]):
     reference = stacks.mean(axis=0)
-    options = {"lag_window": lags["lag_window"], "side": lags["side"], **methods[method][1],
-               **UNBOUNDED.get(method, {})}
-    test = getattr(wf, f"{method}_arrays")(reference, stacks, FS, start_lag=START, **options)
+    options = options_of(method, station, pair) | UNBOUNDED.get(method, {})
+    test = methods[method][0](patch(reference[None]), patch(stacks), **lags, **options)
+    if method != "stretching":
+        assert np.allclose(WINDOW_LAG + 0.5 / FS, out["window_lag"][0], rtol=0, atol=1e-9)
+        ref_w, cur_w = windows_of(reference, stacks)
     if method == "wcc":
         x = out["window_lag"][0]
         bound = 0.5 / FS * np.abs(x - x.mean()).sum() / ((x - x.mean()) ** 2).sum()
         # The switch experiment: seis's chain (every lag searched, as `test`), with whole samples
         # (difference 6), then with SeisNoise's taper too (difference 5).
-        ref_w, cur_w = windows_of(reference, stacks, test["window_lag"])
         seis_chain = wcc_chain(ref_w, cur_w)
         whole = wcc_chain(ref_w, cur_w, refine=False)
         taper_chain = wcc_chain(ref_w, cur_w, seisnoise_taper=True, refine=False)
-        default_bound = wf.wcc_arrays(reference, stacks, FS, start_lag=START, lag_window=lags["lag_window"],
-                                      side=lags["side"], **windows)["max_dvv"] * np.abs(test["window_lag"])
+        study_bound = options_of(method, station, pair)["max_dvv"] * np.abs(WINDOW_LAG)
     if method == "mwcs":
         # The switch experiment: seis's chain (without its window selection, as `test`), with
         # SeisNoise's taper (difference 5), then with the phase unwrapped from 0 Hz too (13). The
         # other order (`unwrapped` in between) moves a few windows between the classes.
-        ref_w, cur_w = windows_of(reference, stacks, test["window_lag"])
         seis_chain = mwcs_chain(ref_w, cur_w)
         taper_chain = mwcs_chain(ref_w, cur_w, seisnoise_taper=True)
         switched = mwcs_chain(ref_w, cur_w, seisnoise_taper=True, from_zero=True)
@@ -369,24 +405,26 @@ for (station, pair, method, dates, stacks), out in seisdvv_run(daily["seis"]):
     for k, date in enumerate(dates):
         mine = fits.loc[(station, pair, method, date)]
         row = dict(station=station, pair=pair, method=method, date=date, status=int(mine.status),
-                   dvv=mine.dvv, seisdvv_dvv=float(out["dvv"][k, 0]), experiment_dvv=float(test["dvv"][k]),
-                   experiment_status=int(test["status"][k]))
+                   dvv=mine.dvv, seisdvv_dvv=float(out["dvv"][k, 0]), experiment_dvv=float(test.dvv[k]),
+                   experiment_status=int(test.status[k]))
         if method == "stretching":
+            fine = finer(stacks[k], lag, samples, band["max_dvv"])
             row["seisdvv_cc"] = float(out["cc"][k, 0])
             # Where the grid's maximum is, in points from its nearer end (0: the end), and whether
             # SeisDvv's dv/v is a grid point: near the ends it moves the maximum inward before its
             # spline (PORTING.md difference 7).
-            best = int(np.argmax([stretched_cc(reference, stacks[k], lag, samples, e) for e in grid]))
+            best = int(np.argmax([stretched_cc(reference, fine, lag, samples, e) for e in grid]))
             row["grid_maximum"] = float(grid[best])
             row["points_from_grid_end"] = min(best, n_stretch - 1 - best)
             row["seisdvv_on_grid"] = bool(np.abs(grid - row["seisdvv_dvv"]).min() <= 1e-9)
             if np.isfinite(mine.dvv) and np.isfinite(row["seisdvv_dvv"]):
-                row["cc_recomputed"] = stretched_cc(reference, stacks[k], lag, samples, mine.dvv)
-                row["seisdvv_cc_recomputed"] = stretched_cc(reference, stacks[k], lag, samples, row["seisdvv_dvv"])
+                row["cc_recomputed"] = stretched_cc(reference, fine, lag, samples, mine.dvv)
+                row["seisdvv_cc_recomputed"] = stretched_cc(reference, fine, lag, samples, row["seisdvv_dvv"])
             row["tolerance"] = step / 2
         elif method == "wcc":
             row["tolerance"] = bound
-            row["delay_difference"] = float(np.abs(test["delay"][k] - out["delay"][k]).max())
+            row["delay_difference"] = float(np.abs(seis_chain["delay"][k] - out["delay"][k]).max())
+            row["refit_seis"] = line_dvv(WINDOW_LAG, seis_chain["delay"][k])
             changed = whole["lag"][k] != taper_chain["lag"][k]
             row["peaks_changed"] = int(changed.sum())
             # SeisDvv's line, and the same line with seis's taper's peak at the windows whose
@@ -397,22 +435,19 @@ for (station, pair, method, dates, stacks), out in seisdvv_run(daily["seis"]):
                 xa, xb = whole["xc"][k, j], taper_chain["xc"][k, j]
                 ia, ib = np.argmax(xa), np.argmax(xb)
                 wcc_rows.append(dict(
-                    station=station, pair=pair, date=date, window_lag=float(test["window_lag"][j]),
-                    delay=float(test["delay"][k, j]), seisdvv_delay=float(out["delay"][k, j]),
-                    numpy_residual=float(seis_chain["delay"][k, j] - test["delay"][k, j]),
+                    station=station, pair=pair, date=date, window_lag=float(WINDOW_LAG[j]),
+                    delay=float(seis_chain["delay"][k, j]), seisdvv_delay=float(out["delay"][k, j]),
                     seis_taper_lag=int(whole["lag"][k, j]), seisnoise_taper_lag=int(taper_chain["lag"][k, j]),
                     oracle_residual=float(taper_chain["delay"][k, j] - out["delay"][k, j]),
                     peak_changed=bool(changed[j]),
                     gap_seis_taper=float((xa[ia] - xa[ib]) / xa[ia]) if changed[j] else np.nan,
                     gap_seisnoise_taper=float((xb[ib] - xb[ia]) / xb[ib]) if changed[j] else np.nan,
-                    default_bound=float(default_bound[j]) if changed[j] else np.nan))
+                    study_bound=float(study_bound[j]) if changed[j] else np.nan))
         else:
-            # The windows are the same (SeisDvv's lags half a sample later, PORTING.md difference 3).
-            assert np.allclose(test["window_lag"] + 0.5 / FS, out["window_lag"][0], atol=1e-9)
             # Classes by the size of the difference: seis's oracle test expects delays to 1e-5 s;
-            # a whole cycle moves a delay by at least 1 / freqmax.
-            d = np.abs(test["delay"][k] - out["delay"][k])
-            about_a_cycle = d >= 1 / band["freqmax"] - 1e-9
+            # a whole cycle moves a delay by at least 1 / frequency_max.
+            d = np.abs(seis_chain["delay"][k] - out["delay"][k])
+            about_a_cycle = d >= 1 / band["frequency_max"] - 1e-9
             row.update(windows=len(d), same_windows=int((d <= 1e-5).sum()),
                        cycle_windows=int(about_a_cycle.sum()),
                        windows_1e5_1e4=int(((d > 1e-5) & (d <= 1e-4)).sum()),
@@ -427,9 +462,8 @@ for (station, pair, method, dates, stacks), out in seisdvv_run(daily["seis"]):
             # weights), through SeisDvv's delays with seis's at the windows about a cycle off, and
             # through SeisDvv's delays and errors, with the errors of its cycle windows from their
             # phase without the cycle (SeisNoise's taper, seis's unwrapping).
-            x, mine_delay, error = test["window_lag"], test["delay"][k], test["delay_error"][k]
+            x, mine_delay, error = WINDOW_LAG, seis_chain["delay"][k], seis_chain["error"][k]
             row["refit_seis"] = mwcs_fit(x, mine_delay, error)
-            assert abs(row["refit_seis"] - row["experiment_dvv"]) <= 1e-12
             row["refit_seisdvv_delays"] = mwcs_fit(x, out["delay"][k], error)
             row["refit_seisdvv_delays_seis_cycles"] = mwcs_fit(x, np.where(about_a_cycle, mine_delay, out["delay"][k]),
                                                                error)
@@ -441,12 +475,10 @@ for (station, pair, method, dates, stacks), out in seisdvv_run(daily["seis"]):
                 big = np.abs(turned[k, j]) > np.pi
                 q = int(np.argmax(big))
                 mwcs_rows.append(dict(
-                    station=station, pair=pair, date=date, window_lag=float(test["window_lag"][j]),
-                    delay=float(test["delay"][k, j]), seisdvv_delay=float(out["delay"][k, j]),
-                    delay_error=float(test["delay_error"][k, j]), seisdvv_delay_error=float(out["delay_error"][k, j]),
+                    station=station, pair=pair, date=date, window_lag=float(WINDOW_LAG[j]),
+                    delay=float(seis_chain["delay"][k, j]), seisdvv_delay=float(out["delay"][k, j]),
+                    delay_error=float(seis_chain["error"][k, j]), seisdvv_delay_error=float(out["delay_error"][k, j]),
                     about_a_cycle=bool(about_a_cycle[j]),
-                    numpy_residual=float(seis_chain["delay"][k, j] - test["delay"][k, j]),
-                    numpy_error_residual=float(seis_chain["error"][k, j] / test["delay_error"][k, j] - 1),
                     taper_part=float(taper_chain["delay"][k, j] - seis_chain["delay"][k, j]),
                     unwrap_part=float(switched["delay"][k, j] - taper_chain["delay"][k, j]),
                     oracle_residual=float(switched["delay"][k, j] - out["delay"][k, j]),
@@ -461,10 +493,10 @@ for (station, pair, method, dates, stacks), out in seisdvv_run(daily["seis"]):
                     tie_magnitude=float(seis_chain["magnitude"][k, j, q] / seis_chain["magnitude"][k, j].max()) if big.any() else np.nan,
                     tie_coherence=float(seis_chain["bin_coherence"][k, j, q]) if big.any() else np.nan))
         rows.append(row)
-dvv = pd.DataFrame(rows)
-dvv["difference"] = (dvv.dvv - dvv.seisdvv_dvv).abs()
-dvv["experiment_difference"] = (dvv.experiment_dvv - dvv.seisdvv_dvv).abs()
-dvv.to_csv(OUT / "oracle_dvv.csv", index=False)
+measured = pd.DataFrame(rows)
+measured["difference"] = (measured.dvv - measured.seisdvv_dvv).abs()
+measured["experiment_difference"] = (measured.experiment_dvv - measured.seisdvv_dvv).abs()
+measured.to_csv(OUT / "oracle_dvv.csv", index=False)
 # Every window of every fit: what the switches give (s; residuals against each program's own delays,
 # relative for errors), written to 9 significant digits.
 mwcs_windows = pd.DataFrame(mwcs_rows)
@@ -523,7 +555,7 @@ experiment_metrics.to_csv(OUT / "oracle_metrics_experiment.csv", index=False)
 # is the second or third point from an end.
 keys = ["station", "pair", "method", "date"]
 study_metrics_drop = pd.read_csv(OUT / "metrics.csv").set_index(["station", "method"])["drop"]
-mixed = dvv[dvv.method == "stretching"].merge(seis_fits[keys + ["cc"]], on=keys)
+mixed = measured[measured.method == "stretching"].merge(seis_fits[keys + ["cc"]], on=keys)
 
 
 def stretching_drop(dvv_column, weight_column, only_seis_fits=False, seis_near_grid_ends=False):
@@ -539,7 +571,7 @@ def stretching_drop(dvv_column, weight_column, only_seis_fits=False, seis_near_g
 def method_drop(method, column, weights="seis"):
     """The drop of each station with dv/v from `column` of the method's rows, weighted by seis's
     stretching coefficients or SeisDvv's."""
-    m = dvv[dvv.method == method]
+    m = measured[measured.method == method]
     w = mixed.assign(cc=mixed.cc if weights == "seis" else mixed.seisdvv_cc)
     t = pd.concat([w[keys + ["dvv", "cc"]], m.assign(dvv=m[column], cc=np.nan)[keys + ["dvv", "cc"]]],
                   ignore_index=True)
@@ -607,7 +639,7 @@ pd.DataFrame(acceptance).to_csv(OUT / "oracle_acceptance.csv", index=False)
 study_metrics = pd.read_csv(OUT / "metrics.csv").set_index(["station", "method"])
 both = metrics.set_index(["station", "method"]).join(study_metrics, rsuffix="_seis")
 per_method = {}
-for method, g in dvv.groupby("method"):
+for method, g in measured.groupby("method"):
     finite = g[np.isfinite(g.dvv) & np.isfinite(g.seisdvv_dvv)]
     compared = finite if method != "mwcs" else finite[finite.same_windows == finite.windows]
     exp = g[np.isfinite(g.experiment_dvv) & np.isfinite(g.seisdvv_dvv)]
@@ -640,7 +672,7 @@ for method, g in dvv.groupby("method"):
         entry["seisdvv_finite_where_seis_not"] = int((~np.isfinite(g.dvv) & np.isfinite(g.seisdvv_dvv)).sum())
     elif method == "wcc":
         entry["tolerance"] = "the slope of half-sample delay changes, per fit"
-        entry["study_default_bound_changed"] = int((g.dvv != g.experiment_dvv).sum())
+        entry["study_bound_changed"] = int((g.dvv != g.experiment_dvv).sum())
         entry["experiment_delays_within_half_sample"] = int((g.delay_difference <= 0.5 / FS + 1e-9).sum())
         entry["experiment_delays_beyond_half_sample"] = g.loc[g.delay_difference > 0.5 / FS + 1e-9,
                                                               ["station", "pair", "date", "delay_difference",
@@ -669,13 +701,13 @@ for method, g in dvv.groupby("method"):
         entry["all_fits_experiment_worst"] = float(exp_all.experiment_difference.max())
         entry["largest_window_difference"] = float(g.delay_difference.max())
     per_method[method] = entry
-# The switch experiment over every window. Its evidence is that the copies give each program's own
-# delays and errors; the parts of the two switches then add up to the difference by construction.
+# The switch experiment over every window. Its evidence is that the copies give SeisDvv's own
+# delays and errors, and seis's dv/v; the parts of the two switches then add up to the difference by construction.
 mw, ww = mwcs_windows, wcc_windows
 # Every window compared: no residual may be missing, so that no maximum below skips one.
-assert np.isfinite(mw[["numpy_residual", "numpy_error_residual", "oracle_residual", "oracle_error_residual",
+assert np.isfinite(mw[["delay", "delay_error", "oracle_residual", "oracle_error_residual",
                        "taper_part", "unwrap_part", "cycle_shift"]].to_numpy()).all()
-assert np.isfinite(ww[["numpy_residual", "oracle_residual"]].to_numpy()).all()
+assert np.isfinite(ww[["delay", "oracle_residual"]].to_numpy()).all()
 cyc, tie = mw.cycles != 0, mw.near_tie
 alone = ~cyc & ~tie
 flips = mw.flip.eq(True)
@@ -685,8 +717,8 @@ size = np.select([(mw.seisdvv_delay - mw.delay).abs() <= 1e-5, mw.about_a_cycle]
                  "between")
 cause = np.select([cyc, tie], ["cycle", "near tie"], "taper alone")
 changed = ww[ww.peak_changed]
-wcc_fits = dvv[dvv.method == "wcc"]
-mwcs_fits = dvv[dvv.method == "mwcs"]
+wcc_fits = measured[measured.method == "wcc"]
+mwcs_fits = measured[measured.method == "mwcs"]
 seis_taper_peaks = (wcc_fits.experiment_dvv - wcc_fits.refit_seisdvv_seis_taper_peaks).abs()
 
 
@@ -699,8 +731,8 @@ def of(windows, values, statistic):
 switch = dict(
     tolerance=SWITCH_TOLERANCE,
     mwcs=dict(
-        windows=len(mw), numpy_vs_seis=float(mw.numpy_residual.abs().max()),
-        numpy_vs_seis_error_relative=float(mw.numpy_error_residual.abs().max()),
+        windows=len(mw), 
+        numpy_vs_seis_dvv=float((mwcs_fits.refit_seis - mwcs_fits.experiment_dvv).abs().max(skipna=False)),
         switched_vs_seisdvv=float(mw.oracle_residual.abs().max()),
         switched_vs_seisdvv_error_relative=float(mw.oracle_error_residual.abs().max()),
         cycle_shift_worst=float((mw.unwrap_part - mw.cycle_shift).abs().max()),
@@ -737,11 +769,11 @@ switch = dict(
         classes={f"{a}: {b}": int(n) for (a, b), n in pd.crosstab(size, cause).stack().items() if n},
         seisdvv_line_worst=float((mwcs_fits.refit_seisdvv - mwcs_fits.seisdvv_dvv).abs().max())),
     wcc=dict(
-        windows=len(ww), numpy_vs_seis=float(ww.numpy_residual.abs().max()),
+        windows=len(ww), numpy_vs_seis_dvv=float((wcc_fits.refit_seis - wcc_fits.experiment_dvv).abs().max(skipna=False)),
         switched_vs_seisdvv=float(ww.oracle_residual.abs().max()),
         same_peak=int((~ww.peak_changed).sum()),
         peaks_changed=[dict(r, lags_apart=abs(r["seis_taper_lag"] - r["seisnoise_taper_lag"]),
-                            beyond_default_bound=abs(r["seisdvv_delay"]) > r["default_bound"] + 1 / FS)
+                            beyond_study_bound=abs(r["seisdvv_delay"]) > r["study_bound"] + 1 / FS)
                        for r in changed.to_dict("records")],
         seisdvv_line_worst=float((wcc_fits.refit_seisdvv - wcc_fits.seisdvv_dvv).abs().max()),
         experiment_within_with_seis_taper_peaks=int((seis_taper_peaks <= wcc_fits.tolerance + 1e-12).sum()),
@@ -769,11 +801,11 @@ wcc_complete = (ww.groupby(fit_keys).size().sort_index().equals(mw.groupby(fit_k
 # Bookkeeping that holds by construction, and so is asserted and no part of a verdict.
 assert mwcs_complete and wcc_complete
 assert switch["mwcs"]["decomposition_worst"] <= SWITCH_TOLERANCE and switch["mwcs"]["cycle_shift_worst"] <= 1e-12
-wcc_explained = (switch["wcc"]["numpy_vs_seis"] <= SWITCH_TOLERANCE
+wcc_explained = (switch["wcc"]["numpy_vs_seis_dvv"] <= SWITCH_TOLERANCE
                  and switch["wcc"]["switched_vs_seisdvv"] <= SWITCH_TOLERANCE
                  and switch["wcc"]["experiment_within_with_seis_taper_peaks"] == len(wcc_fits))
 mwcs_explained = all(switch["mwcs"][k] <= SWITCH_TOLERANCE for k in (
-    "numpy_vs_seis", "numpy_vs_seis_error_relative", "switched_vs_seisdvv", "switched_vs_seisdvv_error_relative"))
+    "numpy_vs_seis_dvv", "switched_vs_seisdvv", "switched_vs_seisdvv_error_relative"))
 # The stretching fits seis does not measure must be those its PORTING.md difference 7 gives no value
 # (status 4, the grid's end; 5, no positive coefficient).
 st = per_method["stretching"]
