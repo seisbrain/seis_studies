@@ -32,7 +32,7 @@ def networks(waveforms, zero):
             yield f"{name}, half speed", normal  # 100 samples a second or fewer: at half speed too few are left
         else:
             found = pick.model_pick(seis.Spool([slow(p, zero) for p in waveforms]), model)
-            for column in ("time", "start_time", "end_time"):
+            for column in ("time", "time_min", "time_max"):
                 found[column] = zero + (found[column] - zero) / 2
             yield f"{name}, half speed", found
 

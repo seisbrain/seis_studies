@@ -17,12 +17,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import records as r  # noqa: E402
 import seis.associate.octo as octo  # noqa: E402
 from case import (  # noqa: E402
-    BEST, CHAINS, DAYS, DRAWS, FAR, M_LAT, M_LON, MEASURED, OUT, SAME_PAPER, SAME_PICK, WAYS, span)
+    BEST, BOTTOM, CHAINS, DAYS, DRAWS, FAR, M_LAT, M_LON, MEASURED, MIN_PICKS, OUT, SAME_PAPER, SAME_PICK, WAYS, span)
 
 least = pd.read_csv(OUT / "min_picks.csv").set_index("way").min_picks
-least["operator's picks"], least["operator's picks, defaults"] = least[BEST], 10
+least["operator's picks"], least["operator's picks, defaults"] = least[BEST], MIN_PICKS
 MAGNITUDES = [-np.inf, 0.0, 0.5, 1.0, 1.5, np.inf]
-BOTTOM = 49_500.0  # Octo searches down to 50 km (m)
 NAMES = ["below 0", "0 to 0.5", "0.5 to 1", "1 to 1.5", "1.5 and more"]
 
 
@@ -37,7 +36,7 @@ def count(mask):
 def operator(day):
     """The operator's events: origins with their magnitude."""
     events = r.operator(day)
-    size = events.magnitudes.drop_duplicates("event_id").set_index("event_id").mag
+    size = events.magnitudes.drop_duplicates("event_id").set_index("event_id").magnitude
     return r.origins(events).assign(magnitude=lambda o: o.event_id.map(size)), events.picks
 
 
@@ -121,7 +120,6 @@ for day in DAYS:
     best = located(BEST)[day]
     for name, tables in (("this study, Hypoinverse", best["located"]), ("this study, NonLinLoc", best["nonlinloc"]),
                          ("operator's picks, Hypoinverse", second["located"]),
-                         ("operator's picks, Hypoinverse, model as printed", second["model as printed"]),
                          ("operator's picks, NonLinLoc", second["nonlinloc"]), ("published automatic", "SED_auto_LQ_ALL")):
         o = r.published(day, tables) if isinstance(tables, str) else r.origins(tables)
         pairs = r.same(o, theirs)
@@ -181,13 +179,13 @@ for way in CHAINS[:2]:
     for n in (6, 7, 8, 9, 10, 11, 12):
         for day in DAYS:
             theirs, picks = operator(day)[0], r.picks(day, way)
-            o = r.origins(octo.associate(picks, r.stations(), r.model(), min_picks=n))
+            o = r.origins(octo.associate(picks, r.stations(), r.MODEL, min_picks=n).catalog)
             begin, end = span(day)
             long, codes, draws = (end - begin).total_seconds(), sorted(picks.station.unique()), []
             for draw in range(DRAWS):
                 by = picks.station.map(pd.Series(np.random.default_rng(draw).uniform(0, long, len(codes)), codes))
                 at = begin + pd.to_timedelta(((picks.time - begin).dt.total_seconds() + by) % long, unit="s")
-                draws.append(len(octo.associate(picks.assign(time=at), r.stations(), r.model(), min_picks=n).events))
+                draws.append(len(octo.associate(picks.assign(time=at), r.stations(), r.MODEL, min_picks=n).catalog.events))
             after.append({"day": day, "way": way, "min_picks": n, "events": len(o), "of_the_operator": len(r.same(o, theirs)),
                           "from_shifted_picks": np.mean(draws)})
 

@@ -8,7 +8,7 @@ programs: ["Process · Waveforms", "Process · Cross-correlation", "Pick · Phas
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`a219e1a`](https://github.com/seisbrain/seis/commit/a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f) on 24 December 2026, and is shown as it came out. It met one fault in seis, repaired since; that and the friction are [below](#bugs).
+This study ran on seis 0.0.1 at commit [`a219e1a`](https://github.com/seisbrain/seis/commit/a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f) on 24 December 2026, and is shown as it came out. It met two faults in seis, both repaired since; they and the friction are [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/35-hengill-records-to-catalog/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/35-hengill-records-to-catalog/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/data/SOURCE.md).
@@ -31,9 +31,9 @@ You have the continuous records of a local network and a velocity model, and not
 | Found, not in the operator's list (before relocation) | 5 | 15 | 13 | 6 | 21 | 15 |
 | *Published automatic catalog* | *66, beside 9* | | | *16, beside 1* | | |
 
-: What becomes of the operator's events. One that seis misses is counted at the first step that fails; this shows where it is lost, not why. "Too few" means fewer than the associator's `min_picks`, which is 10. "Stricter" ([section 3](#half-speed)): `min_picks=11`, and `max_residual=0.5`, the most seconds between a pick and the time predicted for its event. The published catalog is the one that has its low-quality events too (SED_auto_LQ_ALL). The swarm day is 9 February 2020, the quiet one 23 July 2019 ([`results/losses.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/losses.csv), [`results/ways.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/ways.csv), [`results/published.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/published.csv)). {#tbl-losses}
+: What becomes of the operator's events. One that seis misses is counted at the first step that fails; this shows where it is lost, not why. "Too few" means fewer than the associator's `min_picks`, which is 8 by default. "Stricter" ([section 3](#half-speed)): `min_picks=11`, and `max_residual=0.5`, the most seconds between a pick and the time predicted for its event. The published catalog is the one that has its low-quality events too (SED_auto_LQ_ALL). The swarm day is 9 February 2020, the quiet one 23 July 2019 ([`results/losses.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/losses.csv), [`results/ways.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/ways.csv), [`results/published.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/published.csv)). {#tbl-losses}
 
-- **Most missed events lack picks.** How many depends on `min_picks`: with 11 instead of 10 it is 50 instead of 38, from the same picks and with `max_residual=0.5`. With the operator's own picks Octo and Hypoinverse find 126 of 127 and 33 of 33 events; that check stops before relocation.
+- **Most missed events lack picks.** How many depends on `min_picks`: with 11 instead of 8 it is 50 instead of 38, from the same picks and with `max_residual=0.5`. With the operator's own picks Octo and Hypoinverse find 126 of 127 and 33 of 33 events; that check stops before relocation.
 - **Half speed helped on both days** ([section 3](#half-speed)).
 - **The epicentres of the "stricter" way are near the operator's,** in the median 0.5 and 0.3 km off. Its depths are 1.2 and 0.4 km shallower, but so are those that seis gets from the operator's picks ([section 4](#places)).
 - **The velocity model did not come out as published:** 11.5 % off in the median, 53 % at worst.
@@ -65,12 +65,12 @@ This is the recipe of seis's guide, with the published velocity model [1]:
 
 ```python
 picks = pick.model_pick(waveforms, "phasenet")
-events = octo.associate(picks, stations, model)
-located = hypo.locate(events, stations, model)
+events = octo.associate(picks, stations, model).catalog
+located = hypo.locate(events, stations, model).catalog
 ```
 
 - **PhaseNet [2] finds 33 % of the operator's P picks and 33 % of the S picks on the swarm day,** and 70 and 70 % on the quiet one, within 0.3 s ([`results/ways.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/ways.csv)).
-- **An event needs 10 picks,** Octo's default. No event of which PhaseNet found that many was missed.
+- **An event needs 8 picks,** Octo's default. No event of which PhaseNet found that many was missed.
 - **It is the small events that are missing:** of those below magnitude 0.5 the defaults find 40 of 132, of the larger ones 23 of 28 ([`results/by_magnitude.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/by_magnitude.csv)).
 - **The other pickers miss events too:**
 
@@ -87,7 +87,7 @@ located = hypo.locate(events, stations, model)
 
 : Events found with each picker, and the median distance from the operator's epicentres. Octo has its defaults but for FilterPicker, with the option that its guide advises for triggers. The row "added afterwards" was run when the others were known ([`results/ways.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/ways.csv)). {#tbl-pickers}
 
-AR-AIC looks for waves between 1 and 20 Hz unless told otherwise; those of small events nearby are higher. With the guide's recipe Octo put 39 of the 98 events of the swarm day at the bottom of its search, 50 km deep, and seis warned of it. The other band, and leaving out `refine`, were chosen on the same hour as half speed. In that band fewer of the operator's picks were matched with `refine` than without, on both days.
+AR-AIC looks for waves between 1 and 15 Hz unless told otherwise; those of small events nearby are higher. With the guide's recipe Octo put 39 of the 98 events of the swarm day at the bottom of its search, 40 km deep, and seis warned of it. The other band, and leaving out `refine`, were chosen on the same hour as half speed. In that band fewer of the operator's picks were matched with `refine` than without, on both days.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SeisBench 0.13.0 and PyOcto 0.2.2 — identical
@@ -111,7 +111,7 @@ def slow(patch):
     )
 
 picks = pick.model_pick(seis.Spool([slow(patch) for patch in waveforms]), "phasenet")
-for name in ("time", "start_time", "end_time"):
+for name in ("time", "time_min", "time_max"):
     picks[name] = zero + (picks[name] - zero) / 2
 ```
 
@@ -124,7 +124,7 @@ Stations with 100 samples a second are left at normal speed.
 **Two options of the associator** were changed after it, one at a time:
 
 - **`max_residual=0.5`** instead of 1.5 s changed little: 88 events instead of 87, and 31 instead of 29.
-- **`min_picks=11`** instead of 10 follows from a rule set beforehand: the smallest number for which at most 1 event in 50 is chance, counted by moving each station's picks by up to 30 s, 20 times ([`results/chance.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/chance.csv)). It cost 12 and 1 of the operator's events. This "stricter" way is used below.
+- **`min_picks=11`** instead of 8 follows from a rule set beforehand: the smallest number for which at most 1 event in 50 is chance, counted by moving each station's picks by up to 30 s, 20 times ([`results/chance.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/chance.csv)). It cost 12 and 1 of the operator's events. This "stricter" way is used below.
 
 **Looked at afterwards,** with the operator's list known: other values of `min_picks`, at half speed and with the default `max_residual`, by origin times before location. With 7, Octo finds 106 and 29 of the operator's events among 134 and 59. Picks moved by any time of the day, as in its guide, give 0.2 and 0.05 events ([`results/min_picks_after.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/min_picks_after.csv)).
 
@@ -149,7 +149,7 @@ SeisBench gives seis's picks at four of the same stations (the fifth records 100
 : Medians of the distance from the operator's epicentres, and of how much deeper than the operator's the events are (below zero: shallower) ([`results/places.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/places.csv)). {#tbl-places}
 
 - **The depths differ for other reasons than the picks.** The operator's own picks, located by seis, come out 1.05 and 0.55 km shallower than the operator has them; for the same events seis's picks give a further 0.13 and 0.08 km shallower. The operator has another program and another velocity model, and the published model belongs with corrections for each station, which this study lacks. It doesn't tell these causes apart.
-- **A trap:** Hypoinverse hangs a model from the mean height of the stations, so one that begins higher, like the published one, must be cut there. Its guide says so, but the call gives no warning: with the model as printed the operator's picks fit to 0.111 s instead of 0.069 s, and to 0.141 s instead of 0.091 s. Later versions of seis cut or extend the model themselves ([#243](https://github.com/seisbrain/seis/pull/243)).
+- **The published model begins 1 km above the sea,** higher than the stations. Hypoinverse, NonLinLoc and GrowClust take the depths of a model from sea level, so they get it as printed. HypoDD takes the top of a model for its surface and raises the stations below it to it, with a warning. So for HypoDD it is cut at the mean height of the stations.
 - **Relocated, the shared events form the pattern of the published relocated catalog.** 61 and 13 events are in both. GrowClust's lie 0.77 km from the published ones and 0.77 km shallower on the swarm day, 0.11 km from them and 0.10 km deeper on the quiet one. Without this common shift they are 0.03 and 0.02 km apart (medians; depths 0.03 and 0.04 km), and were 0.18 and 0.15 km apart before relocation. With HypoDD it is 0.02 and 0.09 km ([`results/relocated.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/relocated.csv)). Both catalogs start from the same records.
 
 ::: {.callout-note .oracle collapse="true"}
@@ -167,7 +167,7 @@ The originals got the events of the "stricter" way, 89 and 45 ([`results/oracles
 
 : How far seis's events are from the original's: median (largest).
 
-- **Hypoinverse.** 86 of 89 and 32 of 45 events are within 50 m, and 100 m in depth, the limits of seis's own test. The original cuts times to 0.01 s, which can end its search at another step where the depth is poorly held ([PORTING.md](https://github.com/seisbrain/seis/blob/a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f/crates/seis-hypoinverse/PORTING.md)). In seis's legacy mode, which cuts them too, 84 and 37 are, and the farthest of the quiet day is 0.16 km off instead of 2.5 km.
+- **Hypoinverse.** The original hangs the top of a model at the stations, whatever depth it is given. So it got the published model from the height down at which seis cuts it for each event. 86 of 89 and 32 of 45 events are within 50 m, and 100 m in depth, the limits of seis's own test. The original cuts times to 0.01 s, which can end its search at another step where the depth is poorly held ([PORTING.md](https://github.com/seisbrain/seis/blob/a219e1a8ab4a55d155a98b1d5be333e79ff5ba1f/crates/seis-hypoinverse/PORTING.md)). In seis's legacy mode, which cuts them too, 84 and 37 are, and the farthest of the quiet day is 0.16 km off instead of 2.5 km.
 - **NonLinLoc.** No event is farther off than 0.16 of its own uncertainty.
 - **HypoDD.** The study uses SVD, with which the original takes minutes on the swarm day; it was left out.
 :::
@@ -225,7 +225,7 @@ seis's function is not a port. VELEST (version of 11 February 1992) got the same
 
 - **Check the picks first.** Count, for a few events that you know, how many of their picks the picker finds. In the "stricter" way 71 of the 73 events with 10 or more were found on the swarm day, and 29 of 29 on the quiet one ([`results/by_picks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/by_picks.csv)).
 - **If your stations record 200 samples a second and the events are small and near, try half speed** ([section 3](#half-speed)), and compare on an hour that you know.
-- **Try a few values of `min_picks`** with the check in Octo's guide. Fewer than 10 looked good here, but only afterwards.
+- **Try a few values of `min_picks`** with the check in Octo's guide. 7, one fewer than the default, looked good here, but only afterwards.
 - **Compare depths only within one locator and velocity model.**
 
 Not shown here: other networks, records of 100 samples a second or fewer, and pickers trained on this area. One of these misses 2 to 3 % of the operator's events on two other days [5].
@@ -249,13 +249,13 @@ It rests on this one network.
 
 **One fault, repaired since.** In `invert_velocity_model` the S corrections of the stations had to average 0. With the velocities held, nothing could take up what the stations share. A station whose S waves come much earlier or later than at the others then got a wrong correction, with a small uncertainty and no warning. With made-up times where S comes 1 s early at one station, seis now gives −1.01 ± 0.02 s ([`results/held_velocities.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/held_velocities.csv)).
 
-**Another, open:** with a start model that is far off in the upper layers, the search for the velocity model can end in a poorer minimum, as with the made-up times of [section 6](#velocity) ([#248](https://github.com/seisbrain/seis/issues/248)).
+**Another, repaired since:** with a start model that is far off in the upper layers, the search for the velocity model could end in a poorer minimum, as with the made-up times of [section 6](#velocity) ([#248](https://github.com/seisbrain/seis/issues/248)).
 
 Friction:
 
-- Hypoinverse's call gives no warning when a model begins above the stations ([section 4](#places)); later versions cut or extend the model themselves ([#243](https://github.com/seisbrain/seis/pull/243)).
+- Hypoinverse hung the top of every model at the stations, without a warning where it begins above them. Now seis cuts or extends the model itself ([#243](https://github.com/seisbrain/seis/pull/243)).
 - seis's guides didn't say that pickers miss small events nearby, that half speed can help, or that AR-AIC's band should move up. They do now.
-- Octo searches to 50 km deep by default, too far for a network like this.
+- Octo searches to 40 km deep by default, too far for a network like this.
 - One piece of record shorter than the taper stops the classic pickers' preparation for the whole day (`Total taper lengths exceed total dim length`), so [`scripts/02_pick.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/scripts/02_pick.py) leaves such pieces out.
 
 {{< study-footer >}}

@@ -36,7 +36,7 @@ NATIONAL = ["BJA", "EDA", "HEI", "KAS", "KRO", "SAN", "SOL", "VOS"]
 NETWORKS = {"PhaseNet": "phasenet", "EQTransformer": "eqtransformer"}
 #: Of AR-AIC: the options, and whether its picks are refined. The one without was chosen with half speed, on an hour of
 #: another day; the one before it was added when its results were known, to tell the band from `refine`.
-NEAR = {"freqmin": 5.0, "freqmax": 40.0}
+NEAR = {"frequency_min": 5.0, "frequency_max": 40.0}
 CLASSIC = {"AR-AIC, guide": ({}, True), "AR-AIC, 5 to 40 Hz": (NEAR, True), "AR-AIC, 5 to 40 Hz, not refined": (NEAR, False)}
 
 #: The ways from picks to events, one change from each to the next: whose picks, and the options of the associator.
@@ -49,6 +49,9 @@ WAYS |= {"FilterPicker": ("FilterPicker", {"settings": {"min_interevent_time": 1
 #: The ways that are followed step by step to the relocated catalog, from the defaults to the last change
 CHAINS = ["PhaseNet", *(f"PhaseNet, half speed{step}" for step in STEPS)]
 BEST = CHAINS[-1]
+#: Octo's own `min_picks`, of the ways that name none, and the depth (m) of the lowest boxes, 1.25 km high, of its
+#: search down to 40 km
+MIN_PICKS, BOTTOM = 8, 38_750.0
 
 #: The check of `min_picks`: each station's picks are moved by up to this time (s), so often; the smallest number of
 #: picks is taken with at most this many chance events in one found

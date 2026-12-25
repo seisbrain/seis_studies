@@ -33,11 +33,12 @@ import seis.test.reference.nonlinloc as ref_nll  # noqa: E402
 import seis.test.reference.pyocto as ref_pyocto  # noqa: E402
 import seisbench.models as sbm  # noqa: E402
 from case import BEST, CHAINS, DAYS, M_LAT, M_LON, MEASURED, OUT, WAYS, span  # noqa: E402
+from others import PUBLISHED_MODEL  # noqa: E402
 from seis import core, locate  # noqa: E402
 
 warnings.simplefilter("ignore")
 places = r.stations()
-model, cut = r.model(), r.model_from_the_stations(places)
+model, cut = r.MODEL, r.model_from(places.elevation.mean())
 EVERY = 8  # SeisBench picks every eighth station of the first day
 
 
@@ -103,7 +104,7 @@ class PyOcto:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "model"
             self.table.write(str(path))
-            earth = po.VelocityModel1D(path, 2.0, None, r.model().vp[0] / 1000, r.model().vs[0] / 1000)
+            earth = po.VelocityModel1D(path, 2.0, None, PUBLISHED_MODEL.vp[0] / 1000, PUBLISHED_MODEL.vs[0] / 1000)
             events, found = ref_pyocto.associate(
                 pd.DataFrame({"station": names[station[rows]], "time": seconds[rows], "phase": np.where(phase[rows] == 0, "P", "S")}),
                 pd.DataFrame({"id": names, "x": x / 1000, "y": y / 1000, "z": (z - top) / 1000}), earth, n_threads=8,
@@ -130,7 +131,7 @@ def events():
             core_.calls = []
             for day in DAYS:
                 again = octo_core.associate(r.picks(day, WAYS[way][0]), places, model, max_residual=WAYS[way][1].get("max_residual", 1.5),
-                                            min_picks=int(least[way]))
+                                            min_picks=int(least[way])).catalog
                 before = pickle.loads((MEASURED / "events" / f"{way}.pkl").read_bytes())[day]
                 assert len(again.events) == len(before.events), "not the study's events"
             out[way] = {k: (max if k == "largest_distance_m" else sum)(c[k] for c in core_.calls) for k in core_.calls[0]}
@@ -158,25 +159,34 @@ def compare(ours, theirs, program):
     return out
 
 
+def hypoinverse(tables, heights):
+    """The original Hypoinverse, with the published model from the height down (m above the sea, of each event) at which
+    seis cut it: the original hangs the top of a model at the stations, whatever depth it is given."""
+    return obspy.Catalog([
+        event for height, some in heights.groupby(heights)
+        for event in ref_hypo.locate(core.to_catalog(tables.select(event_ids=list(some.index))), places, r.model_from(height))])
+
+
 def places_of_events():
     out = {}
     for day in DAYS:
         located = pickle.loads((MEASURED / "located" / f"{BEST}.pkl").read_bytes())[day]
         given = core.to_catalog(located["associated"])
-        assert np.allclose(r.origins(hypo.locate(located["associated"], places, cut)).depth, r.origins(located["located"]).depth)
-        original = ref_hypo.locate(given, places, cut)
-        out[f"Hypoinverse, {day}"] = compare(located["located"], original, "hypoinverse")
-        out[f"Hypoinverse, legacy mode of seis, {day}"] = compare(legacy.locate(given, places, cut), original, "hypoinverse")
+        assert np.allclose(r.origins(hypo.locate(located["associated"], places, model).catalog).depth, r.origins(located["located"]).depth)
+        heights = hypo.origin_table(located["located"]).query("preferred").set_index("event_id").depth_datum
+        out[f"Hypoinverse, {day}"] = compare(located["located"], hypoinverse(located["associated"], heights), "hypoinverse")
+        out[f"Hypoinverse, legacy mode of seis, {day}"] = compare(  # which hangs a model at the stations too
+            legacy.locate(given, places, cut).catalog, ref_hypo.locate(given, places, cut), "hypoinverse")
         # how far seis's own locations move when the picks are rounded to 0.01 s, as in the original's files
         rounded = located["associated"].replace(picks=located["associated"].picks.assign(time=lambda p: p.time.dt.round("10ms")))
-        out[f"seis, picks rounded to 0.01 s, {day}"] = compare(located["located"], hypo.locate(rounded, places, cut), "hypoinverse")
+        out[f"seis, picks rounded to 0.01 s, {day}"] = compare(located["located"], hypo.locate(rounded, places, model).catalog, "hypoinverse")
         # a depth of whole km, as the wrapper's search grid is else deeper than its travel times, which NLLoc refuses
         bottom = 1000.0 * np.ceil(max(40.0, 0.0015 * r.origins(located["associated"]).depth.max() + 10.0))
         out[f"NonLinLoc, {day}"] = compare(located["nonlinloc"], ref_nll.locate(given, places, model, max_depth=bottom), "nonlinloc")
         start = core.to_catalog(located["located"])
         measured = pd.read_parquet(MEASURED / f"correlations_{day}.parquet")
         both = pd.concat([locate.catalog_differential_times(located["located"]), measured], ignore_index=True)
-        out[f"GrowClust, {day}"] = compare(located["relocated"], ref_grow.relocate(start, places, cut, differential_times=both, fill_cc=0.0), "growclust")
+        out[f"GrowClust, {day}"] = compare(located["relocated"], ref_grow.relocate(start, places, model, differential_times=both, fill_cc=0.0), "growclust")
         # HypoDD's event file has hundredths of a second: both get origin times that it can hold, and the differences
         # of the travel times that go with them
         origins = located["located"].origins
@@ -185,15 +195,15 @@ def places_of_events():
         measured = measured.assign(dt=measured.dt - measured.event_id_1.map(moved) + measured.event_id_2.map(moved))
         chosen = hdd.ph2dt_differential_times(clock, places)
         times = pd.concat([chosen, measured], ignore_index=True)
-        ours = hdd.relocate(clock, places, cut, differential_times=times)  # by SVD, as in the study
+        ours = hdd.relocate(clock, places, cut, differential_times=times).catalog  # by SVD, as in the study
         assert np.allclose(r.origins(ours).depth, r.origins(located["hypodd"]).depth, atol=0.1), "not the study's relocation"
-        again = {"SVD": ours, "LSQR": hdd.relocate(clock, places, cut, differential_times=times, solver="lsqr")}
+        again = {"SVD": ours, "LSQR": hdd.relocate(clock, places, cut, differential_times=times, solver="lsqr").catalog}
         for solver, ours in again.items():
             if solver == "SVD" and len(clock.events) > 60:
                 continue  # the original takes minutes
             theirs = ref_hdd.relocate(core.to_catalog(clock), places, cut, catalog_dt=chosen, cross_dt=measured, solver=solver.lower())
             out[f"HypoDD by {solver}, {day}"] = compare(ours, theirs, "hypodd")
-        again = grow.relocate(located["located"], places, cut, differential_times=both, fill_cc=0.0)
+        again = grow.relocate(located["located"], places, model, differential_times=both, fill_cc=0.0).catalog
         assert np.allclose(r.origins(again).depth, r.origins(located["relocated"]).depth), "not the study's relocation"
     return out
 

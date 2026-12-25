@@ -17,9 +17,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import records  # noqa: E402
 import seis.associate.octo as octo  # noqa: E402
-from case import CHANCE, DAYS, DRAWS, MEASURED, MOVED, TRIED, WAYS  # noqa: E402
+from case import CHANCE, DAYS, DRAWS, MEASURED, MIN_PICKS, MOVED, TRIED, WAYS  # noqa: E402
 
-places, model = records.stations(), records.model()
+places = records.stations()
 
 
 def moved(picks, draw):
@@ -31,7 +31,7 @@ def moved(picks, draw):
 
 
 def events(picks, **options):
-    return octo.associate(picks, places, model, **options)
+    return octo.associate(picks, places, records.MODEL, **options).catalog
 
 
 def smallest(picker, options):
@@ -64,7 +64,7 @@ with warnings.catch_warnings(record=True) as caught:
             chance += rows
         out = {day: events(records.picks(day, picker), **options) for day in DAYS}
         (MEASURED / "events" / f"{way}.pkl").write_bytes(pickle.dumps(out))
-        chosen.append({"way": way, "min_picks": options.get("min_picks", 10), "max_residual": options.get("max_residual", 1.5),
+        chosen.append({"way": way, "min_picks": options.get("min_picks", MIN_PICKS), "max_residual": options.get("max_residual", 1.5),
                        **{day: len(out[day].events) for day in DAYS}})
         print(chosen[-1], flush=True)
 records.write(pd.DataFrame(chance), "chance", 2)
