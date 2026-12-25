@@ -21,9 +21,9 @@ def load(event_id):
         velocity = spool.remove_response(
             inventory, output="VEL", pre_filt=(0.004, 0.008, 1.5, 1.9), water_level=None)
         aligned = seis.Spool([p.interpolate(time=times, method="lanczos").load() for p in velocity])
-        turned = wf.rotate(aligned, "->ZNE", inventory=inventory)
+        turned = wf.rotate(aligned, "->ZNE", stations=inventory)
         found = {name[-1]: samples for p in turned
-                 for name, samples in zip(p.get_array("channel").tolist(), p.data, strict=True)}
+                 for name, samples in zip(p.get_array("channel"), p.data, strict=True)}
         data.append([found[c] for c in "ZNE"])
         channel = inventory.channels.iloc[0]
         network, station = code.split(".")

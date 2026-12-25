@@ -1,14 +1,14 @@
 ---
 title: "Borrego Springs: small aftershocks"
-finding: "With its defaults seis finds 13 % of 2,757 small aftershocks that a published catalog added to the network's list, at 8 stations and with about 1 % false events by our count. Three options, the third chosen after the first comparison, bring it to 56 %. The authors' way, written again from their text, finds 61 % at the same stations. Our count is too strict, more so for the authors' way, so its lead may be larger. Only this sequence was tested."
+finding: "With its defaults seis finds 38 % of 2,757 small earthquakes that a published catalog added to the network's list, at 8 stations and with at most 1 % false events by our count. Two options, the second chosen after the first comparison, bring it to 56 %. The authors' way, written again from their text, finds 61 % at the same stations. Our count seems too strict, more so for the authors' way, so its lead may be larger. Only this sequence was tested."
 subtitle: "Two days around the magnitude 5.2 of 10 June 2016"
-description: "Template matching with seis.detect at 8 stations against the published catalog of Ross and others (2019), event by event and at the same share of false events."
+description: "Template matching with seis.detect at 8 stations against the published catalog of Ross and others (2019), event by event, each way with at most 1 % false events."
 region: "Borrego Springs, California, USA"
 programs: ["Detect · Subspace"]
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`1e99bfe`](https://github.com/seisbrain/seis/commit/1e99bfe49926b8dd5e358d983ac52949eb7a425a) on 24 December 2026, and is shown as it came out. It found no wrong results in seis; two needless warnings and the friction it met are [below](#bugs).
+This study ran on seis 0.0.1 at commit [`e56d6aa`](https://github.com/seisbrain/seis/commit/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c) on 25 December 2026, and is shown as it came out. Earlier runs met one fault: of two equally good detections, rounding decided which one `detect.scan` took first. It is repaired in this version ([below](#bugs)).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/34-borrego-springs-detection/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/34-borrego-springs-detection/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/data/SOURCE.md).
@@ -23,29 +23,29 @@ There is no list of all true events. Found by both sides means agreement, not pr
 
 | Way, at the same 8 stations | An event needs | New events found | False, by our count | **Published new events found** | … by ours | … by another |
 |------------|------|-----|-----|------|------|------|
-| seis, defaults | 5 stations | 415 | 0.7 % | **13 %** | 14 % | 11 % |
-| `min_cc=1.0`: each known event a template | 5 stations | 1,291 | 0.5 % | **38 %** | 44 % | 31 % |
-| and `false_alarm_rate=100` | 5 stations | 1,686 | 0.8 % | **47 %** | 52 % | 41 % |
-| † and `max_time_difference=0.5` | 4 stations | 2,118 | 0.9 % | **56 %** | 63 % | 48 % |
+| seis, groups of similar events (`min_cc=0.5`) | 5 stations | 415 | 0.7 % | **13 %** | 14 % | 11 % |
+| seis, defaults: each known event a template | 5 stations | 1,292 | 0.5 % | **38 %** | 44 % | 31 % |
+| and `false_alarm_rate=100` | 5 stations | 1,691 | 0.9 % | **47 %** | 52 % | 41 % |
+| † and `max_time_difference=0.5` | 4 stations | 2,124 | 0.9 % | **56 %** | 63 % | 48 % |
 | The authors' way, written again from their text | 14 deviations | 2,572 | 0.9 % | **61 %** | 82 % | 40 % |
 | † The authors' way, seis's windows | 20 deviations | 3,012 | 1.0 % | **61 %** | 78 % | 43 % |
 
-: Each way as loose as it can be with at most 1 % false events, in 47 hours, and the share of the 2,757 published new events it finds beyond what chance finds. The last two columns split these events by the template with which the authors found them: one of ours, the network's 1,068 events of the two days, or another ([`results/found.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/found.csv)). {#tbl-ways}
+: Each way as loose as it can be with at most 1 % false events, in 47 hours, and the share of the 2,757 published new events it finds beyond what chance finds. The last two columns split these events by the template with which the authors found them: one of the network's 1,068 events of the two days ("ours"), or another ([`results/found.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/found.csv)). {#tbl-ways}
 
 † Added after the first comparison had been seen. The 0.5 s was chosen by the numbers of events and of false ones, not by what is published. "Deviations" say how far the average of the stations stands out ([section 2](#methods)).
 
-- **In a sequence like this, try the three options, and count the false events again with your own data.** Here seis then finds four times as many of the published events as with its defaults. Only this one sequence was tested.
-- **The way of detecting makes a large difference.** At the same stations and with the same known events, the share goes from 13 % with seis's defaults to 61 % with the authors' way.
-- **Why the rest is missed is open.** The authors had stations up to 50 km away and templates of 18 years; neither was tested here. And the published list favours the way that made it. The authors' way finds 82 % of the events that the authors found with one of the templates used here, and 40 % of the others.
-- **The catch: our count of false events is too strict for both,** and more so for the authors' way. As a group, the events that it rejects stand out far more than random times at stations that nobody used ([section 5](#check)). With 3 stations seis would find 69 %, with 9.5 deviations the authors' way 82 %.
-- **The 536 events that only seis has,** with the three options, resemble the published ones as a group at those stations.
+- **In a sequence like this, try the two options, and count the false events again with your own data.** Here seis then finds 56 % of the published events instead of 38 %. Only this one sequence was tested.
+- **The way of detecting makes a large difference.** At the same stations and with the same known events, the share goes from 13 % with groups of similar events to 61 % with the authors' way.
+- **Why the rest is missed is open.** The authors had stations up to 50 km away and templates of 18 years; neither was tested here. And the published list favours the way that made it. The authors' way finds 82 % of the events that the authors found with one of the network's events of these two days as the template, and 40 % of the others.
+- **The catch: our count of false events seems too strict for both,** and more so for the authors' way. As a group, the events that it rejects stand out far more than random times at stations that nobody used ([section 5](#check)). With 3 stations seis would find 69 %, with 9.5 deviations the authors' way 82 %.
+- **The 542 events that only seis has,** with the two options, resemble the published ones as a group at those stations.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: EQcorrscan 0.5.2 — differs: documented deviation
 
-One hour at the two nearest stations, with the waveforms and thresholds of seis's default detectors ([`results/oracle_detection.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/oracle_detection.json)). EQcorrscan [4] finds all 255 detections of seis, at the same sample and with the same detector. The statistic is the share of the window's energy, from 0 to 1, that the waveforms of the detector explain. The tolerance is 0.001, as in [study 23](../23-synthetic-swarm/index.qmd), since EQcorrscan calculates in single precision. 224 detections are within it, among them all 184 that stand alone for 9 s, the length of a window; those differ by less than 0.0002. The other 31 differ by up to 0.21.
+One hour (without 10 s at each end) at the two nearest stations, with the waveforms and thresholds of seis's detectors ([`results/oracle_detection.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/oracle_detection.json)). EQcorrscan [4] finds all 369 detections of the defaults and all 255 of the groups, each at the same sample and with the same detector. The statistic is the share of the window's energy, from 0 to 1, that the waveforms of the detector explain. The tolerance is 0.001, as in [study 23](../23-synthetic-swarm/index.qmd), since EQcorrscan calculates in single precision. All detections that stand alone for 9 s, the length of a window, are within it (183 and 184); they differ by less than 0.0002. So are 108 and 40 of the others. The remaining 78 and 31 differ by up to 0.27 and 0.21.
 
-EQcorrscan gives 1,540 detections, as each of its detectors reports for itself. All lie within 9 s of one of seis's. The notes of `detect.scan` state the reason for both: seis keeps the best detection of a station within 2 s, and takes what it explains out of the records before it judges the next one.
+EQcorrscan gives 24,832 and 1,540 detections, as each of its detectors reports for itself. All lie within 9 s of one of seis's. The notes of `detect.scan` state the reason for both: seis keeps the best detection of a station within 2 s, and takes what it explains out of the records before it judges the next one.
 :::
 
 ## 1. Data
@@ -53,8 +53,8 @@ EQcorrscan gives 1,540 detections, as each of its detectors reports for itself. 
 ![The 8 stations used to detect, and the 8 used only to check.](fig/stations.png){#fig-stations fig-alt="Map of 16 stations around the mainshock. Eight detection stations lie 10 to 25 km away, most of them to the north and west. Four stations of the temporary network lie within 9 km, inside the circle of 15 km in which events are counted. Four more stations, kept out, lie 16 to 26 km to the north."}
 
 - **Stations, by distance alone.** The 12 sites nearest to the mainshock with three components on these days, 10 to 26 km away. Every third is kept out of the detection, for the check. The other 8 detect.
-- **Four stations that nobody used.** The temporary network YN [2] had stations 3 to 9 km from the mainshock. Neither the network's analysts nor the authors had them.
-- **Known events:** the network's 1,068 within 15 km, with the analysts' picks: the times at which the first waves (P) and the slower, stronger ones (S) arrive.
+- **Four stations that nobody used.** The temporary network YN [2] had stations 3 to 9 km from the mainshock. Neither the network nor the authors used them.
+- **Known events:** the network's 1,068 within 15 km, with its picks: the times at which the first waves (P) and the slower, stronger ones (S) arrive. At the 8 stations that detect, 7,828 of the 12,414 picks were made by people and 4,586 by its automatic system ([`results/network_picks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/network_picks.csv)).
 - **The published catalog** [1] in its strict form (12 deviations, below) and its loose one (9.5). It has no licence, so this repository holds no single event of it, nor the times of the events found here, only counts and shares.
 - **Records:** 2 to 15 Hz and 50 samples a second, as the authors had them. One of the 8 stations, B082, has nothing for 17 hours of the second day.
 
@@ -62,13 +62,15 @@ EQcorrscan gives 1,540 detections, as each of its detectors reports for itself. 
 
 ## 2. Methods {#methods}
 
-The rules were written down before the first run on the two days, after a trial on one hour. That hour, 12:00 to 13:00 on 10 June, is left out of all scores, but its known events stay among the templates.
+The rules were written down before the first run on the two days, after a trial on one hour. That hour, 12:00 to 13:00 on 10 June, is left out of all scores, but for the false events in the reversed records. Its known events stay among the templates.
 
 **Ways of detecting.**
 
-- **seis's defaults:** the guide's recipe, with a window from 1 s before to 8 s after P. Events that look alike share a detector, which looks for any mix of their waveforms (a subspace [3]). Each station detects for itself, and an event is where several stations agree on the origin time within 1 s. The threshold lets one false alarm a day through at a station; it comes from 9 June, the day before.
-- **Each known event a template:** the same with `min_cc=1.0`, so no waveforms are mixed.
+- **seis's defaults:** the guide's recipe, with a window from 1 s before to 8 s after P. Each known event is a template. Each station detects for itself, and an event is where several stations agree on the origin time within 1 s. The threshold lets one false alarm a day through at a station; it comes from 9 June, the day before.
+- **Groups of similar events:** the same with `min_cc=0.5`. Events that look alike share a detector, which looks for any mix of their waveforms (a subspace [3]).
 - **The authors' way:** the correlations of a template at all stations are averaged first, and an event is where the average stands out by so many median absolute deviations (MAD, a measure of its usual scatter). Written from the text of their supplement; it uses this study's 8 stations and templates.
+
+The results files call these ways `single`, `groups` and `authors`. `single 100` and `single 100 close` are the defaults with one and with both options, and `authors wide` is the authors' way with seis's windows.
 
 **Same event:** origin times within 0.7 s, one to one, the closest first. Some pairs agree by chance; the lists moved against each other by 11 to 37 s tell how many. "Found" on this page is always the share beyond chance.
 
@@ -77,20 +79,20 @@ The rules were written down before the first run on the two days, after a trial 
 - the same search in the records played backwards;
 - the detections of each station moved by a time of its own, 37 s or more from station to station, so that events can agree only by chance.
 
-At the levels chosen here the first finds hardly any, so the second decides. It counts too many, as [section 5](#check) shows, and is harder on the authors' way: a very good match at a single station can carry the average, and comes back once for each station.
+At the levels chosen here the first finds hardly any, so the second decides. It seems to count too many, as [section 5](#check) shows, and to be harder on the authors' way: a very good match at a single station can carry the average, and comes back once for each station.
 
 **How strict?** The authors give under 1 % false events for their strict list, from looking at events by eye, for all of southern California. So each way is set as loose as it can be with at most 1 % false events by the count above. The script settles this before it opens the published lists. It gives 14 deviations for the authors' way, where the authors used 12.
 
-## 3. Found, at the same share of false events {#found}
+## 3. Found, with at most 1 % false events {#found}
 
-![Share of the 2,757 published new events found, against the share of false events, from strict (left) to loose. Numbers beside the points are the least number of stations, or of deviations for the authors' way.](fig/curve.png){#fig-curve fig-alt="Four curves of the share of published new events found over the share of false events, from 0 to 70 percent false. At 1 percent false the authors' way finds 61 percent, seis with three options 56, with each event a template 38 and with its defaults 13. All rise towards looser settings: to 69 percent for seis with three options at 3 stations and 12 percent false, and to 82 percent for the authors' way at 9.5 deviations and 51 percent false. The authors' way is highest throughout, the defaults are lowest."}
+![Share of the 2,757 published new events found, against the share of false events, from strict (left) to loose. Numbers beside the points are the least number of stations, or of deviations for the authors' way.](fig/curve.png){#fig-curve fig-alt="Four curves of the share of published new events found over the share of false events, from 0 to 70 percent false. At 1 percent false the authors' way finds 61 percent, seis with two options 56, with its defaults 38 and with groups of similar events 13. All rise towards looser settings: to 69 percent for seis with two options at 3 stations and 12 percent false, and to 83 percent for the authors' way at 9 deviations and 65 percent false. The authors' way is highest throughout, the groups are lowest."}
 
-- **Why the defaults find least.** Nearly all known events are alike enough to end up in one group: 841 of 1,001 at the station FRD ([`results/detectors.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/detectors.csv)). One detector then has to look for hundreds of waveforms at once, and a small event no longer stands out. With `min_cc=1.0` each event looks for itself.
+- **A likely reason why groups find least,** which was not tested: nearly all known events are alike enough to end up in a single one: 841 of 1,001 at the station FRD ([`results/detectors.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/detectors.csv)). One detector then has to look for hundreds of waveforms at once, and a small event may no longer stand out. With seis's defaults each event looks for itself.
 - **100 false alarms a day** at a station instead of one let smaller events through. They hardly make false events, as noise seldom agrees at five stations.
-- **Origin times within 0.5 s instead of 1 s.** False events here are mostly real earthquakes that meet by chance. The narrower limit cuts them from 151 to 20 at 4 stations, and all events only from 2,430 to 2,118 ([`results/false_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/false_events.csv)). So 4 stations are enough where it took 5, but only just, with 0.94 % false. With 5 it would find 40 %.
-- **From magnitude 0 up, seis with the options finds as much as the authors' way:** 70 % each of 1,034 events. Below, it is 48 against 57 % of 1,723 ([`results/by_magnitude.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/by_magnitude.csv)). seis's defaults find 4 % there.
+- **Origin times within 0.5 s instead of 1 s.** By our count false events are mostly detections that meet by chance. The narrower limit cuts them from 155 to 19 at 4 stations, and all events only from 2,444 to 2,124 ([`results/false_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/false_events.csv)). So 4 stations are enough where it took 5, but only just, with 0.89 % false. With 5 it would find 40 %.
+- **From magnitude 0 up, seis with the options finds as much as the authors' way:** 70 % each of 1,034 events. Below, it is 48 against 57 % of 1,723 ([`results/by_magnitude.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/by_magnitude.csv)). There seis's defaults find 26 %, and groups 4 %.
 - **Other windows, the same share.** With seis's windows of 9 s the authors' way finds 61 % as well (added after the first comparison). Overall the two agree here, no more: the windows also change the number of waveforms, from 17 to 21 in the median, and the limit, from 14 to 20 deviations, and in the test with halves the two differ ([section 6](#halves)). The averaging over stations was never tested by itself.
-- **Against the loose published list,** where the authors give about 5 % false events, seis finds 13 % of 4,603 new events with its defaults and 38 % with the options, the authors' way 48 %. The 48 % come from 13 deviations, a limit added after the first comparison; with 14 it is 43 %.
+- **Against the loose published list,** where the authors give about 5 % false events, seis finds 34 % of 4,603 new events with its defaults and 38 % with the options, the authors' way 48 %. The 48 % come from 13 deviations, a limit added after the first comparison; with 14 it is 43 %.
 - **"The same event" hardly depends on the 0.7 s.** With 0.35 s or 1.4 s the shares fall by 2 points at most ([`results/matching.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/matching.csv)).
 
 Two things to keep in mind. The authors' way shares its method with the published list, so the two should agree more often than seis does with either, right or wrong. And the 14 deviations come from our rule of 1 %: at the authors' own 12 their way finds 71 % here, with 9 % false events by our count.
@@ -103,9 +105,9 @@ No program of the authors was run. Their way was written from the text of their 
 
 ## 4. After the mainshock {#time}
 
-![Share of the published new events found in steps of the time after the mainshock, each way at its level of at most 1 % false events in the two days.](fig/time.png){#fig-time fig-alt="Four lines over seven steps of time, from the first 15 minutes to 24 to 40 hours after the mainshock. The authors' way stays between 59 and 67 percent for a day and falls to 52. seis with three options rises from 43 percent to 65 percent at 12 to 24 hours and falls to 54. With each event a template it lies between 31 and 45 percent, with the defaults between 8 and 15."}
+![Share of the published new events found in steps of the time after the mainshock, each way at its level of at most 1 % false events in the two days.](fig/time.png){#fig-time fig-alt="Four lines over seven steps of time, from the first 15 minutes to 24 to 40 hours after the mainshock. The authors' way stays between 59 and 67 percent for a day and falls to 52. seis with two options rises from 42 percent to 65 percent at 12 to 24 hours and falls to 54. With its defaults it lies between 31 and 45 percent, with groups of similar events between 8 and 15."}
 
-- **The authors' way holds up better in the first hours.** In the first three it finds 60 % of 660 published new events, seis with the three options 48 %, its defaults 15 % ([`results/by_time.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/by_time.csv)). After 12 hours seis with the options is level with it.
+- **The authors' way holds up better in the first hours.** In the first three it finds 60 % of 660 published new events, seis with the two options 48 %, with its defaults 37 % ([`results/by_time.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/by_time.csv)). After 12 hours seis with the options is level with it.
 - **False events crowd into the first hours,** by the moved stations alone: they are 3 % of what seis finds with the options in the first three hours, and 0.3 % later. For the authors' way it is 1 % in both. The reversed records can't say when, as time runs backwards in them.
 - **What both miss, nobody can see here.** The published list has only 44 new events in the first 15 minutes, when the waves of larger ones cover the small.
 - After 24 hours all ways find less. One of the 8 stations, B082, is missing for most of that time, which may be why.
@@ -120,7 +122,7 @@ No program was run for this section alone.
 
 Four stations of the temporary network were 3 to 9 km away, and neither side had them. Do they see an event at the right time? Two signs:
 
-- **Louder:** the ground moves more when P and S should arrive than before. Each event is compared with random times: 50 % means no better than those, 100 % better than all.
+- **Louder:** the ground moves more when P and S should arrive than before. Each event is compared with the same events moved by 11 to 37 s, called random times here: 50 % means no better than those, 100 % better than all.
 - **Alike:** at two or more of the four stations, seis finds a waveform like that of a known event, within 0.7 s of the right time.
 
 | Events | Number | Louder | Alike | Louder, at the four kept out | Alike, there |
@@ -128,30 +130,30 @@ Four stations of the temporary network were 3 to 9 km away, and neither side had
 | The network's | 1,012 | 97 % | | 97 % | |
 | All published new ones | 2,753 | 82 % | 84 % | 78 % | 59 % |
 | Published, and found by seis with the options | 1,582 | 88 % | 96 % | 84 % | 83 % |
-| **Only seis with the options** | 535 | 83 % | 94 % | 80 % | 60 % |
+| **Only seis with the options** | 541 | 83 % | 94 % | 79 % | 59 % |
 | **Only published** | 1,171 | 73 % | 67 % | 68 % | 28 % |
-| Left out as too loose †: seis, 3 stations | 876 | 82 % | 85 % | 75 % | 37 % |
-| Left out as too loose †: the authors' way, 9.5 to 14 deviations | 2,606 | 69 % | 63 % | 66 % | 20 % |
-| Made by chance: seis's stations moved apart | 60 | 56 % | 22 % | 56 % | 15 % |
+| Left out as too loose †: seis, 3 stations | 887 | 81 % | 85 % | 75 % | 37 % |
+| Left out as too loose †: the authors' way, 9.5 to 14 deviations | 2,606 | 69 % | 64 % | 66 % | 20 % |
+| Made by chance: seis's stations moved apart | 57 | 54 % | 25 % | 53 % | 16 % |
 | Random times (for those made by chance: 18 % and 13 % alike) | | 50 % | 13 to 14 % | 50 % | 6 % |
 
 : What stations that no detection used say about the events, from 5:00 on 10 June; † marks rows added after the first comparison ([`results/check.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/check.csv)). {#tbl-check}
 
-- **seis's own events resemble the published ones as a group.** 535 of the 536 were checked; one came before these records begin. This doesn't show that the two are equally reliable.
+- **seis's own events resemble the published ones as a group.** 541 of the 542 were checked; one came before these records begin. This doesn't show that the two are equally reliable.
 - **Those that seis misses** stand out less, but far more than random times.
-- **Our count of false events is too strict.** By it, some 340 of the 876 events with 3 stations would be false, and nearly all of the 2,606 of the authors' way. Here 85 % and 63 % of them are seen alike, against 13 % of random times. The count moves real events apart, and these then meet by chance. In the averaged correlation one very good match at a single station is enough, once for each station, so the authors' way suffers more. Counted in the reversed records alone, its limit could be 9.5 deviations; by the table that seems too loose.
+- **Our count of false events seems too strict.** By it, some 340 of the 887 events with 3 stations would be false, and nearly all of the 2,606 of the authors' way. Here 85 % and 64 % of them are seen alike, against 13 % of random times. The count moves real events apart, and these then meet by chance. In the averaged correlation one very good match at a single station can be enough, once for each station, which may be why the authors' way suffers more. Counted in the reversed records alone, its limit could be 9.5 deviations; by the table that seems too loose.
 
-"Alike" favours events found by template matching, as it is template matching. "Louder" doesn't, but it falls with the size of the event. Neither can judge a single event.
+"Alike" favours events found by template matching, as it is template matching. "Louder" doesn't, but a smaller event is less loud, real or not. Neither can judge a single event.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — records that no detection used
 
-The four stations of YN take the place of an oracle here. "Alike" uses seis itself, so it favours seis's own finds. "Louder" doesn't use seis.
+The four stations of YN take the place of an oracle here. "Alike" uses seis itself, so it favours seis's own finds. "Louder" uses seis only to read and filter the records.
 :::
 
 ## 6. Known events found again {#halves}
 
-For the network's events we do know the truth. Its list was split in two by turns, and each half searched for with the templates of the other. The events that made the templates are taken out of what each way finds before it is compared. Of 817 events with P picks at five or more of the 8 stations, seis finds 84 % with its defaults and 87 % with each event a template. The authors' way finds 72 % ([`results/halves.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/halves.csv)). Of all 1,013 it is 78, 83 and 69 %. With seis's windows the authors' way finds 82 %, and 78 % of all. So here it doesn't lead. Why was not tested; it makes templates only of events with 12 good waveforms, which three in ten known events don't have. The other options of seis were not run in this test.
+For the network's events we do know the truth. Its list was split in two by turns, and each half searched for with the templates of the other. The events that made the templates are taken out of what each way finds before it is compared. Of 817 events with P picks at five or more of the 8 stations, seis finds 87 % with its defaults and 84 % with groups of similar events. The authors' way finds 72 % ([`results/halves.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/34-borrego-springs-detection/results/halves.csv)). Of all 1,013 it is 83, 78 and 69 %. With seis's windows the authors' way finds 82 %, and 78 % of all. So here it doesn't lead. Why was not tested; it makes templates only of events with 12 good waveforms, which three in ten known events don't have. The other options of seis were not run in this test.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — the network's own events are the truth here
@@ -161,16 +163,16 @@ Each half of the list is searched without its own waveforms.
 
 ## What was expected {#expected}
 
-The left column was written before the first run on the two days.
+The left column was written before the first run on the two days, when groups of similar events were seis's default.
 
 | Expected | What came out |
 |---|---|
 | With at most 1 % false events, seis needs 5 stations. | **Right** for the ways planned then. With origin times within 0.5 s, 4 are enough. |
-| It finds 90 % of the network's events in the test with halves, where 5 stations have a P pick. | **Missed:** 84 % with the defaults, 87 % with each event a template. |
+| It finds 90 % of the network's events in the test with halves, where 5 stations have a P pick. | **Missed:** 84 % with groups of similar events, and 87 % with each event a template. |
 | It does not reach half of the published new events. | **Right:** 13 %, 38 % and 47 %. The option added later makes it 56 %. |
-| Its extra events look more like those of both lists than like random times. | **Right:** 94 % are seen alike, against 96 % and 13 %. |
-| Each event as a template finds more than the defaults. | **Right:** three times as many. |
-| What seis misses is mostly small, or was not found with a template of these two days. | **Right.** With the options seis finds 48 % below magnitude 0 and 70 % above. It finds 63 % of those that the authors found with a template of these two days, and 48 % of the others. |
+| Its extra events look more like those of both lists than like random times. | **Right.** Of the groups' own events 86 % are seen alike, against 98 % of those in both lists and 15 % of random times. With the options it is 94 %, against 96 and 13 %. |
+| Each event as a template finds more than the defaults. | **Right:** three times as many as the groups. |
+| What seis misses is mostly small, or was not found with a template of these two days. | **Right.** Groups find 4 % below magnitude 0 and 27 % above, 14 % of the events that the authors found with a template of these two days and 11 % of the others. With the options it is 48 and 70 %, and 63 and 48 %. |
 | Few new events can be relocated. | **Not tested** on the two days. |
 
 ::: {.callout-note .oracle collapse="true"}
@@ -190,13 +192,7 @@ Events, picks and records: Southern California Earthquake Data Center (2013), Ca
 
 ## Bugs and friction found in seis {#bugs}
 
-No wrong results. What stood in the way:
-
-- `make_detectors` let SciPy's `RuntimeWarning: invalid value encountered in scalar subtract` through, from the fit of the noise. It was harmless: all thresholds are finite. Since repaired.
-- With many hundred known events the defaults find a third of what `min_cc=1.0` does. The guide didn't say so. Since repaired.
-- The guide counted false events in quiet records only. In a busy sequence most come from real earthquakes that meet by chance, and moving the detections apart shows them. Since added to the guide.
-- The guide didn't say that a smaller `max_time_difference` can help where events are dense. Since repaired.
-- seis has no statistic over several stations at once, like the authors' average. What that costs was not tested by itself.
-- With records of some stations only, `make_detectors` warned of 'picks without waveforms' at all the others, which hid the warnings that matter. Since repaired.
+- **`detect.scan` could lose one of two known events that lie closer together than a window.** Each fits its own detector perfectly. Which of the two was taken out of the records first was left to rounding, even to the unit of the records, and the other one was then judged by what remained. This is repaired in [#286](https://github.com/seisbrain/seis/pull/286), with which the study ran.
+- **seis has no statistic over several stations at once,** like the authors' average. What that costs was not tested by itself.
 
 {{< study-footer >}}

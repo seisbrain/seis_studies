@@ -13,7 +13,7 @@ def _table(text):
 
 #: The published 1D model (Grigoli and others 2022, Table 2): tops in m below sea level, m/s
 PUBLISHED_MODEL = _table("""\
-depth,vp,vs
+depth_min,vp,vs
 -1000,2690,1630
 0,3270,1690
 550,3720,1890

@@ -136,14 +136,14 @@ for earth, draw in itertools.product(("layers", "3d"), range(1, CHECKED + 1)):
     picks = running.tables(running.read_picks(f"{earth}-random", draw), events.event[events.use == "catalog"])
     for name, (_, vp, vs) in case.first_models().items():
         first = running.layers(vp, vs)
-        located, _ = running.quietly(running.hypo.locate, picks, stations, first)
+        located = running.quietly(running.hypo.locate, picks, stations, first)[0].catalog
         taken = located.select(running.chosen(located))
-        model, late, out, fit, row = running.invert(taken, stations, first)
+        mine, row = running.invert(taken, stations, first)
         renamed = taken.picks.rename(columns={"phase_hint": "phase"})
-        again = velest(running.origins(out), renamed, model.vp, model.vs)
-        answers[earth, draw, name] = first, taken, (model, late, fit), {"P": row["p_unexplained"], "S": row["s_unexplained"]}, row["warnings"], again
-        jobs.append((dict(earth=earth, draw=draw, first=name, data="random"), running.origins(taken),
-                     renamed, model[KEEP], errors(running.origins(out), events, case.to_xy)))
+        again = velest(running.origins(mine.catalog), renamed, mine.layers.vp, mine.layers.vs)
+        answers[earth, draw, name] = first, taken, mine, {"P": row["p_unexplained"], "S": row["s_unexplained"]}, row["warnings"], again
+        jobs.append((dict(earth=earth, draw=draw, first=name, data="random"), running.origins(taken), renamed,
+                     mine.layers.rename(columns={"depth_min": "depth"})[KEEP], errors(running.origins(mine.catalog), events, case.to_xy)))
 with ThreadPoolExecutor(4) as pool:
     done = list(pool.map(one, jobs))
 
@@ -177,18 +177,18 @@ table.round(3).to_csv(STUDY / "results" / "oracle_velest_summary.csv", index=Fal
 print(table.round(2).to_string())
 
 rows = []
-for (earth, draw, name), (first, taken, (model, late, fit), extra, warned, again) in answers.items():
+for (earth, draw, name), (first, taken, mine, extra, warned, again) in answers.items():
     theirs, apart = (t[(t.data == "random") & (t.earth == earth) & (t.draw == draw) & (t["first"] == name)] for t in (found, v))
-    held, late_held, _, fit_held, _ = running.invert(taken, stations, running.layers(theirs.vp_velest.to_numpy(), theirs.vs_velest.to_numpy()),
-                                                     vp_uncertainty=0.0, vs_uncertainty=0.0)
-    own = taken.picks.set_index("resource_id").uncertainty
+    held, _ = running.invert(taken, stations, running.layers(theirs.vp_velest.to_numpy(), theirs.vs_velest.to_numpy()),
+                             vp_uncertainty=0.0, vs_uncertainty=0.0)
+    own, model = taken.picks.set_index("resource_id").uncertainty, mine.layers
     from_seis = np.abs(np.r_[again[0] - model.vp, again[1] - model.vs]) / np.r_[model.vp_uncertainty, model.vs_uncertainty]
     row = dict(earth=earth, draw=draw, first=name, apart_largest=apart.apart.max(), within=(apart.apart <= TOLERANCE).sum(), warnings=warned,
-               sum_seis=running.total(model, first, late, fit, own, extra), sum_velest=running.total(held, first, late_held, fit_held, own, extra),
+               sum_seis=running.total(mine, first, own, extra), sum_velest=running.total(held, first, own, extra),
                largest_from_seis=from_seis.max(), within_from_seis=(from_seis <= TOLERANCE).sum())
     if row["sum_velest"] < row["sum_seis"]:
-        more, late_more, _, fit_more, _ = running.invert(taken, stations, first, n_trials=100)
-        row["sum_seis_100"] = running.total(more, first, late_more, fit_more, own, extra)
+        more, _ = running.invert(taken, stations, first, n_trials=100)
+        row["sum_seis_100"] = running.total(more, first, own, extra)
     rows.append(row)
 sums = pd.DataFrame(rows)
 sums.round(2).to_csv(STUDY / "results" / "oracle_velest_sums.csv", index=False)

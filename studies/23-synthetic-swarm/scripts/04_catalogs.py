@@ -4,14 +4,16 @@
 
     triggers        picks, association, location, ML
     known           those of grade A or B, which the detectors are made of
-    single          with each known event as a template of its own (min_cc=1)
-    subspace        with the subspace detectors, by default settings
-    many            the same with 100 false alarms a day at a station in place of 1
+    detection       the known events and the new ones, found with a detector of each known one, the default
+    groups          the same with detectors of groups of known events that are alike (min_cc=0.5)
+    many            as detection, with 100 false alarms a day at a station in place of 1
     <name>_dd       moved by HypoDD with the correlation times that are better than those of noise, as the
                     guide of the detection shows it
     <name>_dd_all   the same with all correlation times
-    <name>_dd_0     as <name>_dd, but every event is linked to the others, however few times it has (min_obs=0;
+    <name>_dd_1     as <name>_dd, but every event is linked to the others, however few times it has (min_obs=1;
                     by default only pairs with 8 times link)
+
+The groups are moved in the first way alone.
 
 Writes data/catalogs/<draw>.csv, one row for each event of each catalog, data/catalogs/<draw>.json,
 the settings that came out of the data, and for the first draw what the oracles take, kept/<name>.pkl.
@@ -58,18 +60,19 @@ def catalogs(draw, model, only_base=False):
     made["triggers"], picks = step("triggers", w.triggers, raw, inventory, model)
     known = made["known"] = w.well_located(made["triggers"])
     records, before = w.filtered(raw), w.filtered(quiet)
-    ways = {"subspace": {}, "single": {"min_cc": 1.0}, "many": {"false_alarm_rate": 100.0}}
-    for name in ("subspace",) if only_base else ways:
+    ways = {"detection": {}, "groups": {"min_cc": 0.5}, "many": {"false_alarm_rate": 100.0}}
+    kept = {}
+    for name in ("detection",) if only_base else ways:
         made[name], detections, detectors = step(name, w.detected, known, records, before, **ways[name])
         facts[f"{name}_detectors"] = len(detectors.table)
-        if name == "subspace":
-            kept = {"detections": detections, "detectors": detectors}
-    for name in ("known",) if only_base else ("known", "subspace"):
+        kept |= {f"{name}_detections": detections, f"{name}_detectors": detectors}
+    for name in ("known",) if only_base else ("known", "detection", "groups"):
         times, floor = step(f"{name}_times", w.differential_times, made[name], records)
         good = times[times["cc"] >= floor]
         facts |= {f"{name}_times": len(times), f"{name}_times_above_noise": len(good), f"{name}_noise_cc": round(floor, 3)}
         kept |= {f"{name}_times": times, f"{name}_floor": floor}
-        for way, of, options in (("dd", good, {}), ("dd_all", times, {}), ("dd_0", good, {"min_obs": 0})):
+        moves = [("dd", good, {}), ("dd_all", times, {}), ("dd_1", good, {"min_obs": 1})]
+        for way, of, options in moves[:1] if name == "groups" else moves:
             made[f"{name}_{way}"] = step(f"{name}_{way}", w.relocated, made[name], of, inventory, model, **options)
     kept |= {"picks": picks} | made
     table = pd.concat([w.rows(t).assign(catalog=name) for name, t in made.items()], ignore_index=True)

@@ -27,7 +27,7 @@ from seis._seis import dvv as binding  # noqa: E402  (private: gives the delay o
 
 ROOT = Path(__file__).resolve().parents[1]
 RATE, LAGS = case.WAVES["rate"], measuring.LAGS
-BAND = dict(zip(("freqmin", "freqmax"), measuring.BROAD))
+BAND = dict(zip(("freqmin", "freqmax"), measuring.BROAD))  # the names of the binding
 MOST = 0.1  # `max_dvv`: the default
 SETTINGS = dict(
     stretching=dict(BAND, max_dvv=MOST),
@@ -156,7 +156,7 @@ def main():
             np.testing.assert_allclose(ours["dvv"], ran.dvv, rtol=0, atol=1e-9)  # the study's own result
         rows.append(pd.DataFrame(dict(
             event=event, method=method, day=first, truth=truth, seisdvv=theirs["dvv"][:, 0], seisdvv_error=theirs["dvv_error"][:, 0],
-            seis=ours["dvv"], seis_ran=ran.dvv.to_numpy(), seis_ran_error=ran.dvv_error.to_numpy(), windows_differ=cycles, allowed=allowed)))
+            seis=ours["dvv"], seis_ran=ran.dvv.to_numpy(), seis_ran_error=ran.dvv_uncertainty.to_numpy(), windows_differ=cycles, allowed=allowed)))
     table = pd.concat(rows)
     table["difference"] = (table.seis - table.seisdvv).abs()
     table["within"] = table.difference <= table.allowed

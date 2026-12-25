@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The oracles of section 4's picks and polarities.
 
-- PhaseNet (scripts/12_phasenet.py): seis.pick.seisbench.pick hands an ObsPy copy of seis's stream
+- PhaseNet (scripts/12_phasenet.py): seis.pick.model_pick hands an ObsPy copy of seis's stream
   to SeisBench's model.classify and turns its picks into a table. The oracle is SeisBench alone, as
   study 14 runs it: each event's records read by ObsPy (obspy.read), the same channels, the same
   PhaseNet weights from the same cache, model.classify with the same thresholds. Every pick of every
@@ -42,7 +42,6 @@ import seisbench.models as sbm  # noqa: E402
 import torch  # noqa: E402
 from seis import core, pick  # noqa: E402
 from seis.core import geo, traveltime  # noqa: E402
-from seis.pick import seisbench as sb  # noqa: E402
 from common import (  # noqa: E402
     DATA, DETAIL_START, OUT, load_tables, load_wf_inventory, one_sensor, p_picks_with_phase, read_event_stream, tapered,
     uuss_model)
@@ -63,8 +62,8 @@ def mseed(comcat_id):
 # --- PhaseNet: seis as scripts/12_phasenet.py runs it, and SeisBench alone ---------------------
 model = sbm.PhaseNet.from_pretrained("original", version_str="2")
 oracle_model = sbm.PhaseNet.from_pretrained("original", version_str="2")
-velocity_model, inv = uuss_model(datum=1990.0), load_wf_inventory()
-sta = core.station_table(inv).drop_duplicates(["network", "station"]).set_index(["network", "station"])
+velocity_model, inv = uuss_model(), load_wf_inventory()
+sta = core.channel_table(inv).drop_duplicates(["network", "station"]).set_index(["network", "station"])
 
 
 def match(ev, pk):
@@ -89,11 +88,11 @@ def match(ev, pk):
             k = dt.abs().idxmin()
             if abs(dt[k]) <= (1.5 if ph == "P" else 3.0):
                 rows.append(dict(event_id=ev, network=net, station=s, location=gp.loc[k, "location"], phase=ph,
-                                 time=gp.loc[k, "time"], strength=gp.loc[k, "strength"], dist=d, pred_res=dt[k]))
+                                 time=gp.loc[k, "time"], probability=gp.loc[k, "probability"], dist=d, pred_res=dt[k]))
     for r in pk[pk.station.isin(["SVWY", "GAWY"]) & (pk.phase_hint == "P")].itertuples():
         after = (r.time - t0).total_seconds()
         if after > 8.0:
-            extra.append(dict(event_id=ev, station=r.station, time=r.time, after_s=after, strength=r.strength))
+            extra.append(dict(event_id=ev, station=r.station, time=r.time, after_s=after, probability=r.probability))
     return rows, extra
 
 
@@ -103,14 +102,14 @@ for ev in H.index[H.time >= DETAIL_START]:
     st = read_event_stream(cid[ev])
     if st is None:
         continue
-    pk = sb.pick(model, one_sensor(st).select(channel="[HBE]H?"), **ARGS)
-    mine.append(pk[["network", "station", "location", "channel", "phase_hint", "time", "strength"]].assign(event_id=ev))
+    pk = pick.model_pick(one_sensor(st).select(channel="[HBE]H?"), model, p_threshold=0.3, s_threshold=0.3)
+    mine.append(pk[["network", "station", "location", "channel", "phase_hint", "time", "probability"]].assign(event_id=ev))
     out = oracle_model.classify(one_sensor(obspy.read(mseed(cid[ev]))).select(channel="[HBE]H?"), **ARGS)
     codes = [p.trace_id.split(".") for p in out.picks]
     theirs.append(pd.DataFrame(dict(
         event_id=ev, network=[c[0] for c in codes], station=[c[1] for c in codes], location=[c[2] for c in codes],
         phase_hint=[p.phase for p in out.picks], time=pd.to_datetime([p.peak_time.ns for p in out.picks], unit="ns"),
-        strength=[float(p.peak_value) for p in out.picks])))
+        probability=[float(p.peak_value) for p in out.picks])))
     for name, picks_ in (("seis", pk), ("SeisBench", theirs[-1])):
         for whole, part in zip(matched[name], match(ev, picks_)):
             whole += part
@@ -128,7 +127,7 @@ def as_set(table):
 
 m = mine.merge(theirs, on=KEY, how="outer", suffixes=("", "_oracle"), indicator=True)
 both = m[m._merge == "both"]
-strength = (both.strength - both.strength_oracle).abs()
+difference = (both.probability - both.probability_oracle).abs()
 m.drop(columns="_merge").assign(found_by=m._merge.map({"both": "both", "left_only": "seis", "right_only": "SeisBench"})).to_csv(
     OUT / "oracle_phasenet.csv", index=False)
 phasenet = dict(
@@ -136,14 +135,14 @@ phasenet = dict(
            "version_str='2').classify(obspy.read(records).select(channel='[HBE]H?'), P_threshold=0.3, S_threshold=0.3)",
     weights=oracle_model.weights_version, windows=int(mine.event_id.nunique()), picks=len(mine), oracle_picks=len(theirs),
     seis_only=int((m._merge == "left_only").sum()), oracle_only=int((m._merge == "right_only").sum()),
-    same_station_phase_and_time=len(both), identical_strength=int((strength == 0).sum()),
-    largest_strength_difference=float(strength.max()) if len(both) else None,
+    same_station_phase_and_time=len(both), identical_probability=int((difference == 0).sum()),
+    largest_probability_difference=float(difference.max()) if len(both) else None,
     study_matched_picks=len(study_pn), oracle_matched_picks=len(matched["SeisBench"][0]),
     same_matched_picks=as_set(matched["seis"][0]) == as_set(matched["SeisBench"][0]),
     study_later_picks=len(study_extra), oracle_later_picks=len(matched["SeisBench"][1]),
     same_later_picks=as_set(matched["seis"][1]) == as_set(matched["SeisBench"][1]),
     torch_threads=torch.get_num_threads())
-phasenet["verdict"] = ("identical" if len(both) == len(mine) == len(theirs) and (strength == 0).all()
+phasenet["verdict"] = ("identical" if len(both) == len(mine) == len(theirs) and (difference == 0).all()
                        and phasenet["same_matched_picks"] and phasenet["same_later_picks"] else "differs: not explained")
 
 # --- The polarities: preprocessing against ObsPy, and the equations evaluated here --------------
@@ -185,8 +184,9 @@ def p_up(tr, t, other=False):
     """p_up of a pick at time ``t`` on ``tr`` (study 15's evaluation of the equations), NaN when its
     windows leave the trace, and whether the onset window starts on a sample."""
     x, fs = np.asarray(tr.data, np.float64), tr.stats.sampling_rate
-    mu = (t - tr.stats.starttime) + OFFSET * SIGMA
-    a, b = mu - 10 * SIGMA, mu + 10 * SIGMA
+    size = max(SIGMA, tr.stats.delta)  # seis takes an uncertainty below one sample as one sample
+    mu = (t - tr.stats.starttime) + OFFSET * size
+    a, b = mu - 10 * size, mu + 10 * size
     i1 = math.ceil(a * fs)
     on_sample = abs(a * fs - round(a * fs)) < 1e-9
     if other and on_sample:
@@ -203,24 +203,8 @@ def p_up(tr, t, other=False):
         plus = np.where(sigma > 0, 0.5 * (1 + erf(delta / (2 * sigma))),
                         np.where(delta > 0, 1.0, np.where(delta < 0, 0.0, 0.5)))
     lo, hi = np.maximum(k / fs, a), np.minimum((k + 1) / fs, b)
-    mass = ndtr((hi - mu) / SIGMA) - ndtr((lo - mu) / SIGMA)
+    mass = ndtr((hi - mu) / size) - ndtr((lo - mu) / size)
     return float((plus * mass).sum() / mass.sum()), on_sample
-
-
-def after_first_motion(x, fs, onset, sigma_t):
-    """Whether seis's rule for late picks holds (the docs of pick.polarity): in the 0.1 s before the expected
-    onset (10 pick uncertainties where that is longer) the trace has a peak or trough farther from the mean
-    of the noise before than 6 of its standard deviations, and than 0.3 of the next turning point."""
-    start = math.ceil((onset - max(0.1, 10 * sigma_t)) * fs - 1e-6)
-    at = math.floor(onset * fs + 1e-6)
-    noise = x[max(0, start - round(NOISE * fs)) : start]
-    away = x - noise.mean()
-    run, _, last = turning_steps(x)
-    following = last[run[at]] + 1
-    turns = last[np.unique(run[start - 1 : at])] + 1
-    turns = turns[(turns >= start) & (turns <= at)]
-    outward = np.sign(x[turns] - x[turns - 1]) == np.sign(away[turns])
-    return bool((outward & (np.abs(away[turns]) > max(6 * noise.std(), 0.3 * abs(away[following])))).any())
 
 
 def trace_of(st, net, sta, t):
@@ -264,14 +248,9 @@ for ev, g in picks[picks.event_id.isin(keep_ev) & (picks.phase_hint == "P")].gro
         tr, equals = trace_of(ob_st, r.network, r.station, t)
         value, on_sample = p_up(tr, t) if tr is not None else (np.nan, False)
         other = p_up(tr, t, other=True)[0] if on_sample else np.nan
-        # seis gives up a decided polarity of a pick after the first motion
-        late = max(value, 1 - value) >= Q and after_first_motion(
-            np.asarray(tr.data, float), tr.stats.sampling_rate, t - tr.stats.starttime + OFFSET * SIGMA, SIGMA)
-        if late:
-            value, other = 0.5, 0.5 if on_sample else np.nan
         rows.append(dict(event_id=ev, resource_id=r.resource_id, network=r.network, station=r.station, time=r.time,
                          trace=tr.id if tr is not None else "", equally_good_traces=equals, p_up_check=value,
-                         window_on_sample=on_sample, p_up_other_side=other, after_first_motion=late))
+                         window_on_sample=on_sample, p_up_other_side=other))
 pre = pd.DataFrame(pre)
 chk = pd.DataFrame(rows)
 rerun = pd.concat(rerun, ignore_index=True)
@@ -327,7 +306,6 @@ polarity = dict(
     largest_p_up_difference=dict(tolerance=TOL, observed=float(chk.difference[both_m].max()),
                                  met=bool(chk.difference[both_m].max() <= TOL)),
     beyond_the_tolerance=int((chk.difference[both_m] > TOL).sum()),
-    after_the_first_motion=int(chk.after_first_motion.sum()),
     same_decisions=dict(observed=int(same.sum()), of=int(both_m.sum()), met=bool(same.all())),
     page=dict(seis=seis_page, check=check_page))
 preprocessing = dict(

@@ -233,9 +233,9 @@
    ],
    "spectra": 1,
    "fits_ok": 1,
-   "mw": 2.1355867341961736,
-   "fc": 0.9608901333625365,
-   "stress_drop": 1906.51209340909,
+   "mw": 2.135671197699352,
+   "fc": 0.9608901394847105,
+   "stress_drop": 1907.0683912954805,
    "n_stations": 1.0
   },
   "P_boatwright_all": {
@@ -244,9 +244,9 @@
    ],
    "spectra": 1,
    "fits_ok": 1,
-   "mw": 2.0327485551056452,
-   "fc": 0.9608901363462369,
-   "stress_drop": 1336.5410432337624,
+   "mw": 2.0328076786202813,
+   "fc": 0.9608901424691482,
+   "stress_drop": 1336.8140255359956,
    "n_stations": 1.0
   },
   "P_r_power_n_BH only": {
@@ -269,7 +269,7 @@
    "spectra": 0,
    "fits_ok": 0
   },
-  "ml_seis": 1.4306753497297893,
+  "ml_seis": 1.4309060769879431,
   "ml_seis_stations": 1,
   "ml_seis_channels": [
    "BMI.EHN"
@@ -480,9 +480,9 @@
    ],
    "spectra": 2,
    "fits_ok": 2,
-   "mw": 3.88591784508309,
-   "fc": 1.7096579748994962,
-   "stress_drop": 4628719.734512079,
+   "mw": 3.885953051077207,
+   "fc": 1.709657976159241,
+   "stress_drop": 4629274.703248082,
    "n_stations": 2.0
   },
   "P_boatwright_all": {
@@ -492,9 +492,9 @@
    ],
    "spectra": 2,
    "fits_ok": 2,
-   "mw": 3.772864692446258,
-   "fc": 1.7585074978273003,
-   "stress_drop": 3366855.176449969,
+   "mw": 3.772888835285268,
+   "fc": 1.758511487085132,
+   "stress_drop": 3367154.2209787895,
    "n_stations": 2.0
   },
   "P_r_power_n_BH only": {
@@ -504,9 +504,9 @@
    ],
    "spectra": 2,
    "fits_ok": 2,
-   "mw": 3.88591784508309,
-   "fc": 1.7096579748994962,
-   "stress_drop": 4628719.734512079,
+   "mw": 3.885953051077207,
+   "fc": 1.709657976159241,
+   "stress_drop": 4629274.703248082,
    "n_stations": 2.0
   },
   "P_boatwright_BH only": {
@@ -516,9 +516,9 @@
    ],
    "spectra": 2,
    "fits_ok": 2,
-   "mw": 3.772864692446258,
-   "fc": 1.7585074978273003,
-   "stress_drop": 3366855.176449969,
+   "mw": 3.772888835285268,
+   "fc": 1.758511487085132,
+   "stress_drop": 3367154.2209787895,
    "n_stations": 2.0
   },
   "S_r_power_n_all": {
@@ -531,7 +531,7 @@
    "spectra": 0,
    "fits_ok": 0
   },
-  "ml_seis": 3.740623512802417,
+  "ml_seis": 3.7407271281900427,
   "ml_seis_stations": 2,
   "ml_seis_channels": [
    "AHID.BHE",
@@ -540,16 +540,21 @@
    "HWUT.BHN"
   ]
  },
+ "tdmt_2000": {
+  "source": "uu",
+  "m0": 3238000000000000.0,
+  "mw": 4.27,
+  "p_azimuth": 310.232,
+  "p_plunge": 87.765,
+  "principal_values": [
+   -866000000000000.0,
+   -1076000000000000.0,
+   -3233000000000000.0
+  ],
+  "inversion_type": "zero trace"
+ },
  "tdmt_2000_mw": 4.27,
  "warnings": [
-  [
-   "DuplicatePickWarning",
-   "1 duplicate pick(s) left out (the first P and the first S pick of an event at a station are used): quakeml:uu.anss.org/Event/UU/50109970 P UU.SLC.01.ELN"
-  ],
-  [
-   "DuplicatePickWarning",
-   "1 duplicate pick(s) left out (the first P and the first S pick of an event at a station are used): quakeml:uu.anss.org/Event/UU/50194715 P UU.SLC.01.ELN"
-  ],
   [
    "EventSkippedWarning",
    "1 event(s) without an S pick (phase='P' takes P picks) left out: quakeml:uu.anss.org/Event/UU/50109970"
@@ -557,6 +562,10 @@
   [
    "EventSkippedWarning",
    "1 event(s) without an S pick (phase='P' takes P picks) left out: quakeml:uu.anss.org/Event/UU/50194715"
+  ],
+  [
+   "FitFailedWarning",
+   "fits: there are none, so the result is empty"
   ],
   [
    "MissingWaveformWarning",
@@ -569,6 +578,10 @@
   [
    "MissingWaveformWarning",
    "27 picked station(s) or channel(s) without a record that holds the pick: UU.BEI, UU.BMI, UU.BMUT, US.BW06, IE.ECRI, UU.FPU, UU.GMU, UU.HDU, UU.HONU, UU.HVU, UU.IMU, NN.KVN, UU.LSUT, UU.LTU, UU.MCU, UU"
+  ],
+  [
+   "MissingWaveformWarning",
+   "spectra: there are none, so the result is empty"
   ]
  ]
 }

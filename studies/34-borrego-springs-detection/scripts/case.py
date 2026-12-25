@@ -34,7 +34,7 @@ NEAREST = ["AZ.TRO.HH", "AZ.LVA2.HH", "PB.B086.EH", "AZ.FRD.HH", "CI.BOR.HH", "A
            "AZ.SND.HH", "AZ.BZN.HH", "CI.DNR.HH", "PB.B082.EH", "CI.PMD.HH", "CI.TOR.HH"]
 KEPT_OUT = NEAREST[2::3]
 DETECT = [s for s in NEAREST if s not in KEPT_OUT]
-#: Stations that neither the network's analysts nor the authors used: the 4 nearest sites of the
+#: Stations that neither the network nor the authors used: the 4 nearest sites of the
 #: temporary network YN that are 2 km or more apart. Fetched from 5 h on 10 June, three hours before it began.
 TEMPORARY = ["YN.TR02.HH", "YN.TR04.HH", "YN.DW01.EH", "YN.ALCY.EH"]
 TEMPORARY_FROM = pd.Timestamp("2016-06-10T05:00")
@@ -49,14 +49,15 @@ P_WINDOW, S_WINDOW, BEFORE_P = (-0.1, 0.6), (-0.1, 0.9), (-2.2, -0.3)
 BAND, RATE = (2.0, 15.0), 50.0
 #: The windows of the guide of seis.detect (s before and after the P pick)
 WINDOW = dict(pre=1.0, post=8.0)
-#: The detectors of 03_detect.py: the guide's defaults; each known event as a template of its own; and that with
-#: 100 false alarms a day at a station in place of 1, as the guide advises where several stations must agree
-DETECTORS = {"default": {}, "single": {"min_cc": 1.0}, "single 100": {"min_cc": 1.0, "false_alarm_rate": 100.0}}
+#: The detectors of 03_detect.py, by the lowest correlation with which known events share one (1: none do) and the
+#: false alarms a day at a station: groups of similar events; each known event as a template of its own, seis's defaults;
+#: and that with 100 false alarms in place of 1, as the guide advises where several stations must agree
+DETECTORS = {"groups": (0.5, 1.0), "single": (1.0, 1.0), "single 100": (1.0, 100.0)}
 #: The ways that are compared: whose detections, and how far apart (s) the origin times of the stations of an event
 #: may be (1 is seis's default). `authors` is the way of the published catalog. Two were added after the first
 #: comparison: `close`, whose 0.5 s was chosen by the numbers of events and of false ones, not by what is
 #: published, and `authors wide`, the authors' way with seis's windows.
-WAYS = {"default": ("default", 1.0), "single": ("single", 1.0), "single 100": ("single 100", 1.0),
+WAYS = {"groups": ("groups", 1.0), "single": ("single", 1.0), "single 100": ("single 100", 1.0),
         "single 100 close": ("single 100", 0.5), "authors": ("authors", None), "authors wide": ("authors wide", None)}
 
 #: Two events are the same if their origin times are this close (s), one to one, closest first

@@ -1,14 +1,13 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""Pick raw CI counts with cached PhaseNet weights, preserving the buffer."""
+"""Pick raw CI counts with PhaseNet, preserving the buffer."""
 
 import json
 from pathlib import Path
 from time import perf_counter
 
 import seis
-import seisbench.models as sbm
-from seis.pick import seisbench
+from seis import pick
 
 STUDY = Path(__file__).resolve().parents[1]
 data = STUDY / "data" / "ridgecrest-ml"
@@ -22,14 +21,13 @@ gaps = [
     for g in st.get_gaps().itertuples()
 ]
 loaded = perf_counter()
-model = sbm.PhaseNet.from_pretrained("original", version_str="2")
 threshold = 0.3
-picks = seisbench.pick(
-    model, st, strict=False, P_threshold=threshold, S_threshold=threshold
+picks = pick.model_pick(
+    st, "phasenet", weights="original", p_threshold=threshold, s_threshold=threshold
 )
 done = perf_counter()
 picks[
-    ["network", "station", "location", "channel", "phase_hint", "time", "strength"]
+    ["network", "station", "location", "channel", "phase_hint", "time", "probability"]
 ].to_csv(out / "picks.csv", index=False)
 meta = dict(
     bands=bands,
@@ -43,7 +41,7 @@ meta = dict(
     read_s=loaded - start,
     model_and_pick_s=done - loaded,
     threshold=threshold,
-    weights=model.weights_version,
+    weights=pick.weights.info("phasenet", "original")["version"],
     counts=picks.groupby(["station", "phase_hint"])
     .size()
     .unstack(fill_value=0)

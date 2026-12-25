@@ -11,7 +11,6 @@ from scipy.signal import butter,sosfiltfilt
 import obsplus
 import obspy
 from seis import core
-from seis.core import velocity
 import seis
 from seis import source
 
@@ -82,9 +81,9 @@ save("selection",dict(readings=len(audit),stations=len(channels.drop_duplicates(
     datum=3100,paper_interval=[.14,.85],paper_master=.6,paper_dd=.5,
     paper_range=[0,1.29],paper_events=150,paper_percent=90))
 
-model=velocity.layered_model([0.],[6100.],[3500.])
+model=seis.LayeredModel(depth_min=[0.],vp=[6100.],vs=[3500.])
 response=dict(output="VEL",pre_filt=(.15,.3,16,19),water_level=60)
-band=dict(freqmin=.3,freqmax=16,corners=4)
+band=dict(frequency_min=.3,frequency_max=16,corners=4)
 all_records=ds.waveform_client.get_waveforms()
 peaks=[]
 fits=[]
@@ -97,11 +96,11 @@ for e in cat:
     records=obspy.Stream([tr for tr in all_records if tr.stats.starttime<=o.time<=tr.stats.endtime])
     raw=seis.spool(records)
     clipped=source.clipped_traces(raw)
-    vel=raw.remove_response(inv,**response).pass_filter(time=(band["freqmin"],band["freqmax"]),corners=band["corners"]).load()
+    vel=raw.remove_response(inv,**response).pass_filter(time=(band["frequency_min"],band["frequency_max"]),corners=band["corners"]).load()
     independent=records.copy().remove_response(inv,**response)
     for tr in independent:
         # SciPy's zero-phase filter pads the ends of a record as seis's does; ObsPy's does not.
-        tr.data=sosfiltfilt(butter(band["corners"],[band["freqmin"],band["freqmax"]],"band",output="sos",
+        tr.data=sosfiltfilt(butter(band["corners"],[band["frequency_min"],band["frequency_max"]],"band",output="sos",
                                    fs=tr.stats.sampling_rate),tr.data)
     motion=source.peak_ground_motion(vel)
     for r in motion.itertuples():
@@ -129,7 +128,7 @@ for e in cat:
     clean=seis.Spool([vel.select(network=r.network,station=r.station,location=r.location,channel=r.channel)[0]
                       for r in clipped.itertuples() if not r.clipped and (r.network,r.station) in keep])
     wa=source.wood_anderson(clean)
-    local=source.local_magnitudes(sample_cat,inv,wa)[0]
+    local=source.local_magnitudes(sample_cat,inv,wa).catalog[0]
     for amp in local.amplitudes:
         wood_peaks.append(dict(event_id=eid,seed=amp.waveform_id.get_seed_string(),
             displacement=amp.generic_amplitude))
@@ -137,10 +136,9 @@ for e in cat:
     magnitudes.append(dict(event_id=eid,ml=m.mag if m else np.nan,
         ml_stations=m.station_count if m else 0,uuss=reference.loc[eid,"ml"],
         sites=len(keep),clipped=clipped.clipped.sum()))
-    spec=source.spectra(sample_cat,clean,phase="S",window_length=5,signal_pre_time=1,
-        noise_pre_time=6,freqmin=.5,freqmax=14)
-    fit=source.fit_spectra(sample_cat,inv,model,spec,weighting="noise",density=2500,
-        free_surface=2,s_radiation=.62,geometric_spreading="r_power_n",spreading_exponent=1,
+    spec=source.spectra(sample_cat,clean,phase="S",window_length=5,pre=1,
+        frequency_min=.5,frequency_max=14,settings=dict(noise_pre_time=6))
+    fit=source.fit_spectra(sample_cat,inv,model,spec,density=2500,free_surface=2,radiation=.62,
         fc_min=.5,fc_max=14,t_star_min=.001,t_star_max=.25)
     fits.append(fit)
     if eid==collapse:
@@ -155,10 +153,9 @@ ppv.to_csv(OUT/"peaks.csv",index=False)
 ppv.loc[ppv.groupby(["event_id","network","station"]).ppv.idxmax()].sort_values(
     ["event_id","ppv"],ascending=[True,False]).to_csv(OUT/"station_peaks.csv",index=False)
 pd.DataFrame(windows).to_csv(OUT/"windows.csv",index=False)
-all_fits=pd.concat(fits,ignore_index=True)
-used=source.averaged_fits(all_fits)
+used=pd.concat(fits,ignore_index=True)
 
-params=source.source_parameters(all_fits)
+params=source.source_parameters(used)
 events=pd.DataFrame(magnitudes).merge(params,how="left",on="event_id")
 
 print(events[["event_id","ml","ml_stations","sites","clipped","mw","fc","stress_drop","energy"]].to_string(index=False))

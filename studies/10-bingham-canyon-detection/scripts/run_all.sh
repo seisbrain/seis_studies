@@ -21,6 +21,7 @@ $PY scripts/02_figures.py
 # The oracles, stage by stage on seis's output and then chained: ObsPy, filterpicker 1.1.0,
 # PyOcto 0.2.2 and Hypoinverse 1.41 (hyp2000 from SEIS_BIN_DIR: REPRODUCE.md). After the seis
 # scripts: it first checks that its copy of the seis steps reproduces the results this run wrote.
+bash scripts/39_build_hyp2000_double.sh  # build/hyp2000-double/, an experiment: hyp2000 in double precision with more precise angle constants, from SEIS_SOURCE
 $PY scripts/40_oracle_chain.py         # results/oracle_*.csv|json
 
 # The seis functions and classes the scripts use, and the papers behind them.
@@ -42,4 +43,5 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "a7a89439b874649913c50de03e79bcd06cae4691" --program "ObsPy=1.5.2" --program "filterpicker=1.1.0" --program "PyOcto=0.2.2" --program "Hypoinverse=1.41"
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" --program "ObsPy=1.5.2" --program "filterpicker=1.1.0" --program "PyOcto=0.2.2" --program "pyproj=$($PY -c 'from importlib.metadata import version; print(version("pyproj"))')" --program "Hypoinverse=1.41" \
+  --note "Experiment, not oracle: hyp2000 with -freal-4-real-8 and more precise angle constants (scripts/39_build_hyp2000_double.sh)."

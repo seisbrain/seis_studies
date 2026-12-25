@@ -35,9 +35,7 @@ import pandas as pd
 from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
 import seis
 from seis import core, source
-from seis.core import tables as T
-from seis.core import velocity
-from seis.source import _catalog as C
+from seis.core import geo
 import seis.associate.octo as octo
 import seis.locate.hypoinverse as hypo
 
@@ -60,12 +58,11 @@ def save(name, value):
 # --- seis, as scripts/02_catalog.py ran it ------------------------------------------------------
 inv = seis.read_inventory(DATA / "stations.xml")
 z, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
-model = velocity.layered_model(z, vp, vp / 1.73)
+model = seis.LayeredModel(depth_min=z, vp=vp, vs=vp / 1.73)
 picks = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location": str}, parse_dates=["time"],
                     usecols=["resource_id", "network", "station", "location", "channel", "phase_hint", "time"])
-events = octo.associate(picks, inv, model, depth_range=(0.0, 25000.0), min_picks=8, min_p_picks=4, min_s_picks=2,
-                        min_p_and_s_picks=2)
-located = hypo.locate(events, inv, model)
+events = octo.associate(picks, inv, model, depth_max=25000.0, min_picks=8, min_p_picks=4, min_s_picks=2).catalog
+located = hypo.locate(events, inv, model).catalog
 st = seis.spool(DATA / "waveforms.mseed")
 
 
@@ -92,7 +89,7 @@ for e in core.to_catalog(located):
     good, vel, bad = velocity_records(
         st.select(time=tuple(np.datetime64((t + s).ns, "ns") for s in (-15.005, 45.005))), inv, full_scale=8e6)
     wa = source.wood_anderson(vel)
-    ml = source.local_magnitudes(e, inv, wa)
+    ml = source.local_magnitudes(e, inv, wa).catalog
     m = next((m for m in ml.magnitudes if m.magnitude_type == "ML"), None)
     rows.append(dict(event_id=str(e.resource_id), clipped=bad, ml=m.mag if m else None,
                      stations=m.station_count if m else 0))
@@ -102,11 +99,11 @@ hn = seis.spool(DATA / "waveforms_hn_mainshock.mseed")
 hn_inv = seis.read_inventory(DATA / "stations_hn.xml")
 record = hn.get_channels().iloc[0]
 subset = located.origins.query("preferred").set_index("event_id")
-inside = [r for r in rows if record.starttime < subset.loc[r["event_id"], "time"] < record.endtime
+inside = [r for r in rows if record.time_min < subset.loc[r["event_id"], "time"] < record.time_max
           and r["ml"] is not None]
 main = located.select([max(inside, key=lambda r: r["ml"])["event_id"]])
 hn_good, hn_vel, _ = velocity_records(hn, hn_inv)
-spec = source.spectra(main, hn_vel, window_length=12.0, freqmin=0.3, freqmax=20.0)
+spec = source.spectra(main, hn_vel, window_length=12.0, frequency_min=0.3, frequency_max=20.0)
 fits = source.fit_spectra(main, hn_inv, model, spec)
 assert fits.to_csv(index=False) == (OUT / "fits.csv").read_text()
 params = source.source_parameters(fits)
@@ -160,14 +157,14 @@ for r in runs:
     if not out.amplitudes:
         continue
     sm = {x.amplitude_id.id: x for x in out.station_magnitudes}
-    ids = [a.waveform_id for a in out.amplitudes]
-    rows_ = pd.DataFrame(dict(event_id=eid, network=[w.network_code for w in ids], station=[w.station_code for w in ids],
-                              location=[w.location_code for w in ids], channel=[w.channel_code for w in ids]))
-    geo = C.geometry(rows_, C.origins(T.to_tables(r["event"])), inv)  # seis's hypocentral distances
-    assert geo.keep.all()
+    origin = r["event"].preferred_origin()
     channel_ml = []
-    for a, distance in zip(out.amplitudes, geo.distance, strict=True):
+    for a in out.amplitudes:
         w = a.waveform_id
+        # The distance of the hypocentre from the sensor, as seis takes it.
+        at = inv.get_coordinates(w.get_seed_string(), origin.time.datetime)
+        epicentral = geo.gps2dist_azimuth(origin.latitude, origin.longitude, at["latitude"], at["longitude"])[0]
+        distance = float(np.hypot(epicentral, origin.depth + at["elevation"] - at["depth"]))
         reference = a.time_window.reference.ns
         tr = next(t for t in r["oracle_wa"] if t.id == w.get_seed_string()
                   and t.stats.starttime.ns <= reference <= t.stats.endtime.ns)
@@ -220,7 +217,7 @@ def coefficient(stats):
     return sso.ssp_build_spectra._displacement_to_moment(stats, cfg)
 
 
-w, g, objects, smoothing = sso.spectra(spec, hn_vel, freqmin=0.3, freqmax=20.0, taper=0.05, smooth_width=0.2)
+w, g, objects, smoothing = sso.spectra(spec, hn_vel, frequency_min=0.3, frequency_max=20.0, taper=0.05, smooth_width=0.2)
 w.to_csv(OUT / "oracle_windows.csv", index=False)
 first = [s.freq[0] for key, pair in objects.items() if key[-1] == "H" for s in pair]  # SourceSpec's first frequencies
 g.to_csv(OUT / "oracle_spectra.csv", index=False)
@@ -247,9 +244,9 @@ keys = ["event_id", "network", "station", "location", "channel"]
 assert len(oracle_fits) == len(fits) and (oracle_fits[keys].to_numpy() == fits[keys].to_numpy()).all()
 kept = (fits.status == 0).to_numpy()
 assert (oracle_fits.oracle_status[kept] == "fitted").all()
-own_mw = fits.assign(mw=np.where(kept, oracle_fits.oracle_mw, fits.mw))  # with seis's uncertainties, the weights
-own = own_mw.assign(mw_lower=np.where(kept, oracle_fits.oracle_mw_error, fits.mw_lower),
-                    mw_upper=np.where(kept, oracle_fits.oracle_mw_error, fits.mw_upper))
+own_mw = fits.assign(mw=np.where(kept, oracle_fits.oracle_mw, fits.mw))  # with seis's uncertainties, so its weights
+own = own_mw.assign(mw_lower_uncertainty=np.where(kept, oracle_fits.oracle_mw_error, fits.mw_lower_uncertainty),
+                    mw_upper_uncertainty=np.where(kept, oracle_fits.oracle_mw_error, fits.mw_upper_uncertainty))
 own_average, own_mw_average = sso.averages(own, cfg), sso.averages(own_mw, cfg)
 
 summary = dict(
@@ -290,7 +287,7 @@ summary = dict(
             difference=float(abs(params.mw.iloc[0] - averages.oracle_mw.iloc[0])), tolerance=1e-12,
             # SourceSpec's fits and average of seis's spectra: through the fit stage
             sourcespec_fits=float(own_average.oracle_mw.iloc[0]),
-            # of which, its station Mw alone, averaged with seis's uncertainties (the weights)
+            # of which, its station Mw alone, averaged with seis's uncertainties (which determine the weights)
             sourcespec_fits_with_seis_uncertainties=float(own_mw_average.oracle_mw.iloc[0]),
             sourcespec_fits_tolerance=1e-3,
             sourcespec_fits_count=int(own_average.oracle_mw_count.iloc[0]),
@@ -316,7 +313,8 @@ fits_ok = f["within_all"] == f["compared"] and (
 summary["mw_verdict"] = (
     "differs: not explained" if not (spectra_ok and averages_ok and fitted) else "agrees within tolerance" if fits_ok else
     "differs: documented deviation (seis-source PORTING.md difference 7: in every fit outside the tolerance "
-    "SourceSpec's TNC stops at a higher misfit than seis's)" if summary["fits"]["misfit_ratio_max"] <= 1.0 else
+    "SourceSpec's TNC stops at a higher misfit than seis's; the Mw differs through the station Mw of those fits "
+    "and through their uncertainties, which determine the weights)" if summary["fits"]["misfit_ratio_max"] <= 1.0 else
     "differs: not explained")
 save("oracle_magnitudes", summary)
 print(json.dumps({k: v for k, v in summary.items() if k != "averages"}, indent=1, default=str))

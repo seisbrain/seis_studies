@@ -10,10 +10,10 @@ import seis.source.hash as hash
 from seis import core, examples
 
 ex = examples.load()
-located = hypo.locate(ex.catalog, ex.inventory, ex.model)
+located = hypo.locate(ex.catalog, ex.inventory, ex.model).catalog
 out = {}
 for mode in ("double couple (example)", "implosion: every P polarity negative"):
-    cat = core.to_obspy(located)
+    cat = core.to_catalog(located)
     if mode.startswith("implosion"):
         for ev in cat:
             for p in ev.picks:
@@ -21,7 +21,7 @@ for mode in ("double couple (example)", "implosion: every P polarity negative"):
                     p.polarity = "negative"
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        res = hash.focal_mechanisms(cat, ex.inventory, ex.model)
+        res = hash.focal_mechanisms(cat, ex.inventory, ex.model).catalog
     fm = core.to_tables(res).focal_mechanisms.query("preferred")
     print(mode)
     print(

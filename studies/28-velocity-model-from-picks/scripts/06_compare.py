@@ -53,14 +53,16 @@ rows = [dict(earth=earth, first=name, median_apart=g.abs().median(), largest_apa
 pd.DataFrame(rows).round(3).to_csv(RESULTS / "starts.csv", index=False)
 
 # What a user can do to learn how far off the model is, beside how far off it is (3D earth, good first
-# model): the stated uncertainty, half the distance between two halves of the events, drawn at random
-# or by place, and the uncertainty with `top_uncertainty=1000`. All in % of the velocity.
-g = v[(v.earth == "3d") & (v["first"] == "good")].pivot(index=["draw", "wave", "depth"], columns="run", values=["found", "stated"])
-true = v[(v.earth == "3d") & (v["first"] == "good") & (v.run == "default")].set_index(["draw", "wave", "depth"]).true
+# model): the stated uncertainty, and half the distance between two halves of the events, drawn at random
+# or by place, and between the runs with the tops 1 km higher and 1 km deeper. All in % of the velocity.
+g = v[(v.earth == "3d") & (v["first"] == "good")]
+g = g.assign(depth=case.TOPS[g.groupby(["draw", "run", "wave"]).cumcount()])  # the same layer, wherever its top was put
+true = g[g.run == "default"].set_index(["draw", "wave", "depth"]).true
+g = g.pivot(index=["draw", "wave", "depth"], columns="run", values=["found", "stated"])
 told = pd.DataFrame({
     "error": (g.found["default"] - true).abs(), "stated": g.stated["default"],
     "random halves": (g.found["half 1"] - g.found["half 2"]).abs() / 2, "west and east": (g.found["west"] - g.found["east"]).abs() / 2,
-    "error, tops": (g.found["tops"] - true).abs(), "stated, tops": g.stated["tops"]}).div(true, axis=0) * 100
+    "other tops": (g.found["higher"] - g.found["deeper"]).abs() / 2}).div(true, axis=0) * 100
 told.groupby(["wave", "depth"], sort=False).median().round(3).reset_index().to_csv(RESULTS / "told.csv", index=False)
 
 # A second run without the picks that the first left more than case.WRONG_PICK off: how many of the

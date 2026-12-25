@@ -19,18 +19,21 @@ them and seis's two relocations against results/relocation.pkl, and then:
   whole-sample peak is reported too (within half a sample of seis's lag, studies 12 and 16's
   check). Pairs whose two traces have different sampling rates (seis resamples one) are counted
   and left out.
-- Families: wf.cluster is not a rewrite either. Each pair of the 71 SVWY windows is measured again
+- Families: wf.cluster is not a rewrite either. Each pair of the 80 SVWY windows is measured again
   with correlate_template (the first window's samples that stay inside the second at every lag
   within 0.3 s, against the second), refined the same way: the pairs measured (a peak inside the
   lags and positive), lags and coefficients must be seis's within 1e-9. SciPy's average linkage on
   seis's coefficients (distance 1 - cc, 2 for a pair not measured) must give seis's dendrogram
   and clusters, and on the coefficients measured here the same clusters.
 - GrowClust: the original (seis's reference build, SEIS_BIN_DIR) through seis's reference wrapper
-  on the same differential times. When scripts/47_build_growclust_f64.sh has built the original
-  with every real in double precision (an experiment), that runs too; and seis on the original's
+  on the same differential times. The build of scripts/47_build_growclust_f64.sh, with every
+  real in double precision (an experiment), runs too; and seis on the original's
   rounded fine model (deviation 2).
 - hypoDD 2.1b (a black box; its source is not read), through seis's reference wrapper, on the
-  same catalog and correlation times.
+  same catalog and correlation times; also as HYPODD_F64_BIN_DIR's build in double precision, and
+  against seis's HypoDD on the same files (scripts/48_build_hypodd_details.sh), as it is (the
+  control), with each of two details as hypoDD has them, and with both:
+  experiments that test where the differences come from.
 
 Writes results/oracle_delays.csv, oracle_families.csv, oracle_relocation_events.csv and
 oracle_relocation.json.
@@ -39,6 +42,7 @@ oracle_relocation.json.
 import json
 import os
 import pickle
+import subprocess
 import sys
 import tempfile
 import warnings
@@ -58,7 +62,6 @@ from obspy.signal.cross_correlation import correlate_template
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import squareform
 from seis import core, locate
-from seis.core import to_obspy
 from seis.test.reference import growclust as ref_grow
 from seis.test.reference import hypodd as ref_hdd
 
@@ -67,6 +70,12 @@ BIN = Path(os.environ.get("SEIS_BIN_DIR", ""))
 if not all((BIN / p).is_file() for p in ("growclust", "hypoDD")):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs, built with SEIS_HYPODD=ON (REPRODUCE.md)")
 F64 = STUDY / "build/growclust_f64/growclust_f64"
+DETAILS = STUDY / "build/hypodd_details/relocate_files"
+# seis's HypoDD on the original's files: as it is (the control), with each detail of the original, with both
+DETAILED = {"HypoDD, seis on the original's files": "", "HypoDD, seis with the original's distances": "distances",
+            "HypoDD, seis with the original's steps": "steps", "HypoDD, seis with the original's distances and steps": "distances,steps"}
+if not (os.environ.get("HYPODD_F64_BIN_DIR") and F64.is_file() and DETAILS.is_file()):
+    raise SystemExit("set HYPODD_F64_BIN_DIR and run scripts/47_ and 48_ first (REPRODUCE.md): the verdicts need these builds")
 PRE, POST, MAX_LAG, THRESHOLD = 0.2, 1.0, 0.3, 0.7
 COMPONENTS = {"P": "Z", "S": "NE12"}
 committed = pickle.load(open(OUT / "relocation.pkl", "rb"))
@@ -95,12 +104,7 @@ ids = [e for e in o.index if o.loc[e, "time"] >= DETAIL_START and o.loc[e, "dept
 assert ids == committed["ids"]
 picks = p_picks_with_phase(cat)
 picks = picks[picks.event_id.isin(ids) & picks.phase_hint.isin(["P", "S"])]
-d = cat.as_dict()
-d["picks"] = picks
-for k in ("events", "origins", "arrivals", "magnitudes", "amplitudes", "focal_mechanisms"):
-    if k in d and d[k] is not None and "event_id" in d[k]:
-        d[k] = d[k][d[k].event_id.isin(ids)]
-sub = core.EventTables(**d)
+sub = cat.replace(picks=picks).select(ids)
 traces = []
 for ev in ids:
     st = read_event_stream(cid[ev])
@@ -108,7 +112,7 @@ for ev in ids:
         continue
     traces += list(st.select(channel="[HBE]H?").merge(fill_value=0))
 stream = tapered(seis.spool(obspy.Stream(traces)).demean("time"), None).pass_filter(time=(2.0, 15.0)).load()
-model = uuss_model(datum=1990.0)
+model = uuss_model()
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     ct = locate.catalog_differential_times(sub, max_separation=10000.0)
@@ -128,9 +132,9 @@ def moved(result, name):
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     runs = {
-        "GrowClust, seis": moved(grow.relocate(sub, inv, model, differential_times=dt_all, fill_cc=0.0, min_cc=0.7,
-                                               max_pair_station_distance=200000.0), "growclust"),
-        "HypoDD, seis": moved(hdd.relocate(sub, inv, model, differential_times=dt_all, max_centroid_distance=200000.0, solver="lsqr"), "hypodd"),
+        "GrowClust, seis": moved(grow.relocate(sub, inv, model, differential_times=dt_all, fill_cc=0.0, min_good_cc=0.7,
+                                               settings={"delmax": 200000.0}).catalog, "growclust"),
+        "HypoDD, seis": moved(hdd.relocate(sub, inv, model, differential_times=dt_all, max_station_distance=200000.0, solver="lsqr").catalog, "hypodd"),
     }
 for name, key in (("GrowClust, seis", "growclust"), ("HypoDD, seis", "hypodd")):
     want = committed["results"][key]
@@ -140,7 +144,7 @@ for name, key in (("GrowClust, seis", "growclust"), ("HypoDD, seis", "hypodd")):
 print({k: len(v) for k, v in runs.items()})
 
 # --- Correlation delays: ObsPy's template match on every lag of the relocation --------------------
-pick_objects = {str(p.resource_id): p for e in to_obspy(sub) for p in e.picks}
+pick_objects = {str(p.resource_id): p for e in core.to_catalog(sub) for p in e.picks}
 by_channel = {}
 for tr in stream.to_obspy():
     by_channel.setdefault(tr.id, []).append(tr)
@@ -246,7 +250,7 @@ n = len(windows)
 starts = [(w.get_array("time")[0] - w.get_array("reference_time")[0]) / np.timedelta64(1, "s") for w in windows]
 rate = np.timedelta64(1, "s") / windows[0].get_coord("time").step
 pad = round(MAX_LAG * rate)
-fam_lag, fam_status = fam.pairs.get_array("lag"), fam.pairs.get_array("status")
+fam_lag = fam.pairs.get_array("lag")  # a pair that is not measured has no cc
 rows, obspy_cc = [], np.full((n, n), np.nan)
 for i in range(n):
     for j in range(i + 1, n):
@@ -265,14 +269,14 @@ for i in range(n):
         if measured:
             obspy_cc[i, j] = obspy_cc[j, i] = peak
         rows.append(dict(trace=i, other=j, cc=fam.pairs.data[i, j], lag=fam_lag[i, j],
-                         status=int(fam_status[i, j]), obspy_measured=measured, obspy_cc=peak,
+                         measured=bool(np.isfinite(fam.pairs.data[i, j])), obspy_measured=measured, obspy_cc=peak,
                          obspy_lag=starts[j] - starts[i] + (k + d - pad) / rate, refinement=how,
                          obspy_whole_sample_cc=f[k]))
 families = pd.DataFrame(rows)
 families["lag_difference"] = families.obspy_lag - families.lag
 families["cc_difference"] = families.obspy_cc - families.cc
 families.to_csv(OUT / "oracle_families.csv", index=False)
-measured_pairs = families[families.status == 0]
+measured_pairs = families[families.measured]
 distance = 1 - fam.pairs.data
 distance[np.isnan(distance)] = 2.0
 np.fill_diagonal(distance, 0.0)
@@ -292,12 +296,12 @@ obspy_clusters = fcluster(linkage(squareform(od, checks=False), "average"), t=1 
 sizes = pd.Series(fam.traces.cluster.to_numpy()).value_counts()
 report["families"] = dict(
     windows=n, pairs=len(families), measured_pairs=len(measured_pairs),
-    same_pairs_measured=int(((families.status == 0) == families.obspy_measured).sum()),
+    same_pairs_measured=int((families.measured == families.obspy_measured).sum()),
     by_refinement=measured_pairs.refinement.value_counts().to_dict(),
     largest_lag_difference_s=float(measured_pairs.lag_difference.abs().max()),
     largest_cc_difference=float(measured_pairs.cc_difference.abs().max()),
     largest_whole_sample_cc_below_seis=float((measured_pairs.cc - measured_pairs.obspy_whole_sample_cc).max()),
-    scipy_linkage_largest_difference=float(np.abs(scipy_tree - fam.linkage).max()),
+    scipy_linkage_largest_difference=float(np.abs(scipy_tree - fam.tree).max()),
     scipy_same_clusters=same_partition(scipy_clusters, fam.traces.cluster.to_numpy()),
     obspy_same_clusters=same_partition(obspy_clusters, fam.traces.cluster.to_numpy()),
     largest_family=int(sizes.max()), obspy_largest_family=int(pd.Series(obspy_clusters).value_counts().max()))
@@ -311,15 +315,15 @@ report["families"]["check"] = "passed" if (
 print(report["families"])
 
 # --- The originals -------------------------------------------------------------------------------
-objects = to_obspy(sub)
+objects = core.to_catalog(sub)
 
 def growclust_run(work, binary=None):
     """The original GrowClust through the wrapper; ``binary``: that folder."""
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
     try:
-        result = ref_grow.relocate(objects, inv, model, differential_times=dt_all, fill_cc=0.0, min_cc=0.7,
-                                   max_pair_station_distance=200000.0, workdir=work)
+        result = ref_grow.relocate(objects, inv, model, differential_times=dt_all, fill_cc=0.0, min_good_cc=0.7,
+                                   settings={"delmax": 200000.0}, workdir=work)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
     return moved(result, "growclust")
@@ -330,10 +334,24 @@ def hypodd_run(work, binary=None):
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
     try:
-        return moved(ref_hdd.relocate(objects, inv, model, catalog_dt=ct, cross_dt=cc, max_centroid_distance=200000.0,
+        return moved(ref_hdd.relocate(objects, inv, model, catalog_dt=ct, cross_dt=cc, max_station_distance=200000.0,
                                       solver="lsqr", workdir=work), "hypodd")
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
+
+
+def details_run(work, details):
+    """seis's HypoDD with ``details`` of the original (scripts/48_build_hypodd_details.sh; "" for none),
+    on the files the wrapper wrote for the original in ``work``."""
+    subprocess.run([DETAILS, work / "hypoDD.inp", work / "details.csv"], check=True,
+                   env=os.environ | {"HYPODD_DETAILS": details})
+    out = pd.read_csv(work / "details.csv")
+    # the wrapper numbers the events from 1 in the catalog's order, and counts depths from the model's top
+    numbers = core.to_tables(objects, read_picks=False).events.event_id.to_numpy()
+    top = float(model.to_frame().depth_min.iloc[0])
+    return pd.DataFrame({"latitude": out.latitude.to_numpy(), "longitude": out.longitude.to_numpy(),
+                         "depth": out.depth_km.to_numpy() * 1000 + top},
+                        index=pd.Index(numbers[out.id.to_numpy() - 1], name="event_id"))
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -345,17 +363,18 @@ with tempfile.TemporaryDirectory() as tmp:
         # vzfine.txt; seis on that model (depths from the original's datum, the mean elevation of
         # its station list)
         datum = float(pd.read_csv(tmp / "gc" / "stlist.txt", sep=r"\s+", header=None)[3].mean())
-        rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", format="growclust.vzmodel", datum=datum,
-                                          vp_vs_ratio=1.74)
+        fine = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", "growclust.vzmodel").to_frame()
+        rounded = seis.GradientModel(**fine.assign(depth=fine.depth - datum))
         runs["GrowClust, seis on the original's rounded model"] = moved(grow.relocate(
-            sub, inv, rounded, differential_times=dt_all, fill_cc=0.0, min_cc=0.7, max_pair_station_distance=200000.0), "growclust")
-        if F64.is_file():
-            (tmp / "f64").mkdir()
-            (tmp / "f64" / "growclust").symlink_to(F64)
-            runs["GrowClust, double-precision original"] = growclust_run(tmp / "gc-f64", tmp / "f64")
+            sub, inv, rounded, differential_times=dt_all, fill_cc=0.0, min_good_cc=0.7, settings={"delmax": 200000.0}).catalog, "growclust")
+        (tmp / "f64").mkdir()
+        (tmp / "f64" / "growclust").symlink_to(F64)
+        runs["GrowClust, double-precision original"] = growclust_run(tmp / "gc-f64", tmp / "f64")
         runs["HypoDD, original"] = hypodd_run(tmp / "dd")
-        if os.environ.get("HYPODD_F64_BIN_DIR"):  # the same source built in double precision (REPRODUCE.md), an experiment
-            runs["HypoDD, double-precision original"] = hypodd_run(tmp / "dd-f64", os.environ["HYPODD_F64_BIN_DIR"])
+        # the same source built in double precision (REPRODUCE.md), an experiment
+        runs["HypoDD, double-precision original"] = hypodd_run(tmp / "dd-f64", os.environ["HYPODD_F64_BIN_DIR"])
+        for name, details in DETAILED.items():
+            runs[name] = details_run(tmp / "dd", details)
 start = o.loc[ids]
 
 
@@ -372,7 +391,7 @@ events.to_csv(OUT / "oracle_relocation_events.csv", index=False)
 
 # --- The page's numbers from each run (scripts/14_relocation.py and 18_report_checks.py) --------
 la_ids = start[start.latitude.between(41.53, 41.60) & start.longitude.between(-109.93, -109.83)].index
-TOP = float(model.depth.iloc[0])
+TOP = float(model.to_frame().depth_min[0])
 
 
 def page(t):
@@ -467,7 +486,11 @@ report["comparison"] = [pairwise(a, b) for a, b in (
     ("GrowClust, original", "GrowClust, seis on the original's rounded model"),
     ("GrowClust, double-precision original", "GrowClust, seis on the original's rounded model"),
     ("HypoDD, original", "HypoDD, seis"),
-    ("HypoDD, double-precision original", "HypoDD, seis"))
+    ("HypoDD, double-precision original", "HypoDD, seis"),
+    ("HypoDD, original", "HypoDD, double-precision original"),
+    ("HypoDD, seis on the original's files", "HypoDD, seis"),
+    *(("HypoDD, double-precision original", name) for name in DETAILED),
+    ("HypoDD, original", "HypoDD, seis with the original's distances and steps"))
     if a in runs and b in runs]
 by = {(c["run"], c["against"]): c for c in report["comparison"]}
 gc = by[("GrowClust, original", "GrowClust, seis")]
@@ -495,21 +518,29 @@ f64_ok = bool(f64 and f64["same_relocated"] and f64.get("largest_horizontal_m", 
               and f64.get("largest_depth_m", 0) <= 1.0)
 gc_ok = all(v for k, v in met.items() if k.startswith("GrowClust"))
 dd_ok = all(v for k, v in met.items() if k.startswith("HypoDD"))
-# hypoDD in double precision under the same limits (PORTING.md, "Single vs double precision")
-dd_f64 = by.get(("HypoDD, double-precision original", "HypoDD, seis"))
-dd_f64_ok = bool(dd_f64 and dd_f64["same_relocated"] and dd_f64["largest_horizontal_m"] < 0.75
-                 and dd_f64["largest_depth_m"] < 2.05)
+# hypoDD's difference is made of documented deviations of seis's HypoDD (PORTING.md, "Single
+# precision", and "Ray tolerance and steps under a layer top": the distances and the step to
+# longitude) when, without them, the two agree within the same limits: hypoDD in double precision
+# against seis with those two details as hypoDD has them. The control, seis as it is on the same files,
+# must give seis's own places to the original's print (1e-6 degrees, 1 m) and miss the limits
+dd_same = by[("HypoDD, double-precision original", "HypoDD, seis with the original's distances and steps")]
+dd_control = by[("HypoDD, seis on the original's files", "HypoDD, seis")]
+dd_files = by[("HypoDD, double-precision original", "HypoDD, seis on the original's files")]
+dd_explained = bool(dd_same["same_relocated"] and dd_same["largest_horizontal_m"] < 0.75 and dd_same["largest_depth_m"] < 2.05
+                    and dd_control["same_relocated"] and dd_control["largest_horizontal_m"] < 0.1 and dd_control["largest_depth_m"] < 0.5
+                    and dd_files["largest_horizontal_m"] >= 0.75)
 report["verdicts"] = {
     "correlation delays": "none: no original program",
     "families": "none: no original program",
     "growclust": "agrees within tolerance" if gc_ok else "differs: documented deviation" if f64_ok
     else "differs: not explained",
-    "hypodd": "agrees within tolerance" if dd_ok else "differs: documented deviation" if dd_f64_ok
+    "hypodd": "agrees within tolerance" if dd_ok else "differs: documented deviation" if dd_explained
     else "differs: not explained"}
 report["builds"] = dict(
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
-    double_precision=(STUDY / "build/growclust_f64/flags.txt").read_text().strip() if F64.is_file() else None,
-    hypodd="SEIS_BIN_DIR/hypoDD: HypoDD 2.1b, seis's reference build (CMake Release, -O3), run as a black box")
+    double_precision=(STUDY / "build/growclust_f64/flags.txt").read_text().strip(),
+    hypodd="SEIS_BIN_DIR/hypoDD: HypoDD 2.1b, seis's reference build (CMake Release, -O3), run as a black box",
+    hypodd_details="seis's HypoDD at the study's commit with the patch of scripts/48_build_hypodd_details.sh")
 (OUT / "oracle_relocation.json").write_text(json.dumps(strict(report), indent=1, ensure_ascii=False,
                                                        allow_nan=False) + "\n")
 pd.set_option("display.width", 250)

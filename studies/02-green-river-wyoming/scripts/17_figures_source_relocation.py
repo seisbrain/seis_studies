@@ -30,20 +30,18 @@ f = fits["S_brune"]
 ok = f[(f.status == 0) & (f.station == "SVWY")].sort_values("snr", ascending=False)
 if len(ok):
     r = ok.iloc[0]
-    (S,) = [s for s in src["spectra_S"] if r.event_id in s.get_array("event_id").to_pylist()]
+    (S,) = [s for s in src["spectra_S"] if r.event_id in s.get_array("event_id")]
     S = S.select(combined=S.get_array("combined")).select(station="SVWY")
     signal, noise = S.data[0], S.get_array("noise")[0]
     fr = S.get_array("frequency")
-    mod = source.source_spectrum(fr, r.mw, r.fc, r.t_star)
-    m0f = 10 ** (1.5 * (mod + 6.07))
-    good = np.isfinite(signal)
-    scale = np.nanmedian(signal[good][:5]) / np.nanmedian(m0f[good][:5])
+    # the fitted source spectrum (N m), brought to the displacement at the station by the fit's own factor
+    model = source.seismic_moment(source.source_spectrum(fr, r.mw, r.fc, r.t_star)) * r.spectral_level / r.m0
 
     example = dict(
         f=fr,
         signal=signal,
         noise=noise,
-        model=m0f * scale,
+        model=model,
         event=cid[r.event_id],
         distance=r.distance,
         mw=r.mw,

@@ -12,7 +12,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import events as e  # noqa: E402
-from case import FEWEST, LIMITS, MAINSHOCK, OUT, SAME, STATIONS, STEPS, WAYS, known, seconds  # noqa: E402
+from case import DETECT, FEWEST, LIMITS, MAINSHOCK, OUT, SAME, STATIONS, STEPS, WAYS, known, seconds  # noqa: E402
 from others import FALSE_SHARE  # noqa: E402
 
 LEVELS = {way: LIMITS if way.startswith("authors") else STATIONS for way in WAYS}
@@ -128,3 +128,8 @@ pd.DataFrame([{"list": t, "events": len(x), "network": int(x.network.sum()), "ne
                "new_relocated": int(x.relocated[~x.network].sum()),
                "new_with_a_template_of_the_days": int((x.template_of_the_days & ~x.network).sum()),
                "network_lists": len(net)} for t, x in LISTS.items()]).to_csv(OUT / "published_counts.csv", index=False)
+
+# Who made the network's picks at the stations of this study: people (manual) or its system (automatic)
+picks = known().picks
+use = np.where(picks.station.isin([s.split(".")[1] for s in DETECT]), "detect", "kept out")
+picks.groupby([use, "phase_hint", "evaluation_mode"]).size().rename_axis(["stations", "phase", "made"]).rename("picks").to_csv(OUT / "network_picks.csv")

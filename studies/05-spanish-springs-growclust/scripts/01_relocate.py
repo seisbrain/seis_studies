@@ -52,31 +52,29 @@ events = grow.io.read_evlist_inputs(files / "evlist.txt", fmt=1)
 stations = grow.io.read_stlist_inputs(files / "stlist.txt", fmt=1)
 dt = grow.io.read_xcordat_inputs(files / "xcordata.txt", tdif_fmt=12)
 model = sio.read_velocity_model(
-    files / "vzmodel.txt", format="growclust.vzmodel", datum=0, vp_vs_ratio=1.732
+    files / "vzmodel.txt", "growclust.vzmodel", vp_vs_ratio=1.732
 )
-solution = grow.relocate_tables(
+relocated = grow.relocate(
     events,
     stations,
     model,
     differential_times=dt,
-    vp_vs_ratio=1.732,
-    min_ray_parameter=0,
-    min_depth=0,
-    max_depth=26000,
-    depth_spacing=1000,
-    min_distance=0,
-    max_distance=200000,
-    distance_spacing=2000,
-    min_cc=0.6,
-    max_pair_station_distance=80000,
+    min_good_cc=0.6,
     max_rms=0.2,
-    min_pair_cc=0,
-    min_cc_keep=0,
-    min_good=0,
-    p_only=False,
+    min_obs=0,
     n_bootstrap=0,
-)
-a = solution.set_index("event_id")
+    settings=dict(
+        rpsavgmin=0,
+        delmax=80000,
+        rayparam_min=0,
+        tt_dep1=26000,
+        tt_ddep=1000,
+        tt_del1=200000,
+        tt_ddel=2000,
+    ),
+).catalog
+# Every event at its preferred origin; one that was not relocated keeps the catalog's, without a cluster.
+a = relocated.origins.query("preferred").set_index("event_id")
 b = grow.io.read_catalog(base / "OUT/out.growclust_cat").set_index("event_id")
 assert a.index.is_unique and b.index.is_unique
 log = (base / "OUT/out.growclust_log").read_text().split("Run Summary")[-1]
@@ -138,7 +136,7 @@ save(
             datum=0,
             sign=12,
             fmt=1,
-            min_cc=0.6,
+            min_good_cc=0.6,
             distance_m=80000,
             rms=0.2,
             bootstrap=0,
