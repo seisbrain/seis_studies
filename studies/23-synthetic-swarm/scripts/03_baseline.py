@@ -33,7 +33,7 @@ hidden = np.array([((true.magnitude >= m) & (seconds > t - 10) & (seconds < t + 
                    for t, m in zip(seconds, true.magnitude)])
 result = {"true_events": len(true), "not_hidden": int((~hidden).sum())}
 bounds = {}
-for name, smallest in (("triggers", 0.5), ("subspace", case.SMALLEST)):
+for name, smallest in (("triggers", 0.5), ("detection", case.SMALLEST)):
     c = truth.matched(table[table.catalog == name], true)
     wanted = np.flatnonzero(~hidden & (true.magnitude >= smallest))
     result[name] = {"events": len(c), "wrong": int((c.true < 0).sum()), "smallest": smallest,
@@ -60,7 +60,7 @@ error = truth.places(truth.matched(w.rows(moved), true).query("true >= 0"), true
 result["known_places_with_exact_times"] = {"horizontal_median": round(float(np.hypot(error.east_error, error.north_error).median()), 1),
                                            "depth_median": round(float(error.depth_error.abs().median()), 1)}
 bounds["places with exact times within 20 m"] = max(result["known_places_with_exact_times"].values()) < 20
-size = table[table.catalog == "subspace"].pipe(truth.matched, true).query("true >= 0")
+size = table[table.catalog == "detection"].pipe(truth.matched, true).query("true >= 0")
 off = size.magnitude.to_numpy() - true.magnitude.to_numpy()[size.true]
 result["magnitudes"] = {"events": int(np.isfinite(off).sum()), "median_difference": round(float(np.nanmedian(off)), 3), "scatter": round(float(np.nanstd(off)), 3)}
 bounds["magnitudes within 0.1"] = abs(result["magnitudes"]["median_difference"]) < 0.1

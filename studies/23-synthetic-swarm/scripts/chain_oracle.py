@@ -34,7 +34,7 @@ def by_station(event):
 
 
 def compare_locations(ours, theirs, legacy=False):
-    """`compare` of seis's oracle test (test_hypoinverse.py), of the same events in the same order: per event a row with the largest
+    """`compare` of seis's oracle test (test_hypoinverse.py): per event a row with the largest
     difference of each quantity, and in all the largest of each and the arrivals compared. An event is
     `within` if both programs located it and every quantity is within the test's tolerance
     (HYPO_TOLERANCE; the gap LEGACY_GAP in legacy mode), except that in an event with a reading on
@@ -47,6 +47,7 @@ def compare_locations(ours, theirs, legacy=False):
     start, end, floor = RESIDUAL_TAPER
     rows = []
     for a, b in zip(ours, theirs, strict=True):
+        assert a.resource_id == b.resource_id
         o, r = a.preferred_origin(), b.preferred_origin()
         located = [x is not None and x.method_id is not None and x.method_id.id.endswith("hypoinverse")
                    for x in (o, r)]
@@ -67,7 +68,7 @@ def compare_locations(ours, theirs, legacy=False):
                 errors.append(max(abs(x - y) - 0.05 * y, 0.0))
         diff["error"] = max(errors)
         mine, other = by_station(a), by_station(b)
-        assert mine.keys() == other.keys() and other
+        assert mine.keys() == other.keys() and len(o.arrivals) == len(mine) == len(r.arrivals) > 0
         flips = 0
         for k in ("residual", "weight", "distance", "azimuth", "takeoff"):
             diff[k] = 0.0

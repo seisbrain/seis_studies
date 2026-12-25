@@ -29,8 +29,8 @@ import truth  # noqa: E402
 from seis import catalog as statistics  # noqa: E402
 
 RESULTS = case.STUDY / "results"
-FOUND = ["triggers", "known", "single", "subspace", "many"]
-MOVED = [f"{name}{way}" for name in ("known", "subspace") for way in ("", "_dd", "_dd_all", "_dd_1")]
+FOUND = ["triggers", "known", "detection", "groups", "many"]
+MOVED = [f"{name}{way}" for name in ("known", "detection") for way in ("", "_dd", "_dd_all", "_dd_1")] + ["groups", "groups_dd"]
 #: Errors (m) for the planes, the same for all catalogs: those that HypoDD states are far too small (its
 #: guide), and with LSQR it states none.
 ERRORS = {"horizontal_uncertainty": 15.0, "depth_uncertainty": 25.0}
@@ -131,7 +131,7 @@ for draw in range(1, case.DRAWS + 1):
                 tables["planes"] += [{"draw": draw, "catalog": name} | row for row in faults(of[name], true)]
                 tables["orientations"].append({"draw": draw, "catalog": name} | orientations(of[name], true))
     whole = true.rename(columns={"event": "event_id", "z": "depth"})
-    for name, c in {"truth": whole, "known": of["known_dd"], "single": of["single"], "subspace": of["subspace_dd"]}.items():
+    for name, c in [("truth", whole), *((name, of[f"{name}_dd"]) for name in ("known", "detection", "groups"))]:
         tables["statistics"].append({"draw": draw, "catalog": name} | numbers(c, name == "truth"))
         tables["statistics"][-1]["true_aftershocks"] = (true.parent != "").mean()
     facts = json.loads((case.WORK / "catalogs" / f"{draw:02d}.json").read_text())

@@ -6,7 +6,8 @@
     detected(known, records, before, ...)    more events by detection with the known ones
     relocated(catalog, times, ...)           HypoDD with correlation times
 
-A setting that is not a default is one that a guide of seis gives, with its page named beside it.
+A setting that is not a default is one that a guide of seis gave on 23 December 2026, with its page named
+beside it.
 """
 
 import pandas as pd
@@ -99,8 +100,8 @@ def differential_times(catalog, records):
 
 def relocated(catalog, times, inventory, model, **options):
     """With SVD, the default, up to 200 events in a cluster. Of more it is an error, which says to take
-    LSQR ("HypoDD": more than 200 events). Its default damping gives condition numbers of 67 to 89
-    here, near the 40 to 80 of the guide."""
+    LSQR ("HypoDD": more than 200 events). Its default damping gives a condition number of 82 in the
+    first swarm, near the 40 to 80 of the guide."""
     try:
         return hdd.relocate(catalog, inventory, model, differential_times=times, **options).catalog
     except ValueError as error:
