@@ -18,12 +18,11 @@ seis's own oracle tests use), which write the programs' input files and read the
   an unoptimised build, every run is repeated with it; when HYPODD_F64_BIN_DIR names a build with
   every real in double precision (compiler flags only, an experiment), so is every run.
 
-Two more experiments for GrowClust: for its two collapse-kept runs with the delays, seis on the
-original's fine model; and the smallest vshiftmax at which its merges happen, per program.
+One more experiment for GrowClust: the smallest vshiftmax at which its merges happen, per program.
 
 Writes results/oracle_events.csv (per test, mode, run and event), oracle_tests.csv (the
 collapse's snapshot per test, as results/controls.csv), oracle_comparison.csv, oracle_geometry.csv
-and oracle_changes.csv (the tables of the page), oracle_thresholds.csv, oracle_growclust_inputs.csv
+and oracle_changes.csv (the tables of the page), oracle_thresholds.csv
 and oracle_relocation.json.
 """
 
@@ -44,7 +43,6 @@ from obspy.geodetics import gps2dist_azimuth
 import seis
 from seis import locate
 from seis.core._relative import event_numbers
-import seis.io as sio
 import seis.waveform as wf
 from seis.test.reference import growclust as ref_grow
 from seis.test.reference import hypodd as ref_hdd
@@ -130,10 +128,10 @@ for mode in inputs:
 
 
 # --- The runs ------------------------------------------------------------------------------------
-def seis_run(program, times, opts, velocity_model=model):
+def seis_run(program, times, opts):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        _, table = relocate(program, cat, inv, velocity_model, times, opts)
+        _, table = relocate(program, cat, inv, model, times, opts)
     return table[["event_id", "relocated", "cluster", "latitude", "longitude", "depth"]]
 
 
@@ -312,42 +310,6 @@ with tempfile.TemporaryDirectory() as tmp:
                 events.append(table.assign(program=program, mode=mode, test=test, run=run))
                 tests.append(dict(program=program, mode=mode, test=test, run=run, **snapshot(table)))
 
-    # GrowClust, the two runs with the delays that keep the collapse: what moves the collapse 9.3 m
-    # from seis's in both builds of the original. (1) seis on the fine model the original writes and
-    # traces its rays in (vzfine.txt, interfaces at whole metres; seis's GrowClust PORTING.md,
-    # deviation 2), read with the original's datum (the mean elevation of its station list). (2) The
-    # original in double precision.
-    if f64_bin is not None:
-        def against(a, b):
-            a, b = a.set_index("event_id").loc[b.event_id], b.set_index("event_id")
-            both = a.relocated & b.relocated
-            h = pd.Series([distance(a.latitude[e], a.longitude[e], b.latitude[e], b.longitude[e]) * 1000
-                           for e in b.index], index=b.index)[both]
-            z = (a.depth - b.depth).abs()[both]
-            others = [e for e in h.index if e != COLLAPSE]
-            return dict(same_relocated=bool((a.relocated == b.relocated).all()),
-                        same_clusters=partition(a.reset_index()) == partition(b.reset_index()),
-                        collapse_horizontal_m=float(h.get(COLLAPSE, np.nan)), collapse_depth_m=float(z.get(COLLAPSE, np.nan)),
-                        others_largest_horizontal_m=float(h[others].max()), others_largest_depth_m=float(z[others].max()))
-
-        deviation2 = []
-        for test in ("collapse kept", "vshiftmax=3072"):
-            mode, times = "combined", inputs["combined"]
-            opts = next(o for program, name, o in TESTS[mode] if program == "GrowClust" and name == test)
-            w = Path(tempfile.mkdtemp(dir=tmp))
-            single = growclust_original(times, opts, w)
-            datum = float(pd.read_csv(w / "stlist.txt", sep=r"\s+", header=None)[3].mean())
-            fine = sio.read_velocity_model(w / "vzfine.txt", "growclust.vzmodel").to_frame()
-            fine = seis.GradientModel(**fine.assign(depth=fine.depth - datum))
-            runs = {"seis": seis_run("GrowClust", times, opts), "original": single,
-                    "double-precision original": growclust_original(times, opts, Path(tempfile.mkdtemp(dir=tmp)), f64_bin),
-                    "seis on the original's fine model": seis_run("GrowClust", times, opts, fine)}
-            for run, base in (("double-precision original", "seis"), ("original", "seis"),
-                              ("original", "double-precision original"),
-                              ("seis on the original's fine model", "double-precision original")):
-                deviation2.append(dict(mode=mode, test=test, run=run, against=base, **against(runs[run], runs[base])))
-        pd.DataFrame(deviation2).to_csv(OUT / "oracle_growclust_inputs.csv", index=False)
-
     # GrowClust: the smallest vshiftmax (whole metres) at which the collapse joins a cluster, and
     # at which all seven events merge, for each program, with catalog times (bisection). With the
     # delays there is no such limit: the collapse joins at 3,071 m, not at 5,000 m (controls.csv).
@@ -511,9 +473,9 @@ def verdict(program, rows):
                         and (program != "GrowClust" or f64.loc[k].same_clusters) for k in beyond):
         return "differs: documented deviation"
     # HypoDD: what precision leaves is in seis-hypodd's PORTING.md, "Ray tolerance and steps under a
-    # layer top": with hypoDD's rays, distances and steps put into seis, the final runs of this study
-    # are within 1 to 6 m in depth of the double-precision build. That holds only while the two
-    # relocate the same events in every run.
+    # layer top": with hypoDD's rays, distances and steps put into seis, the final runs of an earlier
+    # run of this study (without the delays at UU.SRU) were within 1 to 6 m in depth of the
+    # double-precision build. This holds only while the two relocate the same events in every run.
     if program == "HypoDD" and len(f64) and f64.same_relocated.all() and f64.same_clusters.all():
         return "differs: documented deviation"
     return "differs: not explained"

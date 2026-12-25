@@ -18,7 +18,7 @@ bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 $PY scripts/01_pairs.py
 $PY scripts/02_figures.py
 
-# The oracles: the original GrowClust, ph2dt and hypoDD on the same inputs, against the results
+# The oracles: the original GrowClust and hypoDD on the same inputs, against the results
 # above (it first checks that the installed seis reproduces them). SEIS_BIN_DIR is the folder of
 # the programs seis's scripts/build_reference.sh builds with SEIS_HYPODD=ON (REPRODUCE.md).
 # scripts/40_build_growclust_f64.sh builds an experiment, GrowClust in double precision, from a
