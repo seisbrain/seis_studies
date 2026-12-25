@@ -1,9 +1,9 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""Blind the analyst labels, measure first motions and compare HASH before and after the warning."""
+"""Blind the analyst labels, measure first motions with each pick's own uncertainty and with
+seis's default of 0.01 s for all, and compare HASH on both."""
 
 import json
-import warnings
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -12,7 +12,6 @@ import seis
 from seis import core, pick, source
 import seis.io as sio
 import seis.source.hash as hash
-from seis.core import velocity
 
 STUDY = Path(__file__).resolve().parents[1]
 out = STUDY / "results"
@@ -50,16 +49,7 @@ assert all(
 p = t.picks.query("phase_hint=='P'").copy()
 truth = p.polarity.copy()
 p = p.drop(columns="polarity")
-with warnings.catch_warnings(record=True) as messages:
-    warnings.simplefilter("always")
-    measured = pick.polarity(spool, p)
-for message in messages:
-    warnings.showwarning(
-        message.message, message.category, message.filename, message.lineno
-    )
-advice = [
-    str(m.message) for m in messages if m.category.__name__ == "PickUncertaintyWarning"
-]
+measured = pick.polarity(spool, p, pick_uncertainty="own")
 assert measured.resource_id.equals(p.resource_id)
 keys = ["network", "station", "location", "channel"]
 audit = measured[keys + ["time", "polarity", "p_up", "p_down"]].copy()
@@ -83,11 +73,10 @@ stats = dict(
     added=int((~known & automatic).sum()),
 )
 # Change only onset-time uncertainty. Keep every analyst pick time and the Pugh threshold.
-probe = pick.polarity(spool, p, pick_uncertainty=0.01)
+probe = pick.polarity(spool, p)
 assert probe.resource_id.equals(p.resource_id)
 audit[["polarity", "p_up", "p_down"]] = probe[["polarity", "p_up", "p_down"]]
 audit.to_csv(out / "polarity_after_warning.csv", index=False)
-stats["warning"] = advice
 decided = probe.polarity.isin(["positive", "negative"])
 stats["after_warning"] = dict(
     measured=probe.p_up.count(),
@@ -101,7 +90,6 @@ stats["coverage"] = dict(
     picks=len(p),
     measured=measured.p_up.count(),
     automatic=automatic.sum(),
-    default_probability=pick.DEFAULTS["polarity"]["min_probability"],
 )
 after = " (after the warning)"
 scenarios = [("", measured.polarity, automatic), (after, probe.polarity, decided)]
@@ -153,7 +141,7 @@ pd.DataFrame(agreement).query("channel=='all'")[
     ["scenario", "decided", "added", "joint"]
 ].to_csv(fig / "coverage.csv", index=False)
 depth, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
-model = velocity.layered_model(depth, vp, vp / 1.73)
+model = seis.LayeredModel(depth_min=depth, vp=vp, vs=vp / 1.73)
 ref = pd.read_csv(
     data / "selected_mechanisms.txt",
     sep=r"\s+",
@@ -173,6 +161,14 @@ ref.columns = [
     "quality",
 ]
 ref = ref.set_index("id")
+options = dict(
+    bad_fraction=0.05,
+    max_station_distance=120000,
+    max_takeoff_gap=90,
+    max_azimuthal_gap=360,
+    n_trials=30,
+    settings=dict(dang=5, cangle=45, prob_max=0.1),
+)
 angles = pd.DataFrame(index=ref.index)
 for name, suffix, labels in [
     ("control", "", truth),
@@ -184,20 +180,7 @@ for name, suffix, labels in [
     key = name + "_after_warning" if suffix else name
     picks = t.picks.copy()
     picks.loc[p.index, "polarity"] = labels
-    events = core.EventTables(**{**t.as_dict(), "picks": picks})
-    cat = hash.focal_mechanisms(
-        events,
-        inv,
-        model,
-        bad_fraction=0.05,
-        max_station_distance=120000,
-        max_takeoff_gap=90,
-        max_azimuthal_gap=360,
-        n_trials=30,
-        grid_spacing=5,
-        cutoff_angle=45,
-        min_multiple_probability=0.1,
-    )
+    cat = hash.focal_mechanisms(t.replace(picks=picks), inv, model, **options).catalog
     fm = cat.focal_mechanisms.query("preferred").copy()
     fm.index = fm.event_id.str.split("=").str[-1].astype(int)
     joint = ref.join(
@@ -262,16 +245,6 @@ for suffix, key in [("", "automatic"), (after, "automatic_after_warning")]:
 angles.to_csv(fig / "rotations.csv", index=False)
 stats["catalog_with_ratios"] = int((ref.ratios > 0).sum())
 stats["sensitivity_check"] = dict(dip=-90, negative=0)
-stats["settings"] = dict(
-    bad_fraction=0.05,
-    max_station_distance=120000,
-    max_takeoff_gap=90,
-    max_azimuthal_gap=360,
-    n_trials=30,
-    grid_spacing=5,
-    cutoff_angle=45,
-    min_multiple_probability=0.1,
-    vp_vs=1.73,
-)
+stats["settings"] = options | dict(vp_vs=1.73)
 save("summary.json", stats)
 save("acceptance.json", checks)

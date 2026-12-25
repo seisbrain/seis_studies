@@ -6,12 +6,13 @@ seis's pick.polarity implements the Bayesian method of Pugh et al. (2016) from t
 equations, with no code of any implementation, and seis has no oracle for it (seis's About the
 pickers note, "First-motion polarity", and crates/seis-pick/PORTING.md). This script evaluates the equations as that note and pick.polarity's
 docstring state them, in numpy, on the records as ObsPy reads them, for every pick seis measured in
-the study's two runs (the picks' own uncertainties, and pick_uncertainty=0.01), and compares p_up
+the study's two runs (the picks' own uncertainties, and the default of 0.01 s), and compares p_up
 and the decisions with results/polarity.csv and results/polarity_after_warning.csv.
 
 The equations, for a pick at time tau with standard deviation s (the pick's uncertainty, else the
-mean of its lower and upper ones, else 0.01 s), pick_offset 1, noise_window 1 s, min_probability 0.7:
-the onset time is normal with mean mu = tau + s and standard deviation s, cut to mu +- 10*s; the
+mean of its lower and upper ones, else 0.01 s; at least one sample), with the defaults pick_offset 0,
+noise_length 1 s and min_probability 0.7:
+the onset time is normal with mean mu = tau and standard deviation s, cut to mu +- 10*s; the
 trace is linear between samples; for an onset in a step of the trace, pol * Delta is the change from
 the turning point before the step to the one after it (flat steps take the direction of the next
 change); P+ = (1 + erf(pol * Delta / (2 sigma))) / 2, with sigma the standard deviation (ddof 0) of
@@ -36,7 +37,7 @@ from scipy.special import erf, ndtr
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
 DATA = STUDY / "data/borrego-polarity"
-OFFSET, NOISE, Q, DEFAULT_SIGMA = 1.0, 1.0, 0.7, 0.01
+OFFSET, NOISE, Q, DEFAULT_SIGMA = 0.0, 1.0, 0.7, 0.01
 
 st = obspy.read(DATA / "waveforms.mseed")
 traces = {}
@@ -70,10 +71,11 @@ def p_up(pk, sigma_t):
         return np.nan, False
     tr = max(held, key=lambda tr: min(pk.time - tr.stats.starttime, tr.stats.endtime - pk.time))
     x, fs = tr.data.astype(np.float64), tr.stats.sampling_rate
+    sigma_t = max(sigma_t, 1 / fs)
     mu = (pk.time - tr.stats.starttime) + OFFSET * sigma_t
     a, b = mu - 10 * sigma_t, mu + 10 * sigma_t
     on_sample = on(a * fs)
-    # the noise_window * fs samples before the first sample at or after a (a sample at a starts the
+    # the noise_length * fs samples before the first sample at or after a (a sample at a starts the
     # onset window), and the steps [k, k + 1] that overlap [a, b]
     i1 = round(a * fs) if on_sample else math.ceil(a * fs)
     i0 = i1 - round(NOISE * fs)

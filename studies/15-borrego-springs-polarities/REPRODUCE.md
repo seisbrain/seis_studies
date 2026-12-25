@@ -7,7 +7,7 @@ These are the scripts, data sources and environment record of the case study at 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@a7a89439b874649913c50de03e79bcd06cae4691" matplotlib
+   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@a7a89439b874649913c50de03e79bcd06cae4691" matplotlib
    ```
 
 2. Build the original program the study compares seis with, its oracle: HASH v1.2 through seis's `hash_seis` driver, built from the seis sources at the same commit, which vendor it (this needs CMake, Ninja, gfortran and a C compiler; HypoDD is not needed here). The polarities have no oracle; `scripts/41_polarity_check.py` evaluates their equations with NumPy, SciPy and ObsPy, which seis installs.

@@ -6,12 +6,12 @@ The oracle is hash_seis, the driver seis's scripts/build_reference.sh builds aro
 subroutines with seis's include files (SEIS_BIN_DIR), run as seis's oracle tests run it
 (seis.test.reference.hash.focal_mechanisms), on the five runs of scripts/01_mechanisms.py: the
 analyst polarities (control), the automatic ones and the automatic ones where the analysts decided
-(restricted), with the default pick uncertainties and with pick_uncertainty=0.01.
+(restricted), with the picks' own uncertainties and with seis's default of 0.01 s for every pick.
 
-The study ran seis with its default legacy_hash_v12=False, which fixes three bugs of HASH v1.2
-(seis's PORTING.md for HASH, deviations 1 to 3: the misfit weights behind the grades, the truncated
-largest rotation of MECH_PROB, the truncated gaps); legacy_hash_v12=True restores them, so seis is
-also run that way, as the like-for-like comparison.
+The study ran seis.source.hash.focal_mechanisms, which fixes three bugs of HASH v1.2 (seis's
+PORTING.md for HASH, deviations 1 to 3: the misfit weights behind the grades, the truncated largest
+rotation of MECH_PROB, the truncated gaps); seis.source.hash.legacy.focal_mechanisms restores them,
+so seis is also run that way, as the like-for-like comparison.
 
 The comparisons:
 
@@ -54,11 +54,8 @@ import seis
 import seis.io as sio
 import seis.source.hash as hash
 from seis import pick, source
-from seis.core import velocity
-from seis.core.tables import EventTables
 from seis.source.hash._catalog import collect
 from seis.test.reference.hash import focal_mechanisms as original
-from seis.test.reference.hash.core import MAX_TABLE_DEPTH
 import seis.test.reference.hash.core as reference_core
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -68,7 +65,7 @@ REALIZATIONS = 8
 if not os.environ.get("SEIS_BIN_DIR"):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (hash_seis): seis's scripts/build_reference.sh")
 SETTINGS = dict(bad_fraction=0.05, max_station_distance=120000, max_takeoff_gap=90, max_azimuthal_gap=360, n_trials=30,
-                grid_spacing=5, cutoff_angle=45, min_multiple_probability=0.1)
+                settings=dict(dang=5, cangle=45, prob_max=0.1))
 RUNS = ("control", "automatic", "automatic_after_warning", "restricted", "restricted_after_warning")
 
 
@@ -86,8 +83,8 @@ truth = p.polarity.copy()
 p = p.drop(columns="polarity")
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
-    measured = pick.polarity(spool, p)
-    probe = pick.polarity(spool, p, pick_uncertainty=0.01)
+    measured = pick.polarity(spool, p, pick_uncertainty="own")
+    probe = pick.polarity(spool, p)
 for name, table in (("polarity", measured), ("polarity_after_warning", probe)):
     study = pd.read_csv(OUT / f"{name}.csv", keep_default_na=False, na_values=[""])
     assert (study.polarity.fillna("").to_numpy() == table.polarity.fillna("").to_numpy()).all(), name
@@ -98,7 +95,7 @@ labels = {"control": truth, "automatic": measured.polarity, "automatic_after_war
           "restricted": measured.polarity.where(known, "undecidable"),
           "restricted_after_warning": probe.polarity.where(known, "undecidable")}
 depth, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
-model = velocity.layered_model(depth, vp, vp / 1.73)
+model = seis.LayeredModel(depth_min=depth, vp=vp, vs=vp / 1.73)
 ref = pd.read_csv(DATA / "selected_mechanisms.txt", sep=r"\s+", header=None, usecols=[6, 11, 12, 13])
 ref.columns = ["event_id", "strike", "dip", "rake"]
 ref["event_id"] = ref.event_id.astype(str)
@@ -108,7 +105,7 @@ def events(run):
     """The catalog of `run`: the analyst picks with the run's P polarities (every other table unchanged)."""
     picks = t.picks.copy()
     picks.loc[p.index, "polarity"] = labels[run]
-    return EventTables(**{**t.as_dict(), "picks": picks})
+    return t.replace(picks=picks)
 
 
 def rows(result):
@@ -134,8 +131,9 @@ def rows(result):
 def seis_run(run, n_trials=30, seed=0, legacy=False):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return rows(hash.focal_mechanisms(events(run), inv, model, **dict(SETTINGS, n_trials=n_trials), seed=seed,
-                                          legacy_hash_v12=legacy))
+        program = hash.legacy if legacy else hash
+        return rows(program.focal_mechanisms(events(run), inv, model, **dict(SETTINGS, n_trials=n_trials),
+                                             seed=seed).catalog)
 
 
 def oracle_run(run, n_trials=30):
@@ -324,15 +322,15 @@ def monte_carlo(run, side, s, o):
 
 
 for run in RUNS:
-    monte_carlo(run, "as run (legacy_hash_v12=False)", seis_reals[run], oracle_reals[run])
-    monte_carlo(run, "legacy_hash_v12=True", legacy_reals[run], oracle_reals[run])
+    monte_carlo(run, "as run", seis_reals[run], oracle_reals[run])
+    monte_carlo(run, "legacy", legacy_reals[run], oracle_reals[run])
 pd.DataFrame(noise).to_csv(OUT / "oracle_noise.csv", index=False)
 
 # The study's numbers from each side: solutions, rotation from SCSN, grades (first realization; and
 # the spread of the median over the eight)
 summary = []
 for run in RUNS:
-    for side, reals in (("seis, as run", seis_reals[run]), ("seis, legacy_hash_v12=True", legacy_reals[run]),
+    for side, reals in (("seis, as run", seis_reals[run]), ("seis, legacy", legacy_reals[run]),
                         ("hash_seis", oracle_reals[run])):
         med = [rotations(ref, r).median() for r in reals]
         r0 = rotations(ref, reals[0])
@@ -373,7 +371,7 @@ def to_print(value):
 single, one_trial = [], {}
 for run in RUNS:
     o = oracle_run(run, n_trials=1)
-    for side, legacy in (("as run", False), ("legacy_hash_v12=True", True)):
+    for side, legacy in (("as run", False), ("legacy", True)):
         s = seis_run(run, n_trials=1, legacy=legacy)
         m = s.merge(o, on="event_id", suffixes=("", "_oracle"), how="outer", indicator=True)
         both = m[m._merge == "both"].copy()
@@ -423,7 +421,7 @@ def identical_pairs(reals, ids):
     return int(sum((sol[i] == sol[j]).all(axis=1).sum() for i in range(len(sol)) for j in range(i + 1, len(sol))))
 
 
-# One trial, eight realizations of each side (seis with legacy_hash_v12=True): on the events HASH
+# One trial, eight realizations of each side (seis.source.hash.legacy): on the events HASH
 # samples, nothing but the random subsets differs, so they are compared with the original's own
 # spread, by diff_mc.rs's scatter rules (1.25 times the original against itself, plus 1 degree, 0.01).
 single_noise, one_trial_sampled = [], {}
@@ -473,11 +471,11 @@ pd.DataFrame(single_noise).to_csv(OUT / "oracle_single_trial_noise.csv", index=F
 # negative), summed over the events, against 99,999 relabellings of the runs (whole runs, the same
 # for every event).
 #
-# What decides: 256 realizations of each side, 30 trials, legacy_hash_v12=True (deviations 1 to 3
+# What decides: 256 realizations of each side, 30 trials, seis.source.hash.legacy (deviations 1 to 3
 # restored). seis differs from the original if p < 0.01, the only rule of this test's first version.
 # The sizes, the seeds and the rule were committed before this comparison ran, and it ran once.
 # seis's realizations are its seeds 10000 to 10255, which no comparison had used; the original's are
-# copies 32 to 287 of the 8 events that have at least min_observations (8) observations, in the run of
+# copies 32 to 287 of the 8 events that have at least min_picks (8) observations, in the run of
 # hash_seis whose copies 0 to 31 are the earlier comparison's. The other 29 events have at most 7, so
 # HASH fails them before it draws any subset, in every realization.
 #
@@ -588,7 +586,7 @@ aux = np.array([aux_plane(*x) for x in check[["strike", "dip", "rake"]].to_numpy
 assert np.allclose(np.linalg.norm(mt, axis=1), np.sqrt(2)) and np.allclose(mt[:, :3].sum(axis=1), 0)
 assert np.allclose(mt, tensors(*aux.T), atol=1e-9)
 
-MIN_OBSERVATIONS = reference_core.DEFAULTS.value("min_observations", None)
+MIN_PICKS = 8  # of both programs, as scripts/01_mechanisms.py leaves it
 
 
 def compare(mine, theirs, at, n_trials):
@@ -652,14 +650,14 @@ def compare(mine, theirs, at, n_trials):
 
 def written_inputs(run):
     """What the wrapper writes to hash.inp for `run`, every event of the catalog, the event IDs and the
-    numbers of the events with at least min_observations observations."""
+    numbers of the events with at least min_picks observations."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        inputs = collect(events(run), inv, True, sp_ratios=None, takeoff_uncertainty=0.0,
-                         bottom=float(model.depth.iloc[0]) + MAX_TABLE_DEPTH)
+        inputs = collect(events(run), inv, True, sp_ratios=None, takeoff_uncertainty=None,
+                         bottom=reference_core.MAX_TABLE_DEPTH)
     assert len(inputs.events) == len(t.events) == 37 and not inputs.skipped, run
     return (inputs, [str(e).split("=")[-1] for e in inputs.events.event_id],
-            [i for i, n in enumerate(np.diff(inputs.offsets)) if n >= MIN_OBSERVATIONS])
+            [i for i, n in enumerate(np.diff(inputs.offsets)) if n >= MIN_PICKS])
 
 
 # The two default runs give both programs the same inputs for the 8 events, so they are compared once.
@@ -677,8 +675,8 @@ keep, sizes = {ids[i] for i in kept}, [len(EARLIER), len(LARGER)]
 theirs = {n: oracle_realizations("automatic", n, sizes, keep) for n in (30, 1)}
 pd.testing.assert_frame_equal(theirs[30][0], oracle_reals["automatic"][0])
 default_runs, earlier_runs, default_rows = {}, {}, []
-for mode, n_trials, legacy in (("30 trials, legacy_hash_v12=True", 30, True), ("30 trials, as run", 30, False),
-                               ("one trial, legacy_hash_v12=True", 1, True)):
+for mode, n_trials, legacy in (("30 trials, legacy", 30, True), ("30 trials, as run", 30, False),
+                               ("one trial, legacy", 1, True)):
     at = places(len(ids), kept, sizes, n_trials)[:, np.argsort([ids[i] for i in kept])]  # sorted as compare() does
     for seeds, part, into in ((LARGER, slice(len(EARLIER), None), default_runs),
                               (EARLIER, slice(len(EARLIER)), earlier_runs)):
@@ -694,7 +692,7 @@ save("oracle_tolerances", {
               "seis.test.reference.hash.focal_mechanisms runs it",
     "monte_carlo": mc_limits, "one_trial": one_trial,
     "one_trial_sampled": dict(
-        note="one trial, eight realizations of each side (seis with legacy_hash_v12=True), the events with more "
+        note="one trial, eight realizations of each side (seis.source.hash.legacy), the events with more "
              "than 500 acceptable mechanisms, which HASH samples at random; diff_mc.rs's scatter rules",
         runs=one_trial_sampled),
     "realizations": dict(
@@ -704,7 +702,7 @@ save("oracle_tolerances", {
     "default_runs_per_event": dict(
         note="the two default runs, which give the 8 events they solve the same inputs, event by event, 256 "
              "realizations of each side (seis: seeds 10000 to 10255; the original: copies 32 to 287 of the 8 events "
-             "with at least 8 observations, in one hash_seis run); deciding: the test on the rotation angles between mechanisms, 30 trials, legacy_hash_v12=True, "
+             "with at least 8 observations, in one hash_seis run); deciding: the test on the rotation angles between mechanisms, 30 trials, legacy, "
              "differs if p < 0.01; 99,999 relabellings of whole runs; sizes, seeds and rule committed before the "
              "run; reported beside it, deciding nothing: the same test on the Euclidean distances of the unit "
              "moment tensors, diff_mc.rs's scatter limit adapted to single events, per-event p-values (rotation "
