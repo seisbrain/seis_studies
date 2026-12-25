@@ -1,0 +1,238 @@
+---
+title: "Synthetic: focal mechanisms, then the stress"
+finding: "Mechanisms from first motions that are 10 to 32° off (median) still give the direction of the largest horizontal compression to 3° or better (median), but not the relative size of S2, which comes out at 0.87 in place of 0.5 even from the true mechanisms."
+subtitle: "Made-up earthquakes in a known stress"
+description: "How far off focal mechanisms by HASH with 12 and 30 stations and by ISOLA with 12 are, and how much of that error reaches the direction of the stress."
+region: "A made-up network"
+programs: ["Mechanisms · HASH", "Moment tensors · ISOLA", "Stress · SATSI", "Synthetics · hspec96"]
+synthetic: true
+---
+
+::: {.callout-note appearance="simple"}
+This study ran on seis 0.0.1 at commit [`73e0acc`](https://github.com/seisbrain/seis/commit/73e0accf98300280db145df4ac0f8c1b4f865a05) on 24 December 2026, and is shown as it came out.
+:::
+
+The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/26-mechanisms-stress/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/26-mechanisms-stress/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/data/SOURCE.md), the commit and the checksum of the seis that ran in [`results/seis.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/seis.json), and the numbers of the case in [`results/case.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/case.json).
+
+**The direction of the stress forgives poor mechanisms, if there are enough of them.** With 12 stations and polarities alone the median mechanism is 32° off, and yet the direction of the largest horizontal compression only 3°. The axis of the largest compression in three dimensions, S1, is known less well: 8° off there, and 5 to 15° in the other rows of the table ([section 5](#tbl-stress)).
+
+| Mechanisms from | Events with a mechanism | Mechanism: angle to the truth | Direction of the largest horizontal compression: error | `phi`, true 0.5 |
+|---|---|---|---|---|
+| HASH, 12 stations, polarities | 40 % of 7,500 | 32° (66°) | 3.0° (7.4°) | 0.66 |
+| HASH, 12 stations, S/P ratios too | 43 % of 7,500 | 17° (40°) | 2.8° (5.4°) | 0.72 |
+| HASH, 30 stations, polarities | 90 % of 7,500 | 17° (34°) | 1.8° (3.9°) | 0.81 |
+| HASH, 30 stations, S/P ratios too | 90 % of 7,500 | 10° (19°) | 1.5° (3.3°) | 0.85 |
+| ISOLA, 12 stations, large events | 200 of 200 | 2.4° (4.8°) | 3.3° (8.4°) | 0.79 |
+| The true mechanisms, all events | | 0° | 1.6° (3.3°) | 0.87 |
+
+: Median, and in brackets the error that one in ten exceeds. The mechanisms are those found in all draws together. The direction and `phi` (its mean) are over 100 volumes, over 20 in ISOLA's row, by seis's defaults. A draw is one made-up catalogue of 150 events, a volume is one of its two groups of 75 events, each group with one stress, and ten events in each volume are large. There are 50 draws, and ISOLA has the first 10. The angle is between whole mechanisms: it does not tell which of the two nodal planes broke. {#tbl-main}
+
+**What to choose, from this one made-up case:**
+
+- **For single mechanisms, measure S/P ratios.** With 12 stations they halve the median error of the mechanisms found, from 32 to 17°. ISOLA's are the best here, 2.4° off, where the records allow it.
+- **For the direction of compression, keep all of HASH's mechanisms** if the good ones are few. With 12 stations and polarities, quality A and B leave almost nothing.
+- **Don't trust ISOLA's stated errors of depth and size.** seis gives none by default; asked for them with `covariance="noise"` and the search advised here, they hold the true depth of 16.5 % of the events and the true Mw of 1 %, where 68 % would be expected.
+- **Don't trust `phi`.** With seis's defaults it is far too large even from the true mechanisms. Letting the stress choose the planes (`choose_planes=True`) makes it better, not right.
+- **For the difference between two volumes, invert each alone** when there are few mechanisms: the step of 30° was seen in 6 of 10 draws with ISOLA's, and in 4 of 10 with both volumes at once.
+- **No number here says which plane broke.** A good angle and a small stated uncertainty of the plane don't either.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: HASH, ISOLA, pySATSI — differs: not explained
+
+The three original programs on the first of the draws. ISOLA finds the same sources, time shifts and, within the limit, tensors in all 20 events, but 972 of 1,609,112 correlations, compared with seis's legacy mode, differ by more than the 0.0001 allowed, at most by 0.00094, and the cause is not known ([seis#232](https://github.com/seisbrain/seis/issues/232)). HASH v1.2 finds two or three more mechanisms than seis in each case, by errors that seis corrects; with these errors seis meets every limit of its test against the original. pySATSI's stresses agree within random variation, and those of both volumes at once differ by a documented deviation. Not compared: the other draws.
+:::
+
+## The question
+
+First motions give the mechanisms of small earthquakes, and many mechanisms give the direction of the stress. How much of the error of the first step reaches the second, do S/P ratios help, and are a few moment tensors worth more than many mechanisms from first motions? With real earthquakes neither the mechanisms nor the stress are known; here both are. The programs are seis's own versions of HASH, ISOLA and SATSI, and the folded notes compare them with the original programs ("oracles") on the same data.
+
+## 1. Data
+
+**The truth.** Two volumes lie side by side, west and east, each 8 km wide and 10 km long, with 4 km between them and 75 earthquakes in each, 5 to 13 km deep. The largest horizontal compression points to 10° in the western one and to 40° in the eastern one. The stress is of strike-slip type (S2 is vertical), and `phi` = (S2 − S3) / (S1 − S3), which places S2 between the other two, is 0.5 in both. Faults are drawn in all directions and kept the more often the closer they are to failure, none far from it, and they slip along the shear stress on them. The ground has four flat layers.
+
+**What is measured.** All of it is drawn anew in each of the 50 draws, the earthquakes too; only the stations stay where they are. Ten events in each volume are chosen beforehand to be large (Mw 3.5 to 4.5); the others are given no size. A real catalogue may have its largest events all in one place.
+
+- **Polarities:** each P wave is missing with a chance of 20 %. The first motion of the others has a size between 0 (at a nodal plane) and 1, plus noise of 0.1 (standard deviation): if it then looks smaller than 0.1 it is not read, and near a nodal plane it is sometimes read wrong. Each that is read has a chance of 3 % to be turned over by mistake, and one station is reversed.
+- **S/P ratios,** where a polarity is read, are computed from the mechanism and the P ray, not measured in records. They have an error of 0.3 in log10 (standard deviation), and another of 0.2 that all events share at a station. The user doesn't know of that one.
+- **Records** of the large events at 12 stations, in the first 10 draws, are made with the original hspec96, not with seis, and have noise, also in the 520 s before the event. The vertical of the reversed station is reversed here too.
+
+**What the user has.** Places that are off by 1 km to the north and to the east and by 2 km in depth, and origin times off by 0.3 s (standard deviations), about as in [study 20](../20-wrong-velocity-model/index.qmd), and two layers from a textbook in place of the four. There are two networks, of 12 and of 30 stations within 60 km; the 12 are among the 30.
+
+## 2. Methods
+
+**What the user does.**
+
+| Step | Way | Options that are not seis's defaults, and why |
+|---|---|---|
+| Mechanisms of all events | HASH from polarities, or from polarities and S/P ratios (`sp_ratios`) | none. The user's catalogue states no errors of depth, so HASH takes 1 km |
+| Moment tensors of the large events, 12 stations | ISOLA with one store of Green's functions for all events | `freqmin=0.05`, `freqmax=0.15`: have no default, and higher frequencies suffer more from a wrong model. `window_length=128`: has no default; it is 1024 samples, the only length that the original takes. `trial_depths` from 1 to 20 km for every event, so that one store serves all. `search_radius=2000`: twice the error of the epicentre, as the guide says, which gives a square of 25 positions up to 2 km away to each side; and once without it, below the epicentre only, for comparison. `covariance="noise"` only where stated errors are looked at, as seis gives none by default |
+| Stress of one volume | `stress_tensor` | none; and once with `choose_planes=True`, which the guide advises where either plane may be the fault: the plane closer to failure counts more, and the stress is found again, at most ten times |
+| Stress of both volumes at once | `stress_field` | `groups` and `neighbors`: the two volumes, one beside the other. It draws neighbours together |
+
+The user divides the events by the place found, halfway between the volumes. Each stress is found from the true mechanisms, from HASH's of quality A and B, from all of HASH's, and from the moment tensors. The moment tensors are found in the first 10 draws.
+
+**Are the seismograms good enough at 0.05 to 0.15 Hz?** The original hspec96, which makes the records, has errors at low frequencies that seis's version does not have. After the constant offset of its traces is taken off, they are within 0.8 % of seis's, and the ground velocity of single mechanisms within 3.6 %, the worst 2 km from the epicentre. The limit of 3 %, fixed before the run, is for the traces, not for single mechanisms.
+
+ISOLA's Green's functions are seis's own, with its defaults. At ten depths from 1 to 20 km in the user's model and seven from 1 to 16 km in the true one, tops of layers among them, they are within 0.7 % of another method, QSEIS, 5 to 68 km away. In a whole space, 2 to 20 km away, they are within 1.2 % of the exact formula. Their first sample is at most 0.03 % of the largest (3, 3 and 1 % allowed; [`results/low_frequencies.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/low_frequencies.csv)). The check against QSEIS was changed after its first version failed: the traces now have quiet time around them, the models have no attenuation, and 2 km from the source the exact formula takes the place of QSEIS. The limits stayed as they were; the results of the first version are not kept. The check has its limits: layered models nearer than 5 km, where a few stations are, were not checked, nor the attenuation, and the check's functions have twice the sampling rate of those that ISOLA uses and hold all frequencies in full only up to 0.6 Hz, theirs up to 1 or 2 Hz.
+
+**A baseline** has to hold, or the study stops: with 30 stations, the right model and places and faultless data, HASH with S/P ratios must be within 10° of the truth (median), and the true mechanisms must give the direction of compression within 5°. They are 4.3° off, and 2.7 and 2.8° in the two volumes of the first draw ([`results/baseline.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/baseline.json)).
+
+**How errors are counted.** The error of a mechanism is the smallest rotation to the true one (Kagan angle): 0° is right, 120° the largest there is. It treats both nodal planes alike, and for ISOLA it is that of the double couple in its tensor. A mechanism is "found" when the program gives one, however far off it is. The direction of compression is that of the largest horizontal stress, `shmax_azimuth`; S1 is the axis of the largest compression in three dimensions. For most numbers the page gives the median and the worst tenth, the error that one in ten exceeds.
+
+## 3. What was expected {#expected}
+
+The left column was written before the run. One earlier try had been seen: 100 events in one stress, one draw, straight rays (its results are not kept). While the scripts were built, the moment tensor of a single event without noise had been seen as well. One part was added later: a run of one draw, made to test the scripts, showed that the truth often lies outside the errors that ISOLA states, so the study also looks for the reason. The comparison of few and many mechanisms in section 5 was added after the run.
+
+| Expected | What came out |
+|---|---|
+| 12 stations are too few: mechanisms for less than a quarter of the events, and mostly poor. | **Wrong on the number:** HASH finds one for 40 to 43 % of the events. **Right on their quality from polarities:** half are more than 32° off. With S/P ratios half are within 17°. |
+| With 30 stations the median angle is about 20° from polarities and 10 to 15° with S/P ratios. | **Right,** and a little better: 17° and 10°. |
+| The stress forgives much: even mechanisms 20° off give the direction of compression within 5°. | **Right in the median** for whole sets whose median is 10 to 32° off: 1.5 to 3.0° with HASH. With 12 stations one volume in ten is more than 5.4 to 7.4° off. |
+| `phi` comes out too large, also from the true mechanisms (0.80 instead of 0.50 in the try), and the truth lies outside its stated range. The iterations (now `choose_planes=True`) repair part of it. | **Right on `phi`,** and worse: 0.87 from the true mechanisms, 0.82 with `choose_planes=True`. **Wrong on the range** with 12 stations and polarities, where it holds the truth in 64 of 100 volumes. Not expected: poorer mechanisms give a better `phi`. |
+| Moment tensors are the best mechanisms, but 20 are too few to tell the two volumes apart for certain. | **Right:** 2.4° off, and the stated ranges stay apart in 6 of 10 draws. |
+| `stress_field` makes the step between the volumes smaller. | **Right where the mechanisms are few:** 15° instead of 24° with ISOLA's. Within 2° of the step from each volume alone with HASH's, but for 12 stations and polarities (3°). |
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: none — a comparison with expectations, not a computation
+
+The numbers are those of the sections below, whose callouts compare them with the original programs.
+:::
+
+## 4. The mechanisms
+
+![Angle to the true mechanism. The marker is the median, the line ends at the angle that one in ten exceeds, and the number is the share of the events that have such a mechanism. Hollow markers: only those that HASH grades A or B. Squares: ISOLA.](fig/mechanisms.png){#fig-mechanisms fig-alt="Two panels with a line for each way. For all events, HASH's median falls from 32 degrees with 12 stations and polarities to 10 degrees with 30 stations and S/P ratios. For the large events ISOLA's medians are 2.4 and 4.4 degrees, HASH's 10 to 28."}
+
+All 7,500 events of the 50 draws, and the 200 large events of the first ten ([`results/mechanisms.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/mechanisms.csv)). At all 30 stations 71 % of the P waves gave a polarity, and 7.2 % of these had the wrong sign, those of the reversed station among them ([`results/measured.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/measured.csv)).
+
+- **S/P ratios** also help event by event: of the 3,008 events that HASH solves both ways with 12 stations, 77 % come out closer to the truth, and the median falls from 32 to 16°. S/P ratios add 183 more events ([`results/paired.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/paired.csv)).
+- **HASH's grades are honest** where S/P ratios are used: with 12 stations the medians are 14, 16, 20 and 26° for A, B, C and D. From polarities at 12 stations, 93 % of the mechanisms have grade D.
+- **Keeping only A and B** changes little with 30 stations. With 12 stations and S/P ratios it cuts the worst tenth from 40 to 31° and a third of the mechanisms.
+- **ISOLA does better when it searches around the epicentre.** The median is 2.4° with trial sources up to 2 km to each side of it, and 4.4° with those below it alone, seis's default for the positions. The epicentres are off by 1 km (standard deviation) in each direction.
+
+**Stated errors.** HASH states how uncertain its first nodal plane is. The nearer of the two true nodal planes lies within that for 87 to 95 % of the mechanisms ([`results/mechanism_errors.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/mechanism_errors.csv)). This says how good the mechanism is, not whether that plane is the fault: a solution that takes the wrong one of the two planes for the fault counts as right.
+
+**ISOLA states none of depth, Mw and tensor by default,** as it does not know how strong the noise is. (It does give a median angle between its mechanism and those from other weights of the stations. The true mechanism is nearer than that in 55 % of the events, and in 26.5 % without the search.) With `covariance="noise"` it measures the noise in the 512 s before the origin time and states standard deviations. Errors of normal size, centred on the truth, would lie within them in 68 % of the cases. ISOLA's hold far less. All rows here are inverted with that option, which also weighs the records differently, so the angles are not those of the table at the top. The rows below the first are a test with trial sources below the epicentre only, with some of the user's errors taken away together ([`results/stated_errors.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/stated_errors.csv)):
+
+| Records inverted with | Depth inside, % | Mw inside, % | Tensor elements inside, % | Median angle to the truth |
+|---|---|---|---|---|
+| **The search advised here:** 2 km to each side, the user's model and places | 16.5 | 1.0 | 5.8 | 2.6° |
+| Below the epicentre: the user's model and places | 20.0 | 1.5 | 3.3 | 4.7° |
+| The true places and origin times | 15.5 | 1.0 | 4.7 | 1.9° |
+| The true model, with its own Green's functions | 39.5 | 8.0 | 4.6 | 4.1° |
+| The true model, places and origin times | 51.5 | 8.0 | 14.6 | 0.9° |
+| These, and no station reversed | 56.0 | 11.0 | 16.8 | 0.6° |
+
+: 200 events in each row; the elements are 1,200 single ones, six for each event, not whole tensors. The Green's functions of the true model hold all frequencies in full up to 1 Hz, those of the user's up to 2 Hz (`scripts/07_stated_errors.py`). {#tbl-stated}
+
+**The stated error covers the noise only.** It says how far the solution could move with that noise, among the trial sources and times too, and is never below 289 m for the depth, the spacing of the trial depths of 1 km over √12. The errors of the model and the place are not in it. To hold 68 % of the events, it would have to be 69 times as large for Mw, 38 times for the tensor elements and 2.7 times for the depth, with the search advised here (`needed` in the file). In [seis's own tests](https://seisbrain.github.io/seis/about/isola.html#stated-errors) with the right model, errors were about as large as stated for sources at a trial depth and time, and up to about 2.4 times as large for sources anywhere (root mean squares, not the measure used here). So most of the error here is probably not the noise, but the study has no run with the noise alone to show it.
+
+With the true model, places and times and no station reversed the factors are still 14, 7.3 and 1.2. The sources lie between the trial depths, the records come from another program than ISOLA's Green's functions, and their sources take time where ISOLA's are a step. Each may have a part, and the study does not separate them. Nor do the other rows, which are combinations, tell how much each single mistake does.
+
+The errors themselves are small: with the search advised here the median is 0.017 in Mw, where 0.0004 is stated, and 650 m in depth, where 290 m is. A user who wants to know the error of a depth or of Mw should repeat the inversion with other models and look at the spread.
+
+An earlier, unpublished run with an older seis showed much larger shares for Mw and the tensor elements. That seis took the size of the noise from the signal, which has since been dropped, and the records and options were others too, so the two runs can't be compared here. ISOLA's version with a measured noise is not built here, so the errors stated with `covariance="noise"` have no comparison with the original.
+
+**The warnings don't point out the poor mechanisms.** The first draw once more, with its warnings ([`results/warnings.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/warnings.csv)): HASH gives none. A fit that finds no mechanism for an event brings no warning, unless none finds one: a comment on the event says why, which the study did not look at. ISOLA's only one, that the best source is at the edge of the search, names 6 of the 20 large events, and only 3 of the 10 whose angle to the truth is above the median. SATSI gives none, though its `phi` is too large.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: HASH v1.2 — differs: documented deviation
+
+The 150 events of the first draw, both networks, from polarities and with S/P ratios too, eight realizations of each program: with `hash.legacy.focal_mechanisms` seis finds the same events as the original and meets all 32 limits of its own Monte-Carlo test; as the study ran it, 23 of 32 ([`scripts/40_oracle_hash.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/scripts/40_oracle_hash.py), [`results/oracle_hash_limits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/oracle_hash_limits.csv)). A realization is a run with other random numbers, which the two programs draw differently.
+
+The legacy mode has the errors of HASH v1.2 that seis corrects (deviations 1 to 3 and 27 in [PORTING.md](https://github.com/seisbrain/seis/blob/73e0accf98300280db145df4ac0f8c1b4f865a05/crates/seis-hash/PORTING.md)); one of them lets events pass whose gap between stations is a little too large. The nine limits that seis misses without it are these: two or three events fewer in each case (1 allowed), a probability that is 0.006 to 0.016 lower (at most 0.007 allowed), and in one case 23.8 other grades (23.0 allowed).
+
+| Case | Found: seis, original | Median angle to the truth: seis | original | Between the programs, legacy mode: median rotation | Original from itself |
+|---|---|---|---|---|---|
+| 12 stations, polarities | 58, 60 | 29.6 to 38.8° | 30.1 to 35.9° | 17.1° | 18.2° |
+| 12 stations, S/P ratios too | 63, 66 | 17.4 to 19.0° | 16.9 to 19.7° | 2.9° | 2.8° |
+| 30 stations, polarities | 133, 135 | 14.7 to 16.7° | 15.2 to 16.4° | 3.2° | 3.2° |
+| 30 stations, S/P ratios too | 133, 135 | 9.2 to 9.7° | 8.9 to 9.7° | 0.8° | 0.7° |
+
+: The angles are the lowest and the highest of eight realizations ([`results/oracle_hash.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/oracle_hash.csv)). The rotations are the medians over the events, averaged over the pairs of realizations.
+
+A single event can differ much more: in the first realization of each, one event with 12 stations and polarities is 86° apart ([`results/oracle_hash_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/oracle_hash_events.csv)). The test compares the statistic of rotations, probabilities, stated uncertainties and grades, not each event. Not compared: the other draws.
+:::
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: ISOLA-BaBoo 2024 — differs: not explained
+
+For all 20 large events of the first draw the original, searching the same grid, finds the same trial source and time shift, and tensors that differ by at most 0.000028 of the scalar moment (0.0001 allowed), but 972 of 1,609,112 correlations of a source and a shift, compared with seis's legacy mode, differ by more than the 0.0001 allowed, at most by 0.00094; for another 888 seis gives no solution, as most of the waves have left the window (deviation 17 in [PORTING.md](https://github.com/seisbrain/seis/blob/73e0accf98300280db145df4ac0f8c1b4f865a05/crates/seis-isola/PORTING.md)) ([`results/oracle_isola.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/oracle_isola.csv)). See [seis#232](https://github.com/seisbrain/seis/issues/232). Not compared: the search below the epicentre alone, the errors with a measured noise, and the other draws.
+:::
+
+## 5. The stress
+
+![The direction of the largest horizontal compression in every draw, from each set of mechanisms and in three ways. The dashed lines are the truth, 10° in the west and 40° in the east. Where a volume has no stress in some draws, the number of draws that have one is given.](fig/directions.png){#fig-directions fig-alt="Three panels with a row for each set of mechanisms. One row, 12 stations and polarities with quality A and B, has almost no points. In nearly all others the points of the two volumes gather in two separate groups around 10 and 40 degrees. The groups are narrowest for the true mechanisms and for 30 stations, wider for 12 stations, and widest for ISOLA, whose groups come closest together when both volumes are inverted at once."}
+
+100 volumes with HASH's and the true mechanisms, 20 with ISOLA's; all grades, seis's defaults unless said otherwise ([`results/stress_accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/stress_accuracy.csv), [`results/stress_errors.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/stress_errors.csv)):
+
+| Mechanisms from | Mechanisms in a volume (median) | Direction: median stated range | Truth inside its own range, % | S1: error | `phi` | planes chosen | Truth inside its own range, % | planes chosen |
+|---|---|---|---|---|---|---|---|---|
+| HASH, 12 stations, polarities | 30 | ±8.8° | 92 | 8.3° (26.0°) | 0.66 | 0.58 | 64 | 82 |
+| HASH, 12 stations, S/P ratios too | 32 | ±6.7° | 94 | 7.3° (16.1°) | 0.72 | 0.63 | 35 | 73 |
+| HASH, 30 stations, polarities | 68 | ±4.0° | 90 | 4.9° (8.7°) | 0.81 | 0.74 | 0 | 3 |
+| HASH, 30 stations, S/P ratios too | 68 | ±3.8° | 93 | 4.8° (9.7°) | 0.85 | 0.78 | 0 | 1 |
+| ISOLA, 12 stations | 10 | ±10.5° | 95 | 15.5° (32.2°) | 0.79 | 0.73 | 20 | 45 |
+| The true mechanisms | 75 | ±3.7° | 93 | 6.4° (13.0°) | 0.87 | 0.82 | 0 | 0 |
+
+: The ranges hold 95 % of the bootstrap samples, each volume by its own range; the shares say how often they hold the truth, which should be about as often. Most shares are themselves uncertain by about ±5 to 10 points (95 %, whole draws taken together; `low` and `high` in the file), ISOLA's by up to 15. The errors of the direction are in the table at the top. {#tbl-stress}
+
+- **`phi` is too large, and its range too small.** With seis's defaults the mean is 0.87 from the true mechanisms, and the truth is outside the stated range in every volume. pySATSI is as far off in the two volumes of the first draw, so it is not seis's version alone. seis's [notes](https://seisbrain.github.io/seis/about/satsi.html) report 0.31 too much for a true 0.5 where all faults are close to failure and it is not known which plane is the fault. Here the faults are less close to failure, though it is not known either which plane is the fault, and the excess is larger; the cause was not tested.
+- **Poorer mechanisms give a better `phi` here.** Why was not looked into. It is no reason to prefer them: a `phi` close to the truth says nothing about the mechanisms.
+- **Letting the stress choose the planes** brings `phi` closer by 0.06 to 0.09, and changes the median error of the direction by 0.3° at most (in the rows of the table).
+- **Leaving out grades C and D** does not help: with 12 stations and S/P ratios the direction is then 3.1° (7.0°) off instead of 2.8° (5.4°), with a third of the mechanisms gone. From polarities at 12 stations only 1 volume of 100 has enough left for a stress.
+
+**Few good mechanisms or many poor ones?** In the 20 volumes of the ten draws that have both ([`results/few_or_many.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/few_or_many.csv)):
+
+| Mechanisms from | Mechanisms in a volume (median) | Direction: error |
+|---|---|---|
+| The true mechanisms, all events | 75 | 1.7° (3.3°) |
+| The true mechanisms, large events only | 10 | 2.7° (8.5°) |
+| ISOLA, 12 stations, large events | 10 | 3.3° (8.4°) |
+| HASH, 12 stations, S/P ratios too | 32 | 2.3° (4.9°) |
+
+With true mechanisms, ten events give a direction that is worse than that of all events of the volume (74 to 76), above all in the worst tenth. The large events have mechanisms drawn like all others, so the number is the only thing that sets the two rows apart on purpose; with 20 volumes chance has its part too. So ISOLA's direction could not be expected to be much better here, even with faultless mechanisms. HASH's row differs from ISOLA's in the events and in the method too, so it does not say how much number and quality count in general, nor how many events are enough.
+
+**Is the step real?** Two volumes count as different where the stated ranges of their directions don't overlap. That is a rule of thumb, not a test with a known share of false alarms ([`results/step.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/step.csv)).
+
+| Mechanisms from | Each volume alone: step seen | median step | Both at once: step seen | median step | Two random halves of one volume seem different, each alone |
+|---|---|---|---|---|---|
+| HASH, 12 stations, polarities | 47 of 50 | 27.9° | 44 of 50 | 25.0° | 0 of 100 |
+| HASH, 12 stations, S/P ratios too | 50 of 50 | 30.3° | 50 of 50 | 28.8° | 0 of 100 |
+| HASH, 30 stations, polarities | 50 of 50 | 28.8° | 50 of 50 | 28.2° | 1 of 100 |
+| HASH, 30 stations, S/P ratios too | 50 of 50 | 28.9° | 50 of 50 | 28.6° | 1 of 100 |
+| ISOLA, 12 stations | 6 of 10 | 24.0° | 4 of 10 | 15.0° | 1 of 20 |
+| The true mechanisms | 50 of 50 | 29.6° | 50 of 50 | 29.3° | 0 of 100 |
+
+The halves have half as many mechanisms and share the stations, so they only show that the rule rarely raises a false alarm there; for both volumes at once this was not tested.
+
+The stresses of both volumes at once are drawn together. In the same draw the step becomes smaller by 0.4 to 2.9° (median) with HASH's mechanisms, and by 6.2° with ISOLA's ten ([`results/step_paired.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/step_paired.csv)). Here, with two volumes that do differ, it saw the step no more often than each volume alone. A map of many cells was not tested.
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: pySATSI 0.2.6 — agrees within random variation
+
+The stress of each volume from the seven sets of mechanisms of the first draw, by the default way and with `choose_planes=True`: 28 stresses ([`scripts/42_oracle_satsi.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/scripts/42_oracle_satsi.py), [`results/oracle_satsi.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/oracle_satsi.csv)). None is identical, as the programs draw other samples. The direction, `phi` and the stated range of S1 are within 2.64 standard deviations of what 20 seeds of seis give, where 4 were allowed ([`results/oracle_tolerances.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/oracle_tolerances.json); the limit was set after a trial of one draw and before the large run).
+
+The largest differences are 0.3° in the direction of compression, 0.009 in `phi` and 2.0° in S1; for S1 itself no limit was set. The stated ranges of `phi` can't be compared, as pySATSI states that of the mean, which shrinks with the number of samples. Not compared: the stated range of the direction, the stresses from quality A and B alone, from halves and from the true mechanisms of the large events, and the other draws. The range of S1 is computed from pySATSI's samples in seis's way.
+
+**pySATSI's `phi` is as far off:** 0.87 and 0.81 from the true mechanisms of the two volumes, and seis's 0.86 and 0.81.
+:::
+
+::: {.callout-note .oracle collapse="true"}
+## Oracle: pySATSI 0.2.6, both at once — differs: documented deviation
+
+Both volumes at once from the seven sets of mechanisms of the first draw, with the damping that seis chose: the stresses of pySATSI as it is differ from seis's by at most 0.0082 of S1 − S3 ([`results/oracle_field.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/26-mechanisms-stress/results/oracle_field.csv)). It measures the difference between neighbours in another way and stops its solver earlier (deviations 14 and 15 in [PORTING.md](https://github.com/seisbrain/seis/blob/73e0accf98300280db145df4ac0f8c1b4f865a05/crates/seis-satsi/PORTING.md)). A pySATSI changed in these two points, by the study's own script, agrees with seis to 6.9 × 10⁻¹², where 10⁻⁶ was allowed. That checks seis's solution, not the original's measure. All of this is for the mechanisms as given, without bootstrap samples; the stresses in the tables are means over samples, which were not compared.
+
+Not compared: how the damping is chosen and the stated ranges of both at once, which are seis's own; and the other draws.
+:::
+
+## References
+
+1. Hardebeck, J. L., & Shearer, P. M. (2002). A new method for determining first-motion focal mechanisms. *Bulletin of the Seismological Society of America*, 92(6), 2264–2276. <https://doi.org/10.1785/0120010200>
+2. Hardebeck, J. L., & Shearer, P. M. (2003). Using S/P amplitude ratios to constrain the focal mechanisms of small earthquakes. *Bulletin of the Seismological Society of America*, 93(6), 2434–2444. <https://doi.org/10.1785/0120020236>
+3. Hardebeck, J. L., & Michael, A. J. (2006). Damped regional-scale stress inversions: Methodology and examples for southern California and the Coalinga aftershock sequence. *Journal of Geophysical Research: Solid Earth*, 111(B11), B11310. <https://doi.org/10.1029/2005JB004144>
+4. Herrmann, R. B. (2013). Computer programs in seismology: An evolving tool for instruction and research. *Seismological Research Letters*, 84(6), 1081–1088. <https://doi.org/10.1785/0220110096>
+5. Skoumal, R. J., Hardebeck, J. L., & Michael, A. J. (2026). pySATSI: A Python package for computing focal mechanism stress inversions. *Seismological Research Letters*, 97(4), 2735–2746. <https://doi.org/10.1785/0220250182>
+6. Vavryčuk, V. (2014). Iterative joint inversion for stress and fault orientations from focal mechanisms. *Geophysical Journal International*, 199(1), 69–77. <https://doi.org/10.1093/gji/ggu224>
+7. Zahradník, J., & Sokos, E. (2025). ISOLA2024: Assessing and understanding uncertainties of full moment tensors. *Seismological Research Letters*, 96(4), 2647–2659. <https://doi.org/10.1785/0220240420>
+
+{{< study-footer >}}
