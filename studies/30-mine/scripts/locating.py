@@ -10,7 +10,7 @@ import pandas as pd
 
 import seis.locate.hypoinverse as hypo
 import seis.locate.nonlinloc as nll
-from seis.core import proj, velocity
+from seis.core import proj
 from seis.core.tables import to_tables
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
@@ -23,10 +23,11 @@ PROGRAMS = ("hypoinverse", "nonlinloc")
 GRID, MARGIN, BOTTOM = 10.0, 1000.0, 2000.0  # m: NonLinLoc's travel times, and the reach of its search
 
 #: The defaults of both are for earthquakes tens of km apart. For a mine: errors of ms, a search of
-#: a few km, a start at the depth of the seam, and steps that go on until they are short. rmscut takes
+#: a few km, a start asked for at the depth of the seam, and steps that go on until they are short. rmscut takes
 #: picks out that are wrong by tens of ms. Those of Hypoinverse were chosen on picks without errors.
+#: seis moves a start within 200 m of a layer top to 500 m below it: from 500 to 1020 m in models with the top at 520 m.
 SETTINGS = {
-    "hypoinverse": dict(start_from="station", trial_depths=500.0, pick_uncertainty=0.006,
+    "hypoinverse": dict(start_from="station", trial_depth=500.0, reading_error=0.006,
                         settings=dict(dquit=1.0, drqt=1e-5, rmscut=0.01)),
     "nonlinloc": dict(margin=MARGIN, model_uncertainty=(0.02, 0.002, 2.0), settings=dict(min_node_size=1.0)),
 }
@@ -40,11 +41,10 @@ def exact_frame():
 def model_of(program, stations, layers, defaults=False):
     """What `locate` gives a program as its model. NonLinLoc's travel times are computed once."""
     if program == "hypoinverse":
-        layers = case.rising(layers)
-    model = velocity.layered_model(layers.depth, layers.vp, layers.vs)
-    if program == "hypoinverse" or defaults:
-        return dict(velocity_model=model)
-    return dict(grids=nll.travel_time_grids(stations, model, grid_spacing=GRID, margin=MARGIN, max_depth=BOTTOM,
+        return dict(velocity_model=case.rising(layers))
+    if defaults:
+        return dict(velocity_model=layers)
+    return dict(grids=nll.travel_time_grids(stations, layers, grid_spacing=GRID, margin=MARGIN, depth_max=BOTTOM,
                                             settings=dict(projection=exact_frame())))
 
 
@@ -76,7 +76,7 @@ def locate(program, tables, stations, model, delays=None, defaults=False, **chan
         some = ids[i:i + 20]
         part = tables.replace(events=tables.events[tables.events.event_id.isin(some)],
                               picks=tables.picks[tables.picks.event_id.isin(some)])
-        out, named = call(lambda: run(part, stations, **model, **given), some, EVENT)
+        out, named = call(lambda: run(part, stations, **model, **given).catalog, some, EVENT)
         origins = out.origins[out.origins.preferred].set_index("event_id").reindex(some)
         rows.append(pd.DataFrame(dict(
             event=some, time=origins.time.to_numpy(), latitude=origins.latitude.to_numpy(),
