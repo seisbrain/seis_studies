@@ -37,7 +37,7 @@ with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
     catalog = hdd.relocate(
         located, inv, model, differential_times=dt, solver="lsqr"
-    )
+    ).catalog
 print(f"hypoDD: {time.time() - t0:.1f} s")
 for x in w:
     print(type(x.message).__name__, str(x.message)[:300])

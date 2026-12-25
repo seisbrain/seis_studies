@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Shared loading helpers for the Trona scripts."""
 
+import inspect
 from pathlib import Path
 import numpy as np, pandas as pd
 import seis
 from seis import core
-from seis.core import velocity
 
 STUDY = ROOT = Path(__file__).resolve().parents[1]
 OUT = (
@@ -27,13 +27,12 @@ NAMES = [
 DATUM = 865.0  # m above sea level: median Hypoinverse depth datum (mean elevation of the closest stations)
 
 
-def hk_model(top=-DATUM):
+def hk_model():
     """SCSN Hadley-Kanamori 1D model (Hadley & Kanamori 1977; Hutton et al. 2010), Vp/Vs 1.73,
-    hung from `top` (m below sea level; default the local surface, 865 m above sea level), as
-    Hypoinverse hangs it from its depth datum. Hypoinverse does not depend on `top`."""
+    whose depths count from the local surface, DATUM above sea level."""
     vp = np.array([5500.0, 6300.0, 6700.0, 7800.0])
-    return velocity.layered_model(
-        np.array([0.0, 5500.0, 16000.0, 32000.0]) + top, vp, vp / 1.73
+    return seis.LayeredModel(
+        depth_min=np.array([0.0, 5500.0, 16000.0, 32000.0]) - DATUM, vp=vp, vs=vp / 1.73
     )
 
 
@@ -46,6 +45,12 @@ def save_tables(t, name):
     d.mkdir(parents=True, exist_ok=True)
     for n in NAMES:
         getattr(t, n).to_pickle(d / f"{n}.pkl")
+
+
+def assert_defaults(function, **values):
+    """The numbers that a check states are still the defaults of the seis function that the study called."""
+    defaults = {k: p.default for k, p in inspect.signature(function).parameters.items()}
+    assert {k: defaults[k] for k in values} == values, (function.__name__, {k: defaults[k] for k in values})
 
 
 def load_tables(name):
@@ -67,6 +72,18 @@ def hypodd_table(catalog):
     table["relocated"] = table.latitude.notna()
     assert (table.relocated == table.why.isna()).all()
     return table.drop(columns="comments")
+
+
+def growclust_table(catalog):
+    """A row for each event that GrowClust was given: whether it was relocated, its new origin (else
+    the one it had), its cluster and the RMS residuals of its P and S times (s)."""
+    table = catalog.origins.query("preferred").reset_index(drop=True)
+    table["relocated"] = table.method_id.str.contains("growclust")
+    table["cluster_size"] = table.cluster_size.where(table.relocated, 1).astype(int)
+    said = table.comments.map(lambda c: " ".join(c) if isinstance(c, (list, tuple)) else "")
+    for phase in "PS":
+        table[f"rms_{phase.lower()}"] = said.str.extract(rf"rms {phase} ([0-9.]+) s", expand=False).astype(float)
+    return table
 
 
 def xy(lat, lon):
