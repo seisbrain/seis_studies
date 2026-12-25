@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The oracle: ObsPy 1.5.2, stage by stage on seis's own output from the stage before.
 
-seis's response removal, filter and STA/LTA trigger are ports of ObsPy's, and seis's tests compare
-them with ObsPy (`tests/inventory/test_inventory_remove_response.py`,
-`tests/waveform/test_waveform_reference.py`, `tests/pick/test_pick_reference.py`). Here ObsPy runs
-each stage of scripts/01_monitor.py on exactly what seis's stage received: the same counts for the
-mean removal and taper, seis's tapered counts for the response removal, seis's velocity for the
-filter, seis's filtered VHZ for the recursive STA/LTA, and seis's characteristic function for the
-trigger. The end-to-end ObsPy chain of 01_monitor.py, and the coincidence count on ObsPy's own
-onsets, are recomputed too.
+seis's response removal and STA/LTA trigger are ports of ObsPy's, its filter is SciPy's design, and
+seis's tests compare them with ObsPy (`tests/inventory/test_inventory_remove_response.py`,
+`tests/patch/test_patch_obspy.py`, `tests/pick/test_pick_reference.py`). Here ObsPy runs each stage
+of scripts/01_monitor.py on exactly what seis's stage received: the same counts for the mean removal
+and taper, seis's tapered counts for the response removal, seis's velocity for the filter, seis's
+filtered VHZ less its median for the recursive STA/LTA (seis takes the median out itself), and seis's
+characteristic function for the trigger. The end-to-end ObsPy chain of 01_monitor.py, and the
+coincidence count on ObsPy's own onsets, are recomputed too.
 """
 
 from pathlib import Path
@@ -166,10 +166,12 @@ for tr, before, cf in zip(e_band.select(component="Z"), e_velocity.select(compon
     windows = int(sta * tr.stats.sampling_rate), int(lta * tr.stats.sampling_rate)
     other = padded(before)
     theirs, theirs_padded = recursive_sta_lta(tr.data, *windows), recursive_sta_lta(other - np.median(other), *windows)
+    theirs_median = recursive_sta_lta(tr.data - np.median(tr.data), *windows)  # ObsPy's filter, seis's median
     onsets = trigger_onset(theirs, settings["on"], settings["off"])
     u = seis_pairs[tr.stats.station]
     e_onsets[tr.stats.station] = (tr, onsets)
     end_to_end.append(dict(id=tr.id, characteristic=peak_error(*warm(cf.data, theirs)),
+                           characteristic_median=peak_error(*warm(cf.data, theirs_median)),
                            characteristic_padded=peak_error(*warm(cf.data, theirs_padded)), seis_triggers=len(u),
                            oracle_triggers=len(onsets),
                            identical_triggers=len(set(map(tuple, np.asarray(u).tolist()))
@@ -255,12 +257,13 @@ verdicts["margin"] = min(float(np.nanmin(abs(np.asarray(cf.data) - x))) for cf i
 verdicts["response_spectra"] = dict(tolerance=1e-10, observed=spectra.relative.max(),
                                     identical_values=int(spectra.identical.sum()),
                                     values=int(spectra.frequencies.sum()), met=bool(spectra.relative.max() <= 1e-10))
-# seis's zero-phase filter pads the ends of a record first and ObsPy's does not (seis's guide "Process
-# waveforms"), and seis's trigger takes the median of a record out. With SciPy's filter, which pads them
-# too, and the median taken out in ObsPy's chain, the differences are within the tolerances, and the
-# triggers are the same with both.
+# seis's zero-phase filter pads the ends of a record and starts from a steady state, as SciPy's does and
+# ObsPy's does not (seis's page "About the waveforms"), and seis's trigger takes the median of a record
+# out. With SciPy's filter and the median taken out in ObsPy's chain, the differences are within the
+# tolerances, and the triggers are the same with both.
 verdicts["filter"]["observed_padded"] = stages.relative_padded.max()
 verdicts["filter"]["samples_from_an_end"] = int(stages.edge.max())
+verdicts["end_to_end"]["observed_median"] = dict(characteristic=end_to_end.characteristic_median.max())
 verdicts["end_to_end"]["observed_padded"] = dict(filtered=end_to_end.filtered_padded.max(),
                                                  characteristic=end_to_end.characteristic_padded.max())
 explained = {
