@@ -81,7 +81,7 @@ for phase, components in [("P", "Z"), ("S", "NE")]:
     subset = filtered.select(channel=f"*[{components}]")
     cuts = wf.trim_to(subset, catalog, phase=phase, **window)
     groups = defaultdict(list)
-    # In time order: the correlation of two equally long windows depends on which comes first.
+    # In time order
     for cut in sorted(cuts, key=lambda cut: cut.get_array("time")[0]):
         groups[cut.get_array("seed_id")[0]].append(cut)
     for channel, traces in sorted(groups.items()):
