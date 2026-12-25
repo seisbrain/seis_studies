@@ -40,6 +40,8 @@ OUT = STUDY / "results"
 root = DATA / "fdsn"
 if not (Path(os.environ.get("SEIS_BIN_DIR", "")) / "hyp2000").is_file():
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (hyp2000): seis's scripts/build_reference.sh")
+if not (co.DOUBLE / "hyp2000").is_file():
+    raise SystemExit("build the double-precision experiment first: bash scripts/39_build_hyp2000_double.sh")
 assert co.ref_pyocto.available() and co.ref_pick.have_filterpicker110(), "pyocto==0.2.2 and filterpicker==1.1.0"
 warnings.simplefilter("ignore")
 
@@ -90,9 +92,7 @@ located = hypo.locate(associations, inv, model).catalog
 # The study's assignments and predictions, every field as written.
 cols = ["event_id", "network", "station", "location", "channel", "time", "phase_hint"]
 assert associations.picks[cols].to_csv(index=False) == (OUT / "assigned.csv").read_text()
-origins, predictions = hypo.origin_table(located).query("preferred"), pd.read_csv(OUT / "predictions.csv")
-assert (origins[["latitude", "longitude"]].to_numpy() == predictions[["lat", "lon"]].to_numpy()).all()
-assert (origins.depth.to_numpy() / 1000 == predictions.depth.to_numpy()).all()
+assert co.predictions_table(located).to_csv(index=False) == (OUT / "predictions.csv").read_text()
 work = Path(tempfile.mkdtemp(prefix="seis-chain-"))  # the files of the originals
 
 # --- Stage 1: response removal, ObsPy on the raw records and the original StationXML -----------
@@ -107,6 +107,7 @@ bandpass_rows.to_csv(OUT / "oracle_bandpass.csv", index=False)
 
 # --- Stage 3: FilterPicker on seis's filtered verticals -----------------------------------------
 picks = co.filterpicker(filtered.to_obspy())
+assert (np.sort(picks.time[picks.source == "seis"]) == np.sort(triggers.time)).all()  # the study's picks
 picks.to_csv(OUT / "oracle_picks.csv", index=False)
 pick_summary = dict(default=co.compare_picks(picks, "seis", "filterpicker110"),
                     legacy=co.compare_picks(picks, "seis_legacy", "filterpicker110"))
@@ -117,7 +118,7 @@ pyocto = stage_octo.pyocto()
 octo_summary = dict(default=co.compare_octo(stage_octo.seis(), pyocto),
                     legacy=co.compare_octo(stage_octo.seis(legacy=True), pyocto),
                     # The study's own events: `octo.associate` makes its tables of travel times itself.
-                    study=co.compare_events(associations, stage_octo.catalog(pyocto)),
+                    study=dict(co.compare_events(associations, stage_octo.catalog(pyocto)), input=co.STUDY_EVENTS),
                     stations=len(stage_octo.stations), picks=len(raw), time_before=stage_octo.settings["time_before"])
 pyocto[0].assign(picks=pyocto[1].sort_values("pick_idx").groupby("event_idx").pick_idx.agg(list)).to_csv(
     OUT / "oracle_octo_events.csv", index=False)
@@ -137,6 +138,7 @@ oracle_located = co.ref_hypo.locate(associations, inv, model20, workdir=stage_fi
 ground20 = co.below_stations(associations, inv, model20)
 hypo_rows, hypo_summary = co.compare_locations(ground20, oracle_located)
 _, legacy_summary = co.compare_locations(hypo.legacy.locate(associations, inv, model20).catalog, oracle_located)
+_, study_summary = co.compare_locations(located, oracle_located)
 _, layer_summary = co.compare_locations(located, seis20)
 _, datum_summary = co.compare_locations(seis20, ground20)
 # seis's reference wrapper writes rounded files: the pick times to the phase cards (0.01 s), the trial
@@ -247,17 +249,19 @@ summary = dict(
     bandpass=dict(tolerance=1e-11, traces=len(bandpass_rows), observed=float(bandpass_rows.relative.max()),
                   identical_samples=int(bandpass_rows.identical.sum()), samples=int(bandpass_rows.samples.sum()),
                   verdict=within(float(bandpass_rows.relative.max()), 1e-11)),
-    filterpicker=dict(pick_summary, uncertainty_tolerance=1e-12,
+    filterpicker=dict(pick_summary,
                       verdict="differs: documented deviation (seis-pick PORTING.md, FilterPicker differences 1-5)",
                       legacy_verdict="identical" if lp["seis_legacy"] == lp["filterpicker110"] == lp["same_sample"]
                       == lp["same_band"] == lp["same_uncertainty"] else "differs: not explained"),
-    octo=dict(octo_summary, verdict="identical" if od["identical"] == od["seis_events"] == od["oracle_events"]
+    octo=dict(octo_summary, compared="octo.compat with PyOcto, on the same files of travel times",
+              verdict="identical" if od["identical"] == od["seis_events"] == od["oracle_events"]
               and od["residual"] == 0 else "differs: not explained"),
     hypoinverse=dict(model_layers=len(z), layers_read=20,
                      default=dict(hypo_summary, input=co.SEIS_TIMES),
                      legacy=dict(legacy_summary, input=co.SEIS_TIMES),
                      default_verdict=co.files_verdict(stage_on_files, "default"),
                      legacy_verdict=co.files_verdict(stage_on_files, "legacy"),
+                     study=dict(study_summary, input=co.STUDY_PLACES + " (and 21 layers, not 20), so no verdict"),
                      on_files=stage_on_files,
                      picks_moved_to_card_times=int((moved > pd.Timedelta(0)).sum()), picks=len(moved),
                      largest_move=moved.max().total_seconds(),

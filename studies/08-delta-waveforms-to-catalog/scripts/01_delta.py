@@ -189,7 +189,7 @@ raw_errors=match_picks(raw,"raw")
 errors_p=match_picks(assigned,"associated")
 exact=match_picks(assigned,"exact",True)
 save("score",dict(traces=len(spans),gaps=len(st.get_gaps()),all_catalog_picks=len(truth_picks),
-    reference=len(review),exact_available=review.exact_available.sum(),raw=len(raw),raw_matches=len(raw_errors),
+    analyst_stations=int(ref.used_station_count.iloc[0]),reference=len(review),exact_available=review.exact_available.sum(),raw=len(raw),raw_matches=len(raw_errors),
     associated=len(assigned),matched=len(errors_p),exact_matches=len(exact),extra_picks=len(assigned)-len(errors_p),
     missed=ref.loc[~ref.index.isin(pairs.keys()),"event_id"].tolist(),
     extra=pred.loc[pred.new & ~pred.index.isin(pairs.values()),"event_id"].tolist()))

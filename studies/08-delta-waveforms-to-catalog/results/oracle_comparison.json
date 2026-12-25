@@ -44,7 +44,6 @@
       "other_uncertainty_other_band": 0,
       "uncertainty_relative": 0.0
     },
-    "uncertainty_tolerance": 1e-12,
     "verdict": "differs: documented deviation (seis-pick PORTING.md, FilterPicker differences 1-5)",
     "legacy_verdict": "identical"
   },
@@ -79,11 +78,13 @@
       "same_picks": 1,
       "time": 0.127311493,
       "horizontal": 1405.288914711862,
-      "depth": 937.5
+      "depth": 937.5,
+      "input": "the study's own association, on travel times of its own 1 km apart, against PyOcto's, on the shared files: not the same input, so no verdict; the stage's verdict is that of octo.compat on the same files"
     },
     "stations": 12,
     "picks": 33,
-    "time_before": 345.3951332813233,
+    "time_before": 116.09270282265445,
+    "compared": "octo.compat with PyOcto, on the same files of travel times",
     "verdict": "identical"
   },
   "hypoinverse": {
@@ -182,7 +183,7 @@
       "input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on every input as Hypoinverse read it"
     },
     "default_verdict": {
-      "verdict": "differs: documented deviation (on every input as hyp2000 read it the default mode is beyond the tolerances, and legacy mode, which reverts the deviations PORTING.md lists for it, is within them)",
+      "verdict": "differs: documented deviation (on every input as hyp2000 read it, layers from the stations, the default mode is beyond the tolerances, and legacy mode, which reverts the deviations PORTING.md lists for it, is within them)",
       "within_tolerances_on": {
         "card times": false,
         "card times and header trial": false,
@@ -191,13 +192,59 @@
       }
     },
     "legacy_verdict": {
-      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it, layers from the stations)",
       "within_tolerances_on": {
         "card times": true,
         "card times and header trial": true,
         "card times and CRH model": false,
         "every input as read": true
       }
+    },
+    "study": {
+      "worst": {
+        "horizontal": 3040.590677146866,
+        "depth": 23911.66069038464,
+        "time": 0.06836544,
+        "rms": 0.00561687281108747,
+        "gap": 5.175823575384527,
+        "error": 1870.457597353159,
+        "residual": 5.725419253158772,
+        "weight": 0.3551530314404183,
+        "distance": 3024.9440161050456,
+        "azimuth": 3.227213684463436,
+        "takeoff": 59.8319667362959
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": false,
+        "depth": false,
+        "time": false,
+        "rms": true,
+        "gap": false,
+        "error": false,
+        "residual": false,
+        "weight": false,
+        "distance": false,
+        "azimuth": false,
+        "takeoff": false
+      },
+      "flips": 1,
+      "weight_off_taper": 0.0,
+      "origins_as_printed": 0,
+      "arrivals": 11,
+      "input": "the study's own locations, layers from sea level, against hyp2000's, layers from the stations: not the same input (and 21 layers, not 20), so no verdict"
     },
     "on_files": {
       "card times, default": {
@@ -516,6 +563,51 @@
         "arrivals": 11
       },
       "every input as read, legacy": {
+        "worst": {
+          "horizontal": 3.157238496661018,
+          "depth": 2.043606313312921,
+          "time": 0.004889472,
+          "rms": 0.0023168411696005003,
+          "gap": 0.0,
+          "error": 0.0,
+          "residual": 0.004889542279405523,
+          "weight": 0.004417742773425326,
+          "distance": 48.89601283061526,
+          "azimuth": 0.0,
+          "takeoff": 0.8384539365825674
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": true,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.0,
+        "origins_as_printed": 1,
+        "arrivals": 11
+      },
+      "every input as read, legacy, against hyp2000 in double precision": {
         "worst": {
           "horizontal": 3.157238496661018,
           "depth": 2.043606313312921,
@@ -1227,6 +1319,51 @@
         "weight_off_taper": 0.0,
         "origins_as_printed": 0,
         "arrivals": 11
+      },
+      "every input as read, legacy, against hyp2000 in double precision": {
+        "worst": {
+          "horizontal": 2.6602655381682236,
+          "depth": 1.7455385430512251,
+          "time": 0.0016405760000000047,
+          "rms": 0.00284777262655915,
+          "gap": 0.0,
+          "error": 0.0,
+          "residual": 0.0016407462323240196,
+          "weight": 0.004343845918107769,
+          "distance": 32.21874736131995,
+          "azimuth": 0.0,
+          "takeoff": 0.8655275455480478
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": true,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.0,
+        "origins_as_printed": 1,
+        "arrivals": 11
       }
     },
     "header_trials": {
@@ -1251,6 +1388,15 @@
           }
         },
         "default_outside_where_legacy_is_within": 55,
+        "legacy_against_double_precision": {
+          "within_tolerances": 81,
+          "largest": {
+            "horizontal": 10.679021931495774,
+            "depth": 4.909752329596813,
+            "time": 0.00489152,
+            "rms": 0.004101750257170425
+          }
+        },
         "ends": {
           "oracle": {
             "rms": {
@@ -1281,7 +1427,7 @@
             ]
           }
         },
-        "verdict": "differs: not explained (legacy mode is beyond the tolerances at 17 of the 81, on files both programs read, and the default mode at 71)"
+        "verdict": "differs: documented deviation (legacy mode is beyond the tolerances at 17 of the 81 and the default mode at 71; of hyp2000 in double precision with exact angle constants legacy mode is within them everywhere: seis-hypoinverse PORTING.md, Single precision in the original)"
       },
       "the originals' picks": {
         "trials": 81,
@@ -1304,6 +1450,15 @@
           }
         },
         "default_outside_where_legacy_is_within": 70,
+        "legacy_against_double_precision": {
+          "within_tolerances": 81,
+          "largest": {
+            "horizontal": 10.794776147452641,
+            "depth": 4.985973180853762,
+            "time": 0.00464832,
+            "rms": 0.0046050937762244365
+          }
+        },
         "ends": {
           "oracle": {
             "rms": {
@@ -1333,7 +1488,7 @@
             ]
           }
         },
-        "verdict": "differs: not explained (legacy mode is beyond the tolerances at 8 of the 81, on files both programs read, and the default mode at 77)"
+        "verdict": "differs: documented deviation (legacy mode is beyond the tolerances at 8 of the 81 and the default mode at 77; of hyp2000 in double precision with exact angle constants legacy mode is within them everywhere: seis-hypoinverse PORTING.md, Single precision in the original)"
       }
     },
     "legacy_chain_depth_uncertainty_km": 3.15,
@@ -1346,7 +1501,7 @@
       "depth": 100.0
     },
     "legacy_chain_verdict": {
-      "verdict": "differs: not explained (beyond the tolerances on every input as hyp2000 read it, legacy mode too)",
+      "verdict": "differs: documented deviation (beyond the tolerances on every input as hyp2000 read it, legacy mode too; of hyp2000 in double precision with exact angle constants legacy mode is within them everywhere: seis-hypoinverse PORTING.md, Single precision in the original)",
       "within_tolerances_on": {
         "card times": false,
         "card times and header trial": false,
@@ -1355,7 +1510,7 @@
       }
     },
     "legacy_chain_legacy_mode_verdict": {
-      "verdict": "differs: not explained (beyond the tolerances on every input as hyp2000 read it, legacy mode too)",
+      "verdict": "differs: documented deviation (beyond the tolerances on every input as hyp2000 read it, legacy mode too; of hyp2000 in double precision with exact angle constants legacy mode is within them everywhere: seis-hypoinverse PORTING.md, Single precision in the original)",
       "within_tolerances_on": {
         "card times": false,
         "card times and header trial": false,
@@ -1457,6 +1612,6 @@
       ]
     }
   },
-  "verdict": "differs: not explained (end_to_end, end_to_end_legacy)",
-  "moved_inputs_verdict": "differs: not explained (header trials, seis's picks, header trials, the originals' picks)"
+  "verdict": "differs: documented deviation (picks, location, model_layers, end_to_end, end_to_end_legacy)",
+  "moved_inputs_verdict": "differs: documented deviation (header trials, seis's picks, header trials, the originals' picks)"
 }
