@@ -91,7 +91,7 @@ for event, call in zip(ours.event, calls):
     best, shift = out["best_point"], out["best_shift"]
     (_, source, at, tensor), pairs = search(event, *call)
     m0 = np.sqrt((tensor[:3] ** 2).sum() / 2 + (tensor[3:] ** 2).sum())
-    pairs["apart"] = (pairs.seis - pairs.isola).abs()  # not a number: seis gives no solution, as most of the waves left the window
+    pairs["apart"] = (pairs.seis - pairs.isola).abs()  # not a number: seis gives no solution
     alike = (pairs.seis.round(4) - pairs.isola).abs()
     rows.append(dict(event=event, places=call[2]["n_points"] // LAYERS, same_source=source == best, same_shift=at == shift,
                      tensor_apart=np.abs(tensor - out["tensor"][source, at]).max() / m0, pairs=len(pairs), without_solution=int(pairs.seis.isna().sum()),

@@ -6,8 +6,8 @@ on the 150 events of the first draw, for both networks, from polarities and with
 The programs draw other random numbers, so `REALIZATIONS` runs of each are compared, event by event,
 with the statistics and the limits of seis's own Monte-Carlo test (crates/seis-hash/tests/diff_mc.rs),
 as study 15 does: the two programs may differ no more than the original does from itself. seis is
-compared as the study ran it, and as seis.source.hash.legacy, which has the three errors of HASH v1.2
-that seis corrects (deviations 1 to 3 of its PORTING.md).
+compared as the study ran it, and as seis.source.hash.legacy, which has the errors of HASH v1.2
+that seis corrects (deviations 1 to 3 and 27 of its PORTING.md).
 
 HASH has no seed, and its random streams restart with every run. So its realizations are one run on
 copies of the events, through which the streams run on. The depths of an event take
@@ -43,7 +43,7 @@ PERIOD, TAKEN = 120_050, 12 * (TRIALS - 1)
 
 def original(*args, **options):
     """HASH v1.2, called as seis's `focal_mechanisms` is."""
-    return SimpleNamespace(catalog=original_hash(*args, n_trials=TRIALS, timeout=3600, **options))
+    return SimpleNamespace(catalog=original_hash(*args, timeout=3600, **options))
 
 
 SIDES = {"as run": hash.focal_mechanisms, "legacy mode": hash.legacy.focal_mechanisms}
@@ -74,7 +74,7 @@ def solutions(seen, use, program):
 def originals(seen, use):
     """The realizations of the original: one run on copies of the events, one copy after the other."""
     copies = pd.concat([seen.assign(event=seen.event + f"-{k}") for k in range(REALIZATIONS)], ignore_index=True)
-    out = solutions(copies, use, original)
+    out = solutions(copies, use, functools.partial(original, n_trials=TRIALS))
     name = out.event.str.split("-", expand=True)
     return [out[name[1] == str(k)].assign(event=name[0]).reset_index(drop=True) for k in range(REALIZATIONS)]
 
