@@ -16,7 +16,7 @@ mkdir -p data results fig
 # scripts/build_reference.sh builds (REPRODUCE.md).
 $PY scripts/01_greens.py          # data/basis.npz, results/check.json: stops if a check fails
 $PY scripts/02_measure.py         # results/{sources,sites}.csv, and the measurements (not committed)
-$PY scripts/03_compare.py         # results/{accuracy,few_stations,usable_fits,coverage,order,rules}.csv: stops if clean records fail
+$PY scripts/03_compare.py         # results/{accuracy,within_two,few_stations,usable_fits,coverage,order,rules}.csv: stops if clean records fail
 $PY scripts/04_figures.py         # fig/
 
 # The oracles, on the first draw: ObsPy for ML, SourceSpec 1.8 for the spectra and fits.

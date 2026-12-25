@@ -52,7 +52,7 @@ ml.to_csv(RESULTS / "oracle_ml.csv", index=False)
 table = case.station_table()
 places = {("XX", s.station): (s.latitude, s.longitude, s.elevation) for s in table.itertuples()}
 vs = case.LAYERS["vs"]
-spectra, fits, averages, ours_fits, smoothing = [], [], [], [], []
+spectra, fits, averages, averaged, ours_fits, smoothing = [], [], [], [], [], []
 nudged = {n: [] for n in range(1, 6)}  # SourceSpec's fits once more, with the spectra changed in the last digit
 for depth, group in events.groupby("depth"):
     given, stream = recording.catalog(group), recording.stream(records, group)
@@ -72,8 +72,14 @@ for depth, group in events.groupby("depth"):
     fits.append(sso.fits(spec, fitted, cfg, **shared))
     for n in nudged:
         nudged[n].append(sso.fits(spec, fitted, cfg, **shared, nudge=np.random.default_rng([case.SEED, 3, n, int(depth)])))
-    averages.append(sso.averages(fitted, cfg).merge(source.source_parameters(fitted), on="event_id"))
-spectra, fits, averages, ours_fits = (pd.concat(x, ignore_index=True) for x in (spectra, fits, averages, ours_fits))
+    theirs, used = sso.averages(fitted, cfg)
+    averages.append(theirs.merge(source.source_parameters(fitted), on="event_id"))
+    averaged.append(used)
+spectra, fits, averages, averaged, ours_fits = (pd.concat(x, ignore_index=True) for x in (spectra, fits, averages, averaged, ours_fits))
+fits = fits.merge(averaged, on=["event_id", "station"], how="left", validate="one_to_one")
+for c in ("mw", "fc", "stress_drop"):
+    fits[f"averaged_{c}"] = fits[f"averaged_{c}"].eq(True)
+    np.testing.assert_array_equal(averages[f"{c}_count"], averages[f"oracle_{c}_count"], err_msg="the programs average other fits")
 study = pd.read_parquet(RESULTS / "stations.parquet").query("cause == 'both' and draw == 1 and way == 'default'")
 for c in ("mw", "fc", "t_star", "stress_drop"):
     np.testing.assert_array_equal(ours_fits[c], study[c], err_msg="these are not the fits of the study")
@@ -116,17 +122,21 @@ def compared(fits):
 
 
 both, near = compared(fits)
-used = both.status == 0  # what seis averages; the others are at a bound of the corner frequency
+used = both.status == 0  # usable; the others are at a bound of the corner frequency
 largest = "Mw {0.mw_difference:.2g}, fc {0.fc_relative:.2g}, t* {0.t_star_difference:.2g} s".format
-relative = {q: (averages[q] / averages["oracle_" + q] - 1).abs() for q in ("mw", "fc", "stress_drop")}
+relative = {q: (averages[q] / averages["oracle_" + q] - 1).abs() for q in ("mw", "fc", "t_star", "stress_drop")}
 apart = (ml.ml - ml.oracle_ml).abs()
 rows = [("ML of an event", len(ml), "1e-9", (apart <= 1e-9).sum(), f"{apart.max():.2g}"),
         ("stations in ML", len(ml), "0", (ml.kept == ml.oracle_kept.fillna(0)).sum(), ""),
         ("spectrum of a station, relative", len(spectra), "1e-9", (spectra.signal_relative <= 1e-9).sum(), f"{spectra.signal_relative.max():.2g}"),
         ("the smoothing here against SourceSpec's, relative", len(smoothing), "", "", f"{max(smoothing):.2g}"),
         ("fit of a station", len(both), "Mw 0.001, fc 0.005, t* 0.0005 s", near.sum(), largest(both.max(numeric_only=True))),
-        ("fit of a station that seis averages", used.sum(), "Mw 0.001, fc 0.005, t* 0.0005 s", (near & used).sum(),
-         largest(both[used].max(numeric_only=True))),
+        ("fit of a station that is usable (status 0), before outliers are left out", used.sum(), "Mw 0.001, fc 0.005, t* 0.0005 s",
+         (near & used).sum(), largest(both[used].max(numeric_only=True))),
+        ("Mw of a fit that is in the average of Mw", both.averaged_mw.sum(), "0.001", (both[both.averaged_mw].mw_difference <= 0.001).sum(),
+         f"{both[both.averaged_mw].mw_difference.max():.2g}"),
+        ("fc of a fit that is in the average of fc, relative", both.averaged_fc.sum(), "0.005",
+         (both[both.averaged_fc].fc_relative <= 0.005).sum(), f"{both[both.averaged_fc].fc_relative.max():.2g}"),
         ("fits further apart: seis has the smaller misfit", (~near).sum(), "", (both.misfit_seis < both.misfit_oracle)[~near].sum(), "")]
 rows += [(f"average {q} of the same fits, relative", len(averages), "1e-12", (r <= 1e-12).sum(), f"{r.max():.2g}") for q, r in relative.items()]
 summary = pd.DataFrame(rows, columns=["what", "compared", "tolerance", "within", "largest"])
@@ -141,7 +151,7 @@ for n, parts in {0: [fits], **nudged}.items():
     moved = ((table.oracle_mw - fits.oracle_mw).abs() > 0.001) | ((table.oracle_fc / fits.oracle_fc - 1).abs() > 0.005) | (
         (table.oracle_t_star - fits.oracle_t_star).abs() > 0.0005)
     theirs = against_truth(table).query("by == 'SourceSpec'").set_index("events")
-    rows.append(dict(repeat=n, compared=len(pair), within=same.sum(), within_that_seis_averages=(same & (pair.status == 0)).sum(),
+    rows.append(dict(repeat=n, compared=len(pair), within=same.sum(), within_usable=(same & (pair.status == 0)).sum(),
                      seis_smaller_misfit=(pair.misfit_seis < pair.misfit_oracle)[~same].sum(), moved_from_repeat_0=(moved & own).sum(),
                      mw_median_small=theirs.mw_median.iloc[0], mw_median_large=theirs.mw_median.iloc[1],
                      log_fc_median_small=theirs.log_fc_median.iloc[0], log_fc_median_large=theirs.log_fc_median.iloc[1]))

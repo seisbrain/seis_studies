@@ -301,8 +301,11 @@ PARAMETERS = {  # SourceSpec's name: (seis's column, logarithmic average, seis's
 
 def averages(table, cfg):
     """SourceSpec's `compute_summary_statistics` (outliers beyond `nIQR`, weighted means) of seis's
-    station values and their uncertainties, per event: seis's averaging stage, on seis's input."""
-    rows = []
+    station values and their uncertainties, per event: seis's averaging stage, on seis's input.
+    Also, for each fit, whether its Mw, fc and stress drop are averaged or left out as outliers. As
+    in seis, a value whose error has no upper end is left out beforehand: Q where the interval of
+    t* reaches 0, the radius where that of fc does."""
+    rows, used = [], []
     for event, group in table[table.status == 0].groupby("event_id", sort=False):
         output = ssp_data_types.SourceSpecOutput()
         for r in group.itertuples():
@@ -313,16 +316,19 @@ def averages(table, cfg):
                 upper = getattr(r, column + "_upper_uncertainty", np.nan) / scale
                 if column in ("energy", "apparent_stress") and r.energy_status != 0:
                     value = lower = upper = np.nan
-                if np.isinf(upper):  # seis averages no Q whose t* interval reaches 0
+                if np.isinf(upper):  # Q or radius, see above
                     value = lower = upper = np.nan
                 par[name] = ssp_data_types.SpectralParameter(name, value=value, lower_uncertainty=lower,
                                                              upper_uncertainty=upper)
             output.station_parameters[par.station_id] = par
         ssp_summary_statistics.compute_summary_statistics(cfg, output)
+        for r, par in zip(group.itertuples(), output.station_parameters.values()):
+            used.append(dict(event_id=event, station=r.station, averaged_mw=not par["Mw"].outlier,
+                             averaged_fc=not par["fc"].outlier, averaged_stress_drop=not par["ssd"].outlier))
         row = dict(event_id=event)
         for name, (column, _, scale) in PARAMETERS.items():
             summary = output.summary_spectral_parameters[name]
             row["oracle_" + column] = summary.weighted_mean.value * scale
             row["oracle_" + column + "_count"] = summary.weighted_mean.nobs
         rows.append(row)
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows), pd.DataFrame(used)

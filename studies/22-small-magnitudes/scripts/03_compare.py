@@ -5,8 +5,9 @@ give the truth back.
 
 Writes to results/: accuracy.csv (errors by cause, way and magnitude), few_stations.csv (ML of the
 small events by how many stations the default averages, with it and without a least ratio),
-usable_fits.csv (how many fits of a station count), coverage.csv (stated errors), order.csv (which
-of two stress drops is larger), rules.csv (what is left when events of few stations or much noise go).
+within_two.csv (stress drops within a factor of 2), usable_fits.csv (how many fits of a station
+count), coverage.csv (stated errors), order.csv (which of two stress drops is larger), rules.csv
+(what is left when events of few stations or much noise go).
 Errors of corner frequency and stress drop are in log10: 0.3 is a factor of 2.
 """
 
@@ -42,6 +43,10 @@ table["stated"] = table.stated.fillna(table.uncertainty)
 
 accuracy = number(table, ["cause", "what", "way", "size"])
 accuracy.round(4).to_csv(RESULTS / "accuracy.csv", index=False)
+
+stress = table[(table.what == "stress_drop") & table.error.notna()].assign(within_two=lambda t: t.error.abs() <= np.log10(2))
+stress.groupby(["cause", "way", "size"], sort=False).within_two.agg(found="size", within_two="sum").reset_index().to_csv(
+    RESULTS / "within_two.csv", index=False)
 
 base = table[(table.cause == "none") & (table.way == "default") & (table["size"] >= 3)]
 for what, allowed in (("mw", 0.1), ("fc", np.log10(1.15))):

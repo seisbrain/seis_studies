@@ -133,7 +133,7 @@ With [made-up earthquakes](studies/26-mechanisms-stress/index.qmd) and 12 statio
 
 : Median errors for made-up events at 12 stations, with noise, unknown sites and spectra up to 20 Hz, but the right velocities and places. Each size has only 6 events, so the shares are rough. ML's error is counted from the ML of the same event without noise and site effects. The stated error of ML and Mw is the scatter of the stations ([study 22](studies/22-small-magnitudes/index.qmd)). {#tbl-magnitudes}
 
-**Where few of your stations see an event above the noise, take Mw (`source.source_parameters`).** ML (`source.local_magnitudes`) was then too high on average: by 0.2 with three to six of the twelve stations, by 0.57 with two (5 measurements). From Mw 2 on both were a median 0.1 or less off.
+**Where few of your stations see an event above the noise, take Mw (`source.source_parameters`).** ML (`source.local_magnitudes`) was then too high on average: by 0.2 with three to six of the twelve stations, by 0.57 with two (5 measurements). From Mw 2 on both were a median of about 0.1 or less off.
 
 **Keep stress drops to events whose corner frequency, above which the spectrum falls off, lies well inside your band, here Mw 3 and more.** Let t\*, the loss of high frequencies on the way, be fitted: fixed at a value that left out the sites, it made stress drops 4 to 7 times off.
 
