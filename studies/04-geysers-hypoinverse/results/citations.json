@@ -20,27 +20,47 @@
         "version": "0.0.1"
       },
       "uses": {
-        "seis.locate.hypoinverse": [
+        "seis.core": [
+          "scripts/01_datum.py:11",
+          "scripts/40_oracle_hypoinverse.py:23"
+        ],
+        "seis.io": [
           "scripts/01_datum.py:12",
+          "scripts/40_oracle_hypoinverse.py:24"
+        ],
+        "seis.locate.hypoinverse": [
+          "scripts/01_datum.py:13",
           "scripts/40_oracle_hypoinverse.py:25"
         ],
         "seis.locate.hypoinverse.io.read_inputs": [
-          "scripts/01_datum.py:41",
-          "scripts/40_oracle_hypoinverse.py:46"
+          "scripts/01_datum.py:39",
+          "scripts/40_oracle_hypoinverse.py:42"
         ],
-        "seis.locate.hypoinverse.io.read_crh": [
+        "seis.io.read_velocity_model": [
           "scripts/01_datum.py:42",
-          "scripts/40_oracle_hypoinverse.py:47"
+          "scripts/40_oracle_hypoinverse.py:44"
         ],
-        "seis.locate.hypoinverse.locate_arrays": [
-          "scripts/01_datum.py:46",
-          "scripts/40_oracle_hypoinverse.py:51"
+        "seis.locate.hypoinverse.locate": [
+          "scripts/01_datum.py:49",
+          "scripts/40_oracle_hypoinverse.py:50"
+        ],
+        "seis.locate.hypoinverse.origin_table": [
+          "scripts/01_datum.py:50",
+          "scripts/40_oracle_hypoinverse.py:64"
         ],
         "seis.locate.hypoinverse.io.read_archive": [
-          "scripts/01_datum.py:47",
-          "scripts/01_datum.py:48",
-          "scripts/40_oracle_hypoinverse.py:83",
-          "scripts/40_oracle_hypoinverse.py:84"
+          "scripts/01_datum.py:51",
+          "scripts/40_oracle_hypoinverse.py:104"
+        ],
+        "seis.core.times.epoch_seconds": [
+          "scripts/01_datum.py:70",
+          "scripts/40_oracle_hypoinverse.py:63"
+        ],
+        "seis.locate.hypoinverse.legacy.locate": [
+          "scripts/40_oracle_hypoinverse.py:51"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/40_oracle_hypoinverse.py:51"
         ]
       }
     },
@@ -61,20 +81,18 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_datum.py:9",
-          "scripts/01_datum.py:34",
-          "scripts/40_oracle_hypoinverse.py:24",
-          "scripts/40_oracle_hypoinverse.py:137"
+          "scripts/01_datum.py:35",
+          "scripts/40_oracle_hypoinverse.py:22",
+          "scripts/40_oracle_hypoinverse.py:136"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_datum.py:11",
-          "scripts/01_datum.py:70",
-          "scripts/01_datum.py:76",
+          "scripts/01_datum.py:10",
+          "scripts/01_datum.py:78",
           "scripts/01_datum.py:84",
-          "scripts/40_oracle_hypoinverse.py:23",
-          "scripts/40_oracle_hypoinverse.py:122",
-          "scripts/40_oracle_hypoinverse.py:139",
-          "scripts/40_oracle_hypoinverse.py:140",
-          "scripts/40_oracle_hypoinverse.py:205"
+          "scripts/01_datum.py:92",
+          "scripts/40_oracle_hypoinverse.py:21",
+          "scripts/40_oracle_hypoinverse.py:65",
+          "scripts/40_oracle_hypoinverse.py:121"
         ]
       }
     },
@@ -95,20 +113,18 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_datum.py:9",
-          "scripts/01_datum.py:34",
-          "scripts/40_oracle_hypoinverse.py:24",
-          "scripts/40_oracle_hypoinverse.py:137"
+          "scripts/01_datum.py:35",
+          "scripts/40_oracle_hypoinverse.py:22",
+          "scripts/40_oracle_hypoinverse.py:136"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_datum.py:11",
-          "scripts/01_datum.py:70",
-          "scripts/01_datum.py:76",
+          "scripts/01_datum.py:10",
+          "scripts/01_datum.py:78",
           "scripts/01_datum.py:84",
-          "scripts/40_oracle_hypoinverse.py:23",
-          "scripts/40_oracle_hypoinverse.py:122",
-          "scripts/40_oracle_hypoinverse.py:139",
-          "scripts/40_oracle_hypoinverse.py:140",
-          "scripts/40_oracle_hypoinverse.py:205"
+          "scripts/01_datum.py:92",
+          "scripts/40_oracle_hypoinverse.py:21",
+          "scripts/40_oracle_hypoinverse.py:65",
+          "scripts/40_oracle_hypoinverse.py:121"
         ]
       }
     },
@@ -129,20 +145,18 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_datum.py:9",
-          "scripts/01_datum.py:34",
-          "scripts/40_oracle_hypoinverse.py:24",
-          "scripts/40_oracle_hypoinverse.py:137"
+          "scripts/01_datum.py:35",
+          "scripts/40_oracle_hypoinverse.py:22",
+          "scripts/40_oracle_hypoinverse.py:136"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_datum.py:11",
-          "scripts/01_datum.py:70",
-          "scripts/01_datum.py:76",
+          "scripts/01_datum.py:10",
+          "scripts/01_datum.py:78",
           "scripts/01_datum.py:84",
-          "scripts/40_oracle_hypoinverse.py:23",
-          "scripts/40_oracle_hypoinverse.py:122",
-          "scripts/40_oracle_hypoinverse.py:139",
-          "scripts/40_oracle_hypoinverse.py:140",
-          "scripts/40_oracle_hypoinverse.py:205"
+          "scripts/01_datum.py:92",
+          "scripts/40_oracle_hypoinverse.py:21",
+          "scripts/40_oracle_hypoinverse.py:65",
+          "scripts/40_oracle_hypoinverse.py:121"
         ]
       }
     },
@@ -161,26 +175,30 @@
       },
       "uses": {
         "seis.locate.hypoinverse": [
-          "scripts/01_datum.py:12",
+          "scripts/01_datum.py:13",
           "scripts/40_oracle_hypoinverse.py:25"
         ],
         "seis.locate.hypoinverse.io.read_inputs": [
-          "scripts/01_datum.py:41",
-          "scripts/40_oracle_hypoinverse.py:46"
+          "scripts/01_datum.py:39",
+          "scripts/40_oracle_hypoinverse.py:42"
         ],
-        "seis.locate.hypoinverse.io.read_crh": [
-          "scripts/01_datum.py:42",
-          "scripts/40_oracle_hypoinverse.py:47"
+        "seis.locate.hypoinverse.locate": [
+          "scripts/01_datum.py:49",
+          "scripts/40_oracle_hypoinverse.py:50"
         ],
-        "seis.locate.hypoinverse.locate_arrays": [
-          "scripts/01_datum.py:46",
-          "scripts/40_oracle_hypoinverse.py:51"
+        "seis.locate.hypoinverse.origin_table": [
+          "scripts/01_datum.py:50",
+          "scripts/40_oracle_hypoinverse.py:64"
         ],
         "seis.locate.hypoinverse.io.read_archive": [
-          "scripts/01_datum.py:47",
-          "scripts/01_datum.py:48",
-          "scripts/40_oracle_hypoinverse.py:83",
-          "scripts/40_oracle_hypoinverse.py:84"
+          "scripts/01_datum.py:51",
+          "scripts/40_oracle_hypoinverse.py:104"
+        ],
+        "seis.locate.hypoinverse.legacy.locate": [
+          "scripts/40_oracle_hypoinverse.py:51"
+        ],
+        "seis.locate.hypoinverse.io.read_crh": [
+          "scripts/40_oracle_hypoinverse.py:51"
         ]
       }
     }

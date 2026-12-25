@@ -19,7 +19,7 @@ def draw(fig, c):
     bounds = [data.min().min(), data.max().max()]
     ax.plot(bounds, bounds, ls="--", color=c["reference"], lw=1.2)
     ax.scatter(data.reference, data.residual, color=c["hypoinverse"], s=30, alpha=.75)
-    ax.set(xlabel="Archive residual (s)", ylabel="Hypoinverse residual (s)", aspect="equal")
+    ax.set(xlabel="Residual in the archive (s)", ylabel="Residual in seis (s)", aspect="equal")
     ax.set_axisbelow(True)
 
 
