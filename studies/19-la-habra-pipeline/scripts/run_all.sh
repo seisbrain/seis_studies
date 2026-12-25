@@ -19,6 +19,8 @@ $PY scripts/01_picks.py
 $PY scripts/02_catalog.py
 $PY scripts/03_compare.py
 $PY scripts/04_figures.py
+# The polarities beside the network's first motions, and two experiments beside the study.
+$PY scripts/05_polarities.py
 
 # The oracles, each on the inputs its seis stage got: SeisBench itself for the picks, PyOcto 0.2.2
 # (pip install pyocto==0.2.2) for the association, the original Hypoinverse 1.41 for the location,
@@ -65,7 +67,7 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "7b33ba50f331f06ae796c0f90014bcf1226708f7" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" \
   --program "PyOcto=0.2.2" --program "Hypoinverse=1.41" --program "GrowClust=53226cf" --program "HASH=1.2" \
   --program "ObsPy=1.5.2" --program "SourceSpec=1.8" \
   --note "SeisBench, the oracle of the picks, is the package in packages. Hypoinverse 1.41: hyp2000 rebuilt from seis's vendored sources with NLYR=64 in common.inc (the original holds 20 layers, the study's model has 61), otherwise as seis's scripts/build_reference.sh builds it. GrowClust and HASH: as seis's scripts/build_reference.sh builds them (HASH as hash_seis)."
