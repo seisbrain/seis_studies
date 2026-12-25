@@ -303,8 +303,8 @@ def averages(table, cfg):
     """SourceSpec's `compute_summary_statistics` (outliers beyond `nIQR`, weighted means) of seis's
     station values and their uncertainties, per event: seis's averaging stage, on seis's input.
     Also, for each fit, whether its Mw, fc and stress drop are averaged or left out as outliers. As
-    in seis, a value whose error has no upper end is left out beforehand: Q where the interval of
-    t* reaches 0, the radius where that of fc does."""
+    in seis, a value whose error has no upper end is left out beforehand, such as Q where the
+    interval of t* reaches 0."""
     rows, used = [], []
     for event, group in table[table.status == 0].groupby("event_id", sort=False):
         output = ssp_data_types.SourceSpecOutput()
@@ -316,7 +316,7 @@ def averages(table, cfg):
                 upper = getattr(r, column + "_upper_uncertainty", np.nan) / scale
                 if column in ("energy", "apparent_stress") and r.energy_status != 0:
                     value = lower = upper = np.nan
-                if np.isinf(upper):  # Q or radius, see above
+                if np.isinf(upper):  # see above
                     value = lower = upper = np.nan
                 par[name] = ssp_data_types.SpectralParameter(name, value=value, lower_uncertainty=lower,
                                                              upper_uncertainty=upper)

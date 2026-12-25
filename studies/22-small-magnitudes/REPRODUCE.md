@@ -2,7 +2,7 @@
 
 These are the scripts and the environment record of the case study at https://seisbrain.github.io/seis_studies/studies/22-small-magnitudes/. The scripts make all data.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions the study ran with (Python 3.14 and seis at commit e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
