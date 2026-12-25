@@ -99,7 +99,7 @@ def draw_velocities(t, theme):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 4.2), sharey=True, layout="constrained")
     looks = [("published", "", BLUE[theme], "-", 2.4), ("start: Tryggvason et al.", "start", THEMES[theme]["muted"], ":", 1.6),
              ("seis", "seis", colour("seis", theme), "-", 2.0), ("VELEST, same start", "velest", colour("hypodd", theme), "--", 1.6)]
-    depth = np.append(t.depth.to_numpy(), 7600.0) / 1000
+    depth = np.append(t.depth_min, 7600.0) / 1000
     for ax, v, title in zip(axes, ("vp", "vs"), ("P velocity", "S velocity"), strict=True):
         for label, column, c, line, width in looks:
             name = f"{v}_{column}" if column else v
