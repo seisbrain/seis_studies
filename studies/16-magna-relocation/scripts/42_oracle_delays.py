@@ -9,8 +9,7 @@ on the same filtered samples as scripts/01_relocate.py: event 1's window (0.25 s
 after its pick, around the pick's nearest sample) against event 2's trace within 0.3 s of its
 pick, the components of an S pick (N, E, 1, 2) averaged after moving each onto the first's lag
 grid, and the picks' offsets from their nearest samples added. Its peak is a whole-sample peak,
-so it must lie within half a sample of seis's refined lag. Pairs whose two traces have different
-sampling rates (seis resamples one) are counted and left out.
+so it must lie within half a sample of seis's refined lag.
 
 Writes results/oracle_delays.csv (per accepted row) and oracle_delays.json.
 """
@@ -24,7 +23,6 @@ from obspy.signal.cross_correlation import correlate_template
 import seis
 import seis.io as sio
 import seis.waveform as wf
-from seis.core import to_obspy
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
@@ -41,19 +39,19 @@ with warnings.catch_warnings():
 accepted = measured[measured.cc >= THRESHOLD].reset_index(drop=True)
 committed = json.loads((OUT / "waveforms.json").read_text())
 assert (len(measured), len(accepted)) == (committed["measured"], committed["passed"]), "scripts/01_relocate.py's delays"
-picks = {str(p.resource_id): p for e in to_obspy(catalog) for p in e.picks}
+picks = catalog.picks.set_index("resource_id").time
 traces = {}
 for tr in filtered.to_obspy():
     traces.setdefault(tr.id, []).append(tr)
 
 
-def window(pick, channel, padding):
-    """The samples around ``pick`` on ``channel`` (its code), its fractional offset and the rate, from the
+def window(time, channel, padding):
+    """The samples around the pick ``time`` on ``channel`` (its code), its fractional offset and the rate, from the
     first trace of the channel that holds the whole window (the stream has a segment per event,
     and those of events close in time overlap)."""
     for tr in traces.get(channel, []):
         rate = tr.stats.sampling_rate
-        centre = (pick.time.ns - tr.stats.starttime.ns) * rate / 1e9
+        centre = (time.value - tr.stats.starttime.ns) * rate / 1e9
         k = int(np.floor(centre + 0.5))
         pad = round(padding * rate)
         lo, hi = k - round(PRE * rate) - pad, k + round(POST * rate) + pad + 1
@@ -64,14 +62,13 @@ def window(pick, channel, padding):
 
 def obspy_lag(row):
     """The whole-sample lag (s) of ObsPy's normalised template match, as study 12 measures it."""
-    functions, shifts, rates = [], [], set()
+    functions, shifts = [], []
     for component in COMPONENTS[row.phase]:
         channel = f"{row.network}.{row.station}.{row.location}.{row.channel[:2]}{component}"
         one = window(picks[row.pick_id_1], channel, 0)
         two = window(picks[row.pick_id_2], channel, MAX_LAG)
         if one is None or two is None:
             continue
-        rates |= {one[2], two[2]}
         shifts.append(one[1] - two[1])
         f = correlate_template(two[0], one[0], mode="valid", normalize="full", demean=True)
         grid = np.arange(len(f))
@@ -79,8 +76,6 @@ def obspy_lag(row):
         pad, rate = two[3], two[2]
     if not functions:
         return np.nan, np.nan, "no window"
-    if len(rates) > 1:
-        return np.nan, np.nan, "different sampling rates"
     return (np.argmax(np.mean(functions, axis=0)) - pad + shifts[0]) / rate, rate, "checked"
 
 
