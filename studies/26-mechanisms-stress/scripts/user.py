@@ -16,15 +16,16 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
+import seis  # noqa: E402
 import seis.source.hash as hash  # noqa: E402
 import seis.source.isola as isola  # noqa: E402
 import seis.source.satsi as satsi  # noqa: E402
-from seis import greens  # noqa: E402
-from seis.core import EventTables, velocity  # noqa: E402
+from seis import synthetic  # noqa: E402
+from seis.core import EventTables  # noqa: E402
 
 #: The moment tensors. `trial_depths` is one list for all events, so that one store serves them all, and
 #: `search_radius` is twice the error of the epicentre, as seis's guide says.
-TENSOR_OPTIONS = dict(freqmin=case.BAND[0], freqmax=case.BAND[1], window_length=1024 / case.RATE, trial_depths=np.arange(1e3, 20.1e3, 1e3))
+TENSOR_OPTIONS = dict(frequency_min=case.BAND[0], frequency_max=case.BAND[1], window_length=1024 / case.RATE, trial_depths=np.arange(1e3, 20.1e3, 1e3))
 TENSOR_WAYS = {"tensor": dict(search_radius=2e3), "tensor_below": {}}
 #: seis states errors of a tensor only where it knows the noise. Its guide advises to measure it in the
 #: records before the event, by default over four times the window.
@@ -45,7 +46,7 @@ def caught():
 
 
 def model(layers):
-    return velocity.layered_model(**layers)
+    return seis.LayeredModel(**layers)
 
 
 def station_table():
@@ -85,16 +86,16 @@ def mechanisms(located, picks, layers=case.TEXTBOOK, use_ratios=False, program=h
     """HASH, with the angles of the rays computed in the user's model."""
     options = dict(sp_ratios=ratios(picks)) if use_ratios else {}
     with caught():
-        out = program(catalog(located, picks), station_table(), model(layers), **options)
+        out = program(catalog(located, picks), station_table(), model(layers), **options).catalog
     return preferred(out, r"fault plane uncertainty (\d+) deg")
 
 
-def store():
-    """The Green's functions of the user's model for all events: 1 to 20 km deep, 0 to 80 km
-    away: trial sources can lie under a station."""
+def store(layers=case.TEXTBOOK):
+    """The Green's functions of a model, the user's own by default, for all events: 1 to 20 km deep,
+    0 to 80 km away: trial sources can lie under a station."""
     distance, depth = np.arange(0.0, 80.1e3, 1e3), TENSOR_OPTIONS["trial_depths"]
-    return greens.compute_for_pairs(model(case.TEXTBOOK), distances=distance, source_depths=depth[:, None], max_frequency=case.BAND[1],
-                                    sampling_rate=case.RATE, duration=60.0, components=greens.MOMENT_COMPONENTS)
+    return synthetic.compute_for_pairs(model(layers), distances=distance, source_depths=depth[:, None], frequency_max=case.BAND[1],
+                                       sampling_rate=case.RATE, duration=60.0, components=synthetic.MOMENT_COMPONENTS)
 
 
 def stream(record, event_time):
@@ -110,7 +111,7 @@ def tensors(located, records, times, green, **options):
     are NaN unless `options` say how the noise is measured (`STATED`)."""
     waveforms = {e: stream(r, t) for e, r, t in zip(located.event, records, times)}
     with caught():
-        out = isola.moment_tensors(catalog(located), station_table(), None, waveforms, store=green, **TENSOR_OPTIONS, **options)
+        out = isola.moment_tensors(catalog(located), station_table(), None, waveforms, store=green, **TENSOR_OPTIONS, **options).catalog
     rows = preferred(out).set_index("event")
     m = out.focal_mechanisms.set_index("event_id").loc[rows.index]
     names = ("m_rr", "m_tt", "m_pp", "m_rt", "m_rp", "m_tp")
@@ -123,7 +124,7 @@ def tensors(located, records, times, green, **options):
     centroid = out.origins[out.origins.origin_type == "centroid"].set_index("event_id").loc[rows.index]
     size = out.magnitudes.set_index("event_id").loc[rows.index]
     rows["depth"], rows["depth_error"] = centroid.depth, centroid.depth_uncertainty
-    rows["mw"], rows["mw_error"] = size.mag, size.mag_uncertainty
+    rows["mw"], rows["mw_error"] = size.magnitude, size.magnitude_uncertainty
     return rows.reset_index()
 
 

@@ -43,7 +43,7 @@ def shaped(name, peak):
 
 def kinds(depth):
     """The kinds of source, slip in both directions, in the rock at this depth, each of length 1."""
-    rock = case.LAYERS[case.LAYERS.depth <= depth].iloc[-1]
+    rock = case.LAYERS[case.LAYERS.depth_min <= depth].iloc[-1]
     mu, stiff = rock.density * rock.vs**2, rock.density * rock.vp**2
     dip = np.radians(60.0)
     out = {"collapse": -np.array([stiff - 2 * mu, stiff, 0.0]), "blast": np.array([1.0, 1.0, 0.0])}

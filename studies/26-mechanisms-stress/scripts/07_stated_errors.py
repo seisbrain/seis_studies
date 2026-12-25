@@ -20,7 +20,6 @@ import angles  # noqa: E402
 import case  # noqa: E402
 import truth  # noqa: E402
 import user  # noqa: E402
-from seis import greens  # noqa: E402
 from seismograms import moment_tensor  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -36,18 +35,7 @@ CASES = {
     "true model and places": (True, True, False),
     "true model and places, no station reversed": (True, True, True),
 }
-
-
-def true_store():
-    """As `user.store()`, in the true model. Its four layers need more work than `compute_for_pairs`
-    accepts (1.4e10 kernels of 1e10), so hspec96 is asked itself, up to 1 Hz in place of 2: over six
-    times the highest frequency that is used. seis is raising that limit: with a seis that has the
-    higher one, `user.store()` can take the model and this function goes."""
-    return greens.hspec96.compute(user.model(case.LAYERS), source_depths=user.TENSOR_OPTIONS["trial_depths"], distances=np.arange(0.0, 80.1e3, 1e3),
-                                  sampling_rate=case.RATE, duration=60.0, max_frequency=1.0, components=greens.MOMENT_COMPONENTS)
-
-
-stores = {True: true_store(), False: user.store()}
+stores = {True: user.store(case.LAYERS), False: user.store()}
 rows = []
 for draw in range(1, case.TENSOR_DRAWS + 1):
     events = truth.events(draw)

@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
-SEIS=73e0accf98300280db145df4ac0f8c1b4f865a05
+SEIS=e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c
 PY="${PYTHON:-python} -I"
 mkdir -p data results fig
 $PY scripts/seis_used.py $SEIS   # results/seis.json: the commit and the checksum of the seis used; stops if it is another
