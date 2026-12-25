@@ -5,9 +5,9 @@
 # double precision (gfortran -freal-4-real-8), into build/hyp2000-double/hyp2000. The files and
 # other flags are those of seis's CMake Release build of hyp2000 (vendor/hypoinverse/CMakeLists.txt,
 # cmake/SeisCompilers.cmake: -O3 -std=legacy -fallow-argument-mismatch, static runtimes), from the
-# seis checkout the study ran (SEIS_SOURCE). Of the Fortran only the angle constants change, which have six
-# digits (seis's PORTING.md, "Exact angle constants"). scripts/40_oracle_chain.py
-# runs it on the inputs of the original, to see which differences single precision makes.
+# seis checkout the study ran (SEIS_SOURCE). Of the Fortran only the angle constants change, from six
+# digits to 11 or more (seis's PORTING.md, "Exact angle constants"). scripts/40_oracle_chain.py
+# runs it on the inputs of the original, to see which differences the two changes together remove. Needs Perl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${SEIS_SOURCE:?set SEIS_SOURCE to the seis checkout at the commit the study ran (REPRODUCE.md)}"

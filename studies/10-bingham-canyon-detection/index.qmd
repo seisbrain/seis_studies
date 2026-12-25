@@ -1,6 +1,6 @@
 ---
 title: "Bingham Canyon: event detection"
-finding: "From the event windows alone, the detector finds six of the eleven reviewed events; 30 of its 46 associated P picks match a reviewed P, a median 0.046 s from the analysts' (the worst 0.23 s and 0.42 s), and 16 match none."
+finding: "From the event windows alone, the detector finds six of the eleven reviewed events; 30 of its 46 associated P picks match a reviewed P, a median 0.046 s from the network's (the worst 0.23 s and 0.42 s), and 16 match none."
 subtitle: "obsplus `bingham_test`: 11 UUSS events around the Manefay slide, April 2013"
 description: "A detector test on edited event windows: response removal, FilterPicker P picks, Octo association and Hypoinverse locations from the records alone, scored against the reviewed UUSS catalog."
 region: "Bingham Canyon, Utah, USA"
@@ -20,7 +20,7 @@ A Utah duty analyst testing whether a detector could triage the Manefay slide se
 ## Summary
 
 - **Events.** Six of the 11 UUSS events found and located, with no extra event. For the six, the median absolute differences are 0.31 s in origin time, 0.69 km in epicentre and 1.05 km in depth; one origin is 16.6 km from its catalog epicentre despite a 0.50 s time difference.
-- **Picks.** FilterPicker made 90 vertical P triggers; 35 match one of the 51 reviewed P readings that have a recorded vertical. Octo associated 46, of which 30 match, all on the analyst's channel, with a median absolute difference of 0.046 s.
+- **Picks.** FilterPicker made 90 vertical P triggers; 35 match one of the 51 reviewed P readings that have a recorded vertical. Octo associated 46, of which 30 match, all on the network's channel, with a median absolute difference of 0.046 s. The catalog marks 36 of the 51 and 29 of the 30 as picked by a person; for the others it does not say.
 - **Depth.** Every Hypoinverse solution carries the unresolved-parameter remark, with depth uncertainties of 12.2 to 22.5 km; two of the six depths are above sea level.
 - **Acceptance.** 7 of 7 limits met.
 
@@ -38,7 +38,7 @@ Chained end to end (PyOcto on travel times from seis's eikonal solver), the orig
 
 ## 1. Data
 
-obsplus's `bingham_test` dataset: 462 event-window records at 14 UUSS stations (42 channels) in April 2013, their StationXML, and the 11 reviewed UUSS events with 233 picks. Its README warns that picks were edited. The velocity model is a regional proxy, the UUSS Wasatch Front model: layer tops 0, 1.4, 15.5, 25.4 and 42 km below a 1.5 km datum, Vp 3.4, 5.9, 6.4, 7.5 and 7.9 km/s, Vp/Vs 1.74 ([`results/model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/model.csv), with the tops moved to sea level).
+obsplus's `bingham_test` dataset: 462 event-window records at 14 UUSS stations (42 channels) in April 2013, their StationXML, and the 11 reviewed UUSS events with 233 picks, all marked reviewed, 97 of them as picked by a person and 136 without saying how ([`results/score.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/score.json)). Its README warns that picks were edited. The velocity model is a regional proxy, the UUSS Wasatch Front model: layer tops 0, 1.4, 15.5, 25.4 and 42 km below a 1.5 km datum, Vp 3.4, 5.9, 6.4, 7.5 and 7.9 km/s, Vp/Vs 1.74 ([`results/model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/model.csv), with the tops moved to sea level).
 
 ## 2. Results
 
@@ -104,7 +104,7 @@ Response removal and band-pass match seis within tolerance (43,716 of 3,092,884 
 ::: {#moved-trials .callout-note .oracle collapse="true"}
 ## Oracle: hyp2000 1.41, moved trials — differs: documented deviation
 
-For the 15:10:58 event, the agreement above depends on the last digit of its trial hypocentre. From the 81 trials within one unit of the study's as the phase file holds it (0.01 s, 0.01′, 0.01 km), with both programs reading the same files, seis's default mode is within the tolerances of Hypoinverse 1.41 for 33, and 0.14 s and at most 150.3 m away for the other 48; legacy mode is within them for 72 ([`results/oracle_header_trials.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/oracle_header_trials.csv)). What parts them at the other 9 is Hypoinverse's single precision ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-hypoinverse/PORTING.md), "Single precision in the original"): against Hypoinverse compiled in double precision, with its angle constants in full, legacy mode is within the tolerances for all 81.
+For the 15:10:58 event, the agreement above depends on the last digit of its trial hypocentre. From the 81 trials within one unit of the study's as the phase file holds it (0.01 s, 0.01′, 0.01 km), with both programs reading the same files, seis's default mode is within the tolerances of Hypoinverse 1.41 for 33, and 0.14 s and at most 150.3 m away for the other 48; legacy mode is within them for 72 ([`results/oracle_header_trials.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/10-bingham-canyon-detection/results/oracle_header_trials.csv)). What parts them at the other 9 is Hypoinverse's precision, of its arithmetic and its angle constants ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-hypoinverse/PORTING.md), "Single precision in the original"): against Hypoinverse compiled in double precision with more precise angle constants (the experiment changes both), legacy mode is within the tolerances for all 81.
 :::
 
 ## 3. Interpretation
@@ -114,7 +114,7 @@ From windowed records alone, the detector finds six of the eleven reviewed event
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: filterpicker 1.1.0 — differs: documented deviation
 
-The chain of ObsPy 1.5.2, filterpicker 1.1.0, PyOcto 0.2.2 (on travel times from seis's eikonal solver) and Hypoinverse 1.41 finds five of the eleven reviewed events, one fewer than seis, and one extra event. Of its 43 associated P picks, 28 match a reviewed P, a median 0.051 s from the analysts' (seis: 30 of 46, 0.046 s). Its five epicentres are a median 0.64 km from the catalog's and its depths 1.12 km (seis: 0.69 and 1.05 km for six). 1.1.0's picks differ from seis's in documented ways ([seis-pick PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-pick/PORTING.md), FilterPicker differences 1–5). seis's own chain with `pick.legacy.filterpicker` makes the originals' 71 picks and six events of the same picks, finds the same five reviewed events and matches the same 28 picks; Hypoinverse 1.41 on that chain's catalog agrees with seis within tolerance on every input as Hypoinverse read it, with the layers from the stations. The event that only seis's default picks find is bd844f90 (11 April, 03:43:01), the one seis places 16.6 km from the catalog. So on these records the picks decide which events are found. On the same layers Hypoinverse 1.41 also gives seis's depth uncertainties (within 1%), so the unconstrained depths are the program's, not the port's.
+The chain of ObsPy 1.5.2, filterpicker 1.1.0, PyOcto 0.2.2 (on travel times from seis's eikonal solver) and Hypoinverse 1.41 finds five of the eleven reviewed events, one fewer than seis, and one extra event. Of its 43 associated P picks, 28 match a reviewed P, a median 0.051 s from the network's (seis: 30 of 46, 0.046 s). Its five epicentres are a median 0.64 km from the catalog's and its depths 1.12 km (seis: 0.69 and 1.05 km for six). 1.1.0's picks differ from seis's in documented ways ([seis-pick PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-pick/PORTING.md), FilterPicker differences 1–5). seis's own chain with `pick.legacy.filterpicker` makes the originals' 71 picks and six events of the same picks, finds the same five reviewed events and matches the same 28 picks; Hypoinverse 1.41 on that chain's catalog agrees with seis within tolerance on every input as Hypoinverse read it, with the layers from the stations. The event that only seis's default picks find is bd844f90 (11 April, 03:43:01), the one seis places 16.6 km from the catalog. So on these records the picks decide which events are found. On the same layers Hypoinverse 1.41 also gives seis's depth uncertainties (within 1%), so the unconstrained depths are the program's, not the port's.
 :::
 
 ## References

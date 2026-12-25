@@ -195,9 +195,15 @@ pd.DataFrame([dict(event_id=e,found=e in set(matches.reference),
     for e,g in review.groupby("event_id",sort=False) for t in ref.time[ref.event_id==e]]).to_csv(OUT/"events.csv",index=False)
 errors_p=match_picks(assigned,"associated")
 exact=match_picks(assigned,"exact",True)
+
+def by_mode(picks):
+    """Picks by QuakeML evaluation mode: manual (a person's), automatic, or not stated."""
+    return picks.evaluation_mode.fillna("").replace("","not stated").value_counts().to_dict()
+
 save("score",dict(traces=len(spans),gaps=len(st.get_gaps()),all_catalog_picks=len(truth.picks),
     reference=len(review),exact_available=review.exact_available.sum(),raw=len(raw),raw_matches=len(raw_errors),
     associated=len(assigned),matched=len(errors_p),exact_matches=len(exact),extra_picks=len(assigned)-len(errors_p),
+    evaluation_modes=dict(all_catalog_picks=by_mode(truth.picks),reference=by_mode(review),matched=by_mode(review.loc[errors_p.index])),
     missed=ref.loc[~ref.index.isin(pairs.keys()),"event_id"].tolist(),
     extra=pred.loc[pred.new & ~pred.index.isin(pairs.values()),"event_id"].tolist()))
 points = review.loc[errors_p.index, ["station"]].assign(error=errors_p)
