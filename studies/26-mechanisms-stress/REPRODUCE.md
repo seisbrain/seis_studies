@@ -35,8 +35,6 @@ These are the scripts and the environment record of the case study at https://se
 
    For another case, change `scripts/case.py` first. A small run: `DRAWS=1 bash scripts/run_all.sh`.
 
-With a seis whose limit of work for one store of Green's functions is above some 1.4e10 wavenumber evaluations (1e10 at this commit, which refuses the request and names both numbers), `greens.compute_for_pairs` can also make the store of the true model, for which `scripts/07_stated_errors.py` calls `greens.hspec96.compute` itself.
-
 ## Licences
 
 The scripts are under the GNU General Public License v3.0 only (`LICENSE`); the text, figures and results are under Creative Commons Attribution 4.0 (`LICENSE-CONTENT`).
