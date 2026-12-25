@@ -7,7 +7,8 @@ Writes in results/:
     found_by_magnitude.csv   all draws together, in steps of 0.2
     found_by_hour.csv        the same by the hour of the day
     magnitudes.csv           magnitude less the true one, of the known events and the new ones
-    places.csv               the shift that all events share, and the errors without it
+    places.csv               the shift that all events share, how far down HypoDD moved the group, and the
+                             errors without the shift
     planes.csv               the faults that `seis.catalog.fault_planes` finds in each catalog, and the true
                              fault that most of their events are of
     orientations.csv         how many events have a plane of their own (`event_planes`), and how far off it is
@@ -50,15 +51,16 @@ def magnitudes(c, true):
                    "scatter": off[rows].std(), "stated": c.magnitude_uncertainty[rows].median()}
 
 
-def places(name, c, true):
-    c = c[c.true >= 0].reset_index(drop=True)
+def places(name, of, true):
+    c = of[name][of[name].true >= 0].reset_index(drop=True)
     events = len(c)
     c = truth.moved(c) if "_" in name else c
     error = truth.places(c, true)
     shift = error.median()
     away = np.sqrt(((error - shift) ** 2).sum(axis=1))
     return {"events": events, "used": len(c), "east_shift": shift.east_error, "north_shift": shift.north_error,
-            "depth_shift": shift.depth_error, "relative_median": away.median(), "relative_worst_tenth": away.quantile(0.9),
+            "depth_shift": shift.depth_error, "moved_down": truth.moved_down(c, of[name.split("_")[0]]),
+            "relative_median": away.median(), "relative_worst_tenth": away.quantile(0.9),
             "stated_horizontal": c.horizontal_uncertainty.median(), "stated_depth": c.depth_uncertainty.median()}
 
 
@@ -102,7 +104,7 @@ for draw in range(1, case.DRAWS + 1):
         tables["by_magnitude"].append(true[["magnitude"]].assign(hour=true.time.dt.hour, catalog=name, found=got))
         tables["magnitudes"] += [{"draw": draw, "catalog": name} | row for row in magnitudes(of[name], true)]
     for name in MOVED:
-        tables["places"].append({"draw": draw, "catalog": name} | places(name, of[name], true))
+        tables["places"].append({"draw": draw, "catalog": name} | places(name, of, true))
         if "_" in name:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")  # (of planes that are left out)
@@ -124,7 +126,7 @@ for name, rows in tables.items():
     table = pd.DataFrame(rows)
     if name == "found_by_magnitude":
         table = table.sort_values(["catalog", "magnitude"])
-    metres = [c for c in table if c.endswith("shift") or c.startswith(("relative", "stated_h", "stated_d")) or c in ("length", "width", "thickness")]
+    metres = [c for c in table if c.endswith("shift") or c.startswith(("relative", "stated_h", "stated_d")) or c in ("moved_down", "length", "width", "thickness")]
     table[metres] = table[metres].round(1)
     table.round(4).to_csv(RESULTS / f"{name}.csv", index=False)
     print(name, table.drop(columns="draw", errors="ignore").groupby("catalog").median(numeric_only=True).round(2).to_string()

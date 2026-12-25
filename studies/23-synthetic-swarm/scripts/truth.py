@@ -83,6 +83,11 @@ def moved(catalog):
     return catalog[catalog.method_id.str.contains("hypodd")].reset_index(drop=True)
 
 
+def moved_down(events, before):
+    """How far (m) these events moved down as a group, from their places in the catalog `before`."""
+    return (events.set_index("event_id").depth - before.set_index("event_id").depth).median()
+
+
 def faults(catalog, true):
     """One row for each plane that `seis.catalog.fault_planes` finds in the relocated events, with the angle
     to the fault of most of its events."""
