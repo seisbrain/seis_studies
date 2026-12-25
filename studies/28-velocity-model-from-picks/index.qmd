@@ -226,7 +226,7 @@ For a network like this one:
 | You do not trust it, or its Vp/Vs | Invert: from all four first models the locations came out alike. |
 | You do not know | Do both, and compare `p_time_uncertainty` of the two models. If holding it leaves clearly more, as with the three poor ones here, invert. |
 | You have inverted | Locate with its delays, without which it was no better than a good first one. Check depths outside the network, which the delays made worse. |
-| Your first model may be more than 10 % off | Say so with `vp_uncertainty` and `vs_uncertainty`. From one velocity at all depths this took the worst tenth of the velocities from 13 to 4 % off in the earth of layers. The [guide](https://seisbrain.github.io/seis/user_guide/velocity_model.html) finds the same for models that are 15 or 20 % too fast. |
+| Your first model may be more than 10 % off | Say so with `vp_uncertainty` and `vs_uncertainty`. From one velocity at all depths this took the worst tenth of the velocities from 13 to 4 % off in the earth of layers. The [guide](https://seisbrain.github.io/seis/user-guide/velocity_model.html) finds the same for models that are 15 or 20 % too fast. |
 | You want the velocities themselves | Invert again with other events and without the picks that fit badly. Do not trust a velocity that moves by more than its stated error, even if the fit is good and no warning comes. |
 | Your stations lie at very different heights | Locate with NonLinLoc: with the right model and exact picks Hypoinverse was 0.3 km off here. |
 
