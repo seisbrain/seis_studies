@@ -31,7 +31,6 @@ from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
 from scipy.signal import butter, sosfiltfilt
 import seis
 from seis import source
-from seis.core import velocity
 
 sys.path.insert(0, str(Path(__file__).parent))
 import sourcespec_oracle as sso  # noqa: E402
@@ -68,7 +67,8 @@ for e in cat:
                 and active and key not in first):
             first[key] = p
     selected[str(e.resource_id)] = first
-model = velocity.layered_model([0.], [6100.], [3500.])
+model = seis.LayeredModel(depth_min=[0.], vp=[6100.], vs=[3500.])
+FIT = dict(density=2500, free_surface=2, radiation=.62, fc_min=.5, fc_max=14, t_star_min=.001, t_star_max=.25)
 all_records = ds.waveform_client.get_waveforms()
 runs = {}
 for e in cat:
@@ -78,7 +78,7 @@ for e in cat:
     raw = seis.spool(records)
     clipped = source.clipped_traces(raw)
     unfiltered = raw.remove_response(inv, **response).load()
-    vel = unfiltered.pass_filter(time=(band["freqmin"], band["freqmax"]), corners=band["corners"]).load()
+    vel = unfiltered.pass_filter(time=(band["frequency_min"], band["frequency_max"]), corners=band["corners"]).load()
     first = selected[eid]
     keep = {(n, s) for n, s in set(zip(clipped.network, clipped.station))
             if (n, s, "P") in first and (n, s, "S") in first}
@@ -90,17 +90,15 @@ for e in cat:
     clean = seis.Spool([vel.select(network=r.network, station=r.station, location=r.location, channel=r.channel)[0]
                         for r in clipped.itertuples() if not r.clipped and (r.network, r.station) in keep])
     wa = source.wood_anderson(clean)
-    local = source.local_magnitudes(sample_cat, inv, wa)[0]
-    spec = source.spectra(sample_cat, clean, phase="S", window_length=5, signal_pre_time=1,
-                          noise_pre_time=6, freqmin=.5, freqmax=14)
-    fit = source.fit_spectra(sample_cat, inv, model, spec, weighting="noise", density=2500,
-                             free_surface=2, s_radiation=.62, geometric_spreading="r_power_n",
-                             spreading_exponent=1, fc_min=.5, fc_max=14, t_star_min=.001, t_star_max=.25)
+    local = source.local_magnitudes(sample_cat, inv, wa).catalog[0]
+    spec = source.spectra(sample_cat, clean, phase="S", window_length=5, pre=1, frequency_min=.5,
+                          frequency_max=14, settings={"noise_pre_time": 6})
+    fit = source.fit_spectra(sample_cat, inv, model, spec, **FIT)
     # (The oracles work on ObsPy's traces of seis's samples.)
     records, unfiltered, vel, clean_traces, wa = (
         s.sort() for s in (records, *(s.to_obspy() for s in (unfiltered, vel, clean, wa))))
     runs[eid] = dict(origin=o, records=records, unfiltered=unfiltered, vel=vel, clean=clean_traces, wa=wa, keep=keep,
-                     spool=clean, local=local, spec=spec, fit=fit)
+                     spool=clean, catalog=sample_cat, local=local, spec=spec, fit=fit)
 all_fits = pd.concat([r["fit"] for r in runs.values()], ignore_index=True)
 params = source.source_parameters(all_fits)
 
@@ -169,7 +167,7 @@ coords = {(n.code, s.code): (s.latitude, s.longitude, s.elevation) for n in inv 
 events = {eid: (r["origin"].latitude, r["origin"].longitude) for eid, r in runs.items()}
 windows, groups, fits, energies, smoothing = [], [], [], [], []
 for eid, r in runs.items():
-    w, g, objects, check = sso.spectra(r["spec"], r["clean"], freqmin=.5, freqmax=14, taper=.05,
+    w, g, objects, check = sso.spectra(r["spec"], r["clean"], frequency_min=.5, frequency_max=14, taper=.05,
                                        smooth_width=.2)
     windows.append(w)
     groups.append(g)
@@ -293,31 +291,56 @@ for row in study_ss.itertuples():
 # so seis's chain runs once for each.
 grid_starts = sorted({float(c[k][0]) for c in captures.values() for k in c if k.startswith("signal|") and k.endswith(
     "|freq_logspaced")})
-FIT = dict(weighting="noise", density=2500, free_surface=2, s_radiation=.62, geometric_spreading="r_power_n",
-           spreading_exponent=1, fc_min=.5, fc_max=14, t_star_min=.001, t_star_max=.25)
 grid_fit = {}
 for eid, r in runs.items():
-    o = r["origin"]
-    event = obspy.core.event.Event(resource_id=eid, origins=[obspy.core.event.Origin(
-        time=o.time, latitude=o.latitude, longitude=o.longitude, depth=o.depth)])
-    event.preferred_origin_id = event.origins[0].resource_id
-    event.picks = [p for (n, s_, ph), p in selected[eid].items() if (n, s_) in r["keep"]]
     for g in grid_starts:
-        spec = source.spectra(obspy.Catalog([event]), r["spool"], phase="S", window_length=5, signal_pre_time=1,
-                              noise_pre_time=6, freqmin=g, freqmax=14)
-        grid_fit[eid, g] = source.fit_spectra(obspy.Catalog([event]), inv, model, spec, **FIT).set_index(
-            ["network", "station"])
+        spec = source.spectra(r["catalog"], r["spool"], phase="S", window_length=5, pre=1, frequency_min=g,
+                              frequency_max=14, settings={"noise_pre_time": 6})
+        grid_fit[eid, g] = source.fit_spectra(r["catalog"], inv, model, spec, **FIT).set_index(["network", "station"])
 
 
-def seis_fit(f, signal, noise, weight, distance, travel_time):
-    """seis's fit (as scripts/01_source.py fits) of one instrument's spectra on the grid `f`."""
-    one = np.ones(1)
-    got = source.fit_spectra_arrays(
-        f, signal[None, :], noise[None, :], weight[None, :], one * distance, one * travel_time,
-        one * 2500, one * 3500, one * 3500, one * 2500, one * 3500, one * .62, phase="S", free_surface=2,
-        geometric_spreading="r_power_n", spreading_exponent=1, weighting="noise",
-        fc_min=.5, fc_max=14, t_star_min=.001, t_star_max=.25)
-    return got["mw"][0], got["fc"][0], got["t_star"][0], int(got["status"][0])
+def seis_fit(eid, spectra, distance_ratio):
+    """seis's fit (as scripts/01_source.py fits) of one instrument's spectra, at a distance of
+    `distance_ratio` times seis's own (the moment goes with the amplitude times the distance)."""
+    spectra = spectra.update(data=spectra.data * distance_ratio)
+    [got] = source.fit_spectra(runs[eid]["catalog"], inv, model, spectra, **FIT).itertuples()
+    return got.mw, got.fc, got.t_star, int(got.status)
+
+
+def as_spectra(eid, key, f, signal, noise, weight):
+    """One instrument's S spectra as the patch that `source.spectra` gives and `source.fit_spectra` takes."""
+    both = ("spectrum", "frequency")
+    net, sta = key.split(".")[:2]
+    pick_time = np.datetime64(selected[eid][net, sta, "S"].time.ns, "ns")
+    labels = dict(zip(("network", "station", "location", "channel"), key.split(".")), event_id=eid, combined=True,
+                  snr=np.nan, pick_time=pick_time)
+    return seis.Patch(signal[None, :], {"frequency": f, "noise": (both, noise[None, :]),
+                                        "weight": (both, weight[None, :]),
+                                        **{k: ("spectrum", np.array([v])) for k, v in labels.items()}},
+                      both, {"phase": "S"})
+
+
+def seis_spectra(eid, key, traces, windows, frequency_min):
+    """seis's combined S spectrum of `traces` in given windows (ns: the signal's start and end, the
+    noise's end). `source.spectra` places its windows by the picks, so the picks are put where it
+    then takes these: with `pre=0` the signal starts at the S pick, and the noise, as long as the
+    signal, ends at the P pick."""
+    start, end, noise_end = windows
+    o = runs[eid]["origin"]
+    net, sta = key.split(".")[:2]
+    station = obspy.core.event.WaveformStreamID(net, sta)
+    event = obspy.core.event.Event(
+        resource_id=eid,
+        picks=[obspy.core.event.Pick(time=obspy.UTCDateTime(ns=t), phase_hint=p, waveform_id=station)
+               for p, t in (("P", noise_end), ("S", start))],
+        origins=[obspy.core.event.Origin(time=o.time, latitude=o.latitude, longitude=o.longitude, depth=o.depth)])
+    spectra = source.spectra(obspy.Catalog([event]), obspy.Stream(traces), phase="S",
+                             window_length=(end - start) / 1e9, pre=0, frequency_min=frequency_min, frequency_max=14,
+                             settings={"noise_pre_time": 0})
+    found = {k: spectra.get_array(k).astype("datetime64[ns]").astype(np.int64)
+             for k in ("signal_start", "signal_end", "noise_end")}
+    assert all((abs(v - t) <= 1).all() for v, t in zip(found.values(), windows)), (key, found, windows)
+    return spectra.select(combined=spectra.get_array("combined"))
 
 
 def experiments(run, eid, capture):
@@ -356,8 +379,8 @@ def experiments(run, eid, capture):
         members = [s for s in everything if not reasons[s]]
         row["set_aside"] = "; ".join(f"{s.split('.')[-1]}: {why}" for s, why in reasons.items() if why)
 
-        def seconds(seed, window, start):
-            return (int(capture[f"trace|{seed}|{window}"][0]) - start) / 1e9
+        def seconds(seed, window):
+            return (int(capture[f"trace|{seed}|{window}"][0]) - int(capture[f"trace|{seed}|start"][0])) / 1e9
 
         if run == "original":
             # Both clipping checks on the same samples: seis's on the whole raw record, as the
@@ -380,48 +403,41 @@ def experiments(run, eid, capture):
             continue
         f = capture[f"signal|{key}|freq_logspaced"]
         distance = capture[f"signal|{key}|hypo_dist"][0] * 1e3
+        distance_ratio = distance / fit.loc[(net, sta), "distance"]
         scale = capture[f"signal|{key}|coeff"][0] * distance
         signal = capture[f"signal|{key}|data_logspaced"] / scale
         noise = capture[f"noise|{key}|data_logspaced"] / scale
         weight = capture[f"weight|{key}|data_logspaced"]
-        travel_time = float(fit.loc[(net, sta), "travel_time"])
-        got = seis_fit(f, signal, noise, weight, distance, travel_time)
+        got = seis_fit(eid, as_spectra(eid, key, f, signal, noise, weight), distance_ratio)
         objective = sso.ssp_inversion.objective_func(f, sso.ssp_util.moment_to_mag(signal * scale), weight)
         theirs = capture[f"fit|{key}"]
         row.update(sourcespec_mw=theirs[0], sourcespec_fc=theirs[1], sourcespec_t_star=theirs[2],
                    seis_on_sourcespec_mw=got[0], seis_on_sourcespec_fc=got[1], seis_on_sourcespec_t_star=got[2],
                    seis_on_sourcespec_status=got[3], misfit_sourcespec=float(objective(theirs)),
                    misfit_seis_on_sourcespec=float(objective(list(got[:3]))), sourcespec_grid_start=float(f[0]))
-        n = len(members)
-        by_record = {}
-        for label, records, starts in (
-                ("sourcespec", [capture[f"trace|{s}|data"] for s in members],
-                 [int(capture[f"trace|{s}|start"][0]) for s in members]),
-                ("seis", [np.asarray(seis_input[s].data) for s in members],
-                 [seis_input[s].stats.starttime.ns for s in members])):
-            by_record[label] = source.spectra_arrays(
-                records, [capture[f"trace|{s}|rate"][0] for s in members], np.arange(n),
-                *([seconds(s, w, t) for s, t in zip(members, starts)] for w in ("S1", "S2", "N1", "N2")),
-                np.zeros(n, dtype=np.int64), taper_halfwidth=.05, smooth_width=.2, freqmin=float(f[0]),
-                freqmax=14)
         assert all(seis_input[s].stats.sampling_rate == capture[f"trace|{s}|rate"][0] for s in members)
-        spectra = by_record["sourcespec"]
-        combined = int(np.flatnonzero(spectra["row"] == -1)[0])
-        q = seis_fit(spectra["frequency"], spectra["signal"][combined], spectra["noise"][combined],
-                     spectra["weight"][combined], distance, travel_time)
+        n = len(members)
+        [windows] = {tuple(int(capture[f"trace|{s}|{w}"][0]) for w in ("S1", "S2", "N2")) for s in members}
+        processed = []
+        for s in members:
+            processed.append(seis_input[s].copy())
+            processed[-1].data = capture[f"trace|{s}|data"]
+            processed[-1].stats.starttime = obspy.UTCDateTime(ns=int(capture[f"trace|{s}|start"][0]))
+        of_processed, of_own = (seis_spectra(eid, key, traces, windows, float(f[0]))
+                                for traces in (processed, [seis_input[s] for s in members]))
+        spectra = dict(frequency=np.asarray(of_processed.get_array("frequency")), signal=of_processed.data[0],
+                       noise=of_processed.get_array("noise")[0], weight=of_processed.get_array("weight")[0])
+        q = seis_fit(eid, of_processed, distance_ratio)
         row.update(seis_processed_mw=q[0], seis_processed_fc=q[1], seis_processed_t_star=q[2],
                    seis_processed_status=q[3])
-        own = by_record["seis"]
-        own_row = int(np.flatnonzero(own["row"] == -1)[0])
-        w = seis_fit(own["frequency"], own["signal"][own_row], own["noise"][own_row], own["weight"][own_row],
-                     distance, travel_time)
+        w = seis_fit(eid, of_own, distance_ratio)
         row.update(seis_windows_mw=w[0], seis_windows_fc=w[1], seis_windows_t_star=w[2], seis_windows_status=w[3])
         m = min(len(f), len(spectra["frequency"]))
         row.update(components=n, grid_frequencies=m, sourcespec_grid_points=len(f),
                    seis_grid_points=len(spectra["frequency"]),
                    grid_relative=float(np.max(np.abs(spectra["frequency"][:m] - f[:m]) / f[:m])))
         for name, value in (("signal", signal), ("noise", noise), ("weight", weight)):
-            ours = spectra[name][combined][:m]
+            ours = spectra[name][:m]
             ok = np.isfinite(ours) & np.isfinite(value[:m])
             row[name + "_frequencies"] = int(ok.sum())
             row[name + "_relative"] = float(np.max(np.abs(ours[ok] - value[:m][ok]) / np.abs(value[:m][ok])))
@@ -432,7 +448,7 @@ def experiments(run, eid, capture):
         row["weight_peak_past_seis_grid"] = bool(np.max(weight[m:], initial=0) > np.max(weight[:m]))
         theirs = weight[:m] / np.max(weight[:m])
         theirs[theirs <= 0] = 0.001
-        ours = spectra["weight"][combined][:m]
+        ours = spectra["weight"][:m]
         ok = np.isfinite(ours) & np.isfinite(theirs)
         row["weight_rescaled_relative"] = float(np.max(np.abs(ours[ok] - theirs[ok]) / theirs[ok]))
         # Where that relative difference is largest: the two weights (a weight near the 0.001 floor
@@ -446,7 +462,7 @@ def experiments(run, eid, capture):
         # where its signal window starts relative to the S pick.
         row["processing_change"] = max(float(np.max(np.abs(capture[f"trace|{s}|data"] - np.asarray(seis_input[s].data)))
                                              / np.max(np.abs(seis_input[s].data))) for s in members)
-        row["signal_window_start_after_pick"] = seconds(members[0], "S1", int(capture[f"trace|{members[0]}|start"][0])) - (
+        row["signal_window_start_after_pick"] = seconds(members[0], "S1") - (
             selected[eid][net, sta, "S"].time.ns - int(capture[f"trace|{members[0]}|start"][0])) / 1e9
         rows.append(row)
     return rows, clipping
@@ -473,7 +489,8 @@ events_e2e.to_csv(OUT / "oracle_end_to_end_events.csv", index=False)
 # --- Peak velocities: ObsPy's response removal, SciPy's filter, NumPy's maximum, stage by stage ----
 def zero_phase(tr):
     """SciPy's zero-phase filter, which pads the ends of a record as seis's does (ObsPy's does not)."""
-    sos = butter(band["corners"], [band["freqmin"], band["freqmax"]], "band", output="sos", fs=tr.stats.sampling_rate)
+    sos = butter(band["corners"], [band["frequency_min"], band["frequency_max"]], "band", output="sos",
+                 fs=tr.stats.sampling_rate)
     return sosfiltfilt(sos, tr.data)
 
 
