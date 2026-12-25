@@ -65,7 +65,80 @@
   "nan_pattern_equal": true,
   "beyond_tolerance": 1,
   "even_windows": 0,
-  "unexplained_windows": 1,
+  "odd_windows": 1,
+  "rounding": [
+   {
+    "event": "ci41146584",
+    "station": "WCS2",
+    "channel": "HHE",
+    "kind": "noise",
+    "shown": true,
+    "draws": 20,
+    "frequency": 0.5,
+    "first_frequency_of_the_window": 0.5988023952095809,
+    "difference": 1.724573290735916e-09,
+    "seis": 7.554387334668094e-15,
+    "sourcespec": 7.554387347696189e-15,
+    "value_over_the_largest": 6.875169671432551e-07,
+    "next_value_over_this": 29442.84292605517,
+    "largest_move": {
+     "seis": 3.73657546970515e-09,
+     "SourceSpec": 2.4089277711866763e-09
+    },
+    "median_move": {
+     "seis": 1.221572749711299e-09,
+     "SourceSpec": 4.3798686748848664e-10
+    },
+    "largest_move_at_the_other_frequencies": 9.599562162642807e-14,
+    "moves": {
+     "seis": [
+      1.0265317224464697e-10,
+      1.3002735150988617e-10,
+      1.6424507559143515e-10,
+      7.11728660896219e-10,
+      7.391028401614582e-10,
+      7.870076538756268e-10,
+      8.075382883245561e-10,
+      9.17035005385513e-10,
+      1.1154978050584971e-09,
+      1.190776798037905e-09,
+      1.252368701384693e-09,
+      1.3276476943641008e-09,
+      1.3344912391804106e-09,
+      1.3344912391804106e-09,
+      1.9709409070972218e-09,
+      2.0256892656277004e-09,
+      2.2104649756680647e-09,
+      2.4226148649736686e-09,
+      2.908506546931664e-09,
+      3.73657546970515e-09
+     ],
+     "SourceSpec": [
+      0.0,
+      2.1899343374424332e-10,
+      2.1899343374424332e-10,
+      2.1899343374424332e-10,
+      2.1899343374424332e-10,
+      4.3798686748848664e-10,
+      4.3798686748848664e-10,
+      4.3798686748848664e-10,
+      4.3798686748848664e-10,
+      4.3798686748848664e-10,
+      4.3798686748848664e-10,
+      6.569803012327299e-10,
+      6.569803012327299e-10,
+      6.569803012327299e-10,
+      6.569803012327299e-10,
+      8.759737349769733e-10,
+      8.759737349769733e-10,
+      1.0949671687212166e-09,
+      1.0949671687212166e-09,
+      2.4089277711866763e-09
+     ]
+    }
+   }
+  ],
+  "unexplained_windows": 0,
   "observed_seis_fft": 1.724573290735916e-09
  },
  "combined_spectra": {
@@ -337,8 +410,38 @@
   },
   "seis_fitted_sourcespec_index_error": 0,
   "seis_fitted_sourcespec_refused": {
-   "n": 45,
+   "n": 40,
    "seis_misfit_not_larger": 40
+  },
+  "seis_fitted_sourcespec_not_started": {
+   "n": 5,
+   "at": [
+    {
+     "event": "ci41148287",
+     "station": "RPK",
+     "oracle_status": "unable to find a frequency range to compute Mw_0. This is possibly due to an uncommon spectrum (e.g., a resonance)."
+    },
+    {
+     "event": "ci41284679",
+     "station": "WMF",
+     "oracle_status": "unable to find a frequency range to compute Mw_0. This is possibly due to an uncommon spectrum (e.g., a resonance)."
+    },
+    {
+     "event": "ci10260958",
+     "station": "JRC2",
+     "oracle_status": "unable to find a frequency range to compute Mw_0. This is possibly due to an uncommon spectrum (e.g., a resonance)."
+    },
+    {
+     "event": "ci10260958",
+     "station": "RRC",
+     "oracle_status": "unable to find a frequency range to compute Mw_0. This is possibly due to an uncommon spectrum (e.g., a resonance)."
+    },
+    {
+     "event": "ci10260958",
+     "station": "DTP",
+     "oracle_status": "unable to find a frequency range to compute Mw_0. This is possibly due to an uncommon spectrum (e.g., a resonance)."
+    }
+   ]
   },
   "sourcespec_fitted_seis_refused": {
    "n": 1676,
@@ -567,14 +670,15 @@
   "amplitudes": "agrees within tolerance",
   "channel_ml": "agrees within tolerance",
   "event_ml": "agrees within tolerance",
-  "component_spectra": "differs: not explained",
+  "component_spectra": "differs: rounding, shown by changing the input in its last place",
   "combined_spectra": "differs: documented deviation",
   "medium": "identical",
   "derived": "agrees within tolerance",
   "averages": "agrees within tolerance",
   "fits": "differs: documented deviation",
   "energy": "differs: documented deviation",
-  "sourcespec": "differs: not explained"
+  "sourcespec": "differs: documented deviation",
+  "fits_that_sourcespec_did_not_start": "not compared: SourceSpec stops before its fit in 5 of seis's fits"
  },
  "settings": {
   "sourcespec": {

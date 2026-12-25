@@ -15,14 +15,17 @@ stage before, batch by batch as scripts/14_source.py runs seis.
 
 The settings are seis's defaults; the matching SourceSpec settings are in results/oracle_sourcespec.json.
 seis must reproduce results/source_summary.json. A spectrum beyond its tolerance is computed again with
-seis's FFT of every sample, which must then agree: an even window (difference 1). A fit that SourceSpec or seis refuses counts as explained only when seis's
-misfit is not larger. The clipping screen (one record of 63,667) is seis's own and is not compared.
+seis's FFT of every sample, which must then agree: an even window (difference 1). A fit that only one of them accepts counts as explained only when seis's
+misfit is not larger. A spectrum of an odd window beyond its tolerance is tested for rounding (scripts/spectrum_rounding.py):
+it counts as rounding only when a change of the record in its last place moves seis's value alone, and SourceSpec's alone, by as
+much as the two differ. The clipping screen (68 of 63,667 traces, all of one channel) is seis's own and is not compared.
 
 Writes results/oracle_source_fits.csv, oracle_source_events.csv and oracle_sourcespec.json.
 """
 
 import json
 import math
+import os
 import pickle
 import subprocess
 import sys
@@ -36,20 +39,25 @@ import numpy as np
 import obspy
 import pandas as pd
 import sourcespec_oracle as sso
-from common import OUT, ROOT, batches, comcat_id, hk_model, inventory, load_tables, tapered, without_clipped
+from common import OUT, ROOT, assert_defaults, batches, comcat_id, hk_model, inventory, load_tables, tapered, without_clipped
 from obspy.geodetics import gps2dist_azimuth
 from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
 from seis import source
 from seis.core import to_catalog
+from spectrum_rounding import rounding
 
 T0 = time.time()
-PARTS = 2  # the batches run in this many processes side by side (three need more than 8 GB of memory)
+PARTS = int(os.environ.get("PARTS", 2))  # the batches run in this many processes side by side (three need more than 8 GB of memory)
 PART = int(sys.argv[1]) if len(sys.argv) > 1 else None  # the process of one part, which writes to argv[2]
 warnings.simplefilter("ignore")
 RESPONSE = dict(output="VEL", pre_filt=(0.2, 0.4, 40.0, 45.0), water_level=60)
 D = source.SETTINGS  # the other numbers here are the defaults of the functions of seis.source
 PRE = 1.0  # s before the S pick, where local_magnitudes starts
 N_IQR = 1.5
+assert_defaults(source.local_magnitudes, pre=PRE, n_iqr=N_IQR)
+assert_defaults(source.source_parameters, n_iqr=N_IQR)
+assert_defaults(source.spectra, frequency_min=0.5, frequency_max=30.0)
+assert_defaults(source.fit_spectra, t_star_min=0.001, t_star_max=0.25, free_surface=2.0)
 FULL_SCALE = 7.9e6  # counts, as scripts/14_source.py
 SPECTRA = dict(frequency_min=0.5, frequency_max=30.0, taper=D["taper_halfwidth"],
                smooth_width=D["spectral_smooth_width_decades"])
@@ -112,6 +120,7 @@ seis_mags, seis_fits = [], []
 records = {k: dict(traces=0, samples=0, identical_samples=0, observed=0.0) for k in ("response", "wood_anderson")}
 amplitudes, station_ml, windows, groups, smoothing = [], [], [], [], []
 fit_rows, energy_rows, geometry, medium, own = [], [], [], [], {}
+rounded = []
 raw_traces = flagged = 0
 
 
@@ -134,7 +143,7 @@ if PART is None:
         raw_traces, flagged = raw_traces + part["raw_traces"], flagged + part["flagged"]
         for name, into in (("mags", seis_mags), ("fits", seis_fits), ("amplitudes", amplitudes), ("station_ml", station_ml),
                            ("windows", windows), ("groups", groups), ("smoothing", smoothing), ("fit_rows", fit_rows),
-                           ("energy_rows", energy_rows), ("geometry", geometry), ("medium", medium)):
+                           ("energy_rows", energy_rows), ("geometry", geometry), ("medium", medium), ("rounded", rounded)):
             into += part[name]
         own |= {ev: [sso.station_parameters(p) for p in ps] for ev, ps in part["own"].items()}
         for k, v in part["records"].items():
@@ -218,6 +227,15 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
     windows.append(w1.assign(relative_seis_fft=w2.relative.to_numpy()))
     groups.append(g1.assign(**{f"{c}_seis_fft": g2[c].to_numpy() for c in RELATIVE}))
     smoothing.append(check)
+    for r in w1[(w1.relative > 1e-9) & (w1.n_samples % 2 == 1)].itertuples():
+        k = np.flatnonzero((spec.get_array("event_id") == r.event_id) & (spec.get_array("station") == r.station)
+                           & (spec.get_array("location") == r.location) & (spec.get_array("channel") == r.channel)
+                           & ~spec.get_array("combined"))[0]
+        a = sso.arrays(spec)
+        record = sso._trace(vel_traces, {c: getattr(r, c) for c in ("network", "station", "location", "channel")}, a.pick_time[k],
+                            [getattr(a, f"{part}_{end}")[k] for part in ("signal", "noise") for end in ("start", "end")])
+        rounded.append(dict(event=comcat_id(r.event_id), station=r.station, channel=r.channel, kind=r.kind,
+                            **rounding(source, sub.select([r.event_id]), record, r, SPECTRA)))
     events = {ev: event_place(ev) for ev in fits.event_id.unique()}
     receivers = {(r.event_id, r.network, r.station, r.location, r.channel[:2]): receiver(
         r.event_id, r.network, r.station, r.location, r.channel[:2]) for r in fits.itertuples()}
@@ -242,7 +260,7 @@ if PART is not None:
     Path(sys.argv[2]).write_bytes(pickle.dumps(dict(
         raw_traces=raw_traces, flagged=flagged, mags=seis_mags, fits=seis_fits, amplitudes=amplitudes, station_ml=station_ml,
         windows=windows, groups=groups, smoothing=smoothing, fit_rows=fit_rows, energy_rows=energy_rows, geometry=geometry,
-        medium=medium, records=records,
+        medium=medium, records=records, rounded=rounded,
         # SourceSpec's objects as dicts: pickle cannot read them back
         own={ev: [{k: dict(v) if isinstance(v, dict) else v for k, v in p.items()} for p in ps] for ev, ps in own.items()})))
     raise SystemExit(0)
@@ -281,7 +299,11 @@ seis_better = both.misfit_seis <= both.misfit_oracle * (1 + 1e-6)
 only_oracle = fit_rows[(fit_rows.status != 0) & (fit_rows.oracle_status == "fitted")]
 only_oracle_seis_better = only_oracle.misfit_seis <= only_oracle.misfit_oracle * (1 + 1e-6)
 stopped = fitted[fitted.oracle_status == "no weight above 0.5"]  # SourceSpec's IndexError: nothing to compare
-refused = fitted[~fitted.oracle_status.isin(["fitted", "no weight above 0.5"])]
+# SourceSpec gives up before its fit where it finds no frequency range for its first Mw and t*: there is no misfit
+# of its own to compare, so these are a class of their own, "not compared", and no part of the verdict on the fits
+not_started = fitted[fitted.oracle_status.str.startswith("unable to find a frequency range")]
+refused = fitted[~fitted.oracle_status.isin(["fitted", "no weight above 0.5"]) & ~fitted.index.isin(not_started.index)]
+assert refused.misfit_refused.notna().all() and not_started.misfit_refused.isna().all()
 refused_seis_better = refused.misfit_seis <= refused.misfit_refused * (1 + 1e-6)
 derived = {}
 for col in ("m0", "radius", "stress_drop", "quality_factor"):
@@ -365,7 +387,8 @@ summary = dict(
         beyond=where(off, ["station", "channel", "kind", "n_samples", "relative", "relative_frequency"]) if len(off) <= 20 else None,
         tolerance=1e-9, spectra=len(windows), observed=float(windows.relative.max()), nan_pattern_equal=bool(windows.same_nan.all()),
         beyond_tolerance=len(off), even_windows=int((~odd).sum()),
-        unexplained_windows=int(odd.sum()), observed_seis_fft=float(windows.relative_seis_fft.max())),
+        odd_windows=int(odd.sum()), rounding=rounded,
+        unexplained_windows=int(odd.sum()) - sum(x["shown"] for x in rounded), observed_seis_fft=float(windows.relative_seis_fft.max())),
     combined_spectra=dict(
         within=int((~groups.beyond).sum()), beyond_with_even_windows=combined_even,
         smoothed_snr_at_most_1_at_every_frequency=dict(
@@ -387,6 +410,7 @@ summary = dict(
         statuses=pd.crosstab(fit_rows.status.astype(str), fit_rows.oracle_status.str.slice(0, 40)).to_dict(),
         seis_fitted_sourcespec_index_error=len(stopped),
         seis_fitted_sourcespec_refused=dict(n=len(refused), seis_misfit_not_larger=int(refused_seis_better.sum())),
+        seis_fitted_sourcespec_not_started=dict(n=len(not_started), at=where(not_started, ["station", "oracle_status"])),
         sourcespec_fitted_seis_refused=dict(n=len(only_oracle), seis_misfit_not_larger=int(only_oracle_seis_better.sum()))),
     derived=dict(tolerance=1e-12, **derived),
     energy=dict(tolerance=1e-9, energies=int(energy_off.notna().sum()), sourcespec_sum=float(energy_off.max()),
@@ -443,6 +467,9 @@ events.assign(event_id=events.event_id.map(comcat_id)).to_csv(OUT / "oracle_sour
 summary["page"] = page
 
 
+ROUNDING = "differs: rounding, shown by changing the input in its last place"
+
+
 # --- Verdicts, as study 02's ------------------------------------------------------------------------------------
 def verdict(entry):
     if entry["observed"] == 0:
@@ -461,24 +488,26 @@ for k in ("component_spectra", "combined_spectra"):
 c = summary["combined_spectra"]
 if v["combined_spectra"] == "differs: not explained" and c["observed_in_the_others"] <= 1e-9:
     v["combined_spectra"] = "differs: documented deviation"
+# every spectrum beyond the tolerance either agrees with seis's FFT or is shown to be rounding
+c = summary["component_spectra"]
+if v["component_spectra"] == "differs: not explained" and rounded and c["unexplained_windows"] == 0 and not c["even_windows"]:
+    v["component_spectra"] = ROUNDING
 v["medium"] = "identical" if same_medium else "differs: not explained"
 v["derived"] = "agrees within tolerance" if all(x["observed"] <= 1e-12 for x in derived.values()) else "differs: not explained"
 v["averages"] = "agrees within tolerance" if all(
     x["above_the_tolerance"] == 0 and x["counts_equal"] and x["same_nan"] for x in avg.values()) else "differs: not explained"
-# The one spectrum traced by hand: its misfit has two minima, at fc 16.54 Hz and, a relative 9e-4 lower, at the upper
-# bound of fc. seis gives the first, which https://github.com/seisbrain/seis/issues/85 was to prevent.
-TRACED = {("ci41580744", "WNM")}
 same_status = bool(((fit_rows.status == 0) == (fit_rows.oracle_status == "fitted")).all())
-# (a spectrum that SourceSpec does not begin to fit has no misfit to compare)
-v["fits"] = "agrees within tolerance" if tol_fit.all() and same_status else "differs: documented deviation" if (tol_fit | seis_better).all() and only_oracle_seis_better.all() and (
-    refused_seis_better | refused.misfit_refused.isna()).all() else "differs: seis defect" if {(x["event"], x["station"]) for x in summary["fits"][
-        "seis_misfit_larger"]} <= TRACED else "differs: not explained"
+v["fits"] = "agrees within tolerance" if tol_fit.all() and same_status else "differs: documented deviation" if (
+    tol_fit | seis_better).all() and only_oracle_seis_better.all() and refused_seis_better.all() and not len(
+    stopped) else "differs: not explained"
 e = summary["energy"]
 v["energy"] = "agrees within tolerance" if e["sourcespec_sum"] <= 1e-9 and not (e["only_seis"] or e["only_sourcespec"]) else \
     "differs: documented deviation" if summary["energy"]["trapezoid"] <= 1e-9 and summary["energy"][
     "trapezoid_nan_pattern_equal"] else "differs: not explained"
-order = ["identical", "agrees within tolerance", "differs: documented deviation", "differs: seis defect", "differs: not explained"]
+order = ["identical", "agrees within tolerance", ROUNDING, "differs: documented deviation", "differs: not explained"]
 v["sourcespec"] = max(v.values(), key=order.index)
+if len(not_started):
+    v["fits_that_sourcespec_did_not_start"] = f"not compared: SourceSpec stops before its fit in {len(not_started)} of seis's fits"
 summary["verdicts"] = v
 summary["settings"] = dict(
     sourcespec={k: CFG.get(k) for k in ("weighting", "inv_algorithm", "fc_min_max", "t_star_min_max", "free_surface_amplification",

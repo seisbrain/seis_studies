@@ -1,6 +1,6 @@
 # Reproducing Trona: two years of seismicity
 
-These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/01-trona-california/. The raw data (about 830 MB) is not included: `data/SOURCE.md` lists every query and the terms of each source.
+These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/01-trona-california/. The raw data (roughly 830 MB) is not included: `data/SOURCE.md` lists every query and the terms of each source.
 
 The study ran on seis 0.0.1 at commit `e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c`, called `<commit>` below.
 
@@ -51,7 +51,7 @@ The study ran on seis 0.0.1 at commit `e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c`
    bash scripts/run_all.sh
    ```
 
-   It writes `results/`, `fig/` and a new `environment.json`. Its last steps draw the figures (`scripts/24_figures.py`), run the oracles (`scripts/40_` to `49_`), each of which first checks that its copy of the seis step reproduces what the run wrote (they stop with a message if the variables above are not set), and delete the large working tables in `results/` (`scripts/26_cleanup.py`; `KEEP_TABLES=1` keeps them). With the data already in `data/`, `OFFLINE=1 bash scripts/run_all.sh` skips the downloads. The run takes about two hours on three cores: 40 minutes for the study, half of them for the GrowClust bootstrap, and an hour and a half for the oracles. It needs up to 7 GB of memory.
+   It writes `results/`, `fig/` and a new `environment.json`. Its last steps draw the figures (`scripts/24_figures.py`), run the oracles (`scripts/40_` to `51_`), most of which first check that their copy of the seis step reproduces what the run wrote (they stop with a message if the variables above are not set; `42_` does not run the measurement again: it reads the saved delays and checks their counts and thresholds, and `50_` and `51_` look closer at results of the others), and delete the large working tables in `results/` (`scripts/26_cleanup.py`; `KEEP_TABLES=1` keeps them). With the data already in `data/`, and with them the requests that `scripts/02_waveform_requests.py` made (`data/waveform_requests/`, with the bodies split in `events/`), `OFFLINE=1 bash scripts/run_all.sh` skips the downloads. Estimates, not measured by the scripts: two and a half hours on three or four cores, 40 minutes of them for the study, and up to 7 GB of memory. `environment.json` has the time of the whole run; `27_`, `50_` and `51_` were added after it.
 
 ## Licences
 

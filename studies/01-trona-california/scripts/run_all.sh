@@ -44,6 +44,7 @@ $R scripts/19_swarm_cluster.py SLA      # wf.trim_to / wf.cluster on the norther
 $R scripts/16_overview_map.py
 $R scripts/23_report_checks.py          # sub-areas and other report numbers (reads 11, 14, 15)
 $R scripts/24_figures.py
+$R scripts/27_refined_picks.py          # an experiment beside the study: first motions at refined picks
 
 # The oracles, each on the inputs its seis step got (REPRODUCE.md). SEIS_BIN_DIR is the folder of
 # the original programs that seis's scripts/build_reference.sh builds (with SEIS_HYPODD=ON), and
@@ -60,6 +61,8 @@ $R scripts/45_oracle_hypodd.py          # ph2dt and hypoDD
 $R scripts/46_oracle_sourcespec.py      # SourceSpec and ObsPy
 $R scripts/48_oracle_growclust.py       # GrowClust, without the bootstrap
 $R scripts/49_oracle_polarity.py        # Pugh et al.'s equations in numpy
+$R scripts/50_oracle_hash_scatter.py    # HASH's grades over more realizations, and one azimuthal gap (reads 44)
+$R scripts/51_oracle_counts.py          # counts from the tables of 40, 45, 46 and 48
 
 # Drop generated working tables after all comparisons.
 if [[ ${KEEP_TABLES:-0} != 1 ]]; then

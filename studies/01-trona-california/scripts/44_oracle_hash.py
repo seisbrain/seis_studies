@@ -164,7 +164,7 @@ print({run: len(s) for run, s in as_run.items()}, flush=True)
 # --- 2. Thirty trials: four realizations of each side -----------------------------------------------------
 seis_reals = {run: [as_run[run]] + [seis_run(run, seed=k) for k in range(1, REALIZATIONS)] for run in CATALOGS}
 legacy_reals = {run: [seis_run(run, seed=k, legacy=True) for k in range(REALIZATIONS)] for run in CATALOGS}
-with ThreadPoolExecutor(4) as pool:  # hash_seis is serial: four processes at a time
+with ThreadPoolExecutor(3) as pool:  # hash_seis is serial: three processes at a time
     jobs = {run: [pool.submit(oracle_run, run, k=k) for k in range(REALIZATIONS)] for run in CATALOGS}
     single = {run: pool.submit(oracle_run_on_file, run) for run in CATALOGS}
     oracle_reals = {run: [j.result() for j in jobs[run]] for run in CATALOGS}
@@ -278,6 +278,10 @@ for run in CATALOGS:
                       "all", int(on_file.sum()), on_file.all())}
         one_trial.setdefault(side, {})[run] = {k: dict(tolerance=t, observed=v, met=bool(ok)) for k, (t, v, ok) in limits.items()} | {
             "same azimuthal gaps, in whole degrees, on seis's azimuths": int(gaps.sum()),
+            # as run, seis's gaps are those of the file's azimuths, to the rounding of two of them, except where the ray
+            # to a station ends at another height than the original's (deviation 29) and so on the other side
+            **({} if legacy else {"seis's own gaps within 0.001 degree of those on the azimuths in the file": int(
+                ((both.gap - both.gap_file).abs() <= 0.001 + 1e-9).sum())}),
             "gaps that differ on seis's azimuths": [comcat_id(e) for e in both.event_id[~gaps]],
             "gaps that differ on the azimuths in the file: event, degrees, the original's": [
                 [comcat_id(e), float(g), int(w)] for e, g, w in both.loc[~on_file, ["event_id", "gap_file", "gap_oracle"]].itertuples(index=False)],

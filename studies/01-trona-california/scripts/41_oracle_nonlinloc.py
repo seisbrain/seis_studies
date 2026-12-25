@@ -16,7 +16,8 @@ Compared with the original:
 - seis's locator on Grid2Time's grids, the like-for-like check of the locator;
 - seis's grids against Grid2Time's, node by node;
 - the page's numbers from each program. The uncertainties come from random samples of the PDF, from
-  different generators (PORTING.md, deviation 13), so both programs also run with two other seeds.
+  different generators (PORTING.md, deviation 13), so both programs also run with four other
+  seeds: two as planned, and two more after the ranges of the first three had missed each other by 2 m.
 
 Writes results/oracle_nonlinloc.csv (per comparison and event), oracle_nonlinloc_pdf.csv (the page's
 uncertainties per program and seed) and oracle_nonlinloc.json (tolerances, observed values, verdicts).
@@ -190,7 +191,7 @@ THEIRS = "seis on the original's grids"
 first = seis_run(GRIDS)
 # the given grids and volume are those of the study's run
 for a, b in ((c, dict(standard_error="rms", max_horizontal_uncertainty="semimajor_m").get(c, c)) for c in COLS if c != "time"):
-    np.testing.assert_allclose(first[b], SEIS[a][EVENT_IDS], rtol=1e-9, atol=1e-6, err_msg=a)
+    np.testing.assert_allclose(first[b], SEIS[a][EVENT_IDS], rtol=0 if a == "depth" else 1e-9, atol=1e-6, err_msg=a)
 NOT_LOCATED = [comcat_id(e) for e in SEIS.index if e not in EVENT_IDS]  # no picks
 with tempfile.TemporaryDirectory() as tmp:
     gridwork = Path(tmp) / "grids"

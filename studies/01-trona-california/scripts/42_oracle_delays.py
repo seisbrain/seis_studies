@@ -38,10 +38,11 @@ from scipy.spatial.distance import squareform  # noqa: E402
 import seis  # noqa: E402
 import seis.waveform as wf  # noqa: E402
 from seis import locate  # noqa: E402
-from common import OUT, ROOT, band_passed, batches, load_tables, tapered, xy  # noqa: E402
+from common import OUT, ROOT, assert_defaults, band_passed, batches, load_tables, tapered, xy  # noqa: E402
 
 warnings.simplefilter("ignore")
 PRE, POST, MAX_LAG = 0.25, 1.0, 0.3  # s, the defaults of wf.correlation_differential_times
+assert_defaults(wf.correlation_differential_times, pre=PRE, post=POST, max_lag=MAX_LAG)
 COMPONENTS = {"P": "Z", "S": "NE12"}
 EXACT = 1e-9
 KEY = ["event_id_1", "event_id_2", "network", "station", "phase"]

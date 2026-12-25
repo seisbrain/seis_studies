@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Shared loading helpers for the Trona scripts."""
 
+import inspect
 from pathlib import Path
 import numpy as np, pandas as pd
 import seis
@@ -44,6 +45,12 @@ def save_tables(t, name):
     d.mkdir(parents=True, exist_ok=True)
     for n in NAMES:
         getattr(t, n).to_pickle(d / f"{n}.pkl")
+
+
+def assert_defaults(function, **values):
+    """The numbers that a check states are still the defaults of the seis function that the study called."""
+    defaults = {k: p.default for k, p in inspect.signature(function).parameters.items()}
+    assert {k: defaults[k] for k in values} == values, (function.__name__, {k: defaults[k] for k in values})
 
 
 def load_tables(name):
