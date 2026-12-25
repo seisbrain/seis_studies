@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """seis beside the original programs, on what this study used.
 
-- `seis.simulate.specfem2d`, which made the records, against SPECFEM2D on the same mesh with the same
+- `seis.synthetic.specfem2d`, which made the records, against SPECFEM2D on the same mesh with the same
   time steps, for one blow over each ground (runs of 01_simulate.py).
 - `seis.surface.dispersion` against srfdis96: the layers below each place of the cable, which gave the
   truth, and the profiles found over basin and hill in the first draw, whose curves the inversion uses.
@@ -23,9 +23,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import ground  # noqa: E402
-import seis.simulate.specfem2d as sf2  # noqa: E402
+import seis.synthetic.specfem2d as sf2  # noqa: E402
 from seis import surface  # noqa: E402
-from seis.core import velocity  # noqa: E402
+from seis.core import earth  # noqa: E402
 from seis.test.reference import surface as original  # noqa: E402
 
 simulate, truth = import_module("01_simulate"), import_module("03_truth")
@@ -112,7 +112,7 @@ def curves_below():
         for name in ("flat", "both"):
             for f in truth.FREQUENCIES[::4]:
                 layers = truth.damped(ground.layers(name, x), f)
-                a = original.dispersion(layers.rename(columns={"depth": "top"}), [1 / f], n_modes=2, velocity_step=truth.STEP)
+                a = original.dispersion(layers, [1 / f], n_modes=2, velocity_step=truth.STEP)
                 b = surface.dispersion(layers, [1 / f], n_modes=2).query("velocity_type == 'phase'")
                 both = a.merge(b, on="mode", suffixes=("", "_seis")).dropna(subset=["velocity", "velocity_seis"])
                 theirs += list(both.velocity)
@@ -124,10 +124,10 @@ def curves_found():
     profiles = pd.read_csv(STUDY / "data" / "profiles.csv").query("ground == 'both' and draw == 0 and window == 400 and blows == 'near'")
     ours, theirs = [], []
     for _, p in profiles.groupby("x"):
-        vp = velocity.vp_from_vs(p.vs.to_numpy())
-        model = pd.DataFrame(dict(depth=p.depth.to_numpy(), vp=vp, vs=p.vs.to_numpy(), density=velocity.density_from_vp(vp))).round(3)
+        vp = earth.vp_from_vs(p.vs.to_numpy())
+        model = p[["depth_min", "vs"]].assign(vp=vp, density=earth.density_from_vp(vp)).round(3)
         periods = 1 / np.geomspace(3.0, 10.0, 8)[::-1]
-        a = original.dispersion(model.rename(columns={"depth": "top"}), periods, velocity_step=truth.STEP)
+        a = original.dispersion(model, periods, velocity_step=truth.STEP)
         b = surface.dispersion(model, periods).query("velocity_type == 'phase'")
         ok = a.velocity.notna().to_numpy() & b.velocity.notna().to_numpy()
         theirs += list(a.velocity.to_numpy()[ok])

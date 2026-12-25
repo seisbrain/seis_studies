@@ -53,7 +53,7 @@ def layer_means(layers, tops, bottom):
     edges = np.r_[tops, bottom]
     z = np.linspace(edges[:-1], edges[1:], 201)
     z = (z[1:] + z[:-1]) / 2
-    v = layers.vs.to_numpy()[np.searchsorted(layers.depth.to_numpy(), z, side="right") - 1]
+    v = layers.vs.to_numpy()[np.searchsorted(layers.depth_min.to_numpy(), z, side="right") - 1]
     return 1 / (1 / v).mean(0)
 
 
@@ -82,8 +82,8 @@ def profile_errors():
     profiles = pd.read_csv(DATA / "profiles.csv")
     parts = []
     for (name, _, _, _, x), p in profiles.groupby(["ground", "draw", "blows", "window", "x"]):
-        bottom = 2 * p.depth.max() - p.depth.iloc[-2]  # the last layer as thick as the one above
-        parts.append(p.assign(true=layer_means(ground.layers(name, x), p.depth.to_numpy(), bottom)))
+        bottom = 2 * p.depth_min.max() - p.depth_min.iloc[-2]  # the last layer as thick as the one above
+        parts.append(p.assign(true=layer_means(ground.layers(name, x), p.depth_min.to_numpy(), bottom)))
     out = pd.concat(parts)
     return out.assign(off=100 * (out.vs / out.true - 1), stated=100 * out.vs_uncertainty / out.vs,
                       held=(out.vs - out.true).abs() <= out.vs_uncertainty)

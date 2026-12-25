@@ -68,7 +68,7 @@ The curves that seis computes for the layers and for the profiles are those of `
 
 The causes of error are taken one by one, on five grounds: flat rock; the soft layer without end, which shows what the method gives without any edge; the hill alone; the basin alone; basin and hill.
 
-**The records** are by `seis.simulate.specfem2d`, a version of SPECFEM2D [1, 2] in seis. The plan was to use the original program. A check then showed that the section had to be several times larger, and seis takes about half the time of the original on one core, so SPECFEM2D 8.1.0 itself now runs one blow over each ground and seis the rest. The two give the same motion within a millionth at 3,997 of 4,005 places; at the other 8 they differ by up to 0.044 % (box below). The simulation gives how the ground moves, not strain. So a channel is the difference of the motion along the fibre at the two ends of its gauge, over the gauge length, which is what an interrogator measures.
+**The records** are by `seis.synthetic.specfem2d`, a version of SPECFEM2D [1, 2] in seis. The plan was to use the original program. A check then showed that the section had to be several times larger, and seis takes about half the time of the original on one core, so SPECFEM2D 8.1.0 itself now runs one blow over each ground and seis the rest. The two give the same motion within a millionth at 3,997 of 4,005 places; at the other 8 they differ by up to 0.044 % (box below). The simulation gives how the ground moves, not strain. So a channel is the difference of the motion along the fibre at the two ends of its gauge, over the gauge length, which is what an interrogator measures.
 
 | | What the user has | What is wrong with it |
 |---|---|---|

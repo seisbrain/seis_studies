@@ -33,8 +33,7 @@ def damped(layers, frequency):
 def curves(layers):
     rows = []
     for f in FREQUENCIES:
-        table = damped(layers, f).rename(columns={"depth": "top"})
-        got = surface.dispersion(table, [1 / f], n_modes=MODES, velocity_step=STEP)
+        got = surface.dispersion(damped(layers, f), [1 / f], n_modes=MODES, velocity_step=STEP)
         rows += [dict(mode=int(m), frequency=f, velocity=v) for m, v in zip(got["mode"], got.velocity)]
     return pd.DataFrame(rows).dropna()
 

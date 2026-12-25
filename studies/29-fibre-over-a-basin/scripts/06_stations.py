@@ -50,7 +50,7 @@ def ratios(records):
 
 
 def mean_velocity(model, depth):
-    tops = model.depth.to_numpy()
+    tops = model.depth_min.to_numpy()
     thick = np.diff(np.minimum(np.r_[tops, np.inf], depth))
     return depth / np.sum(thick / model.vs.to_numpy())
 
@@ -72,7 +72,7 @@ def main():
                     centres = np.array([k[-1] for k in profiles if k[:4] == (name, draw, blows, w)])
                     if len(centres):
                         model = profiles[name, draw, blows, w, centres[np.abs(centres - s.x).argmin()]]
-                        row[f"reach_{blows}_{w:.0f}"] = model.depth.max()
+                        row[f"reach_{blows}_{w:.0f}"] = model.depth_min.max()
                         row[f"velocity_{blows}_{w:.0f}"] = mean_velocity(model, TOP)
                         row[f"depth_{blows}_{w:.0f}"] = row[f"velocity_{blows}_{w:.0f}"] / 4 / row["frequency"]
                 rows.append(row)

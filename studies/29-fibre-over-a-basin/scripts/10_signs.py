@@ -38,7 +38,7 @@ import case  # noqa: E402
 import ground  # noqa: E402
 import observed  # noqa: E402
 from seis import surface  # noqa: E402
-from seis.core import velocity  # noqa: E402
+from seis.core import earth  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
 APART, JUMP, HEIGHT, WRONG = 0.1, 1.5, 0.5, 20.0
@@ -69,8 +69,8 @@ def compare(c, other):
 
 def second_mode(records, start, end, profile):
     """The median height of the image along the second mode of the profile."""
-    vp = velocity.vp_from_vs(profile.vs.to_numpy())
-    model = profile[["depth", "vs"]].assign(vp=vp, density=velocity.density_from_vp(vp))
+    vp = earth.vp_from_vs(profile.vs.to_numpy())
+    model = profile[["depth_min", "vs"]].assign(vp=vp, density=earth.density_from_vp(vp))
     images = observed.images(records, start, end)
     f = images[0].get_array("frequency")
     image = np.mean([i.data for i in images], axis=0)
