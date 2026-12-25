@@ -261,6 +261,7 @@ def sourcespec_run(options, traces, stations, eid):
         for k in ("Mw", "fc", "t_star"):
             value = str(summary[k]["weighted_mean"]["value"])
             out[f"mean|{k}"] = np.array([float(value.removeprefix("np.float64(").removesuffix(")"))])
+        out["mean|count"] = np.array([int(summary["Mw"]["weighted_mean"]["nobs"])])
         # Its warnings, which say why a station has no fit, without their wall-clock time stamps.
         out["log"] = np.array([" ".join(line.split()[2:]) for path in sorted((work / "out" / number).glob("*.log"))
                                for line in path.read_text().splitlines() if "WARNING" in line or "ERROR" in line],
@@ -487,7 +488,8 @@ for (run, eid), capture in captures.items():
     mine = params.set_index("event_id").loc[eid]
     fitted = sorted(k for k in capture if k.startswith("fit|"))
     event_rows.append(dict(run=run, event_id=eid, seis_mw=float(mine.mw), seis_fc=float(mine.fc),
-                           seis_stations=int(runs[eid]["fit"].mw.notna().sum()), sourcespec_stations=len(fitted),
+                           seis_stations=int(mine.mw_count), sourcespec_stations=len(fitted),
+                           sourcespec_mw_count=int(capture["mean|count"][0]) if "mean|count" in capture else 0,
                            **{f"sourcespec_{k.lower()}": float(capture[f"mean|{k}"][0]) if f"mean|{k}" in capture
                               else np.nan for k in ("Mw", "fc", "t_star")},
                            sourcespec_failed=str(capture["failed"][0]) if "failed" in capture else ""))
