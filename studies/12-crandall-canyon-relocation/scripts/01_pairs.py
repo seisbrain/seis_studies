@@ -158,22 +158,32 @@ df=direct.merge(ct[keys+["dt","weight"]],how="outer",on=keys,indicator=True)
 df=df.merge(cc[keys+["cc","dt","lag","weight"]],how="left",on=keys,suffixes=("_ct","_cc"))
 df=df.merge(null[keys+["cc"]].rename(columns={"cc":"noise"}),on=keys,how="left")
 
+def record_at(seed, time):
+    return next((x for x in filtered.select(seed_id=seed)
+                 if x.get_coord("time").min()<=time<=x.get_coord("time").max()),None)
+
+def records(row, component):
+    """The trace of each event on the channels that the picks name; where one was not recorded,
+    on the first instrument of the station that recorded both events."""
+    picks=[selected[eid][row.network,row.station,row.phase] for eid in (row.event_id_1,row.event_id_2)]
+    times=[np.datetime64(p.time.ns,"ns") for p in picks]
+    station=f"{row.network}.{row.station}."
+    codes=sorted({x.id[:-1] for x in raw if x.id.startswith(station)})
+    for pair in [[p.waveform_id.get_seed_string()[:-1] for p in picks],*([c,c] for c in codes)]:
+        found=[record_at(code+component,time) for code,time in zip(pair,times)]
+        if not any(x is None for x in found):
+            return found,times
+    return [],times
+
 def integer_peak(row):
     # Independent normalized template match, retaining the fractional pick offsets.
-    key=row.network,row.station,row.phase
     functions=[]
     shifts=[]
     for component in ("Z" if row.phase=="P" else "NE"):
         data=[]
         offsets=[]
-        for eid,padding in [(row.event_id_1,0),(row.event_id_2,.3)]:
-            p=selected[eid][key]
-            wid=p.waveform_id
-            seed=wid.get_seed_string()[:-1]+component
-            time=np.datetime64(p.time.ns,"ns")
-            record=next((x for x in filtered.select(seed_id=seed) if x.get_coord("time").min()<=time<=x.get_coord("time").max()),None)
-            if record is None:
-                break
+        found,times=records(row,component)
+        for record,time,padding in zip(found,times,(0,.3)):
             samples=record.data[0]
             rate=record.tr.sampling_rate
             center=(time-record.get_coord("time").min()).astype(int)*rate/1e9

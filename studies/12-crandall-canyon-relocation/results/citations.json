@@ -6,7 +6,8 @@
     "scripts/42_oracle_figures.py",
     "scripts/fetch_obsplus.py",
     "scripts/figures.py",
-    "scripts/plotstyle.py"
+    "scripts/plotstyle.py",
+    "scripts/relocations.py"
   ],
   "references": [
     {
@@ -22,22 +23,16 @@
       },
       "uses": {
         "seis": [
-          "scripts/01_pairs.py:12",
-          "scripts/41_oracle_relocation.py:43"
+          "scripts/01_pairs.py:13",
+          "scripts/41_oracle_relocation.py:44"
         ],
         "seis.core": [
-          "scripts/01_pairs.py:13"
-        ],
-        "seis.core.times": [
-          "scripts/01_pairs.py:14"
-        ],
-        "seis.core.velocity": [
           "scripts/01_pairs.py:14",
-          "scripts/41_oracle_relocation.py:45"
+          "scripts/relocations.py:7"
         ],
         "seis.locate": [
           "scripts/01_pairs.py:17",
-          "scripts/41_oracle_relocation.py:44"
+          "scripts/41_oracle_relocation.py:45"
         ],
         "seis.waveform": [
           "scripts/01_pairs.py:18",
@@ -45,94 +40,75 @@
         ],
         "seis.locate.growclust": [
           "scripts/01_pairs.py:19",
-          "scripts/41_oracle_relocation.py:49"
-        ],
-        "seis.locate.hypodd": [
-          "scripts/01_pairs.py:20",
-          "scripts/41_oracle_relocation.py:50"
+          "scripts/relocations.py:8",
+          "scripts/relocations.py:36"
         ],
         "seis.core.channel_table": [
-          "scripts/01_pairs.py:49"
+          "scripts/01_pairs.py:51"
         ],
-        "seis.core.velocity.layered_model": [
-          "scripts/01_pairs.py:99",
-          "scripts/41_oracle_relocation.py:95"
+        "seis.LayeredModel": [
+          "scripts/01_pairs.py:101",
+          "scripts/41_oracle_relocation.py:96"
         ],
         "seis.spool": [
-          "scripts/01_pairs.py:136",
-          "scripts/41_oracle_relocation.py:101"
+          "scripts/01_pairs.py:138",
+          "scripts/41_oracle_relocation.py:102"
         ],
         "seis.locate.catalog_differential_times": [
-          "scripts/01_pairs.py:139",
-          "scripts/41_oracle_relocation.py:106"
-        ],
-        "seis.waveform.correlation_differential_times": [
-          "scripts/01_pairs.py:140",
-          "scripts/01_pairs.py:145",
+          "scripts/01_pairs.py:141",
           "scripts/41_oracle_relocation.py:107"
         ],
-        "seis.locate.events_table": [
-          "scripts/01_pairs.py:241",
-          "scripts/41_oracle_relocation.py:110"
+        "seis.waveform.correlation_differential_times": [
+          "scripts/01_pairs.py:142",
+          "scripts/01_pairs.py:147",
+          "scripts/41_oracle_relocation.py:108"
         ],
-        "seis.core.times.epoch_seconds": [
-          "scripts/01_pairs.py:249"
-        ],
-        "seis.locate.growclust.DEFAULTS": [
-          "scripts/01_pairs.py:260",
-          "scripts/01_pairs.py:261",
-          "scripts/01_pairs.py:262"
-        ],
-        "seis.locate.growclust.travel_time_tables": [
-          "scripts/01_pairs.py:282"
-        ],
-        "seis.locate.growclust.relocate_arrays": [
-          "scripts/01_pairs.py:283"
-        ],
-        "seis.locate.hypodd.relocate_arrays": [
-          "scripts/01_pairs.py:312"
-        ],
-        "seis.locate.hypodd.CLUSTER_STATUS": [
-          "scripts/01_pairs.py:323"
-        ],
-        "seis.locate.growclust.relocate_tables": [
-          "scripts/01_pairs.py:359",
-          "scripts/41_oracle_relocation.py:355",
-          "scripts/41_oracle_relocation.py:142"
-        ],
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:361",
-          "scripts/41_oracle_relocation.py:144"
+        "seis.locate.growclust.SETTINGS": [
+          "scripts/01_pairs.py:254",
+          "scripts/01_pairs.py:255"
         ],
         "seis.core._relative.event_numbers": [
           "scripts/41_oracle_relocation.py:46",
-          "scripts/41_oracle_relocation.py:114"
+          "scripts/41_oracle_relocation.py:111"
         ],
         "seis.io": [
           "scripts/41_oracle_relocation.py:47"
         ],
         "seis.test.reference.growclust": [
-          "scripts/41_oracle_relocation.py:51"
+          "scripts/41_oracle_relocation.py:49"
         ],
         "seis.test.reference.hypodd": [
-          "scripts/41_oracle_relocation.py:52"
+          "scripts/41_oracle_relocation.py:50"
         ],
         "seis.test.reference.growclust.core.read_catalog": [
-          "scripts/41_oracle_relocation.py:53",
-          "scripts/41_oracle_relocation.py:160"
+          "scripts/41_oracle_relocation.py:51",
+          "scripts/41_oracle_relocation.py:150"
         ],
         "seis.test.reference.hypodd.core._read_reloc": [
-          "scripts/41_oracle_relocation.py:54",
-          "scripts/41_oracle_relocation.py:175"
-        ],
-        "seis.io.read_velocity_model": [
-          "scripts/41_oracle_relocation.py:352"
+          "scripts/41_oracle_relocation.py:52",
+          "scripts/41_oracle_relocation.py:164"
         ],
         "seis.test.reference.growclust.relocate": [
-          "scripts/41_oracle_relocation.py:157"
+          "scripts/41_oracle_relocation.py:147"
         ],
         "seis.test.reference.hypodd.relocate": [
-          "scripts/41_oracle_relocation.py:173"
+          "scripts/41_oracle_relocation.py:161"
+        ],
+        "seis.io.read_velocity_model": [
+          "scripts/41_oracle_relocation.py:340"
+        ],
+        "seis.GradientModel": [
+          "scripts/41_oracle_relocation.py:341"
+        ],
+        "seis.locate.hypodd": [
+          "scripts/relocations.py:9",
+          "scripts/relocations.py:36"
+        ],
+        "seis.locate.hypodd.SCHEDULE.columns": [
+          "scripts/relocations.py:13"
+        ],
+        "seis.core.to_tables": [
+          "scripts/relocations.py:38"
         ]
       }
     },
@@ -152,21 +128,21 @@
       },
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/01_pairs.py:10",
-          "scripts/01_pairs.py:424",
-          "scripts/01_pairs.py:42",
-          "scripts/41_oracle_relocation.py:42",
-          "scripts/41_oracle_relocation.py:72",
-          "scripts/41_oracle_relocation.py:224",
-          "scripts/41_oracle_relocation.py:428"
+          "scripts/01_pairs.py:11",
+          "scripts/01_pairs.py:44",
+          "scripts/01_pairs.py:342",
+          "scripts/41_oracle_relocation.py:43",
+          "scripts/41_oracle_relocation.py:73",
+          "scripts/41_oracle_relocation.py:212",
+          "scripts/41_oracle_relocation.py:412"
         ],
         "obspy.signal.cross_correlation.correlate_template": [
           "scripts/01_pairs.py:16",
-          "scripts/01_pairs.py:189"
+          "scripts/01_pairs.py:201"
         ],
         "seis.spool": [
-          "scripts/01_pairs.py:136",
-          "scripts/41_oracle_relocation.py:101"
+          "scripts/01_pairs.py:138",
+          "scripts/41_oracle_relocation.py:102"
         ]
       }
     },
@@ -186,21 +162,21 @@
       },
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/01_pairs.py:10",
-          "scripts/01_pairs.py:424",
-          "scripts/01_pairs.py:42",
-          "scripts/41_oracle_relocation.py:42",
-          "scripts/41_oracle_relocation.py:72",
-          "scripts/41_oracle_relocation.py:224",
-          "scripts/41_oracle_relocation.py:428"
+          "scripts/01_pairs.py:11",
+          "scripts/01_pairs.py:44",
+          "scripts/01_pairs.py:342",
+          "scripts/41_oracle_relocation.py:43",
+          "scripts/41_oracle_relocation.py:73",
+          "scripts/41_oracle_relocation.py:212",
+          "scripts/41_oracle_relocation.py:412"
         ],
         "obspy.signal.cross_correlation.correlate_template": [
           "scripts/01_pairs.py:16",
-          "scripts/01_pairs.py:189"
+          "scripts/01_pairs.py:201"
         ],
         "seis.spool": [
-          "scripts/01_pairs.py:136",
-          "scripts/41_oracle_relocation.py:101"
+          "scripts/01_pairs.py:138",
+          "scripts/41_oracle_relocation.py:102"
         ]
       }
     },
@@ -220,21 +196,21 @@
       },
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/01_pairs.py:10",
-          "scripts/01_pairs.py:424",
-          "scripts/01_pairs.py:42",
-          "scripts/41_oracle_relocation.py:42",
-          "scripts/41_oracle_relocation.py:72",
-          "scripts/41_oracle_relocation.py:224",
-          "scripts/41_oracle_relocation.py:428"
+          "scripts/01_pairs.py:11",
+          "scripts/01_pairs.py:44",
+          "scripts/01_pairs.py:342",
+          "scripts/41_oracle_relocation.py:43",
+          "scripts/41_oracle_relocation.py:73",
+          "scripts/41_oracle_relocation.py:212",
+          "scripts/41_oracle_relocation.py:412"
         ],
         "obspy.signal.cross_correlation.correlate_template": [
           "scripts/01_pairs.py:16",
-          "scripts/01_pairs.py:189"
+          "scripts/01_pairs.py:201"
         ],
         "seis.spool": [
-          "scripts/01_pairs.py:136",
-          "scripts/41_oracle_relocation.py:101"
+          "scripts/01_pairs.py:138",
+          "scripts/41_oracle_relocation.py:102"
         ]
       }
     },
@@ -255,23 +231,12 @@
       "uses": {
         "seis.locate.growclust": [
           "scripts/01_pairs.py:19",
-          "scripts/41_oracle_relocation.py:49"
+          "scripts/relocations.py:8",
+          "scripts/relocations.py:36"
         ],
-        "seis.locate.growclust.DEFAULTS": [
-          "scripts/01_pairs.py:260",
-          "scripts/01_pairs.py:261",
-          "scripts/01_pairs.py:262"
-        ],
-        "seis.locate.growclust.travel_time_tables": [
-          "scripts/01_pairs.py:282"
-        ],
-        "seis.locate.growclust.relocate_arrays": [
-          "scripts/01_pairs.py:283"
-        ],
-        "seis.locate.growclust.relocate_tables": [
-          "scripts/01_pairs.py:359",
-          "scripts/41_oracle_relocation.py:355",
-          "scripts/41_oracle_relocation.py:142"
+        "seis.locate.growclust.SETTINGS": [
+          "scripts/01_pairs.py:254",
+          "scripts/01_pairs.py:255"
         ]
       }
     },
@@ -292,84 +257,12 @@
       "uses": {
         "seis.locate.growclust": [
           "scripts/01_pairs.py:19",
-          "scripts/41_oracle_relocation.py:49"
+          "scripts/relocations.py:8",
+          "scripts/relocations.py:36"
         ],
-        "seis.locate.growclust.DEFAULTS": [
-          "scripts/01_pairs.py:260",
-          "scripts/01_pairs.py:261",
-          "scripts/01_pairs.py:262"
-        ],
-        "seis.locate.growclust.travel_time_tables": [
-          "scripts/01_pairs.py:282"
-        ],
-        "seis.locate.growclust.relocate_arrays": [
-          "scripts/01_pairs.py:283"
-        ],
-        "seis.locate.growclust.relocate_tables": [
-          "scripts/01_pairs.py:359",
-          "scripts/41_oracle_relocation.py:355",
-          "scripts/41_oracle_relocation.py:142"
-        ]
-      }
-    },
-    {
-      "key": "waldhauser2000",
-      "type": "article",
-      "text": "Waldhauser, F., & Ellsworth, W. L. (2000). A Double-Difference Earthquake Location Algorithm: Method and Application to the Northern Hayward Fault, California. Bulletin of the Seismological Society of America, 90(6), 1353–1368. https://doi.org/10.1785/0120000006",
-      "fields": {
-        "author": "Waldhauser, Felix and Ellsworth, William L.",
-        "title": "A Double-Difference Earthquake Location Algorithm: Method and Application to the Northern {Hayward} Fault, {California}",
-        "journal": "Bulletin of the Seismological Society of America",
-        "year": "2000",
-        "volume": "90",
-        "number": "6",
-        "pages": "1353--1368",
-        "doi": "10.1785/0120000006"
-      },
-      "uses": {
-        "seis.locate.hypodd": [
-          "scripts/01_pairs.py:20",
-          "scripts/41_oracle_relocation.py:50"
-        ],
-        "seis.locate.hypodd.relocate_arrays": [
-          "scripts/01_pairs.py:312"
-        ],
-        "seis.locate.hypodd.CLUSTER_STATUS": [
-          "scripts/01_pairs.py:323"
-        ],
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:361",
-          "scripts/41_oracle_relocation.py:144"
-        ]
-      }
-    },
-    {
-      "key": "waldhauser2001",
-      "type": "techreport",
-      "text": "Waldhauser, F. (2001). hypoDD—A Program to Compute Double-Difference Hypocenter Locations (Open-File Report 2001-113). U.S. Geological Survey. https://doi.org/10.3133/ofr01113",
-      "fields": {
-        "author": "Waldhauser, Felix",
-        "title": "{hypoDD}---A Program to Compute Double-Difference Hypocenter Locations",
-        "institution": "U.S. Geological Survey",
-        "type": "Open-File Report",
-        "number": "2001-113",
-        "year": "2001",
-        "doi": "10.3133/ofr01113"
-      },
-      "uses": {
-        "seis.locate.hypodd": [
-          "scripts/01_pairs.py:20",
-          "scripts/41_oracle_relocation.py:50"
-        ],
-        "seis.locate.hypodd.relocate_arrays": [
-          "scripts/01_pairs.py:312"
-        ],
-        "seis.locate.hypodd.CLUSTER_STATUS": [
-          "scripts/01_pairs.py:323"
-        ],
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:361",
-          "scripts/41_oracle_relocation.py:144"
+        "seis.locate.growclust.SETTINGS": [
+          "scripts/01_pairs.py:254",
+          "scripts/01_pairs.py:255"
         ]
       }
     },
@@ -388,8 +281,8 @@
       },
       "uses": {
         "seis.spool": [
-          "scripts/01_pairs.py:136",
-          "scripts/41_oracle_relocation.py:101"
+          "scripts/01_pairs.py:138",
+          "scripts/41_oracle_relocation.py:102"
         ]
       }
     },
@@ -409,9 +302,9 @@
       },
       "uses": {
         "seis.waveform.correlation_differential_times": [
-          "scripts/01_pairs.py:140",
-          "scripts/01_pairs.py:145",
-          "scripts/41_oracle_relocation.py:107"
+          "scripts/01_pairs.py:142",
+          "scripts/01_pairs.py:147",
+          "scripts/41_oracle_relocation.py:108"
         ]
       }
     },
@@ -431,33 +324,56 @@
       },
       "uses": {
         "seis.waveform.correlation_differential_times": [
-          "scripts/01_pairs.py:140",
-          "scripts/01_pairs.py:145",
-          "scripts/41_oracle_relocation.py:107"
+          "scripts/01_pairs.py:142",
+          "scripts/01_pairs.py:147",
+          "scripts/41_oracle_relocation.py:108"
         ]
       }
     },
     {
-      "key": "paige1982",
+      "key": "waldhauser2000",
       "type": "article",
-      "text": "Paige, C. C., & Saunders, M. A. (1982). LSQR: An Algorithm for Sparse Linear Equations and Sparse Least Squares. ACM Transactions on Mathematical Software, 8(1), 43–71. https://doi.org/10.1145/355984.355989",
+      "text": "Waldhauser, F., & Ellsworth, W. L. (2000). A Double-Difference Earthquake Location Algorithm: Method and Application to the Northern Hayward Fault, California. Bulletin of the Seismological Society of America, 90(6), 1353–1368. https://doi.org/10.1785/0120000006",
       "fields": {
-        "author": "Paige, Christopher C. and Saunders, Michael A.",
-        "title": "{LSQR}: An Algorithm for Sparse Linear Equations and Sparse Least Squares",
-        "journal": "ACM Transactions on Mathematical Software",
-        "year": "1982",
-        "volume": "8",
-        "number": "1",
-        "pages": "43--71",
-        "doi": "10.1145/355984.355989"
+        "author": "Waldhauser, Felix and Ellsworth, William L.",
+        "title": "A Double-Difference Earthquake Location Algorithm: Method and Application to the Northern {Hayward} Fault, {California}",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2000",
+        "volume": "90",
+        "number": "6",
+        "pages": "1353--1368",
+        "doi": "10.1785/0120000006"
       },
       "uses": {
-        "seis.locate.hypodd.relocate_arrays": [
-          "scripts/01_pairs.py:312"
+        "seis.locate.hypodd": [
+          "scripts/relocations.py:9",
+          "scripts/relocations.py:36"
         ],
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_pairs.py:361",
-          "scripts/41_oracle_relocation.py:144"
+        "seis.locate.hypodd.SCHEDULE.columns": [
+          "scripts/relocations.py:13"
+        ]
+      }
+    },
+    {
+      "key": "waldhauser2001",
+      "type": "techreport",
+      "text": "Waldhauser, F. (2001). hypoDD—A Program to Compute Double-Difference Hypocenter Locations (Open-File Report 2001-113). U.S. Geological Survey. https://doi.org/10.3133/ofr01113",
+      "fields": {
+        "author": "Waldhauser, Felix",
+        "title": "{hypoDD}---A Program to Compute Double-Difference Hypocenter Locations",
+        "institution": "U.S. Geological Survey",
+        "type": "Open-File Report",
+        "number": "2001-113",
+        "year": "2001",
+        "doi": "10.3133/ofr01113"
+      },
+      "uses": {
+        "seis.locate.hypodd": [
+          "scripts/relocations.py:9",
+          "scripts/relocations.py:36"
+        ],
+        "seis.locate.hypodd.SCHEDULE.columns": [
+          "scripts/relocations.py:13"
         ]
       }
     }

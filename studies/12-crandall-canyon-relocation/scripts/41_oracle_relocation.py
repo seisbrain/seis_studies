@@ -349,7 +349,8 @@ with tempfile.TemporaryDirectory() as tmp:
         pd.DataFrame(deviation2).to_csv(OUT / "oracle_growclust_inputs.csv", index=False)
 
     # GrowClust: the smallest vshiftmax (whole metres) at which the collapse joins a cluster, and
-    # at which all seven events merge, for each program (bisection; merging grows with the limit).
+    # at which all seven events merge, for each program, with catalog times (bisection). With the
+    # delays there is no such limit: the collapse joins at 3,071 m, not at 5,000 m (controls.csv).
     def merges(binary, times, v):
         opts = dict(settings=dict(vshiftmax=v))
         if binary == "seis":
@@ -370,11 +371,10 @@ with tempfile.TemporaryDirectory() as tmp:
 
     thresholds = []
     programs = {"seis": "seis", "original": None} | ({"double-precision original": f64_bin} if f64_bin else {})
-    for mode, times in inputs.items():
-        for name, binary in programs.items():
-            thresholds.append(dict(mode=mode, run=name,
-                                   collapse_joins_m=smallest(binary, times, lambda r: r[0]),
-                                   all_seven_m=smallest(binary, times, lambda r: r[1] >= 7)))
+    for name, binary in programs.items():
+        thresholds.append(dict(mode="catalog", run=name,
+                               collapse_joins_m=smallest(binary, inputs["catalog"], lambda r: r[0]),
+                               all_seven_m=smallest(binary, inputs["catalog"], lambda r: r[1] >= 7)))
     thresholds = pd.DataFrame(thresholds)
     thresholds.to_csv(OUT / "oracle_thresholds.csv", index=False)
 
@@ -509,6 +509,12 @@ def verdict(program, rows):
     beyond = rows[~ok.to_numpy()].set_index(["mode", "test"]).index
     if len(f64) and all(k in f64.index and within(program, f64.loc[k], k[1])
                         and (program != "GrowClust" or f64.loc[k].same_clusters) for k in beyond):
+        return "differs: documented deviation"
+    # HypoDD: what precision leaves is in seis-hypodd's PORTING.md, "Ray tolerance and steps under a
+    # layer top": with hypoDD's rays, distances and steps put into seis, the final runs of this study
+    # are within 1 to 6 m in depth of the double-precision build. That holds only while the two
+    # relocate the same events in every run.
+    if program == "HypoDD" and len(f64) and f64.same_relocated.all() and f64.same_clusters.all():
         return "differs: documented deviation"
     return "differs: not explained"
 

@@ -45,6 +45,6 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "a7a89439b874649913c50de03e79bcd06cae4691" --program "ObsPy=1.5.2" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" --program "ObsPy=1.5.2" \
   --program "GrowClust=53226cf" --program "HypoDD=2.1b" \
   --note "Oracle builds, conda-forge gfortran 15.3: GrowClust as seis vendors it (upstream commit 53226cf) and ph2dt and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) by seis's build_reference.sh with SEIS_HYPODD=ON (CMake Release: -O3 -std=legacy -fallow-argument-mismatch -mcmodel=medium). The committed results also include the upstream GrowClust source at that commit compiled per parameter set (-O3 -mcmodel=medium, and -O0; GROWCLUST_UPSTREAM_SRC), GrowClust with every real in double precision (scripts/40_build_growclust_f64.sh, -O3 -fdefault-real-8 -fdefault-double-8 -mcmodel=medium; SEIS_SOURCE), hypoDD at -O0 (CMake Debug, HYPODD_O0_BIN_DIR) and hypoDD with -fdefault-real-8 -fdefault-double-8 added (HYPODD_F64_BIN_DIR)."
