@@ -10,7 +10,6 @@ from obspy.geodetics import gps2dist_azimuth
 import obspy
 import seis
 from seis import core, pick
-from seis.core import velocity
 import seis.associate.octo as octo
 import seis.locate.hypoinverse as hypo
 import seis.io as sio
@@ -51,23 +50,20 @@ zlim=(0,30000)
 control=(DATA/"hypodd/example2/hypoDD.inp").read_text().splitlines()
 i=next(i for i,s in enumerate(control) if s.split()==["21","1.73"])
 z,vp=[np.fromstring(line,sep=" ")*1000 for line in control[i+2:i+4]]
-table=model=velocity.layered_model(z,vp,vp/1.73)
-# Resolve epochs at both ends of each contiguous span.
-coverage=[]
-for patch in each_channel(st):
-    codes={k:patch.get_array(k)[0].as_py() for k in ("network","station","channel","location")}
-    start,end=patch.get_coord("time").min(),patch.get_coord("time").max()
-    for t in (start,end):
-        inv.get_response(patch.get_array("seed_id")[0].as_py(),t)
-    coverage.append(dict(codes,start=pd.Timestamp(start),end=pd.Timestamp(end),rate=patch.tr.sampling_rate))
-spans=pd.DataFrame(coverage)
+model=seis.LayeredModel(depth_min=z,vp=vp,vs=vp/1.73)
+# Resolve epochs at both ends of each record.
+spans=st.get_channels().rename(columns=dict(time_min="start",time_max="end",sampling_rate="rate"))
+for r in spans.itertuples():
+    for t in (r.start,r.end):
+        inv.get_response(r.seed_id,t)
+spans=spans[["network","station","channel","location","start","end","rate"]]
 spans.to_csv(OUT/"coverage.csv",index=False)
 assert not len(st.get_gaps())
 assert spans.rate.eq(100).all()
 response=dict(output="VEL",pre_filt=(.3,.6,25,40),water_level=60,zero_mean=False,taper=False)
 # (A taper of 0.99 s has 100 samples at each end, those of ObsPy's max_length=1.)
 vel=st.detrend("time").taper(time=(.99,"s")).remove_response(inv,**response).load()
-motion=pd.DataFrame([dict(id=p.get_array("seed_id")[0].as_py(),station=p.get_array("station")[0].as_py(),
+motion=pd.DataFrame([dict(id=str(p.get_array("seed_id")[0]),station=str(p.get_array("station")[0]),
     peak=abs(p.data).max(),usable=np.isfinite(p.data).all() and np.any(p.data!=0)) for p in each_channel(vel)])
 motion.to_csv(OUT/"velocity.csv",index=False)
 
@@ -84,23 +80,17 @@ filtered=vertical.tr.filter("bandpass",freqmin=2,freqmax=15,corners=4)
 raw=pick.filterpicker(filtered).sort_values("time").reset_index(drop=True)
 cols=["network","station","location","channel","time","phase_hint","uncertainty","strength"]
 raw[cols].to_csv(OUT/"triggers.csv",index=False)
-associations=octo.associate(raw,inv,table,depth_range=zlim,min_picks=minimum,min_p_picks=minimum,
-    min_s_picks=0,min_p_and_s_picks=0)
-catalog=core.to_catalog(associations)
-located=hypo.locate(catalog,inv,model)
-details=hypo.origin_table(located).set_index("event_id")
-origins=[]
-for e,before in zip(located,catalog):
-    o=e.preferred_origin()
-    new=o is not None and o.resource_id!=before.preferred_origin_id
-    sta={(p.waveform_id.network_code,p.waveform_id.station_code) for p in e.picks}
-    assert len(sta)>=minimum
-    origins.append(dict(event_id=str(e.resource_id),new=new,stations=len(sta),
-        time=pd.Timestamp(o.time.datetime),lat=o.latitude,lon=o.longitude,depth=o.depth/1000,
-        depth_error=(o.depth_errors.uncertainty or np.nan)/1000,
-        datum=float(details.loc[str(e.resource_id),"depth_datum"]) if new else None,
-        rms=o.quality.standard_error,remark=str(details.loc[str(e.resource_id),"remark"]) if new else ""))
-pred=pd.DataFrame(origins)
+associations=octo.associate(raw,inv,model,depth_min=zlim[0],depth_max=zlim[1],
+    min_picks=minimum,min_p_picks=minimum).catalog
+located=hypo.locate(associations,inv,model).catalog
+origins=located.origins.query("preferred").merge(
+    hypo.origin_table(located)[["resource_id","depth_datum","remark"]],how="left",on="resource_id")
+stations=located.picks.assign(station=located.picks.network+"."+located.picks.station).groupby("event_id").station.nunique()
+assert stations.ge(minimum).all()
+pred=pd.DataFrame(dict(event_id=origins.event_id,new=origins.depth_datum.notna(),stations=origins.event_id.map(stations),
+    time=origins.time,lat=origins.latitude,lon=origins.longitude,depth=origins.depth/1000,
+    depth_error=origins.depth_uncertainty/1000,datum=origins.depth_datum,rms=origins.standard_error,
+    remark=origins.remark.fillna("")))
 assigned=associations.picks[["event_id"]+cols[:6]].reset_index(drop=True)
 pred.to_csv(OUT/"predictions.csv",index=False)
 assigned.to_csv(OUT/"assigned.csv",index=False)
@@ -133,11 +123,10 @@ save("geometry",dict(networks=sorted(sta.network.unique()),
     latitude=[sta.latitude.min(),sta.latitude.max()],
     distance_km=dict(min=dist.min(),median=dist.median(),max=dist.max(),farthest=dist.idxmax()),
     azimuthal_gap=float(np.max(np.diff(np.r_[az,az[0]+360])))))
-model.to_csv(OUT/"model.csv",index=False)
-save("settings",dict(zlim=zlim,min_total=minimum,min_p=minimum,min_s=0,min_paired=0,
+model.to_frame().to_csv(OUT/"model.csv",index=False)
+save("settings",dict(zlim=zlim,min_total=minimum,min_p=minimum,min_s=0,
     response=response,band=[2,15],corners=4,zerophase=False,taper_max_s=1,
-    stations=spans.station.nunique(),channels=len(spans.drop_duplicates(["network","station","location","channel"])),
-    filterpicker=dict(pick.DEFAULTS["filterpicker"])))
+    stations=spans.station.nunique(),channels=len(spans.drop_duplicates(["network","station","location","channel"]))))
 # Only now inspect the reviewed catalog.
 ref=truth_origins.query("preferred").reset_index(drop=True)
 truth_rows=ref[["event_id","time","latitude","longitude","depth","depth_uncertainty"]].copy()
