@@ -412,7 +412,7 @@ def header_trials(workdir, event, trials_dir):
     return out
 
 
-SINGLE = ("of hyp2000 in double precision with exact angle constants legacy mode is within them everywhere: "
+SINGLE = ("of hyp2000 in double precision with more precise angle constants legacy mode is within them everywhere: "
           "seis-hypoinverse PORTING.md, Single precision in the original")
 
 

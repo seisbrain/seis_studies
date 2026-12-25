@@ -188,9 +188,15 @@ def match_picks(frame,stage,exact=False):
 raw_errors=match_picks(raw,"raw")
 errors_p=match_picks(assigned,"associated")
 exact=match_picks(assigned,"exact",True)
+
+def by_mode(picks):
+    """Picks by QuakeML evaluation mode: manual (a person's), automatic, or not stated."""
+    return picks.evaluation_mode.fillna("").replace("","not stated").value_counts().to_dict()
+
 save("score",dict(traces=len(spans),gaps=len(st.get_gaps()),all_catalog_picks=len(truth_picks),
     analyst_stations=int(ref.used_station_count.iloc[0]),reference=len(review),exact_available=review.exact_available.sum(),raw=len(raw),raw_matches=len(raw_errors),
     associated=len(assigned),matched=len(errors_p),exact_matches=len(exact),extra_picks=len(assigned)-len(errors_p),
+    evaluation_modes=dict(all_catalog_picks=by_mode(truth_picks),reference=by_mode(review),matched=by_mode(review.loc[errors_p.index])),
     missed=ref.loc[~ref.index.isin(pairs.keys()),"event_id"].tolist(),
     extra=pred.loc[pred.new & ~pred.index.isin(pairs.values()),"event_id"].tolist()))
 points = review.loc[errors_p.index, ["station"]].assign(error=errors_p)
