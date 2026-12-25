@@ -41,20 +41,20 @@ for earth in ("layers", "3d"):
         picks = running.tables(running.read_picks(earth, draw), events.event[events.use == "catalog"])
         for name, (_, vp, vs) in case.first_models().items():
             first = running.layers(vp, vs)
-            located, _ = running.quietly(running.hypo.locate, picks, stations, first)
+            located = running.quietly(running.hypo.locate, picks, stations, first)[0].catalog
             taken = located.select(running.chosen(located))
             own = taken.picks.set_index("resource_id").uncertainty
             extra = None
             for run, start, options in (("20", first, {}), ("100", first, dict(n_trials=100)),
                                         ("truth", held, dict(vp_uncertainty=0.0, vs_uncertainty=0.0))):
                 began = time.time()
-                model, late, out, fit, row = running.invert(taken, stations, start, **options)
+                found, row = running.invert(taken, stations, start, **options)
                 extra = extra or {"P": row["p_unexplained"], "S": row["s_unexplained"]}  # those of the default run
-                off = {v: 100 * (model[v].to_numpy() / true[v] - 1) for v in true}
+                off = {v: 100 * (found.layers[v].to_numpy() / true[v] - 1) for v in true}
                 both = np.abs(np.r_[off["vp"], off["vs"]])
-                e = errors(running.origins(out), events, case.to_xy)
+                e = errors(running.origins(found.catalog), events, case.to_xy)
                 rows.append(dict(
-                    earth=earth, draw=draw, first=name, run=run, sum=running.total(model, first, late, fit, own, extra),
+                    earth=earth, draw=draw, first=name, run=run, sum=running.total(found, first, own, extra),
                     p_unexplained=row["p_unexplained"], s_unexplained=row["s_unexplained"], median_off=np.median(both), largest_off=both.max(),
                     depth_median=e.depth_error.abs().median(), depth_shift=e.depth_error.median(), warnings=row["warnings"],
                     **{f"{v}_{i + 1}": x for v in off for i, x in enumerate(off[v])}))
