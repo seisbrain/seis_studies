@@ -18,7 +18,8 @@ inputs seis's run used, a like-for-like check:
   (oct-tree, EDT_OT_WT, LOCGAU, LOCGAU2...). seis's locator is also run on Grid2Time's grids.
 
 Writes results/oracle_locations.csv (per program, picks, event and comparison) and
-results/oracle_locations.json.
+results/oracle_locations.json; results/oracle_start_depths.csv has the original from trial depths up
+to 100 m away, to show how much its own results move.
 """
 
 from pathlib import Path
@@ -320,7 +321,8 @@ def compare_grids(work, original_grids):
 
 
 # --- Runs -----------------------------------------------------------------------------------------
-rows, arrivals, pick_times, report = [], [], [], {"hypoinverse": {}, "nonlinloc": {}}
+START_DEPTHS = (4900, 4950, 4990, 5000, 5010, 5050, 5100)
+rows, arrivals, pick_times, starts, report = [], [], [], [], {"hypoinverse": {}, "nonlinloc": {}}
 ids = list(selected)
 with tempfile.TemporaryDirectory() as tmp:
     for phases in ("P", "PS"):
@@ -338,6 +340,14 @@ with tempfile.TemporaryDirectory() as tmp:
                 wd = Path(tmp) / f"hyp-{phases}-{n}"
                 wd.mkdir()
                 orig_h += hypoinverse_locate(one, inv, layers, workdir=wd, **settings)
+                # the original's own spread: the same event from trial depths up to 100 m away
+                for trial in START_DEPTHS:
+                    wd1 = wd / str(trial)
+                    wd1.mkdir()
+                    o = hypo.origin_table(hypoinverse_locate(one, inv, layers, workdir=wd1, start_from="station",
+                                                             trial_depth=trial)).iloc[0]
+                    starts.append(dict(phases=phases, event_id=str(event.resource_id), trial_depth=trial, latitude=o.latitude,
+                                       longitude=o.longitude, depth=o.depth, depth_datum=o.depth_datum, remark=o.remark))
                 if O0:  # the same run with hyp2000 built at -O0: the same files?
                     os.environ["SEIS_BIN_DIR"] = str(O0)
                     wd0 = Path(tmp) / f"hyp0-{phases}-{n}"
@@ -415,6 +425,7 @@ for (name, phases), g in table.groupby(["program", "phases"]):
 cmp = pd.DataFrame(cmp)
 table.to_csv(OUT / "oracle_locations.csv", index=False)
 cmp.to_csv(OUT / "oracle_comparison.csv", index=False)
+pd.DataFrame(starts).to_csv(OUT / "oracle_start_depths.csv", index=False)
 
 # The study's summary table and acceptance from each run
 summary = []
@@ -539,8 +550,15 @@ report["tolerances"] += [dict(criterion=f"NonLinLoc, {k}: used phases", toleranc
     (g.used_seis == g.used_other).sum()), met=bool((g.used_seis == g.used_other).all()))
     for k, g in (("seis on the original's grids", on_theirs), ("seis's own grids", own))]
 met = {t["criterion"]: t["met"] for t in report["tolerances"] if t["criterion"].startswith("NonLinLoc")}
+# Hypoinverse: the datum is a documented deviation (PORTING.md, "Layers below sea level begin at the
+# depth datum of the start") where the legacy mode, which has the original's rule, has its datum
+legacy_datum = hyp[hyp.run == "seis, legacy mode"].datum - hyp[hyp.run == "original"].datum
+report["hypoinverse"]["legacy_largest_datum_difference_m"] = float(legacy_datum.abs().max())
+accepted = (per_event.within | per_event.diverged).all()
 report["verdicts"] = dict(
-    hypoinverse="agrees within tolerance" if (per_event.within | per_event.diverged).all() else "differs: not explained",
+    hypoinverse="differs: not explained" if not accepted else "agrees within tolerance"
+    if (per_event.datum_m <= TOL["datum_m"]).all() else "differs: documented deviation"
+    if legacy_datum.abs().max() == 0 else "differs: not explained",
     # a documented deviation (PORTING.md, deviation 1: seis's own travel-time solver) where seis's
     # locator on the original's grids meets every tolerance
     nonlinloc="agrees within tolerance" if all(met.values()) else "differs: documented deviation"
