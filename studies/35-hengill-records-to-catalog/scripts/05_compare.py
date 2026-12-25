@@ -63,9 +63,9 @@ def distances(a, b):
 STEPS = ["too few of the operator's own", "too few of them found", "association", "misplaced", "not relocated", "left"]
 days, ways, losses, sizes, places, relocated, by_picks, kept = [], [], [], [], [], [], [], {}
 for day in DAYS:
-    theirs, picks = operator(day)
+    theirs, every = operator(day)
     have = {f.split(".")[1] for f in r.files(day)}
-    picks = picks[picks.station.isin(have)].reset_index(drop=True)
+    picks = every[every.station.isin(have)].reset_index(drop=True)
     second = located("operator's events")[day]
     yardstick = r.origins(second["located"]).set_index("event_id").loc[theirs.event_id].reset_index()
     bins = pd.cut(theirs.magnitude, MAGNITUDES, right=False, labels=NAMES)
@@ -73,7 +73,8 @@ for day in DAYS:
     days.append({"day": day, "stations_with_records": len(have), "events_of_the_operator": len(theirs),
                  "within_1_km_of_the_median_epicentre": count(middle <= 1000),
                  "their_median_depth_km": theirs.depth[middle <= 1000].median() / 1000,
-                 "least_time_between_events_s": theirs.time.diff().dt.total_seconds().min()})
+                 "least_time_between_events_s": theirs.time.diff().dt.total_seconds().min(),
+                 "picks_of_the_operator": len(every), "of_these_by_hand": count(every.evaluation_mode == "manual")})
 
     for way in [*WAYS, "operator's picks, defaults", "operator's picks"]:
         out = located(way)[day]
