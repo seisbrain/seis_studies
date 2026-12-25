@@ -9,7 +9,7 @@ synthetic: true
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`7b33ba5`](https://github.com/seisbrain/seis/commit/7b33ba50f331f06ae796c0f90014bcf1226708f7) on 23 December 2026, and is shown as it came out. What it met in seis is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`e56d6aa`](https://github.com/seisbrain/seis/commit/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c) on 25 December 2026, and is shown as it came out. What it met in seis is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/24-synthetic-profile/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/24-synthetic-profile/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/data/SOURCE.md).
@@ -127,9 +127,9 @@ The numbers are those of the sections below, whose callouts compare them with ot
 : The picked phase velocities against the true ones ([`results/curve_accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/curve_accuracy.csv)). {#tbl-curves}
 
 - **The dead and the noisy sensor** did no harm that shows.
-- **Noise from one side.** The waves cross the line at an angle, so they run along it faster than they are. Waves 25° off the line, the nearest here, would read 10 % too fast. More hours do not help: an hour gave 13 and 14 % too.
+- **Noise from one side.** The waves cross the line at an angle, so they run along it faster than they are. Waves 25° off the line, the nearest here, would read 10 % too fast. More hours do not help: an hour gave 13 and 14 % too. `pick_dispersion` warned of another curve at least half as high (`PoorFitWarning`) for 7 of the 10 days at the first site, but for 8 of 10 days of good noise there too, and for none at the second ([`results/measured.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/measured.csv)).
 - **With sources near the line too,** an hour gave a curve in only 7 and 9 of 10 draws. A day is as good as from far sources.
-- **Soft under stiff.** Above 17 Hz the higher modes are stronger in the shots than the lowest. The picker stops there, as it should.
+- **Soft under stiff.** Above 17 Hz the higher modes are stronger in the shots than the lowest. The picker stops there, as it should, and warned of another curve in all 10 draws.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — seis's own method; swprocess as a second opinion
@@ -188,7 +188,7 @@ So run two start models: where they differ by more than their errors together, o
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: srfdis96 of CPS 3.30 — differs: documented deviation
 
-The curves of 24 models, made from the profiles of the first draw with their last layer going on for ever (720 velocities): 687 are those of the original within 0.001 %, and 33 differ by up to 44 % ([`results/oracle_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/oracle_models.csv)). There `srfdis96`, which looks for modes in steps of 5 m/s, misses the two lowest, as both lie within one step, and gives the next. With steps of 0.25 m/s all 720 agree within 0.001 %. seis finds such modes ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-surface/PORTING.md)). All 33 are profiles from the exact curve over the soft layer. The true curves of this study are computed with the fine steps.
+The curves of 24 models, made from the profiles of the first draw with their last layer going on for ever (720 velocities): 687 are those of the original within 0.001 %, and 33 differ by up to 44 % ([`results/oracle_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/oracle_models.csv)). There `srfdis96`, which looks for modes in steps of 5 m/s, misses the two lowest, as both lie within one step, and gives the next. With steps of 0.25 m/s all 720 agree within 0.001 %. seis finds such modes ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-surface/PORTING.md)). All 33 are profiles from the exact curve over the soft layer. The true curves of this study are computed with the fine steps.
 
 The inversion is not a port of the original's `surf96`, whose results depend on the damping and on when one stops; it is compared with the truth alone.
 :::
@@ -219,7 +219,7 @@ On soil the group velocity changes strongly from one period to the next: from 19
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: sacmft96 of CPS 3.30 — differs: documented deviation
 
-`sacmft96` gives a velocity at each of its periods and leaves the choice to the user; for the ten records above, 163 of its 255 velocities are within 5 % of the truth, and the worst is 186 % off. seis gives 6, of which 3 are. seis ends a curve where the squared width of the envelope is more than 30 % off that of a single wave ([its documentation](https://seisbrain.github.io/seis/about/surface.html#measuring-a-curve)). The experiment: with that rule switched off, seis gives 40 velocities for the eight clean blows in place of 6, and 21 are within 5 %. So the rule is the cause, and it does keep wrong ones out ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/oracle_summary.csv)).
+`sacmft96` gives a velocity at each of its periods and leaves the choice to the user; for the ten records above, 163 of its 255 velocities are within 5 % of the truth, and the worst is 186 % off. seis gives 6, of which 3 are. seis ends a curve where the squared width of the envelope is more than 30 % off that of a single wave ([its documentation](https://seisbrain.github.io/seis/about/surface.html#measuring-a-curve)). The experiment: with that rule switched off, seis gives 41 velocities for the eight clean blows in place of 6, and 20 are within 5 %. So the rule is the cause, and it does keep wrong ones out ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/24-synthetic-profile/results/oracle_summary.csv)).
 
 NoisePy 0.9.93 [3], a second opinion, on the two days of noise: 19 of 38 group velocities within 5 % at the first site, 3 of 23 at the second.
 :::
@@ -235,7 +235,7 @@ From this study's numbers alone, for ground like this:
 | You want one number, such as the mean of the top 30 m | Shots and noise together: within 2 % here. |
 | You want the velocity of one layer | Expect 6 to 15 % off, or 40 % and more where shots alone meet a soft layer under a stiff one. State seis's error, 25 to 35 %. |
 | There may be a soft layer under a stiff one | Do not rely on shots alone. Run the inversion from two start models. |
-| A `PoorFitWarning` comes | Do not use the profile: 34 of the 37 with one had a median layer more than 20 % off. Try a start model with faster ground at the bottom. |
+| `invert_dispersion` gives a `PoorFitWarning` | Do not use the profile: 34 of the 37 with one had a median layer more than 20 % off. Try a start model with faster ground at the bottom. |
 | All the noise may come from one side, such as a road or a coast | Do not trust the curve: no warning tells, and a longer record does not help. |
 | You have only two stations on soil | Expect next to nothing from `measure_dispersion`, even with a good model. |
 
@@ -261,8 +261,8 @@ Each row repeats a number of sections 3 to 5, whose callouts compare them with o
 
 ### Friction
 
-- `measure_dispersion` gives next to nothing on soil ([section 5](#pair)). Since this study its guide says so and advises a line of sensors. Where no period has a velocity, its warning gives the reason, such as "beyond one whose envelope is not that of one wave".
+- `measure_dispersion` gives next to nothing on soil ([section 5](#pair)). Its guide says that it is for the crust, and advises a line of sensors. A period that it leaves out has no row, and only where none is left does a `DataSkippedWarning` say why.
+- A blow at a known distance from one station needs made-up places: `measure_dispersion` wants the latitudes and longitudes of both, and takes a `distance` for correlations alone.
 - `invert_dispersion` needs a start model, and there is no function that makes one from the curve. Both that the study uses had to be written from the documentation.
-- The recipe for the start model's density, `density_from_vp(vp_from_vs(vs))`, warns for all soft soil: "vp outside 1500 to 8500 m/s".
 
 {{< study-footer >}}
