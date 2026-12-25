@@ -6,7 +6,7 @@ seis.pick.model_pick hands seis's records to the classify of the SeisBench model
 its picks into a pick table. The oracle is SeisBench alone, as its documentation runs it: the records
 read by ObsPy (obspy.read), the same PhaseNet weights from the same cache, and model.classify with the
 same arguments. The seis step (scripts/01_picks.py) is rerun first and must reproduce
-results/picks.csv. Then the analyst picks are matched to SeisBench's picks as scripts/03_compare.py
+results/picks.csv. Then the network's picks are matched to SeisBench's picks as scripts/03_compare.py
 matches them to seis's.
 """
 
@@ -80,15 +80,15 @@ def match(left, right, tolerance):
 
 def pick_stats(auto):
     ref = sio.read_events(STUDY / "data/lahabra-pipeline/scsn_events.xml")
-    analyst = ref.picks[ref.picks.station.isin(auto.station) & (ref.picks.network == "CI")]
+    scsn_picks = ref.picks[ref.picks.station.isin(auto.station) & (ref.picks.network == "CI")]
     rows = []
-    for (sta, phase), g in analyst.groupby(["station", "phase_hint"]):
+    for (sta, phase), g in scsn_picks.groupby(["station", "phase_hint"]):
         possible = auto[(auto.station == sta) & (auto.phase_hint == phase)]
         rows.extend(dict(phase=phase, difference=d) for _, _, d in match(g, possible, 0.5))
     pairs = pd.DataFrame(rows)
     out = {}
     for phase, g in pairs.groupby("phase"):
-        n = int((analyst.phase_hint == phase).sum())
+        n = int((scsn_picks.phase_hint == phase).sum())
         out[phase] = dict(total=n, matched=len(g), automatic=int((auto.phase_hint == phase).sum()),
                           recall=len(g) / n, median_abs=float(g.difference.abs().median()))
     return out

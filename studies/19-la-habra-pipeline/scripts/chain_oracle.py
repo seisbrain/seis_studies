@@ -56,6 +56,10 @@ class Associators:
     # Between the nodes of the file (km): PyOcto moves each interface up to a node, and with seis's 1 km
     # between them its times would be too short.
     DELTA = 0.1
+    # How far each slice of time reaches back (s): what `octo.associate` takes for these picks, stations and
+    # model, the longest S travel time in the search volume and its `tolerance` (43_oracle_catalog.py checks
+    # that with this value it gives the study's events).
+    TIME_BEFORE = 38.428
 
     def __init__(self, picks, inventory, model, workdir, *, depth_max, min_picks, min_p_picks, min_s_picks):
         self.picks = picks.reset_index(drop=True)
@@ -80,7 +84,7 @@ class Associators:
         self.surface = {f"surface_{w}_velocity": float(surface[f"v{w}"]) / 1000 for w in "ps"}
         self.path = Path(workdir) / "table"
         compat.VelocityModel1D.create_model(steps, self.DELTA, reach, bottom + 2 * self.MARGIN, self.path)
-        self.settings = dict(limits, zlim=(0.0, bottom), time_before=float(np.hypot(reach, bottom) / rows.vs.min()),
+        self.settings = dict(limits, zlim=(0.0, bottom), time_before=self.TIME_BEFORE,
                              n_picks=min_picks, n_p_picks=min_p_picks, n_s_picks=min_s_picks, n_p_and_s_picks=0)
 
     def _run(self, module, **mode):

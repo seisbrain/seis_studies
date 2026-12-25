@@ -34,16 +34,17 @@ def match(left, right, tolerance):
 
 ref = sio.read_events(DATA / "scsn_events.xml")
 auto = pd.read_csv(OUT / "picks.csv", parse_dates=["time"])
-analyst = ref.picks[ref.picks.station.isin(auto.station) & (ref.picks.network == "CI")]
+scsn_picks = ref.picks[ref.picks.station.isin(auto.station) & (ref.picks.network == "CI")]
 rows = []
-for (sta, phase), g in analyst.groupby(["station", "phase_hint"]):
+for (sta, phase), g in scsn_picks.groupby(["station", "phase_hint"]):
     possible = auto[(auto.station == sta) & (auto.phase_hint == phase)]
     for i, j, d in match(g, possible, 0.5):
         rows.append(
             dict(
                 station=sta,
                 phase=phase,
-                analyst=analyst.at[i, "time"],
+                scsn=scsn_picks.at[i, "time"],
+                scsn_mode=scsn_picks.at[i, "evaluation_mode"],
                 automatic=auto.at[j, "time"],
                 difference=d,
             )
@@ -52,7 +53,7 @@ pairs = pd.DataFrame(rows)
 pairs.to_csv(OUT / "paired_picks.csv", index=False)
 stats = {}
 for phase, g in pairs.groupby("phase"):
-    n = int((analyst.phase_hint == phase).sum())
+    n = int((scsn_picks.phase_hint == phase).sum())
     stats[phase] = dict(
         total=n,
         matched=len(g),
@@ -60,6 +61,11 @@ for phase, g in pairs.groupby("phase"):
         recall=len(g) / n,
         median_abs=g.difference.abs().median(),
     )
+
+# Who made the network's picks: people ("manual") or a program ("automatic").
+stats["scsn_picks"] = {
+    f"{phase}, {mode}": dict(total=len(g), matched=int(((pairs.phase == phase) & (pairs.scsn_mode == mode)).sum()))
+    for (phase, mode), g in scsn_picks.groupby(["phase_hint", "evaluation_mode"])}
 
 xyz = ["latitude", "longitude", "depth"]
 o = ref.origins.query("preferred")[["event_id", "time", *xyz]].merge(

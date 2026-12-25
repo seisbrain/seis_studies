@@ -1,15 +1,15 @@
 {
   "association": {
     "default": {
-      "seis_events": 143,
-      "oracle_events": 143,
-      "same_picks": 143,
-      "seis_assignments": 2971,
-      "oracle_assignments": 2971,
+      "seis_events": 146,
+      "oracle_events": 146,
+      "same_picks": 145,
+      "seis_assignments": 2992,
+      "oracle_assignments": 2997,
       "time": 0.0,
       "horizontal": 0.0,
       "depth": 0.0,
-      "identical": 143,
+      "identical": 145,
       "residual": 0.0,
       "limits": {
         "event count": {
@@ -38,23 +38,23 @@
           "met": true
         },
         "events with the same picks": {
-          "tolerance": 135.85,
-          "observed": 143,
+          "tolerance": 138.7,
+          "observed": 145,
           "met": true
         }
       },
-      "verdict": "identical"
+      "verdict": "agrees within tolerance"
     },
     "legacy_pyocto": {
-      "seis_events": 143,
-      "oracle_events": 143,
-      "same_picks": 143,
-      "seis_assignments": 2971,
-      "oracle_assignments": 2971,
+      "seis_events": 146,
+      "oracle_events": 146,
+      "same_picks": 146,
+      "seis_assignments": 2997,
+      "oracle_assignments": 2997,
       "time": 0.0,
       "horizontal": 0.0,
       "depth": 0.0,
-      "identical": 143,
+      "identical": 146,
       "residual": 0.0,
       "limits": {
         "event count": {
@@ -83,57 +83,87 @@
           "met": true
         },
         "events with the same picks": {
-          "tolerance": 143,
-          "observed": 143,
+          "tolerance": 146,
+          "observed": 146,
           "met": true
         }
       },
       "verdict": "identical"
     },
-    "stations": 16,
-    "picks": 5178,
-    "time_before": 38.42801533128877
-  },
-  "location": {
-    "events": 143,
-    "seis's own inputs, default": {
-      "events": 143,
-      "located_by_both": 143,
-      "events_within": 98,
-      "origins_within": 106,
-      "origins_as_printed": 1,
-      "events_beyond": {
-        "located": 0,
-        "horizontal": 30,
-        "depth": 27,
-        "time": 15,
-        "rms": 8,
-        "gap": 11,
-        "error": 15,
-        "residual": 24,
-        "weight": 20,
-        "distance": 21,
-        "azimuth": 16,
-        "takeoff": 17
-      },
+    "study": {
+      "seis_events": 144,
+      "oracle_events": 146,
+      "same_picks": 125,
       "largest": {
-        "horizontal": 1115.8365306882647,
-        "depth": 3612.002611316615,
-        "time": 0.210829,
-        "rms": 0.11372609914860243,
-        "gap": 6.30993383384498,
-        "error": 23869.382418222416,
-        "residual": 0.7660852001545496,
-        "weight": 1.0288438748570743,
-        "distance": 1102.60933857523,
-        "azimuth": 36.09530040113435,
-        "takeoff": 24.12579870698633
+        "time": 0.354877427,
+        "horizontal": 2847.0241930906445,
+        "depth": 3125.0
       },
       "median": {
-        "horizontal": 24.9469920358239,
-        "depth": 21.56676737546877,
-        "time": 0.006966,
-        "rms": 0.002743158166676418
+        "time": 0.049167740000000015,
+        "horizontal": 0.0,
+        "depth": 0.0
+      }
+    },
+    "study_with_fine_nodes": {
+      "seis_events": 145,
+      "oracle_events": 146,
+      "same_picks": 140,
+      "largest": {
+        "time": 0.272359952,
+        "horizontal": 1295.1115012877083,
+        "depth": 1562.5
+      },
+      "median": {
+        "time": 0.006768707499999971,
+        "horizontal": 0.0,
+        "depth": 0.0
+      }
+    },
+    "stations": 16,
+    "picks": 5178,
+    "time_before": 38.428
+  },
+  "location": {
+    "events": 144,
+    "seis's own inputs, default": {
+      "events": 144,
+      "located_by_both": 144,
+      "events_within": 1,
+      "origins_within": 1,
+      "origins_as_printed": 0,
+      "events_beyond": {
+        "located": 0,
+        "horizontal": 125,
+        "depth": 61,
+        "time": 122,
+        "rms": 34,
+        "gap": 41,
+        "error": 40,
+        "residual": 85,
+        "weight": 51,
+        "distance": 104,
+        "azimuth": 60,
+        "takeoff": 56
+      },
+      "largest": {
+        "horizontal": 1625.3071195520529,
+        "depth": 3969.485057875685,
+        "time": 0.64406336,
+        "rms": 0.1699503023032506,
+        "gap": 74.86380525958833,
+        "error": 27873.32138383021,
+        "residual": 0.6798963417683885,
+        "weight": 1.03,
+        "distance": 1579.5324443395257,
+        "azimuth": 94.63017214856285,
+        "takeoff": 28.15825255575352
+      },
+      "median": {
+        "horizontal": 109.26202636493426,
+        "depth": 74.45572570314471,
+        "time": 0.02756671999999999,
+        "rms": 0.005581821642951387
       },
       "tolerance": {
         "horizontal": 50.0,
@@ -149,49 +179,49 @@
         "takeoff": 2.0
       },
       "weight_tolerance_on_the_residual_taper": 0.04,
-      "arrivals": 2971,
-      "flips": 26,
-      "flips_tolerance": 59.42,
-      "verdict": "none: not the original's input (its phase cards hold 0.01 s, and its trials and model are rounded)"
+      "arrivals": 2981,
+      "flips": 85,
+      "flips_tolerance": 59.620000000000005,
+      "verdict": "none: not the original's input (its phase cards hold 0.01 s, its trials and model are rounded, and its model begins at the stations, not at sea level)"
     },
     "every input as Hypoinverse read it, default": {
-      "events": 143,
-      "located_by_both": 143,
-      "events_within": 98,
+      "events": 144,
+      "located_by_both": 144,
+      "events_within": 97,
       "origins_within": 107,
       "origins_as_printed": 3,
       "events_beyond": {
         "located": 0,
-        "horizontal": 26,
-        "depth": 27,
+        "horizontal": 25,
+        "depth": 29,
         "time": 16,
         "rms": 7,
-        "gap": 10,
+        "gap": 9,
         "error": 16,
         "residual": 24,
         "weight": 21,
-        "distance": 19,
-        "azimuth": 17,
-        "takeoff": 17
+        "distance": 18,
+        "azimuth": 16,
+        "takeoff": 18
       },
       "largest": {
-        "horizontal": 1117.0640013881882,
-        "depth": 3714.972682142481,
-        "time": 0.216142,
-        "rms": 0.11314419108630028,
-        "gap": 6.317496763598513,
+        "horizontal": 1060.4791601047632,
+        "depth": 3716.9386037219065,
+        "time": 0.21618483200000005,
+        "rms": 0.11905392788585012,
+        "gap": 3.6168498486683234,
         "error": 37814.13850332061,
-        "residual": 0.7866404354875466,
-        "weight": 1.0283397500609088,
-        "distance": 1103.8272245790654,
-        "azimuth": 37.526250549954284,
-        "takeoff": 24.106011717343335
+        "residual": 0.7871187449274945,
+        "weight": 1.028339750060856,
+        "distance": 1070.4132792312096,
+        "azimuth": 37.6482131189822,
+        "takeoff": 24.106011717342554
       },
       "median": {
-        "horizontal": 25.1712253658761,
-        "depth": 21.540144034491277,
-        "time": 0.005259,
-        "rms": 0.0024822852239196336
+        "horizontal": 25.344388845046957,
+        "depth": 23.1425435627732,
+        "time": 0.0052666239999999975,
+        "rms": 0.0024755131111617867
       },
       "tolerance": {
         "horizontal": 50.0,
@@ -207,49 +237,49 @@
         "takeoff": 2.0
       },
       "weight_tolerance_on_the_residual_taper": 0.04,
-      "arrivals": 2971,
+      "arrivals": 2981,
       "flips": 25,
-      "flips_tolerance": 59.42,
+      "flips_tolerance": 59.620000000000005,
       "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff)"
     },
     "every input as Hypoinverse read it, legacy": {
-      "events": 143,
-      "located_by_both": 143,
-      "events_within": 112,
-      "origins_within": 131,
-      "origins_as_printed": 66,
+      "events": 144,
+      "located_by_both": 144,
+      "events_within": 111,
+      "origins_within": 130,
+      "origins_as_printed": 65,
       "events_beyond": {
         "located": 0,
-        "horizontal": 8,
-        "depth": 9,
+        "horizontal": 10,
+        "depth": 11,
         "time": 6,
-        "rms": 1,
-        "gap": 1,
-        "error": 7,
-        "residual": 9,
-        "weight": 19,
-        "distance": 7,
+        "rms": 2,
+        "gap": 2,
+        "error": 8,
+        "residual": 10,
+        "weight": 20,
+        "distance": 8,
         "azimuth": 3,
-        "takeoff": 7
+        "takeoff": 9
       },
       "largest": {
-        "horizontal": 293.101935049216,
+        "horizontal": 485.76084207217906,
         "depth": 1320.4484850845784,
-        "time": 0.049271,
-        "rms": 0.014609160771322183,
+        "time": 0.16296512,
+        "rms": 0.0952552785100359,
         "gap": 2.0,
         "error": 1918.978299688897,
         "residual": 0.3007290432695279,
-        "weight": 0.30190649281774207,
-        "distance": 270.4578075829825,
+        "weight": 0.5304455867407254,
+        "distance": 520.616033828903,
         "azimuth": 6.0,
         "takeoff": 18.730141869249678
       },
       "median": {
-        "horizontal": 8.40932604086175,
-        "depth": 4.570029754782809,
-        "time": 0.002616,
-        "rms": 0.0027136559585582143
+        "horizontal": 8.924399690248148,
+        "depth": 4.743281541770557,
+        "time": 0.002685439999999999,
+        "rms": 0.002683289483952113
       },
       "tolerance": {
         "horizontal": 50.0,
@@ -265,17 +295,17 @@
         "takeoff": 2.0
       },
       "weight_tolerance_on_the_residual_taper": 0.02,
-      "arrivals": 2971,
-      "flips": 16,
-      "flips_tolerance": 59.42,
+      "arrivals": 2981,
+      "flips": 13,
+      "flips_tolerance": 59.620000000000005,
       "verdict": "differs: not explained (beyond the oracle test's limits in horizontal, depth, time, rms, gap, error, residual, weight, distance, azimuth, takeoff)"
     },
     "every input as Hypoinverse read it, legacy, against the original in double precision": {
-      "events": 143,
-      "located_by_both": 143,
-      "events_within": 142,
-      "origins_within": 143,
-      "origins_as_printed": 141,
+      "events": 144,
+      "located_by_both": 144,
+      "events_within": 143,
+      "origins_within": 144,
+      "origins_as_printed": 142,
       "events_beyond": {
         "located": 0,
         "horizontal": 0,
@@ -293,7 +323,7 @@
       "largest": {
         "horizontal": 19.65653303777184,
         "depth": 53.690447533341285,
-        "time": 0.00621,
+        "time": 0.006210175999999956,
         "rms": 0.00499939334488228,
         "gap": 0.0,
         "error": 17.436644859081298,
@@ -304,10 +334,10 @@
         "takeoff": 1.0619672842035328
       },
       "median": {
-        "horizontal": 6.519711999911941,
-        "depth": 2.4096346904152597,
-        "time": 0.002413,
-        "rms": 0.002699133881563884
+        "horizontal": 6.529306728201703,
+        "depth": 2.497379526140776,
+        "time": 0.002511936000000027,
+        "rms": 0.0026223123156033507
       },
       "tolerance": {
         "horizontal": 50.0,
@@ -323,22 +353,27 @@
         "takeoff": 2.0
       },
       "weight_tolerance_on_the_residual_taper": 0.02,
-      "arrivals": 2971,
-      "flips": 0,
-      "flips_tolerance": 59.42,
+      "arrivals": 2981,
+      "flips": 1,
+      "flips_tolerance": 59.620000000000005,
       "verdict": "differs: not explained (beyond the oracle test's limits in weight)"
     },
     "explained": {
-      "events": 143,
-      "within_default": 98,
-      "within_legacy": 112,
-      "within_legacy_double_precision": 142,
-      "traced": {
-        "smi:local/seis/octo/event/c5962a5a5205f198": "iteration 6, S at PLS: 11.29999988 s in seis, 11.30 s in the original in double precision"
+      "events": 144,
+      "within_default": 97,
+      "within_legacy": 111,
+      "within_legacy_double_precision": 143,
+      "within_from_moved_starts": {
+        "smi:local/seis/octo/event/c5962a5a5205f198": {
+          "time": "2014-03-29 04:18:55",
+          "starts": 20,
+          "moved_up_to_m": 0.01,
+          "within": 9
+        }
       },
       "not_explained": []
     },
-    "verdict": "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in default mode, in legacy mode, or in legacy mode against the original in double precision; in 1 the iterations part at a time next to a hundredth of a second)",
+    "verdict": "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in default mode, in legacy mode, or in legacy mode against the original in double precision; 1 only from some of the starts moved by up to 0.01 m)",
     "rebuild_check": {
       "model": "the study's model cut to its top 20 layers",
       "builds": [
@@ -348,151 +383,151 @@
       ],
       "same_archive": true,
       "archive": {
-        "sha256": "6683caa61813d8a0b3e6242f7a0af5e065039ab65bca8fabe0f4904d08fa5d94",
-        "bytes": 236192
+        "sha256": "13b231945410350c23931290206958f77193f8ce1ea11cd14cc27c5c36cb2f62",
+        "bytes": 237413
       },
       "binary_sha256": {
-        "reference": "133d2655e8636b8efe577e544c08ca2679e42b983f31c7dc9ea188097aa2f0ff",
-        "nlyr20": "c572537796bcfc723e865b82e66c6ecdb9a785d6052e56fe2de8becf7182e793",
-        "nlyr64": "e36fdedc5b1ce8738d3212962ff94704f76952db81e17fd085f8fa0b5a92b855"
+        "reference": "c18cd4eaae5cfb6b46d1fd2cfab25df5e551c235322dd20d9a917b2f1d3df855",
+        "nlyr20": "47a163fc15be78316e456c947134ee811f6aebe218e2ad580c0b85bda607855c",
+        "nlyr64": "c667e0655b98824374442133e9036143b4dd30381097cbebde32dced147373ed"
       },
-      "compiler": "GNU Fortran (conda-forge gcc 15.3.0-8) 15.3.0"
+      "compiler": "GNU Fortran (conda-forge gcc 16.2.0-10) 16.2.0"
     }
   },
   "relocation": {
     "original": {
-      "events": 143,
-      "seis_relocated": 104,
-      "oracle_relocated": 104,
+      "events": 144,
+      "seis_relocated": 109,
+      "oracle_relocated": 108,
       "same_relocated": 143,
-      "largest_horizontal_m": 65.55237656542792,
-      "largest_vertical_m": 105.85594139313616,
-      "largest_horizontal_relocated_m": 65.55237656542792,
-      "largest_vertical_relocated_m": 105.85594139313616,
-      "median_horizontal_relocated_m": 7.824328221269408,
-      "median_vertical_relocated_m": 3.774974529676001,
-      "same_printed_position": 45,
+      "largest_horizontal_m": 1328.1944254963905,
+      "largest_vertical_m": 1247.2101775299052,
+      "largest_horizontal_relocated_m": 1328.1944254963905,
+      "largest_vertical_relocated_m": 383.81030853999255,
+      "median_horizontal_relocated_m": 23.705232931659904,
+      "median_vertical_relocated_m": 21.97141110196162,
+      "same_printed_position": 41,
       "percentiles": {
         "p50": {
-          "horizontal_m": 6.735202216166189,
-          "vertical_m": 1.9999999999988916
+          "horizontal_m": 20.35247621328783,
+          "vertical_m": 19.999999999999574
         },
         "p90": {
-          "horizontal_m": 16.76463565463431,
-          "vertical_m": 12.9999999999999
+          "horizontal_m": 33.29930029183886,
+          "vertical_m": 41.999999999999815
         },
         "p99": {
-          "horizontal_m": 54.4677228827943,
-          "vertical_m": 35.99999999999959
+          "horizontal_m": 1093.7810781932585,
+          "vertical_m": 384.00000000000034
         }
       },
-      "within_one_printed_digit": 45,
+      "within_one_printed_digit": 41,
       "limits": {
         "p50 horizontal, m": {
           "tolerance": 1.5,
-          "observed": 6.735202216166189,
+          "observed": 20.35247621328783,
           "met": false
         },
         "p50 vertical, m": {
           "tolerance": 1.5,
-          "observed": 1.9999999999988916,
+          "observed": 19.999999999999574,
           "met": false
         },
         "p90 horizontal, m": {
           "tolerance": 30.0,
-          "observed": 16.76463565463431,
-          "met": true
+          "observed": 33.29930029183886,
+          "met": false
         },
         "p90 vertical, m": {
           "tolerance": 60.0,
-          "observed": 12.9999999999999,
+          "observed": 41.999999999999815,
           "met": true
         },
         "p99 horizontal, m": {
           "tolerance": 75.0,
-          "observed": 54.4677228827943,
-          "met": true
+          "observed": 1093.7810781932585,
+          "met": false
         },
         "p99 vertical, m": {
           "tolerance": 600.0,
-          "observed": 35.99999999999959,
+          "observed": 384.00000000000034,
           "met": true
         },
         "relocated differently, %": {
           "tolerance": 0.5,
-          "observed": 0.0,
-          "met": true
+          "observed": 0.6944444444444444,
+          "met": false
         }
       }
     },
     "original in double precision": {
-      "events": 143,
-      "seis_relocated": 104,
-      "oracle_relocated": 104,
+      "events": 144,
+      "seis_relocated": 109,
+      "oracle_relocated": 110,
       "same_relocated": 143,
-      "largest_horizontal_m": 1564.9103484220382,
-      "largest_vertical_m": 428.71518604353696,
-      "largest_horizontal_relocated_m": 1564.9103484220382,
-      "largest_vertical_relocated_m": 428.71518604353696,
-      "median_horizontal_relocated_m": 19.24652860914725,
-      "median_vertical_relocated_m": 2.6565205848824007,
-      "same_printed_position": 47,
+      "largest_horizontal_m": 1996.475670223126,
+      "largest_vertical_m": 1847.0398641853808,
+      "largest_horizontal_relocated_m": 1303.2826489498098,
+      "largest_vertical_relocated_m": 419.81030853999255,
+      "median_horizontal_relocated_m": 25.058852287048985,
+      "median_vertical_relocated_m": 4.130589858415988,
+      "same_printed_position": 80,
       "percentiles": {
         "p50": {
-          "horizontal_m": 8.111888310200918,
-          "vertical_m": 1.9999999999997797
+          "horizontal_m": 0.0,
+          "vertical_m": 0.0
         },
         "p90": {
-          "horizontal_m": 34.528455052714875,
-          "vertical_m": 9.999999999999787
+          "horizontal_m": 56.265778483637725,
+          "vertical_m": 43.00000000000015
         },
         "p99": {
-          "horizontal_m": 73.59700655619623,
-          "vertical_m": 81.99999999999986
+          "horizontal_m": 1305.8901322872264,
+          "vertical_m": 419.99999999999994
         }
       },
-      "within_one_printed_digit": 47
+      "within_one_printed_digit": 86
     },
     "original, seis given its rounded model": {
-      "events": 143,
-      "seis_relocated": 104,
-      "oracle_relocated": 104,
-      "same_relocated": 143,
-      "largest_horizontal_m": 1566.9156276635379,
-      "largest_vertical_m": 415.2604323567284,
-      "largest_horizontal_relocated_m": 1566.9156276635379,
-      "largest_vertical_relocated_m": 415.2604323567284,
-      "median_horizontal_relocated_m": 7.738695047096158,
-      "median_vertical_relocated_m": 1.1662018685324256,
-      "same_printed_position": 89,
+      "events": 144,
+      "seis_relocated": 110,
+      "oracle_relocated": 108,
+      "same_relocated": 142,
+      "largest_horizontal_m": 1995.991237953474,
+      "largest_vertical_m": 1847.4246288784598,
+      "largest_horizontal_relocated_m": 70.14235192126742,
+      "largest_vertical_relocated_m": 64.71004931946027,
+      "median_horizontal_relocated_m": 32.887840079889905,
+      "median_vertical_relocated_m": 32.73994075689825,
+      "same_printed_position": 40,
       "percentiles": {
         "p50": {
-          "horizontal_m": 0.0,
-          "vertical_m": 0.0
+          "horizontal_m": 31.540312460315633,
+          "vertical_m": 27.999999999998693
         },
         "p90": {
-          "horizontal_m": 37.686405381478494,
-          "vertical_m": 11.999999999999567
+          "horizontal_m": 34.205948804388164,
+          "vertical_m": 38.000000000000256
         },
         "p99": {
-          "horizontal_m": 77.66197132141163,
-          "vertical_m": 51.000000000000156
+          "horizontal_m": 1093.7810781932585,
+          "vertical_m": 1247.0
         }
       },
-      "within_one_printed_digit": 89
+      "within_one_printed_digit": 40
     },
     "original in double precision, seis given its rounded model": {
-      "events": 143,
-      "seis_relocated": 104,
-      "oracle_relocated": 104,
-      "same_relocated": 143,
-      "largest_horizontal_m": 0.7056796462347198,
-      "largest_vertical_m": 0.4955713827494037,
-      "largest_horizontal_relocated_m": 0.6716444036790942,
-      "largest_vertical_relocated_m": 0.4955713827494037,
-      "median_horizontal_relocated_m": 0.38803777206904994,
-      "median_vertical_relocated_m": 0.2264238422337712,
-      "same_printed_position": 143,
+      "events": 144,
+      "seis_relocated": 110,
+      "oracle_relocated": 110,
+      "same_relocated": 144,
+      "largest_horizontal_m": 0.7095178360512938,
+      "largest_vertical_m": 0.49611606734652014,
+      "largest_horizontal_relocated_m": 0.7095178360512938,
+      "largest_vertical_relocated_m": 0.4955538667545625,
+      "median_horizontal_relocated_m": 0.41767438048578925,
+      "median_vertical_relocated_m": 0.22220598381318268,
+      "same_printed_position": 144,
       "percentiles": {
         "p50": {
           "horizontal_m": 0.0,
@@ -507,126 +542,126 @@
           "vertical_m": 0.0
         }
       },
-      "within_one_printed_digit": 143,
+      "within_one_printed_digit": 144,
       "limits": {
         "events within one printed digit": {
-          "tolerance": 143,
-          "observed": 143,
+          "tolerance": 144,
+          "observed": 144,
           "met": true
         },
         "relocated by both or neither": {
-          "tolerance": 143,
-          "observed": 143,
+          "tolerance": 144,
+          "observed": 144,
           "met": true
         }
       }
     },
     "differential_times": {
-      "catalog": 93311,
-      "correlation": 20136,
-      "measured": 86221
+      "catalog": 94142,
+      "correlation": 20372,
+      "measured": 87009
     },
     "verdict": "differs: documented deviation (seis-growclust PORTING.md deviations 1 and 2, the original's single precision and its rounded interpolated model: with both removed every event is within one printed digit and relocated by both or neither)"
   },
   "mechanisms": {
-    "events": 143,
+    "events": 144,
     "solved": {
       "one trial": {
         "seis": [
-          53
+          54
         ],
-        "seis, legacy_hash_v12": [
-          53
+        "seis, legacy": [
+          54
         ],
         "original": [
-          53
+          54
         ]
       },
       "30 trials": {
         "seis": [
-          53
+          54
         ],
-        "seis, legacy_hash_v12": [
-          53
+        "seis, legacy": [
+          54
         ],
         "original": [
-          53
+          54
         ]
       }
     },
     "acceptable": {
       "note": "acceptable mechanisms of each event with one trial (seis, seed 0); HASH keeps a random 500 of more",
-      "events": 53,
-      "above_500": 53,
-      "min": 1398,
-      "median": 7259.0,
-      "max": 15949
+      "events": 54,
+      "above_500": 54,
+      "min": 1359,
+      "median": 6777.0,
+      "max": 23473
     },
     "one trial": {
       "seis": {
         "the original against itself": {
-          "median_rotation": 21.41068286121082,
-          "mean_rotation": 29.787668682546478,
-          "probability": 0.03398212512413109,
-          "plane_uncertainty": 1.434369414101291,
-          "grades": 6.157894736842105,
+          "median_rotation": 21.26698156527068,
+          "mean_rotation": 29.997413416995002,
+          "probability": 0.03250877192982456,
+          "plane_uncertainty": 1.4069200779727098,
+          "grades": 5.7368421052631575,
           "failures": 0.0,
           "pairs": 19
         },
         "seis against itself": {
-          "median_rotation": 21.46681073679864,
-          "mean_rotation": 28.33234370772046,
-          "probability": 0.030832174776564057,
-          "plane_uncertainty": 1.4389375635212551,
-          "grades": 4.421052631578948,
+          "median_rotation": 21.86977478769188,
+          "mean_rotation": 29.821062489789284,
+          "probability": 0.030680311890838207,
+          "plane_uncertainty": 1.442982456140351,
+          "grades": 3.5789473684210527,
           "failures": 0.0,
           "pairs": 19
         },
         "against the original": {
-          "median_rotation": 21.275076415118313,
-          "mean_rotation": 29.594192931444866,
-          "probability": 0.034356603773584904,
-          "plane_uncertainty": 1.4807134262130561,
-          "grades": 5.85,
+          "median_rotation": 22.251888090010485,
+          "mean_rotation": 30.820411931154457,
+          "probability": 0.03418148148148148,
+          "plane_uncertainty": 1.5675925925925926,
+          "grades": 5.7,
           "failures": 0.0,
           "pairs": 20
         },
         "bias": {
           "probability": {
-            "mean": -0.012398113207547183,
-            "standard_error": 0.0013588502901565969,
-            "events": 53
+            "mean": -0.011300000000000003,
+            "standard_error": 0.0013034727514969079,
+            "events": 54
           },
           "plane_uncertainty": {
-            "mean": 0.007607552297987309,
-            "standard_error": 0.06053638728767544,
-            "events": 53
+            "mean": -0.003703703703704217,
+            "standard_error": 0.05823533610121231,
+            "events": 54
           }
         },
         "limits": {
           "median rotation, degrees": {
-            "tolerance": 27.763353576513524,
-            "observed": 21.275076415118313,
+            "tolerance": 27.58372695658835,
+            "observed": 22.251888090010485,
             "met": true
           },
           "mean rotation, degrees": {
-            "tolerance": 38.2345858531831,
-            "observed": 29.594192931444866,
+            "tolerance": 38.496766771243756,
+            "observed": 30.820411931154457,
             "met": true
           },
           "probability difference": {
-            "tolerance": 0.052477656405163865,
-            "observed": 0.034356603773584904,
+            "tolerance": 0.05063596491228071,
+            "observed": 0.03418148148148148,
             "met": true
           },
           "plane uncertainty difference, degrees": {
-            "tolerance": 2.292961767626614,
-            "observed": 1.4807134262130561,
+            "tolerance": 2.258650097465887,
+            "observed": 1.5675925925925926,
             "met": true
           },
           "grade disagreements": {
-            "tolerance": 8.157894736842106,
-            "observed": 5.85,
+            "tolerance": 7.7368421052631575,
+            "observed": 5.7,
             "met": true
           },
           "failure disagreements": {
@@ -636,82 +671,82 @@
           },
           "probability bias, standard errors": {
             "tolerance": 3.0,
-            "observed": 9.12397288896218,
+            "observed": 8.669149383462818,
             "met": false
           },
           "plane uncertainty bias, standard errors": {
             "tolerance": 3.0,
-            "observed": 0.12566908332067125,
+            "observed": 0.06359890663749626,
             "met": true
           }
         },
         "limits_met": 7,
         "of": 8
       },
-      "seis, legacy_hash_v12": {
+      "seis, legacy": {
         "the original against itself": {
-          "median_rotation": 21.41068286121082,
-          "mean_rotation": 29.787668682546478,
-          "probability": 0.03398212512413109,
-          "plane_uncertainty": 1.434369414101291,
-          "grades": 6.157894736842105,
+          "median_rotation": 21.26698156527068,
+          "mean_rotation": 29.997413416995002,
+          "probability": 0.03250877192982456,
+          "plane_uncertainty": 1.4069200779727098,
+          "grades": 5.7368421052631575,
           "failures": 0.0,
           "pairs": 19
         },
         "seis against itself": {
-          "median_rotation": 20.38139897465527,
-          "mean_rotation": 27.963508144160272,
-          "probability": 0.03172393247269117,
-          "plane_uncertainty": 1.407393654520926,
-          "grades": 5.631578947368421,
+          "median_rotation": 19.383937530994068,
+          "mean_rotation": 28.60563928126885,
+          "probability": 0.031397660818713445,
+          "plane_uncertainty": 1.4478557504873295,
+          "grades": 4.105263157894737,
           "failures": 0.0,
           "pairs": 19
         },
         "against the original": {
-          "median_rotation": 20.69173491124821,
-          "mean_rotation": 29.318597872070093,
-          "probability": 0.03323773584905661,
-          "plane_uncertainty": 1.4698395353843081,
-          "grades": 5.75,
+          "median_rotation": 21.29096785442509,
+          "mean_rotation": 30.386094887887555,
+          "probability": 0.032824074074074075,
+          "plane_uncertainty": 1.4425925925925926,
+          "grades": 4.9,
           "failures": 0.0,
           "pairs": 20
         },
         "bias": {
           "probability": {
-            "mean": 0.00011320754716981666,
-            "standard_error": 0.0013837733834264382,
-            "events": 53
+            "mean": -0.0009870370370370501,
+            "standard_error": 0.0013316671324734644,
+            "events": 54
           },
           "plane_uncertainty": {
-            "mean": -0.054629479269011724,
-            "standard_error": 0.05991622288467996,
-            "events": 53
+            "mean": 0.056481481481480966,
+            "standard_error": 0.05945295145756181,
+            "events": 54
           }
         },
         "limits": {
           "median rotation, degrees": {
-            "tolerance": 27.763353576513524,
-            "observed": 20.69173491124821,
+            "tolerance": 27.58372695658835,
+            "observed": 21.29096785442509,
             "met": true
           },
           "mean rotation, degrees": {
-            "tolerance": 38.2345858531831,
-            "observed": 29.318597872070093,
+            "tolerance": 38.496766771243756,
+            "observed": 30.386094887887555,
             "met": true
           },
           "probability difference": {
-            "tolerance": 0.052477656405163865,
-            "observed": 0.03323773584905661,
+            "tolerance": 0.05063596491228071,
+            "observed": 0.032824074074074075,
             "met": true
           },
           "plane uncertainty difference, degrees": {
-            "tolerance": 2.292961767626614,
-            "observed": 1.4698395353843081,
+            "tolerance": 2.258650097465887,
+            "observed": 1.4425925925925926,
             "met": true
           },
           "grade disagreements": {
-            "tolerance": 8.157894736842106,
-            "observed": 5.75,
+            "tolerance": 7.7368421052631575,
+            "observed": 4.9,
             "met": true
           },
           "failure disagreements": {
@@ -721,12 +756,12 @@
           },
           "probability bias, standard errors": {
             "tolerance": 3.0,
-            "observed": 0.08181075638953046,
+            "observed": 0.7412040238642132,
             "met": true
           },
           "plane uncertainty bias, standard errors": {
             "tolerance": 3.0,
-            "observed": 0.9117644043443198,
+            "observed": 0.9500198072049978,
             "met": true
           }
         },
@@ -737,68 +772,68 @@
     "30 trials": {
       "seis": {
         "the original against itself": {
-          "median_rotation": 29.828249558917904,
-          "mean_rotation": 36.385924917624614,
-          "probability": 0.032915336236090956,
-          "plane_uncertainty": 1.5697145621673927,
-          "grades": 3.2564102564102564,
+          "median_rotation": 28.20261843964982,
+          "mean_rotation": 35.32539845437395,
+          "probability": 0.0326343779677113,
+          "plane_uncertainty": 1.620607787274454,
+          "grades": 4.076923076923077,
           "failures": 0.0,
           "pairs": 39
         },
         "seis against itself": {
-          "median_rotation": 28.526283354889863,
-          "mean_rotation": 35.53865296674457,
-          "probability": 0.02991872278664732,
-          "plane_uncertainty": 1.548358766032566,
-          "grades": 2.923076923076923,
+          "median_rotation": 28.201736801210675,
+          "mean_rotation": 35.63453440885257,
+          "probability": 0.030253561253561243,
+          "plane_uncertainty": 1.5738366571699907,
+          "grades": 3.5384615384615383,
           "failures": 0.0,
           "pairs": 39
         },
         "against the original": {
-          "median_rotation": 29.21407001240872,
-          "mean_rotation": 35.664051884454935,
-          "probability": 0.0341622641509434,
-          "plane_uncertainty": 1.5877233124006591,
-          "grades": 3.275,
+          "median_rotation": 29.117523506452937,
+          "mean_rotation": 35.55317736628289,
+          "probability": 0.032921296296296296,
+          "plane_uncertainty": 1.6178240740740741,
+          "grades": 3.975,
           "failures": 0.0,
           "pairs": 40
         },
         "bias": {
           "probability": {
-            "mean": -0.01352264150943396,
-            "standard_error": 0.0009284873979394163,
-            "events": 53
+            "mean": -0.009173148148148147,
+            "standard_error": 0.0009229983585645782,
+            "events": 54
           },
           "plane_uncertainty": {
-            "mean": 0.05182378318887032,
-            "standard_error": 0.045077677121145604,
-            "events": 53
+            "mean": -0.15949074074074088,
+            "standard_error": 0.045463927650205405,
+            "events": 54
           }
         },
         "limits": {
           "median rotation, degrees": {
-            "tolerance": 38.285311948647376,
-            "observed": 29.21407001240872,
+            "tolerance": 36.253273049562274,
+            "observed": 29.117523506452937,
             "met": true
           },
           "mean rotation, degrees": {
-            "tolerance": 46.482406147030765,
-            "observed": 35.664051884454935,
+            "tolerance": 45.15674806796744,
+            "observed": 35.55317736628289,
             "met": true
           },
           "probability difference": {
-            "tolerance": 0.05114417029511369,
-            "observed": 0.0341622641509434,
+            "tolerance": 0.050792972459639124,
+            "observed": 0.032921296296296296,
             "met": true
           },
           "plane uncertainty difference, degrees": {
-            "tolerance": 2.4621432027092407,
-            "observed": 1.5877233124006591,
+            "tolerance": 2.5257597340930675,
+            "observed": 1.6178240740740741,
             "met": true
           },
           "grade disagreements": {
-            "tolerance": 5.256410256410256,
-            "observed": 3.275,
+            "tolerance": 6.076923076923077,
+            "observed": 3.975,
             "met": true
           },
           "failure disagreements": {
@@ -808,82 +843,82 @@
           },
           "probability bias, standard errors": {
             "tolerance": 3.0,
-            "observed": 14.564162679477004,
+            "observed": 9.938423035132995,
             "met": false
           },
           "plane uncertainty bias, standard errors": {
             "tolerance": 3.0,
-            "observed": 1.1496551397179287,
-            "met": true
+            "observed": 3.5080722010611485,
+            "met": false
           }
         },
-        "limits_met": 7,
+        "limits_met": 6,
         "of": 8
       },
-      "seis, legacy_hash_v12": {
+      "seis, legacy": {
         "the original against itself": {
-          "median_rotation": 29.828249558917904,
-          "mean_rotation": 36.385924917624614,
-          "probability": 0.032915336236090956,
-          "plane_uncertainty": 1.5697145621673927,
-          "grades": 3.2564102564102564,
+          "median_rotation": 28.20261843964982,
+          "mean_rotation": 35.32539845437395,
+          "probability": 0.0326343779677113,
+          "plane_uncertainty": 1.620607787274454,
+          "grades": 4.076923076923077,
           "failures": 0.0,
           "pairs": 39
         },
         "seis against itself": {
-          "median_rotation": 28.271940158361023,
-          "mean_rotation": 35.178211347353994,
-          "probability": 0.030989840348330924,
-          "plane_uncertainty": 1.5262487481269364,
-          "grades": 3.4871794871794872,
+          "median_rotation": 28.616278511626568,
+          "mean_rotation": 35.36962830513903,
+          "probability": 0.031910731244064586,
+          "plane_uncertainty": 1.5792972459639125,
+          "grades": 4.153846153846154,
           "failures": 0.0,
           "pairs": 39
         },
         "against the original": {
-          "median_rotation": 28.868227440240947,
-          "mean_rotation": 35.42225006554598,
-          "probability": 0.03260094339622642,
-          "plane_uncertainty": 1.5775680830492451,
-          "grades": 3.5,
+          "median_rotation": 27.48326712173081,
+          "mean_rotation": 35.18516654170344,
+          "probability": 0.032212962962962964,
+          "plane_uncertainty": 1.603009259259259,
+          "grades": 3.925,
           "failures": 0.0,
           "pairs": 40
         },
         "bias": {
           "probability": {
-            "mean": -0.001623584905660375,
-            "standard_error": 0.0009422011291603323,
-            "events": 53
+            "mean": -0.001001851851851866,
+            "standard_error": 0.0009438729702456348,
+            "events": 54
           },
           "plane_uncertainty": {
-            "mean": -0.002106224168962336,
-            "standard_error": 0.04485630391269362,
-            "events": 53
+            "mean": 0.034027777777777685,
+            "standard_error": 0.04556812479515785,
+            "events": 54
           }
         },
         "limits": {
           "median rotation, degrees": {
-            "tolerance": 38.285311948647376,
-            "observed": 28.868227440240947,
+            "tolerance": 36.253273049562274,
+            "observed": 27.48326712173081,
             "met": true
           },
           "mean rotation, degrees": {
-            "tolerance": 46.482406147030765,
-            "observed": 35.42225006554598,
+            "tolerance": 45.15674806796744,
+            "observed": 35.18516654170344,
             "met": true
           },
           "probability difference": {
-            "tolerance": 0.05114417029511369,
-            "observed": 0.03260094339622642,
+            "tolerance": 0.050792972459639124,
+            "observed": 0.032212962962962964,
             "met": true
           },
           "plane uncertainty difference, degrees": {
-            "tolerance": 2.4621432027092407,
-            "observed": 1.5775680830492451,
+            "tolerance": 2.5257597340930675,
+            "observed": 1.603009259259259,
             "met": true
           },
           "grade disagreements": {
-            "tolerance": 5.256410256410256,
-            "observed": 3.5,
+            "tolerance": 6.076923076923077,
+            "observed": 3.925,
             "met": true
           },
           "failure disagreements": {
@@ -893,12 +928,12 @@
           },
           "probability bias, standard errors": {
             "tolerance": 3.0,
-            "observed": 1.7231829334648283,
+            "observed": 1.0614265726786758,
             "met": true
           },
           "plane uncertainty bias, standard errors": {
             "tolerance": 3.0,
-            "observed": 0.04695492016154073,
+            "observed": 0.7467451849454542,
             "met": true
           }
         },
@@ -910,364 +945,364 @@
       "seis": {
         "realizations": [
           {
-            "main_angle": 51.65020010943344,
+            "main_angle": 65.87240055168671,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 66.78109692761524,
+            "bc_median": 70.0641888680441,
             "d": 13,
-            "d_median": 55.13002307498877
+            "d_median": 75.13820748681283
           },
           {
-            "main_angle": 50.04200880917423,
+            "main_angle": 57.11676665204443,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 65.08327233199068,
+            "bc_median": 58.61007566066508,
             "d": 13,
-            "d_median": 54.91164575484783
+            "d_median": 70.78479362854154
           },
           {
-            "main_angle": 90.40388602622363,
+            "main_angle": 75.03434061312974,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 65.33059655907024,
+            "bc_median": 61.78691330221903,
             "d": 13,
-            "d_median": 50.5604096954418
+            "d_median": 60.90100371821388
           },
           {
-            "main_angle": 67.8866022284712,
+            "main_angle": 73.6854321127291,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 71.16945524336765,
+            "bc_median": 75.67809992361967,
             "d": 13,
-            "d_median": 68.16756482062682
+            "d_median": 74.83639237637065
           },
           {
-            "main_angle": 58.54950410068174,
+            "main_angle": 85.00055075986138,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 71.05700155136296,
+            "bc_median": 73.12724404496512,
             "d": 13,
-            "d_median": 56.522250880855296
+            "d_median": 71.75681829871662
           },
           {
-            "main_angle": 48.797897381501976,
+            "main_angle": 62.41892256438917,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.63638989903899,
+            "bc_median": 70.83481357597091,
             "d": 13,
-            "d_median": 75.709365850901
+            "d_median": 68.6655279379485
           },
           {
-            "main_angle": 48.18400806102664,
+            "main_angle": 60.81722046579854,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 75.53220198155552,
+            "bc_median": 72.59122140101435,
             "d": 13,
-            "d_median": 59.81250427220437
+            "d_median": 75.66546356996945
           },
           {
-            "main_angle": 52.786237713612216,
+            "main_angle": 70.50948871823047,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 66.82455050893024,
+            "bc_median": 65.5392552788746,
             "d": 13,
-            "d_median": 77.19490238393065
+            "d_median": 75.15501265029064
           },
           {
-            "main_angle": 101.97663240439175,
+            "main_angle": 56.940445466746745,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 67.80606192477592,
+            "bc_median": 72.49352543767688,
             "d": 13,
-            "d_median": 72.377153665891
+            "d_median": 74.50393280484059
           },
           {
-            "main_angle": 95.04667949946754,
+            "main_angle": 64.53326207169707,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 73.28249081115571,
+            "bc_median": 72.27705339288346,
             "d": 13,
-            "d_median": 65.00632017802829
+            "d_median": 71.11952007114377
           },
           {
-            "main_angle": 50.29228929874571,
+            "main_angle": 79.79410167738864,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 76.35270770894154,
+            "bc_median": 62.78977201476553,
             "d": 13,
-            "d_median": 65.27260678005618
+            "d_median": 68.28879354172955
           },
           {
-            "main_angle": 76.1254336283914,
+            "main_angle": 84.9728292056448,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 62.90789095347476,
+            "bc_median": 70.07781458629735,
             "d": 13,
-            "d_median": 66.78072353264483
+            "d_median": 74.22690859411016
           },
           {
-            "main_angle": 59.558903494214256,
+            "main_angle": 58.73051328120855,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.80712033227681,
+            "bc_median": 68.42734654784978,
             "d": 13,
-            "d_median": 52.93874752272944
+            "d_median": 73.29551278901464
           },
           {
-            "main_angle": 62.62476133706229,
+            "main_angle": 65.87240244646456,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 66.49390190649395,
+            "bc_median": 73.84076571269765,
             "d": 13,
-            "d_median": 57.87487683592619
+            "d_median": 74.87962770285823
           },
           {
-            "main_angle": 53.48489726492556,
+            "main_angle": 62.69878160322011,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 66.68158508100488,
+            "bc_median": 62.80810776314125,
             "d": 13,
-            "d_median": 56.912358741264214
+            "d_median": 70.91365702991823
           },
           {
-            "main_angle": 63.40816284360229,
+            "main_angle": 68.49287619314443,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.74243115300564,
+            "bc_median": 75.2495862246171,
             "d": 13,
-            "d_median": 72.06525561056141
+            "d_median": 75.22885660864767
           },
           {
-            "main_angle": 58.68117281003417,
+            "main_angle": 57.935416449173694,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.61324876493455,
+            "bc_median": 71.52096693143301,
             "d": 13,
-            "d_median": 56.77324697757755
+            "d_median": 72.8094206047361
           },
           {
-            "main_angle": 61.62303643945424,
+            "main_angle": 74.26987204745298,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 61.616373959620795,
+            "bc_median": 69.7634963660231,
             "d": 13,
-            "d_median": 68.70621619433385
+            "d_median": 72.23975650491236
           },
           {
-            "main_angle": 49.496267343040955,
+            "main_angle": 56.84435501105718,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 74.92427088377234,
+            "bc_median": 66.41634899052895,
             "d": 13,
-            "d_median": 70.8113386446963
+            "d_median": 69.4181285066033
           },
           {
-            "main_angle": 58.849889930440455,
+            "main_angle": 67.79978960092369,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 64.3316870973831,
+            "bc_median": 76.3129028145853,
             "d": 13,
-            "d_median": 51.54213496357746
+            "d_median": 71.6088118063207
           },
           {
-            "main_angle": 56.06379570651672,
+            "main_angle": 71.25994574233343,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.0006897914886,
+            "bc_median": 74.5641186715272,
             "d": 13,
-            "d_median": 57.45507647252774
+            "d_median": 74.67236204920233
           },
           {
-            "main_angle": 83.23963447670484,
+            "main_angle": 58.939265922303804,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 67.6879270875241,
+            "bc_median": 69.16822741438588,
             "d": 13,
-            "d_median": 69.41799844338985
+            "d_median": 72.90968955625078
           },
           {
-            "main_angle": 58.534648308548505,
+            "main_angle": 69.87165530636213,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 64.94316548768957,
+            "bc_median": 79.47131570873916,
             "d": 13,
-            "d_median": 70.21500875959177
+            "d_median": 67.86772497098819
           },
           {
-            "main_angle": 64.35263675054956,
+            "main_angle": 64.88739956471596,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.04093162185346,
+            "bc_median": 70.9976043917399,
             "d": 13,
-            "d_median": 69.63530922037201
+            "d_median": 76.40589287595552
           },
           {
-            "main_angle": 55.85222396476976,
+            "main_angle": 69.60525205111043,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.59683006125742,
+            "bc_median": 66.45742195876045,
             "d": 13,
-            "d_median": 68.8129443782063
+            "d_median": 71.12083024612957
           },
           {
-            "main_angle": 57.021406139794585,
+            "main_angle": 57.930678797422225,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.36018606480505,
+            "bc_median": 65.89201658244818,
             "d": 13,
-            "d_median": 55.379624665187116
+            "d_median": 66.11620549712687
           },
           {
-            "main_angle": 56.45299035289876,
+            "main_angle": 65.86832022058076,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.02185816374963,
+            "bc_median": 67.88844258797221,
             "d": 13,
-            "d_median": 73.8835145547827
+            "d_median": 78.25944945358094
           },
           {
-            "main_angle": 67.35654673243666,
+            "main_angle": 61.86773323546237,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.54931378560963,
+            "bc_median": 74.03219337385373,
             "d": 13,
-            "d_median": 59.54752358526316
+            "d_median": 72.17231835164438
           },
           {
-            "main_angle": 68.57862844410296,
+            "main_angle": 60.418590375626124,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.77766215390457,
+            "bc_median": 72.53334708075855,
             "d": 13,
-            "d_median": 70.76944593628899
+            "d_median": 69.77721129911875
           },
           {
-            "main_angle": 47.563411780317736,
+            "main_angle": 61.147698231027256,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 76.36923326349725,
+            "bc_median": 78.86407396071023,
             "d": 13,
-            "d_median": 76.35971109539118
+            "d_median": 76.59608457803417
           },
           {
-            "main_angle": 64.28520537145309,
+            "main_angle": 67.66619182926351,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 78.38827685170264,
+            "bc_median": 72.22826170038483,
             "d": 13,
-            "d_median": 63.1182197363937
+            "d_median": 70.65070219704172
           },
           {
-            "main_angle": 91.92725523922482,
+            "main_angle": 53.69979527777134,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 67.33789057748399,
+            "bc_median": 76.72521818004296,
             "d": 13,
-            "d_median": 69.31146449508687
+            "d_median": 73.3719936331288
           },
           {
-            "main_angle": 54.513971631082455,
+            "main_angle": 55.18787847843196,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 49.67832939132743,
+            "bc_median": 67.69138759489553,
             "d": 13,
-            "d_median": 49.38622546011863
+            "d_median": 71.6647964710315
           },
           {
-            "main_angle": 49.03601453347544,
+            "main_angle": 66.22295197210423,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 75.14093898419682,
+            "bc_median": 64.44428090220413,
             "d": 13,
-            "d_median": 72.349846090627
+            "d_median": 73.3138371720235
           },
           {
-            "main_angle": 52.47352255767079,
+            "main_angle": 73.31349455294777,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 71.91694714467411,
+            "bc_median": 73.5644204165817,
             "d": 13,
-            "d_median": 56.296968371149006
+            "d_median": 74.90322792707529
           },
           {
-            "main_angle": 89.55486887641555,
+            "main_angle": 49.623479118931975,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 65.4804028250231,
+            "bc_median": 74.14779941807231,
             "d": 13,
-            "d_median": 73.29195781986706
+            "d_median": 70.70649036145504
           },
           {
-            "main_angle": 62.918468511060716,
+            "main_angle": 47.810157903944834,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 64.38471619162823,
+            "bc_median": 66.07417106124345,
             "d": 13,
-            "d_median": 70.54134335878857
+            "d_median": 67.79194888291624
           },
           {
-            "main_angle": 74.28673573678552,
+            "main_angle": 81.64257448165064,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.51039452846665,
+            "bc_median": 73.49543361915597,
             "d": 13,
-            "d_median": 65.26863761040727
+            "d_median": 73.53219230973444
           },
           {
-            "main_angle": 55.18030988070877,
+            "main_angle": 54.421313052683665,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 76.17854026971409,
+            "bc_median": 75.1175506490134,
             "d": 13,
-            "d_median": 72.04066447419062
+            "d_median": 74.78345300270297
           },
           {
-            "main_angle": 62.995855552547,
+            "main_angle": 62.84424014268271,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.45604087976523,
+            "bc_median": 75.37138253958548,
             "d": 13,
-            "d_median": 76.23438211969713
+            "d_median": 78.42042054406434
           }
         ],
         "main_grades": [
@@ -1277,388 +1312,388 @@
         "bc_within_45": 0,
         "of": 40,
         "main_angle": {
-          "min": 47.563411780317736,
-          "q25": 53.31023237709722,
-          "median": 58.76553137023731,
-          "q75": 67.48906060644529,
-          "max": 101.97663240439175
+          "min": 47.810157903944834,
+          "q25": 58.53173907319984,
+          "median": 64.71033081820651,
+          "q75": 70.03111365932921,
+          "max": 85.00055075986138
         },
         "bc_median": {
-          "min": 49.67832939132743,
-          "q25": 66.63466428737715,
-          "median": 69.29875992637301,
-          "q75": 72.67170796275539,
-          "max": 78.38827685170264
+          "min": 58.61007566066508,
+          "q25": 67.38289618586177,
+          "median": 71.87461431590893,
+          "q75": 74.06109488490837,
+          "max": 79.47131570873916
         },
         "d_median": {
-          "min": 49.38622546011863,
-          "q25": 56.87758080034255,
-          "median": 67.47414417663583,
-          "q75": 71.11867010206988,
-          "max": 77.19490238393065
+          "min": 60.90100371821388,
+          "q25": 70.76521781176992,
+          "median": 72.85955508049344,
+          "q75": 74.84720120799255,
+          "max": 78.42042054406434
         }
       },
-      "seis, legacy_hash_v12": {
+      "seis, legacy": {
         "realizations": [
           {
-            "main_angle": 50.28988939189468,
+            "main_angle": 59.641859163613525,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 66.36078144602048,
+            "bc_median": 70.34994677030915,
             "d": 13,
-            "d_median": 55.09285145171769
+            "d_median": 75.68564364154095
           },
           {
-            "main_angle": 50.350083531847964,
+            "main_angle": 67.51390302362518,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 66.12446310909026,
+            "bc_median": 71.05966167953227,
             "d": 13,
-            "d_median": 53.86867537831001
+            "d_median": 69.41586345158764
           },
           {
-            "main_angle": 91.43488518564254,
+            "main_angle": 68.3336966478826,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 64.5891935148831,
+            "bc_median": 66.30766617612446,
             "d": 13,
-            "d_median": 50.62702978672528
+            "d_median": 72.45654005403104
           },
           {
-            "main_angle": 67.37069101542184,
+            "main_angle": 69.27400202248572,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 71.25172873945455,
+            "bc_median": 75.28540287146353,
             "d": 13,
-            "d_median": 69.50154536913763
+            "d_median": 77.84589647815748
           },
           {
-            "main_angle": 61.33709691114492,
+            "main_angle": 89.22100463571519,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 70.67301637555872,
+            "bc_median": 70.34031950920209,
             "d": 13,
-            "d_median": 56.08958698258243
+            "d_median": 73.26982923225174
           },
           {
-            "main_angle": 49.21022897964371,
+            "main_angle": 61.935984282791935,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 70.99437493111006,
+            "bc_median": 69.61062686239269,
             "d": 13,
-            "d_median": 73.08064918839962
+            "d_median": 52.539541447767746
           },
           {
-            "main_angle": 50.389738140346886,
+            "main_angle": 57.223284238627386,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 75.68795430201172,
+            "bc_median": 69.53450475219057,
             "d": 13,
-            "d_median": 59.99356025510745
+            "d_median": 74.46698721814181
           },
           {
-            "main_angle": 51.99627282004062,
+            "main_angle": 57.24101531553883,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 66.10371468450293,
+            "bc_median": 68.27523108243592,
             "d": 13,
-            "d_median": 77.07515977125736
+            "d_median": 71.9450309339751
           },
           {
-            "main_angle": 101.42343775857813,
+            "main_angle": 101.52584453988067,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.43196967368665,
+            "bc_median": 58.410594796268136,
             "d": 13,
-            "d_median": 72.59884196969224
+            "d_median": 77.73600196667293
           },
           {
-            "main_angle": 95.07328759767138,
+            "main_angle": 85.3784544775446,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.85155506230802,
+            "bc_median": 71.3363528482897,
             "d": 13,
-            "d_median": 62.97073596471962
+            "d_median": 69.73816648065859
           },
           {
-            "main_angle": 51.42462177671046,
+            "main_angle": 59.78584871991699,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 76.24494638043998,
+            "bc_median": 67.81982225373949,
             "d": 13,
-            "d_median": 65.22928776418279
+            "d_median": 69.30353895479408
           },
           {
-            "main_angle": 76.44328660230842,
+            "main_angle": 66.06028921960794,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 62.44034750369554,
+            "bc_median": 64.81896601774518,
             "d": 13,
-            "d_median": 67.17397206248228
+            "d_median": 72.05809241366494
           },
           {
-            "main_angle": 56.691097716809374,
+            "main_angle": 49.695724758000935,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 73.70529916546559,
+            "bc_median": 72.33187977731188,
             "d": 13,
-            "d_median": 53.0663832620535
+            "d_median": 74.22870710917819
           },
           {
-            "main_angle": 62.74374797989023,
+            "main_angle": 66.18256224976776,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 67.06292627584125,
+            "bc_median": 71.26137774591254,
             "d": 13,
-            "d_median": 56.90616837633682
+            "d_median": 76.41998841736235
           },
           {
-            "main_angle": 54.36201331492535,
+            "main_angle": 57.08913943211444,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 66.78376936214397,
+            "bc_median": 72.51196831727493,
             "d": 13,
-            "d_median": 56.251535199507494
+            "d_median": 69.18329755140955
           },
           {
-            "main_angle": 62.67566422612377,
+            "main_angle": 49.500679350265486,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 70.09966571315769,
+            "bc_median": 64.23804992101832,
             "d": 13,
-            "d_median": 71.1199170388358
+            "d_median": 72.04759109377362
           },
           {
-            "main_angle": 58.84774579264073,
+            "main_angle": 50.61731313841887,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 67.96792745196147,
+            "bc_median": 66.95667068702367,
             "d": 13,
-            "d_median": 55.40653599763685
+            "d_median": 73.51197961298993
           },
           {
-            "main_angle": 61.734930257457854,
+            "main_angle": 66.31724450242052,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 61.12397534023915,
+            "bc_median": 65.95033604538855,
             "d": 13,
-            "d_median": 68.41921678729898
+            "d_median": 72.3158419944632
           },
           {
-            "main_angle": 50.29707614807621,
+            "main_angle": 56.939139916961715,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 75.19832165650362,
+            "bc_median": 66.60352253086461,
             "d": 13,
-            "d_median": 66.84601750771279
+            "d_median": 75.19916996911223
           },
           {
-            "main_angle": 59.20154259944013,
+            "main_angle": 64.31175571218007,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 65.30919503575922,
+            "bc_median": 67.55803733721126,
             "d": 13,
-            "d_median": 52.260378396893856
+            "d_median": 72.26105741894138
           },
           {
-            "main_angle": 54.47159246790025,
+            "main_angle": 67.49653227452309,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.13217217893916,
+            "bc_median": 73.23000631528724,
             "d": 13,
-            "d_median": 57.97247635771998
+            "d_median": 70.94473908140702
           },
           {
-            "main_angle": 83.35224572573833,
+            "main_angle": 68.7756230755579,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.01922839948816,
+            "bc_median": 67.01029453465358,
             "d": 13,
-            "d_median": 69.92313299382027
+            "d_median": 65.46707721210065
           },
           {
-            "main_angle": 58.923890002009244,
+            "main_angle": 68.0107364236632,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 66.96916513747519,
+            "bc_median": 64.77184506984258,
             "d": 13,
-            "d_median": 70.83274465651508
+            "d_median": 70.28971926304602
           },
           {
-            "main_angle": 63.90098252094005,
+            "main_angle": 66.87115489997795,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 73.09160598424288,
+            "bc_median": 71.41582021817726,
             "d": 13,
-            "d_median": 69.75394548633805
+            "d_median": 73.46104446731171
           },
           {
-            "main_angle": 56.64747191325409,
+            "main_angle": 61.54701130072399,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.87563543737926,
+            "bc_median": 73.98910533424467,
             "d": 13,
-            "d_median": 72.31275363347554
+            "d_median": 68.52394328134936
           },
           {
-            "main_angle": 59.575896720590876,
+            "main_angle": 63.88509999137879,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.21165421443152,
+            "bc_median": 66.14958575240189,
             "d": 13,
-            "d_median": 55.58155146125154
+            "d_median": 72.22391945695418
           },
           {
-            "main_angle": 57.17212014849989,
+            "main_angle": 57.959119980794846,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.11966430458432,
+            "bc_median": 68.70896113252348,
             "d": 13,
-            "d_median": 73.2131193046212
+            "d_median": 69.35403774139927
           },
           {
-            "main_angle": 71.55508669845298,
+            "main_angle": 57.68154718214947,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.60150117341885,
+            "bc_median": 73.67427999845019,
             "d": 13,
-            "d_median": 58.95668852798821
+            "d_median": 73.44353989910164
           },
           {
-            "main_angle": 71.2863893485209,
+            "main_angle": 91.0176480013665,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 71.59932013282696,
+            "bc_median": 73.06948407702878,
             "d": 13,
-            "d_median": 72.35341764891095
+            "d_median": 74.19770286804811
           },
           {
-            "main_angle": 48.26717119280927,
+            "main_angle": 71.61975109500752,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 74.75724122314693,
+            "bc_median": 71.49384981814987,
             "d": 13,
-            "d_median": 77.76679844190363
+            "d_median": 70.79438727926232
           },
           {
-            "main_angle": 63.40907550474169,
+            "main_angle": 60.392230289815245,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 78.73091797486856,
+            "bc_median": 63.257734690724305,
             "d": 13,
-            "d_median": 66.18177486301086
+            "d_median": 71.79329179284352
           },
           {
-            "main_angle": 93.25715317077078,
+            "main_angle": 52.564382130000425,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 67.46698153203432,
+            "bc_median": 69.09369369759479,
             "d": 13,
-            "d_median": 70.40261185512146
+            "d_median": 69.63806448055956
           },
           {
-            "main_angle": 55.53770591164857,
+            "main_angle": 60.05275475509548,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 50.42059919655158,
+            "bc_median": 64.0769254400832,
             "d": 13,
-            "d_median": 49.16487308905934
+            "d_median": 68.95628532912342
           },
           {
-            "main_angle": 51.4173658686479,
+            "main_angle": 62.17900962905613,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 74.69291159218915,
+            "bc_median": 68.41600820331125,
             "d": 13,
-            "d_median": 72.8945724096122
+            "d_median": 73.69631619107037
           },
           {
-            "main_angle": 54.25639270028977,
+            "main_angle": 78.29830138030528,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 71.55476347312946,
+            "bc_median": 74.76859880568689,
             "d": 13,
-            "d_median": 57.11325635716584
+            "d_median": 77.19614963109302
           },
           {
-            "main_angle": 89.67196678643214,
+            "main_angle": 55.74615548722012,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 65.83300159160166,
+            "bc_median": 71.7849291056031,
             "d": 13,
-            "d_median": 73.97332938671711
+            "d_median": 72.87487541322854
           },
           {
-            "main_angle": 61.661102242630754,
+            "main_angle": 52.969264615154195,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 64.11499673883038,
+            "bc_median": 66.48296487290352,
             "d": 13,
-            "d_median": 72.07527167731469
+            "d_median": 71.20186515433838
           },
           {
-            "main_angle": 73.5853730323395,
+            "main_angle": 58.580195442577825,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 73.10632596589053,
+            "bc_median": 71.06368395594824,
             "d": 13,
-            "d_median": 65.42152200098677
+            "d_median": 69.26255858827864
           },
           {
-            "main_angle": 55.970534833500736,
+            "main_angle": 61.76238387053247,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 76.11557779445525,
+            "bc_median": 72.9084308925957,
             "d": 13,
-            "d_median": 72.16333725654162
+            "d_median": 73.41870986637957
           },
           {
-            "main_angle": 62.72170435334586,
+            "main_angle": 58.18666365057413,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.89534422525892,
+            "bc_median": 70.08266757954684,
             "d": 13,
-            "d_median": 75.12700312665943
+            "d_median": 72.30290884136129
           }
         ],
         "main_grades": [
@@ -1668,388 +1703,388 @@
         "bc_within_45": 0,
         "of": 40,
         "main_angle": {
-          "min": 48.26717119280927,
-          "q25": 54.33560816126646,
-          "median": 59.388719660015504,
-          "q75": 68.3496155986966,
-          "max": 101.42343775857813
+          "min": 49.500679350265486,
+          "q25": 57.571414215496816,
+          "median": 61.8491840766622,
+          "q75": 67.63811137363469,
+          "max": 101.52584453988067
         },
         "bc_median": {
-          "min": 50.42059919655158,
-          "q25": 66.6780223831131,
-          "median": 69.50390380815921,
-          "q75": 72.91156779279174,
-          "max": 78.73091797486856
+          "min": 58.410594796268136,
+          "q25": 66.57338311637434,
+          "median": 69.57256580729162,
+          "q75": 71.56661964001317,
+          "max": 75.28540287146353
         },
         "d_median": {
-          "min": 49.16487308905934,
-          "q25": 56.74251008212949,
-          "median": 67.00999478509753,
-          "q75": 72.2006913507751,
-          "max": 77.76679844190363
+          "min": 52.539541447767746,
+          "q25": 69.71314098063384,
+          "median": 72.24248843794777,
+          "q75": 73.55806375751004,
+          "max": 77.84589647815748
         }
       },
       "original": {
         "realizations": [
           {
-            "main_angle": 49.34273718564824,
+            "main_angle": 69.30569151693867,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 65.4791263077384,
+            "bc_median": 67.58587589527187,
             "d": 13,
-            "d_median": 64.63960881319662
+            "d_median": 72.65921164482307
           },
           {
-            "main_angle": 54.51867758964543,
+            "main_angle": 57.477821638934415,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.71727216778153,
+            "bc_median": 70.98554823152286,
             "d": 13,
-            "d_median": 70.32480293876337
+            "d_median": 74.39824172383148
           },
           {
-            "main_angle": 70.0655152020341,
+            "main_angle": 97.64384957858091,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 73.63526034719334,
+            "bc_median": 70.81988256267377,
             "d": 13,
-            "d_median": 75.46660414701626
+            "d_median": 68.38910188842114
           },
           {
-            "main_angle": 70.53403872676083,
+            "main_angle": 87.09469309662661,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.16917247836511,
+            "bc_median": 66.08200405902036,
             "d": 13,
-            "d_median": 56.13161271453398
+            "d_median": 75.51017278349892
           },
           {
-            "main_angle": 64.61734308883929,
+            "main_angle": 59.89589197409866,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.88690265453857,
+            "bc_median": 70.69415462613493,
             "d": 13,
-            "d_median": 56.74863467590852
+            "d_median": 71.07768755481801
           },
           {
-            "main_angle": 51.07846665720244,
+            "main_angle": 70.5118567781539,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 64.90671488043931,
+            "bc_median": 61.43078589287692,
             "d": 13,
-            "d_median": 74.31583317383937
+            "d_median": 69.03051168038816
           },
           {
-            "main_angle": 59.98436105875936,
+            "main_angle": 64.76168884065062,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 70.60866631726401,
+            "bc_median": 69.1087452598583,
             "d": 13,
-            "d_median": 72.38519629008816
+            "d_median": 65.8223346088308
           },
           {
-            "main_angle": 57.24145220859594,
+            "main_angle": 68.2233515733884,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 74.7526259103019,
+            "bc_median": 68.12415238638413,
             "d": 13,
-            "d_median": 73.7803853065983
+            "d_median": 71.3386525400998
           },
           {
-            "main_angle": 54.85258493055781,
+            "main_angle": 56.59587765330696,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 70.26360495524372,
+            "bc_median": 68.1359862157698,
             "d": 13,
-            "d_median": 56.93010861479908
+            "d_median": 59.24277222093873
           },
           {
-            "main_angle": 95.07564336236855,
+            "main_angle": 65.68988981042435,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 75.72095825398873,
+            "bc_median": 74.53160389976784,
             "d": 13,
-            "d_median": 65.43599017288801
+            "d_median": 73.79556456639664
           },
           {
-            "main_angle": 59.437006042150436,
+            "main_angle": 54.503250245717204,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 62.62535246745263,
+            "bc_median": 69.29002498794188,
             "d": 13,
-            "d_median": 58.740272271565175
+            "d_median": 63.837677427321324
           },
           {
-            "main_angle": 54.00493711934366,
+            "main_angle": 74.15950565656452,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 74.10340814037102,
+            "bc_median": 68.81227046064998,
             "d": 13,
-            "d_median": 58.01322153587923
+            "d_median": 73.60063876018525
           },
           {
-            "main_angle": 73.74738354042933,
+            "main_angle": 56.33911931177094,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.36797319918624,
+            "bc_median": 61.855813339129796,
             "d": 13,
-            "d_median": 72.54068168980078
+            "d_median": 73.90044771526715
           },
           {
-            "main_angle": 62.43875883021478,
+            "main_angle": 71.57750484950584,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 67.14805784252655,
+            "bc_median": 66.59511297328496,
             "d": 13,
-            "d_median": 62.03347056961618
+            "d_median": 57.0589310479304
           },
           {
-            "main_angle": 88.31847526564319,
+            "main_angle": 47.336575553088885,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.67931968695592,
+            "bc_median": 69.15746159770512,
             "d": 13,
-            "d_median": 52.004982229693745
+            "d_median": 70.48202286852778
           },
           {
-            "main_angle": 50.18457372454511,
+            "main_angle": 56.67438229111554,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 70.69519585263396,
+            "bc_median": 75.22295945617995,
             "d": 13,
-            "d_median": 57.27219309855101
+            "d_median": 73.44091437201419
           },
           {
-            "main_angle": 59.82561782368376,
+            "main_angle": 56.90315120483353,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 67.3791639418015,
+            "bc_median": 71.30863780596488,
             "d": 13,
-            "d_median": 71.98756421360538
+            "d_median": 65.65930030684565
           },
           {
-            "main_angle": 52.71829487225038,
+            "main_angle": 89.35706523487372,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 71.90443125754656,
+            "bc_median": 77.16713788530886,
             "d": 13,
-            "d_median": 68.06275290158348
+            "d_median": 65.80008811500147
           },
           {
-            "main_angle": 47.5689545211756,
+            "main_angle": 61.1544197514406,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 67.41240080457419,
+            "bc_median": 71.35093075370298,
             "d": 13,
-            "d_median": 69.94715872983056
+            "d_median": 73.14068368506315
           },
           {
-            "main_angle": 62.60701980651463,
+            "main_angle": 69.75544501137985,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.95378580038093,
+            "bc_median": 68.62158738673065,
             "d": 13,
-            "d_median": 72.30951598525895
+            "d_median": 75.94293259877139
           },
           {
-            "main_angle": 96.50418283196463,
+            "main_angle": 75.91175103179275,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 54.58704632730539,
+            "bc_median": 66.23673486965728,
             "d": 13,
-            "d_median": 56.295707887206554
+            "d_median": 64.58435993280494
           },
           {
-            "main_angle": 45.520572270277775,
+            "main_angle": 57.48444534068554,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 66.3727342239236,
+            "bc_median": 72.51931803678828,
             "d": 13,
-            "d_median": 60.00107970829552
+            "d_median": 75.17559494930543
           },
           {
-            "main_angle": 84.88356064638836,
+            "main_angle": 84.70769009220155,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 71.75500140101639,
+            "bc_median": 57.062449769274124,
             "d": 13,
-            "d_median": 60.42667638348785
+            "d_median": 75.29653570325857
           },
           {
-            "main_angle": 65.76550206370932,
+            "main_angle": 63.105384083124406,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.05739344219526,
+            "bc_median": 65.54660334786888,
             "d": 13,
-            "d_median": 56.19297542462568
+            "d_median": 72.7526958241256
           },
           {
-            "main_angle": 61.82595836808015,
+            "main_angle": 71.3174641440409,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 65.8562041850945,
+            "bc_median": 68.6403375228311,
             "d": 13,
-            "d_median": 64.02789308673381
+            "d_median": 72.83194947327553
           },
           {
-            "main_angle": 68.80453377084122,
+            "main_angle": 63.27374390653528,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 75.60410834446698,
+            "bc_median": 64.64017227254375,
             "d": 13,
-            "d_median": 77.24104220040452
+            "d_median": 68.07155926433826
           },
           {
-            "main_angle": 59.72624291034827,
+            "main_angle": 57.01248699617188,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 72.6889773986607,
+            "bc_median": 73.11955363325966,
             "d": 13,
-            "d_median": 68.9530366355826
+            "d_median": 75.54330009340177
           },
           {
-            "main_angle": 65.16158793744931,
+            "main_angle": 65.60640836215376,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 59.299057411003965,
+            "bc_median": 66.69879496469206,
             "d": 13,
-            "d_median": 66.49671918648893
+            "d_median": 69.38486521328873
           },
           {
-            "main_angle": 86.65778305182968,
+            "main_angle": 73.45713955379439,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 63.4012858208046,
+            "bc_median": 64.19788501265148,
             "d": 13,
-            "d_median": 64.07115336068918
+            "d_median": 70.54232128511033
           },
           {
-            "main_angle": 72.27662257440062,
+            "main_angle": 62.160940903760554,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.15523520738978,
+            "bc_median": 70.31847058773769,
             "d": 13,
-            "d_median": 52.74435437437511
+            "d_median": 69.58924356184781
           },
           {
-            "main_angle": 62.567501740757145,
+            "main_angle": 54.12795253339969,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.4194063537316,
+            "bc_median": 59.317791428051436,
             "d": 13,
-            "d_median": 72.05483669700533
+            "d_median": 71.24008346795499
           },
           {
-            "main_angle": 70.07098033660338,
+            "main_angle": 51.85681010094068,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 70.12020288817331,
+            "bc_median": 72.0994279745071,
             "d": 13,
-            "d_median": 69.65233252681895
+            "d_median": 77.90919907078516
           },
           {
-            "main_angle": 68.46726839518607,
+            "main_angle": 58.93155078692124,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.15255018829185,
+            "bc_median": 74.6111328462517,
             "d": 13,
-            "d_median": 65.05676993851426
+            "d_median": 73.86729571007396
           },
           {
-            "main_angle": 64.64975103380968,
+            "main_angle": 69.14570218338878,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 68.69193348247296,
+            "bc_median": 69.62292094218995,
             "d": 13,
-            "d_median": 78.49777163424199
+            "d_median": 72.1185733005296
           },
           {
-            "main_angle": 70.73150717414599,
+            "main_angle": 77.67904316631696,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 64.70649793565903,
+            "bc_median": 72.87928789435605,
             "d": 13,
-            "d_median": 70.21418306090582
+            "d_median": 77.28677396043399
           },
           {
-            "main_angle": 56.67365480109787,
+            "main_angle": 73.30338170743553,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 73.1106535470982,
+            "bc_median": 67.04180066269421,
             "d": 13,
-            "d_median": 62.99045514148034
+            "d_median": 71.71070312441209
           },
           {
-            "main_angle": 90.5510678074987,
+            "main_angle": 50.481411553090545,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 64.75027457951859,
+            "bc_median": 64.47275846143407,
             "d": 13,
-            "d_median": 64.24011532511966
+            "d_median": 73.35431752566073
           },
           {
-            "main_angle": 50.473912499060944,
+            "main_angle": 71.41626119170259,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 70.43089910434355,
+            "bc_median": 67.97866618244586,
             "d": 13,
-            "d_median": 66.74927682561332
+            "d_median": 74.94945925392408
           },
           {
-            "main_angle": 69.88627620505473,
+            "main_angle": 62.28470814323293,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 69.86715715379692,
+            "bc_median": 68.28795270248969,
             "d": 13,
-            "d_median": 58.08595362751989
+            "d_median": 75.14544970896573
           },
           {
-            "main_angle": 59.52395558463651,
+            "main_angle": 61.89505102106567,
             "main_grade": "D",
-            "main_polarities": 12,
+            "main_polarities": 14,
             "bc": 6,
-            "bc_median": 73.18671110623629,
+            "bc_median": 70.67688263238794,
             "d": 13,
-            "d_median": 50.14514385830435
+            "d_median": 73.6138261682812
           }
         ],
         "main_grades": [
@@ -2059,84 +2094,80 @@
         "bc_within_45": 0,
         "of": 40,
         "main_angle": {
-          "min": 45.520572270277775,
-          "q25": 56.21838733346286,
-          "median": 62.58726077363589,
-          "q75": 70.18674493414275,
-          "max": 96.50418283196463
+          "min": 47.336575553088885,
+          "q25": 57.36148797824378,
+          "median": 64.01771637359295,
+          "q75": 71.4565721061534,
+          "max": 97.64384957858091
         },
         "bc_median": {
-          "min": 54.58704632730539,
-          "q25": 66.95422693787582,
-          "median": 69.56833926075657,
-          "q75": 71.9706165627512,
-          "max": 75.72095825398873
+          "min": 57.062449769274124,
+          "q25": 66.50551844737804,
+          "median": 68.72630399174054,
+          "q75": 71.06632062513336,
+          "max": 77.16713788530886
         },
         "d_median": {
-          "min": 50.14514385830435,
-          "q25": 58.06777060460973,
-          "median": 64.84818937585544,
-          "q75": 70.74049325747387,
-          "max": 78.49777163424199
+          "min": 57.0589310479304,
+          "q25": 69.29627683006359,
+          "median": 72.70595373447433,
+          "q75": 74.02489621740823,
+          "max": 77.90919907078516
         }
       },
       "seis against the original": {
         "main_angle": {
-          "mann_whitney_p": 0.23091631290061143,
+          "mann_whitney_p": 0.9348126839238233,
+          "ks_p": 0.9900193288833089
+        },
+        "bc_median": {
+          "mann_whitney_p": 0.028588135903113113,
+          "ks_p": 0.02860307028023343
+        },
+        "d_median": {
+          "mann_whitney_p": 0.41615979251012847,
+          "ks_p": 0.7659314523482239
+        }
+      },
+      "seis, legacy against the original": {
+        "main_angle": {
+          "mann_whitney_p": 0.4106648880447967,
           "ks_p": 0.2656871402817289
         },
         "bc_median": {
-          "mann_whitney_p": 0.7399070758550168,
+          "mann_whitney_p": 0.5285153021393546,
           "ks_p": 0.7659314523482239
         },
         "d_median": {
-          "mann_whitney_p": 0.9424675874144188,
-          "ks_p": 0.9188052214121167
-        }
-      },
-      "seis, legacy_hash_v12 against the original": {
-        "main_angle": {
-          "mann_whitney_p": 0.3432227814163519,
-          "ks_p": 0.404587405685253
-        },
-        "bc_median": {
-          "mann_whitney_p": 0.7110349903891797,
-          "ks_p": 0.9188052214121167
-        },
-        "d_median": {
-          "mann_whitney_p": 0.8814362042469366,
-          "ks_p": 0.7659314523482239
+          "mann_whitney_p": 0.95779264148674,
+          "ks_p": 0.5786001416508443
         }
       },
       "the study's run": {
-        "main_angle": 51.65020010943344,
+        "main_angle": 65.87240055168671,
         "main_grade": "D",
-        "main_polarities": 12,
+        "main_polarities": 14,
         "bc": 6,
-        "bc_median": 66.78109692761524,
+        "bc_median": 70.0641888680441,
         "d": 13,
-        "d_median": 55.13002307498877,
-        "rank_of_main_angle_among_seis": 8
+        "d_median": 75.13820748681283,
+        "rank_of_main_angle_among_seis": 23
       }
     },
-    "verdict": "differs: documented deviation (seis-hash PORTING.md deviations 1 to 3: with legacy_hash_v12, which reverts them, every criterion of its Monte-Carlo test is met)",
+    "verdict": "differs: documented deviation (seis-hash PORTING.md deviations 1 to 3: with hash.legacy, which reverts them, every criterion of its Monte-Carlo test is met)",
     "seis_one_trial_limits": "seis's tests/oracle_tests/test_hash.py::test_single_trial_matches (the same counts and grades, median rotation below 0.02 degrees) holds for events with at most 500 acceptable mechanisms, where one trial is deterministic; here every event has more"
   },
   "settings": {
     "octo": {
-      "depth_range": [
-        0.0,
-        25000.0
-      ],
+      "depth_max": 25000.0,
       "min_picks": 8,
       "min_p_picks": 4,
-      "min_s_picks": 2,
-      "min_p_and_s_picks": 2
+      "min_s_picks": 2
     },
     "growclust": {
       "fill_cc": 0.0,
-      "min_cc": 0.6,
-      "min_good": 3
+      "min_good_cc": 0.6,
+      "min_obs": 3
     },
     "hash": {
       "bad_fraction": 0.05,
@@ -2144,11 +2175,12 @@
       "max_takeoff_gap": 90,
       "max_azimuthal_gap": 360,
       "n_trials": 30,
-      "grid_spacing": 5.0,
-      "cutoff_angle": 45.0,
-      "min_multiple_probability": 0.1,
-      "sp_noise": 0.3,
-      "min_observations": 5
+      "min_picks": 5,
+      "settings": {
+        "dang": 5.0,
+        "cangle": 45.0,
+        "prob_max": 0.1
+      }
     }
   }
 }

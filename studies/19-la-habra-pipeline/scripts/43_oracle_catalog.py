@@ -27,7 +27,7 @@
 
 Writes results/oracle_catalog.json and the per-item tables oracle_octo_events.csv,
 oracle_locations.csv, oracle_arrivals.csv, oracle_growclust.csv, oracle_hash.csv, and the originals' results in the study's formats for
-scripts/45_oracle_acceptance.py: oracle_hypo.csv, oracle_grow.csv, oracle_mechanisms.csv.
+scripts/45_oracle_acceptance.py: oracle_octo_origins.csv, oracle_hypo.csv, oracle_grow.csv, oracle_mechanisms.csv.
 """
 
 from pathlib import Path
@@ -127,6 +127,8 @@ del st
 
 # --- 1. Association: PyOcto 0.2.2 on seis's picks -----------------------------------------------
 stage_octo = co.Associators(picks, inv, model, work, **options)
+sliced = octo.associate(picks, inv, model, **options, settings=dict(time_before=stage_octo.TIME_BEFORE)).catalog
+assert origins_csv(sliced) == (OUT / "octo.csv").read_text()
 pyocto = stage_octo.pyocto()
 same = picks.groupby(["network", "station", "phase_hint", "time"]).ngroup().to_numpy()
 association = dict(default=co.compare_octo(stage_octo.seis(), pyocto, same),
@@ -150,9 +152,15 @@ for mode, x in association.items():
                     and x["seis_assignments"] == x["oracle_assignments"]
                     else "agrees within tolerance" if all(v["met"] for v in x["limits"].values())
                     else "differs: not explained")
-# The study's own events: `octo.associate` makes its tables of travel times itself.
-association.update(study=co.compare_events(events, stage_octo.catalog(pyocto)), stations=len(stage_octo.stations),
+# The study's own events: `octo.associate` makes its tables of travel times itself, with nodes 1 km apart;
+# and its events with nodes as far apart as in PyOcto's file.
+fine_nodes = octo.associate(picks, inv, model, **options, settings=dict(delta=stage_octo.DELTA * 1000)).catalog
+association.update(study=co.compare_events(events, stage_octo.catalog(pyocto)),
+                   study_with_fine_nodes=co.compare_events(fine_nodes, stage_octo.catalog(pyocto)), stations=len(stage_octo.stations),
                    picks=len(picks), time_before=stage_octo.settings["time_before"])
+# PyOcto's events in the form of the study's octo.csv, for scripts/45_oracle_acceptance.py.
+stage_octo.catalog(pyocto).origins[["event_id", "time", "latitude", "longitude", "depth"]].to_csv(
+    OUT / "oracle_octo_origins.csv", index=False)
 pyocto[0].assign(picks=pyocto[1].sort_values("pick_idx").groupby("event_idx").pick_idx.agg(list)).to_csv(
     OUT / "oracle_octo_events.csv", index=False)
 
@@ -177,17 +185,31 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
 # at the stations, where Hypoinverse has it (chain_oracle.below_stations), the only runs in
 # which both programs have the same input; in the default mode, and in legacy mode, which reverts the
 # documented deviations. An event beyond the tolerances is explained if legacy mode is within them of
-# the original, or of the original compiled in double precision with exact angle constants, or if the
-# iterations of both were followed (TRACED). Beside them the study's own run, on seis's inputs in full: how far the
+# the original, or of the original compiled in double precision with exact angle constants, or if it is
+# within them of the latter from starts moved by up to a centimetre (from_moved_starts). Beside them the study's own run, on seis's inputs in full: how far the
 # published locations are from the original's.
 EVERY = "every input as Hypoinverse read it"
 DOUBLE = f"{EVERY}, legacy, against the original in double precision"
-# Events whose iterations were followed by hand, with a print of every travel time of seis's legacy mode and
-# the original's own (KPR 6), and where the two part: a time next to a hundredth of a second, which the
-# original and legacy mode truncate (seis-hypoinverse PORTING.md, "Single precision in the original"). By origin
-# time, as the event ids come from the picks' random ones
-TRACED = {"2014-03-29 04:18:55":
-          "iteration 6, S at PLS: 11.29999988 s in seis, 11.30 s in the original in double precision"}
+# Legacy mode and the original cut travel times to 0.01 s, so a time next to a hundredth can fall either way
+# (seis-hypoinverse PORTING.md, "Single precision in the original"). An event left over is located by seis
+# from STARTS starts up to MOVED m away, far less than the files' 0.01 km and 0.01 minute hold.
+STARTS, MOVED = 20, 0.01
+
+
+def from_moved_starts(event):
+    """From how many of the starts seis's legacy mode is within the tolerances of the original in double precision."""
+    catalog, stations, layers = files
+    one, theirs, rng, n = catalog.select(event), double_located.select(event), np.random.default_rng(0), 0
+    for _ in range(STARTS):
+        north, east, down = rng.uniform(-MOVED, MOVED, 3)
+        o = one.origins
+        moved = one.replace(origins=o.assign(latitude=o.latitude + north / 110920, longitude=o.longitude + east / 92450,
+                                             depth=o.depth + down))
+        rows, _ = co.compare_locations(hypo.legacy.locate(moved, stations, layers).catalog, theirs, legacy=True)
+        n += int(rows.within.iloc[0])
+    return n
+
+
 with tempfile.TemporaryDirectory() as wd:
     oracle_located = hyp2000(events, workdir=wd)
     double_located = hyp2000(events, build="double")
@@ -208,16 +230,17 @@ per_event.append(rows.assign(inputs=EVERY, mode="legacy, against double precisio
 within = {r["mode"].iloc[0] if r["inputs"].iloc[0] == EVERY else "own": set(r.event_id[r.within]) for r in per_event}
 open_events = sorted(set(per_event[0].event_id) - within["default"] - within["legacy"] - within["legacy, against double precision"])
 when = located.origins.query("preferred").set_index("event_id").time.dt.strftime("%Y-%m-%d %H:%M:%S")
-traced = {e: TRACED[when[e]] for e in open_events if when[e] in TRACED}
-open_events = [e for e in open_events if e not in traced]
+moved = {e: dict(time=when[e], starts=STARTS, moved_up_to_m=MOVED, within=from_moved_starts(e)) for e in open_events}
+open_events = [e for e in open_events if not moved[e]["within"]]
+moved = {e: x for e, x in moved.items() if x["within"]}
 location["explained"] = dict(events=len(events.events), within_default=len(within["default"]), within_legacy=len(within["legacy"]),
-                             within_legacy_double_precision=len(within["legacy, against double precision"]), traced=traced, not_explained=open_events)
+                             within_legacy_double_precision=len(within["legacy, against double precision"]), within_from_moved_starts=moved, not_explained=open_events)
 location["verdict"] = (
     every["verdict"] if not every["verdict"].startswith("differs") else
     f"differs: not explained ({len(open_events)} events beyond the oracle test's tolerances in every comparison)" if open_events else
     "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in "
     "default mode, in legacy mode, or in legacy mode against the original in double precision"
-    + (f"; in {len(traced)} the iterations part at a time next to a hundredth of a second)" if traced else ")"))
+    + (f"; {len(moved)} only from some of the starts moved by up to {MOVED} m)" if moved else ")"))
 # The rebuild changes nothing else: on the model's top 20 layers, the unchanged build (as seis's
 # scripts/build_reference.sh builds it and as 41_ builds it) and the NLYR=64 build write the same archive.
 top20 = seis.LayeredModel(depth_min=z[:20], vp=vp[:20], vs=vp[:20] / 1.73)
