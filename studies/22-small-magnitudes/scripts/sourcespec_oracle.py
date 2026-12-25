@@ -57,7 +57,7 @@ def config(**overrides) -> AttributeDict:
 
 def smooth_on(freq, data, width, grid):
     """SourceSpec's `_smooth_spectrum` (ssp_build_spectra.py) as written, with the log grid of its
-    last step given: seis samples every spectrum on one grid from `freqmin` (PORTING.md,
+    last step given: seis samples every spectrum on one grid from `frequency_min` (PORTING.md,
     difference 2), SourceSpec on a grid from the spectrum's first frequency. Returns the smoothed
     values on `freq` and on `grid`; `check_smoothing` shows that with SourceSpec's own grid they are
     SourceSpec's, to the bit."""
@@ -133,7 +133,7 @@ def arrays(spec):
     return SimpleNamespace(signal=spec.data, **{name: np.asarray(spec.get_array(name)) for name in names})
 
 
-def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, every_sample=False):
+def spectra(spec, stream, *, frequency_min, frequency_max, taper, smooth_width, nint=1, every_sample=False):
     """SourceSpec's spectra and weights of every window of seis's `spec` patch, cut from the
     traces of `stream` (the stream seis's `spectra` was given). Returns per-spectrum and per-group
     tables: SourceSpec's values on seis's grid beside seis's, and the SourceSpec `Spectrum` objects
@@ -155,7 +155,7 @@ def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, ever
         x = np.asarray(tr.data, dtype=np.float64)
         out = {}
         for name, at in (("signal", first), ("noise", noise_first)):
-            s = window_spectrum(x, rate, at, n, freqmin, freqmax, taper, nint, every_sample)
+            s = window_spectrum(x, rate, at, n, frequency_min, frequency_max, taper, nint, every_sample)
             checks.append(check_smoothing(s, smooth_width))
             linear, on_grid = smooth_on(s.freq, s.data, smooth_width, grid)
             df = s.freq[1] - s.freq[0]
@@ -306,9 +306,11 @@ def averages(table, cfg):
             par = ssp_data_types.StationParameters(station_id=f"{r.network}.{r.station}.{r.location}.{r.channel}")
             for name, (column, _, scale) in PARAMETERS.items():
                 value = getattr(r, column) / scale
-                lower = getattr(r, column + "_lower", np.nan) / scale  # seis's energy has none
-                upper = getattr(r, column + "_upper", np.nan) / scale
+                lower = getattr(r, column + "_lower_uncertainty", np.nan) / scale  # seis's energy has none
+                upper = getattr(r, column + "_upper_uncertainty", np.nan) / scale
                 if column in ("energy", "apparent_stress") and r.energy_status != 0:
+                    value = lower = upper = np.nan
+                if np.isinf(upper):  # seis averages no Q whose t* interval reaches 0
                     value = lower = upper = np.nan
                 par[name] = ssp_data_types.SpectralParameter(name, value=value, lower_uncertainty=lower,
                                                              upper_uncertainty=upper)

@@ -13,7 +13,7 @@ DRAWS = int(os.environ.get("DRAWS", 10))  # independent draws of the noise and t
 
 # --- The ground: flat layers with attenuation ----------------------------------------------------
 LAYERS = dict(
-    depth=[0.0, 2_000.0, 16_000.0, 30_000.0],
+    depth_min=[0.0, 2_000.0, 16_000.0, 30_000.0],
     vp=[5000.0, 6000.0, 6700.0, 8000.0],
     vs=[2900.0, 3500.0, 3850.0, 4500.0],
     density=[2500.0, 2700.0, 2850.0, 3300.0],
@@ -42,7 +42,7 @@ BEFORE, AFTER = 30.0, 60.0  # s of record before and after the origin time
 
 
 def layer_at(depth):
-    return int(np.searchsorted(LAYERS["depth"], depth, side="right") - 1)
+    return int(np.searchsorted(LAYERS["depth_min"], depth, side="right") - 1)
 
 
 def sources():
@@ -86,9 +86,9 @@ TOO_DEEP = 10_000.0  # m: the one wrong depth that is tried
 
 
 def velocity_model():
-    from seis.core import velocity
+    import seis
 
-    return velocity.layered_model(LAYERS["depth"], LAYERS["vp"], LAYERS["vs"])
+    return seis.LayeredModel(**{name: LAYERS[name] for name in ("depth_min", "vp", "vs")})
 
 
 def station_table():

@@ -33,7 +33,7 @@ three["error"] = three.error.where(three.kept >= 3)
 parts.append(three)
 for what in ("mw", "fc", "stress_drop"):
     log = (lambda x: x) if what == "mw" else np.log10
-    found, low, high = fits[what], fits[f"{what}_lower"], fits[f"{what}_upper"]
+    found, low, high = fits[what], fits[f"{what}_lower_uncertainty"], fits[f"{what}_upper_uncertainty"]
     part = fits.assign(what=what, error=log(found) - log(fits[f"{what}_true"]))
     part["stated"] = np.where(part.error > 0, log(found) - log(found - low), log(found + high) - log(found))
     parts.append(part)

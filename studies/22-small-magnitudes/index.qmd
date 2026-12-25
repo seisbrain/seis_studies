@@ -60,7 +60,7 @@ On the first of the 10 draws, with noise and sites ([`scripts/40_oracles.py`](ht
 - the noise, halfway in dB between the low and the high noise model of Peterson, level above 10 Hz, where the models end, and at each station louder or quieter by 5 dB (standard deviation);
 - the sites: each station reads too high or low by 0.25 units of magnitude (standard deviation), and has an attenuation near the surface of κ = 0.005 to 0.035 s.
 
-**What the user has:** the right velocities, places and picks; in one case all events are 10 km too deep. The scripts measure with seis's defaults, but fit the spectra up to 20 Hz (`freqmax`), as the records hold ground motion from 0.2 to 22 Hz. No response had to be removed.
+**What the user has:** the right velocities, places and picks; in one case all events are 10 km too deep. The scripts measure with seis's defaults, but fit the spectra up to 20 Hz (`frequency_max`), as the records hold ground motion from 0.2 to 22 Hz. No response had to be removed.
 
 **True ML** is the mean over all 12 stations of the ML that ObsPy measures on the clean records.
 
@@ -123,8 +123,8 @@ ObsPy's Wood-Anderson instrument on the same records, with the peaks, the curve 
 - **The small ones are off with clean records too:** 40 and 4.4 times at Mw 1.5 and 2.0. A corner near or above the highest frequency leaves little bend in the spectrum to find. Noise and sites make it 480 and 22 times.
 - **Stress drops come out low,** by 35 to 48 % (geometric mean) from Mw 3 on, and by 37 to 48 % with clean records. They multiply small errors: a corner 5 % too low makes 14 %, and an Mw 0.05 too low 16 %.
 - **t\* fixed** to the travel time over the true Q of the layer of the sources, 400, does no harm with clean records (1.4 to 1.7 times off from Mw 2.5 on). With noise and sites it does: the corners come out too low, most likely as it leaves out the attenuation at the sites. Fewer fits are usable then, too. At Mw 1.5 it is nearer than the default, but still 110 times off. At Mw 4.5, 6 of the 60 measurements have no usable fit, all of one event.
-- **Leaving out fits whose t\* is at its limit** (`t_star_at_bound`) changes little from Mw 2.5 on. Below, the stress drops are then 310 and 16 times off in place of 480 and 22.
-- **A signal-to-noise ratio of 5 or more** (`snr` in the table of `source_parameters()`, the median of the stations that its corner frequency is averaged from) leaves out 55 of the 174 stress drops that are off by more than a factor of 3, and none of the 246 others. Of the Mw it takes 3 of the 10 that are more than 0.3 off, and 52 of the 410 others.
+- **Leaving out fits whose t\* is at its limit** changes little from Mw 2.5 on. Below, the stress drops are then 310 and 16 times off in place of 480 and 22.
+- **A signal-to-noise ratio of 5 or more** (`fc_snr` in the table of `source_parameters()`, the median of the stations that its corner frequency is averaged from) leaves out 55 of the 174 stress drops that are off by more than a factor of 3, and none of the 246 others. Of the Mw it takes 3 of the 10 that are more than 0.3 off, and 52 of the 410 others.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 — differs: documented deviation
@@ -194,7 +194,6 @@ No bugs.
 
 ### Friction
 
-- `snr` in the table of `source_parameters()` is the median over the stations that the corner frequency is averaged from, which its name does not say.
-- The guide's `params[params.snr >= 5]` is meant for corner frequencies, but it takes the whole row away. Here 55 of 420 rows went, 52 of them with an Mw less than 0.3 off.
+- The guide's `params[params.fc_snr >= 5]` is meant for corner frequencies, but it takes the whole row away. Here 55 of 420 rows went, 52 of them with an Mw less than 0.3 off.
 
 {{< study-footer >}}
