@@ -86,6 +86,7 @@ def original(program, located, model, given, n_bootstrap=0):
             except ValueError as error:
                 # Where a new origin time passes midnight the original writes a day 32 (PORTING.md, deviation 24),
                 # at which seis's wrapper stops once the run is over. The file is whole; its times are not used here.
+                # https://github.com/seisbrain/seis/issues/290
                 if "day 32 must be in range" not in str(error):
                     raise
             out = read_catalog(Path(work) / "out.growclust_cat")
