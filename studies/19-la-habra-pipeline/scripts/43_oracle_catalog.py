@@ -3,10 +3,11 @@
 """The oracles of the catalog stages, each on seis's own output from the stage before
 (scripts/02_catalog.py), through the reference wrappers seis's oracle tests use:
 
-1. Association: PyOcto 0.2.2 on the stations, picks, travel-time table and settings that seis's
-   `octo.associate` passes to its core (scripts/chain_oracle.py, `Octo`): the front end (projection,
-   seis's eikonal table of the model, defaults) is seis's, the search PyOcto's. seis again with
-   `legacy_pyocto=True`, which undoes its deviations 1 and 2 (seis-octo PORTING.md).
+1. Association: PyOcto 0.2.2 on seis's picks, their stations in seis's projection, the study's search
+   volume and minima, and a file of the model's travel times from seis's eikonal solver
+   (scripts/chain_oracle.py, `Associators`), beside seis's `octo.compat`, PyOcto's interface, on the
+   same, in its default and its legacy mode, which undoes its deviations 1 and 2 (seis-octo PORTING.md).
+   The study's own events, from `octo.associate`, stand beside PyOcto's too.
 2. Location: Hypoinverse 1.41 (hyp2000) through seis.test.reference.hypoinverse on seis's Octo events,
    compared as seis's oracle test compares (chain_oracle.compare_locations) on every input as
    Hypoinverse read it (the wrapper's files; the verdict), in seis's default and legacy modes, and
@@ -18,7 +19,7 @@
    differences, removed one at a time and together: the original built in double precision
    (scripts/42_build_growclust_f64.sh) and seis given the original's rounded interpolated model.
 4. Mechanisms: HASH v1.2 (hash_seis, seis's reference build) through seis.test.reference.hash on
-   seis's polarities, its input written in full. Every event has more than the 500 acceptable
+   seis's polarities. Every event has more than the 500 acceptable
    mechanisms HASH keeps, so even one trial draws a random sample, and the study's 30 trials random
    depths, each program with its own random numbers: 40 runs of each (seis's seeds 0 to 39; the
    original with the events in 40 orders), compared by the eight criteria of seis-hash's own
@@ -29,11 +30,8 @@ oracle_locations.csv, oracle_arrivals.csv, oracle_growclust.csv, oracle_hash.csv
 scripts/45_oracle_acceptance.py: oracle_hypo.csv, oracle_grow.csv, oracle_mechanisms.csv.
 """
 
-from contextlib import nullcontext
 from pathlib import Path
-from unittest import mock
 import hashlib
-import inspect
 import json
 import os
 import subprocess
@@ -47,9 +45,6 @@ from scipy import stats as scipy_stats
 from obspy.geodetics import gps2dist_azimuth
 import seis
 from seis import core, locate, pick, source
-from seis.core import to_obspy, velocity
-from seis.core import tables as T
-from seis.core.tables import EventTables
 import seis.associate.octo as octo
 import seis.locate.growclust as grow
 import seis.locate.hypoinverse as hypo
@@ -58,6 +53,7 @@ import seis.io as sio
 import seis.waveform as wf
 from seis.test.reference import growclust as ref_grow
 from seis.test.reference import hash as ref_hash
+from seis.test.reference import hypoinverse as ref_hypo
 from seis.test.reference.growclust.core import read_catalog
 from seis.test.reference.hypoinverse import formats as hypo_formats
 from seis.test.reference._programs import program_path
@@ -89,71 +85,56 @@ def save(name, value):
 
 def origins_csv(cat):
     """scripts/02_catalog.py's origins(): the preferred origins, as it writes them."""
-    return T.to_tables(cat).origins.query("preferred")[["event_id", "time", "latitude", "longitude", "depth", "method_id",
+    return cat.origins.query("preferred")[["event_id", "time", "latitude", "longitude", "depth", "method_id",
                                            "cluster_size"]].to_csv(index=False)
 
 
 # --- seis, as scripts/02_catalog.py ran it ------------------------------------------------------
 inv = seis.read_inventory(DATA / "stations.xml")
 z, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
-model = velocity.layered_model(z, vp, vp / 1.73)
+model = seis.LayeredModel(depth_min=z, vp=vp, vs=vp / 1.73)
 picks = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location": str}, parse_dates=["time"],
                     usecols=["resource_id", "network", "station", "location", "channel", "phase_hint", "time"])
-options = dict(depth_range=(0.0, 25000.0), min_picks=8, min_p_picks=4, min_s_picks=2, min_p_and_s_picks=2)
+options = dict(depth_max=25000.0, min_picks=8, min_p_picks=4, min_s_picks=2)
 work = Path(tempfile.mkdtemp(prefix="seis-octo-"))  # PyOcto's table files
-recorder = co.Octo(work)
-with recorder.record():
-    events = octo.associate(picks, inv, model, **options)
+events = octo.associate(picks, inv, model, **options).catalog
 assert origins_csv(events) == (OUT / "octo.csv").read_text()
 assert events.picks[["event_id", "resource_id", "station", "phase_hint", "time"]].to_csv(index=False) == (
     OUT / "assignments.csv").read_text()
-located = hypo.locate(events, inv, model)
+located = hypo.locate(events, inv, model).catalog
 assert origins_csv(located) == (OUT / "hypo.csv").read_text()
 st = seis.spool(DATA / "waveforms.mseed")
-windows = []
-for event in core.to_catalog(located):
-    for phase in ("P", "S"):
-        windows.extend(wf.trim_to(st, event, phase=phase, pre=2.0, post=3.0))
+windows = [w for phase in ("P", "S") for w in wf.trim_to(st, located, phase=phase, pre=2.0, post=3.0)]
 filtered = seis.Spool(windows).pass_filter(time=(2.0, 12.0)).load()
 ct = locate.catalog_differential_times(located)
 cc = wf.correlation_differential_times(located, filtered, pre=0.25, post=0.75, max_lag=0.2)
 strong = cc[cc.cc >= 0.6]
 times = pd.concat([ct, strong])
-GROW = dict(fill_cc=0.0, min_cc=0.6, min_good=3)
-relocated = grow.relocate(located, inv, model, differential_times=times, seed=1, **GROW)
+GROW = dict(fill_cc=0.0, min_good_cc=0.6, min_obs=3)
+relocated = grow.relocate(located, inv, model, differential_times=times, seed=1, **GROW).catalog
 assert origins_csv(relocated) == (OUT / "grow.csv").read_text()
 del windows, filtered
 polar = pick.polarity(st.select(channel="*Z"), located, pick_uncertainty=0.02, pick_offset=0.0)
 assert polar.picks[["event_id", "station", "time", "phase_hint", "polarity"]].to_csv(index=False) == (
     OUT / "polarity.csv").read_text()
 YHS = dict(bad_fraction=0.05, max_station_distance=120000.0, max_takeoff_gap=90, max_azimuthal_gap=360, n_trials=30,
-           grid_spacing=5.0, cutoff_angle=45.0, min_multiple_probability=0.1, sp_noise=0.3, min_observations=5)
-solutions = hash.focal_mechanisms(polar, inv, model, **YHS)
+           min_picks=5, settings=dict(dang=5.0, cangle=45.0, prob_max=0.1))
+solutions = hash.focal_mechanisms(polar, inv, model, **YHS).catalog
 MECH = ["event_id", "strike_1", "dip_1", "rake_1", "quality", "misfit", "station_polarity_count"]
 assert solutions.focal_mechanisms.query("preferred")[MECH].to_csv(index=False) == (OUT / "hash.csv").read_text()
 del st
 
 
 # --- 1. Association: PyOcto 0.2.2 on seis's picks -----------------------------------------------
-oracle_octo = co.Octo(work)
-with oracle_octo.pyocto():
-    oracle_events = octo.associate(picks, inv, model, **options)
-legacy_octo = co.Octo(work)
-with legacy_octo.record():
-    octo.associate(picks, inv, model, legacy_pyocto=True, **options)
-assert len(recorder.calls) == len(oracle_octo.calls) == len(legacy_octo.calls) == 1
-mine_out, theirs_out = recorder.calls[0]["out"], oracle_octo.calls[0]["out"]
+stage_octo = co.Associators(picks, inv, model, work, **options)
+pyocto = stage_octo.pyocto()
 same = picks.groupby(["network", "station", "phase_hint", "time"]).ngroup().to_numpy()
-association = dict(default=co.compare_octo(mine_out, theirs_out, same),
-                   legacy_pyocto=co.compare_octo(legacy_octo.calls[0]["out"], theirs_out, same),
-                   stations=len(recorder.calls[0]["ids"]), picks=len(picks),
-                   time_before=float(recorder.calls[0]["kwargs"]["time_before"]))
+association = dict(default=co.compare_octo(stage_octo.seis(), pyocto, same),
+                   legacy_pyocto=co.compare_octo(stage_octo.seis(legacy=True), pyocto, same))
 # seis-octo PORTING.md, "Differential tests and tolerances": default mode, the number of events within
 # 1 %, at least 95 % of them with the same picks, and those within 1e-6 s and 1e-6 km; legacy mode
 # bit-identical.
 for mode, x in association.items():
-    if not isinstance(x, dict):
-        continue
     legacy = mode == "legacy_pyocto"
     n = max(x["seis_events"], x["oracle_events"])
     limits = {"event count": (0 if legacy else max(1, n // 100), abs(x["seis_events"] - x["oracle_events"])),
@@ -169,8 +150,11 @@ for mode, x in association.items():
                     and x["seis_assignments"] == x["oracle_assignments"]
                     else "agrees within tolerance" if all(v["met"] for v in x["limits"].values())
                     else "differs: not explained")
-co.octo_events(theirs_out).assign(picks=lambda d: d.picks.map(sorted)).to_csv(OUT / "oracle_octo_events.csv",
-                                                                                index=False)
+# The study's own events: `octo.associate` makes its tables of travel times itself.
+association.update(study=co.compare_events(events, stage_octo.catalog(pyocto)), stations=len(stage_octo.stations),
+                   picks=len(picks), time_before=stage_octo.settings["time_before"])
+pyocto[0].assign(picks=pyocto[1].sort_values("pick_idx").groupby("event_idx").pick_idx.agg(list)).to_csv(
+    OUT / "oracle_octo_events.csv", index=False)
 
 
 # --- 2. Location: Hypoinverse 1.41, rebuilt for 61 layers ---------------------------------------
@@ -183,19 +167,19 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
     hypo_formats.MAX_CRH_LAYERS = 20 if build == "nlyr20" else 64
     try:
         assert program_path("hyp2000").resolve().parent == folder.resolve()
-        return co.hypoinverse(catalog, inv, model if velocity_model is None else velocity_model, workdir=workdir)
+        return ref_hypo.locate(catalog, inv, model if velocity_model is None else velocity_model, workdir=workdir)
     finally:
         os.environ["SEIS_BIN_DIR"], hypo_formats.MAX_CRH_LAYERS = saved
 
 
 # The verdict is that of seis on every input as Hypoinverse read it: the pick times, the trial origins,
-# the stations and the model of the wrapper's files (chain_oracle.locate_on_files), the only runs in
+# the stations and the model of the wrapper's files (chain_oracle.as_read), with the top of the model
+# at the stations, where Hypoinverse has it (chain_oracle.below_stations), the only runs in
 # which both programs have the same input; in the default mode, and in legacy mode, which reverts the
 # documented deviations. An event beyond the tolerances is explained if legacy mode is within them of
 # the original, or of the original compiled in double precision with exact angle constants, or if the
 # iterations of both were followed (TRACED). Beside them the study's own run, on seis's inputs in full: how far the
 # published locations are from the original's.
-catalog = core.to_catalog(events)
 EVERY = "every input as Hypoinverse read it"
 DOUBLE = f"{EVERY}, legacy, against the original in double precision"
 # Events whose iterations were followed by hand, with a print of every travel time of seis's legacy mode and
@@ -205,19 +189,19 @@ DOUBLE = f"{EVERY}, legacy, against the original in double precision"
 TRACED = {"2014-03-29 04:18:55":
           "iteration 6, S at PLS: 11.29999988 s in seis, 11.30 s in the original in double precision"}
 with tempfile.TemporaryDirectory() as wd:
-    oracle_located = hyp2000(catalog, workdir=wd)
-    double_located = hyp2000(catalog, build="double")
-    runs = {("seis's own inputs", "default"): hypo.locate(catalog, inv, model),
-            (EVERY, "default"): co.locate_on_files(catalog, inv, model, wd),
-            (EVERY, "legacy"): co.locate_on_files(catalog, inv, model, wd, legacy_hypoinverse141=True)}
-assert origins_csv(runs["seis's own inputs", "default"]) == (OUT / "hypo.csv").read_text()
-location, per_event, arrivals = dict(events=len(catalog)), [], []
+    oracle_located = hyp2000(events, workdir=wd)
+    double_located = hyp2000(events, build="double")
+    files = co.as_read(events, wd)
+runs = {("seis's own inputs", "default"): located, (EVERY, "default"): co.below_stations(*files),
+        (EVERY, "legacy"): hypo.legacy.locate(*files).catalog}
+location, per_event, arrivals = dict(events=len(events.events)), [], []
 for (inputs, mode), result in runs.items():
     rows, location[f"{inputs}, {mode}"] = co.compare_locations(result, oracle_located, legacy=mode == "legacy")
     per_event.append(rows.assign(inputs=inputs, mode=mode))
     arrivals.append(co.arrivals_table(result, oracle_located).assign(inputs=inputs, mode=mode))
 location["seis's own inputs, default"].update(
-    verdict="none: not the original's input (its phase cards hold 0.01 s, and its trials and model are rounded)")
+    verdict="none: not the original's input (its phase cards hold 0.01 s, its trials and model are rounded, and its model begins "
+            "at the stations, not at sea level)")
 every = location[f"{EVERY}, default"]
 rows, location[DOUBLE] = co.compare_locations(runs[EVERY, "legacy"], double_located, legacy=True)
 per_event.append(rows.assign(inputs=EVERY, mode="legacy, against double precision"))
@@ -226,7 +210,7 @@ open_events = sorted(set(per_event[0].event_id) - within["default"] - within["le
 when = located.origins.query("preferred").set_index("event_id").time.dt.strftime("%Y-%m-%d %H:%M:%S")
 traced = {e: TRACED[when[e]] for e in open_events if when[e] in TRACED}
 open_events = [e for e in open_events if e not in traced]
-location["explained"] = dict(events=len(catalog), within_default=len(within["default"]), within_legacy=len(within["legacy"]),
+location["explained"] = dict(events=len(events.events), within_default=len(within["default"]), within_legacy=len(within["legacy"]),
                              within_legacy_double_precision=len(within["legacy, against double precision"]), traced=traced, not_explained=open_events)
 location["verdict"] = (
     every["verdict"] if not every["verdict"].startswith("differs") else
@@ -236,16 +220,16 @@ location["verdict"] = (
     + (f"; in {len(traced)} the iterations part at a time next to a hundredth of a second)" if traced else ")"))
 # The rebuild changes nothing else: on the model's top 20 layers, the unchanged build (as seis's
 # scripts/build_reference.sh builds it and as 41_ builds it) and the NLYR=64 build write the same archive.
-top20 = model.iloc[:20]
+top20 = seis.LayeredModel(depth_min=z[:20], vp=vp[:20], vs=vp[:20] / 1.73)
 arcs = {}
 for build in ("reference", "nlyr20", "nlyr64"):
     with tempfile.TemporaryDirectory() as wd:
         if build == "reference":
             saved = hypo_formats.MAX_CRH_LAYERS
-            co.hypoinverse(catalog, inv, top20, workdir=wd)
+            ref_hypo.locate(events, inv, top20, workdir=wd)
             assert hypo_formats.MAX_CRH_LAYERS == saved
         else:
-            hyp2000(catalog, build=build, velocity_model=top20, workdir=wd)
+            hyp2000(events, build=build, velocity_model=top20, workdir=wd)
         arcs[build] = (Path(wd) / "seis.arc").read_bytes()
 location["rebuild_check"] = dict(
     model="the study's model cut to its top 20 layers", builds=list(arcs),
@@ -259,14 +243,14 @@ assert location["rebuild_check"]["same_archive"]
 pd.concat(per_event).to_csv(OUT / "oracle_locations.csv", index=False)
 pd.concat(arrivals).to_csv(OUT / "oracle_arrivals.csv", index=False)
 # The original's origins in the form of the study's hypo.csv, for scripts/45_oracle_acceptance.py.
-oracle_origins = T.to_tables(oracle_located).origins.query("preferred")
+oracle_origins = oracle_located.origins.query("preferred")
 assert oracle_origins.event_id.is_unique and set(oracle_origins.event_id) == set(events.events.event_id)
 oracle_origins[["event_id", "time", "latitude", "longitude", "depth", "method_id"]].to_csv(OUT / "oracle_hypo.csv",
                                                                                             index=False)
 
 
 # --- 3. Relocation: GrowClust on seis's located catalog and differential times ------------------
-objects = to_obspy(located)
+objects = core.to_catalog(located)
 
 
 def growclust(program=None):
@@ -310,9 +294,10 @@ f64_grow, vzfine_f64, _ = growclust(program=GROWCLUST_F64)
 assert vzfine_f64 == vzfine, "the double-precision build writes the same rounded model"
 with tempfile.TemporaryDirectory() as wd:
     (Path(wd) / "vzfine.txt").write_text(vzfine)
-    rounded = sio.read_velocity_model(Path(wd) / "vzfine.txt", format="growclust.vzmodel", datum=datum,
-                                      vp_vs_ratio=1.73)
-seis_rounded = seis_growclust(grow.relocate(located, inv, rounded, differential_times=times, seed=1, **GROW))
+    # Its depths are below that datum, seis's below sea level.
+    fine = sio.read_velocity_model(Path(wd) / "vzfine.txt", "growclust.vzmodel").to_frame()
+rounded = seis.GradientModel(depth=fine.depth - datum, vp=fine.vp, vs=fine.vs)
+seis_rounded = seis_growclust(grow.relocate(located, inv, rounded, differential_times=times, seed=1, **GROW).catalog)
 mine_grow = seis_growclust(relocated)
 pairs = {"original": (mine_grow, original_grow),
          "original in double precision": (mine_grow, f64_grow),
@@ -414,57 +399,28 @@ ONE_TRIAL = 20
 COLUMNS = ["strike_1", "dip_1", "rake_1", "quality", "probability", "n_acceptable", "station_polarity_count",
            "misfit"]
 SDR = ["strike_1", "dip_1", "rake_1"]
-# The wrapper prints HASH's input to 1e-6 degrees, 0.1 m and 0.001 degrees, where seis uses it in full. HASH
-# reads its driver's file list-directed (`read (12,*)`), so it can hold every digit: the wrapper's own
-# writer with those formats changed, in memory, as for GrowClust. (HASH keeps single precision.)
-ref_hash_core, hash_core = (sys.modules[x.focal_mechanisms.__module__] for x in (ref_hash, hash))
-HASH_FORMATS = (("{ev.latitude:.6f} {ev.longitude:.6f}", "{ev.latitude:.17g} {ev.longitude:.17g}"),
-                ("{(ev.depth - top) / 1000.0:.4f} {ev.horizontal_error / 1000.0:.4f}",
-                 "{(ev.depth - top) / 1000.0:.17g} {ev.horizontal_error / 1000.0:.17g}"),
-                ("{ev.depth_error / 1000.0:.4f}", "{ev.depth_error / 1000.0:.17g}"),
-                ("{ob.azimuth:.3f} {the:.3f} {azimuth_uncertainty:.3f}",
-                 "{ob.azimuth:.17g} {the:.17g} {azimuth_uncertainty:.17g}"),
-                ("{ob.takeoff_sigma:.3f} {ob.distance / 1000.0:.4f}", "{ob.takeoff_sigma:.17g} {ob.distance / 1000.0:.17g}"),
-                ("{ob.log_sp:.5f}", "{ob.log_sp:.17g}"))
-_source = inspect.getsource(ref_hash_core.write_input)
-for _printed, _full in HASH_FORMATS:
-    assert _source.count(_printed) == 1, f"the wrapper's format {_printed}"
-    _source = _source.replace(_printed, _full)
-_namespace = dict(ref_hash_core.__dict__)
-exec(compile(_source, "write_input_full_precision", "exec"), _namespace)
+LEGACY = "seis, legacy"
 
 
-def solve(module, cat, **kw):
-    """Each solved event's preferred mechanism from `module`'s focal_mechanisms (seis's or the
-    reference wrapper's, with the input in full), with the mean of its two plane uncertainties, which
-    neither catalog keeps: both build their rows with `mechanism_rows`, where they are recorded."""
-    recorded, rows = [], module.mechanism_rows
-
-    def mechanism_rows(inputs, solutions):
-        first = solutions[solutions.solution == 1]
-        recorded.append(pd.Series(
-            first[["fault_plane_uncertainty", "aux_plane_uncertainty"]].to_numpy(float).mean(axis=1),
-            index=inputs.events.event_id.to_numpy()[first.event.to_numpy()], name="plane_uncertainty"))
-        return rows(inputs, solutions)
-
-    with mock.patch.object(module, "mechanism_rows", mechanism_rows), (
-            mock.patch.object(module, "write_input", _namespace["write_input"]) if module is ref_hash_core
-            else nullcontext()):
-        result = module.focal_mechanisms(cat, inv, model, **kw)
-    table = result.focal_mechanisms.query("preferred").set_index("event_id")[COLUMNS]
-    (uncertainty,) = recorded
-    assert table.index.is_unique and set(table.index) == set(uncertainty.index)
-    return table.join(uncertainty)
+def solve(focal_mechanisms, **kw):
+    """Each solved event's preferred mechanism from seis's `focal_mechanisms`, its legacy one or the reference
+    wrapper's, with the mean of its two plane uncertainties, which both write, in whole degrees, into the
+    mechanism's comment."""
+    result = focal_mechanisms(velocity_model=model, stations=inv, **kw)
+    table = getattr(result, "catalog", result).focal_mechanisms.query("preferred").set_index("event_id")
+    assert table.index.is_unique
+    planes = table.comments.str[0].str.extract(r"fault plane uncertainty (\d+) deg; auxiliary plane uncertainty (\d+) deg")
+    assert planes.notna().all(axis=None)
+    return table[COLUMNS].assign(plane_uncertainty=planes.astype(float).mean(axis=1))
 
 
 def reordered(cat, k):
     """The polarity catalog with its events in order `k`: the study's (0), or a seeded random permutation
     (every other table as it is)."""
-    tables = cat.as_dict()
-    if k:
-        order = np.random.default_rng(k).permutation(len(tables["events"]))
-        tables["events"] = tables["events"].iloc[order].reset_index(drop=True)
-    return EventTables(**tables)
+    if not k:
+        return cat
+    order = np.random.default_rng(k).permutation(len(cat.events))
+    return cat.replace(events=cat.events.iloc[order].reset_index(drop=True))
 
 
 def rotations(a, b):
@@ -529,9 +485,9 @@ hash_runs = {}
 for trials, n, count in (("one trial", 1, ONE_TRIAL), ("30 trials", YHS["n_trials"], REALIZATIONS)):
     kw = dict(settings, n_trials=n)
     hash_runs[trials] = {
-        "seis": [solve(hash_core, polar, seed=k, **kw) for k in range(count)],
-        "seis, legacy_hash_v12": [solve(hash_core, polar, seed=k, legacy_hash_v12=True, **kw) for k in range(count)],
-        "original": [solve(ref_hash_core, reordered(polar, k), **kw) for k in range(count)]}
+        "seis": [solve(hash.focal_mechanisms, catalog=polar, seed=k, **kw) for k in range(count)],
+        LEGACY: [solve(hash.legacy.focal_mechanisms, catalog=polar, seed=k, **kw) for k in range(count)],
+        "original": [solve(ref_hash.focal_mechanisms, catalog=reordered(polar, k), **kw) for k in range(count)]}
     for runs_ in hash_runs[trials].values():  # every run drew other numbers
         assert len({x.sort_index().to_csv() for x in runs_}) == count
 one_seis = hash_runs["one trial"]["seis"]
@@ -539,7 +495,7 @@ mc_seis, mc_legacy, mc_oracle = hash_runs["30 trials"].values()
 assert mc_seis[0].reset_index()[MECH].to_csv(index=False) == (OUT / "hash.csv").read_text()  # seed 0: the study's
 hash_rows = []
 for trials, programs in hash_runs.items():
-    for name in ("seis", "seis, legacy_hash_v12"):
+    for name in ("seis", LEGACY):
         for k, (x, y) in enumerate(zip(programs[name], programs["original"])):
             hash_rows.append(rotations(x, y).assign(run=name.replace("seis", trials), realization=k).reset_index())
 pd.concat(hash_rows, ignore_index=True).to_csv(OUT / "oracle_hash.csv", index=False)
@@ -559,7 +515,7 @@ mechanisms = dict(events=len(polar.events), solved={trials: {name: sorted({len(x
     max=int(counts.max())))
 for trials, programs in hash_runs.items():
     mechanisms[trials] = {name: monte_carlo(programs[name], programs["original"])
-                          for name in ("seis", "seis, legacy_hash_v12")}
+                          for name in ("seis", LEGACY)}
 
 # The study's mechanism results (scripts/03_compare.py) from each realization of each program: the
 # mainshock's rotation from SCSN's 130/55/165, its grade and polarities; the median rotation of the
@@ -582,7 +538,7 @@ def study_metrics(pref):
 
 
 realizations = {name: [study_metrics(x) for x in runs_] for name, runs_ in
-                (("seis", mc_seis), ("seis, legacy_hash_v12", mc_legacy), ("original", mc_oracle))}
+                (("seis", mc_seis), (LEGACY, mc_legacy), ("original", mc_oracle))}
 metrics_now = json.loads((OUT / "metrics.json").read_text())
 assert np.isclose(realizations["seis"][0]["bc_median"], compared[(compared.index != MAIN)
                   & compared.grade.isin(["B", "C"])].angle.dropna().median(), rtol=0, atol=1e-9)
@@ -598,7 +554,7 @@ for name, r in realizations.items():
         study[name][k] = dict(min=float(values.min()), q25=float(np.percentile(values, 25)),
                               median=float(np.median(values)), q75=float(np.percentile(values, 75)),
                               max=float(values.max()))
-for name in ("seis", "seis, legacy_hash_v12"):
+for name in ("seis", LEGACY):
     study[f"{name} against the original"] = {
         k: dict(mann_whitney_p=float(scipy_stats.mannwhitneyu([x[k] for x in realizations[name]],
                                                               [x[k] for x in realizations["original"]]).pvalue),
@@ -618,8 +574,8 @@ def limits_met(trials, name):
 # mechanisms) is an experiment.
 mechanisms["verdict"] = (
     "agrees within random variation" if limits_met("30 trials", "seis") else
-    "differs: documented deviation (seis-hash PORTING.md deviations 1 to 3: with legacy_hash_v12, which reverts "
-    "them, every criterion of its Monte-Carlo test is met)" if limits_met("30 trials", "seis, legacy_hash_v12") else
+    "differs: documented deviation (seis-hash PORTING.md deviations 1 to 3: with hash.legacy, which reverts "
+    "them, every criterion of its Monte-Carlo test is met)" if limits_met("30 trials", LEGACY) else
     "differs: not explained")
 mechanisms["seis_one_trial_limits"] = "seis's tests/oracle_tests/test_hash.py::test_single_trial_matches " \
     "(the same counts and grades, median rotation below 0.02 degrees) holds for events with at most 500 " \

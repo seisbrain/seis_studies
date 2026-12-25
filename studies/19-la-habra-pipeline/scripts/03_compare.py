@@ -63,7 +63,7 @@ for phase, g in pairs.groupby("phase"):
 
 xyz = ["latitude", "longitude", "depth"]
 o = ref.origins.query("preferred")[["event_id", "time", *xyz]].merge(
-    ref.magnitudes.query("preferred")[["event_id", "mag", "magnitude_type"]]
+    ref.magnitudes.query("preferred")[["event_id", "magnitude", "magnitude_type"]]
 )
 o["id"] = o.pop("event_id").str.split("=").str[-1].astype(int)
 o = o[o.id != 37183173].set_index("id")
@@ -130,7 +130,7 @@ for label in ("hypo", "grow"):
     cat.loc[gc.index, label + "_3d"] = np.linalg.norm(
         centered(label + "_") - centered("rel_"), axis=1
     )
-cat["ml_diff"] = (cat.ml - cat.mag).where(
+cat["ml_diff"] = (cat.ml - cat.magnitude).where(
     (cat.magnitude_type == "Ml") & (cat.stations >= 2)
 )
 mw = pd.read_csv(OUT / "mw.csv").iloc[0]
@@ -138,7 +138,7 @@ assert mw.event_id == cat.at[MAIN, "event_id"]
 cat.to_csv(OUT / "comparison.csv")
 bc = cat[(cat.index != MAIN) & cat.grade.isin(["B", "C"])].angle.dropna()
 d = cat[cat.grade == "D"].angle.dropna()
-big = cat[cat.mag >= 2]
+big = cat[cat.magnitude >= 2]
 n = int(big.event_id.count())
 before, after = cat.hypo_3d.median(), cat.grow_3d.median()
 stats.update(
@@ -230,6 +230,6 @@ for label, x, reason in [
     score(label, "≤0.30", x, x <= 0.3, reason)
 (OUT / "acceptance.json").write_text(json.dumps(scores, indent=2))
 cat[["hypo_3d", "grow_3d"]].dropna().to_csv(STUDY / "fig/relative.csv", index=False)
-cat.loc[cat.ml_diff.notna(), ["mag", "ml"]].to_csv(
+cat.loc[cat.ml_diff.notna(), ["magnitude", "ml"]].to_csv(
     STUDY / "fig/magnitudes.csv", index=False
 )

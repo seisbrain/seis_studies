@@ -9,8 +9,7 @@ import json
 import numpy as np
 import pandas as pd
 import seis
-from seis import core, locate, pick, source
-from seis.core import velocity
+from seis import locate, pick, source
 import seis.associate.octo as octo
 import seis.locate.growclust as grow
 import seis.locate.hypoinverse as hypo
@@ -48,7 +47,7 @@ def origins(cat, name):
 
 inv = seis.read_inventory(DATA / "stations.xml")
 z, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
-model = velocity.layered_model(z, vp, vp / 1.73)
+model = seis.LayeredModel(depth_min=z, vp=vp, vs=vp / 1.73)
 picks = pd.read_csv(
     OUT / "picks.csv",
     keep_default_na=False,
@@ -64,24 +63,18 @@ picks = pd.read_csv(
         "time",
     ],
 )
-options = dict(
-    depth_range=(0.0, 25000.0), min_picks=8, min_p_picks=4, min_s_picks=2, min_p_and_s_picks=2
-)
-events = octo.associate(picks, inv, model, **options)
+options = dict(depth_max=25000.0, min_picks=8, min_p_picks=4, min_s_picks=2)
+events = octo.associate(picks, inv, model, **options).catalog
 origins(events, "octo")
 events.picks[["event_id", "resource_id", "station", "phase_hint", "time"]].to_csv(
     OUT / "assignments.csv", index=False
 )
 elapsed("association")
-located = hypo.locate(events, inv, model)
+located = hypo.locate(events, inv, model).catalog
 origins(located, "hypo")
 elapsed("location")
 st = seis.spool(DATA / "waveforms.mseed")
-windows = []
-for event in core.to_catalog(located):
-    # trim_to expects a single event per record.
-    for phase in ("P", "S"):
-        windows.extend(wf.trim_to(st, event, phase=phase, pre=2.0, post=3.0))
+windows = [w for phase in ("P", "S") for w in wf.trim_to(st, located, phase=phase, pre=2.0, post=3.0)]
 filtered = seis.Spool(windows).pass_filter(time=(2.0, 12.0)).load()
 ct = locate.catalog_differential_times(located)
 cc = wf.correlation_differential_times(
@@ -94,10 +87,10 @@ relocated = grow.relocate(
     model,
     differential_times=pd.concat([ct, strong]),
     fill_cc=0.0,  # the coefficients alone rank the pairs
-    min_cc=0.6,
-    min_good=3,
+    min_good_cc=0.6,
+    min_obs=3,
     seed=1,
-)
+).catalog
 origins(relocated, "grow")
 elapsed("relocation")
 
@@ -117,13 +110,10 @@ yhs = dict(
     max_takeoff_gap=90,
     max_azimuthal_gap=360,
     n_trials=30,
-    grid_spacing=5.0,
-    cutoff_angle=45.0,
-    min_multiple_probability=0.1,
-    sp_noise=0.3,
-    min_observations=5,
+    min_picks=5,
+    settings=dict(dang=5.0, cangle=45.0, prob_max=0.1),
 )
-solutions = hash.focal_mechanisms(polar, inv, model, **yhs)
+solutions = hash.focal_mechanisms(polar, inv, model, **yhs).catalog
 solutions.focal_mechanisms.query("preferred")[
     [
         "event_id",
@@ -152,20 +142,19 @@ def velocity_records(raw, inventory, full_scale=None):
 
 
 rows = []
-for e in core.to_catalog(located):
-    t = e.preferred_origin().time
+for o in located.origins.query("preferred").itertuples():
     # The samples nearest to the ends, as ObsPy's `slice` takes them (100 Hz records).
-    raw = st.select(time=tuple(np.datetime64((t + s).ns, "ns") for s in (-15.005, 45.005)))
+    raw = st.select(time=tuple(o.time + pd.Timedelta(s, "s") for s in (-15.005, 45.005)))
     vel, bad = velocity_records(raw, inv, full_scale=8e6)  # the HH recorders' limit, in counts
     wa = source.wood_anderson(vel)
-    ml = source.local_magnitudes(e, inv, wa)
-    m = next((m for m in ml.magnitudes if m.magnitude_type == "ML"), None)
+    ml = source.local_magnitudes(located.select(o.event_id), inv, wa).catalog.magnitudes
+    m = next(ml.itertuples(), None)
     rows.append(
         dict(
-            event_id=str(e.resource_id),
+            event_id=o.event_id,
             clipped=bad,
-            ml=m.mag if m else None,
-            stations=m.station_count if m else 0,
+            ml=m.magnitude if m else None,
+            stations=int(m.station_count) if m else 0,
         )
     )
 pd.DataFrame(rows).to_csv(OUT / "ml.csv", index=False)
@@ -178,12 +167,12 @@ subset = located.origins.query("preferred").set_index("event_id")
 inside = [
     r
     for r in rows
-    if record.starttime < subset.loc[r["event_id"], "time"] < record.endtime
+    if record.time_min < subset.loc[r["event_id"], "time"] < record.time_max
     and r["ml"] is not None
 ]
 main = located.select([max(inside, key=lambda r: r["ml"])["event_id"]])
 vel, clipped = velocity_records(hn, hn_inv)
-spec = source.spectra(main, vel, window_length=12.0, freqmin=0.3, freqmax=20.0)
+spec = source.spectra(main, vel, window_length=12.0, frequency_min=0.3, frequency_max=20.0)
 fits = source.fit_spectra(main, hn_inv, model, spec)
 fits.to_csv(OUT / "fits.csv", index=False)
 source.source_parameters(fits).to_csv(OUT / "mw.csv", index=False)
@@ -199,8 +188,8 @@ elapsed("moment_magnitude")
             catalog=len(ct),
             cc=len(cc),
             strong=len(strong),
-            min_cc=0.6,
-            min_good=3,
+            min_good_cc=0.6,
+            min_obs=3,
             verticals=len(verticals),
             hn_clipped=clipped,
             hh_limit=8000000,

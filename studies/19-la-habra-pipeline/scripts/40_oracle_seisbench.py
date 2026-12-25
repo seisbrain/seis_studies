@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The oracle of the picks: SeisBench itself, on the same records, model and arguments.
 
-seis.pick.seisbench.pick hands an ObsPy copy of seis's stream to SeisBench's model.classify and turns
+seis.pick.model_pick hands seis's records to the classify of the SeisBench model it is given and turns
 its picks into a pick table. The oracle is SeisBench alone, as its documentation runs it: the records
 read by ObsPy (obspy.read), the same PhaseNet weights from the same cache, and model.classify with the
 same arguments. The seis step (scripts/01_picks.py) is rerun first and must reproduce
@@ -26,21 +26,21 @@ import seisbench.models as sbm  # noqa: E402
 import torch  # noqa: E402
 
 import seis  # noqa: E402
+from seis import pick  # noqa: E402
 import seis.io as sio  # noqa: E402
-from seis.pick import seisbench as sb  # noqa: E402
 
 OUT = STUDY / "results"
 RECORDS = STUDY / "data/lahabra-pipeline/waveforms.mseed"
-ARGS = dict(P_threshold=0.1, S_threshold=0.1, batch_size=128)  # as scripts/01_picks.py
+ARGS = dict(P_threshold=0.1, S_threshold=0.1)  # as scripts/01_picks.py
 KEY = ["network", "station", "location", "phase_hint", "time"]
 # A pick's id (uuid4) and the wall-clock time it was made change on every run.
 VOLATILE = ["resource_id", "creation_time"]
 
 # --- seis, as scripts/01_picks.py ran it --------------------------------------------------------
 study = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location": str},
-                    parse_dates=["time", "start_time", "end_time"])
+                    parse_dates=["time", "time_min", "time_max"])
 model = sbm.PhaseNet.from_pretrained("original", version_str="2", update=False)
-mine = sb.pick(model, seis.spool(RECORDS), **ARGS)
+mine = pick.model_pick(seis.spool(RECORDS), model, p_threshold=0.1, s_threshold=0.1)
 fresh = pd.read_csv(io.StringIO(mine.to_csv(index=False)), keep_default_na=False, dtype=str)
 saved = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype=str)
 assert fresh.drop(columns=VOLATILE).equals(saved.drop(columns=VOLATILE)), "not the study's picks"
@@ -51,19 +51,19 @@ output = oracle_model.classify(obspy.read(RECORDS), **ARGS)
 oracle = pd.DataFrame(dict(
     trace_id=[p.trace_id for p in output.picks], phase_hint=[p.phase for p in output.picks],
     time=pd.to_datetime([p.peak_time.ns for p in output.picks], unit="ns"),
-    start_time=pd.to_datetime([p.start_time.ns for p in output.picks], unit="ns"),
-    end_time=pd.to_datetime([p.end_time.ns for p in output.picks], unit="ns"),
-    strength=[float(p.peak_value) for p in output.picks]))
+    time_min=pd.to_datetime([p.start_time.ns for p in output.picks], unit="ns"),
+    time_max=pd.to_datetime([p.end_time.ns for p in output.picks], unit="ns"),
+    probability=[float(p.peak_value) for p in output.picks]))
 codes = oracle.trace_id.str.split(".", expand=True)
 oracle["network"], oracle["station"], oracle["location"] = codes[0], codes[1], codes[2]
 oracle = oracle.sort_values(["time", "trace_id", "phase_hint"], kind="stable").reset_index(drop=True)
-oracle[["network", "station", "location", "phase_hint", "time", "start_time", "end_time", "strength"]].to_csv(
+oracle[["network", "station", "location", "phase_hint", "time", "time_min", "time_max", "probability"]].to_csv(
     OUT / "oracle_picks.csv", index=False)
 
 m = study.merge(oracle, on=KEY, how="outer", suffixes=("", "_oracle"), indicator=True)
 both = m[m._merge == "both"]
-strength = (both.strength - both.strength_oracle).abs()
-same_window = (both.start_time == both.start_time_oracle) & (both.end_time == both.end_time_oracle)
+probability = (both.probability - both.probability_oracle).abs()
+same_window = (both.time_min == both.time_min_oracle) & (both.time_max == both.time_max_oracle)
 
 
 # --- the study's pick statistics from SeisBench's picks (scripts/03_compare.py's matching) -------
@@ -98,22 +98,22 @@ metrics = json.loads((OUT / "metrics.json").read_text())
 oracle_stats = pick_stats(oracle)
 seis_stats = {k: metrics[k] for k in ("P", "S")}
 assert pick_stats(study) == seis_stats  # the copy of 03_compare.py's matching gives the study's numbers
-identical = (len(both) == len(study) == len(oracle) and bool((strength == 0).all()) and bool(same_window.all()))
+identical = (len(both) == len(study) == len(oracle) and bool((probability == 0).all()) and bool(same_window.all()))
 result = dict(
     oracle=f"SeisBench {seisbench.__version__} (torch {torch.__version__}): "
            "PhaseNet.from_pretrained('original', version_str='2', update=False).classify(obspy.read(records), "
-           "P_threshold=0.1, S_threshold=0.1, batch_size=128)",
+           "P_threshold=0.1, S_threshold=0.1)",
     weights=oracle_model.weights_version,
     picks=len(study), oracle_picks=len(oracle),
     seis_only=int((m._merge == "left_only").sum()), oracle_only=int((m._merge == "right_only").sum()),
     same_station_phase_and_time=len(both),
     same_window=int(same_window.sum()),
-    identical_strength=int((strength == 0).sum()),
-    largest_strength_difference=float(strength.max()) if len(both) else None,
+    identical_probability=int((probability == 0).sum()),
+    largest_probability_difference=float(probability.max()) if len(both) else None,
     pick_statistics=dict(seis=seis_stats, oracle=oracle_stats, same=oracle_stats == seis_stats),
     tolerance="none: seis passes SeisBench's picks on unchanged, so every pick must be the same",
     verdict="identical" if identical else "differs: not explained",
     torch_threads=torch.get_num_threads())
 (OUT / "oracle_seisbench.json").write_text(json.dumps(result, indent=2, default=float) + "\n")
 print(json.dumps(result, indent=2, default=float))
-assert np.isfinite(oracle.strength).all()
+assert np.isfinite(oracle.probability).all()
