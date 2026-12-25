@@ -3,8 +3,11 @@
 """Is the difference of one component spectrum rounding? For scripts/46_oracle_sourcespec.py.
 
 `rounding` changes every sample of the record by one unit in its last place, up or down at random, gives
-the same changed record to seis and to SourceSpec, and measures how far each program's own value moves
-from what it gave on the record as it is."""
+the same changed record to seis and to SourceSpec, and takes the difference between the two programs, with
+its sign, on each changed record. Rounding has another size and sign on each of them. A cause that has
+nothing to do with rounding leaves a constant part. So it counts as rounding (`shown`) if the sign changes
+and the mean over the draws is within two standard errors of zero. How far each program's own value moves is
+given too, and decides nothing."""
 
 import numpy as np
 import sourcespec_oracle as sso
@@ -39,14 +42,22 @@ def rounding(source, tables, trace, window, spectra):
     assert difference == window.relative, (difference, window.relative)  # the run's own difference
     rng = np.random.default_rng(0)
     moved = {"seis": [], "SourceSpec": []}
-    elsewhere = 0.0
+    elsewhere, paired = 0.0, []
     for _ in range(DRAWS):
         _, a, b, _ = both(np.nextafter(data, np.where(rng.integers(0, 2, len(data)) == 1, np.inf, -np.inf)))
+        paired.append(float((a[at] - b[at]) / b[at]))
         for name, new, old in (("seis", a, ours), ("SourceSpec", b, theirs)):
             r = abs(new - old) / abs(old)
             moved[name].append(float(r[at]))
             elsewhere = max(elsewhere, float(np.nanmax(np.delete(r, at))))
-    return dict(shown=all(max(v) >= difference for v in moved.values()), draws=DRAWS, frequency=float(grid[at]), first_frequency_of_the_window=first_frequency, difference=difference,
+    mean, scatter = float(np.mean(paired)), float(np.std(paired, ddof=1))
+    error = scatter / np.sqrt(DRAWS)
+    shown = min(paired) < 0 < max(paired) and abs(mean) <= 2 * error
+    return dict(shown=bool(shown), draws=DRAWS, frequency=float(grid[at]), first_frequency_of_the_window=first_frequency, difference=difference,
+                signed_difference=float((ours[at] - theirs[at]) / theirs[at]),
+                difference_on_the_changed_records=dict(mean=mean, standard_deviation=scatter, standard_error=float(error), median=float(np.median(paired)),
+                                                       negative=int(sum(x < 0 for x in paired)), beyond_the_tolerance=int(sum(abs(x) > 1e-9 for x in paired)),
+                                                       each=paired),
                 seis=float(ours[at]), sourcespec=float(theirs[at]), value_over_the_largest=float(ours[at] / np.nanmax(ours)),
                 next_value_over_this=float(ours[at + 1] / ours[at]),
                 largest_move={k: max(v) for k, v in moved.items()}, median_move={k: float(np.median(v)) for k, v in moved.items()},

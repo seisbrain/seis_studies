@@ -17,8 +17,8 @@ The settings are seis's defaults; the matching SourceSpec settings are in result
 seis must reproduce results/source_summary.json. A spectrum beyond its tolerance is computed again with
 seis's FFT of every sample, which must then agree: an even window (difference 1). A fit that only one of them accepts counts as explained only when seis's
 misfit is not larger. A spectrum of an odd window beyond its tolerance is tested for rounding (scripts/spectrum_rounding.py):
-it counts as rounding only when a change of the record in its last place moves seis's value alone, and SourceSpec's alone, by as
-much as the two differ. The clipping screen (68 of 63,667 traces, all of one channel) is seis's own and is not compared.
+it counts as rounding only when the difference between the two programs has another size and sign on each of 20
+records changed in their last place, without a constant part (a mean within two standard errors of zero). The clipping screen (68 of 63,667 traces, all of one channel) is seis's own and is not compared.
 
 Writes results/oracle_source_fits.csv, oracle_source_events.csv and oracle_sourcespec.json.
 """
@@ -467,7 +467,7 @@ events.assign(event_id=events.event_id.map(comcat_id)).to_csv(OUT / "oracle_sour
 summary["page"] = page
 
 
-ROUNDING = "differs: rounding, shown by changing the input in its last place"
+ROUNDING = "differs: rounding, shown by the difference on inputs changed in their last place"
 
 
 # --- Verdicts, as study 02's ------------------------------------------------------------------------------------

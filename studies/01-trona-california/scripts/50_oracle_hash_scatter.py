@@ -1,7 +1,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """Two results of scripts/44_oracle_hash.py that are beyond their limits, looked at closer. The limits and
-the verdicts stay those of that script; this is evidence on the causes only.
+the verdicts stay those of that script; this is evidence on the causes.
 
 1. Grades on the Hypoinverse locations. Four realizations of each program give a rough mean of how many
    grades differ. Here each has REALIZATIONS: seis (`hash.legacy`) with the seeds 0, 1, 2, ..., and the

@@ -126,7 +126,8 @@ def oracle_run(run, n_trials=30, k=0, workdir=None):
 
 def oracle_run_on_file(run):
     """The original with one trial, and each event's azimuthal gap from the azimuths in its input file,
-    with the rays folded as GET_GAP does."""
+    with the rays folded as GET_GAP does: in double precision (``gap_file``), and by GET_GAP's own steps in single
+    precision, cut to whole degrees (``gap_single``)."""
     with tempfile.TemporaryDirectory() as work:
         out = oracle_run(run, n_trials=1, workdir=work)
         lines = iter((Path(work) / "hash.inp").read_text().splitlines())
@@ -134,12 +135,18 @@ def oracle_run_on_file(run):
         mechs, _, rays = read_output(Path(work) / "hash.out")
     solved = [m for m in mechs if m.solution == 1 and m.quality not in ("E", "F") and m.strike < 999]
     assert [int(m.azimuthal_gap) for m in solved] == out.gap.astype(int).tolist(), run  # the same events, in order
-    gaps = {}
+    gaps, single = {}, {}
     for k, r in rays.groupby("event_index"):
         a = np.array([azimuths[k][i] for i in r.observation]) + np.where(r.takeoff_hash > 90, 180, 0)
         a = np.sort(a % 360)
         gaps[k] = round(float(max(np.diff(a).max(initial=0), a[0] - a[-1] + 360)), 3)
-    return out.assign(gap_file=[gaps[m.index] for m in solved])
+        a = np.array([azimuths[k][i] for i in r.observation], np.float32)
+        down = (r.takeoff_hash > 90).to_numpy()
+        a[down] -= np.float32(180)
+        a[a < 0] += np.float32(360)
+        a = np.sort(a)
+        single[k] = int(np.append(np.diff(a), a[0] - a[-1] + np.float32(360)).max())
+    return out.assign(gap_file=[gaps[m.index] for m in solved], gap_single=[single[m.index] for m in solved])
 
 
 def rotations(x, y):
@@ -282,6 +289,8 @@ for run in CATALOGS:
             # to a station ends at another height than the original's (deviation 29) and so on the other side
             **({} if legacy else {"seis's own gaps within 0.001 degree of those on the azimuths in the file": int(
                 ((both.gap - both.gap_file).abs() <= 0.001 + 1e-9).sum())}),
+            "gaps of the original that its steps give in single precision, of those that differ in the file": [
+                int((both.gap_single == both.gap_oracle)[~on_file].sum()), int((~on_file).sum())],
             "gaps that differ on seis's azimuths": [comcat_id(e) for e in both.event_id[~gaps]],
             "gaps that differ on the azimuths in the file: event, degrees, the original's": [
                 [comcat_id(e), float(g), int(w)] for e, g, w in both.loc[~on_file, ["event_id", "gap_file", "gap_oracle"]].itertuples(index=False)],
@@ -351,9 +360,15 @@ for run, part, kept in (("growclust", "a_to_c", "hash_growclust_A-C"), ("growclu
 
 
 def verdict(run):
-    """Within the Monte-Carlo limits and the one-trial limits, as run or with HASH v1.2's bugs restored."""
+    """Within the Monte-Carlo limits and the one-trial limits, as run or with HASH v1.2's bugs restored. The limit on
+    the gaps stays missed where one differs; with the bugs restored it counts as explained if the original's steps
+    give its whole degrees in single precision (it cuts the gaps to whole degrees: PORTING.md, deviation 3)."""
+    def explained(side, k):
+        got, of = one_trial[side][run]["gaps of the original that its steps give in single precision, of those that differ in the file"]
+        return side == LEGACY and k.startswith("same azimuthal gaps") and got == of
+
     ok = {side: mc_limits[side][run]["all met"] and all(
-        v["met"] for v in one_trial[side][run].values() if isinstance(v, dict)) for side in (AS_RUN, LEGACY)}
+        v["met"] or explained(side, k) for k, v in one_trial[side][run].items() if isinstance(v, dict)) for side in (AS_RUN, LEGACY)}
     if ok[AS_RUN]:
         return "agrees within random variation"
     return "differs: documented deviation" if ok[LEGACY] else "differs: not explained"
@@ -362,6 +377,9 @@ def verdict(run):
 verdicts = {f"hash_{run}": verdict(run) for run in CATALOGS}
 order = ["agrees within random variation", "differs: documented deviation", "differs: not explained"]
 verdicts["hash"] = max(verdicts.values(), key=order.index)
+# what is missed with HASH v1.2's bugs restored
+verdicts["missed_by_hash.legacy"] = {run: [k for part in (mc_limits, one_trial) for k, v in part[LEGACY][run].items()
+                                          if isinstance(v, dict) and not v["met"]] for run in CATALOGS}
 report = dict(
     oracle="hash_seis: seis's driver around HASH v1.2's subroutines (vendor/hash), built by seis's "
            "scripts/build_reference.sh, run by seis.test.reference.hash.focal_mechanisms",

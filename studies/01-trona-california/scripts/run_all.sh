@@ -49,8 +49,9 @@ $R scripts/27_refined_picks.py          # an experiment beside the study: first 
 # The oracles, each on the inputs its seis step got (REPRODUCE.md). SEIS_BIN_DIR is the folder of
 # the original programs that seis's scripts/build_reference.sh builds (with SEIS_HYPODD=ON), and
 # SEIS_SOURCE that seis checkout, from whose vendored sources two programs are built here:
-# hyp2000 and GrowClust in double precision (experiments, not oracles); HYPODD_F64_BIN_DIR names such a hypoDD. SourceSpec 1.8 is a Python package. Each
-# oracle script first checks that its copy of the seis step reproduces what this run wrote.
+# hyp2000 and GrowClust in double precision (experiments, not oracles); HYPODD_F64_BIN_DIR names such a hypoDD. SourceSpec 1.8 is a Python package. Most
+# oracle scripts first check that their copy of the seis step reproduces what this run wrote; 42 does not run seis's
+# correlations again, but reads the saved delays and measures all accepted ones independently with ObsPy.
 bash scripts/39_build_hyp2000_double.sh  # build/hyp2000-double/
 bash scripts/47_build_growclust_f64.sh   # build/growclust_f64/
 $R scripts/40_oracle_hypoinverse.py     # Hypoinverse

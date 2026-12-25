@@ -17,7 +17,7 @@ Compared with the original:
 - seis's grids against Grid2Time's, node by node;
 - the page's numbers from each program. The uncertainties come from random samples of the PDF, from
   different generators (PORTING.md, deviation 13), so both programs also run with four other
-  seeds: two as planned, and two more after the ranges of the first three had missed each other by 2 m.
+  seeds: two as planned, and two more that were added after seeing the results of an earlier run.
 
 Writes results/oracle_nonlinloc.csv (per comparison and event), oracle_nonlinloc_pdf.csv (the page's
 uncertainties per program and seed) and oracle_nonlinloc.json (tolerances, observed values, verdicts).

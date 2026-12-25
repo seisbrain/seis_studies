@@ -519,6 +519,10 @@
     },
     "same azimuthal gaps, in whole degrees, on seis's azimuths": 642,
     "seis's own gaps within 0.001 degree of those on the azimuths in the file": 642,
+    "gaps of the original that its steps give in single precision, of those that differ in the file": [
+     0,
+     0
+    ],
     "gaps that differ on seis's azimuths": [
      "ci40184130",
      "ci40191730",
@@ -636,6 +640,10 @@
     },
     "same azimuthal gaps, in whole degrees, on seis's azimuths": 644,
     "seis's own gaps within 0.001 degree of those on the azimuths in the file": 644,
+    "gaps of the original that its steps give in single precision, of those that differ in the file": [
+     1,
+     1
+    ],
     "gaps that differ on seis's azimuths": [
      "ci40191730",
      "ci40399714",
@@ -760,6 +768,10 @@
     },
     "same azimuthal gaps, in whole degrees, on seis's azimuths": 332,
     "seis's own gaps within 0.001 degree of those on the azimuths in the file": 332,
+    "gaps of the original that its steps give in single precision, of those that differ in the file": [
+     0,
+     0
+    ],
     "gaps that differ on seis's azimuths": [
      "ci40186418",
      "ci40191730",
@@ -838,6 +850,10 @@
      "met": true
     },
     "same azimuthal gaps, in whole degrees, on seis's azimuths": 730,
+    "gaps of the original that its steps give in single precision, of those that differ in the file": [
+     0,
+     0
+    ],
     "gaps that differ on seis's azimuths": [
      "ci41152727"
     ],
@@ -883,6 +899,10 @@
      "met": false
     },
     "same azimuthal gaps, in whole degrees, on seis's azimuths": 735,
+    "gaps of the original that its steps give in single precision, of those that differ in the file": [
+     1,
+     1
+    ],
     "gaps that differ on seis's azimuths": [
      "ci41161671",
      "ci41233503",
@@ -936,6 +956,10 @@
      "met": true
     },
     "same azimuthal gaps, in whole degrees, on seis's azimuths": 379,
+    "gaps of the original that its steps give in single precision, of those that differ in the file": [
+     0,
+     0
+    ],
     "gaps that differ on seis's azimuths": [],
     "gaps that differ on the azimuths in the file: event, degrees, the original's": [],
     "events not sampled": 2,
@@ -2573,8 +2597,17 @@
  },
  "verdicts": {
   "hash_hypoinverse": "differs: not explained",
-  "hash_growclust": "differs: not explained",
+  "hash_growclust": "differs: documented deviation",
   "hash_waveform": "differs: documented deviation",
-  "hash": "differs: not explained"
+  "hash": "differs: not explained",
+  "missed_by_hash.legacy": {
+   "hypoinverse": [
+    "grade disagreements"
+   ],
+   "growclust": [
+    "same azimuthal gaps, in whole degrees, on the azimuths in the original's file"
+   ],
+   "waveform": []
+  }
  }
 }
