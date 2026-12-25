@@ -8,11 +8,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import seis
 from seis import surface
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 from published import against, blank, published, scatter, tidy  # noqa: E402
-from utah import MEASURED, OUT, PERIODS, SONG, STATIONS  # noqa: E402
+from utah import DATA, MEASURED, OUT, PERIODS, SONG, STATIONS  # noqa: E402
 
 LIMITS = {  # written down before the first run, for the year, the defaults and periods of 20 pairs or more
     "median_difference": 0.5, "share_within_1": 0.68, "share_within_2": 0.90, "share_a_cycle_off": 0.02,
@@ -111,12 +112,17 @@ for run, table in by_period.groupby("run", sort=False):
         n_unsettled_off=int(table.n_unsettled_off.sum()),
     )
 (OUT / "agreement.json").write_text(json.dumps(dict(limits=LIMITS, runs=agreement), indent=1) + "\n")
+# How long both stations of a pair ran, as a bound on what the author can have
+ran = seis.read_inventory(DATA / "stations.xml").channels.groupby("station").agg(begin=("time_min", "min"), end=("time_max", "max"))
+of = theirs.drop_duplicates("pair").pair.str.extract(r"\.(?P<a>\w+)-\w+\.(?P<b>\w+)")
+both_ran = np.minimum(ran.end[of.a].to_numpy(), ran.end[of.b].to_numpy()) - np.maximum(ran.begin[of.a].to_numpy(), ran.begin[of.b].to_numpy())
 windows = pd.read_csv(OUT / "windows.csv").groupby("station")[["n_possible", "n_recorded", "n_used"]].sum().mean()
 population = dict(
     n_pairs=len(STATIONS) * (len(STATIONS) - 1) // 2, n_periods=len(PERIODS), n_pairs_published=theirs.pair.nunique(),
     n_published=len(theirs), n_published_8_to_20_s=int(theirs.period.between(8, 20).sum()),
     n_published_error_1_percent=int((abs(theirs.weight - theirs.velocity / 100) < 0.51).sum()),  # m/s: printed to 1
     author_windows_median_of_pairs=float(theirs.n_windows.median()),
+    windows_that_both_stations_ran_median_of_pairs=round(float(np.median(both_ran / np.timedelta64(4, "h")))),
     **{f"{name}_windows_mean_of_stations": round(float(n), 1) for name, n in windows.items()},
 )
 (OUT / "population.json").write_text(json.dumps(population, indent=1) + "\n")

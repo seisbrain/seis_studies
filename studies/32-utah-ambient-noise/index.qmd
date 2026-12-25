@@ -17,14 +17,14 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 
 Correlate the noise that two stations record for long enough, and a wave appears that runs from one to the other. Its *phase velocity*, the speed of a single crest, tells how stiff the ground between them is. Ekström (2017) [1] published this velocity for each pair of stations across the United States, at periods of 5 to 40 s. Does seis get the same number for the same pair?
 
-**This tests the method, not the Earth.** Our year lies inside the author's data, which have a median of 3,387 windows of four hours for these pairs. Our year has 2,196 possible ones; a station has 2,173 of them on average, and 1,861 are used. Where the two agree, two ways of reading much the same noise agree. If the noise comes mostly from one side, both can be wrong together.
+**This tests the method, not the Earth.** Our year is part of the author's data: in the median over the pairs, both stations ran for 3,630 times four hours, and the author has 3,387 of these windows ([`results/population.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/population.json)). Our year has 2,196; a station has records for 2,173 of them on average, and 1,861 are used. Where the two agree, two ways of reading much the same noise agree. If the noise comes mostly from one side, both can be wrong together.
 
 ## Data
 
 ![The 20 stations, and the 120 pairs with a velocity that seis is sure of, at one period or more. The star is the Crandall Canyon mine, the middle of the area.](fig/map.png){#fig-map fig-alt="Map of Utah with 20 stations as triangles, sixteen of them within 160 km of a mine in the centre of the state, and four farther off to the north, north-east and south-east. Thin lines join the pairs with a velocity."}
 
 - **Published velocities:** Rayleigh waves at 11 periods, from all data and from the summers and the winters alone. 169 of our 190 pairs have a value at one period or more, 686 values in all. The author names no licence, so this repository holds no velocity of a single pair, also not seis's own: the published one could be worked out from it. [`scripts/03_measure.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/scripts/03_measure.py) makes them.
-- **The published error is no measured one:** it is 1 % of the velocity for 664 of the 686 values ([`results/population.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/population.json)). A better measure of how well the author's method repeats is how far the summers are from the winters.
+- **The published error looks like a rule, not a measurement:** it is 1 % of the velocity for 664 of the 686 values ([`results/population.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/population.json)). A better measure of how well the author's method repeats is how far the summers are from the winters.
 - **Records:** the vertical component at one sample a second (LHZ), of 19 stations of the Transportable Array and US.DUG. They hold 99 % of the year.
 
 ## Methods
@@ -65,24 +65,24 @@ The recipe is that of seis's guides, with their defaults. What they leave open i
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — seis's own method; SeisLib as a second opinion
 
-SeisLib 1.2.1 [4] reads the same stacks with the same model in the author's way: it compares the zeros of the spectrum with those of a Bessel function. At the 209 published values where SeisLib has one and seis is sure of its own, it is 0.13 % faster than seis in the median, with a scatter of 0.52 %; 185 are within 1 % of seis's, 206 within 2 %, and none is a cycle off. No tolerance was set for this beforehand.
+SeisLib 1.2.1 [4] reads the same stacks with the same model in the author's way: it compares the zeros of the spectrum with those of a Bessel function. At the 209 published values where SeisLib has one and seis is sure of its own, it is 0.13 % faster than seis in the median, with a scatter of 0.52 %; 185 are within 1 % of seis's and 206 within 2 %. Neither program is a cycle off the published velocity at any of them. No tolerance was set for this beforehand.
 
 | At the same pairs, against the published | Median (%) | Scatter (%) |
 |---|---|---|
 | seis | −0.05 | 0.30 |
 | SeisLib | +0.16 | 0.44 |
 
-seis is the nearer one at 137 of the 209. This leaves out 84 values that both give but seis is not sure of; with them, seis is nearer at 174 of 293. But SeisLib gives 644 of the 686 published values, and 86 % of them are within 1 %; 4 are a cycle off, all at 5 s (the file's medians and scatters of the values that seis does not give or is not sure of leave these 4 out). So most of what seis leaves out can be measured in these stacks. ([`results/oracle_seislib.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/oracle_seislib.csv), [`results/oracle_seislib.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/oracle_seislib.json))
+seis is the nearer one at 137 of the 209. This leaves out 84 values that both give but seis is not sure of; with them, seis is nearer at 174 of 293. But SeisLib gives 644 of the 686 published values, read from curves that are straight between the zeros, and 86 % of them are within 1 %; 4 are a cycle off, all at 5 s (the file's medians and scatters of the values that seis does not give or is not sure of leave these 4 out). So these stacks hold most of what seis leaves out. ([`results/oracle_seislib.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/oracle_seislib.csv), [`results/oracle_seislib.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/oracle_seislib.json))
 
-The two ways ask for the same quantity: beyond two wavelengths, the phase of the Bessel function and the one that seis uses differ by less than 0.1 %.
+The two ways ask for the same quantity: the phase *kr* of the Bessel function (*k* is the wave number, *r* the distance) and that of the formula for far stations, which seis uses, differ by 1/(8*kr*). Beyond two wavelengths that is less than 0.1 %.
 :::
 
 ## How many months? {#months}
 
 ![The scatter against the published velocities, and the share of the published values that seis gives and is sure of, for stacks of 1, 3, 6 and 12 months. The lines for 5 and 6 s rest on few pairs, 12 in the whole year.](fig/by_length.png){#fig-by-length fig-alt="Two panels over the months in the stack. The scatter at 8 to 20 s falls from 0.55 percent with one month to 0.22 percent with twelve, and at 25 to 40 s from 1.2 to 0.9 percent. The share of values given rises from 34 to 40 percent at 8 to 20 s and hardly changes after three months."}
 
-- **More months make the velocities better, not many more of them.** At 8 to 20 s, one month gives 34 % of the published values and the year 40 %.
-- **The scatter falls by a factor of nearly three.** Each length is compared with the year at the values that both have, so the sample is not one and the same. At 8 to 20 s one month scatters by 0.53 %, three by 0.40 % and six by 0.37 %; the year by 0.19 % at each of these ([`results/by_length.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/by_length.csv)). In the figure the year has 0.22 %: that is over all its values, while here a value counts once for each short stack that has it.
+- **More months make the velocities better, not many more of them.** At 8 to 20 s, seis is sure of 34 % of the published values with one month and of 40 % with the year.
+- **At 8 to 20 s the scatter falls by a factor of nearly three.** Each length is compared with the year at the values that both have, so the sample is not one and the same. One month scatters by 0.53 %, three by 0.40 % and six by 0.37 %; the year by 0.19 % at each of these ([`results/by_length.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/by_length.csv)). In the figure the year has 0.22 %: that is over all its values, while here a value counts once for each short stack that has it. At 25 to 40 s the scatter falls less, from 1.30 to 0.78 %.
 - **Part of this is built in:** the longer the stack, the more of the author's own data is in it.
 
 ::: {.callout-note .oracle collapse="true"}
@@ -95,7 +95,7 @@ No original program goes with this question. SeisLib was run on the stack of the
 
 **None of the 210 values that seis is sure of is a cycle off.** The model alone would not do: it is 4 % too fast at 5 s and 3 % at 30 to 40 s, in the median, and more than half a cycle off for 31 of the 59 pairs at 5 s and 17 of the 83 at 6 s ([`results/by_period.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/by_period.csv)). At 5 s, the hardest case, seis is sure of no pair.
 
-seis was not sure of 27 of 123 curves. 8 of these are a cycle off, and 19 agree with the author on the number of cycles.
+Of the 123 curves with a published value to compare with, seis was not sure of 27. 8 of these are a cycle off, and 19 agree with the author on the number of cycles.
 
 **A second round helps.** A profile from seis's own first velocities ([`results/second_model.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/second_model.csv)) is a better model. With it, seis is sure of 268 values instead of 209, still with none a cycle off, and of all but 13 of 117 curves. Both numbers are with pairs from two wavelengths on and waves down to 1.5 km/s, not the defaults ([`results/cycles.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/cycles.csv)).
 
@@ -112,12 +112,12 @@ The mean velocities over the pairs that seis is sure of give the S velocity, the
 ![Left: S velocity over depth, from seis's mean velocities and from the published ones. Thick lines start from the model of Song et al., thin ones from a straight line; the band is the error that seis states for the first. Right: the mean velocities, and what the profiles predict.](fig/profile.png){#fig-profile fig-alt="Two panels. Left, S velocity from the surface to 60 km depth: the profiles from seis and from the published velocities lie on each other, but those from the two start models differ by up to 0.8 km/s in the top 6 km and by up to 0.5 km/s around 35 km. Right, the mean phase velocities rise from 3.0 km/s at 6 s to 3.8 km/s at 40 s and are the same within their errors."}
 
 - **It hardly matters whose velocities are used:** the profiles differ by at most 36 m/s, where seis states errors of 190 to 290 m/s for most layers. But both come from much the same noise.
-- **The start model makes a large one:** up to 800 m/s in the top 4 km. In 9 of 30 layers it is more than the stated error. Both starts fit the curve equally well. So the jumps at 4 and 36 km come from the model of Song et al., not from the noise.
+- **The start model makes a large one:** up to 800 m/s in the top 4 km. In 9 of 30 layers it is more than the stated error. Both starts fit the curve equally well. So the noise doesn't tell whether the jumps at 4 and 36 km are there: they are those of the model of Song et al.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: CPS 3.30 — agrees within tolerance
 
-Only the curves that the four profiles predict were checked. Computer Programs in Seismology [5] computed them again, for a round Earth: all 40 velocities agree within 0.0002 %, where 0.001 % is allowed. They are not identical. Part of it is that the file has them rounded to 0.01 m/s; without that, 0.0001 % remains, and its cause was not looked into ([`results/oracle_srfdis96.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/oracle_srfdis96.csv)). The inversion was not compared with another program.
+Only the curves that the four profiles predict were checked. Computer Programs in Seismology [5] computed them again, for a round Earth: all 40 velocities agree within 0.0002 %, where [seis's own tests](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-surface/PORTING.md#agreement-with-the-originals) allow 0.0003 %. They are not identical. Part of it is that the file has them rounded to 0.01 m/s; without that, 0.0001 % remains, the width at which the original ends its search ([`results/oracle_srfdis96.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/32-utah-ambient-noise/results/oracle_srfdis96.csv)). The inversion was not compared with another program.
 :::
 
 ## What was expected {#expected}
@@ -127,9 +127,9 @@ The left column was written before the first run.
 | Expected | What came out |
 |---|---|
 | At 8 to 20 s a median difference under 0.3 % and a scatter of 0.5 to 0.8 %. | **Better:** about 0.1 %, and 0.1 to 0.3 %. |
-| A scatter over 1 % at 5 to 6 s and from 30 s on. | **Mostly wrong.** Only at 30 s, with 8 pairs. At 6 s it is 0.13 %, at 35 s 0.89 %; at 5 and 40 s seis is sure of too few pairs to say. |
-| 15 to 30 % of the curves unsure, mostly those through the slow Uinta Basin. | **Right** in number, 22 %. Where they lie was not checked. |
-| One month scatters about twice as much as twelve, six hardly more. | **Partly.** One month nearly three times as much, but six still twice, at the pairs that the year has too. |
+| A scatter over 1 % at 5 to 6 s and from 30 s on. | **Right at one of three periods:** at 30 s, with 8 pairs. At 6 s it is 0.13 %, at 35 s 0.89 %; at 5 and 40 s seis is sure of too few pairs to say. |
+| 15 to 30 % of the curves unsure, mostly those through the slow Uinta Basin. | **Right** in number: 22 % of those with a published value. Where they lie was not checked. |
+| One month scatters about twice as much as twelve, six hardly more. | **Partly.** At 8 to 20 s one month nearly three times as much, but six still twice, at the values that the year has too. |
 | The two profiles agree within their errors. | **Right.** |
 
 ::: {.callout-note .oracle collapse="true"}
@@ -152,7 +152,7 @@ Networks: USArray Transportable Array (<https://doi.org/10.7914/SN/TA>) and Unit
 
 No wrong result was found. Friction:
 
-- **`measure_dispersion` leaves out much that can be measured** ([above](#difference)). A curve ends where the squared width of the wave's envelope is more than 30 % off that of a single wave. There is no setting for this; [seis's documentation](https://seisbrain.github.io/seis/about/surface.html#measuring-a-curve) says why. It gives a reason for a missing velocity only if nothing at all could be measured.
+- **`measure_dispersion` leaves out much that SeisLib finds in the same stacks** ([above](#difference)). A curve ends where the squared width of the wave's envelope is more than 30 % off that of a single wave. There is no setting for this; [seis's documentation](https://seisbrain.github.io/seis/about/surface.html#measuring-a-curve) says why. It gives a reason for a missing velocity only if nothing at all could be measured.
 - **The order of steps is not free:** cut the records with `chunk` first, then take out the response. The other way round is refused, unless the records are loaded in between.
 - **The units of the stack are those of velocity squared,** though the records were reduced to their signs, which have none.
 
