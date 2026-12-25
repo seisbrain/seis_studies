@@ -26,7 +26,7 @@ These are the scripts, data sources and environment record of the case study at 
    bash scripts/run_all.sh
    ```
 
-   The whole run took 10 seconds. It writes `results/`, `fig/` and a new `environment.json`; the oracle steps stop with a message if the variables above are not set.
+   The whole run took 7 seconds on a machine with 16 logical CPUs. It writes `results/`, `fig/` and a new `environment.json`; the oracle steps stop with a message if the variables above are not set.
 
 ## Licences
 
