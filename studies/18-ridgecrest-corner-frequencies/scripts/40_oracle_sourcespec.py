@@ -125,9 +125,10 @@ energies["relative"] = (energies.energy - energies.oracle_energy).abs() / energi
 energies["trapezoid_relative"] = (energies.energy - energies.trapezoid_energy).abs() / energies.trapezoid_energy
 energies["relative_every_sample"] = ((energies.energy - energies.oracle_energy_every_sample).abs()
                                      / energies.oracle_energy_every_sample)
-# The two parts of difference 11: seis's rule over SourceSpec's band, and where seis's integral ends.
-energies["whole_band_relative"] = ((energies.trapezoid_energy_whole_band - energies.oracle_energy).abs()
-                                   / energies.oracle_energy)
+# The two parts of difference 11, without difference 1: seis's rule over SourceSpec's band, and where
+# seis's integral ends.
+energies["whole_band_relative"] = ((energies.trapezoid_energy_whole_band - energies.oracle_energy_every_sample).abs()
+                                   / energies.oracle_energy_every_sample)
 energies["end_relative"] = ((energies.trapezoid_energy - energies.trapezoid_energy_whole_band).abs()
                             / energies.trapezoid_energy_whole_band)
 energies.to_csv(OUT / "oracle_energies.csv", index=False)
