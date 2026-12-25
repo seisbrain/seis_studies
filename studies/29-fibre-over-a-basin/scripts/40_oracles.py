@@ -7,11 +7,13 @@
 - `seis.surface.dispersion` against srfdis96: the layers below each place of the cable, which gave the
   truth, and the profiles found over basin and hill in the first draw, whose curves the inversion uses.
 
-Writes results/element_sides.csv (the places at the sides of elements, by either element) and
+Writes results/element_sides.csv (the places at the sides of elements, by either element),
 results/oracle_summary.csv: what was compared, the number of values (for motion, of places), how
-many are within the tolerance, the largest relative difference and the tolerance.
+many are within the tolerance, the largest relative difference and the tolerance; and
+results/oracle_tolerances.json: the same for each program, with the verdict.
 """
 
+import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from importlib import import_module
@@ -135,6 +137,26 @@ def curves_found():
     return row("curves, profiles found", np.array(ours), np.array(theirs), 1e-4)
 
 
+def verdicts(table, sides):
+    """The verdict on each program. A difference in motion is the documented one (deviation 14 in seis's
+    PORTING.md of SPECFEM2D) if the place is at the side of an element, and the element beside it brings
+    seis's motion at least ten times closer to the original's."""
+    out = {}
+    for program, what in (("specfem2d", "motion, "), ("srfdis96", "curves, ")):
+        t = table[table.what.str.startswith(what)]
+        out[program] = dict(tolerance=float(t.tolerance.max()), values=int(t["values"].sum()), within=int(t.within.sum()),
+                            largest=float(t.largest.max()), verdict="agrees within tolerance")
+    missed, one = sides[sides.seis > 1e-6], out["specfem2d"]
+    if one["within"] < one["values"]:
+        shown = len(missed) == one["values"] - one["within"] and (missed.carried_on < missed.seis / 10).all()
+        one |= dict(beyond=len(missed), within_by_the_element_beside=int((missed.carried_on <= 1e-6).sum()),
+                    least_times_closer=float((missed.seis / missed.carried_on).min()),
+                    verdict="differs: documented deviation" if shown else "differs: not explained")
+    if out["srfdis96"]["within"] < out["srfdis96"]["values"]:
+        out["srfdis96"]["verdict"] = "differs: not explained"
+    return out
+
+
 def main():
     with ProcessPoolExecutor(min(case.WORKERS, len(BESIDE))) as pool:
         sides = pd.concat(pool.map(carried_on, BESIDE))
@@ -146,6 +168,9 @@ def main():
     table = pd.DataFrame([*port(), explained, curves_below(), curves_found()])
     table.to_csv(STUDY / "results" / "oracle_summary.csv", index=False, float_format="%.3g")
     print(table.to_string(index=False))
+    found = verdicts(table, sides)
+    (STUDY / "results" / "oracle_tolerances.json").write_text(json.dumps(found, indent=2) + "\n")
+    print(json.dumps(found, indent=2))
 
 
 if __name__ == "__main__":

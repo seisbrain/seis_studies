@@ -8,8 +8,12 @@ results/{stretches,true_curves}.csv. Writes, with errors in %:
 results/curve_errors.csv     each ground, window and place: velocities, median error with sign, median
                              and worst tenth of the size, stated error, share of truths inside it
 results/profile_errors.csv   the same of the S velocity of the layers, and of the depth of the soft ground
-results/by_distance.csv      the table of the page: both, by where the stretch lies and which way the waves ran
-results/modes.csv            the same picks against the curves of the lowest three modes
+results/by_distance.csv      both, by where the stretch lies and which way the waves ran
+results/first_table.csv      the first table of the page: the curves alone, on four grounds
+results/modes.csv            the same picks against the curves of the lowest three modes: how close to each, and
+                             how many lie between the second and the third, or above the third
+results/profile_ends.csv     profiles of 400 m of cable over the full depth of soft ground: where they end, and
+                             where the S velocity is first 1.5 times that of the top
 results/same_stretch.csv     where two or three of the blows (beyond the left end, beyond the right end, on the
                              soft ground) gave a curve of one stretch in one draw, and the errors in these pairs
 
@@ -128,8 +132,31 @@ def modes(curves):
     for key, g in curves[curves.ground.isin(["basin", "both", "layer"])].groupby(["ground", "struck", "window", "heading", "part"]):
         off = {f"off_mode_{m}": 100 * (g.velocity / g[f"true_{m}"] - 1).abs().median() for m in range(3)}
         near = {f"within_5_of_mode_{m}": 100 * ((g.velocity / g[f"true_{m}"] - 1).abs() < 0.05).mean() for m in range(3)}
-        rows.append(dict(zip(("ground", "struck", "window", "heading", "part"), key), values=len(g), **off, **near))
+        above = dict(between_1_and_2=100 * ((g.velocity >= g.true_1) & (g.velocity <= g.true_2)).mean(), above_2=100 * (g.velocity > g.true_2).mean())
+        rows.append(dict(zip(("ground", "struck", "window", "heading", "part"), key), values=len(g), **off, **near, **above))
     return pd.DataFrame(rows)
+
+
+def first_table(curves):
+    """Median error and median stated error of the curves, all velocities of a row together."""
+    c = curves[curves.ground != "both"]
+    basin = c.ground == "basin"
+    c = c.assign(over=c.part.where(basin, "all"), struck=np.where(basin & (c.struck == "beyond the ends"), "beyond the " + c.heading.map(
+        dict(right="steep side", left="thin end")), c.struck))
+    out = c.groupby(["ground", "over", "struck", "window"]).agg(
+        velocities=("off", "size"), median=("off", lambda off: off.abs().median()), stated=("stated", "median"))
+    return out.reset_index()
+
+
+def profile_ends(stretches):
+    s = stretches[(stretches.window == 400) & stretches.deepest.notna()]
+    s = s[((s.ground == "layer") & (s.blows == "near")) | ((s.blows == "inside") & (s.part == "level floor"))]
+    s = s.assign(ends=pd.cut(s.deepest, [0, 55, 60, 65, 70]).astype(str))
+    s = pd.concat([s, s.assign(ends="all")])
+    return s.groupby(["ground", "blows", "ends"]).agg(
+        profiles=("deepest", "size"), end=("deepest", "median"), end_least=("deepest", "min"), end_most=("deepest", "max"),
+        faster=("soft_depth_1_5", "count"), faster_from=("soft_depth_1_5", "median"), faster_from_least=("soft_depth_1_5", "min"),
+        faster_from_most=("soft_depth_1_5", "max"), floor=("true_depth", "first")).reset_index()
 
 
 def main():
@@ -171,6 +198,8 @@ def main():
         rows.append(row)
     same_stretch(curves, s).round(2).to_csv(RESULTS / "same_stretch.csv", index=False)
     modes(curves).round(1).to_csv(RESULTS / "modes.csv", index=False)
+    first_table(curves).round(3).to_csv(RESULTS / "first_table.csv", index=False)
+    profile_ends(s).round(2).to_csv(RESULTS / "profile_ends.csv", index=False)
     table = pd.DataFrame(rows)
     table.round(2).to_csv(RESULTS / "by_distance.csv", index=False)
     print(table.round(1).to_string(index=False))
