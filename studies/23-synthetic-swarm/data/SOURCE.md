@@ -11,8 +11,8 @@ Everything here is made by the scripts; nothing is downloaded, and no real earth
 
 ## The swarm
 
-- **Times and magnitudes**: a background of 400 events a day and on average 0.5 direct aftershocks for each event, b = 1, magnitudes from -0.4 on. `etas` cuts off what falls after the day.
-- **Places**: 70 % of the background is on the main fault (300 m by 300 m, strike 30°, dip 65°, 6 km deep), the rest on a second one (350 m by 250 m, strike 110°, dip 80°) 600 m away and 800 m higher. An aftershock is within some source radii of its parent on the same fault. 15 % of the events repeat an earlier one: same place, same mechanism.
+- **Times and magnitudes**: a background of 400 events a day and 0.5 direct aftershocks for each event, both on average, b = 1, magnitudes from -0.4 on. `etas` cuts off what falls after the day.
+- **Places**: a background event is on the main fault (300 m by 300 m, strike 30°, dip 65°, 6 km deep) with a chance of 70 %, else on a second one (350 m by 250 m, strike 110°, dip 80°) 600 m away and 800 m higher. An aftershock is within some source radii of its parent on the same fault, or anywhere on it where there is no room. With a chance of 15 % an event repeats an earlier one instead: same place, same mechanism.
 - **Sources**: double couples along the faults, with 7° of scatter in strike, dip and rake; Brune's spectrum with a stress drop of 3 MPa, scatter a factor of 1.6. The moment is 10^(M + 10) N m: one unit of magnitude is a factor of ten in amplitude, as for local magnitudes of small events.
 
 ## The noise

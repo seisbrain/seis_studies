@@ -73,7 +73,7 @@ depth_min,vp,vs,density,qp,qs
 20000,7000,4050,3000,1000,500
 """), dtype=float)
 #: What the user has: three layers with one Vp/Vs, 3 % too slow at the depth of the swarm, and on the
-#: whole too fast on the way up: the P waves reach the stations up to 3 % too early, the S waves up to
+#: whole too fast on the way up: the P waves reach the stations up to 3.3 % too early, the S waves up to
 #: 6.5 % (03_baseline.py).
 USER_LAYERS = pd.DataFrame({"depth_min": [0.0, 2000.0, 10000.0], "vp": [4000.0, 5700.0, 6500.0]})
 USER_VP_VS = 1.73
