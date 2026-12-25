@@ -467,8 +467,9 @@ def explanation(row):
     through a tie of the printed RMS; within or diverged on the original's files in legacy mode, which
     is due to the files' rounding where seis's default mode gets there on those files too, and
     otherwise to the documented deviations that legacy mode reverts; or within them or diverged there
-    against the original compiled in double precision (the original's precision: it alone separates
-    the two), a composite also through a tie of that one's printed RMS."""
+    against the original compiled in double precision, where that build moves the original's own solution
+    beyond the tolerances (the original's precision). A composite may also differ through a tie of the
+    printed RMS on the original's files in legacy mode, or against the double-precision build."""
     if row.located_by == "both" and row.within:
         return "within"
     if row.located_by == "both" and row.diverged:
@@ -483,7 +484,10 @@ def explanation(row):
     if key in settled[LEGACY]:
         return ("the files' rounding" if key in settled[FILES] else
                 "the files' rounding and the deviations legacy mode reverts")
-    if key in settled[MATCHED] or composite(row.run) and rms_tie(*key, LEGACY, DOUBLED, settled[MATCHED].__contains__):
+    if composite(row.run) and rms_tie(*key, LEGACY, "original", settled[LEGACY].__contains__):
+        return "the files' rounding and the deviations legacy mode reverts, and a tie of the printed RMS"
+    if key in moved and (key in settled[MATCHED] or composite(row.run)
+                         and rms_tie(*key, LEGACY, DOUBLED, settled[MATCHED].__contains__)):
         return "the original's precision"
     return "not explained"
 
@@ -634,6 +638,13 @@ for window, rows in (("all", stepwise), ("detail", stepwise[stepwise.event_id.is
                    diverged=int(g.diverged.eq(True).sum()), identical_to_the_print=int(g.identical_to_the_print.eq(True).sum()),
                    left=len(ok[SEIS] - ok[mode]), joined=len(ok[mode] - ok[SEIS]))
         for mode, g in rows.groupby("mode")}
+report["within_at_free_depth_limits"] = {  # the wider limits of fixed depths, taken back
+    "within": int(mine.within.eq(True).sum()),
+    "also_at_free_depth_limits": int((mine.within.eq(True) & (mine.rms_s <= TOL["rms_s"]) & ~(mine.residual_s > TOL["residual_s"])
+                                      & ~(mine.weight > TOL["weight"])).sum())}
+report["solutions"] = {"original": int(mine.located_by.isin(["both", "original"]).sum()), "both": int((mine.located_by == "both").sum()),
+                       "only_original": {str(k): int(v) for k, v in mine[mine.located_by == "original"].explanation.value_counts().items()},
+                       "both_by_cause": {str(k): int(v) for k, v in mine[mine.located_by == "both"].explanation.value_counts().items()}}
 report["explanations"]["events_not_within_or_diverged"] = int(mine[~mine.explanation.isin(["within", "diverged"])].event_id.nunique())
 restart = per_event[(per_event["mode"] == SEIS) & per_event.original_restart_moves.notna()]
 report["original_restarted_from_its_own_solutions"] = dict(

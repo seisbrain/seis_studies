@@ -16,6 +16,7 @@ import obspy
 import seis
 from seis import source
 from common import (
+    moment_tensor,
     DATA,
     EH_FULL_SCALE,
     OUT,
@@ -143,7 +144,8 @@ for c in ("uu50109970", "uu50194715"):
         row["ml_seis_channels"] = sorted(f"{a.station}.{a.channel}" for a in new.itertuples())
     caught += [(x.category.__name__, str(x.message)[:200]) for x in w]
     out[c] = row
-out["tdmt_2000_mw"] = round(2 / 3 * (np.log10(3.238e15) - 9.1), 2)
+out["tdmt_2000"] = moment_tensor("uu50194715")
+out["tdmt_2000_mw"] = out["tdmt_2000"]["mw"]
 out["warnings"] = sorted(set(caught))[:12]
 (OUT / "source_collapses.json").write_text(json.dumps(out, indent=1, default=str))
 print(json.dumps(out, indent=1, default=str))

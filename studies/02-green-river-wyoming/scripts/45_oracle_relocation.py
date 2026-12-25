@@ -26,11 +26,13 @@ them and seis's two relocations against results/relocation.pkl, and then:
   seis's coefficients (distance 1 - cc, 2 for a pair not measured) must give seis's dendrogram
   and clusters, and on the coefficients measured here the same clusters.
 - GrowClust: the original (seis's reference build, SEIS_BIN_DIR) through seis's reference wrapper
-  on the same differential times. When scripts/47_build_growclust_f64.sh has built the original
-  with every real in double precision (an experiment), that runs too; and seis on the original's
+  on the same differential times. The build of scripts/47_build_growclust_f64.sh, with every
+  real in double precision (an experiment), runs too; and seis on the original's
   rounded fine model (deviation 2).
 - hypoDD 2.1b (a black box; its source is not read), through seis's reference wrapper, on the
-  same catalog and correlation times.
+  same catalog and correlation times; also as HYPODD_F64_BIN_DIR's build in double precision, and
+  against seis's HypoDD with two details as hypoDD has them (scripts/48_build_hypodd_details.sh):
+  experiments that test where the differences come from.
 
 Writes results/oracle_delays.csv, oracle_families.csv, oracle_relocation_events.csv and
 oracle_relocation.json.
@@ -39,6 +41,7 @@ oracle_relocation.json.
 import json
 import os
 import pickle
+import subprocess
 import sys
 import tempfile
 import warnings
@@ -66,6 +69,9 @@ BIN = Path(os.environ.get("SEIS_BIN_DIR", ""))
 if not all((BIN / p).is_file() for p in ("growclust", "hypoDD")):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs, built with SEIS_HYPODD=ON (REPRODUCE.md)")
 F64 = STUDY / "build/growclust_f64/growclust_f64"
+DETAILS = STUDY / "build/hypodd_details/relocate_files"
+if not (os.environ.get("HYPODD_F64_BIN_DIR") and F64.is_file() and DETAILS.is_file()):
+    raise SystemExit("set HYPODD_F64_BIN_DIR and run scripts/47_ and 48_ first (REPRODUCE.md): the verdicts need these builds")
 PRE, POST, MAX_LAG, THRESHOLD = 0.2, 1.0, 0.3, 0.7
 COMPONENTS = {"P": "Z", "S": "NE12"}
 committed = pickle.load(open(OUT / "relocation.pkl", "rb"))
@@ -330,6 +336,19 @@ def hypodd_run(work, binary=None):
         os.environ["SEIS_BIN_DIR"] = str(BIN)
 
 
+def details_run(work):
+    """seis's HypoDD with two details of the original (scripts/48_build_hypodd_details.sh), on the
+    files the wrapper wrote for the original in ``work``."""
+    subprocess.run([DETAILS, work / "hypoDD.inp", work / "details.csv"], check=True)
+    out = pd.read_csv(work / "details.csv")
+    # the wrapper numbers the events from 1 in the catalog's order, and counts depths from the model's top
+    numbers = core.to_tables(objects, read_picks=False).events.event_id.to_numpy()
+    top = float(model.to_frame().depth_min.iloc[0])
+    return pd.DataFrame({"latitude": out.latitude.to_numpy(), "longitude": out.longitude.to_numpy(),
+                         "depth": out.depth_km.to_numpy() * 1000 + top},
+                        index=pd.Index(numbers[out.id.to_numpy() - 1], name="event_id"))
+
+
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     with warnings.catch_warnings():
@@ -343,13 +362,13 @@ with tempfile.TemporaryDirectory() as tmp:
         rounded = seis.GradientModel(**fine.assign(depth=fine.depth - datum))
         runs["GrowClust, seis on the original's rounded model"] = moved(grow.relocate(
             sub, inv, rounded, differential_times=dt_all, fill_cc=0.0, min_good_cc=0.7, settings={"delmax": 200000.0}).catalog, "growclust")
-        if F64.is_file():
-            (tmp / "f64").mkdir()
-            (tmp / "f64" / "growclust").symlink_to(F64)
-            runs["GrowClust, double-precision original"] = growclust_run(tmp / "gc-f64", tmp / "f64")
+        (tmp / "f64").mkdir()
+        (tmp / "f64" / "growclust").symlink_to(F64)
+        runs["GrowClust, double-precision original"] = growclust_run(tmp / "gc-f64", tmp / "f64")
         runs["HypoDD, original"] = hypodd_run(tmp / "dd")
-        if os.environ.get("HYPODD_F64_BIN_DIR"):  # the same source built in double precision (REPRODUCE.md), an experiment
-            runs["HypoDD, double-precision original"] = hypodd_run(tmp / "dd-f64", os.environ["HYPODD_F64_BIN_DIR"])
+        # the same source built in double precision (REPRODUCE.md), an experiment
+        runs["HypoDD, double-precision original"] = hypodd_run(tmp / "dd-f64", os.environ["HYPODD_F64_BIN_DIR"])
+        runs["HypoDD, seis with the original's distances and steps"] = details_run(tmp / "dd")
 start = o.loc[ids]
 
 
@@ -461,7 +480,10 @@ report["comparison"] = [pairwise(a, b) for a, b in (
     ("GrowClust, original", "GrowClust, seis on the original's rounded model"),
     ("GrowClust, double-precision original", "GrowClust, seis on the original's rounded model"),
     ("HypoDD, original", "HypoDD, seis"),
-    ("HypoDD, double-precision original", "HypoDD, seis"))
+    ("HypoDD, double-precision original", "HypoDD, seis"),
+    ("HypoDD, original", "HypoDD, double-precision original"),
+    ("HypoDD, double-precision original", "HypoDD, seis with the original's distances and steps"),
+    ("HypoDD, original", "HypoDD, seis with the original's distances and steps"))
     if a in runs and b in runs]
 by = {(c["run"], c["against"]): c for c in report["comparison"]}
 gc = by[("GrowClust, original", "GrowClust, seis")]
@@ -489,21 +511,25 @@ f64_ok = bool(f64 and f64["same_relocated"] and f64.get("largest_horizontal_m", 
               and f64.get("largest_depth_m", 0) <= 1.0)
 gc_ok = all(v for k, v in met.items() if k.startswith("GrowClust"))
 dd_ok = all(v for k, v in met.items() if k.startswith("HypoDD"))
-# hypoDD in double precision under the same limits (PORTING.md, "Single vs double precision")
-dd_f64 = by.get(("HypoDD, double-precision original", "HypoDD, seis"))
-dd_f64_ok = bool(dd_f64 and dd_f64["same_relocated"] and dd_f64["largest_horizontal_m"] < 0.75
-                 and dd_f64["largest_depth_m"] < 2.05)
+# hypoDD's difference is made of documented deviations of seis's HypoDD (PORTING.md, "Single
+# precision", and "Ray tolerance and steps under a layer top": the distances and the step to
+# longitude) when, without them, the two agree within the same limits: hypoDD in double precision
+# against seis with those two details as hypoDD has them
+dd_same = by.get(("HypoDD, double-precision original", "HypoDD, seis with the original's distances and steps"))
+dd_explained = bool(dd_same and dd_same["same_relocated"] and dd_same["largest_horizontal_m"] < 0.75
+                    and dd_same["largest_depth_m"] < 2.05)
 report["verdicts"] = {
     "correlation delays": "none: no original program",
     "families": "none: no original program",
     "growclust": "agrees within tolerance" if gc_ok else "differs: documented deviation" if f64_ok
     else "differs: not explained",
-    "hypodd": "agrees within tolerance" if dd_ok else "differs: documented deviation" if dd_f64_ok
+    "hypodd": "agrees within tolerance" if dd_ok else "differs: documented deviation" if dd_explained
     else "differs: not explained"}
 report["builds"] = dict(
     growclust="SEIS_BIN_DIR/growclust: seis's reference build of its vendored GrowClust (CMake Release, -O3)",
-    double_precision=(STUDY / "build/growclust_f64/flags.txt").read_text().strip() if F64.is_file() else None,
-    hypodd="SEIS_BIN_DIR/hypoDD: HypoDD 2.1b, seis's reference build (CMake Release, -O3), run as a black box")
+    double_precision=(STUDY / "build/growclust_f64/flags.txt").read_text().strip(),
+    hypodd="SEIS_BIN_DIR/hypoDD: HypoDD 2.1b, seis's reference build (CMake Release, -O3), run as a black box",
+    hypodd_details="seis's HypoDD at the study's commit with the patch of scripts/48_build_hypodd_details.sh")
 (OUT / "oracle_relocation.json").write_text(json.dumps(strict(report), indent=1, ensure_ascii=False,
                                                        allow_nan=False) + "\n")
 pd.set_option("display.width", 250)

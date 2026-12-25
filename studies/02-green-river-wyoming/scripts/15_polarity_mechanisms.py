@@ -19,7 +19,7 @@ sys.path.insert(
 import numpy as np
 import pandas as pd
 import seis.source.hash as hash
-from common import plot_data, OUT, load_inventory, load_tables, uuss_model
+from common import moment_tensor, plot_data, OUT, load_inventory, load_tables, uuss_model
 from seis import core
 
 tables, cid = load_tables()
@@ -136,7 +136,7 @@ summ["hash"] = {
     .round(1)
     .to_dict(),
 }
-# the rays to the stations with a decided polarity, from the located arrivals
+# the rays within 300 km to the stations with a decided polarity, from the located arrivals
 arr = cat_m.arrivals[
     cat_m.arrivals.origin_id.isin(cat_m.origins[cat_m.origins.preferred].resource_id)
 ]
@@ -147,10 +147,11 @@ arr = arr.drop(columns=["event_id"], errors="ignore").merge(
     on="pick_id",
 )
 arr = arr[arr.polarity.isin(DEC)]
-km = arr.distance * 111.195
+arr = arr[arr.distance * 111.195 <= 300]
 summ["rays"] = {
-    "distance_km_p5_50_95": np.percentile(km[km <= 300], [5, 50, 95]).round(0).tolist(),
-    "takeoff_deg_p5_50_95": np.percentile(arr.takeoff_angle.dropna(), [5, 50, 95])
+    "readings": int(len(arr)),
+    "distance_km_p5_50_95": np.percentile(arr.distance * 111.195, [5, 50, 95]).round(0).tolist(),
+    "takeoff_deg_p5_50_95": np.percentile(arr.takeoff_angle, [5, 50, 95])
     .round(0)
     .tolist(),
 }
@@ -198,4 +199,5 @@ plot_data(
     counts=g[g.n >= 3][["group", "n", "fneg"]].values,
     rays=e2[["azimuth", "takeoff_angle", "polarity"]].values,
     mechanisms=fm[["group", "p_plunge"]].values,
+    tensor_p_axis=[moment_tensor(cid[col[1]])[k] for k in ("p_azimuth", "p_plunge")],
 )

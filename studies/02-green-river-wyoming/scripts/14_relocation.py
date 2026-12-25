@@ -112,6 +112,7 @@ with warnings.catch_warnings(record=True) as w:
     except Exception as e:
         summ["hypodd_error"] = f"{type(e).__name__}: {e}"[:400]
 caught += [(x.category.__name__, str(x.message)[:240]) for x in w]
+lsqr = res.get("hypodd")
 for k, r in res.items():
     t = core.to_tables(r)
     oo = t.origins[t.origins.preferred].set_index("event_id")
@@ -170,6 +171,16 @@ if fam is not None:
     summ["svwy_family"]["clusters"] = (
         fam.traces.cluster.value_counts().head(8).to_dict()
     )
+# how many of the relocated Little America events are in section 2's sequence (05_catalog_summary.py)
+seq = pd.read_csv(OUT / "comcat_events_classified.csv")
+seq = seq[seq.latitude.between(41.54, 41.59) & seq.longitude.between(-109.91, -109.84) & (seq.time >= "2024-01-01")
+          & seq.type.isin(["earthquake", "mine collapse"])]
+for k, r in res.items():
+    old = o.loc[r.index]
+    box = old.index[old.latitude.between(41.53, 41.60) & old.longitude.between(-109.93, -109.83)]
+    names = {cid[e] for e in box}
+    summ[k]["little_america_of_the_sequence"] = f"{len(names & set(seq.id))} of {len(seq)}"
+    summ[k]["little_america_not_in_the_sequence"] = sorted(names - set(seq.id))
 summ["warnings"] = sorted(set(caught))[:15]
 # HypoDD with its default solver, SVD, which takes no damping: why the study uses LSQR
 with warnings.catch_warnings():
@@ -177,15 +188,20 @@ with warnings.catch_warnings():
     svd = hdd.relocate(
         sub, inv, model, differential_times=dt_all, max_station_distance=200000.0
     ).catalog
+def left_out(result):
+    """The events HypoDD left out, by its whole reason."""
+    reasons = result.events.set_index("event_id").comments.explode().astype(str)
+    reasons = reasons.str.extract(r"^HypoDD: not relocated \((.*)\)$")[0].dropna()
+    return {k: sorted(cid[e] for e in v) for k, v in reasons.groupby(reasons).groups.items()}
+
+
 so = svd.origins[svd.origins.preferred]
 summ["hypodd_svd"] = {
     "relocated": int(so.method_id.astype(str).str.contains("hypodd", case=False).sum()),
-    "left_out": svd.events.comments.explode()
-    .astype(str)
-    .str.extract(r"^HypoDD: not relocated \((.*)\)$")[0]
-    .value_counts()
-    .to_dict(),
+    "left_out": {k: len(v) for k, v in left_out(svd).items()},
 }
+if lsqr is not None:
+    summ["hypodd"]["left_out"] = left_out(lsqr)
 pickle.dump(
     {"ct": ct, "cc": cc, "results": res, "family": fam, "ids": ids, "windows": win},
     open(OUT / "relocation.pkl", "wb"),

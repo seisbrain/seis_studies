@@ -7,7 +7,7 @@ unchanged subroutines (SEIS_BIN_DIR), run as seis's oracle tests run it (seis.te
 the four HASH runs of the study:
 
 - mechanisms: scripts/15_polarity_mechanisms.py's run on the merged polarities (gaps 180/90, at
-  least 6 polarities, 300 km), the page's 60 mechanisms;
+  least 6 polarities, 300 km), the page's 59 mechanisms;
 - collapses: its run on the 1995 and 2000 collapses with the azimuthal gap relaxed to 300 and
   450 km;
 - uuss_fixed_terms and uuss_free_terms: scripts/10_hash_uu.py's runs on the UUSS polarities of the
@@ -540,12 +540,13 @@ page["implosion"] = {name: dict(mechanisms=[len(r) for r in reals],
 # --- verdicts ---------------------------------------------------------------------------------------
 def verdict(run):
     """Per run: within the one-trial limits (the implosion, HASH's defaults, has thirty trials only),
-    and within the Monte-Carlo limits when they decide (10 events or more), else within those of
-    the 48 realizations."""
+    and within the Monte-Carlo limits and those of the sampled one-trial runs when they decide (10
+    events or more), else within those of the 48 realizations."""
     def ok(side):
         tests = list(one_trial[side].get(run, {}).values())
         if mc_limits[side][run]["events"]["met"]:
             tests.append(dict(met=mc_limits[side][run]["limits met"]))
+            tests += one_trial_sampled[side].get(run, {}).values()
         else:
             tests += one_trial_many[side][run].values()
         return all(v["met"] for v in tests if isinstance(v, dict) and "met" in v)

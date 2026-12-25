@@ -1,6 +1,6 @@
 # Reproducing Green River: mining-induced seismicity
 
-These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/02-green-river-wyoming/. The raw data (about 340 MB) is not included: `data/SOURCE.md` lists every query and the terms of each source.
+These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/02-green-river-wyoming/. The raw data (about 300 MB) is not included: `data/SOURCE.md` lists every query and the terms of each source.
 
 The study ran on seis 0.0.1 at commit e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c. Use that commit: another version of seis can give other numbers.
 
@@ -30,10 +30,11 @@ The study ran on seis 0.0.1 at commit e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c. 
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"
    ```
 
-   `scripts/run_all.sh` builds two more programs from `SEIS_SOURCE` into `build/`, experiments, not oracles, that test explanations of the differences:
+   `scripts/run_all.sh` builds three more programs from `SEIS_SOURCE` into `build/`, experiments, not oracles, that test explanations of the differences:
 
    - `scripts/39_build_hyp2000_double.sh`: hyp2000 with every real in double precision (`-freal-4-real-8`) and its angle constants in full;
-   - `scripts/47_build_growclust_f64.sh`: GrowClust the same way (`-fdefault-real-8 -fdefault-double-8`, with the two edits seis's own double-precision test build makes).
+   - `scripts/47_build_growclust_f64.sh`: GrowClust the same way (`-fdefault-real-8 -fdefault-double-8`, with the two edits seis's own double-precision test build makes);
+   - `scripts/48_build_hypodd_details.sh`: seis's HypoDD with hypoDD's epicentral distances and step to longitude (a patch in the script, on a copy of the source; needs the Rust toolchain).
 
    `HYPODD_F64_BIN_DIR` names a hypoDD with every real in double precision, built with the same two compiler flags (its source is not read or changed; keep the build output out of view, since compiler messages quote source lines):
 

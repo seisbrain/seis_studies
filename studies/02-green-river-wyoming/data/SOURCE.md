@@ -1,6 +1,6 @@
 # Data sources (Green River trona district case study)
 
-All data were fetched on 2026-12-17 (UTC) by the scripts in `../scripts/` or by the commands below, with a generic user agent (`Mozilla/5.0 (generic research client)` for the first ComCat and Crossref calls, `generic-research-client/1.0` for all others). The waveforms were fetched again on 2026-12-19, byte for byte the same. No personal details were sent. Downloads are kept as received; each source has its own directory, and nothing in `data/` is executed. Python that reads these files ran with `-I`.
+The catalog, stations, waveforms and permit areas that the scripts fetch were fetched on 2026-12-25 (UTC), and the rest on 2026-12-17, by the scripts in `../scripts/` or by the commands below, with a generic user agent (`Mozilla/5.0 (generic research client)` for the first ComCat and Crossref calls, `generic-research-client/1.0` for all others). The catalog's queries end at 2026-12-17. Against the catalog of 2026-12-17 one field differs, the time of the last update of uu80157966 (now 2026-12-21, a US product that the study does not use). No personal details were sent. Downloads are kept as received; each source has its own directory, and nothing in `data/` is executed. Python that reads these files ran with `-I`.
 
 ## Earthquake catalog and phase data (USGS ComCat; UUSS and NEIC contributions)
 

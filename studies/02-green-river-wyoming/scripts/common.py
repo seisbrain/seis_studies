@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Shared paths and helpers for the Green River trona case study."""
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -83,6 +84,20 @@ def load_tables():
 
     d = pickle.load(open(OUT / "tables_uu.pkl", "rb"))
     return d["tables"], d["comcat_id"]
+
+
+def moment_tensor(comcat_id):
+    """The fields of the event's UU moment tensor in its ComCat detail file: moment (N m), Mw, the P
+    axis (degrees) and the principal values (N m)."""
+    detail = json.loads((DATA / "comcat" / "detail" / f"{comcat_id}.geojson").read_text())
+    (product,) = detail["properties"]["products"]["moment-tensor"]
+    p = product["properties"]
+    m0 = float(p["scalar-moment"])
+    return {
+        "source": product["source"], "m0": m0, "mw": round(2 / 3 * (np.log10(m0) - 9.1), 2),
+        "p_azimuth": float(p["p-axis-azimuth"]), "p_plunge": float(p["p-axis-plunge"]),
+        "principal_values": [float(p[f"{k}-axis-length"]) for k in "tnp"], "inversion_type": p["inversion-type"],
+    }
 
 
 def load_inventory():
