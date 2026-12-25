@@ -1,6 +1,6 @@
 ---
 title: "Synthetic: events that triggers miss"
-finding: "Detection with the known events finds 7 times as many events of a swarm as triggers do, all but 2 of 1,805 right. With them b is 0.10 off at most, against 0.85 without them. Relocated as seis's guide shows, they give a second fault in three swarms of five, but no better plane of the main one, 5 to 6° off."
+finding: "Detection with the known events finds 7 times as many events of a swarm as triggers do, all but 2 of 1,805 right. With them b is 0.10 off at most, against 0.85 without them. Relocated as seis's guide shows, they give a second fault in three swarms of five, and the main one in all, but 4 to 6° too flat: the velocity model is the cause."
 subtitle: "A made-up swarm on two known faults"
 description: "How many events of a swarm that triggers miss are found with the known ones, whether they are right, and what the fuller catalog changes in b and in the planes of the faults."
 region: "A made-up network"
@@ -14,7 +14,7 @@ This study ran on seis 0.0.1 at commit [`e56d6aa`](https://github.com/seisbrain/
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/23-synthetic-swarm/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/23-synthetic-swarm/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/data/SOURCE.md).
 
-**Detection with the waveforms of the known events finds 7 times as many events as the triggers, down to events 0.9 magnitudes smaller. With them b is 0.10 off at most. Relocated as the guide shows, they give a second fault in three swarms of five, but no better plane of the main one.**
+**Detection with the waveforms of the known events finds 7 times as many events as the triggers, down to events 0.9 magnitudes smaller. With them b is 0.10 off at most. Relocated as the guide shows, they give a second fault in three swarms of five, and the main one in all, but 4 to 6° too flat: the velocity model is the cause.**
 
 | | Triggers | Detection | Truth |
 |---|---|---|---|
@@ -23,13 +23,13 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 | Half of the events are found at magnitude | 0.8 | −0.2 | |
 | b, five swarms | 0.9 to 1.9 | 1.0 to 1.1 | 1.0 to 1.1 |
 | Its stated error | 0.17 to 0.78 | 0.07 to 0.09 | |
-| Events that the relocation moves | 29 of 41 | 67 of 361 | |
-| Main fault after relocation: degrees off | 2 to 6 | 5 to 6 | |
-| Second fault: degrees off | never found | 4 to 7, twice not found | |
+| Events that the relocation moves | 30 of 41 | 80 of 361 | |
+| Main fault after relocation: degrees off | 2 to 5, once not found | 4 to 6 | |
+| Second fault: degrees off | never found | 8, 9 and 23, twice not found | |
 
 : Five made-up swarms of one day: means and ranges. Under triggers, b, relocation and faults are of the 205 events of grade A or B, from here on the *known events*. Both catalogs are relocated as the guide of the detection shows. {#tbl-main}
 
-**So take b from the fuller catalog, look for more faults in it, and let the relocation leave the events where they are that it cannot link well.** With every one of them linked, which also takes another solver, no swarm showed the main fault. The sizes are those of one made-up network, not a rule for others.
+**So take b from the fuller catalog, look for more faults in it, and let the relocation leave the events where they are that it cannot link well.** With every one of them linked, which also takes another solver, the main fault is not found in three swarms, and more than 20° off in the other two. The sizes are those of one made-up network, not a rule for others.
 
 ## The question
 
@@ -41,33 +41,33 @@ Triggers find the larger events of a swarm. Many more are hidden in the noise an
 - **Right.** Only 2 of the 1,805 events are wrong. Of the triggers' 246 it is 12, but none of the 205 that have grade A or B.
 - **Magnitudes,** in the mean of the five swarms: those of the new events are 0.03 too large in the median and scatter by 0.11. Those of subspaces are 0.09 too large, about as much as the known events themselves (0.10), and scatter by 0.06.
 - **b.** The stated error of b falls from 0.17–0.78 to 0.07–0.09, and b is 0.10 off at most. With the known events it is up to 0.85 off, once by three times its stated error.
-- **The main fault.** Relocated as the guide of the detection shows it, 19 % of the events move. In every swarm they put the fault 5 to 6° off, the known events 2 to 6°. Two to three times as many events about halve the stated error of the plane, but not what it is off. With all correlation times it is 2 to 4° off, but the places are worse.
-- **The second fault** shows in three swarms of five, 4 to 7° off, and with the known events, relocated in the same way, in none.
-- **Not every event can be placed.** With all of the detection linked, and the solver that so many need, no plane of the main fault is found.
+- **The main fault.** Relocated as the guide of the detection shows it, 22 % of the events move. They put the fault 4 to 6° off in every swarm, the known events 2 to 5° in four, and in one they do not find it. Two to three times as many events make the stated error of the plane some 40 % smaller, but not what it is off: the plane is too flat, and that is the work of the velocity model. With all correlation times it is 2 to 4° off, but the places are worse.
+- **The second fault** shows in three swarms of five, 8, 9 and 23° off, and with the known events, relocated in the same way, in none.
+- **Not every event can be placed.** With all of the detection linked, and the solver that so many need, the main fault is lost, or more than 20° off.
 - **Aftershocks.** No fit of the ETAS model held, not even with the true events, and seis said so each time.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: EQcorrscan and HypoDD — differs: documented deviation
 
-On the first of the five swarms. EQcorrscan 0.5.2 with the same detectors and thresholds finds all 1,968 detections of seis at the same samples. It gives 46,562 more, nearly all of them the same events again: a station has many detectors, each of one known event, and of all that find an event seis keeps the best ([section 3](#found)). The two lists give 373 and 377 events. The original HypoDD 2.1b on the same times puts every event that both move at the same place in the group within 2 m, and is as near to the truth. Of the detection with every event linked it moves three events more, which seis leaves out as too few times hold them ([section 5](#fault)).
+On the first of the five swarms. EQcorrscan 0.5.2 with the same detectors and thresholds finds all 1,968 detections of seis at the same samples. It gives 46,562 more, nearly all of them the same events again: a station has many detectors, each of one known event, and of all that find an event seis keeps the best ([section 3](#found)). The two lists give 373 and 377 events. The original HypoDD 2.1b on the same times moves the same events, puts each at the same place in the group within 3 m, and is as near to the truth ([section 5](#fault)).
 :::
 
 ## 1. Data {#data}
 
 ![The network, the true events of the first swarm in a section across the main fault, and ten minutes of one record with what each way finds in it.](fig/swarm.png){#fig-swarm fig-alt="A map of eight stations around the swarm, a section with a dipping line of events of the main fault and a cloud of events of the second fault higher up, and a noisy record of ten minutes in which one event stands out; triggers find that one, the detection finds it and three that cannot be seen."}
 
-**The swarm** lasts a day and has 523 to 662 events from magnitude −0.4 on, with b = 1. Times and magnitudes are of the program etas [1]: some 400 events a day come on their own, the others are aftershocks. About 70 % of the first are on a main fault of 300 m by 300 m, 6 km deep, with strike 30° and dip 65°; the others on a second fault 600 m away. Five swarms are drawn, each with other events and other noise.
+**The swarm** lasts a day and has 523 to 662 events from magnitude −0.4 on, with b = 1. Times and magnitudes are of the program etas [1]: some 400 events a day come on their own, the others are aftershocks. About 70 % of the first are on a main fault of 300 m by 300 m, 6 km deep, with strike 30° and dip 65°; the others on a second fault, 600 m to the side and 800 m higher. Five swarms are drawn, each with other events and other noise.
 
 **The records** are two days of 8 stations with three components, 5 to 29 km away: a quiet day and that of the swarm. The original program QSEIS [2] makes the waves in six layers. The noise of people is three times as loud at 13 h as at 1 h, with bursts. One station is about six times as noisy as the others, one has a gap of four hours.
 
-**The user** has these records, the stations and a model of three layers. It is 3 % too slow at the swarm's depth, but too fast on the whole above: from the main fault P waves come up to 3.3 % too early, S waves up to 6.5 %. The [scripts](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/scripts/workflow.py) follow the guides of seis with the settings given there, but for three that have changed since:
+**The user** has these records, the stations and a model of three layers. It is 3 % too slow at the swarm's depth, but too fast on the whole above: from the main fault P waves come up to 3.3 % too early, S waves up to 6.5 %. Where the [scripts](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/scripts/workflow.py) leave seis's defaults, they take settings of its guides as of 25 December 2026:
 
-1. **Triggers**: FilterPicker, AR-AIC, Octo, Hypoinverse, local magnitudes. Those of grade A or B are the known events.
-2. **Detection**: windows of the known events, from 1 s before to 8 s after the P wave, 1 to 10 Hz; thresholds from the quiet day; an event needs three stations. Each known event is a detector of its own, seis's default. Besides, events that are alike share a subspace detector [3] (`min_cc=0.5`), and 100 false alarms a day at a station are allowed in place of 1.
-3. **Relocation**: HypoDD [4] with the correlation times that are better than noise.
+1. **Triggers**: FilterPicker, AR-AIC and `refine`, which moves the picks to the onsets, all three on the same records, filtered from 2 to 20 Hz. Then Octo, Hypoinverse and local magnitudes. Events of grade A or B are the known events.
+2. **Detection**: windows of the known events, from 1 s before to 8 s after the P wave, 1 to 10 Hz; thresholds from the quiet day; an event needs three stations. Each known event is a detector of its own, seis's default. Two other ways are tried beside this one: events that are alike share a subspace detector [3] (`min_cc=0.5`), or 100 false alarms a day at a station are allowed in place of 1.
+3. **Relocation**: HypoDD [4] with the correlation times that are better than noise, by a limit for P and one for S.
 4. **Numbers**: completeness, b, the ETAS model, planes.
 
-The study keeps what the guides gave on 23 December 2026: 2 to 20 Hz for FilterPicker, now 2 to 15 Hz; the same filtered records for AR-AIC and for refining its picks, now the raw ones; and one limit for the correlation times, now one for P and one for S.
+**The study is no independent test of the picking:** the guide has this recipe because of it and of [study 35](../35-hengill-records-to-catalog/index.qmd). For two days the guide gave AR-AIC and `refine` the raw records. With these the triggers give 174 right events and 16 wrong ones in the five swarms, not 234 and 12, and their P picks are 0.17 s early in the median, not 0.01 s ([`results/raw_records.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/raw_records.csv), [why](https://seisbrain.github.io/seis/user-guide/pick.html#continuous-p-and-s)).
 
 **Checks of the waves.** QSEIS correlates with the exact solution for a rock without layers by at least 0.9998, and with hspec96 in the layers by at least 0.998 ([`results/waves_check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/waves_check.json)).
 
@@ -80,7 +80,7 @@ The study keeps what the guides gave on 23 December 2026: 2 to 20 Hz for FilterP
 | Magnitudes, median difference | 574 right ones of the detection | −0.04 |
 | Places, median error: horizontal, depth | 325 known events | 205 m, 286 m |
 | The same with the times of the rays in place of the picks | the same 325 | 6 m, 3 m |
-| Planes at single events, median angle to the true one | 219 known events with a plane, of 289 relocated | 2° |
+| Planes at single events, median angle to the true one | 223 known events with a plane, of 292 relocated | 4° |
 
 Some events are wrong here too, 11 of the triggers' 361 and 13 of the detection's 597.
 
@@ -100,7 +100,7 @@ The left column was written before the run.
 | The magnitudes of the new events have no bias beyond 0.1. | **Right:** 0.01 to 0.07 too large. |
 | b is the same with both, and its error halves. | **Right for the error**, which falls to between a half and a tenth. b itself is 0.2 to 0.9 apart. |
 | The share of aftershocks cannot be told from the triggers, and comes out too low from the fuller catalog. | **It cannot be told at all.** The fits fail even with the true events. |
-| The plane is within 10° after relocation, with either catalog. | **Right:** 2 to 6° off with the known events, 5 to 6° with the fuller catalog. |
+| The plane is within 10° after relocation, with either catalog. | **Right where it is found:** 4 to 6° off with the fuller catalog, 2 to 5° with the known events, which give none in one swarm. |
 | The wrong model shifts all places by 100 m to 1 km, mostly in depth. | **Right in size:** 320 to 530 m too deep, and up to 0.1 km to the side, but not by the model alone. |
 
 ::: {.callout-note .oracle collapse="true"}
@@ -120,7 +120,7 @@ The numbers are those of the sections below, whose callouts compare them with th
 | Detection, subspaces for groups of events | 1,537 | 2 | −0.09 (−0.13 to −0.05) |
 | Detection, 100 false alarms a day at a station | 2,060 | 5 | −0.26 (−0.26 to −0.25) |
 
-: "Right" is an event within 1.5 s of a true one ([`results/found.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/found.csv)). {#tbl-found}
+: "Right" is an event within 1.5 s of a true one, each of which counts once. The magnitudes are the mean and the range of the swarms ([`results/found.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/found.csv)). {#tbl-found}
 
 - **By day**, when the noise is loudest (8 to 18 h), the triggers find 5 % of the events and the detection 41 %. At night (22 to 4 h) it is 13 % and 91 % ([`results/found_by_hour.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/found_by_hour.csv)).
 - **100 false alarms a day at a station** in place of 1 give 14 % more events, and 5 wrong ones in place of 2, in this noise. Three of the 5 are near no true event.
@@ -147,7 +147,7 @@ The day of station S01 in the first swarm with FilterPicker, and the 40 s around
 | AR-AIC: picks of seis within a sample of ObsPy's | 200 of 265 | 265 of 265 |
 | AR-AIC: largest difference | 9.80 s | 0.000001 s |
 
-The S picks of 44 windows are left out. There P is in the first 4 s, and ObsPy gives another S from run to run, as it then reads what lies before the record in memory (PORTING.md).
+The S picks of 44 windows are left out. There P is in the first 4 s, and ObsPy gives another S from run to run, as it then reads what lies before the record in memory (PORTING.md). One more window has no S in either program.
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -200,41 +200,42 @@ b, its error, the number of events above the completeness magnitude and `b_posit
 
 ## 5. The plane of the fault {#fault}
 
-![The first swarm across the main fault, after each step, without the shift that all events of a panel share. Lines: the true faults.](fig/planes.png){#fig-planes fig-alt="Six sections. The truth: a short dipping line of the main fault and a cloud of the second fault above it. The known events as located: a loose cloud. The same relocated: 22 events on the line and ten in the cloud. The detection relocated: many more events on the line and some more in the cloud. With all correlation times: the same with some events off, the second cloud pulled down. With every event linked: many events still on the line, and more of them strewn around it over more than a kilometre in depth."}
+![The first swarm across the main fault, after each step, without the shift that all events of a panel share. Lines: the true faults.](fig/planes.png){#fig-planes fig-alt="Six sections. The truth: a short dipping line of the main fault and a cloud of the second fault above it. The known events as located: a loose cloud. The same relocated: 24 events on the line and ten in the cloud. The detection relocated: many more events on the line and some more in the cloud. With all correlation times: the same with some events off, the second cloud pulled down. With every event linked: many events still on the line, and more of them strewn around it over more than a kilometre in depth."}
 
 | Relocated with correlation times | Events moved, of all | Error of a place: median, worst tenth | Main fault: degrees off, swarms 1 to 5 |
 |---|---|---|---|
-| Known events | 29 of 41 | 11 m, 30 m | 3, 6, 2, 4, 5 |
-| Detection, as its guide shows | 67 of 361 | 15 m, 38 m | 5, 6, 5, 5, 5 |
+| Known events | 30 of 41 | 11 m, 29 m | 2, not found, 2, 4, 5 |
+| Detection, as its guide shows | 80 of 361 | 16 m, 54 m | 4, 5, 5, 4, 6 |
 | … with all correlation times | 171 of 361 | 33 m, 178 m | 4, 2, 4, 2, 3 |
-| … with every event linked | 356 of 361 | 153 m, 769 m | never found |
+| … with every event linked | 360 of 361 | 126 m, 689 m | 23, 21, not found in the others |
 
-: Means of five swarms. Errors are without the shift that all events share. The guide keeps correlations better than 99 % of those of noise, 0.65 here, and HypoDD moves the events that 8 such times or more link to another one. "Every event linked" (`min_obs=1`) takes pairs with a single time too, but needs another solver, LSQR, as SVD is for 200 events at most ([`results/orientations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/orientations.csv), [`results/places.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/places.csv), [`results/planes.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/planes.csv)). {#tbl-fault}
+: Means of five swarms. Errors are without the shift that all events share. The guide keeps correlations better than 99 % of those of noise, here 0.68 for P and 0.52 for S, and HypoDD moves the events that 8 such times or more link to another one. "Every event linked" (`min_obs=1`) takes pairs with a single time too, but needs another solver, LSQR, as SVD is for 200 events at most. Its damping is the default, with condition numbers of 83 to 110, where the guide advises 40 to 80 ([`results/orientations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/orientations.csv), [`results/places.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/places.csv), [`results/planes.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/planes.csv), [`results/runs.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/runs.csv)). {#tbl-fault}
 
-- **Relocated as the guide shows, the fuller catalog gives the main fault no better,** though from two to three times as many events and with a stated error of 6 to 8° in place of 11 to 18°. What is left is no scatter that more events could take away: in all five swarms the plane dips 59 to 60° in place of 65°, and 59 to 63° with the known events ([`results/planes.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/planes.csv)). All stated errors hold it. The size is right within 40 m, with the known events within 80 m.
-- **With all correlation times** the detection's plane dips 61 to 65° and is 2 to 4° off, nearer to the truth than that of the known events in three swarms of five. But then one place in ten is some 180 m off or more.
-- **Most events cannot be placed.** Four of five are not moved. In the first swarm these have too few times that are better than noise: all 80 events with enough of them are moved. The others stay at the place of the known event that they are most like. Linked all the same, with LSQR, the events come out 130 to 230 m off in the median.
-- **The second fault** is not found with the known events relocated as the guide shows, and with every one of them linked in one swarm only, 2° off. With the detection it is found in three swarms, 4 to 7° off, from 16 or 17 events. With all correlation times it is found in all five, but 24 to 30° off in four of them, about two to three times the stated error.
+- **Relocated as the guide shows, the fuller catalog gives the main fault no better** where the known events give it too, though from two to three times as many events and with a stated error of 7 to 8° in place of 11 to 13°. What is left is no scatter that more events could take away: in all five swarms the plane dips 59 to 61° in place of 65°, and 60 to 63° with the known events ([`results/planes.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/planes.csv)). All stated errors hold it. The size is right within 40 m, with the known events within 50 m.
+- **The velocity model makes the plane too flat** ([`results/dip.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/dip.csv)). With the same times, but the true velocities for HypoDD, it dips 62 to 66°, and with these for Hypoinverse too, 66 to 67°. The check that HypoDD's [guide](https://seisbrain.github.io/seis/user-guide/hypodd.html) advises does not show it: velocities 5 % higher and lower change the dip by 0.1° at most, another Vp/Vs by 1.7°. Only in swarm 4 is it 10° for two of these runs, which move the whole group up by 1 km.
+- **With all correlation times** the detection's plane dips 61 to 65° and is 2 to 4° off, in three swarms of five nearer to the truth than that of the known events with all of theirs. But then one place in ten is 100 to 230 m off or more.
+- **Most events cannot be placed.** Nearly four of five are not moved. In the first swarm these have too few times that are better than noise: all 98 events with enough of them are moved. The others stay at the place of the known event that they are most like. Linked all the same, with LSQR, the events come out 100 to 200 m off in the median.
+- **The second fault** is not found with the known events relocated as the guide shows, and with every one of them linked in one swarm only, 2° off. With the detection it is found in three swarms, from 19 or 20 events: 8 and 9° off in two, 23° in the third, more than the stated 16°. With all correlation times it is found in all five, but 24 to 30° off in four of them, about two to three times the stated error.
 - **HypoDD's stated errors** of the places are of no use here, as its guide warns: 1 m, where the places are 11 to 33 m off. So all planes are fitted with errors of 15 m, and 25 m in depth, on which their own stated errors rest.
-- **Where the group lies as a whole stays uncertain.** The located events are 320 to 530 m too deep, with either catalog. That is the sum of the model and the early picks, which alone make them 270 m too shallow ([section 1](#data)). HypoDD, which sees only how events lie to each other, can't put it right.
-- **HypoDD can move a whole group by kilometres,** if one of its events goes far off and is dropped, as it holds the mean of all in place. In swarm 4 it moved two catalogs up by about 2 km, that of the subspaces and the known events with every one linked, and all others by 0.3 km at most ([`results/places.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/places.csv)). seis's warning says how far, and its [guide](https://seisbrain.github.io/seis/user-guide/hypodd.html) to leave that event out and run again.
+- **Where the group lies as a whole stays uncertain.** The located events are 320 to 530 m too deep, with either catalog. That is the sum of the model and the early picks: with the true velocities they are 190 to 290 m too shallow ([`results/dip.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/dip.csv)). HypoDD, which sees only how events lie to each other, can't put it right.
+- **HypoDD can move a whole group by kilometres,** if one of its events goes far off and is dropped, as it holds the mean of all in place. In swarm 4 it moved the known events with every one linked up by 2.4 km and the catalog of the subspaces by 1.0 km, and all others by 0.3 km at most ([`results/places.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/places.csv)). seis's warning says how far, and its [guide](https://seisbrain.github.io/seis/user-guide/hypodd.html) to leave that event out and run again.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HypoDD 2.1b — differs: documented deviation
 
-The original on the same correlation times of the first swarm ([`results/oracle_relocation.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/oracle_relocation.json)). In the first four rows both programs move the same events, 32, 42, 80 and 80 of them. With every event linked seis moves 369 and the original 372: seis leaves out an event that fewer than four times hold at the end, as they don't fix a place and a time ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-hypodd/PORTING.md), "Fewer than four times"). The places in the group are within 2 m of each other:
+The original on the same correlation times of the first swarm ([`results/oracle_relocation.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/23-synthetic-swarm/results/oracle_relocation.json)). Both programs move the same events, 34, 42, 98, 98 and 373 of them. The places in the group are within 3 m of each other:
 
 | | Apart in the group: median, largest | Group moved, seis | The original | Error of a place, seis | The original |
 |---|---|---|---|---|---|
-| Known events | 0.3 m, 0.7 m | 201 m up | 202 m up | 10.6 m | 10.3 m |
+| Known events | 0.3 m, 0.6 m | 204 m up | 204 m up | 10.1 m | 10.2 m |
 | … with all correlation times | 0.3 m, 0.7 m | 116 m up | 116 m up | 10.8 m | 10.7 m |
-| Detection, as its guide shows | 0.3 m, 0.8 m | 83 m up | 82 m up | 13.2 m | 13.1 m |
-| … the same without cutoffs of the residuals | 0.3 m, 1.0 m | 91 m up | 91 m up | 14.4 m | 14.5 m |
-| … with every event linked | 0.3 m, 1.7 m | 143 m down | 144 m down | 131.6 m | 132.3 m |
+| Detection, as its guide shows | 0.3 m, 0.8 m | 68 m up | 67 m up | 15.1 m | 15.0 m |
+| … the same without cutoffs of the residuals | 0.3 m, 0.7 m | 71 m up | 71 m up | 19.2 m | 19.6 m |
+| … with every event linked | 0.4 m, 2.6 m | 41 m down | 41 m down | 101.5 m | 101.3 m |
 
-They are not identical because their rays differ by a little, and so do the residuals (PORTING.md, "Ray tolerance"). One near the cutoff is then taken out in one program and not in the other: of the detection's times seis uses 12,291 to the end and the original 12,313. Without cutoffs (fourth row) both use all 19,296 times. The moves of the group are HypoDD's own.
+They are not identical because their rays differ by a little, and so do the residuals ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-hypodd/PORTING.md), "Ray tolerance"). One near the cutoff is then taken out in one program and not in the other: of the detection's times seis uses 17,288 to the end and the original 17,358. Without cutoffs (fourth row) both use all 28,889 times. The moves of the group are HypoDD's own.
 
-The detection with all correlation times is not compared: these are more than the 100,000 that the original, as it is built here, takes with SVD.
+The detection with all correlation times is not compared: these are more than the 100,000 that the original, as it is built here, takes with SVD. Nor are the runs with other velocities and starts, which are experiments.
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -244,10 +245,10 @@ The relocated catalogs of the first swarm ([`results/oracle_planes.json`](https:
 
 hypo_fault_imaging 0.1.1 is the original of `event_planes`, FaultNVC 0.2.0 that of `fault_planes`, which gives the angles of the table.
 
-- **hypo_fault_imaging**, with planes from 5 events on, as the original has them (section 1 has 8, seis's default): counted over the four catalogs, both programs give 93 events a plane, seis 99 and the original 95 in all. The two planes of an event are 0.1 to 0.4° apart in the median and 0.6° at most. The location errors are drawn 1,000 times by each program with its own random numbers.
-- **FaultNVC:** each of the five planes that seis finds with the detection is there too. Four have the same events and are within 0.03° of each other. The fifth, with every event linked, is 2.7° apart, as seis leaves out four of its 72 events, far from the others of the group. Through FaultNVC's events seis's rule gives FaultNVC's plane, to 0.001°. FaultNVC finds one more plane, which seis's trials do not find again. The known events are one group, which FaultNVC leaves out by its rule; there seis's plane has no original.
+- **hypo_fault_imaging**, with planes from 5 events on, as the original has them (section 1 has 8, seis's default): counted over the four catalogs, both programs give 95 events a plane, and each 97 in all. The two planes of an event are 0.1 to 0.4° apart in the median and 0.6° at most. The location errors are drawn 1,000 times by each program with its own random numbers.
+- **FaultNVC:** each of the five planes that seis finds with the detection is there too. Three have the same events and are within 0.03° of each other. The two with every event linked are 0.7 and 1.6° apart, as seis leaves out five of 287 events and three of 72, far from the others of the group. Through FaultNVC's events seis's rule gives FaultNVC's plane, to 0.001°. FaultNVC finds one more plane, through the 20 events of the second fault that the detection has when it is relocated as the guide shows. For seis these are not flat enough (3.5, where `min_planarity` is 5). The known events are one group, which FaultNVC leaves out by its rule; there seis's plane has no original.
 
-These differences are numbers 1, 6 and 7 of [PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-catalog/PORTING.md), "Faults that events lie on".
+These differences are numbers 2, 6 and 7 of [PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-catalog/PORTING.md), "Faults that events lie on".
 :::
 
 ## 6. What to choose when
@@ -257,9 +258,9 @@ From this study's numbers alone, for a swarm like this one:
 | When | Then |
 |---|---|
 | You want b, or the number of small events | Take the fuller catalog. With the known events b came out anywhere from 0.9 to 1.9. |
-| You want the plane of the fault with most events | Relocated as the guide shows, the known events do as well as the fuller catalog. With all correlation times the fuller one came nearer in three swarms of five. |
+| You want the plane of the fault with most events | Take the fuller catalog: it gave the plane in all five swarms, the known events in four. But more events did not make up for the wrong velocity model, which made it 4 to 6° too flat. |
 | You look for a second fault | Take the fuller catalog, relocated as the guide of the detection shows. |
-| You want all new events on the map | Draw only those that HypoDD moves. With `min_obs=1`, and so LSQR, it moves nearly all, but no plane of the main fault is found. |
+| You want all new events on the map | Draw only those that HypoDD moves. With `min_obs=1`, and so LSQR, it moves nearly all, but puts them 100 to 200 m off in the median. |
 | Three stations or more must agree | In noise like this, allow 100 false alarms a day at a station: 14 % more events, 5 wrong in place of 2. |
 | You wonder whether events that are alike should share a detector | For finding events no: a detector for each found 17 % more. The magnitudes of subspaces scatter half as much, but keep more of the known ones' bias. |
 

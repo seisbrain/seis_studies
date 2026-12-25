@@ -99,9 +99,10 @@ def picks():
         if both["P"] < 4.0:
             del both["S"]
             no_s += 1
+        both = {phase: t for phase, t in both.items() if t > 0}  # (0 for a phase that it does not find)
         for name, picker in pickers.items():
             found = picker(window).set_index("phase_hint").time
-            apart[name] += [(found[phase] - begin).total_seconds() - t for phase, t in both.items() if phase in found]
+            apart[name] += [(found[phase] - begin).total_seconds() - t for phase, t in both.items()]
     out["AR-AIC"] = {name: {"picks": len(x), "difference_s": spread(x), "within_a_sample": int((np.abs(x) <= 0.0201).sum())}
                      for name, x in apart.items()} | {"windows": len(ours), "windows_whose_S_is_left_out": no_s}
     return out
@@ -371,9 +372,7 @@ def relocation():
     for name, of, options in (("known_dd", "known", {}), ("known_dd_all", "known", {}), ("detection_dd", "detection", {}),
                               ("detection_dd_uncut", "detection", {"schedule": uncut}),
                               ("detection_dd_1", "detection", {"min_obs": 1, "solver": "lsqr"})):
-        begin, times = time.time(), KEPT[f"{of}_times"]
-        if not name.endswith("all"):
-            times = times[times["cc"] >= KEPT[f"{of}_floor"]]
+        begin, times = time.time(), KEPT[f"{of}_times" if name.endswith("all") else f"{of}_good_times"]
         events = linked(KEPT[of], times, options.get("min_obs", 8))
         catalog, times = KEPT[of].select(events), among(times, events)
         seis_run = hdd.relocate(catalog, INVENTORY, MODEL, differential_times=times, **options).catalog
@@ -437,6 +436,13 @@ def apart(a, b):
     return float(np.degrees(np.arccos(min(abs(np.dot(a, b)) / np.linalg.norm(a) / np.linalg.norm(b), 1))))
 
 
+def planarity(points):
+    """How flat the points lie: the ratio of the middle to the smallest eigenvalue of their covariance. For
+    seis a plane has at least 5 (`min_planarity`)."""
+    smallest, middle, _ = np.linalg.eigvalsh(np.cov(points.T))
+    return middle / smallest
+
+
 def planes():
     from seis import catalog
 
@@ -468,12 +474,13 @@ def planes():
                  "max_neighbors": min(50, len(c)), "min_events": 10, "source": faultnvc}
         theirs = elsewhere("SEIS_FAULTNVC_PYTHON", "run_originals.py", "faults", given=given)
         table, cluster = pd.DataFrame(theirs["planes"]).set_index("index_cluster"), np.array(theirs["cluster"])
-        rows, at = [], np.stack([y, x, -c.depth], axis=1)
+        rows, at, there = [], np.stack([y, x, -c.depth], axis=1), set()
         for p in found.itertuples():
             on = members.plane_id.to_numpy() == p.plane_id
             row = {"strike": p.strike, "dip": p.dip, "events": int(on.sum())}
             if (cluster[on] >= 0).any():
                 k = np.bincount(cluster[on & (cluster >= 0)]).argmax()
+                there.add(k)
                 t = table.loc[k]
                 row |= {"events_FaultNVC": int((cluster == k).sum()), "events_of_both": int((on & (cluster == k)).sum()),
                         "apart_degrees": apart(truth.normals(p.strike, p.dip), [t["n_N"], t["n_E"], -t["n_D"]]),
@@ -481,7 +488,9 @@ def planes():
                         "apart_degrees_through_the_same_events": apart(plane_through(at[cluster == k]), [t["n_N"], t["n_E"], -t["n_D"]]),
                         "seis_off_the_plane_through_its_events": apart(plane_through(at[on]), truth.normals(p.strike, p.dip))}
             rows.append(row)
-        out[name]["fault_planes"] = {"planes_of_FaultNVC": len(table), "planes_of_seis": rows}
+        others = [at[cluster == k] for k in table.index if k not in there]
+        out[name]["fault_planes"] = {"planes_of_FaultNVC": len(table), "planes_of_seis": rows,
+                                     "only_FaultNVC": [{"events": len(p), "planarity": planarity(p)} for p in others]}
     return out
 
 

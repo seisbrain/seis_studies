@@ -28,9 +28,10 @@ TRUTH = pd.read_csv(case.STUDY / "results" / "truth.csv", parse_dates=["time"])
 
 def waveforms(draw):
     """Ground velocity (event, station, component, time) and the start after each origin time (s),
-    kept in data/waves/ and made again only if the events have changed."""
+    kept in data/waves/ and made again only if the events, the stations or the velocities have changed."""
     events = TRUTH[TRUTH.draw == draw]
-    key = events[["x", "y", "z", "strike", "dip", "rake"]].to_numpy()
+    key = np.concatenate([np.ravel(part) for part in (events[["x", "y", "z", "strike", "dip", "rake"]],
+                                                      case.STATIONS[["x", "y"]], case.TRUE_MODEL, case.RATE)])
     path = case.WORK / "waves" / f"{draw:02d}.npz"
     if path.exists():
         with np.load(path) as kept:
