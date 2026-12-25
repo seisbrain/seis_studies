@@ -26,7 +26,7 @@
         "version": "0.0.1"
       },
       "uses": {
-        "seis.core.velocity": [
+        "seis": [
           "scripts/01_greens.py:22",
           "scripts/case.py:89"
         ],
@@ -36,35 +36,32 @@
         "seis.test.reference.hspec96.compute_arrays": [
           "scripts/01_greens.py:31"
         ],
-        "seis.core.velocity.layered_model": [
+        "seis.LayeredModel": [
           "scripts/01_greens.py:47",
-          "scripts/01_greens.py:67",
+          "scripts/01_greens.py:68",
           "scripts/case.py:91"
         ],
         "seis.source": [
           "scripts/02_measure.py:20",
-          "scripts/40_oracles.py:28"
+          "scripts/40_oracles.py:29"
         ],
         "seis.source.wood_anderson": [
-          "scripts/02_measure.py:35"
+          "scripts/02_measure.py:36"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/02_measure.py:38"
+          "scripts/02_measure.py:39"
         ],
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ],
         "seis.source.spectra": [
-          "scripts/02_measure.py:64",
-          "scripts/40_oracles.py:57"
+          "scripts/02_measure.py:65",
+          "scripts/40_oracles.py:59"
         ],
         "seis.source.source_parameters": [
-          "scripts/02_measure.py:68",
-          "scripts/40_oracles.py:70"
-        ],
-        "seis.source.DEFAULTS": [
-          "scripts/40_oracles.py:66"
+          "scripts/02_measure.py:69",
+          "scripts/40_oracles.py:76"
         ],
         "seis.core.to_tables": [
           "scripts/recording.py:15",
@@ -93,10 +90,10 @@
       },
       "uses": {
         "seis.source.wood_anderson": [
-          "scripts/02_measure.py:35"
+          "scripts/02_measure.py:36"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/02_measure.py:38"
+          "scripts/02_measure.py:39"
         ]
       }
     },
@@ -116,10 +113,10 @@
       },
       "uses": {
         "seis.source.wood_anderson": [
-          "scripts/02_measure.py:35"
+          "scripts/02_measure.py:36"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/02_measure.py:38"
+          "scripts/02_measure.py:39"
         ],
         "obspy.signal.spectral_estimation.get_nhnm": [
           "scripts/case.py:76",
@@ -169,10 +166,10 @@
       },
       "uses": {
         "seis.source.wood_anderson": [
-          "scripts/02_measure.py:35"
+          "scripts/02_measure.py:36"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/02_measure.py:38"
+          "scripts/02_measure.py:39"
         ],
         "obspy.signal.spectral_estimation.get_nhnm": [
           "scripts/case.py:76",
@@ -222,10 +219,10 @@
       },
       "uses": {
         "seis.source.wood_anderson": [
-          "scripts/02_measure.py:35"
+          "scripts/02_measure.py:36"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/02_measure.py:38"
+          "scripts/02_measure.py:39"
         ],
         "obspy.signal.spectral_estimation.get_nhnm": [
           "scripts/case.py:76",
@@ -275,7 +272,7 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/02_measure.py:38"
+          "scripts/02_measure.py:39"
         ]
       }
     },
@@ -295,28 +292,7 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/02_measure.py:38"
-        ]
-      }
-    },
-    {
-      "key": "iaspei2013",
-      "type": "misc",
-      "text": "IASPEI (2013). Summary of Magnitude Working Group Recommendations on Standard Procedures for Determining Earthquake Magnitudes from Digital Data. Revision of 27 March 2013. http://download.iaspei.org/commissions/CSOI/Summary_WG_recommendations_20130327.pdf",
-      "fields": {
-        "author": "{IASPEI}",
-        "title": "Summary of Magnitude Working Group Recommendations on Standard Procedures for Determining Earthquake Magnitudes from Digital Data",
-        "year": "2013",
-        "note": "Revision of 27 March 2013",
-        "url": "http://download.iaspei.org/commissions/CSOI/Summary_WG_recommendations_20130327.pdf"
-      },
-      "uses": {
-        "seis.source.local_magnitudes": [
-          "scripts/02_measure.py:38"
-        ],
-        "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:39"
         ]
       }
     },
@@ -334,37 +310,16 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ],
         "seis.source.spectra": [
-          "scripts/02_measure.py:64",
-          "scripts/40_oracles.py:57"
+          "scripts/02_measure.py:65",
+          "scripts/40_oracles.py:59"
         ],
         "seis.source.source_parameters": [
-          "scripts/02_measure.py:68",
-          "scripts/40_oracles.py:70"
-        ]
-      }
-    },
-    {
-      "key": "prieto2004",
-      "type": "article",
-      "text": "Prieto, G. A., Shearer, P. M., Vernon, F. L., & Kilb, D. (2004). Earthquake Source Scaling and Self-Similarity Estimation from Stacking P and S Spectra. Journal of Geophysical Research: Solid Earth, 109(B8), B08310. https://doi.org/10.1029/2004JB003084",
-      "fields": {
-        "author": "Prieto, Germ{\\'a}n A. and Shearer, Peter M. and Vernon, Frank L. and Kilb, Debi",
-        "title": "Earthquake Source Scaling and Self-Similarity Estimation from Stacking {P} and {S} Spectra",
-        "journal": "Journal of Geophysical Research: Solid Earth",
-        "year": "2004",
-        "volume": "109",
-        "number": "B8",
-        "pages": "B08310",
-        "doi": "10.1029/2004JB003084"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:69",
+          "scripts/40_oracles.py:76"
         ]
       }
     },
@@ -384,28 +339,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
-        ]
-      }
-    },
-    {
-      "key": "boatwright1980",
-      "type": "article",
-      "text": "Boatwright, J. (1980). A Spectral Theory for Circular Seismic Sources; Simple Estimates of Source Dimension, Dynamic Stress Drop, and Radiated Seismic Energy. Bulletin of the Seismological Society of America, 70(1), 1–27.",
-      "fields": {
-        "author": "Boatwright, John",
-        "title": "A Spectral Theory for Circular Seismic Sources; Simple Estimates of Source Dimension, Dynamic Stress Drop, and Radiated Seismic Energy",
-        "journal": "Bulletin of the Seismological Society of America",
-        "year": "1980",
-        "volume": "70",
-        "number": "1",
-        "pages": "1--27"
-      },
-      "uses": {
-        "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -423,8 +358,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -444,8 +379,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -465,8 +400,26 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
+        ]
+      }
+    },
+    {
+      "key": "iaspei2013",
+      "type": "misc",
+      "text": "IASPEI (2013). Summary of Magnitude Working Group Recommendations on Standard Procedures for Determining Earthquake Magnitudes from Digital Data. Revision of 27 March 2013. http://download.iaspei.org/commissions/CSOI/Summary_WG_recommendations_20130327.pdf",
+      "fields": {
+        "author": "{IASPEI}",
+        "title": "Summary of Magnitude Working Group Recommendations on Standard Procedures for Determining Earthquake Magnitudes from Digital Data",
+        "year": "2013",
+        "note": "Revision of 27 March 2013",
+        "url": "http://download.iaspei.org/commissions/CSOI/Summary_WG_recommendations_20130327.pdf"
+      },
+      "uses": {
+        "seis.source.fit_spectra": [
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -486,8 +439,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -507,8 +460,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -528,8 +481,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -549,8 +502,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -570,8 +523,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -591,8 +544,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -612,8 +565,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -632,8 +585,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -653,8 +606,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -674,8 +627,8 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ]
       }
     },
@@ -695,12 +648,12 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ],
         "seis.source.source_parameters": [
-          "scripts/02_measure.py:68",
-          "scripts/40_oracles.py:70"
+          "scripts/02_measure.py:69",
+          "scripts/40_oracles.py:76"
         ]
       }
     },
@@ -721,12 +674,12 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ],
         "seis.source.source_parameters": [
-          "scripts/02_measure.py:68",
-          "scripts/40_oracles.py:70"
+          "scripts/02_measure.py:69",
+          "scripts/40_oracles.py:76"
         ]
       }
     },
@@ -746,12 +699,12 @@
       },
       "uses": {
         "seis.source.fit_spectra": [
-          "scripts/02_measure.py:54",
-          "scripts/40_oracles.py:58"
+          "scripts/02_measure.py:55",
+          "scripts/40_oracles.py:60"
         ],
         "seis.source.source_parameters": [
-          "scripts/02_measure.py:68",
-          "scripts/40_oracles.py:70"
+          "scripts/02_measure.py:69",
+          "scripts/40_oracles.py:76"
         ]
       }
     }

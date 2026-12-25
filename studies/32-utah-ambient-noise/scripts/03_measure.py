@@ -15,14 +15,12 @@ import pandas as pd
 import seis
 import seis.waveform as wf
 from seis import surface
-from seis.core import velocity
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
-from utah import DATA, MEASURED, OUT, PERIODS, chosen_months, pair_name, song  # noqa: E402
+from utah import DATA, MEASURED, OUT, PERIODS, SONG, chosen_months, pair_name  # noqa: E402
 
-KEPT = ["pair", "velocity_type", "period", "velocity", "uncertainty", "distance", "snr", "n_wavelengths",
-        "cycles_from_reference", "cycles_settled"]
-DIGITS = dict(velocity=2, uncertainty=2, distance=0, snr=1, n_wavelengths=2, cycles_from_reference=3)
+KEPT = ["pair", "velocity_type", "period", "velocity", "uncertainty", "distance", "snr", "n_wavelengths", "cycles_settled"]
+DIGITS = dict(velocity=2, uncertainty=2, distance=0, snr=1, n_wavelengths=2)
 inventory = seis.read_inventory(DATA / "stations.xml")
 months = [f"{m:%Y-%m}" for m in chosen_months()]
 stacks = {m: pickle.loads((OUT / "stacks" / f"{m}.pickle").read_bytes()) for m in months}
@@ -46,30 +44,29 @@ def second_model(curves):
     mean = pd.DataFrame(dict(wave="rayleigh", velocity_type="phase", period=mean.period, velocity=mean["mean"],
                              uncertainty=np.hypot(mean["std"] / np.sqrt(mean["size"]), 0.005 * mean["mean"])))
     tops = np.arange(0.0, 60_000.0, 2_000.0)
-    layers = song().iloc[np.searchsorted(song().depth, tops, "right") - 1].assign(depth=tops)
-    return surface.invert_dispersion(mean, layers)[0]
+    return surface.invert_dispersion(mean, seis.LayeredModel(depth_min=tops, **SONG.at(depth=tops)))
 
 
 start = time.perf_counter()
 year = wf.stack(seis.Spool(list(stacks.values())))[0]
 MEASURED.mkdir(exist_ok=True)
 runs, said = {}, {}
-runs["defaults"], said["defaults"] = measure(year, song())
+runs["defaults"], said["defaults"] = measure(year, SONG)
 two = {"min_wavelengths": 2.0}
-runs["2 wavelengths"], said["2 wavelengths"] = measure(year, song(), settings=two)
-runs["slower waves"], said["slower waves"] = measure(year, song(), settings=two, velocities=(1500.0, 5000.0))
+runs["2 wavelengths"], said["2 wavelengths"] = measure(year, SONG, settings=two)
+runs["slower waves"], said["slower waves"] = measure(year, SONG, settings=two, velocity_min=1500.0)
 own = second_model(runs["defaults"])
-runs["second model"], said["second model"] = measure(year, own, settings=two, velocities=(1500.0, 5000.0))
+runs["second model"], said["second model"] = measure(year, own.model, settings=two, velocity_min=1500.0)
 pd.concat(runs, names=["run"]).reset_index("run").round(DIGITS).to_csv(MEASURED / "velocities.csv", index=False)
 pd.DataFrame([(run, text) for run, texts in said.items() for text in texts], columns=["run", "warning"]).to_csv(
     OUT / "warnings.csv", index=False)
-own[["depth", "vp", "vs", "density", "vs_uncertainty"]].to_csv(OUT / "second_model.csv", index=False)
+own.layers[["depth_min", "vp", "vs", "density", "vs_uncertainty"]].to_csv(OUT / "second_model.csv", index=False)
 
 shorter = {}
 for n in (1, 3, 6, 12):
     for first in range(0, len(months) - n + 1, n):  # one after the other, without overlap
         part = wf.stack(seis.Spool([stacks[m] for m in months[first : first + n]]))[0]
-        shorter[n, months[first]], _ = measure(part, song())
+        shorter[n, months[first]], _ = measure(part, SONG)
 shorter = pd.concat(shorter, names=["n_months", "first_month"]).reset_index(["n_months", "first_month"])
 shorter[shorter.velocity_type == "phase"].drop(columns="velocity_type").round(DIGITS).to_csv(
     MEASURED / "shorter.csv", index=False)

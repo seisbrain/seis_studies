@@ -8,7 +8,7 @@
     curves_from_pair(stacks, model)     phase and group velocities between the two far stations
     curve_from_one(record, distance)    group velocities from one blow at one station
     start_model(curve, kind)            what the inversion starts from: one of two models
-    inverted(curve, model)              S velocity by depth
+    inverted(curve, model)              S velocity by depth: the model, and its layers as a table
 
 What a guide leaves open is chosen once, here, and never changed after a look at the truth.
 """
@@ -22,17 +22,14 @@ import case
 import seis
 import seis.waveform as wf
 from seis import surface
-from seis.core import velocity
+from seis.core import earth
 
 S, N = case.SHOTS, case.NOISE
 #: Trial velocities, evenly spaced in slowness (m/s).
 SPEEDS = {"shots": 1 / np.linspace(1 / 100, 1 / 900, 300), "line": 1 / np.linspace(1 / 100, 1 / 1500, 300)}
 #: Periods between the far stations, some 20 % apart as the guide asks (s).
 PAIR_PERIODS = np.geomspace(0.2, 0.75, 8)
-#: The two stations: only how far apart they are counts.
-APART = float(np.diff(N["pair"])[0])
-STATIONS = pd.DataFrame(dict(network="XX", station=["W", "E"], latitude=0.0,
-                             longitude=[0.0, APART / 111_319.49], elevation=0.0))
+APART = float(np.diff(N["pair"])[0])  # of the two stations
 FURTHER_ERROR = 0.01  # added to the uncertainty of each velocity, as the guide does
 
 
@@ -76,20 +73,26 @@ def curve_from_line(stacks):
     return surface.pick_dispersion(image)
 
 
+def stations(apart):
+    """Two on the equator: only how far apart they are counts."""
+    return pd.DataFrame(dict(network="XX", station=["W", "E"], latitude=0.0, longitude=[0.0, apart / 111_319.49], elevation=0.0))
+
+
 def curves_from_pair(stacks, model):
     """With the profile found on the line as the `model` that tells the number of cycles."""
     whole = wf.stack(seis.spool(stacks))[0]
-    return surface.measure_dispersion(whole, PAIR_PERIODS, stations=STATIONS, velocity_model=model,
-                                      min_velocity=100.0, max_velocity=2500.0)
+    return surface.measure_dispersion(whole, PAIR_PERIODS, stations=stations(APART), velocity_model=model,
+                                      velocity_min=100.0, velocity_max=2500.0)
 
 
 def curve_from_one(record, distance):
     """The group velocity of one blow at one station `distance` away."""
     quiet = np.zeros(2 * len(record))  # before and after it, which tell the noise
     patch = seis.Patch.from_timeseries(np.r_[quiet, record, quiet], start="2024-01-01", step=1 / N["rate"], channel=["XX.E..HHZ"])
-    blow = pd.Timestamp("2024-01-01") + pd.Timedelta(seconds=len(quiet) / N["rate"])
-    return surface.measure_dispersion(patch, PAIR_PERIODS, distance=distance, origin_time=blow,
-                                      min_velocity=100.0, max_velocity=2500.0)
+    time = pd.Timestamp("2024-01-01") + pd.Timedelta(seconds=len(quiet) / N["rate"])
+    blow = pd.DataFrame(dict(time=[time], latitude=0.0, longitude=0.0))  # where the station W is
+    return surface.measure_dispersion(patch, PAIR_PERIODS, catalog=blow, stations=stations(distance),
+                                      velocity_min=100.0, velocity_max=2500.0)
 
 
 STARTS = ("third", "line")  # see `start_model`
@@ -110,17 +113,17 @@ def start_model(curve, kind):
         vs = np.interp(middle, (phase.velocity * phase.period / 3).iloc[order], 1.1 * phase.velocity.iloc[order])
     else:
         vs = np.interp(middle, [0.0, 30.0], [200.0, 700.0])
-    vp = velocity.vp_from_vs(vs)
-    return velocity.layered_model(tops, vp, vs, density=velocity.density_from_vp(vp))
+    vp = earth.vp_from_vs(vs)
+    return seis.LayeredModel(depth_min=tops, vp=vp, vs=vs, density=earth.density_from_vp(vp))
 
 
 def inverted(curve, model, **options):
     """`invert_dispersion` with the further error added."""
     curve = curve.assign(uncertainty=np.hypot(curve.uncertainty, FURTHER_ERROR * curve.velocity))
-    return surface.invert_dispersion(curve, model, **options)[0]
+    return surface.invert_dispersion(curve, model, **options)
 
 
 def smoother(model):
     """The smoothing length of the guide's own example, as a part of the depth of the layers (its
     default is 1/40 of the longest wave)."""
-    return dict(smoothing_length=float(model.depth.max()) / 6)
+    return dict(smoothing_length=model.to_frame().depth_min.max() / 6)

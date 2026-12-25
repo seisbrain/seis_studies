@@ -14,52 +14,53 @@
     },
     "seis": {
       "readings": 183,
-      "largest_residual_s": 0.016457969266791633,
-      "residuals_within_5ms": 93,
-      "largest_share": 0.003864843348419484,
+      "largest_residual_s": 0.12177680172163413,
+      "residuals_within_5ms": 98,
+      "largest_share": 0.036283395448862034,
       "weighted_by_seis_printed_zero": 5,
-      "largest_seis_weight_printed_zero": 0.004019475412020593,
-      "rms_from_readings_largest_s": 0.004595713084174974,
-      "rms_printed_equal": 12,
+      "largest_seis_weight_printed_zero": 0.0019234989932768157,
+      "rms_from_readings_largest_s": 0.01770034725846814,
+      "rms_printed_equal": 14,
       "events": 16
     },
     "seis, legacy mode": {
       "readings": 183,
-      "largest_residual_s": 0.021100390217953152,
-      "residuals_within_5ms": 104,
-      "largest_share": 0.007385705914172567,
-      "weighted_by_seis_printed_zero": 6,
-      "largest_seis_weight_printed_zero": 0.004510301207204511,
-      "rms_from_readings_largest_s": 0.006826803227409153,
-      "rms_printed_equal": 12,
+      "largest_residual_s": 0.018961935985014666,
+      "residuals_within_5ms": 90,
+      "largest_share": 0.01025109787303706,
+      "weighted_by_seis_printed_zero": 5,
+      "largest_seis_weight_printed_zero": 0.002440480013261728,
+      "rms_from_readings_largest_s": 0.005141924462070999,
+      "rms_printed_equal": 13,
       "events": 16
     },
     "events": {
       "solutions": 16,
-      "within_every_tolerance": 12,
-      "outside_and_diverged": 4,
+      "within_every_tolerance": 0,
+      "outside_and_diverged": 16,
       "outside_and_not_diverged": 0
-    }
+    },
+    "legacy_largest_datum_difference_m": 0.0
   },
   "nonlinloc": {
     "P": {
       "events_located_by_original": 8,
       "control": [
         "CONTROL 1 0",
-        "TRANS AZIMUTHAL_EQUIDIST WGS-84 39.519209411764706 -111.29245996979091 0",
+        "TRANS TRANS_MERC WGS-84 39.519209411764706 -111.29245996979091 0 0 500000 1",
         "VGOUT ./model/layer",
         "VGTYPE P",
         "VGTYPE S",
-        "VGGRID 2 1201 88 0.0 0.0 -3.5000 0.5 0.5 0.5 SLOW_LEN",
-        "LAYER -3.5000 3.5000 0.0 1.7800 0.0 2.7 0.0",
-        "LAYER -3.0000 4.0000 0.0 2.0400 0.0 2.7 0.0",
-        "LAYER -2.7400 4.3000 0.0 2.1900 0.0 2.7 0.0",
-        "LAYER -1.0600 4.4000 0.0 2.5300 0.0 2.7 0.0",
-        "LAYER -0.6200 4.8400 0.0 2.7800 0.0 2.7 0.0",
-        "LAYER 0.7800 5.8100 0.0 3.3400 0.0 2.7 0.0",
-        "LAYER 1.0400 6.2000 0.0 3.5600 0.0 2.7 0.0",
-        "LAYER 27.6000 6.8000 0.0 3.9100 0.0 2.7 0.0",
-        "LAYER 41.9000 7.9000 0.0 4.5400 0.0 2.7 0.0",
+        "VGGRID 2 1179 88 0.0 0.0 -3.5000 0.5 0.5 0.5 SLOW_LEN",
+        "LAYER -3.5000 3.5000 0.00000000 1.7800 0.00000000 2.7 0.0",
+        "LAYER -3.0000 4.0000 0.00000000 2.0400 0.00000000 2.7 0.0",
+        "LAYER -2.7400 4.3000 0.00000000 2.1900 0.00000000 2.7 0.0",
+        "LAYER -1.0600 4.4000 0.00000000 2.5300 0.00000000 2.7 0.0",
+        "LAYER -0.6200 4.8400 0.00000000 2.7800 0.00000000 2.7 0.0",
+        "LAYER 0.7800 5.8100 0.00000000 3.3400 0.00000000 2.7 0.0",
+        "LAYER 1.0400 6.2000 0.00000000 3.5600 0.00000000 2.7 0.0",
+        "LAYER 27.6000 6.8000 0.00000000 3.9100 0.00000000 2.7 0.0",
+        "LAYER 41.9000 7.9000 0.00000000 4.5400 0.00000000 2.7 0.0",
         "GTFILES ./model/layer ./time/layer P",
         "GTMODE GRID2D ANGLES_YES",
         "GTSRCE TA_P17A_-- LATLON 39.473000 -110.739998 0.0000 1.6870",
@@ -77,7 +78,7 @@
         "GT_PLFD 1.0e-3 0",
         "LOCSIG seis_studies oracle",
         "LOCFILES ./seis.obs NLLOC_OBS ./time/layer ./loc/seis",
-        "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2 FILENAME_PUBLIC_ID",
+        "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2",
         "LOCSEARCH OCT 10 10 5 0.01 20000 1000 0 1",
         "LOCGRID 401 401 81 -200.0 -200.0 -3.1 1.0 1.0 0.5 PROB_DENSITY SAVE",
         "LOCMETH EDT_OT_WT 9999.0 4 -1 -1 -1 6 -1.0 1",
@@ -92,19 +93,19 @@
     "grids": {
       "model": {
         "P": {
-          "nodes": 211376,
+          "nodes": 207504,
           "largest_rel": 4.470348163865276e-08
         },
         "S": {
-          "nodes": 211376,
+          "nodes": 207504,
           "largest_rel": 3.5762785476345424e-08
         }
       },
       "grids": 24,
-      "largest_source_difference_m": 0.0004959058933309279,
+      "largest_source_difference_m": 0.0004945371765643358,
       "largest_rel": 0.01058401847785411,
       "largest_s": 0.023339509963989258,
-      "mean_rel": 6.145554921012822e-05,
+      "mean_rel": 6.229801451915013e-05,
       "beyond_21_cells_largest_rel": 0.0026131499973122414,
       "exact_nodes": 462,
       "seis_closer": 444,
@@ -117,20 +118,20 @@
       "events_located_by_original": 8,
       "control": [
         "CONTROL 1 0",
-        "TRANS AZIMUTHAL_EQUIDIST WGS-84 39.519209411764706 -111.29245996979091 0",
+        "TRANS TRANS_MERC WGS-84 39.519209411764706 -111.29245996979091 0 0 500000 1",
         "VGOUT ./model/layer",
         "VGTYPE P",
         "VGTYPE S",
-        "VGGRID 2 1201 88 0.0 0.0 -3.5000 0.5 0.5 0.5 SLOW_LEN",
-        "LAYER -3.5000 3.5000 0.0 1.7800 0.0 2.7 0.0",
-        "LAYER -3.0000 4.0000 0.0 2.0400 0.0 2.7 0.0",
-        "LAYER -2.7400 4.3000 0.0 2.1900 0.0 2.7 0.0",
-        "LAYER -1.0600 4.4000 0.0 2.5300 0.0 2.7 0.0",
-        "LAYER -0.6200 4.8400 0.0 2.7800 0.0 2.7 0.0",
-        "LAYER 0.7800 5.8100 0.0 3.3400 0.0 2.7 0.0",
-        "LAYER 1.0400 6.2000 0.0 3.5600 0.0 2.7 0.0",
-        "LAYER 27.6000 6.8000 0.0 3.9100 0.0 2.7 0.0",
-        "LAYER 41.9000 7.9000 0.0 4.5400 0.0 2.7 0.0",
+        "VGGRID 2 1179 88 0.0 0.0 -3.5000 0.5 0.5 0.5 SLOW_LEN",
+        "LAYER -3.5000 3.5000 0.00000000 1.7800 0.00000000 2.7 0.0",
+        "LAYER -3.0000 4.0000 0.00000000 2.0400 0.00000000 2.7 0.0",
+        "LAYER -2.7400 4.3000 0.00000000 2.1900 0.00000000 2.7 0.0",
+        "LAYER -1.0600 4.4000 0.00000000 2.5300 0.00000000 2.7 0.0",
+        "LAYER -0.6200 4.8400 0.00000000 2.7800 0.00000000 2.7 0.0",
+        "LAYER 0.7800 5.8100 0.00000000 3.3400 0.00000000 2.7 0.0",
+        "LAYER 1.0400 6.2000 0.00000000 3.5600 0.00000000 2.7 0.0",
+        "LAYER 27.6000 6.8000 0.00000000 3.9100 0.00000000 2.7 0.0",
+        "LAYER 41.9000 7.9000 0.00000000 4.5400 0.00000000 2.7 0.0",
         "GTFILES ./model/layer ./time/layer P",
         "GTMODE GRID2D ANGLES_YES",
         "GTSRCE TA_P17A_-- LATLON 39.473000 -110.739998 0.0000 1.6870",
@@ -148,7 +149,7 @@
         "GT_PLFD 1.0e-3 0",
         "LOCSIG seis_studies oracle",
         "LOCFILES ./seis.obs NLLOC_OBS ./time/layer ./loc/seis",
-        "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2 FILENAME_PUBLIC_ID",
+        "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2",
         "LOCSEARCH OCT 10 10 5 0.01 20000 1000 0 1",
         "LOCGRID 401 401 81 -200.0 -200.0 -3.1 1.0 1.0 0.5 PROB_DENSITY SAVE",
         "LOCMETH EDT_OT_WT 9999.0 4 -1 -1 -1 6 -1.0 1",
@@ -162,112 +163,112 @@
     },
     "pick_times": {
       "picks": 183,
-      "largest_s": 0.0059346855374968754,
-      "mean_s": -0.0009231370300228853,
-      "median_abs_s": 0.0007478902186761616
+      "largest_s": 0.005932552042992256,
+      "mean_s": -0.000923376731400214,
+      "median_abs_s": 0.0007474722684506219
     }
   },
   "comparison": {
     "Hypoinverse P, seis / original": {
       "events": 8,
-      "largest_horizontal_m": 58.92530844831336,
-      "largest_depth_m": 4.772809511858878,
-      "largest_time_s": 0.011256,
-      "largest_rms_s": 0.005571430025941362,
+      "largest_horizontal_m": 38.35138194946314,
+      "largest_depth_m": 273.98742118094964,
+      "largest_time_s": 0.013165,
+      "largest_rms_s": 0.004937363628219227,
       "largest_used_difference": 2,
       "same_remark": 8,
-      "largest_depth_uncertainty_ratio_deviation": 0.015954953654178095,
-      "largest_horizontal_uncertainty_ratio_deviation": 0.10442139053429034,
+      "largest_depth_uncertainty_ratio_deviation": 0.011678347281903756,
+      "largest_horizontal_uncertainty_ratio_deviation": 0.01586657701151406,
       "rms_beyond_6ms": 0,
       "events_used_differ": 2
     },
     "Hypoinverse P, seis, legacy mode / original": {
       "events": 8,
-      "largest_horizontal_m": 77.9738948218233,
-      "largest_depth_m": 5.032714789599435,
-      "largest_time_s": 0.011727,
-      "largest_rms_s": 0.007031606840548654,
+      "largest_horizontal_m": 40.952198024086854,
+      "largest_depth_m": 4.805012302784295,
+      "largest_time_s": 0.008543,
+      "largest_rms_s": 0.004695424544610471,
       "largest_used_difference": 2,
       "same_remark": 8,
-      "largest_depth_uncertainty_ratio_deviation": 0.02190055784920175,
-      "largest_horizontal_uncertainty_ratio_deviation": 0.09927100304476655,
-      "rms_beyond_6ms": 1,
-      "events_used_differ": 3
+      "largest_depth_uncertainty_ratio_deviation": 0.011533064031320928,
+      "largest_horizontal_uncertainty_ratio_deviation": 0.0167750366164221,
+      "rms_beyond_6ms": 0,
+      "events_used_differ": 2
     },
     "Hypoinverse PS, seis / original": {
       "events": 8,
-      "largest_horizontal_m": 80.21223594749867,
-      "largest_depth_m": 5.358320805156858,
-      "largest_time_s": 0.01179,
-      "largest_rms_s": 0.006461493740840096,
+      "largest_horizontal_m": 375.19337568975567,
+      "largest_depth_m": 320.72395341736024,
+      "largest_time_s": 0.016097,
+      "largest_rms_s": 0.018229373015611006,
       "largest_used_difference": 1,
       "same_remark": 8,
-      "largest_depth_uncertainty_ratio_deviation": 0.011342869990553783,
-      "largest_horizontal_uncertainty_ratio_deviation": 0.01738453686816288,
+      "largest_depth_uncertainty_ratio_deviation": 0.10444385164603665,
+      "largest_horizontal_uncertainty_ratio_deviation": 0.15405229213891602,
       "rms_beyond_6ms": 2,
       "events_used_differ": 2
     },
     "Hypoinverse PS, seis, legacy mode / original": {
       "events": 8,
-      "largest_horizontal_m": 69.30307611274868,
-      "largest_depth_m": 4.9293177841582825,
-      "largest_time_s": 0.007704,
-      "largest_rms_s": 0.008114151823650384,
+      "largest_horizontal_m": 79.35601745989271,
+      "largest_depth_m": 182.90031347763681,
+      "largest_time_s": 0.012205,
+      "largest_rms_s": 0.0060090472494906955,
       "largest_used_difference": 1,
       "same_remark": 8,
-      "largest_depth_uncertainty_ratio_deviation": 0.012644131240812762,
-      "largest_horizontal_uncertainty_ratio_deviation": 0.020375262186295595,
-      "rms_beyond_6ms": 2,
+      "largest_depth_uncertainty_ratio_deviation": 0.027896059917098315,
+      "largest_horizontal_uncertainty_ratio_deviation": 0.06420136653405151,
+      "rms_beyond_6ms": 1,
       "events_used_differ": 2
     },
     "NonLinLoc P, seis / original": {
       "events": 8,
-      "largest_horizontal_m": 220.78386631813945,
-      "largest_depth_m": 93.74999999999989,
-      "largest_time_s": 0.008777,
-      "largest_rms_s": 0.001184984329410027,
+      "largest_horizontal_m": 0.05596992556655715,
+      "largest_depth_m": 187.5,
+      "largest_time_s": 0.003479,
+      "largest_rms_s": 0.00039474568306749336,
       "largest_used_difference": 0,
       "same_remark": 8,
-      "largest_depth_uncertainty_ratio_deviation": 0.04519140152942347,
+      "largest_depth_uncertainty_ratio_deviation": 0.051835558884433586,
       "largest_horizontal_uncertainty_ratio_deviation": null,
       "rms_beyond_6ms": 0,
       "events_used_differ": 0
     },
     "NonLinLoc P, seis on the original's grids / original": {
       "events": 8,
-      "largest_horizontal_m": 0.06573526073268593,
+      "largest_horizontal_m": 0.08869009873209902,
       "largest_depth_m": 1.1102230246251565e-13,
       "largest_time_s": 4e-05,
-      "largest_rms_s": 1.3865135918958438e-05,
+      "largest_rms_s": 1.4896017725141153e-05,
       "largest_used_difference": 0,
       "same_remark": 8,
-      "largest_depth_uncertainty_ratio_deviation": null,
+      "largest_depth_uncertainty_ratio_deviation": 0.020684611787578966,
       "largest_horizontal_uncertainty_ratio_deviation": null,
       "rms_beyond_6ms": 0,
       "events_used_differ": 0
     },
     "NonLinLoc PS, seis / original": {
       "events": 8,
-      "largest_horizontal_m": 0.06771291521649167,
-      "largest_depth_m": 1.1102230246251565e-13,
-      "largest_time_s": 0.006044,
-      "largest_rms_s": 0.0005290098892270778,
+      "largest_horizontal_m": 0.049793613483907755,
+      "largest_depth_m": 62.500000000000114,
+      "largest_time_s": 0.014195,
+      "largest_rms_s": 0.00036085939801777656,
       "largest_used_difference": 0,
       "same_remark": 8,
-      "largest_depth_uncertainty_ratio_deviation": 0.028321725756527916,
+      "largest_depth_uncertainty_ratio_deviation": 0.061541027535578996,
       "largest_horizontal_uncertainty_ratio_deviation": null,
       "rms_beyond_6ms": 0,
       "events_used_differ": 0
     },
     "NonLinLoc PS, seis on the original's grids / original": {
       "events": 8,
-      "largest_horizontal_m": 0.06771291521649167,
+      "largest_horizontal_m": 0.08869009873209902,
       "largest_depth_m": 1.1102230246251565e-13,
-      "largest_time_s": 5e-05,
-      "largest_rms_s": 1.558619776237391e-05,
+      "largest_time_s": 4e-05,
+      "largest_rms_s": 1.031503182030713e-05,
       "largest_used_difference": 0,
       "same_remark": 8,
-      "largest_depth_uncertainty_ratio_deviation": null,
+      "largest_depth_uncertainty_ratio_deviation": 0.03786420153620784,
       "largest_horizontal_uncertainty_ratio_deviation": null,
       "rms_beyond_6ms": 0,
       "events_used_differ": 0
@@ -277,50 +278,50 @@
     {
       "criterion": "Hypoinverse, epicentre_km",
       "tolerance": "<= 0.1",
-      "observed": 0.08021223594749867,
-      "events_beyond": 0
+      "observed": 0.3751933756897557,
+      "events_beyond": 1
     },
     {
       "criterion": "Hypoinverse, depth_below_model_top_km",
       "tolerance": "<= 0.1",
-      "observed": 0.00495832080515779,
+      "observed": 0.07582685876925765,
       "events_beyond": 0
     },
     {
       "criterion": "Hypoinverse, depth_below_sea_level_km",
       "tolerance": "<= 0.10550000000000001",
-      "observed": 0.005358320805156858,
-      "events_beyond": 0
+      "observed": 0.32072395341736026,
+      "events_beyond": 13
     },
     {
       "criterion": "Hypoinverse, datum_m",
       "tolerance": "<= 0.5",
-      "observed": 0.40000000000009095,
-      "events_beyond": 0
+      "observed": 274.25,
+      "events_beyond": 16
     },
     {
       "criterion": "Hypoinverse, origin_time_s",
       "tolerance": "<= 0.015",
-      "observed": 0.01179,
-      "events_beyond": 0
+      "observed": 0.016097,
+      "events_beyond": 2
     },
     {
       "criterion": "Hypoinverse, rms_s",
       "tolerance": "<= 0.006",
-      "observed": 0.006461493740840096,
+      "observed": 0.018229373015611006,
       "events_beyond": 2
     },
     {
       "criterion": "Hypoinverse, erh_km",
       "tolerance": "0.015 km + 3 %",
-      "observed": 0.040724342308373254,
-      "events_beyond": 1
+      "observed": 0.05083725640584225,
+      "events_beyond": 2
     },
     {
       "criterion": "Hypoinverse, erz_km",
       "tolerance": "0.015 km + 3 %",
-      "observed": 0.2059784516754389,
-      "events_beyond": 0
+      "observed": 1.172904453984991,
+      "events_beyond": 2
     },
     {
       "criterion": "Hypoinverse, remark",
@@ -331,7 +332,7 @@
     {
       "criterion": "Hypoinverse, weighted_p",
       "tolerance": "<= 2",
-      "observed": 1.0,
+      "observed": 0.0,
       "events_beyond": 0
     },
     {
@@ -343,79 +344,79 @@
     {
       "criterion": "Hypoinverse, gap_deg",
       "tolerance": "<= 2",
-      "observed": 1.7048341188917107,
-      "events_beyond": 0
+      "observed": 2.1717591830749825,
+      "events_beyond": 1
     },
     {
       "criterion": "Hypoinverse, closest_km",
       "tolerance": "<= 0.6",
-      "observed": 0.5016152409912991,
+      "observed": 0.5130030508652084,
       "events_beyond": 0
     },
     {
       "criterion": "Hypoinverse, residual_s",
       "tolerance": "<= 0.025",
-      "observed": 0.016457969266791633,
-      "events_beyond": 0
+      "observed": 0.12177680172163413,
+      "events_beyond": 1
     },
     {
       "criterion": "Hypoinverse, weight",
       "tolerance": "<= 0.04",
-      "observed": 0.22576021663209223,
-      "events_beyond": 3
+      "observed": 0.580759608783795,
+      "events_beyond": 2
     },
     {
       "criterion": "Hypoinverse, distance_km",
       "tolerance": "<= 0.1",
-      "observed": 0.09150822043847029,
-      "events_beyond": 0
+      "observed": 0.36575626978660125,
+      "events_beyond": 1
     },
     {
       "criterion": "Hypoinverse, azimuth_deg",
       "tolerance": "<= 2",
-      "observed": 0.9688755801740285,
+      "observed": 1.4200429046310319,
       "events_beyond": 0
     },
     {
       "criterion": "Hypoinverse, takeoff_deg",
       "tolerance": "<= 2",
-      "observed": 0.9667351772654769,
+      "observed": 1.0261200875150394,
       "events_beyond": 0
     },
     {
       "criterion": "NonLinLoc, seis on the original's grids: hypocentre",
       "tolerance": "within 1 m",
-      "observed": 0.06771291521649167,
+      "observed": 0.08869009873209902,
       "met": true
     },
     {
       "criterion": "NonLinLoc, seis on the original's grids: origin time",
       "tolerance": "within 1 ms",
-      "observed": 5e-05,
+      "observed": 4e-05,
       "met": true
     },
     {
       "criterion": "NonLinLoc, seis's own grids: epicentre",
       "tolerance": "within 0.085 m",
-      "observed": 220.78386631813945,
-      "met": false
+      "observed": 0.05596992556655715,
+      "met": true
     },
     {
       "criterion": "NonLinLoc, seis's own grids: depth",
       "tolerance": "within 24.2 m",
-      "observed": 93.74999999999989,
+      "observed": 187.5,
       "met": false
     },
     {
       "criterion": "NonLinLoc, seis's own grids: origin time",
       "tolerance": "within 5.3 ms",
-      "observed": 0.008777,
+      "observed": 0.014195,
       "met": false
     },
     {
       "criterion": "NonLinLoc, seis's own grids: RMS",
       "tolerance": "within 1.8 ms",
-      "observed": 0.001184984329410027,
+      "observed": 0.00039474568306749336,
       "met": true
     },
     {
@@ -432,7 +433,7 @@
     }
   ],
   "verdicts": {
-    "hypoinverse": "agrees within tolerance",
+    "hypoinverse": "differs: documented deviation",
     "nonlinloc": "differs: documented deviation"
   }
 }

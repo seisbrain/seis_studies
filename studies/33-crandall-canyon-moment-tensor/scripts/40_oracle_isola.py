@@ -15,7 +15,7 @@ import records  # noqa: E402
 from case import BAND, DATA, DEPTHS, ELEMENTS, EVENTS, OUT, RATE, WINDOW, matrix  # noqa: E402
 from invert import catalog, distances, green, tensors  # noqa: E402
 from plain import filtered, least_squares  # noqa: E402
-from seis.greens._synth import basis_arrays  # noqa: E402
+from seis.synthetic._synth import basis_arrays  # noqa: E402
 from seis.test.reference import isola as original  # noqa: E402
 
 # Share of M0; points of %; s; m. seis's own tests allow 1e-4 of M0 for the original's single precision
@@ -36,7 +36,7 @@ for event_id, event in EVENTS.iterrows():
     # what seis's ISOLA itself works with: 0 before a trace begins, some seconds before the P wave
     given = [basis_arrays(
         store, source_depth=depth, receiver_depth=0.0, distance=away, azimuth=azimuth, back_azimuth=back,
-        quantity="velocity", sampling_rate=RATE, highest=BAND["freqmax"], start=np.zeros(len(stations)), npts=n,
+        quantity="velocity", sampling_rate=RATE, highest=BAND["frequency_max"], start=np.zeros(len(stations)), npts=n,
         elements=["Mrr", "Mtt", "Mpp", "Mrt", "Mrp", "Mtp"])["data"] for depth in DEPTHS]
     steps = round(SEARCH * RATE)
     for mode in ("full", "deviatoric"):
@@ -44,8 +44,9 @@ for event_id, event in EVENTS.iterrows():
                 for name, run in {"default": isola.moment_tensors, "legacy": isola.legacy.moment_tensors}.items()}
         with tempfile.TemporaryDirectory(dir=DATA / "derived") as own:  # the program writes where it runs
             out = original.invert(
-                data[:, order], np.stack(given)[:, :, order], dt=1 / RATE, **BAND, mode=mode, shift_first=-steps,
-                shift_step=1, shift_last=steps, workdir=own)
+                data[:, order], np.stack(given)[:, :, order], dt=1 / RATE, freqmin=BAND["frequency_min"],
+                freqmax=BAND["frequency_max"], mode=mode, shift_first=-steps, shift_step=1, shift_last=steps,
+                workdir=own)
         found, fit = out["inv3"].iloc[0], 100 * out["corr"]["correlation"].max() ** 2
         there = found[ELEMENTS].to_numpy(float)
         moment = np.linalg.norm(matrix(there)) / np.sqrt(2)

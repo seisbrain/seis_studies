@@ -37,6 +37,7 @@
         ],
         "seis": [
           "scripts/05_first_motions.py:11",
+          "scripts/case.py:8",
           "scripts/records.py:6"
         ],
         "seis.pick": [
@@ -65,10 +66,10 @@
           "scripts/05_first_motions.py:56"
         ],
         "seis.pick.polarity": [
-          "scripts/05_first_motions.py:61"
+          "scripts/05_first_motions.py:60"
         ],
         "seis.pick.refine": [
-          "scripts/05_first_motions.py:61"
+          "scripts/05_first_motions.py:60"
         ],
         "seis.source.decompose_moment_tensor": [
           "scripts/06_cases.py:88",
@@ -86,7 +87,7 @@
           "scripts/40_oracle_isola.py:11",
           "scripts/invert.py:10"
         ],
-        "seis.greens._synth.basis_arrays": [
+        "seis.synthetic._synth.basis_arrays": [
           "scripts/40_oracle_isola.py:18",
           "scripts/40_oracle_isola.py:37"
         ],
@@ -103,13 +104,16 @@
         "seis.test.reference.isola.invert": [
           "scripts/40_oracle_isola.py:46"
         ],
+        "seis.LayeredModel": [
+          "scripts/case.py:31"
+        ],
         "seis.io": [
           "scripts/invert.py:9"
         ],
         "seis.core": [
           "scripts/invert.py:12"
         ],
-        "seis.greens": [
+        "seis.synthetic": [
           "scripts/invert.py:12"
         ],
         "seis.core.geo": [
@@ -119,25 +123,22 @@
           "scripts/invert.py:64"
         ],
         "seis.io.write_greens": [
-          "scripts/invert.py:75"
+          "scripts/invert.py:74"
         ],
-        "seis.greens.concat": [
-          "scripts/invert.py:75"
+        "seis.synthetic.hspec96.compute": [
+          "scripts/invert.py:74"
         ],
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:76"
-        ],
-        "seis.greens.MOMENT_COMPONENTS": [
-          "scripts/invert.py:79"
+        "seis.synthetic.MOMENT_COMPONENTS": [
+          "scripts/invert.py:77"
         ],
         "seis.io.read_greens": [
-          "scripts/invert.py:81"
+          "scripts/invert.py:78"
         ],
-        "seis.greens.basis_seismograms": [
-          "scripts/invert.py:89"
+        "seis.synthetic.basis_seismograms": [
+          "scripts/invert.py:86"
         ],
         "seis.core.EventTables": [
-          "scripts/invert.py:104"
+          "scripts/invert.py:101"
         ],
         "seis.waveform": [
           "scripts/records.py:7"
@@ -171,30 +172,27 @@
           "scripts/06_cases.py:93",
           "scripts/06_cases.py:94"
         ],
-        "seis.greens._synth.basis_arrays": [
+        "seis.synthetic._synth.basis_arrays": [
           "scripts/40_oracle_isola.py:18",
           "scripts/40_oracle_isola.py:37"
         ],
-        "seis.greens": [
+        "seis.synthetic": [
           "scripts/invert.py:12"
         ],
         "seis.io.write_greens": [
-          "scripts/invert.py:75"
+          "scripts/invert.py:74"
         ],
-        "seis.greens.concat": [
-          "scripts/invert.py:75"
+        "seis.synthetic.hspec96.compute": [
+          "scripts/invert.py:74"
         ],
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:76"
-        ],
-        "seis.greens.MOMENT_COMPONENTS": [
-          "scripts/invert.py:79"
+        "seis.synthetic.MOMENT_COMPONENTS": [
+          "scripts/invert.py:77"
         ],
         "seis.io.read_greens": [
-          "scripts/invert.py:81"
+          "scripts/invert.py:78"
         ],
-        "seis.greens.basis_seismograms": [
-          "scripts/invert.py:89"
+        "seis.synthetic.basis_seismograms": [
+          "scripts/invert.py:86"
         ]
       }
     },
@@ -395,7 +393,7 @@
           "scripts/05_first_motions.py:56"
         ],
         "seis.pick.polarity": [
-          "scripts/05_first_motions.py:61"
+          "scripts/05_first_motions.py:60"
         ]
       }
     },
@@ -415,7 +413,7 @@
       },
       "uses": {
         "seis.pick.polarity": [
-          "scripts/05_first_motions.py:61"
+          "scripts/05_first_motions.py:60"
         ]
       }
     },
@@ -435,7 +433,7 @@
       },
       "uses": {
         "seis.pick.refine": [
-          "scripts/05_first_motions.py:61"
+          "scripts/05_first_motions.py:60"
         ]
       }
     },
@@ -762,30 +760,27 @@
         "doi": "10.1111/j.1365-246X.2008.03797.x"
       },
       "uses": {
-        "seis.greens._synth.basis_arrays": [
+        "seis.synthetic._synth.basis_arrays": [
           "scripts/40_oracle_isola.py:18",
           "scripts/40_oracle_isola.py:37"
         ],
-        "seis.greens": [
+        "seis.synthetic": [
           "scripts/invert.py:12"
         ],
         "seis.io.write_greens": [
-          "scripts/invert.py:75"
+          "scripts/invert.py:74"
         ],
-        "seis.greens.concat": [
-          "scripts/invert.py:75"
+        "seis.synthetic.hspec96.compute": [
+          "scripts/invert.py:74"
         ],
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:76"
-        ],
-        "seis.greens.MOMENT_COMPONENTS": [
-          "scripts/invert.py:79"
+        "seis.synthetic.MOMENT_COMPONENTS": [
+          "scripts/invert.py:77"
         ],
         "seis.io.read_greens": [
-          "scripts/invert.py:81"
+          "scripts/invert.py:78"
         ],
-        "seis.greens.basis_seismograms": [
-          "scripts/invert.py:89"
+        "seis.synthetic.basis_seismograms": [
+          "scripts/invert.py:86"
         ]
       }
     },
@@ -845,8 +840,8 @@
         "doi": "10.1785/0220110096"
       },
       "uses": {
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:76"
+        "seis.synthetic.hspec96.compute": [
+          "scripts/invert.py:74"
         ]
       }
     },
@@ -865,8 +860,8 @@
         "doi": "10.1785/BSSA0710040959"
       },
       "uses": {
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:76"
+        "seis.synthetic.hspec96.compute": [
+          "scripts/invert.py:74"
         ]
       }
     },
@@ -885,8 +880,8 @@
         "doi": "10.1785/BSSA0700041015"
       },
       "uses": {
-        "seis.greens.hspec96.compute": [
-          "scripts/invert.py:76"
+        "seis.synthetic.hspec96.compute": [
+          "scripts/invert.py:74"
         ]
       }
     },
@@ -905,8 +900,8 @@
         "doi": "10.1029/JB075i026p04997"
       },
       "uses": {
-        "seis.greens.basis_seismograms": [
-          "scripts/invert.py:89"
+        "seis.synthetic.basis_seismograms": [
+          "scripts/invert.py:86"
         ]
       }
     }

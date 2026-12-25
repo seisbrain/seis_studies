@@ -9,7 +9,7 @@ import pandas as pd
 import seis.io as sio
 import seis.source.isola as isola
 from case import BAND, DATA, DEPTHS, ELEMENTS, EVENTS, RATE, WINDOW, faster, matrix
-from seis import core, greens
+from seis import core, synthetic
 from seis.core import geo
 
 FLAT = {"datum": 0.0, "receiver_depth": 0.0}  # one flat model for all stations, as in the paper
@@ -24,7 +24,7 @@ def tensors(catalog, stations, records, store, depths=DEPTHS, mode="full", comme
         warnings.simplefilter("always")
         out = run(
             catalog, stations, model, records, store=store, trial_depths=depths, window_length=WINDOW,
-            mode=mode, settings=settings | {"n_bootstrap": 100 if comments else 0}, **BAND, **options)
+            mode=mode, settings=settings | {"n_bootstrap": 100 if comments else 0}, **BAND, **options).catalog
     rows = []
     centroids = out.origins[out.origins["origin_type"] == "centroid"].set_index("event_id")
     magnitudes = out.magnitudes.set_index("event_id")
@@ -34,7 +34,7 @@ def tensors(catalog, stations, records, store, depths=DEPTHS, mode="full", comme
         rows.append({
             "event_id": event_id, "depth": centroids.loc[event_id, "depth"],
             "shift": float(re.search(r"time shift (\S+) s", comment)[1]), **dict(zip(ELEMENTS, m, strict=True)),
-            **shape(m), "mw": magnitudes.loc[event_id, "mag"], "double_couple": mt.double_couple,
+            **shape(m), "mw": magnitudes.loc[event_id, "magnitude"], "double_couple": mt.double_couple,
             "fit": mt.variance_reduction, **({"comment": comment} if comments else {})})
     table = pd.DataFrame(rows)
     table.attrs["warnings"] = [f"{type(w.message).__name__}: {w.message}" for w in caught]
@@ -70,14 +70,11 @@ def green(event_id, stations, change=0.0):
     path = DATA / "derived" / f"greens-{event_id}{100 * change:+.0f}.zarr"
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
-        # one request for each depth, as all ten in one are too many for seis in the faster models; to four times the
-        # highest frequency used, and from 10 s before the first P wave
-        sio.write_greens(greens.concat([
-            greens.hspec96.compute(
-                faster(change), distances=np.unique(distances(event_id, stations)[0]), source_depths=[depth],
-                max_frequency=4 * BAND["freqmax"], sampling_rate=RATE, duration=WINDOW + 20.0, lead=10.0,
-                components=greens.MOMENT_COMPONENTS)
-            for depth in DEPTHS]), path)
+        # to four times the highest frequency used, and from 10 s before the first P wave
+        sio.write_greens(synthetic.hspec96.compute(
+            faster(change), distances=np.unique(distances(event_id, stations)[0]), source_depths=DEPTHS,
+            frequency_max=4 * BAND["frequency_max"], sampling_rate=RATE, duration=WINDOW + 20.0, lead=10.0,
+            components=synthetic.MOMENT_COMPONENTS), path)
     return sio.read_greens(path)
 
 
@@ -86,7 +83,7 @@ def elements(event_id, stations, depth, change=0.0, before=0):
     the records: `before` samples ahead of the origin time and the window after it. Before a trace begins, some
     seconds before the P wave, its first displacement is kept."""
     event = EVENTS.loc[event_id]
-    patch = greens.basis_seismograms(
+    patch = synthetic.basis_seismograms(
         green(event_id, stations, change), (event.latitude, event.longitude, depth), stations,
         quantity="displacement", elements=["Mrr", "Mtt", "Mpp", "Mrt", "Mrp", "Mtp"], **FLAT)
     times = np.arange(-before - 1, round(WINDOW * RATE) + 1) / RATE  # one more at each end for the differences

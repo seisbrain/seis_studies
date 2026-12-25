@@ -39,13 +39,11 @@ import numpy as np
 import pandas as pd
 from scipy.spatial.distance import pdist
 import seis
-from seis import locate
+from seis import core, locate
 import seis.io as sio
 import seis.waveform as wf
 import seis.locate.growclust as grow
-from seis.locate.growclust import io as grow_io
 import seis.locate.hypodd as hdd
-from seis.core import to_obspy, velocity
 from seis.core._relative import event_numbers
 from seis.test.reference import growclust as ref_grow
 from seis.test.reference import hypodd as ref_hdd
@@ -70,7 +68,7 @@ data = STUDY / "data/magna-relocation"
 catalog = sio.read_events(data / "events.xml")
 inv = seis.read_inventory(data / "stations.xml")
 vp = np.array([3400, 5900, 6400, 7500, 7900])
-model = velocity.layered_model(np.array([0, 1400, 15500, 25400, 42000]) - 1500, vp, vp / 1.74)
+model = seis.LayeredModel(depth_min=np.array([0, 1400, 15500, 25400, 42000]) - 1500, vp=vp, vs=vp / 1.74)
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     ct = locate.catalog_differential_times(catalog)
@@ -82,7 +80,7 @@ with warnings.catch_warnings():
     ph = hdd.ph2dt_differential_times(catalog, inv)
 growclust_times = pd.concat([ct, cc], ignore_index=True)
 # The reference wrappers read ObsPy objects: the same catalog, converted
-objects = to_obspy(catalog)
+objects = core.to_catalog(catalog)
 numbers = event_numbers(objects)
 by_number = {v: k for k, v in numbers.items()}
 committed = pd.read_csv(OUT / "catalogs.csv").set_index("event_id")
@@ -101,17 +99,23 @@ def table(rows):
 # --- seis, as scripts/01_relocate.py runs it ----------------------------------------------------
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
-    gc = grow.relocate(catalog, inv, model, differential_times=growclust_times, fill_cc=0.0, min_cc=0.7, vp_vs_ratio=1.74)
-    dd = hdd.relocate(catalog, inv, model, differential_times=pd.concat([ph, cc], ignore_index=True), solver="lsqr")
+    dd = hdd.relocate(catalog, inv, model, differential_times=pd.concat([ph, cc], ignore_index=True), solver="lsqr").catalog
 
 
-def seis_table(result, name):
+def seis_table(result):
     o = result.origins.query("preferred")
-    return table(dict(event_id=o.event_id, relocated=o.method_id.str.lower().str.endswith(name.lower()),
+    return table(dict(event_id=o.event_id, relocated=o.cluster.notna(),
                       cluster=o.cluster, latitude=o.latitude, longitude=o.longitude, depth=o.depth))
 
 
-runs = {"GrowClust, seis": seis_table(gc, "GrowClust"), "HypoDD, seis": seis_table(dd, "HypoDD")}
+def seis_growclust(velocity_model):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return seis_table(grow.relocate(catalog, inv, velocity_model, differential_times=growclust_times, fill_cc=0.0,
+                                        min_good_cc=0.7).catalog)
+
+
+runs = {"GrowClust, seis": seis_growclust(model), "HypoDD, seis": seis_table(dd)}
 for name in ("GrowClust", "HypoDD"):
     mine = runs[f"{name}, seis"]
     want = committed.loc[mine.index]
@@ -157,17 +161,11 @@ def growclust_run(work, binary=None):
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
     try:
-        ref_grow.relocate(objects, inv, model, differential_times=growclust_times, fill_cc=0.0, min_cc=0.7, workdir=work)
+        ref_grow.relocate(objects, inv, model, differential_times=growclust_times, fill_cc=0.0, min_good_cc=0.7,
+                          workdir=work)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
     return growclust_table(work / "out.growclust_cat")
-
-
-def seis_growclust(times, velocity_model=model):
-    r = grow.relocate_tables(locate.events_table(catalog), inv, velocity_model, differential_times=times,
-                             fill_cc=0.0, min_cc=0.7, vp_vs_ratio=1.74)
-    return table(dict(event_id=r.event_id, relocated=r.relocated, cluster=r.cluster.where(r.relocated),
-                      latitude=r.latitude, longitude=r.longitude, depth=r.depth)), r
 
 
 def hypodd_run(work, binary=None, **kw):
@@ -216,14 +214,11 @@ with tempfile.TemporaryDirectory() as tmp:
         runs["GrowClust, original"] = growclust_run(tmp / "gc")
         # Deviation 2 of seis's GrowClust: the original traces rays in its fine model rounded in
         # vzfine.txt; seis on that rounded model (depths from the original's datum, the mean
-        # elevation of its station list), and the travel-time grids of both
+        # elevation of its station list)
         datum = float(pd.read_csv(tmp / "gc" / "stlist.txt", sep=r"\s+", header=None)[3].mean())
-        rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", format="growclust.vzmodel", datum=datum,
-                                          vp_vs_ratio=1.74)
-        runs["GrowClust, seis on the original's rounded model"], r = seis_growclust(growclust_times, rounded)
-        lines = (tmp / "gc" / "growclust.inp").read_text().splitlines()
-        grid = [line for line in lines if len(line.split()) == 3 and line.split()[0] == "0.0"][:2]
-        report["travel_time_grid"] = dict(original_km=grid, seis_m=r.attrs["travel_time_grid"])
+        rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", "growclust.vzmodel").to_frame()
+        rounded = seis.GradientModel(**rounded.assign(depth=rounded.depth - datum))
+        runs["GrowClust, seis on the original's rounded model"] = seis_growclust(rounded)
         if UPSTREAM is not None:
             for opt in ("-O3", "-O0"):
                 growclust_run(tmp / f"gc-up{opt}", build_upstream(tmp / f"upstream{opt}", opt))
@@ -303,14 +298,14 @@ if os.environ.get("SEIS_SOURCE"):
         xcor.write_bytes(gzip.decompress((ex / "IN/xcordata.txt.gz").read_bytes()))
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            t = grow.relocate_tables(
-                grow_io.read_evlist_inputs(ex / "IN/evlist.txt", fmt=1), grow_io.read_stlist_inputs(ex / "IN/stlist.txt", fmt=1),
-                sio.read_velocity_model(ex / "IN/vzmodel.txt", format="growclust.vzmodel", vp_vs_ratio=1.732),
-                differential_times=grow_io.read_xcordat_inputs(xcor, tdif_fmt=12), vp_vs_ratio=1.732,
-                min_ray_parameter=0.0, min_depth=0.0, max_depth=26000.0, depth_spacing=1000.0, min_distance=0.0, max_distance=200000.0,
-                distance_spacing=2000.0, min_cc=0.6, max_pair_station_distance=80000.0, max_rms=0.2, min_pair_cc=0.0,
-                min_cc_keep=0.0, min_good=0, p_only=False, n_bootstrap=0)
-    o = grow_io.read_catalog(ex / "OUT/out.growclust_cat")
+            t = grow.relocate(
+                grow.io.read_evlist_inputs(ex / "IN/evlist.txt", fmt=1), grow.io.read_stlist_inputs(ex / "IN/stlist.txt", fmt=1),
+                sio.read_velocity_model(ex / "IN/vzmodel.txt", "growclust.vzmodel", vp_vs_ratio=1.732),
+                differential_times=grow.io.read_xcordat_inputs(xcor, tdif_fmt=12), min_good_cc=0.6, max_rms=0.2, min_obs=0,
+                settings=dict(rpsavgmin=0, delmax=80000, rayparam_min=0, tt_dep1=26000, tt_ddep=1000, tt_del1=200000,
+                              tt_ddel=2000)).catalog
+    t = core.select.preferred_origins(t).reset_index(drop=True)
+    o = grow.io.read_catalog(ex / "OUT/out.growclust_cat")
     dh = 111195.0 * np.hypot(t.latitude - o.latitude, (t.longitude - o.longitude) * np.cos(np.radians(39.67)))
     dz = (t.depth - o.depth).abs()
     moved = o.relocated.to_numpy(bool)

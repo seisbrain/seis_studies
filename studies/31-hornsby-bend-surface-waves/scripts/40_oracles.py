@@ -92,7 +92,7 @@ def models():
     rows = []
     by = ["curves", "modes", "start_vp", "vp_rule", "start"]
     for which, t in pd.read_csv(RESULTS / "profiles.csv").groupby(by, sort=False):
-        model = t[["top", "vp", "vs", "density"]].reset_index(drop=True)
+        model = t[["depth_min", "vp", "vs", "density"]].reset_index(drop=True)
         periods = np.geomspace(1 / 60, 1 / 6, 30)
         mine = surface.dispersion(model, periods, n_modes=3).query("velocity_type == 'phase'").dropna(subset="velocity")
         # srfdis96 looks for the modes in steps of 5 m/s, too wide for soil: steps of 0.25 m/s here

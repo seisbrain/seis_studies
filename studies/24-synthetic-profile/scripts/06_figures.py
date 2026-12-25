@@ -53,7 +53,7 @@ def curves():
 def profiles():
     p = pd.read_csv(RESULTS / "profiles.csv").query("setting == 'default' and start == 'third'")
     p = p[p.way.isin(["shots", "line, day", "shots and line"])]
-    truth = pd.concat(m.assign(site=s) for s, (_, m) in case.SITES.items())[["site", "top", "vs"]]
+    truth = pd.concat(m.assign(site=s) for s, (_, m) in case.SITES.items())[["site", "depth_min", "vs"]]
 
     def draw(data, theme):
         fig, axes = plt.subplots(2, 3, figsize=(8.0, 8.4), sharex=True, sharey=True, layout="constrained")
@@ -68,7 +68,7 @@ def profiles():
                         ax.fill_betweenx(edges, *(np.r_[v, v.iloc[-1]] for v in (d.vs - d.vs_uncertainty, d.vs + d.vs_uncertainty)),
                                          step="post", color=c, alpha=0.25, lw=0, label="stated error, one draw")
                     ax.step(np.r_[d.vs, d.vs.iloc[-1]], edges, where="pre", color=c, lw=0.9, alpha=0.8, label="found, all draws" if draw_ == 0 else None)
-                ax.step(np.r_[t.vs, t.vs.iloc[-1]], np.r_[t.top, 200.0], where="pre", color=THEMES[theme]["text"], lw=1.8, label="truth")
+                ax.step(np.r_[t.vs, t.vs.iloc[-1]], np.r_[t.depth_min, 200.0], where="pre", color=THEMES[theme]["text"], lw=1.8, label="truth")
                 ax.set(ylim=(80, 0), xlim=(0, 1200), title=f"{label}:\n{name}")
                 ax.grid(True)
             row[0].set_ylabel("Depth (m)")

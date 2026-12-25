@@ -12,7 +12,7 @@ Fetched on 2026-12-17 by `scripts/fetch_ridgecrest_ml.py`. The request summary i
 - SCEDC FDSN (`https://service.scedc.caltech.edu/fdsnws`):
   - `waveforms.mseed`: continuous records 2019-07-07T23:55 to 2019-07-08T01:05 at the 17 OSF station codes, one instrument each (HH, else EH, else HN): 43 traces at 16 stations; Q0072 (HN only) returned no data;
   - `stations.xml`: StationXML with responses;
-  - `scsn_catalog.xml`: SCSN events 2019-07-08T00:00 to 01:00 within 1° of 35.705° N, 117.504° W, with analyst picks.
+  - `scsn_catalog.xml`: SCSN events 2019-07-08T00:00 to 01:00 within 1° of 35.705° N, 117.504° W, with the network's picks (some by analysts, most automatic).
 
 Reference: Zhu, W., McBrearty, I. W., Mousavi, S. M., Ellsworth, W. L., & Beroza, G. C. (2022), JGR Solid Earth 127(5), e2021JB023249, doi:10.1029/2021JB023249.
 

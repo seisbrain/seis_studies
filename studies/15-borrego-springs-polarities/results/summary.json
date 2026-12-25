@@ -7,64 +7,57 @@
     "CI.Q0025.01.HNZ",
     "CI.Q0058.01.HNZ"
   ],
-  "analyst": {
+  "picks": 2324,
+  "catalog": {
     "undecidable": 1171,
     "positive": 587,
     "negative": 566
   },
-  "automatic_labels": {
-    "undecidable": 2155,
-    "positive": 112,
-    "negative": 42,
-    "": 15
-  },
-  "added": 2,
-  "warning": [
-    "2155 of 2309 measured picks are undecidable, and 1749 of the 2155 of them with their own time uncertainties (median 0.15 s) would be decided with 0.01 s: uncertainties that are not onset-time errors (such as a catalog's weight classes) spread the onset too wide; pass pick_uncertainty= to set every pick's"
-  ],
-  "after_warning": {
+  "own_uncertainty_median": 0.06,
+  "polarity_default": {
     "measured": 2310.0,
-    "sigma": 0.01,
-    "decided": 1900.0,
-    "added": 783.0,
-    "joint": 1117.0,
-    "agree": 1113.0
+    "decided": 1804.0,
+    "added": 741.0,
+    "joint": 1063.0,
+    "agree": 1062.0
   },
-  "coverage": {
-    "picks": 2324,
+  "polarity_own_uncertainty": {
     "measured": 2309.0,
-    "automatic": 154.0,
-    "default_probability": 0.7
+    "decided": 487.0,
+    "added": 2.0,
+    "joint": 485.0,
+    "agree": 485.0
   },
   "control": {
-    "median": 12.678120850067547,
-    "within": 36.0,
+    "median": 14.597743438370129,
+    "within": 35.0,
     "solutions": 37.0,
     "polarities": 1152.0
   },
   "automatic": {
-    "median": 40.39121708285377,
-    "within": 4.0,
-    "solutions": 8.0,
-    "polarities": 95.0
-  },
-  "automatic_after_warning": {
-    "median": 14.525620706371681,
-    "within": 36.0,
+    "median": 16.867289339590815,
+    "within": 35.0,
     "solutions": 37.0,
-    "polarities": 1900.0
+    "polarities": 1804.0,
+    "median_same_events": 13.564298517461827
+  },
+  "automatic_own_uncertainty": {
+    "median": 18.606532868986314,
+    "within": 25.0,
+    "solutions": 27.0,
+    "polarities": 446.0
   },
   "restricted": {
-    "median": 40.39121708285377,
-    "within": 4.0,
-    "solutions": 8.0,
-    "polarities": 95.0
-  },
-  "restricted_after_warning": {
-    "median": 13.823717405421725,
+    "median": 15.528759806251442,
     "within": 37.0,
     "solutions": 37.0,
-    "polarities": 1117.0
+    "polarities": 1063.0
+  },
+  "restricted_own_uncertainty": {
+    "median": 18.606532868986314,
+    "within": 25.0,
+    "solutions": 27.0,
+    "polarities": 446.0
   },
   "catalog_with_ratios": 36,
   "sensitivity_check": {
@@ -77,9 +70,11 @@
     "max_takeoff_gap": 90,
     "max_azimuthal_gap": 360,
     "n_trials": 30,
-    "grid_spacing": 5,
-    "cutoff_angle": 45,
-    "min_multiple_probability": 0.1,
+    "settings": {
+      "dang": 5,
+      "cangle": 45,
+      "prob_max": 0.1
+    },
     "vp_vs": 1.73
   }
 }

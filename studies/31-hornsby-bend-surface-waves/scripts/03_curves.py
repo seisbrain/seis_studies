@@ -40,7 +40,7 @@ def image_of(patch, way):
 def picked(image, way, array):
     """{mode: (picks, names of the warnings)}; the strongest ridge of the defaults is mode 0."""
     options = {0: {}} if way.startswith("defaults") else {
-        mode: dict(guide=(1 / f, v), min_height=0.3, wavelengths=(case.ARRAYS[array][1], case.LONGEST))
+        mode: dict(guide=(1 / f, v), min_height=0.3, wavelength_min=case.ARRAYS[array][1], wavelength_max=case.LONGEST)
         for mode, (f, v) in case.GUIDE.items()}
     found = {}
     for mode, given in options.items():

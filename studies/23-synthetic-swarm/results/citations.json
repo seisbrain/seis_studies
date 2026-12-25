@@ -37,40 +37,44 @@
         "seis.test.reference.hspec96.compute_arrays": [
           "scripts/00_check_waves.py:72"
         ],
-        "seis.core.traveltime.first_arrival": [
-          "scripts/03_baseline.py:25",
-          "scripts/03_baseline.py:53",
-          "scripts/03_baseline.py:75"
-        ],
         "seis": [
-          "scripts/04_catalogs.py:33",
+          "scripts/03_baseline.py:25",
+          "scripts/04_catalogs.py:35",
           "scripts/40_oracles.py:36",
           "scripts/workflow.py:14"
         ],
+        "seis.core.traveltime.first_arrival": [
+          "scripts/03_baseline.py:26",
+          "scripts/03_baseline.py:54",
+          "scripts/03_baseline.py:76"
+        ],
+        "seis.LayeredModel": [
+          "scripts/03_baseline.py:28",
+          "scripts/workflow.py:25"
+        ],
         "seis.spool": [
-          "scripts/04_catalogs.py:41",
-          "scripts/40_oracles.py:83",
-          "scripts/40_oracles.py:164"
+          "scripts/04_catalogs.py:43",
+          "scripts/40_oracles.py:84",
+          "scripts/40_oracles.py:244"
         ],
         "seis.read_inventory": [
-          "scripts/04_catalogs.py:42",
-          "scripts/40_oracles.py:48"
+          "scripts/04_catalogs.py:44",
+          "scripts/40_oracles.py:47"
         ],
         "seis.catalog": [
           "scripts/05_compare.py:29",
-          "scripts/40_oracles.py:239",
-          "scripts/40_oracles.py:253",
-          "scripts/40_oracles.py:278",
-          "scripts/40_oracles.py:279",
-          "scripts/40_oracles.py:283",
-          "scripts/40_oracles.py:298",
-          "scripts/40_oracles.py:301",
-          "scripts/40_oracles.py:303",
-          "scripts/40_oracles.py:342"
+          "scripts/40_oracles.py:345",
+          "scripts/40_oracles.py:368",
+          "scripts/40_oracles.py:369",
+          "scripts/40_oracles.py:374",
+          "scripts/40_oracles.py:387",
+          "scripts/40_oracles.py:390",
+          "scripts/40_oracles.py:392",
+          "scripts/40_oracles.py:431"
         ],
         "seis.catalog.fault_planes": [
           "scripts/05_compare.py:76",
-          "scripts/40_oracles.py:367"
+          "scripts/40_oracles.py:456"
         ],
         "seis.catalog.completeness_magnitude": [
           "scripts/05_compare.py:98"
@@ -86,7 +90,6 @@
         ],
         "seis.associate.octo": [
           "scripts/40_oracles.py:37",
-          "scripts/chain_oracle.py:24",
           "scripts/workflow.py:15"
         ],
         "seis.locate.hypodd": [
@@ -101,140 +104,110 @@
           "scripts/40_oracles.py:42",
           "scripts/workflow.py:19"
         ],
-        "seis.core.to_obspy": [
+        "seis.core.to_catalog": [
           "scripts/40_oracles.py:43",
-          "scripts/40_oracles.py:128",
-          "scripts/40_oracles.py:133",
-          "scripts/40_oracles.py:283",
-          "scripts/40_oracles.py:294"
+          "scripts/40_oracles.py:166",
+          "scripts/40_oracles.py:205",
+          "scripts/40_oracles.py:374"
         ],
-        "seis.core.tables.to_tables": [
-          "scripts/40_oracles.py:44",
-          "scripts/40_oracles.py:284"
+        "seis.core.to_tables": [
+          "scripts/40_oracles.py:43",
+          "scripts/40_oracles.py:374"
         ],
         "seis.test.reference.pick": [
-          "scripts/40_oracles.py:81"
+          "scripts/40_oracles.py:82"
         ],
         "seis.pick.filterpicker": [
-          "scripts/40_oracles.py:85",
-          "scripts/workflow.py:44"
+          "scripts/40_oracles.py:86",
+          "scripts/workflow.py:43"
+        ],
+        "seis.pick.legacy.filterpicker": [
+          "scripts/40_oracles.py:86"
         ],
         "seis.test.reference.hypodd.filterpicker110": [
-          "scripts/40_oracles.py:87"
+          "scripts/40_oracles.py:88"
         ],
         "seis.test.reference.pick.filterpicker110": [
-          "scripts/40_oracles.py:87"
-        ],
-        "seis.test.reference.hypodd.ar_aic": [
-          "scripts/40_oracles.py:97"
-        ],
-        "seis.test.reference.pick.ar_aic": [
-          "scripts/40_oracles.py:97"
+          "scripts/40_oracles.py:88"
         ],
         "seis.pick.ar_aic": [
-          "scripts/40_oracles.py:99",
-          "scripts/workflow.py:49"
+          "scripts/40_oracles.py:93",
+          "scripts/workflow.py:48"
         ],
-        "seis.associate.octo.associate": [
-          "scripts/40_oracles.py:112",
+        "seis.pick.legacy.ar_aic": [
+          "scripts/40_oracles.py:93"
+        ],
+        "seis.test.reference.hypodd.ar_aic": [
+          "scripts/40_oracles.py:98"
+        ],
+        "seis.test.reference.pick.ar_aic": [
+          "scripts/40_oracles.py:98"
+        ],
+        "seis.associate.octo.models.eikonal_table": [
           "scripts/40_oracles.py:114",
-          "scripts/40_oracles.py:126",
-          "scripts/workflow.py:32"
+          "scripts/40_oracles.py:131"
         ],
-        "seis.locate.hypoinverse.locate": [
-          "scripts/40_oracles.py:129",
-          "scripts/workflow.py:32"
-        ],
-        "seis.locate.hypodd.DEFAULTS": [
-          "scripts/40_oracles.py:249",
-          "scripts/40_oracles.py:267"
-        ],
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/40_oracles.py:253",
-          "scripts/40_oracles.py:276"
-        ],
-        "seis.test.reference.hypodd": [
-          "scripts/40_oracles.py:265"
-        ],
-        "seis.locate.hypodd.relocate": [
-          "scripts/40_oracles.py:279",
-          "scripts/40_oracles.py:301",
-          "scripts/workflow.py:106",
-          "scripts/workflow.py:110"
-        ],
-        "seis.test.reference.hypodd.relocate": [
-          "scripts/40_oracles.py:283"
-        ],
-        "seis.test.reference.pick.relocate": [
-          "scripts/40_oracles.py:283"
-        ],
-        "seis.catalog.event_planes": [
-          "scripts/40_oracles.py:359",
-          "scripts/truth.py:67",
-          "scripts/truth.py:71"
-        ],
-        "seis.associate.octo.core": [
-          "scripts/chain_oracle.py:25",
-          "scripts/chain_oracle.py:74",
-          "scripts/chain_oracle.py:75"
-        ],
-        "seis.locate.hypoinverse.core": [
-          "scripts/chain_oracle.py:26",
-          "scripts/chain_oracle.py:215"
-        ],
-        "seis.locate.hypoinverse.io": [
-          "scripts/chain_oracle.py:27"
-        ],
-        "seis.core.velocity.velocity_at": [
-          "scripts/chain_oracle.py:28",
-          "scripts/chain_oracle.py:103"
-        ],
-        "seis.test.reference.hypoinverse": [
-          "scripts/chain_oracle.py:29"
+        "seis.associate.octo.models.search_area": [
+          "scripts/40_oracles.py:114",
+          "scripts/40_oracles.py:118"
         ],
         "seis.test.reference.pyocto": [
-          "scripts/chain_oracle.py:30"
-        ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:61"
-        ],
-        "seis.associate.octo.core.associate_arrays": [
-          "scripts/chain_oracle.py:79"
-        ],
-        "seis.associate.octo.core.DEFAULTS.value": [
-          "scripts/chain_oracle.py:92",
-          "scripts/chain_oracle.py:100",
-          "scripts/chain_oracle.py:102"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:100"
-        ],
-        "seis.associate.octo.TravelTimeModel.table": [
-          "scripts/chain_oracle.py:104"
+          "scripts/40_oracles.py:115"
         ],
         "seis.test.reference.pyocto.load": [
-          "scripts/chain_oracle.py:122"
+          "scripts/40_oracles.py:117"
         ],
-        "seis.associate.octo.core._SETTINGS": [
-          "scripts/chain_oracle.py:125"
+        "seis.associate.octo.associate": [
+          "scripts/40_oracles.py:124",
+          "scripts/40_oracles.py:188",
+          "scripts/workflow.py:31"
         ],
-        "seis.test.reference.pyocto.associate": [
-          "scripts/chain_oracle.py:141"
-        ],
-        "seis.locate.hypoinverse.io.read_inputs": [
-          "scripts/chain_oracle.py:204"
-        ],
-        "seis.locate.hypoinverse.io.read_crh": [
-          "scripts/chain_oracle.py:205"
-        ],
-        "seis.locate.hypoinverse.core.locate_arrays": [
-          "scripts/chain_oracle.py:206"
-        ],
-        "seis.locate.hypoinverse.core.locate": [
-          "scripts/chain_oracle.py:216"
+        "seis.test.reference.hypoinverse": [
+          "scripts/40_oracles.py:161"
         ],
         "seis.test.reference.hypoinverse.locate": [
-          "scripts/chain_oracle.py:244"
+          "scripts/40_oracles.py:166"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/40_oracles.py:197"
+        ],
+        "seis.locate.hypoinverse.legacy.locate": [
+          "scripts/40_oracles.py:199"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/40_oracles.py:200",
+          "scripts/40_oracles.py:201",
+          "scripts/workflow.py:31"
+        ],
+        "seis.catalog.events": [
+          "scripts/40_oracles.py:332"
+        ],
+        "seis.locate.hypodd.SCHEDULE": [
+          "scripts/40_oracles.py:341"
+        ],
+        "seis.locate.hypodd.relocate": [
+          "scripts/40_oracles.py:345",
+          "scripts/40_oracles.py:369",
+          "scripts/40_oracles.py:390",
+          "scripts/workflow.py:105",
+          "scripts/workflow.py:109"
+        ],
+        "seis.test.reference.hypodd": [
+          "scripts/40_oracles.py:357"
+        ],
+        "seis.locate.hypodd.SCHEDULE.assign": [
+          "scripts/40_oracles.py:359"
+        ],
+        "seis.test.reference.hypodd.relocate": [
+          "scripts/40_oracles.py:374"
+        ],
+        "seis.test.reference.pick.relocate": [
+          "scripts/40_oracles.py:374"
+        ],
+        "seis.catalog.event_planes": [
+          "scripts/40_oracles.py:448",
+          "scripts/truth.py:67",
+          "scripts/truth.py:71"
         ],
         "seis.waveform": [
           "scripts/workflow.py:18"
@@ -245,43 +218,37 @@
         "seis.source": [
           "scripts/workflow.py:19"
         ],
-        "seis.core.velocity": [
-          "scripts/workflow.py:20"
-        ],
-        "seis.core.velocity.layered_model": [
-          "scripts/workflow.py:26"
-        ],
         "seis.Spool": [
-          "scripts/workflow.py:46",
-          "scripts/workflow.py:57"
+          "scripts/workflow.py:45",
+          "scripts/workflow.py:56"
         ],
         "seis.pick.refine": [
-          "scripts/workflow.py:50"
+          "scripts/workflow.py:49"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ],
         "seis.source.wood_anderson": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ],
         "seis.locate.hypoinverse.origin_table": [
-          "scripts/workflow.py:74"
+          "scripts/workflow.py:73"
         ],
         "seis.detect.make_detectors": [
-          "scripts/workflow.py:85"
+          "scripts/workflow.py:84"
         ],
         "seis.detect.set_thresholds": [
-          "scripts/workflow.py:86"
+          "scripts/workflow.py:85"
         ],
         "seis.detect.scan": [
-          "scripts/workflow.py:87"
+          "scripts/workflow.py:86"
         ],
         "seis.detect.associate": [
-          "scripts/workflow.py:88"
+          "scripts/workflow.py:87"
         ],
         "seis.waveform.correlation_differential_times": [
-          "scripts/workflow.py:94",
-          "scripts/workflow.py:97"
+          "scripts/workflow.py:93",
+          "scripts/workflow.py:96"
         ]
       }
     },
@@ -342,8 +309,8 @@
           "scripts/02_records.py:87",
           "scripts/02_records.py:122",
           "scripts/06_figures.py:150",
-          "scripts/40_oracles.py:148",
-          "scripts/40_oracles.py:149",
+          "scripts/40_oracles.py:224",
+          "scripts/40_oracles.py:225",
           "scripts/run_eqcorrscan.py:17",
           "scripts/run_eqcorrscan.py:25"
         ],
@@ -351,47 +318,53 @@
           "scripts/02_records.py:119"
         ],
         "seis.spool": [
-          "scripts/04_catalogs.py:41",
-          "scripts/40_oracles.py:83",
-          "scripts/40_oracles.py:164"
+          "scripts/04_catalogs.py:43",
+          "scripts/40_oracles.py:84",
+          "scripts/40_oracles.py:244"
         ],
         "seis.read_inventory": [
-          "scripts/04_catalogs.py:42",
-          "scripts/40_oracles.py:48"
+          "scripts/04_catalogs.py:44",
+          "scripts/40_oracles.py:47"
         ],
         "obspy.read": [
           "scripts/06_figures.py:148",
-          "scripts/40_oracles.py:146"
+          "scripts/40_oracles.py:222"
         ],
         "seis.pick.ar_aic": [
-          "scripts/40_oracles.py:99",
-          "scripts/workflow.py:49"
+          "scripts/40_oracles.py:93",
+          "scripts/workflow.py:48"
+        ],
+        "seis.pick.legacy.ar_aic": [
+          "scripts/40_oracles.py:93"
+        ],
+        "obspy.core.event.ResourceIdentifier": [
+          "scripts/40_oracles.py:189"
         ],
         "obspy.signal.invsim.WOODANDERSON": [
-          "scripts/40_oracles.py:141",
-          "scripts/40_oracles.py:154"
+          "scripts/40_oracles.py:217",
+          "scripts/40_oracles.py:230"
         ],
         "obspy.signal.invsim.simulate_seismometer": [
-          "scripts/40_oracles.py:141",
-          "scripts/40_oracles.py:154"
+          "scripts/40_oracles.py:217",
+          "scripts/40_oracles.py:230"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracles.py:143",
-          "scripts/40_oracles.py:269"
+          "scripts/40_oracles.py:219",
+          "scripts/40_oracles.py:360"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/chain_oracle.py:23",
-          "scripts/chain_oracle.py:269"
+          "scripts/chain_oracle.py:10",
+          "scripts/chain_oracle.py:58"
         ],
         "seis.Spool": [
-          "scripts/workflow.py:46",
-          "scripts/workflow.py:57"
+          "scripts/workflow.py:45",
+          "scripts/workflow.py:56"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ],
         "seis.source.wood_anderson": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ]
       }
     },
@@ -452,8 +425,8 @@
           "scripts/02_records.py:87",
           "scripts/02_records.py:122",
           "scripts/06_figures.py:150",
-          "scripts/40_oracles.py:148",
-          "scripts/40_oracles.py:149",
+          "scripts/40_oracles.py:224",
+          "scripts/40_oracles.py:225",
           "scripts/run_eqcorrscan.py:17",
           "scripts/run_eqcorrscan.py:25"
         ],
@@ -461,47 +434,53 @@
           "scripts/02_records.py:119"
         ],
         "seis.spool": [
-          "scripts/04_catalogs.py:41",
-          "scripts/40_oracles.py:83",
-          "scripts/40_oracles.py:164"
+          "scripts/04_catalogs.py:43",
+          "scripts/40_oracles.py:84",
+          "scripts/40_oracles.py:244"
         ],
         "seis.read_inventory": [
-          "scripts/04_catalogs.py:42",
-          "scripts/40_oracles.py:48"
+          "scripts/04_catalogs.py:44",
+          "scripts/40_oracles.py:47"
         ],
         "obspy.read": [
           "scripts/06_figures.py:148",
-          "scripts/40_oracles.py:146"
+          "scripts/40_oracles.py:222"
         ],
         "seis.pick.ar_aic": [
-          "scripts/40_oracles.py:99",
-          "scripts/workflow.py:49"
+          "scripts/40_oracles.py:93",
+          "scripts/workflow.py:48"
+        ],
+        "seis.pick.legacy.ar_aic": [
+          "scripts/40_oracles.py:93"
+        ],
+        "obspy.core.event.ResourceIdentifier": [
+          "scripts/40_oracles.py:189"
         ],
         "obspy.signal.invsim.WOODANDERSON": [
-          "scripts/40_oracles.py:141",
-          "scripts/40_oracles.py:154"
+          "scripts/40_oracles.py:217",
+          "scripts/40_oracles.py:230"
         ],
         "obspy.signal.invsim.simulate_seismometer": [
-          "scripts/40_oracles.py:141",
-          "scripts/40_oracles.py:154"
+          "scripts/40_oracles.py:217",
+          "scripts/40_oracles.py:230"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracles.py:143",
-          "scripts/40_oracles.py:269"
+          "scripts/40_oracles.py:219",
+          "scripts/40_oracles.py:360"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/chain_oracle.py:23",
-          "scripts/chain_oracle.py:269"
+          "scripts/chain_oracle.py:10",
+          "scripts/chain_oracle.py:58"
         ],
         "seis.Spool": [
-          "scripts/workflow.py:46",
-          "scripts/workflow.py:57"
+          "scripts/workflow.py:45",
+          "scripts/workflow.py:56"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ],
         "seis.source.wood_anderson": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ]
       }
     },
@@ -562,8 +541,8 @@
           "scripts/02_records.py:87",
           "scripts/02_records.py:122",
           "scripts/06_figures.py:150",
-          "scripts/40_oracles.py:148",
-          "scripts/40_oracles.py:149",
+          "scripts/40_oracles.py:224",
+          "scripts/40_oracles.py:225",
           "scripts/run_eqcorrscan.py:17",
           "scripts/run_eqcorrscan.py:25"
         ],
@@ -571,47 +550,53 @@
           "scripts/02_records.py:119"
         ],
         "seis.spool": [
-          "scripts/04_catalogs.py:41",
-          "scripts/40_oracles.py:83",
-          "scripts/40_oracles.py:164"
+          "scripts/04_catalogs.py:43",
+          "scripts/40_oracles.py:84",
+          "scripts/40_oracles.py:244"
         ],
         "seis.read_inventory": [
-          "scripts/04_catalogs.py:42",
-          "scripts/40_oracles.py:48"
+          "scripts/04_catalogs.py:44",
+          "scripts/40_oracles.py:47"
         ],
         "obspy.read": [
           "scripts/06_figures.py:148",
-          "scripts/40_oracles.py:146"
+          "scripts/40_oracles.py:222"
         ],
         "seis.pick.ar_aic": [
-          "scripts/40_oracles.py:99",
-          "scripts/workflow.py:49"
+          "scripts/40_oracles.py:93",
+          "scripts/workflow.py:48"
+        ],
+        "seis.pick.legacy.ar_aic": [
+          "scripts/40_oracles.py:93"
+        ],
+        "obspy.core.event.ResourceIdentifier": [
+          "scripts/40_oracles.py:189"
         ],
         "obspy.signal.invsim.WOODANDERSON": [
-          "scripts/40_oracles.py:141",
-          "scripts/40_oracles.py:154"
+          "scripts/40_oracles.py:217",
+          "scripts/40_oracles.py:230"
         ],
         "obspy.signal.invsim.simulate_seismometer": [
-          "scripts/40_oracles.py:141",
-          "scripts/40_oracles.py:154"
+          "scripts/40_oracles.py:217",
+          "scripts/40_oracles.py:230"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracles.py:143",
-          "scripts/40_oracles.py:269"
+          "scripts/40_oracles.py:219",
+          "scripts/40_oracles.py:360"
         ],
         "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/chain_oracle.py:23",
-          "scripts/chain_oracle.py:269"
+          "scripts/chain_oracle.py:10",
+          "scripts/chain_oracle.py:58"
         ],
         "seis.Spool": [
-          "scripts/workflow.py:46",
-          "scripts/workflow.py:57"
+          "scripts/workflow.py:45",
+          "scripts/workflow.py:56"
         ],
         "seis.source.local_magnitudes": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ],
         "seis.source.wood_anderson": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ]
       }
     },
@@ -630,15 +615,15 @@
       },
       "uses": {
         "seis.spool": [
-          "scripts/04_catalogs.py:41",
-          "scripts/40_oracles.py:83",
-          "scripts/40_oracles.py:164"
+          "scripts/04_catalogs.py:43",
+          "scripts/40_oracles.py:84",
+          "scripts/40_oracles.py:244"
         ],
         "seis.Spool": [
-          "scripts/workflow.py:46",
-          "scripts/workflow.py:57"
+          "scripts/workflow.py:45",
+          "scripts/workflow.py:56"
         ],
-        "seis.detect.make_detectors": [
+        "seis.detect.set_thresholds": [
           "scripts/workflow.py:85"
         ]
       }
@@ -660,7 +645,7 @@
       "uses": {
         "seis.catalog.fault_planes": [
           "scripts/05_compare.py:76",
-          "scripts/40_oracles.py:367"
+          "scripts/40_oracles.py:456"
         ]
       }
     },
@@ -681,7 +666,7 @@
       "uses": {
         "seis.catalog.fault_planes": [
           "scripts/05_compare.py:76",
-          "scripts/40_oracles.py:367"
+          "scripts/40_oracles.py:456"
         ]
       }
     },
@@ -702,7 +687,28 @@
       "uses": {
         "seis.catalog.fault_planes": [
           "scripts/05_compare.py:76",
-          "scripts/40_oracles.py:367"
+          "scripts/40_oracles.py:456"
+        ]
+      }
+    },
+    {
+      "key": "ouillon2008",
+      "type": "article",
+      "text": "Ouillon, G., Ducorbier, C., & Sornette, D. (2008). Automatic Reconstruction of Fault Networks from Seismicity Catalogs: Three-Dimensional Optimal Anisotropic Dynamic Clustering. Journal of Geophysical Research: Solid Earth, 113(B1), B01306. https://doi.org/10.1029/2007JB005032",
+      "fields": {
+        "author": "Ouillon, Guy and Ducorbier, Caroline and Sornette, Didier",
+        "title": "Automatic Reconstruction of Fault Networks from Seismicity Catalogs: Three-Dimensional Optimal Anisotropic Dynamic Clustering",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "2008",
+        "volume": "113",
+        "number": "B1",
+        "pages": "B01306",
+        "doi": "10.1029/2007JB005032"
+      },
+      "uses": {
+        "seis.catalog.fault_planes": [
+          "scripts/05_compare.py:76",
+          "scripts/40_oracles.py:456"
         ]
       }
     },
@@ -952,39 +958,20 @@
       "uses": {
         "seis.associate.octo": [
           "scripts/40_oracles.py:37",
-          "scripts/chain_oracle.py:24",
           "scripts/workflow.py:15"
         ],
-        "seis.associate.octo.associate": [
-          "scripts/40_oracles.py:112",
+        "seis.associate.octo.models.eikonal_table": [
           "scripts/40_oracles.py:114",
-          "scripts/40_oracles.py:126",
-          "scripts/workflow.py:32"
+          "scripts/40_oracles.py:131"
         ],
-        "seis.associate.octo.core": [
-          "scripts/chain_oracle.py:25",
-          "scripts/chain_oracle.py:74",
-          "scripts/chain_oracle.py:75"
+        "seis.associate.octo.models.search_area": [
+          "scripts/40_oracles.py:114",
+          "scripts/40_oracles.py:118"
         ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:61"
-        ],
-        "seis.associate.octo.core.associate_arrays": [
-          "scripts/chain_oracle.py:79"
-        ],
-        "seis.associate.octo.core.DEFAULTS.value": [
-          "scripts/chain_oracle.py:92",
-          "scripts/chain_oracle.py:100",
-          "scripts/chain_oracle.py:102"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:100"
-        ],
-        "seis.associate.octo.TravelTimeModel.table": [
-          "scripts/chain_oracle.py:104"
-        ],
-        "seis.associate.octo.core._SETTINGS": [
-          "scripts/chain_oracle.py:125"
+        "seis.associate.octo.associate": [
+          "scripts/40_oracles.py:124",
+          "scripts/40_oracles.py:188",
+          "scripts/workflow.py:31"
         ]
       }
     },
@@ -1007,19 +994,18 @@
           "scripts/40_oracles.py:38",
           "scripts/workflow.py:16"
         ],
-        "seis.locate.hypodd.DEFAULTS": [
-          "scripts/40_oracles.py:249",
-          "scripts/40_oracles.py:267"
-        ],
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/40_oracles.py:253",
-          "scripts/40_oracles.py:276"
+        "seis.locate.hypodd.SCHEDULE": [
+          "scripts/40_oracles.py:341"
         ],
         "seis.locate.hypodd.relocate": [
-          "scripts/40_oracles.py:279",
-          "scripts/40_oracles.py:301",
-          "scripts/workflow.py:106",
-          "scripts/workflow.py:110"
+          "scripts/40_oracles.py:345",
+          "scripts/40_oracles.py:369",
+          "scripts/40_oracles.py:390",
+          "scripts/workflow.py:105",
+          "scripts/workflow.py:109"
+        ],
+        "seis.locate.hypodd.SCHEDULE.assign": [
+          "scripts/40_oracles.py:359"
         ]
       }
     },
@@ -1041,19 +1027,18 @@
           "scripts/40_oracles.py:38",
           "scripts/workflow.py:16"
         ],
-        "seis.locate.hypodd.DEFAULTS": [
-          "scripts/40_oracles.py:249",
-          "scripts/40_oracles.py:267"
-        ],
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/40_oracles.py:253",
-          "scripts/40_oracles.py:276"
+        "seis.locate.hypodd.SCHEDULE": [
+          "scripts/40_oracles.py:341"
         ],
         "seis.locate.hypodd.relocate": [
-          "scripts/40_oracles.py:279",
-          "scripts/40_oracles.py:301",
-          "scripts/workflow.py:106",
-          "scripts/workflow.py:110"
+          "scripts/40_oracles.py:345",
+          "scripts/40_oracles.py:369",
+          "scripts/40_oracles.py:390",
+          "scripts/workflow.py:105",
+          "scripts/workflow.py:109"
+        ],
+        "seis.locate.hypodd.SCHEDULE.assign": [
+          "scripts/40_oracles.py:359"
         ]
       }
     },
@@ -1075,31 +1060,19 @@
           "scripts/40_oracles.py:39",
           "scripts/workflow.py:17"
         ],
-        "seis.locate.hypoinverse.locate": [
-          "scripts/40_oracles.py:129",
-          "scripts/workflow.py:32"
-        ],
-        "seis.locate.hypoinverse.core": [
-          "scripts/chain_oracle.py:26",
-          "scripts/chain_oracle.py:215"
-        ],
-        "seis.locate.hypoinverse.io": [
-          "scripts/chain_oracle.py:27"
-        ],
         "seis.locate.hypoinverse.io.read_inputs": [
-          "scripts/chain_oracle.py:204"
+          "scripts/40_oracles.py:197"
         ],
-        "seis.locate.hypoinverse.io.read_crh": [
-          "scripts/chain_oracle.py:205"
+        "seis.locate.hypoinverse.legacy.locate": [
+          "scripts/40_oracles.py:199"
         ],
-        "seis.locate.hypoinverse.core.locate_arrays": [
-          "scripts/chain_oracle.py:206"
-        ],
-        "seis.locate.hypoinverse.core.locate": [
-          "scripts/chain_oracle.py:216"
+        "seis.locate.hypoinverse.locate": [
+          "scripts/40_oracles.py:200",
+          "scripts/40_oracles.py:201",
+          "scripts/workflow.py:31"
         ],
         "seis.locate.hypoinverse.origin_table": [
-          "scripts/workflow.py:74"
+          "scripts/workflow.py:73"
         ]
       }
     },
@@ -1119,8 +1092,11 @@
       },
       "uses": {
         "seis.pick.filterpicker": [
-          "scripts/40_oracles.py:85",
-          "scripts/workflow.py:44"
+          "scripts/40_oracles.py:86",
+          "scripts/workflow.py:43"
+        ],
+        "seis.pick.legacy.filterpicker": [
+          "scripts/40_oracles.py:86"
         ]
       }
     },
@@ -1139,8 +1115,11 @@
       },
       "uses": {
         "seis.pick.ar_aic": [
-          "scripts/40_oracles.py:99",
-          "scripts/workflow.py:49"
+          "scripts/40_oracles.py:93",
+          "scripts/workflow.py:48"
+        ],
+        "seis.pick.legacy.ar_aic": [
+          "scripts/40_oracles.py:93"
         ]
       }
     },
@@ -1157,8 +1136,11 @@
       },
       "uses": {
         "seis.pick.ar_aic": [
-          "scripts/40_oracles.py:99",
-          "scripts/workflow.py:49"
+          "scripts/40_oracles.py:93",
+          "scripts/workflow.py:48"
+        ],
+        "seis.pick.legacy.ar_aic": [
+          "scripts/40_oracles.py:93"
         ]
       }
     },
@@ -1180,13 +1162,9 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/40_oracles.py:112",
-          "scripts/40_oracles.py:114",
-          "scripts/40_oracles.py:126",
-          "scripts/workflow.py:32"
-        ],
-        "seis.associate.octo.core.associate_arrays": [
-          "scripts/chain_oracle.py:79"
+          "scripts/40_oracles.py:124",
+          "scripts/40_oracles.py:188",
+          "scripts/workflow.py:31"
         ]
       }
     },
@@ -1206,16 +1184,9 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/40_oracles.py:112",
-          "scripts/40_oracles.py:114",
-          "scripts/40_oracles.py:126",
-          "scripts/workflow.py:32"
-        ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:61"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:100"
+          "scripts/40_oracles.py:124",
+          "scripts/40_oracles.py:188",
+          "scripts/workflow.py:31"
         ]
       }
     },
@@ -1235,16 +1206,9 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/40_oracles.py:112",
-          "scripts/40_oracles.py:114",
-          "scripts/40_oracles.py:126",
-          "scripts/workflow.py:32"
-        ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:61"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:100"
+          "scripts/40_oracles.py:124",
+          "scripts/40_oracles.py:188",
+          "scripts/workflow.py:31"
         ]
       }
     },
@@ -1264,16 +1228,9 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/40_oracles.py:112",
-          "scripts/40_oracles.py:114",
-          "scripts/40_oracles.py:126",
-          "scripts/workflow.py:32"
-        ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:61"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:100"
+          "scripts/40_oracles.py:124",
+          "scripts/40_oracles.py:188",
+          "scripts/workflow.py:31"
         ]
       }
     },
@@ -1292,16 +1249,9 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/40_oracles.py:112",
-          "scripts/40_oracles.py:114",
-          "scripts/40_oracles.py:126",
-          "scripts/workflow.py:32"
-        ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:61"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:100"
+          "scripts/40_oracles.py:124",
+          "scripts/40_oracles.py:188",
+          "scripts/workflow.py:31"
         ]
       }
     },
@@ -1320,15 +1270,12 @@
         "doi": "10.1145/355984.355989"
       },
       "uses": {
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/40_oracles.py:253",
-          "scripts/40_oracles.py:276"
-        ],
         "seis.locate.hypodd.relocate": [
-          "scripts/40_oracles.py:279",
-          "scripts/40_oracles.py:301",
-          "scripts/workflow.py:106",
-          "scripts/workflow.py:110"
+          "scripts/40_oracles.py:345",
+          "scripts/40_oracles.py:369",
+          "scripts/40_oracles.py:390",
+          "scripts/workflow.py:105",
+          "scripts/workflow.py:109"
         ]
       }
     },
@@ -1348,7 +1295,7 @@
       },
       "uses": {
         "seis.catalog.event_planes": [
-          "scripts/40_oracles.py:359",
+          "scripts/40_oracles.py:448",
           "scripts/truth.py:67",
           "scripts/truth.py:71"
         ]
@@ -1371,16 +1318,16 @@
           "scripts/workflow.py:19"
         ],
         "seis.detect.make_detectors": [
-          "scripts/workflow.py:85"
+          "scripts/workflow.py:84"
         ],
         "seis.detect.set_thresholds": [
-          "scripts/workflow.py:86"
+          "scripts/workflow.py:85"
         ],
         "seis.detect.scan": [
-          "scripts/workflow.py:87"
+          "scripts/workflow.py:86"
         ],
         "seis.detect.associate": [
-          "scripts/workflow.py:88"
+          "scripts/workflow.py:87"
         ]
       }
     },
@@ -1403,16 +1350,16 @@
           "scripts/workflow.py:19"
         ],
         "seis.detect.make_detectors": [
-          "scripts/workflow.py:85"
+          "scripts/workflow.py:84"
         ],
         "seis.detect.set_thresholds": [
-          "scripts/workflow.py:86"
+          "scripts/workflow.py:85"
         ],
         "seis.detect.scan": [
-          "scripts/workflow.py:87"
+          "scripts/workflow.py:86"
         ],
         "seis.detect.associate": [
-          "scripts/workflow.py:88"
+          "scripts/workflow.py:87"
         ]
       }
     },
@@ -1432,7 +1379,7 @@
       },
       "uses": {
         "seis.pick.refine": [
-          "scripts/workflow.py:50"
+          "scripts/workflow.py:49"
         ]
       }
     },
@@ -1452,7 +1399,7 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ]
       }
     },
@@ -1472,24 +1419,7 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/workflow.py:59"
-        ]
-      }
-    },
-    {
-      "key": "iaspei2013",
-      "type": "misc",
-      "text": "IASPEI (2013). Summary of Magnitude Working Group Recommendations on Standard Procedures for Determining Earthquake Magnitudes from Digital Data. Revision of 27 March 2013. http://download.iaspei.org/commissions/CSOI/Summary_WG_recommendations_20130327.pdf",
-      "fields": {
-        "author": "{IASPEI}",
-        "title": "Summary of Magnitude Working Group Recommendations on Standard Procedures for Determining Earthquake Magnitudes from Digital Data",
-        "year": "2013",
-        "note": "Revision of 27 March 2013",
-        "url": "http://download.iaspei.org/commissions/CSOI/Summary_WG_recommendations_20130327.pdf"
-      },
-      "uses": {
-        "seis.source.local_magnitudes": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ]
       }
     },
@@ -1508,10 +1438,10 @@
       },
       "uses": {
         "seis.source.local_magnitudes": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ],
         "seis.source.wood_anderson": [
-          "scripts/workflow.py:59"
+          "scripts/workflow.py:58"
         ]
       }
     },
@@ -1531,7 +1461,7 @@
       },
       "uses": {
         "seis.detect.set_thresholds": [
-          "scripts/workflow.py:86"
+          "scripts/workflow.py:85"
         ]
       }
     },
@@ -1551,8 +1481,8 @@
       },
       "uses": {
         "seis.waveform.correlation_differential_times": [
-          "scripts/workflow.py:94",
-          "scripts/workflow.py:97"
+          "scripts/workflow.py:93",
+          "scripts/workflow.py:96"
         ]
       }
     },
@@ -1572,8 +1502,8 @@
       },
       "uses": {
         "seis.waveform.correlation_differential_times": [
-          "scripts/workflow.py:94",
-          "scripts/workflow.py:97"
+          "scripts/workflow.py:93",
+          "scripts/workflow.py:96"
         ]
       }
     }

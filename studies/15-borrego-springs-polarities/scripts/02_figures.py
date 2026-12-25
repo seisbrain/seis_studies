@@ -17,7 +17,7 @@ angles = pd.read_csv(fig_dir / "rotations.csv")
 
 def draw(fig, c):
     for ax, suffix, title in zip(
-        fig.axes, ["", "_after_warning"], ["Catalog uncertainties", "After the warning"]
+        fig.axes, ["", "_own_uncertainty"], ["Default: 0.01 s", "Each pick's own"]
     ):
         for name, color, style in [
             ("control", "reference", "-"),
@@ -53,7 +53,7 @@ def draw_coverage(fig, c):
             r.joint,
             height=0.48,
             color=c["hash"],
-            label="Analyst decided" if not i else None,
+            label="Network decided" if not i else None,
         )
         ax.barh(
             i,
@@ -61,12 +61,12 @@ def draw_coverage(fig, c):
             left=r.joint,
             height=0.48,
             color=c["seis"],
-            label="Analyst undecided" if not i else None,
+            label="Network undecided" if not i else None,
         )
         ax.text(r.decided + 35, i, f"{r.decided:,}", va="center", color=c["fg"])
     ax.set(
         yticks=[0, 1],
-        yticklabels=["Default", "After warning"],
+        yticklabels=["Default: 0.01 s", "Each pick's own"],
         ylim=(1.55, -0.9),
         xlim=(0, 2210),
         xlabel="Automatic P decisions",

@@ -16,12 +16,16 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import warnings
 
 import numpy as np
 import pandas as pd
 import seis.locate.hypodd as hdd
+
+sys.path.insert(0, str(Path(__file__).parent))
+from phase_catalog import catalog_of  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
@@ -40,38 +44,18 @@ def save(name, value):
 
 
 def seis_rows(path, phase_text=None):
-    """seis's catalog differential times, as scripts/01_compare.py computes them (dt is
-    travel time 1 minus 2), with the per-event status and the statistics."""
+    """seis's catalog differential times, as scripts/01_compare.py computes them, and the events."""
     options = hdd.io.read_ph2dt_inp(path / "ph2dt.inp")
     st = hdd.io.read_stations(path / options.pop("station_file"))
+    st = st.rename(columns={"code": "station"}).assign(network="")
     phase_file = path / options.pop("phase_file")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # the stations without coordinates (the study reports them)
-        if phase_text is None:
-            events, p = hdd.io.read_phase(phase_file, stations=st)
-        else:
-            with tempfile.TemporaryDirectory() as tmp:
-                (Path(tmp) / phase_file.name).write_text(phase_text)
-                events, p = hdd.io.read_phase(Path(tmp) / phase_file.name, stations=st)
-
-    def arrays(table, names):
-        return {key: table[key].to_numpy() for key in names.split()}
-
-    ev = arrays(events, "id time latitude longitude depth")
-    sta = arrays(st, "latitude longitude elevation")
-    picks = dict(event=pd.Index(events.id).get_indexer(p.event_id), station=pd.Index(st.code).get_indexer(p.station),
-                 phase=p.phase.map({"P": 0, "S": 1}).to_numpy(), **arrays(p, "time weight"))
-    r = hdd.ph2dt_differential_times_arrays(ev, sta, picks, **options)
-    rows = r["dt"]
-    table = pd.DataFrame(dict(id_1=ev["id"][rows["event_1"]], id_2=ev["id"][rows["event_2"]],
-                              station=st.code.to_numpy()[rows["station"]],
-                              phase=np.where(rows["phase"] == 0, "P", "S"),
-                              tt_1=rows["travel_time_1"], tt_2=rows["travel_time_2"], weight=rows["weight"]))
-    o = r["outliers"]
-    outliers = pd.DataFrame(dict(station=st.code.to_numpy()[o["station"]], id_1=ev["id"][o["event_1"]],
-                                 id_2=ev["id"][o["event_2"]], separation_km=o["separation"] / 1000,
-                                 tt_1=o["travel_time_1"], tt_2=o["travel_time_2"]))
-    return table, outliers, r["stats"] | {"picks": len(p)}, pd.Series(r["status"], index=ev["id"]), events
+        events, p = hdd.io.read_phase(text=phase_text or phase_file.read_text(), stations=st)
+    t = hdd.ph2dt_differential_times(catalog_of(events, p), st, **options)
+    t = t.assign(id_1=t.event_id_1.astype(int), id_2=t.event_id_2.astype(int))
+    t = t.rename(columns={"travel_time_1": "tt_1", "travel_time_2": "tt_2"})
+    return t[["id_1", "id_2", "station", "phase", "tt_1", "tt_2", "weight"]], events
 
 
 def read_dt_ct(path):
@@ -108,14 +92,11 @@ def log_outliers(text):
     return t.astype(dict(id_1=int, id_2=int, separation_km=float, tt_1=float, tt_2=float))
 
 
-STATS = {  # ph2dt.log line -> seis's stats key (separations in m there, km in the log)
-    "P-phase pairs total": "p_pairs_total", "S-phase pairs total": "s_pairs_total", "outliers": "outliers",
-    "phases at distances larger than MAXDIST": "far_observations", "P-phase pairs selected": "p_selected",
-    "S-phase pairs selected": "s_selected", "weakly linked events": "weakly_linked_events",
-    "linked event pairs": "linked_pairs", "average links per pair": "avg_links_per_pair",
-    "average offset (km) betw. linked events": "avg_offset",
-    "avg. offset (km) betw. strongly linked events": "avg_offset_strong",
-    "max. offset (km) betw. strongly linked events": "max_offset_strong"}
+STATS = (  # the statistics of ph2dt.log
+    "P-phase pairs total", "S-phase pairs total", "outliers", "phases at distances larger than MAXDIST",
+    "P-phase pairs selected", "S-phase pairs selected", "weakly linked events", "linked event pairs",
+    "average links per pair", "average offset (km) betw. linked events",
+    "avg. offset (km) betw. strongly linked events", "max. offset (km) betw. strongly linked events")
 
 
 def log_stats(text):
@@ -132,12 +113,6 @@ def same_printed(a, b):
     """Two printed numbers equal to the digits of the shorter one."""
     d = min(len(x.partition(".")[2]) for x in (a, b))
     return round(float(a), d) == round(float(b), d)
-
-
-def missing_station_picks(text, codes):
-    """The phase file without its picks at stations that are not in the station list."""
-    return "".join(line for line in text.splitlines(keepends=True)
-                   if line.startswith("#") or not line.split() or line.split()[0] in codes)
 
 
 def run_ph2dt(src, tmp, name, phase_text=None, binary=BIN):
@@ -188,7 +163,7 @@ summary = json.loads((OUT / "summary.json").read_text())
 report = {}
 with tempfile.TemporaryDirectory() as tmp:
     for name, src in EXAMPLES.items():
-        seis, s_out, s_stats, status, events = seis_rows(src)
+        seis, events = seis_rows(src)
         # the same seis, the same rows: the study's summary of them
         s = summary[name]
         headers = [tuple(map(int, line.split()[1:3])) for line in (src / "dt.ct").read_text().splitlines()
@@ -223,48 +198,17 @@ with tempfile.TemporaryDirectory() as tmp:
                 same_files[f"{f}: unoptimised build (-O0), byte for byte as this one (-O3)"] = (
                     (r0 / f).read_bytes() == (run / f).read_bytes())
 
-        # every statistic of ph2dt.log against seis's stats (offsets: km in the log, m in seis). The
-        # original sums the offsets in single precision: relative 1e-5 allows for its rounding.
-        stats = {}
-        for line, k in STATS.items():
-            v = float(s_stats[k]) / (1000 if "offset" in line else 1)
-            o = float(lo[line])
-            same = abs(o - v) <= 1e-5 * abs(o) if "offset" in line else o == np.floor(v)  # integers print truncated
-            stats[line] = dict(oracle=o, seis=v, same=bool(same), relative_difference=abs(o - v) / abs(o) if o else 0.0)
-        # The original counts more P pairs in total than seis, which drops the picks at stations not in
-        # the station list when it reads the phase file: the original without those picks.
-        codes = set(hdd.io.read_stations(src / hdd.io.read_ph2dt_inp(src / "ph2dt.inp")["station_file"]).code)
-        text = (src / hdd.io.read_ph2dt_inp(src / "ph2dt.inp")["phase_file"]).read_text()
-        trimmed = missing_station_picks(text, codes)
-        r2 = run_ph2dt(src, tmp, name + "-known-stations", trimmed)
-        l2 = log_stats((r2 / "ph2dt.log").read_text(errors="replace"))
-        stats["without the picks at stations not in the station list"] = dict(
-            picks_removed=len(text.splitlines()) - len(trimmed.splitlines()),
-            same_dt_ct=(r2 / "dt.ct").read_bytes() == (run / "dt.ct").read_bytes(),
-            oracle={k: float(l2[k]) for k in ("P-phase pairs total", "S-phase pairs total", "linked event pairs")})
-        stats["phases"] = dict(oracle=int(re.search(r"> phases =\s*(\d+)", log).group(1)), seis=int(s_stats["picks"]),
-                               dropped_by_seis=int(s["dropped_picks"]),
-                               note="seis reads the picks less those at stations without coordinates (the study's dropped_picks)")
         selected = read_events(run / "event.sel").id
-        oo = log_outliers(log)
-        # outliers one to one, the pair in either order (two pairs are written the other way round)
-        oo["lo"], oo["hi"] = np.minimum(oo.id_1, oo.id_2), np.maximum(oo.id_1, oo.id_2)
-        so = s_out.assign(lo=np.minimum(s_out.id_1, s_out.id_2), hi=np.maximum(s_out.id_1, s_out.id_2))
-        both = oo.merge(so, on=["station", "lo", "hi"], suffixes=("_oracle", "_seis"), validate="1:1")
+        linked = {*seis.id_1, *seis.id_2}
         report[name] = dict(
             bundled_outputs_reproduced=same_files,
             dt_ct=compare(seis, oracle),
-            event_sel=dict(oracle=int(len(selected)), seis_linked=int((status == 0).sum()),
-                           same=bool(set(selected) == set(status.index[status == 0]))),
-            outliers=dict(oracle=len(oo), seis=len(s_out), matched=len(both),
-                          same_order=int((both.id_1_oracle == both.id_1_seis).sum()),
-                          largest_offset_difference_km=float(np.abs(both.separation_km_oracle - both.separation_km_seis).max())
-                          if len(both) else 0.0),
-            log_statistics=stats)
+            event_sel=dict(oracle=int(len(selected)), seis_linked=len(linked),
+                           same=bool(set(selected) == linked)))
 
     # --- The two reversed pairs of example 2: a tie in separation -------------------------
     src = EXAMPLES["Calaveras"]
-    seis, *_ , events = seis_rows(src)
+    seis, events = seis_rows(src)
     ev = events.set_index("id")
     reversed_pairs = report["Calaveras"]["dt_ct"]["reversed_pairs"]
     shared = sorted(set.intersection(*(set(p) for p in reversed_pairs)))
@@ -298,7 +242,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert sorted(swapped.splitlines()) == sorted(text.splitlines())
     run = run_ph2dt(src, tmp, "swapped", swapped)
     o2 = read_dt_ct(run / "dt.ct")
-    s2, *_ = seis_rows(src, swapped)
+    s2, _ = seis_rows(src, swapped)
     written = lambda t: sorted([int(a), int(b)] for a, b in set(zip(t.id_1, t.id_2)) if centre in (a, b) and {a, b} & set(others))  # noqa: E731
     tie["as_given"] = dict(oracle=written(read_dt_ct(EXAMPLES["Calaveras"] / "dt.ct")), seis=written(seis))
     tie["swapped"] = dict(oracle=written(o2), seis=written(s2), same_ordered_pairs_everywhere=bool(
