@@ -6,6 +6,7 @@
     "scripts/41_oracle_hypodd.py",
     "scripts/42_oracle_figures.py",
     "scripts/figures.py",
+    "scripts/phase_catalog.py",
     "scripts/plotstyle.py"
   ],
   "references": [
@@ -22,47 +23,50 @@
       },
       "uses": {
         "seis.locate.hypodd": [
-          "scripts/01_compare.py:11",
-          "scripts/40_oracle_ph2dt.py:24",
-          "scripts/41_oracle_hypodd.py:26"
-        ],
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_compare.py:139",
-          "scripts/41_oracle_hypodd.py:145"
-        ],
-        "seis.locate.hypodd.io.read_reloc": [
-          "scripts/01_compare.py:140"
+          "scripts/01_compare.py:10",
+          "scripts/40_oracle_ph2dt.py:25",
+          "scripts/41_oracle_hypodd.py:28"
         ],
         "seis.locate.hypodd.io.read_ph2dt_inp": [
-          "scripts/01_compare.py:50",
-          "scripts/01_compare.py:96",
-          "scripts/40_oracle_ph2dt.py:236",
-          "scripts/40_oracle_ph2dt.py:237",
-          "scripts/40_oracle_ph2dt.py:291",
-          "scripts/40_oracle_ph2dt.py:45",
-          "scripts/40_oracle_ph2dt.py:145"
+          "scripts/01_compare.py:52",
+          "scripts/40_oracle_ph2dt.py:48",
+          "scripts/40_oracle_ph2dt.py:120",
+          "scripts/40_oracle_ph2dt.py:235"
         ],
         "seis.locate.hypodd.io.read_stations": [
-          "scripts/01_compare.py:51",
-          "scripts/40_oracle_ph2dt.py:236",
-          "scripts/40_oracle_ph2dt.py:46"
+          "scripts/01_compare.py:53",
+          "scripts/40_oracle_ph2dt.py:49"
         ],
         "seis.locate.hypodd.io.read_phase": [
-          "scripts/01_compare.py:52",
-          "scripts/40_oracle_ph2dt.py:51",
-          "scripts/40_oracle_ph2dt.py:55"
+          "scripts/01_compare.py:56",
+          "scripts/40_oracle_ph2dt.py:54"
         ],
         "seis.locate.hypodd.io.read_dt_ct": [
-          "scripts/01_compare.py:53"
+          "scripts/01_compare.py:57"
         ],
-        "seis.locate.hypodd.ph2dt_differential_times_arrays": [
-          "scripts/01_compare.py:66",
-          "scripts/40_oracle_ph2dt.py:64"
+        "seis.locate.hypodd.ph2dt_differential_times": [
+          "scripts/01_compare.py:59",
+          "scripts/40_oracle_ph2dt.py:55"
         ],
         "seis.locate.hypodd.io.read_inputs": [
-          "scripts/01_compare.py:116",
-          "scripts/01_compare.py:130",
-          "scripts/41_oracle_hypodd.py:124"
+          "scripts/01_compare.py:104",
+          "scripts/41_oracle_hypodd.py:223"
+        ],
+        "seis.locate.hypodd.relocate": [
+          "scripts/01_compare.py:105",
+          "scripts/41_oracle_hypodd.py:137"
+        ],
+        "seis.locate.hypodd.io.read_reloc": [
+          "scripts/01_compare.py:106"
+        ],
+        "seis.core": [
+          "scripts/phase_catalog.py:6"
+        ],
+        "seis.core.times.from_seconds": [
+          "scripts/phase_catalog.py:12"
+        ],
+        "seis.core.to_tables": [
+          "scripts/phase_catalog.py:14"
         ]
       }
     },
@@ -82,47 +86,41 @@
       },
       "uses": {
         "seis.locate.hypodd": [
-          "scripts/01_compare.py:11",
-          "scripts/40_oracle_ph2dt.py:24",
-          "scripts/41_oracle_hypodd.py:26"
-        ],
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_compare.py:139",
-          "scripts/41_oracle_hypodd.py:145"
-        ],
-        "seis.locate.hypodd.io.read_reloc": [
-          "scripts/01_compare.py:140"
+          "scripts/01_compare.py:10",
+          "scripts/40_oracle_ph2dt.py:25",
+          "scripts/41_oracle_hypodd.py:28"
         ],
         "seis.locate.hypodd.io.read_ph2dt_inp": [
-          "scripts/01_compare.py:50",
-          "scripts/01_compare.py:96",
-          "scripts/40_oracle_ph2dt.py:236",
-          "scripts/40_oracle_ph2dt.py:237",
-          "scripts/40_oracle_ph2dt.py:291",
-          "scripts/40_oracle_ph2dt.py:45",
-          "scripts/40_oracle_ph2dt.py:145"
+          "scripts/01_compare.py:52",
+          "scripts/40_oracle_ph2dt.py:48",
+          "scripts/40_oracle_ph2dt.py:120",
+          "scripts/40_oracle_ph2dt.py:235"
         ],
         "seis.locate.hypodd.io.read_stations": [
-          "scripts/01_compare.py:51",
-          "scripts/40_oracle_ph2dt.py:236",
-          "scripts/40_oracle_ph2dt.py:46"
+          "scripts/01_compare.py:53",
+          "scripts/40_oracle_ph2dt.py:49"
         ],
         "seis.locate.hypodd.io.read_phase": [
-          "scripts/01_compare.py:52",
-          "scripts/40_oracle_ph2dt.py:51",
-          "scripts/40_oracle_ph2dt.py:55"
+          "scripts/01_compare.py:56",
+          "scripts/40_oracle_ph2dt.py:54"
         ],
         "seis.locate.hypodd.io.read_dt_ct": [
-          "scripts/01_compare.py:53"
+          "scripts/01_compare.py:57"
         ],
-        "seis.locate.hypodd.ph2dt_differential_times_arrays": [
-          "scripts/01_compare.py:66",
-          "scripts/40_oracle_ph2dt.py:64"
+        "seis.locate.hypodd.ph2dt_differential_times": [
+          "scripts/01_compare.py:59",
+          "scripts/40_oracle_ph2dt.py:55"
         ],
         "seis.locate.hypodd.io.read_inputs": [
-          "scripts/01_compare.py:116",
-          "scripts/01_compare.py:130",
-          "scripts/41_oracle_hypodd.py:124"
+          "scripts/01_compare.py:104",
+          "scripts/41_oracle_hypodd.py:223"
+        ],
+        "seis.locate.hypodd.relocate": [
+          "scripts/01_compare.py:105",
+          "scripts/41_oracle_hypodd.py:137"
+        ],
+        "seis.locate.hypodd.io.read_reloc": [
+          "scripts/01_compare.py:106"
         ]
       }
     },
@@ -141,47 +139,41 @@
       },
       "uses": {
         "seis.locate.hypodd": [
-          "scripts/01_compare.py:11",
-          "scripts/40_oracle_ph2dt.py:24",
-          "scripts/41_oracle_hypodd.py:26"
-        ],
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_compare.py:139",
-          "scripts/41_oracle_hypodd.py:145"
-        ],
-        "seis.locate.hypodd.io.read_reloc": [
-          "scripts/01_compare.py:140"
+          "scripts/01_compare.py:10",
+          "scripts/40_oracle_ph2dt.py:25",
+          "scripts/41_oracle_hypodd.py:28"
         ],
         "seis.locate.hypodd.io.read_ph2dt_inp": [
-          "scripts/01_compare.py:50",
-          "scripts/01_compare.py:96",
-          "scripts/40_oracle_ph2dt.py:236",
-          "scripts/40_oracle_ph2dt.py:237",
-          "scripts/40_oracle_ph2dt.py:291",
-          "scripts/40_oracle_ph2dt.py:45",
-          "scripts/40_oracle_ph2dt.py:145"
+          "scripts/01_compare.py:52",
+          "scripts/40_oracle_ph2dt.py:48",
+          "scripts/40_oracle_ph2dt.py:120",
+          "scripts/40_oracle_ph2dt.py:235"
         ],
         "seis.locate.hypodd.io.read_stations": [
-          "scripts/01_compare.py:51",
-          "scripts/40_oracle_ph2dt.py:236",
-          "scripts/40_oracle_ph2dt.py:46"
+          "scripts/01_compare.py:53",
+          "scripts/40_oracle_ph2dt.py:49"
         ],
         "seis.locate.hypodd.io.read_phase": [
-          "scripts/01_compare.py:52",
-          "scripts/40_oracle_ph2dt.py:51",
-          "scripts/40_oracle_ph2dt.py:55"
+          "scripts/01_compare.py:56",
+          "scripts/40_oracle_ph2dt.py:54"
         ],
         "seis.locate.hypodd.io.read_dt_ct": [
-          "scripts/01_compare.py:53"
+          "scripts/01_compare.py:57"
         ],
-        "seis.locate.hypodd.ph2dt_differential_times_arrays": [
-          "scripts/01_compare.py:66",
-          "scripts/40_oracle_ph2dt.py:64"
+        "seis.locate.hypodd.ph2dt_differential_times": [
+          "scripts/01_compare.py:59",
+          "scripts/40_oracle_ph2dt.py:55"
         ],
         "seis.locate.hypodd.io.read_inputs": [
-          "scripts/01_compare.py:116",
-          "scripts/01_compare.py:130",
-          "scripts/41_oracle_hypodd.py:124"
+          "scripts/01_compare.py:104",
+          "scripts/41_oracle_hypodd.py:223"
+        ],
+        "seis.locate.hypodd.relocate": [
+          "scripts/01_compare.py:105",
+          "scripts/41_oracle_hypodd.py:137"
+        ],
+        "seis.locate.hypodd.io.read_reloc": [
+          "scripts/01_compare.py:106"
         ]
       }
     },
@@ -200,9 +192,9 @@
         "doi": "10.1145/355984.355989"
       },
       "uses": {
-        "seis.locate.hypodd.relocate_tables": [
-          "scripts/01_compare.py:139",
-          "scripts/41_oracle_hypodd.py:145"
+        "seis.locate.hypodd.relocate": [
+          "scripts/01_compare.py:105",
+          "scripts/41_oracle_hypodd.py:137"
         ]
       }
     }
