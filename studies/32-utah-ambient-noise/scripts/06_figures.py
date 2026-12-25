@@ -11,6 +11,7 @@ from matplotlib.ticker import NullLocator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 from figures import THEMES, colour, draw_figure, save_figure  # noqa: E402
+from published import FEWEST  # noqa: E402
 from utah import DATA, MEASURED, MINE, OUT, PERIODS, STATIONS  # noqa: E402
 
 UTAH = [(42, -114.05), (42, -111.05), (41, -111.05), (41, -109.05), (37, -109.05), (37, -114.05), (42, -114.05)]
@@ -60,10 +61,10 @@ def by_period(d, theme):
     fig, (ax, low) = plt.subplots(2, 1, figsize=(7.2, 6.0), sharex=True, layout="constrained", height_ratios=[3, 2])
     ax.axhspan(-1, 1, color=t["grid"], alpha=0.6, lw=0, label="published error, 1 %")
     x = d.period.to_numpy()
-    enough = d.n_settled >= 5
+    enough = d.n_settled >= FEWEST
     for shift, middle, half, name, mark, c, on in (
         (0.975, d["median"], d.scatter, "seis minus published", "o", colour("seis", theme), enough),
-        (1.025, d.halves_median, d.halves_scatter, "published: summer minus winter", "s", other(theme), d.n_halves >= 5),
+        (1.025, d.halves_median, d.halves_scatter, "published: summer minus winter", "s", other(theme), d.n_halves >= FEWEST),
     ):
         ax.errorbar(shift * x[on], middle[on], half[on], fmt=mark, ms=6, lw=1.8, capsize=3, color=c, label=name)
     ax.axhline(0, color=t["muted"], lw=0.8)
@@ -109,13 +110,13 @@ def profile(data, theme):
     for of, c, line, z in (("published", other(theme), "--", 3), ("seis", colour("seis", theme), "-", 2)):
         p = data["profiles"][data["profiles"].of == of]
         for start, rows in p.groupby("start", sort=False):
-            edges = np.append(rows.depth, 60_000.0) / 1000
+            edges = np.append(rows.depth_min, 60_000.0) / 1000
             first = start == "Song et al."
             v = np.append(rows.vs, rows.vs.iloc[-1]) / 1000
             ax.step(v, edges, where="pre", color=c, ls=line, lw=2 if first else 1, zorder=z, label=of if first else None)
             if first and of == "seis":
                 e = np.append(rows.vs_uncertainty, rows.vs_uncertainty.iloc[-1]) / 1000
-                ax.fill_betweenx(edges, v - e, v + e, step="pre", color=c, alpha=0.2, lw=0)
+                ax.fill_betweenx(edges, v - e, v + e, step="post", color=c, alpha=0.2, lw=0)
         m = data["curves"][(data["curves"].of == of) & (data["curves"].start == "Song et al.")]
         curve.errorbar(m.period, m.velocity / 1000, m.uncertainty / 1000, fmt="o" if of == "seis" else "s", ms=5,
                        color=c, mfc=c if of == "seis" else "none", label=of)
@@ -153,6 +154,6 @@ save_figure("map", stations_map, {"stations": places.reset_index(), "paths": pat
 save_figure("by_period", by_period, pd.read_csv(OUT / "by_period.csv").query("run == 'defaults'"))
 save_figure("by_length", by_length, pd.read_csv(OUT / "by_length.csv").query("band != 'all'"))
 save_figure("profile", profile, {
-    "profiles": pd.read_csv(OUT / "profiles.csv")[["of", "start", "depth", "vs", "vs_uncertainty"]],
+    "profiles": pd.read_csv(OUT / "profiles.csv")[["of", "start", "depth_min", "vs", "vs_uncertainty"]],
     "curves": pd.read_csv(OUT / "mean_curves.csv"),
 })

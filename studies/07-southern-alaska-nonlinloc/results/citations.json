@@ -20,60 +20,52 @@
         "version": "0.0.1"
       },
       "uses": {
-        "seis.locate.nonlinloc": [
-          "scripts/01_peaks.py:11",
-          "scripts/40_oracle_nonlinloc.py:32"
-        ],
-        "seis.io": [
-          "scripts/01_peaks.py:12",
+        "seis": [
+          "scripts/01_peaks.py:10",
           "scripts/40_oracle_nonlinloc.py:31"
         ],
-        "seis.core.velocity": [
-          "scripts/01_peaks.py:13",
+        "seis.io": [
+          "scripts/01_peaks.py:11",
           "scripts/40_oracle_nonlinloc.py:33"
         ],
-        "seis.locate.nonlinloc.io.read_control_inputs": [
-          "scripts/01_peaks.py:40",
-          "scripts/40_oracle_nonlinloc.py:85"
+        "seis.locate.nonlinloc": [
+          "scripts/01_peaks.py:12",
+          "scripts/40_oracle_nonlinloc.py:34"
+        ],
+        "seis.locate.nonlinloc.io.read_inputs": [
+          "scripts/01_peaks.py:39",
+          "scripts/40_oracle_nonlinloc.py:86"
         ],
         "seis.locate.nonlinloc.io.read_control": [
-          "scripts/01_peaks.py:41",
-          "scripts/01_peaks.py:56",
-          "scripts/40_oracle_nonlinloc.py:86",
-          "scripts/40_oracle_nonlinloc.py:91"
-        ],
-        "seis.locate.nonlinloc.io.read_obs_inputs": [
           "scripts/01_peaks.py:42",
-          "scripts/40_oracle_nonlinloc.py:87"
+          "scripts/40_oracle_nonlinloc.py:88"
         ],
-        "seis.core.velocity.layered_model": [
-          "scripts/01_peaks.py:44",
+        "seis.LayeredModel": [
+          "scripts/01_peaks.py:43",
           "scripts/40_oracle_nonlinloc.py:89"
         ],
         "seis.io.read_grid": [
-          "scripts/01_peaks.py:47",
-          "scripts/40_oracle_nonlinloc.py:183",
-          "scripts/40_oracle_nonlinloc.py:195"
+          "scripts/01_peaks.py:46",
+          "scripts/40_oracle_nonlinloc.py:190",
+          "scripts/40_oracle_nonlinloc.py:202"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62",
-          "scripts/40_oracle_nonlinloc.py:142"
+          "scripts/01_peaks.py:54",
+          "scripts/40_oracle_nonlinloc.py:147"
         ],
-        "seis.locate.nonlinloc.locate_arrays": [
-          "scripts/01_peaks.py:64",
+        "seis.locate.nonlinloc.locate": [
+          "scripts/01_peaks.py:58",
           "scripts/40_oracle_nonlinloc.py:103"
         ],
-        "seis.locate.nonlinloc.DROP_REASONS": [
-          "scripts/01_peaks.py:68",
-          "scripts/01_peaks.py:69"
-        ],
-        "seis.locate.nonlinloc.STATUS": [
-          "scripts/01_peaks.py:91",
-          "scripts/40_oracle_nonlinloc.py:146",
-          "scripts/40_oracle_nonlinloc.py:117"
+        "seis.core": [
+          "scripts/40_oracle_nonlinloc.py:32"
         ],
         "seis.locate.nonlinloc.io.read_hyp": [
-          "scripts/40_oracle_nonlinloc.py:74"
+          "scripts/40_oracle_nonlinloc.py:75"
+        ],
+        "seis.core.times.epoch_seconds": [
+          "scripts/40_oracle_nonlinloc.py:105",
+          "scripts/40_oracle_nonlinloc.py:127"
         ]
       }
     },
@@ -93,18 +85,18 @@
       },
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/01_peaks.py:9",
-          "scripts/01_peaks.py:35",
+          "scripts/01_peaks.py:8",
+          "scripts/01_peaks.py:34",
           "scripts/40_oracle_nonlinloc.py:30",
-          "scripts/40_oracle_nonlinloc.py:118"
+          "scripts/40_oracle_nonlinloc.py:124"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_peaks.py:10",
-          "scripts/01_peaks.py:84",
-          "scripts/01_peaks.py:94",
-          "scripts/01_peaks.py:73",
+          "scripts/01_peaks.py:9",
+          "scripts/01_peaks.py:71",
+          "scripts/01_peaks.py:82",
+          "scripts/01_peaks.py:93",
           "scripts/40_oracle_nonlinloc.py:29",
-          "scripts/40_oracle_nonlinloc.py:151"
+          "scripts/40_oracle_nonlinloc.py:158"
         ]
       }
     },
@@ -124,18 +116,18 @@
       },
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/01_peaks.py:9",
-          "scripts/01_peaks.py:35",
+          "scripts/01_peaks.py:8",
+          "scripts/01_peaks.py:34",
           "scripts/40_oracle_nonlinloc.py:30",
-          "scripts/40_oracle_nonlinloc.py:118"
+          "scripts/40_oracle_nonlinloc.py:124"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_peaks.py:10",
-          "scripts/01_peaks.py:84",
-          "scripts/01_peaks.py:94",
-          "scripts/01_peaks.py:73",
+          "scripts/01_peaks.py:9",
+          "scripts/01_peaks.py:71",
+          "scripts/01_peaks.py:82",
+          "scripts/01_peaks.py:93",
           "scripts/40_oracle_nonlinloc.py:29",
-          "scripts/40_oracle_nonlinloc.py:151"
+          "scripts/40_oracle_nonlinloc.py:158"
         ]
       }
     },
@@ -155,18 +147,18 @@
       },
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
-          "scripts/01_peaks.py:9",
-          "scripts/01_peaks.py:35",
+          "scripts/01_peaks.py:8",
+          "scripts/01_peaks.py:34",
           "scripts/40_oracle_nonlinloc.py:30",
-          "scripts/40_oracle_nonlinloc.py:118"
+          "scripts/40_oracle_nonlinloc.py:124"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_peaks.py:10",
-          "scripts/01_peaks.py:84",
-          "scripts/01_peaks.py:94",
-          "scripts/01_peaks.py:73",
+          "scripts/01_peaks.py:9",
+          "scripts/01_peaks.py:71",
+          "scripts/01_peaks.py:82",
+          "scripts/01_peaks.py:93",
           "scripts/40_oracle_nonlinloc.py:29",
-          "scripts/40_oracle_nonlinloc.py:151"
+          "scripts/40_oracle_nonlinloc.py:158"
         ]
       }
     },
@@ -188,42 +180,27 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/01_peaks.py:11",
-          "scripts/40_oracle_nonlinloc.py:32"
+          "scripts/01_peaks.py:12",
+          "scripts/40_oracle_nonlinloc.py:34"
         ],
-        "seis.locate.nonlinloc.io.read_control_inputs": [
-          "scripts/01_peaks.py:40",
-          "scripts/40_oracle_nonlinloc.py:85"
+        "seis.locate.nonlinloc.io.read_inputs": [
+          "scripts/01_peaks.py:39",
+          "scripts/40_oracle_nonlinloc.py:86"
         ],
         "seis.locate.nonlinloc.io.read_control": [
-          "scripts/01_peaks.py:41",
-          "scripts/01_peaks.py:56",
-          "scripts/40_oracle_nonlinloc.py:86",
-          "scripts/40_oracle_nonlinloc.py:91"
-        ],
-        "seis.locate.nonlinloc.io.read_obs_inputs": [
           "scripts/01_peaks.py:42",
-          "scripts/40_oracle_nonlinloc.py:87"
+          "scripts/40_oracle_nonlinloc.py:88"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62",
-          "scripts/40_oracle_nonlinloc.py:142"
+          "scripts/01_peaks.py:54",
+          "scripts/40_oracle_nonlinloc.py:147"
         ],
-        "seis.locate.nonlinloc.locate_arrays": [
-          "scripts/01_peaks.py:64",
+        "seis.locate.nonlinloc.locate": [
+          "scripts/01_peaks.py:58",
           "scripts/40_oracle_nonlinloc.py:103"
         ],
-        "seis.locate.nonlinloc.DROP_REASONS": [
-          "scripts/01_peaks.py:68",
-          "scripts/01_peaks.py:69"
-        ],
-        "seis.locate.nonlinloc.STATUS": [
-          "scripts/01_peaks.py:91",
-          "scripts/40_oracle_nonlinloc.py:146",
-          "scripts/40_oracle_nonlinloc.py:117"
-        ],
         "seis.locate.nonlinloc.io.read_hyp": [
-          "scripts/40_oracle_nonlinloc.py:74"
+          "scripts/40_oracle_nonlinloc.py:75"
         ]
       }
     },
@@ -244,42 +221,27 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/01_peaks.py:11",
-          "scripts/40_oracle_nonlinloc.py:32"
+          "scripts/01_peaks.py:12",
+          "scripts/40_oracle_nonlinloc.py:34"
         ],
-        "seis.locate.nonlinloc.io.read_control_inputs": [
-          "scripts/01_peaks.py:40",
-          "scripts/40_oracle_nonlinloc.py:85"
+        "seis.locate.nonlinloc.io.read_inputs": [
+          "scripts/01_peaks.py:39",
+          "scripts/40_oracle_nonlinloc.py:86"
         ],
         "seis.locate.nonlinloc.io.read_control": [
-          "scripts/01_peaks.py:41",
-          "scripts/01_peaks.py:56",
-          "scripts/40_oracle_nonlinloc.py:86",
-          "scripts/40_oracle_nonlinloc.py:91"
-        ],
-        "seis.locate.nonlinloc.io.read_obs_inputs": [
           "scripts/01_peaks.py:42",
-          "scripts/40_oracle_nonlinloc.py:87"
+          "scripts/40_oracle_nonlinloc.py:88"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62",
-          "scripts/40_oracle_nonlinloc.py:142"
+          "scripts/01_peaks.py:54",
+          "scripts/40_oracle_nonlinloc.py:147"
         ],
-        "seis.locate.nonlinloc.locate_arrays": [
-          "scripts/01_peaks.py:64",
+        "seis.locate.nonlinloc.locate": [
+          "scripts/01_peaks.py:58",
           "scripts/40_oracle_nonlinloc.py:103"
         ],
-        "seis.locate.nonlinloc.DROP_REASONS": [
-          "scripts/01_peaks.py:68",
-          "scripts/01_peaks.py:69"
-        ],
-        "seis.locate.nonlinloc.STATUS": [
-          "scripts/01_peaks.py:91",
-          "scripts/40_oracle_nonlinloc.py:146",
-          "scripts/40_oracle_nonlinloc.py:117"
-        ],
         "seis.locate.nonlinloc.io.read_hyp": [
-          "scripts/40_oracle_nonlinloc.py:74"
+          "scripts/40_oracle_nonlinloc.py:75"
         ]
       }
     },
@@ -299,70 +261,12 @@
       },
       "uses": {
         "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62",
-          "scripts/40_oracle_nonlinloc.py:142"
-        ]
-      }
-    },
-    {
-      "key": "sethian1996",
-      "type": "article",
-      "text": "Sethian, J. A. (1996). A Fast Marching Level Set Method for Monotonically Advancing Fronts. Proceedings of the National Academy of Sciences, 93(4), 1591–1595. https://doi.org/10.1073/pnas.93.4.1591",
-      "fields": {
-        "author": "Sethian, James A.",
-        "title": "A Fast Marching Level Set Method for Monotonically Advancing Fronts",
-        "journal": "Proceedings of the National Academy of Sciences",
-        "year": "1996",
-        "volume": "93",
-        "number": "4",
-        "pages": "1591--1595",
-        "doi": "10.1073/pnas.93.4.1591"
-      },
-      "uses": {
-        "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62",
-          "scripts/40_oracle_nonlinloc.py:142"
-        ]
-      }
-    },
-    {
-      "key": "fomel2009",
-      "type": "article",
-      "text": "Fomel, S., Luo, S., & Zhao, H. (2009). Fast Sweeping Method for the Factored Eikonal Equation. Journal of Computational Physics, 228(17), 6440–6455. https://doi.org/10.1016/j.jcp.2009.05.029",
-      "fields": {
-        "author": "Fomel, Sergey and Luo, Songting and Zhao, Hongkai",
-        "title": "Fast Sweeping Method for the Factored Eikonal Equation",
-        "journal": "Journal of Computational Physics",
-        "year": "2009",
-        "volume": "228",
-        "number": "17",
-        "pages": "6440--6455",
-        "doi": "10.1016/j.jcp.2009.05.029"
-      },
-      "uses": {
-        "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62",
-          "scripts/40_oracle_nonlinloc.py:142"
-        ]
-      }
-    },
-    {
-      "key": "treister2016",
-      "type": "article",
-      "text": "Treister, E., & Haber, E. (2016). A Fast Marching Algorithm for the Factored Eikonal Equation. Journal of Computational Physics, 324, 210–225. https://doi.org/10.1016/j.jcp.2016.08.012",
-      "fields": {
-        "author": "Treister, Eran and Haber, Eldad",
-        "title": "A Fast Marching Algorithm for the Factored Eikonal Equation",
-        "journal": "Journal of Computational Physics",
-        "year": "2016",
-        "volume": "324",
-        "pages": "210--225",
-        "doi": "10.1016/j.jcp.2016.08.012"
-      },
-      "uses": {
-        "seis.locate.nonlinloc.travel_time_grids": [
-          "scripts/01_peaks.py:62",
-          "scripts/40_oracle_nonlinloc.py:142"
+          "scripts/01_peaks.py:54",
+          "scripts/40_oracle_nonlinloc.py:147"
+        ],
+        "seis.locate.nonlinloc.locate": [
+          "scripts/01_peaks.py:58",
+          "scripts/40_oracle_nonlinloc.py:103"
         ]
       }
     },
@@ -379,8 +283,8 @@
         "pages": "159--170"
       },
       "uses": {
-        "seis.locate.nonlinloc.locate_arrays": [
-          "scripts/01_peaks.py:64",
+        "seis.locate.nonlinloc.locate": [
+          "scripts/01_peaks.py:58",
           "scripts/40_oracle_nonlinloc.py:103"
         ]
       }

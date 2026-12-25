@@ -7,7 +7,7 @@ from time import perf_counter
 
 import pandas as pd
 import seis
-from seis.pick import seisbench
+from seis import pick
 import seisbench.models as sbm
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -16,7 +16,7 @@ start = perf_counter()
 st = seis.spool(STUDY / "data/lahabra-pipeline/waveforms.mseed")
 channels = st.get_channels()
 model = sbm.PhaseNet.from_pretrained("original", version_str="2", update=False)
-picks = seisbench.pick(model, st, P_threshold=0.1, S_threshold=0.1, batch_size=128)
+picks = pick.model_pick(st, model, p_threshold=0.1, s_threshold=0.1)
 picks.to_csv(OUT / "picks.csv", index=False)
 pd.DataFrame(
     [

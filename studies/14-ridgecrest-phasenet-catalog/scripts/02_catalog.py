@@ -14,7 +14,6 @@ import seis
 import seis.io as sio
 import seis.associate.octo as octo
 import seis.locate.hypoinverse as hypo
-from seis.core import velocity
 
 STUDY = Path(__file__).resolve().parents[1]
 out = STUDY / "results"
@@ -47,7 +46,7 @@ bands = meta["bands"]
 picks = pd.read_csv(out / "picks.csv", keep_default_na=False, parse_dates=["time"])
 inv = seis.read_inventory(data / "stations.xml")
 scsn = []
-analyst = []
+network = []  # its picks: a few by analysts (manual), most automatic
 for event in seis.core.to_catalog(sio.read_events(data / "scsn_catalog.xml")):
     o = event.preferred_origin()
     if gps2dist_azimuth(o.latitude, o.longitude, 35.705, -117.504)[0] > 50000:
@@ -64,11 +63,12 @@ for event in seis.core.to_catalog(sio.read_events(data / "scsn_catalog.xml")):
     for p in event.picks:
         w = p.waveform_id
         if w.network_code == "CI" and w.station_code in bands:
-            analyst.append(
+            network.append(
                 dict(
                     time=pd.Timestamp(p.time.ns),
                     station=w.station_code,
                     phase_hint=p.phase_hint,
+                    manual=p.evaluation_mode == "manual",
                 )
             )
 osf = pd.read_csv(data / "osf/picks_gamma_window.csv", sep="\t")
@@ -140,8 +140,16 @@ def match_near(ref, test, window, max_km):
     return len(pairs)
 
 
+def manual_counts(result, phase):
+    """How many of the reference picks are an analyst's, and how many of those are matched."""
+    if "manual" not in result:  # the published PhaseNet picks
+        return {}
+    chosen = result[result.manual & (result.phase_hint.eq(phase) | (phase == "both"))]
+    return dict(manual=len(chosen), manual_matched=int(chosen.dt.notna().sum()))
+
+
 stats = []
-for name, ref in [("SCSN", pd.DataFrame(analyst)), ("OSF", osf)]:
+for name, ref in [("SCSN", pd.DataFrame(network)), ("OSF", osf)]:
     result = match(ref, picks, 0.5, ["station", "phase_hint"])
     for phase in ["P", "S", "both"]:
         errors = result.dt if phase == "both" else result.dt[result.phase_hint == phase]
@@ -155,6 +163,7 @@ for name, ref in [("SCSN", pd.DataFrame(analyst)), ("OSF", osf)]:
                 matched=errors.count(),
                 fraction=frac,
                 median_s=med,
+                **manual_counts(result, phase),
             )
         )
         if (name, phase) in [("SCSN", "P"), ("OSF", "both")]:
@@ -173,23 +182,23 @@ for name, ref in [("SCSN", pd.DataFrame(analyst)), ("OSF", osf)]:
                 med <= limit,
                 "Matched picks only",
             )
-pd.DataFrame(stats).to_csv(out / "pick_scores.csv", index=False)
+pd.DataFrame(stats).astype(dict(manual="Int64", manual_matched="Int64")).to_csv(out / "pick_scores.csv", index=False)
 
 start = perf_counter()
 events = octo.associate(
     picks,
     inv,
-    (6000.0, 6000.0 / 1.73),
-    depth_range=(0, 30000),
+    velocity_p=6000.0,
+    velocity_s=6000.0 / 1.73,
+    depth_max=30000,
     min_picks=8,
     min_p_picks=4,
     min_s_picks=2,
-    min_p_and_s_picks=2,
-)
+).catalog
 assoc = perf_counter()
 depth, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
-model = velocity.layered_model(depth, vp, vp / 1.73)
-located = hypo.locate(events, inv, model, use_catalog_trial=True)
+model = seis.LayeredModel(depth_min=depth, vp=vp, vs=vp / 1.73)
+located = hypo.locate(events, inv, model).catalog
 stop = perf_counter()
 
 
@@ -242,7 +251,7 @@ summary = dict(
         vp=6000,
         vp_vs=1.73,
         layer_steps_m=int(depth[1] - depth[0]),
-        minima=[8, 4, 2, 2],
+        minima=[8, 4, 2],
     ),
     paper_six_minutes=24,
     local=len(catalog),

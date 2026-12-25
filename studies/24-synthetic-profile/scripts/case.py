@@ -20,7 +20,7 @@ WORKERS = int(os.environ.get("WORKERS", min(8, os.cpu_count() or 1)))  # process
 
 # --- The truth: two sites ----------------------------------------------------------------------
 def _site(label, *rows):
-    names = ["top", "vp", "vs", "density", "qs"]
+    names = ["depth_min", "vp", "vs", "density", "qs"]
     return label, pd.DataFrame(rows, columns=names, dtype=float).assign(qp=lambda m: 2 * m.qs)
 
 
@@ -76,7 +76,7 @@ def layer_mean(site, tops, bottom, column="vs"):
     edges = np.r_[tops, bottom]
     z = np.linspace(edges[:-1], edges[1:], 1001)
     z = (z[1:] + z[:-1]) / 2
-    values = truth[column].to_numpy()[np.searchsorted(truth.top, z, side="right") - 1]
+    values = truth[column].to_numpy()[np.searchsorted(truth.depth_min, z, side="right") - 1]
     return 1 / (1 / values).mean(0)
 
 

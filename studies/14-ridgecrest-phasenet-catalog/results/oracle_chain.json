@@ -1,77 +1,77 @@
 {
   "seis": {
-    "local": 173,
-    "six_minutes": 21,
-    "above_sea_level": 20,
-    "within_radius": 157,
+    "local": 178,
+    "six_minutes": 22,
+    "above_sea_level": 16,
+    "within_radius": 160,
     "SCSN": {
       "matched": 31,
       "total": 32,
       "near_matched": 27,
       "farther_than_10km": 3,
       "median": {
-        "horizontal_km": 1.2953786266477334,
-        "depth_km": 1.786200676999345,
-        "dt": 0.145743232
+        "horizontal_km": 1.1715494871465952,
+        "depth_km": 1.9842603197145112,
+        "dt": 0.25536499199999996
       },
       "early": 2,
       "quartiles": {
         "horizontal_km": [
-          0.920748363367232,
-          1.2953786266477334,
-          3.894325172751686
+          0.7246179192661855,
+          1.1715494871465952,
+          2.9867888551480943
         ],
         "depth_km": [
-          0.7983910020871783,
-          1.786200676999345,
-          5.949774528399235
+          1.223220209392633,
+          1.9842603197145112,
+          6.466823449831739
         ],
         "dt": [
-          0.046161791999999986,
-          0.145743232,
-          0.48223379199999994
+          0.133125632,
+          0.25536499199999996,
+          0.551593408
         ]
       }
     },
     "GaMMA": {
-      "matched": 149,
+      "matched": 153,
       "total": 189,
-      "near_matched": 110,
-      "farther_than_10km": 39,
+      "near_matched": 108,
+      "farther_than_10km": 46,
       "median": {
-        "horizontal_km": 3.713092747917502,
-        "depth_km": 4.238429612220323,
-        "dt": 0.488463872
+        "horizontal_km": 4.166438423574354,
+        "depth_km": 4.01535593503353,
+        "dt": 0.43610048
       },
       "early": 21
     }
   },
   "oracles": {
-    "local": 173,
-    "six_minutes": 21,
-    "above_sea_level": 21,
-    "within_radius": 157,
+    "local": 178,
+    "six_minutes": 22,
+    "above_sea_level": 22,
+    "within_radius": 159,
     "SCSN": {
       "matched": 31,
       "total": 32,
       "near_matched": 27,
       "farther_than_10km": 3,
       "median": {
-        "horizontal_km": 1.289165403044866,
+        "horizontal_km": 1.3316655490634373,
         "depth_km": 1.9,
         "dt": 0.15
       },
       "early": 2,
       "quartiles": {
         "horizontal_km": [
-          0.894750509890751,
-          1.289165403044866,
+          0.9001483184939348,
+          1.3316655490634373,
           3.890613554142718
         ],
         "depth_km": [
           0.8800000000000001,
           1.9,
-          5.97
+          5.965
         ],
         "dt": [
           0.04500000000000002,
@@ -81,20 +81,28 @@
       }
     },
     "GaMMA": {
-      "matched": 149,
+      "matched": 152,
       "total": 189,
-      "near_matched": 109,
-      "farther_than_10km": 40,
+      "near_matched": 105,
+      "farther_than_10km": 48,
       "median": {
-        "horizontal_km": 3.757850287798172,
-        "depth_km": 4.244440000000001,
-        "dt": 0.488
+        "horizontal_km": 4.024272320802752,
+        "depth_km": 4.5080345,
+        "dt": 0.5465
       },
       "early": 21
     }
   },
-  "oracle_events": 201,
-  "oracle_hypoinverse_located": 201,
+  "oracle_events": 206,
+  "reading_order": {
+    "events": 206,
+    "same_headers": 206,
+    "same_readings": 206,
+    "same_order": 0,
+    "other_depths": 31,
+    "largest_depth_difference_m": 2300.0
+  },
+  "oracle_hypoinverse_located": 206,
   "acceptance": [
     {
       "criterion": "SCSN pick recall",
@@ -103,7 +111,7 @@
       "seis_verdict": "met",
       "oracles": 0.8328358208955224,
       "oracles_verdict": "met",
-      "basis": "the picks are identical"
+      "basis": "the picks are the same"
     },
     {
       "criterion": "SCSN median |Δt|",
@@ -112,7 +120,7 @@
       "seis_verdict": "met",
       "oracles": 0.018299837,
       "oracles_verdict": "met",
-      "basis": "the picks are identical"
+      "basis": "the picks are the same"
     },
     {
       "criterion": "OSF pick recall",
@@ -121,7 +129,7 @@
       "seis_verdict": "missed",
       "oracles": 0.799957255823894,
       "oracles_verdict": "missed",
-      "basis": "the picks are identical"
+      "basis": "the picks are the same"
     },
     {
       "criterion": "OSF median |Δt|",
@@ -130,7 +138,7 @@
       "seis_verdict": "met",
       "oracles": 0.011700162999999986,
       "oracles_verdict": "met",
-      "basis": "the picks are identical"
+      "basis": "the picks are the same"
     },
     {
       "criterion": "SCSN event recall",
@@ -144,25 +152,25 @@
     {
       "criterion": "GaMMA event recall",
       "limit": "≥0.61",
-      "seis": 0.7883597883597884,
+      "seis": 0.8095238095238095,
       "seis_verdict": "met",
-      "oracles": 0.7883597883597884,
+      "oracles": 0.8042328042328042,
       "oracles_verdict": "met",
       "basis": "scored on the chain's catalog"
     },
     {
       "criterion": "Median absolute horizontal_km",
       "limit": "≤2.6 km",
-      "seis": 1.2953786266477334,
+      "seis": 1.1715494871465952,
       "seis_verdict": "met",
-      "oracles": 1.289165403044866,
+      "oracles": 1.3316655490634373,
       "oracles_verdict": "met",
       "basis": "scored on the chain's catalog"
     },
     {
       "criterion": "Median absolute depth_km",
       "limit": "≤6.35 km",
-      "seis": 1.786200676999345,
+      "seis": 1.9842603197145112,
       "seis_verdict": "met",
       "oracles": 1.9,
       "oracles_verdict": "met",
@@ -171,7 +179,7 @@
     {
       "criterion": "Median absolute dt",
       "limit": "≤0.68 s",
-      "seis": 0.145743232,
+      "seis": 0.25536499199999996,
       "seis_verdict": "met",
       "oracles": 0.15,
       "oracles_verdict": "met",
@@ -198,9 +206,9 @@
     {
       "criterion": "GaMMA event recall within 2 s and 10 km",
       "limit": "≥0.61",
-      "seis": 0.582010582010582,
+      "seis": 0.5714285714285714,
       "seis_verdict": "missed",
-      "oracles": 0.5767195767195767,
+      "oracles": 0.5555555555555556,
       "oracles_verdict": "missed",
       "basis": "scored on the chain's catalog"
     }

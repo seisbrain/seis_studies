@@ -11,7 +11,8 @@ and stations all round (case.FEWEST_PICKS, case.WIDEST_GAP) go into `invert_velo
     wide      from one velocity only: uncertainties of 30 % in place of the default 10 %
     half 1, 2 two halves of the events, drawn at random (3D earth and good first model only, as those below)
     west, east two halves by place
-    tops      top_uncertainty=1000: the tops of the layers may be off by 1 km
+    higher    all tops of layers but the first 1 km higher, as the guide says, and
+    deeper    1 km deeper
     all       all events, also those outside the network and with few picks
 
 Writes results/models.csv (a row for each layer), results/runs.csv (a row for each run),
@@ -35,7 +36,6 @@ from synthetic import errors  # noqa: E402
 STUDY = Path(__file__).resolve().parents[1]
 events = pd.read_csv(STUDY / "results" / "events.csv")
 stations = pd.read_csv(STUDY / "results" / "stations.csv")
-true_vp, true_vs = case.mean_by_depth()
 KEEP = ["depth", "vp", "vp_uncertainty", "vp_spread", "vp_resolution", "vs", "vs_uncertainty", "vs_spread", "vs_resolution"]
 
 models, runs, delays, places, fits = [], [], [], [], []
@@ -43,11 +43,13 @@ models, runs, delays, places, fits = [], [], [], [], []
 
 def one(catalog, first, key, **options):
     """One run of the inversion; its tables are kept under `key`."""
-    model, late, out, fit, row = running.invert(catalog, stations, first, **options)
+    found, row = running.invert(catalog, stations, first, **options)
+    model = found.layers.rename(columns={"depth_min": "depth"})
+    true_vp, true_vs = case.mean_by_depth(model.depth.to_numpy())
     models.append(model[KEEP].assign(true_vp=true_vp, true_vs=true_vs, **key))
-    delays.append(late.assign(**key))
+    delays.append(found.delays.assign(**key))
     runs.append(key | row)
-    return out, fit
+    return found
 
 
 for earth in ("layers", "3d"):
@@ -56,16 +58,17 @@ for earth in ("layers", "3d"):
         picks = running.tables(running.read_picks(earth, draw), events.event[events.use == "catalog"])
         for name, (_, vp, vs) in case.first_models().items():
             first = running.layers(vp, vs)
-            located, _ = running.quietly(running.hypo.locate, picks, stations, first)
+            located = running.quietly(running.hypo.locate, picks, stations, first)[0].catalog
             taken = located.select(running.chosen(located))
             key = dict(earth=earth, draw=draw, first=name)
-            out, fit = one(taken, first, key | dict(run="default"))
-            places += [running.origins(c).assign(when=when, **key) for when, c in (("before", taken), ("after", out))]
+            found = one(taken, first, key | dict(run="default"))
+            places += [running.origins(c).assign(when=when, **key) for when, c in (("before", taken), ("after", found.catalog))]
+            fit = found.fit
             fits.append(fit[["event_id", "station", "phase", "residual", "uncertainty"]].assign(**key))
             one(taken, first, key | dict(run="held"), vp_uncertainty=0.0, vs_uncertainty=0.0)
             wrong = fit.pick_id[fit.residual.abs() > case.WRONG_PICK]
-            out, _ = one(taken.replace(picks=taken.picks[~taken.picks.resource_id.isin(wrong)]), first, key | dict(run="clean"))
-            places.append(running.origins(out).assign(when="clean", **key))
+            found = one(taken.replace(picks=taken.picks[~taken.picks.resource_id.isin(wrong)]), first, key | dict(run="clean"))
+            places.append(running.origins(found.catalog).assign(when="clean", **key))
             if name == "one":
                 one(taken, first, key | dict(run="wide"), vp_uncertainty=0.3 * vp, vs_uncertainty=0.3 * vs)
             if name == "good" and earth == "3d":
@@ -76,7 +79,8 @@ for earth in ("layers", "3d"):
                 west = o.longitude < o.longitude.median()
                 one(taken.select(o.event[west]), first, key | dict(run="west"))
                 one(taken.select(o.event[~west]), first, key | dict(run="east"))
-                one(taken, first, key | dict(run="tops"), top_uncertainty=1000.0)
+                for run, move in (("higher", -1000.0), ("deeper", 1000.0)):
+                    one(taken, first.replace(depth_min=case.TOPS + move * (case.TOPS > 0)), key | dict(run=run))
                 one(located, first, key | dict(run="all"))
         print(f"{earth} {draw}: {time.time() - began:.0f} s", flush=True)
 

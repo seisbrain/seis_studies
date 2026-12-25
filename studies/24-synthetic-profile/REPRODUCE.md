@@ -2,19 +2,19 @@
 
 These are the scripts and the environment record of the case study at https://seisbrain.github.io/seis_studies/studies/24-synthetic-profile/. The scripts make all data.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 7b33ba50f331f06ae796c0f90014bcf1226708f7; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@7b33ba50f331f06ae796c0f90014bcf1226708f7" matplotlib scipy
+   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" matplotlib scipy
    ```
 
 2. Build the original programs, which also make the records, from the seis sources at the same commit, which vendor them (this needs CMake, Ninja, gfortran and a C compiler):
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src checkout 7b33ba50f331f06ae796c0f90014bcf1226708f7
+   git -C seis-src checkout e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c
    SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    ```
