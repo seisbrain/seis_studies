@@ -21,9 +21,9 @@ $PY scripts/06_figures.py         # fig/
 
 # The oracles: the original programs on the first draw. SEIS_BIN_DIR is the folder of the programs
 # that seis's scripts/build_reference.sh builds; SEIS_SOURCE is that seis checkout, whose
-# Hypoinverse 39_ builds in double precision, an experiment (REPRODUCE.md).
-bash scripts/39_build_hyp2000_double.sh  # build/hyp2000-double/
-$PY scripts/40_oracles.py         # results/oracle_{events,summary,shares,starts}.csv
+# Hypoinverse 39_ builds in double precision, two experiments (REPRODUCE.md).
+bash scripts/39_build_hyp2000_double.sh  # build/hyp2000-{double,exact}/
+$PY scripts/40_oracles.py         # results/oracle_{events,summary,shares}.csv
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
