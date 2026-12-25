@@ -33,7 +33,7 @@ These are the scripts, data sources and environment record of the case study at 
    bash scripts/run_all.sh
    ```
 
-   It writes `results/`, `fig/` and a new `environment.json`. A small run with the hammer alone: `SOURCES=hammer_p bash scripts/run_all.sh`.
+   It writes `results/`, `fig/` and a new `environment.json`. A small run with the hammer alone: `SOURCES=hammer_p bash scripts/run_all.sh`. It still downloads all the files.
 
 ## Licences
 
