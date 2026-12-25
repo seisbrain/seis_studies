@@ -28,7 +28,7 @@ def _model(site):
     lines = ["MODEL.01", site, "ISOTROPIC", "KGS", "FLAT EARTH", "1-D", "CONSTANT VELOCITY",
              "LINE08", "LINE09", "LINE10", "LINE11", "H VP VS RHO QP QS ETAP ETAS FREFP FREFS"]
     f = case.REFERENCE_FREQUENCY
-    for h, r in zip(np.r_[np.diff(m.top), 0] / 1e3, m.itertuples()):
+    for h, r in zip(np.r_[np.diff(m.depth_min), 0] / 1e3, m.itertuples()):
         lines.append(f"{h:.6f} {r.vp / 1e3:.6f} {r.vs / 1e3:.6f} {r.density / 1e3:.6f} {r.qp} {r.qs} 0 0 {f} {f}")
     return "\n".join(lines) + "\n"
 
@@ -91,7 +91,7 @@ def curve(site, periods, n_modes=1, of="phase"):
             table = surface.dispersion(m, [period], n_modes=n_modes, velocity_step=STEP)
         else:
             table = surface.sensitivity(m, [period], n_modes=n_modes, velocity_step=STEP)
-            table = table[(table.velocity_type == of) & (table.depth == 0)]
+            table = table[(table.velocity_type == of) & (table.depth_min == 0)]
         out[table["mode"], k] = table.velocity
     return out
 

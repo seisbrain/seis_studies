@@ -108,17 +108,16 @@ def by_hypoinverse(model, catalog, table):
             for rows in out.values():
                 rows.append(running.origins(one))
             continue
-        tops = np.r_[0.0, model.depth.to_numpy()[1:] + datum]
-        cut = running.velocity.layered_model(tops, model.vp.to_numpy(), model.vs.to_numpy())
+        cut = model.replace(depth_min=np.r_[0.0, case.TOPS[1:] + datum])
         with tempfile.TemporaryDirectory() as folder:
             work, again = Path(folder) / "single", Path(folder) / "double"
             out["original"].append(original(one, cut, work, os.environ["SEIS_BIN_DIR"]))
             out["double"].append(original(one, cut, again, DOUBLE))
             for name in ("seis.sta", "seis.phs", "seis_p.crh", "seis_s.crh"):
                 assert (work / name).read_bytes() == (again / name).read_bytes(), name
-            read, sites, _ = running.hypo.io.read_inputs(work / "seis.sta", work / "seis.phs")
-            legacy = running.hypo.legacy.locate(read, sites, work / "seis_p.crh", s_velocity_model=work / "seis_s.crh")
-            out["files"].append(running.origins(legacy).assign(event=event))
+            read = running.hypo.io.read_inputs(work / "seis.sta", work / "seis.phs")
+            legacy = running.hypo.legacy.locate(**read, velocity_model=work / "seis_p.crh", s_velocity_model=work / "seis_s.crh")
+            out["files"].append(running.origins(legacy.catalog).assign(event=event))
             if not differences("hypoinverse", out["files"][-1], out["double"][-1]).within.all():
                 found = []
                 for k in range(NUDGES):
@@ -136,19 +135,20 @@ def by_hypoinverse(model, catalog, table):
 def steps(program, model, delays):
     """{step: (seis's origins, the original's)}."""
     if program == "hypoinverse":
-        mine = running.hypo.locate(picks, stations, model, delays=delays)
+        mine = running.hypo.locate(picks, stations, model, delays=delays).catalog
         theirs, others = by_hypoinverse(model, without(delays), running.hypo.origin_table(mine))
         return {"as run": (running.origins(mine), theirs), **others}
     mine = running.locate_with(program, picks, stations, running.input_of(program, stations, model), delays)
     shifted = without(delays)
     with tempfile.TemporaryDirectory() as folder:
         theirs = running.origins(to_tables(original_nonlinloc.locate(shifted, stations, model, workdir=folder)))
-        _, _, options = running.nll.io.read_inputs(Path(folder) / "nll_P.in", root=folder)
-        search = {k: options["settings"][k] for k in ("projection", "search_grid")}
+        settings = running.nll.io.read_inputs(Path(folder) / "nll_P.in", root=folder)["settings"]
+        search = {k: settings[k] for k in ("projection", "search_grid")}
         grids = [g for f in sorted((Path(folder) / "time").glob("*.time.hdr")) for g in sio.read_grid(f)]
-        same = running.nll.locate(shifted, stations, model, settings=search)
+        same = running.nll.locate(shifted, stations, model, settings=search).catalog
         fine = shifted.replace(picks=shifted.picks.assign(time=shifted.picks.time.dt.round("100us")))
-        times, rounded = (running.nll.locate(c, stations, grids=grids, settings={"search_grid": search["search_grid"]}) for c in (shifted, fine))
+        times, rounded = (running.nll.locate(c, stations, grids=grids, settings={"search_grid": search["search_grid"]}).catalog
+                          for c in (shifted, fine))
         return {"as run": (mine, theirs), "search": (running.origins(same), theirs), "times": (running.origins(times), theirs),
                 "rounded": (running.origins(rounded), theirs)}
 

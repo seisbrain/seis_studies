@@ -46,7 +46,7 @@ def from_noise(site, kind, draw):
         curve, said = measuring.caught(lambda: measuring.curve_from_line(line))
         found.append(("line", minutes, curve, said))
         if model is None and len(curve):  # the best that this user has: from the longest record
-            model = measuring.caught(lambda: measuring.inverted(curve, measuring.start_model(curve, "third")))[0]
+            model = measuring.caught(lambda: measuring.inverted(curve, measuring.start_model(curve, "third")))[0].model
         if model is not None:
             found.append(("pair", minutes, *measuring.caught(lambda: measuring.curves_from_pair(pair, model))))
     ends = [measuring.caught(lambda: measuring.wf.stack(measuring.seis.spool([h[0][i] for h in hours]))[0].data)[0] for i in (0, 1)]

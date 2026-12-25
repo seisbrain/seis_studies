@@ -26,8 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import measuring  # noqa: E402
 import waves  # noqa: E402
+import seis  # noqa: E402
 from seis import surface  # noqa: E402
-from seis.core import velocity  # noqa: E402
+from seis.core import earth  # noqa: E402
 from seis.surface import _measurement  # noqa: E402  (private: for one experiment, see `any_envelope`)
 from seis.test.reference import surface as cps  # noqa: E402
 
@@ -147,14 +148,14 @@ def models():
     rows = []
     for (site, way, start), t in layers.groupby(["site", "way", "start"], sort=False):
         # (without the half-space, which the study does not judge: the last layer goes on for ever)
-        vp = velocity.vp_from_vs(t.vs.to_numpy())
-        model = velocity.layered_model(t.top.to_numpy(), vp, t.vs.to_numpy(), density=velocity.density_from_vp(vp))
+        vp = earth.vp_from_vs(t.vs)
+        model = seis.LayeredModel(depth_min=t.top, vp=vp, vs=t.vs, density=earth.density_from_vp(vp))
         waves_ = 2 * t.bottom.max()
         periods = np.geomspace(max(0.02, 2 * t.bottom.iloc[0] / t.vs.iloc[0]), waves_ / t.vs.iloc[-1], 30)
         ours = surface.dispersion(model, periods).query("velocity_type == 'phase' and mode == 0")
         # srfdis96 looks for the modes in steps of 5 m/s and misses two that lie within one step
         # (seis's PORTING.md): so once more with steps of 0.25 m/s
-        usual, fine = (cps.dispersion(model.rename(columns={"depth": "top"}), periods, velocity_step=step).query("mode == 0")
+        usual, fine = (cps.dispersion(model.to_frame(), periods, velocity_step=step).query("mode == 0")
                        for step in (5.0, 0.25))
         both = ours[["period", "velocity"]].merge(usual[["period", "velocity"]], on="period", suffixes=("", "_original")).merge(
             fine[["period", "velocity"]].rename(columns={"velocity": "fine"}), on="period")
@@ -191,8 +192,10 @@ def main():
     for name, program in (("original", "srfdis96"), ("original_fine_steps", "srfdis96, fine steps")):
         off = 100 * (model.seis / model[name] - 1).abs()
         rows.append(dict(part="models", site="both", of="profiles found", program=program, compared="seis's curve of the same layers",
-                         values=len(off), median=off.median(), largest=off.max(), beyond_a_thousandth_percent=int((off > 0.001).sum())))
-    out = pd.DataFrame(rows).astype({c: "Int64" for c in ("within_5_percent", "within_5_percent_of_a_higher_mode", "beyond_a_thousandth_percent")})
+                         values=int(off.notna().sum()), median=off.median(), largest=off.max(),
+                         beyond_a_thousandth_percent=int((off > 0.001).sum()), without_a_mode_in_seis=int(model.seis.isna().sum())))
+    out = pd.DataFrame(rows).astype({c: "Int64" for c in ("within_5_percent", "within_5_percent_of_a_higher_mode", "beyond_a_thousandth_percent",
+                                                         "without_a_mode_in_seis")})
     out.round(4).to_csv(RESULTS / "oracle_summary.csv", index=False)
     print(out.round(3).to_string(index=False))
 

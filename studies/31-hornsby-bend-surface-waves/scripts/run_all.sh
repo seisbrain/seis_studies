@@ -14,7 +14,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=1e99bfe49926b8dd5e358d983ac52949eb7a425a  # the seis that is installed
+SEIS_COMMIT=e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c  # the seis that is installed
 mkdir -p data results fig
 
 $PY scripts/01_fetch.py         # data/hornsby-bend/*.su (368 MB; files that are there stay)

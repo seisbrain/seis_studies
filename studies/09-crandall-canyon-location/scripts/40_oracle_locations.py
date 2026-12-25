@@ -8,16 +8,18 @@ inputs seis's run used, a like-for-like check:
 
 - Hypoinverse (hyp2000): seis's reference wrapper (seis.test.reference.hypoinverse, the module
   seis's own oracle tests use) writes the station, crust and phase files and the command file from
-  the same catalog, inventory and model, with the study's settings (trial depth 5 km, depth free,
-  no catalog trial), runs hyp2000 and reads its archive back with seis's code.
-- NonLinLoc: the arrays seis's `nll.locate` passed to its locator (station labels, phases, times,
-  errors, events) are captured during the study's call and written as an NLLOC_OBS file; the
-  control file sets seis's projection, its travel-time grid geometry, layers and stations
+  the same catalog and inventory, with the study's settings (trial depth 5 km, depth free, start
+  below the earliest station), runs hyp2000 and reads its archive back with seis's code. It hangs
+  a model from the station datum of an event, while seis reads its depths below sea level, so each
+  event has the study's layers from its own datum down.
+- NonLinLoc: `nll.io.write_obs` writes the picks as `nll.locate` uses them as an NLLOC_OBS file;
+  the control file sets seis's projection, its travel-time grid geometry, layers and stations
   (Vel2Grid, Grid2Time with Podvin-Lecomte, P and S), its search grid and its defaults
   (oct-tree, EDT_OT_WT, LOCGAU, LOCGAU2...). seis's locator is also run on Grid2Time's grids.
 
 Writes results/oracle_locations.csv (per program, picks, event and comparison) and
-results/oracle_locations.json.
+results/oracle_locations.json; results/oracle_start_depths.csv has the original from trial depths up
+to 100 m away, to show how much its own results move.
 """
 
 from pathlib import Path
@@ -34,9 +36,9 @@ import pandas as pd
 import obsplus
 import obspy
 from obspy.geodetics import degrees2kilometers, gps2dist_azimuth
+import seis
 from seis import core
 from seis.core import grid as G
-from seis.core import velocity
 import seis.io as sio
 import seis.locate.hypoinverse as hypo
 import seis.locate.nonlinloc as nll
@@ -81,8 +83,9 @@ for e in cat:
 tops = np.array([0, 100, 360, 2040, 2480, 3880, 4140, 30700, 45000])
 vp = np.array([3500, 4000, 4300, 4400, 4840, 5810, 6200, 6800, 7900])
 vs = np.array([1780, 2040, 2190, 2530, 2780, 3340, 3560, 3910, 4540])
-model = velocity.layered_model(tops - 3100, vp, vs)
-grids = nll.travel_time_grids(inv, model, top=-3100, max_depth=40000, grid_spacing=500, max_distance=600000)
+model = seis.LayeredModel(depth_min=tops - 3100, vp=vp, vs=vs)
+grids = nll.travel_time_grids(inv, model, depth_min=-3100, depth_max=40000, grid_spacing=500, margin=200000)
+projection = G.projection_of(grids[0])
 reference = pd.read_csv(OUT / "reference.csv", index_col="event_id")
 paper = pd.read_csv(OUT / "pechmann.csv").set_index("solution").loc["Double difference"]
 study = pd.read_csv(OUT / "locations.csv")
@@ -179,56 +182,41 @@ def first_arrival(r, zs, zr, tops, v):
     return best
 
 
-# --- NonLinLoc: capture the arrays seis's locate hands to its locator --------------------------
-captured = {}
-_locate = nll_core._locate
+def from_datum(datum):
+    """The study's layers from the station datum (m above sea level) down."""
+    k = np.searchsorted(tops - 3100, -datum, side="right") - 1
+    return seis.LayeredModel(depth_min=np.r_[-datum, tops[k + 1:] - 3100], vp=vp[k:], vs=vs[k:])
 
 
-def capture(*args, **kwargs):
-    captured["args"], captured["kwargs"] = args, kwargs
-    return _locate(*args, **kwargs)
-
-
-def seis_nonlinloc(phases):
-    nll_core._locate = capture
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            out = nll.locate(blind(phases), inv, grids=grids, search_grid=SEARCH)
-    finally:
-        nll_core._locate = _locate
-    return out, dict(captured)
-
-
-def control(projection, geometry, stations, search, params, phase=None):
+def control(stations, phase):
     """An NLLoc control file with seis's settings (and Grid2Time's for `phase`)."""
-    (_, z0), (dx, _), (ny, nz) = geometry
-    shape, origin, spacing = search
-    nx_, ny_, nz_ = shape
-    oct_ = params["octree"]
+    (_, z0), (dx, _), (ny, nz) = G.geometry(grids[0])
+    (nx_, ny_, nz_), origin, spacing = SEARCH
+    s = nll.SETTINGS
+    cells = " ".join(map(str, s["init_num_cells"]))
     lines = [
-        f"CONTROL 1 {params['seed']}",
+        f"CONTROL 1 {s['seed']}",
         f"TRANS {projection.trans}",
         "VGOUT ./model/layer", "VGTYPE P", "VGTYPE S",
         f"VGGRID 2 {ny} {nz} 0.0 0.0 {z0 / 1000:.4f} {dx / 1000} {dx / 1000} {dx / 1000} SLOW_LEN",
         *_layer_lines(model, z0 / 1000),
-        f"GTFILES ./model/layer ./time/layer {phase or 'P'}",
+        f"GTFILES ./model/layer ./time/layer {phase}",
         "GTMODE GRID2D ANGLES_YES",
         *(f"GTSRCE {label} LATLON {lat:.6f} {lon:.6f} {depth / 1000:.4f} {elev / 1000:.4f}"
           for label, (lat, lon, elev, depth) in stations.items()),
         "GT_PLFD 1.0e-3 0",
         "LOCSIG seis_studies oracle",
         "LOCFILES ./seis.obs NLLOC_OBS ./time/layer ./loc/seis",
-        "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2 FILENAME_PUBLIC_ID",
-        f"LOCSEARCH OCT {oct_[0]} {oct_[1]} {oct_[2]} {oct_[3] / 1000} {oct_[4]} {params['n_samples']} 0 {int(oct_[5])}",
+        "LOCHYPOUT SAVE_NLLOC_ALL NLL_FORMAT_VER_2",
+        f"LOCSEARCH OCT {cells} {s['min_node_size'] / 1000} {s['max_num_nodes']} {s['num_scatter']} 0 "
+        f"{int(s['stop_on_min_node_size'])}",
         f"LOCGRID {nx_} {ny_} {nz_} {origin[0] / 1000} {origin[1] / 1000} {origin[2] / 1000} "
         f"{spacing[0] / 1000} {spacing[1] / 1000} {spacing[2] / 1000} PROB_DENSITY SAVE",
-        f"LOCMETH {params['method']} {min(params['max_station_grid_distance'] / 1000, 9999.0)} {params['min_picks']} -1 "
-        f"{params['min_s_picks'] or -1} -1 6 {params['min_station_grid_distance'] / 1000 or -1.0} {int(params['duplicates'] == 'reject')}",
-        f"LOCGAU {params['sigma_time']} {params['correlation_length'] / 1000}",
-        "LOCGAU2 {} {} {}".format(*params["gau2"]),
-        *(f"LOCPHASEID {p} {' '.join(ids)}" for p, ids in params["phase_ids"]),
-        "LOCQUAL2ERR {} {} {} {} {}".format(*params["qual2err"]),
+        f"LOCMETH {s['method']} 9999.0 4 -1 -1 -1 6 -1.0 1",
+        f"LOCGAU {s['sigma_time']} {s['corr_len'] / 1000}",
+        "LOCGAU2 0.02 0.05 2.0",
+        *(f"LOCPHASEID {p} {' '.join(ids)}" for p, ids in s["phase_ids"]),
+        "LOCQUAL2ERR 0.1 0.5 1.0 2.0 99999.9",
         "LOCANGLES ANGLES_YES 5",
     ]
     return "\n".join(lines) + "\n"
@@ -241,34 +229,28 @@ def run(work, program, ctl="nll.in"):
     return proc.stdout
 
 
-def run_nonlinloc(tmp, phases, call):
-    """Vel2Grid, Grid2Time (P and S) and NLLoc on seis's inputs; returns the work folder."""
-    args, kwargs = call["args"], call["kwargs"]
-    labels, phase, times, errors, offsets, _grids, search = args[:7]
-    params = {k: v for k, v in kwargs.items() if k not in ("weight", "instrument", "random_stream", "projection")}
-    params = dict(nll.DEFAULTS) | params
+def run_nonlinloc(tmp, phases):
+    """Vel2Grid, Grid2Time (P and S) and NLLoc on seis's inputs; returns the work folder and the picks."""
     work = Path(tmp) / f"nll-{phases}"
     for d in ("model", "time", "loc"):
         (work / d).mkdir(parents=True)
+    nll.io.write_obs(blind(phases), inv, work / "seis.obs")
+    obs = nll.io.read_obs(work / "seis.obs")
     channels = core.channel_table(inv)
     stations = {}
-    for label in dict.fromkeys(labels):
+    for label in dict.fromkeys(obs["station"]):
         net, sta, loc = label.split("_")
         c = channels[(channels.network == net) & (channels.station == sta)
                      & (channels.location == ("" if loc == "--" else loc))].iloc[0]
         stations[label] = (c.latitude, c.longitude, c.elevation, c.depth)
-    geometry = nll_core.geometry(grids[0])
-    projection = kwargs["projection"]
     for ph in ("P", "S"):
-        (work / f"nll_{ph}.in").write_text(control(projection, geometry, stations, search, params, ph))
+        (work / f"nll_{ph}.in").write_text(control(stations, ph))
     run(work, "Vel2Grid", "nll_P.in")
     for ph in ("P", "S"):
         run(work, "Grid2Time", f"nll_{ph}.in")
-    nll.io.write_obs(labels, phase, times, errors, offsets, work / "seis.obs",
-                     public_id=[str(i + 1) for i in range(len(offsets) - 1)])
     shutil.copy(work / "nll_P.in", work / "nll.in")
     run(work, "NLLoc")
-    return work, labels, phase, times, errors, offsets, search, params
+    return work, obs
 
 
 def nlloc_events(work):
@@ -276,7 +258,7 @@ def nlloc_events(work):
     for path in (work / "loc").glob("seis.*.grid0.loc.hyp"):
         if ".sum." not in path.name:
             (h,) = nll.io.read_hyp(path)
-            out[int(h["text"]["PUBLIC_ID"]) - 1] = h
+            out[h["text"]["PUBLIC_ID"]] = h
     return out
 
 
@@ -285,15 +267,14 @@ def by_station(some):
     return {(g.attrs["station"], g.attrs["phase"]): g for g in some}
 
 
-def compare_grids(work, original_grids, projection):
+def compare_grids(work, original_grids):
     """seis's model and time grids against Vel2Grid's and Grid2Time's, and both against exact times
     near each station."""
     out = {"model": {}}
-    geometry = nll_core.geometry(grids[0])
-    (_, z0), (dx, _), (ny, nz) = geometry
+    (_, z0), (dx, _), (ny, nz) = G.geometry(grids[0])
     for ph in ("P", "S"):
         theirs = np.asarray(sio.read_grid(work / "model" / f"layer.{ph}.mod.hdr")[0].data, float)
-        mine = np.asarray(nll_core._nll.vel2grid(nll_core._layers(model, z0), [2, ny, nz], [0.0, 0.0, z0], [dx] * 3,
+        mine = np.asarray(nll_core._nll.vel2grid(nll_core._layer_rows(model, z0), [2, ny, nz], [0.0, 0.0, z0], [dx] * 3,
                                                  wave=ph)).reshape(theirs.shape)
         out["model"][ph] = dict(nodes=int(mine.size), largest_rel=float((np.abs(mine - theirs) / theirs).max()))
     tops_ = (tops - 3100).astype(float)
@@ -340,64 +321,79 @@ def compare_grids(work, original_grids, projection):
 
 
 # --- Runs -----------------------------------------------------------------------------------------
-rows, arrivals, pick_times, report = [], [], [], {"hypoinverse": {}, "nonlinloc": {}}
+START_DEPTHS = (4900, 4950, 4990, 5000, 5010, 5050, 5100)
+rows, arrivals, pick_times, starts, report = [], [], [], [], {"hypoinverse": {}, "nonlinloc": {}}
 ids = list(selected)
 with tempfile.TemporaryDirectory() as tmp:
     for phases in ("P", "PS"):
         # Hypoinverse: seis as the study ran it, and the original through the reference wrapper
-        settings = dict(use_catalog_trial=False, fix_depth=False, trial_depth=5000)
+        settings = dict(start_from="station", trial_depth=5000)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            seis_h = hypo.locate(blind(phases), inv, model, **settings)
+            seis_h = hypo.locate(blind(phases), inv, model, **settings).catalog
             check_study("Hypoinverse", phases, catalog_rows("Hypoinverse", phases, seis_h))
-            legacy_h = hypo.locate(blind(phases), inv, model, legacy_hypoinverse141=True, **settings)
-            wd = Path(tmp) / f"hyp-{phases}"
-            wd.mkdir()
-            orig_h = hypoinverse_locate(blind(phases), inv, model, workdir=wd, **settings)
-            if O0:  # the same run with hyp2000 built at -O0: the same files?
-                os.environ["SEIS_BIN_DIR"] = str(O0)
-                (Path(tmp) / f"hyp0-{phases}").mkdir()
-                hypoinverse_locate(blind(phases), inv, model, workdir=Path(tmp) / f"hyp0-{phases}", **settings)
-                os.environ["SEIS_BIN_DIR"] = str(BIN)
-                report["hypoinverse"].setdefault("O0_build", {})[phases] = {
-                    f: filecmp.cmp(wd / f, Path(tmp) / f"hyp0-{phases}" / f, shallow=False)
-                    for f in ("seis.arc", "seis.sum", "seis.prt")}
+            datum = hypo.origin_table(seis_h).set_index("event_id").depth_datum
+            legacy_h, orig_h = obspy.Catalog(), obspy.Catalog()
+            for n, event in enumerate(blind(phases)):
+                one, layers = obspy.Catalog([event]), from_datum(datum[str(event.resource_id)])
+                legacy_h += hypo.legacy.locate(one, inv, layers, **settings).catalog
+                wd = Path(tmp) / f"hyp-{phases}-{n}"
+                wd.mkdir()
+                orig_h += hypoinverse_locate(one, inv, layers, workdir=wd, **settings)
+                # the original's own spread: the same event from trial depths up to 100 m away
+                for trial in START_DEPTHS:
+                    wd1 = wd / str(trial)
+                    wd1.mkdir()
+                    o = hypo.origin_table(hypoinverse_locate(one, inv, layers, workdir=wd1, start_from="station",
+                                                             trial_depth=trial)).iloc[0]
+                    starts.append(dict(phases=phases, event_id=str(event.resource_id), trial_depth=trial, latitude=o.latitude,
+                                       longitude=o.longitude, depth=o.depth, depth_datum=o.depth_datum, remark=o.remark))
+                if O0:  # the same run with hyp2000 built at -O0: the same files?
+                    os.environ["SEIS_BIN_DIR"] = str(O0)
+                    wd0 = Path(tmp) / f"hyp0-{phases}-{n}"
+                    wd0.mkdir()
+                    hypoinverse_locate(one, inv, layers, workdir=wd0, **settings)
+                    os.environ["SEIS_BIN_DIR"] = str(BIN)
+                    same = report["hypoinverse"].setdefault("O0_build", {}).setdefault(phases, {})
+                    for f in ("seis.arc", "seis.sum", "seis.prt"):
+                        same[f] = same.get(f, True) and filecmp.cmp(wd / f, wd0 / f, shallow=False)
         s_rows, o_rows = catalog_rows("Hypoinverse", phases, seis_h), catalog_rows("Hypoinverse", phases, orig_h)
         rows += [r | {"run": "seis"} for r in s_rows] + [r | {"run": "original"} for r in o_rows]
         rows += [r | {"run": "seis, legacy mode"} for r in catalog_rows("Hypoinverse", phases, legacy_h)]
         arrivals += (readings("seis", phases, seis_h) + readings("seis, legacy mode", phases, legacy_h)
                      + readings("original", phases, orig_h))
 
-        # NonLinLoc: seis as the study ran it, the original on the same arrays, and seis's locator
+        # NonLinLoc: seis as the study ran it, the original on the same picks, and seis's locator
         # on the original's grids
-        seis_n, call = seis_nonlinloc(phases)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            seis_n = nll.locate(blind(phases), inv, grids=grids, settings=dict(search_grid=SEARCH)).catalog
         s_rows = catalog_rows("NonLinLoc", phases, seis_n)
         check_study("NonLinLoc", phases, s_rows)
         rows += [r | {"run": "seis"} for r in s_rows]
-        work, labels, phase, times, errors, offsets, search, params = run_nonlinloc(tmp, phases, call)
+        work, obs = run_nonlinloc(tmp, phases)
         hyps = nlloc_events(work)
         original_grids = [sio.read_grid(h)[0] for h in sorted((work / "time").glob("layer.*.time.hdr"))]
-        loc_kw = {k: v for k, v in call["kwargs"].items() if k not in ("instrument", "random_stream")}
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            on_orig = nll.locate_arrays(labels, phase, times, errors, offsets, original_grids, search, **loc_kw)
+            on_orig = nll.locate(blind(phases), inv, grids=original_grids, settings=dict(search_grid=SEARCH)).catalog
+        rows += [r | {"run": "seis on the original's grids"} for r in catalog_rows("NonLinLoc", phases, on_orig)]
         if phases == "PS":  # the grids of all picked stations, P and S
-            report["nonlinloc"]["grids"] = compare_grids(work, original_grids, call["kwargs"]["projection"])
+            report["nonlinloc"]["grids"] = compare_grids(work, original_grids)
         # each pick's travel time from both programs' grids at the original's hypocentre
-        projection = call["kwargs"]["projection"]
         mine_by, theirs_by = by_station(grids), by_station(original_grids)
-        for i in range(len(offsets) - 1):
-            h = hyps.get(i)
+        for eid, first, last in zip(obs["public_id"], obs["offsets"], obs["offsets"][1:]):
+            h = hyps.get(eid)
             if h is None or h["status"] != "LOCATED":
                 continue
             x, y = projection.to_xy(h["values"]["GEOGRAPHIC.Lat"], h["values"]["GEOGRAPHIC.Long"])
-            for j in range(offsets[i], offsets[i + 1]):
-                key = (labels[j], "S" if phase[j].startswith("S") else "P")
-                pick_times.append(dict(phases=phases, event_id=ids[i], station=labels[j], phase=key[1],
+            for label, code in zip(obs["station"][first:last], obs["phase"][first:last]):
+                key = (label, "S" if code.startswith("S") else "P")
+                pick_times.append(dict(phases=phases, event_id=eid, station=label, phase=key[1],
                                        seis_s=float(G.travel_time(mine_by[key], x, y, h["values"]["GEOGRAPHIC.Depth"])),
                                        original_s=float(G.travel_time(theirs_by[key], x, y, h["values"]["GEOGRAPHIC.Depth"]))))
-        for i, eid in enumerate(ids):
-            h = hyps.get(i)
+        for eid in ids:
+            h = hyps.get(eid)
             if h is None or h["status"] != "LOCATED":
                 continue
             v = h["values"]
@@ -405,10 +401,6 @@ with tempfile.TemporaryDirectory() as tmp:
                                         longitude=v["GEOGRAPHIC.Long"], depth=v["GEOGRAPHIC.Depth"])
             rows.append(row("NonLinLoc", phases, eid, o, 3100, "", int(v["QUALITY.Nphs"]), v["QUALITY.RMS"],
                             np.sqrt(v["STATISTICS.ZZ"])) | {"run": "original"})
-            o2 = obspy.core.event.Origin(time=obspy.UTCDateTime(on_orig["origin_time"][i]), latitude=on_orig["latitude"][i],
-                                         longitude=on_orig["longitude"][i], depth=on_orig["hypocenter"][i, 2])
-            rows.append(row("NonLinLoc", phases, eid, o2, 3100, "", int(on_orig["used_phase_count"][i]), on_orig["rms"][i],
-                            np.nan) | {"run": "seis on the original's grids"})
         report["nonlinloc"][phases] = dict(
             events_located_by_original=sum(h["status"] == "LOCATED" for h in hyps.values()),
             control=(work / "nll.in").read_text().splitlines())
@@ -433,6 +425,7 @@ for (name, phases), g in table.groupby(["program", "phases"]):
 cmp = pd.DataFrame(cmp)
 table.to_csv(OUT / "oracle_locations.csv", index=False)
 cmp.to_csv(OUT / "oracle_comparison.csv", index=False)
+pd.DataFrame(starts).to_csv(OUT / "oracle_start_depths.csv", index=False)
 
 # The study's summary table and acceptance from each run
 summary = []
@@ -557,8 +550,15 @@ report["tolerances"] += [dict(criterion=f"NonLinLoc, {k}: used phases", toleranc
     (g.used_seis == g.used_other).sum()), met=bool((g.used_seis == g.used_other).all()))
     for k, g in (("seis on the original's grids", on_theirs), ("seis's own grids", own))]
 met = {t["criterion"]: t["met"] for t in report["tolerances"] if t["criterion"].startswith("NonLinLoc")}
+# Hypoinverse: the datum is a documented deviation (PORTING.md, "Layers below sea level begin at the
+# depth datum of the start") where the legacy mode, which has the original's rule, has its datum
+legacy_datum = hyp[hyp.run == "seis, legacy mode"].datum - hyp[hyp.run == "original"].datum
+report["hypoinverse"]["legacy_largest_datum_difference_m"] = float(legacy_datum.abs().max())
+accepted = (per_event.within | per_event.diverged).all()
 report["verdicts"] = dict(
-    hypoinverse="agrees within tolerance" if (per_event.within | per_event.diverged).all() else "differs: not explained",
+    hypoinverse="differs: not explained" if not accepted else "agrees within tolerance"
+    if (per_event.datum_m <= TOL["datum_m"]).all() else "differs: documented deviation"
+    if legacy_datum.abs().max() == 0 else "differs: not explained",
     # a documented deviation (PORTING.md, deviation 1: seis's own travel-time solver) where seis's
     # locator on the original's grids meets every tolerance
     nonlinloc="agrees within tolerance" if all(met.values()) else "differs: documented deviation"
