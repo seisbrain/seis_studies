@@ -61,9 +61,11 @@ study = pd.read_parquet(RESULTS / "locations.parquet").query("draw == 1 and sett
 
 
 def rows(out):
-    o = to_tables(out).origins
-    o = o[o.preferred].set_index("event_id").reindex(tables.events.event_id)
-    return pd.DataFrame(dict(event=[i[-4:] for i in o.index], time=o.time.to_numpy(), latitude=o.latitude.to_numpy(),
+    """One row for each event, in the order of `tables`, which all files keep."""
+    out = to_tables(out)
+    o = out.origins[out.origins.preferred].set_index("event_id").reindex(out.events.event_id)
+    assert len(o) == len(tables.events)
+    return pd.DataFrame(dict(event=[i[-4:] for i in tables.events.event_id], time=o.time.to_numpy(), latitude=o.latitude.to_numpy(),
                              longitude=o.longitude.to_numpy(), depth=o.depth.to_numpy(), rms=o.standard_error.to_numpy(),
                              radius=o.horizontal_uncertainty.to_numpy(), major=o.max_horizontal_uncertainty.to_numpy(),
                              minor=o.min_horizontal_uncertainty.to_numpy(),
@@ -71,17 +73,12 @@ def rows(out):
 
 
 def on_files(work, legacy):
-    """seis on the station, phase and model files the original read, from their trials."""
-    data, _ = hypo.io.read_inputs(work / "seis.sta", work / "seis.phs", trials="header")
-    _, p_model = hypo.io.read_crh(work / "seis_p.crh")
-    _, s_model = hypo.io.read_crh(work / "seis_s.crh")
-    out = hypo.locate_arrays(**data, p_model=p_model, s_model=s_model, legacy_hypoinverse141=legacy)
-    ids = tables.events.event_id.to_numpy()
-    assert len(ids) == len(out["depth"])  # every event has picks, in the order of the phase file
-    return pd.DataFrame(dict(
-        event=[i[-4:] for i in ids], time=pd.to_datetime(np.round(out["origin_time"] * 1e6).astype("int64"), unit="us"),
-        latitude=out["latitude"], longitude=out["longitude"], depth=out["depth"], rms=out["rms"],
-        radius=out["erh"], depth_stated=out["erz"])).where(pd.Series(out["status"] == 0))
+    """seis on the station, phase and model files the original read."""
+    inputs = hypo.io.read_inputs(work / "seis.sta", work / "seis.phs")
+    p_model, s_model = work / "seis_p.crh", work / "seis_s.crh"
+    if legacy:
+        return rows(hypo.legacy.locate(**inputs, velocity_model=p_model, s_velocity_model=s_model).catalog)
+    return rows(hypo.locate(**inputs, velocity_model=sio.read_velocity_model(p_model, s_source=s_model)).catalog)
 
 
 def run_hypoinverse(model, folder, double=False):
@@ -109,17 +106,17 @@ def run_original(program, layers, folder):
             files, legacy = on_files(work, False), on_files(work, True)
             return theirs, {FILES: (files, theirs), LEGACY: (legacy, theirs), DOUBLE: (legacy, exact)}
         out = original_nonlinloc.locate(obspy.read_events(str(path)), stations, model, workdir=folder)
-    control = nll.io.read_control_inputs(Path(folder) / "nll_P.in")
+    control = nll.io.read_inputs(Path(folder) / "nll_P.in", root=folder)["settings"]
     files = sorted((Path(folder) / "time").glob("*.time.hdr"))
-    theirs = [g for f in files for g in sio.read_grid(f, mmap=False)]
-    search, frame = control["locate"]["search_grid"], control["projection"]
+    theirs = [g for f in files for g in sio.read_grid(f)]
+    search = dict(search_grid=control["search_grid"])
     out = rows(out)
 
     rounded = tables.replace(picks=tables.picks.assign(time=tables.picks.time.dt.round("100us")))
-    return out, {name: (locate(program, picks, stations, inputs, **settings)[0], out) for name, picks, inputs, settings in (
-        ("original's search", tables, dict(velocity_model=model), dict(search_grid=search, projection=frame)),
-        ("original's search and times", tables, dict(grids=theirs), dict(search_grid=search)),
-        ("original's search, times and picks", rounded, dict(grids=theirs), dict(search_grid=search)))}
+    return out, {name: (locate(program, picks, stations, inputs, settings=settings)[0], out) for name, picks, inputs, settings in (
+        ("original's search", tables, dict(velocity_model=model), search | dict(projection=control["projection"])),
+        ("original's search and times", tables, dict(grids=theirs), search),
+        ("original's search, times and picks", rounded, dict(grids=theirs), search))}
 
 
 def difference(mine, theirs):
