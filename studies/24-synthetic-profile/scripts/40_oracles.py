@@ -192,8 +192,10 @@ def main():
     for name, program in (("original", "srfdis96"), ("original_fine_steps", "srfdis96, fine steps")):
         off = 100 * (model.seis / model[name] - 1).abs()
         rows.append(dict(part="models", site="both", of="profiles found", program=program, compared="seis's curve of the same layers",
-                         values=len(off), median=off.median(), largest=off.max(), beyond_a_thousandth_percent=int((off > 0.001).sum())))
-    out = pd.DataFrame(rows).astype({c: "Int64" for c in ("within_5_percent", "within_5_percent_of_a_higher_mode", "beyond_a_thousandth_percent")})
+                         values=int(off.notna().sum()), median=off.median(), largest=off.max(),
+                         beyond_a_thousandth_percent=int((off > 0.001).sum()), without_a_mode_in_seis=int(model.seis.isna().sum())))
+    out = pd.DataFrame(rows).astype({c: "Int64" for c in ("within_5_percent", "within_5_percent_of_a_higher_mode", "beyond_a_thousandth_percent",
+                                                         "without_a_mode_in_seis")})
     out.round(4).to_csv(RESULTS / "oracle_summary.csv", index=False)
     print(out.round(3).to_string(index=False))
 
