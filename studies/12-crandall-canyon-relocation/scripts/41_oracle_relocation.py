@@ -33,6 +33,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import warnings
 
@@ -42,16 +43,16 @@ import obsplus
 from obspy.geodetics import gps2dist_azimuth
 import seis
 from seis import locate
-from seis.core import velocity
 from seis.core._relative import event_numbers
 import seis.io as sio
 import seis.waveform as wf
-import seis.locate.growclust as grow
-import seis.locate.hypodd as hdd
 from seis.test.reference import growclust as ref_grow
 from seis.test.reference import hypodd as ref_hdd
 from seis.test.reference.growclust.core import read_catalog
 from seis.test.reference.hypodd.core import _read_reloc
+
+sys.path.insert(0, str(Path(__file__).parent))
+from relocations import NO_CUTOFF, merged, relocate, through  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
@@ -92,69 +93,58 @@ for e in cat:
 tops = np.array([0, 100, 360, 2040, 2480, 3880, 4140, 30700, 45000])
 vp = np.array([3500, 4000, 4300, 4400, 4840, 5810, 6200, 6800, 7900])
 vs = np.array([1780, 2040, 2190, 2530, 2780, 3340, 3560, 3910, 4540])
-model = velocity.layered_model(tops - 3100, vp, vs)
+model = seis.LayeredModel(depth_min=tops - 3100, vp=vp, vs=vs)
 for event in cat:
     event.picks = list(selected[str(event.resource_id)].values())
     ids = {p.resource_id for p in event.picks}
     for o in event.origins:
         o.arrivals = [a for a in o.arrivals if a.pick_id in ids]
 filtered = seis.spool(ds.waveform_client.get_waveforms()).pass_filter(time=(2, 12), corners=4)
-selection = dict(max_separation=100000, min_observations=1)
-settings = dict(**selection, pre=.25, post=1., max_lag=.30, combine="mean", channels={"P": "Z", "S": "NE"})
+selection = dict(max_separation=100000, min_obs=1)
+settings = dict(**selection, pre=.25, post=1., max_lag=.30, components={"P": "Z", "S": "NE"})
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     ct = locate.catalog_differential_times(cat, **selection)
     cc = wf.correlation_differential_times(cat, filtered, **settings)
 good = cc[cc.cc >= .6]
 inputs = {"catalog": ct, "combined": pd.concat([ct, good], ignore_index=True)}
-ev = locate.events_table(cat)
-grow_options = dict(max_pair_station_distance=200000, max_rms=.3, rmedmax=.2, distmax=15000, distmax2=12000)
-schedule = [(4, 1, .5, -9, -9000, 1, .5, -9, -9000, 70), (4, 1, .5, 6, -9000, 1, .5, 6, -9000, 70)]
-dd_options = dict(max_centroid_distance=200000, min_obs_ct=4, min_obs_cc=0, iterations=schedule, solver="svd")
 numbers = event_numbers(cat)
 by_number = {v: k for k, v in numbers.items()}
 
 # The tests of scripts/01_pairs.py, in its order, and more: (program, test, options)
 TESTS = {}
 for mode in inputs:
-    TESTS[mode] = [("GrowClust", "primary", dict(vshiftmax=2000)), ("HypoDD", "primary", dict(remove_airquakes=True)),
-                   ("GrowClust", "collapse kept", dict(vshiftmax=5000)),
-                   ("HypoDD", "collapse kept", dict(remove_airquakes=False)),
+    TESTS[mode] = [("GrowClust", "primary", dict(settings=dict(vshiftmax=2000))), ("HypoDD", "primary", dict(settings=dict(iaq=True))),
+                   ("GrowClust", "collapse kept", dict(settings=dict(vshiftmax=5000))),
+                   ("HypoDD", "collapse kept", dict(settings=dict(iaq=False))),
                    ("HypoDD", "LSQR", dict(solver="lsqr"))]
-    TESTS[mode] += [("GrowClust", f"vshiftmax={v}", dict(vshiftmax=v))
+    TESTS[mode] += [("GrowClust", f"vshiftmax={v}", dict(settings=dict(vshiftmax=v)))
                     for v in ([4266, 4267, 4997, 4998] if mode == "catalog" else [3071, 3072])]
-    TESTS[mode] += [("GrowClust", f"{k}={v}", {k: v}) for k, v in [("max_rms", 1.), ("rmedmax", 1.), ("hshiftmax", 10000)]]
-    TESTS[mode] += [("HypoDD", "no residual cutoff", dict(iterations=[(8, *schedule[0][1:])]))]
-    for n in range(1, 9):
-        prefix = [(min(n, 4), *schedule[0][1:])] + ([(n - 4, *schedule[1][1:])] if n > 4 else [])
-        TESTS[mode] += [("HypoDD", f"schedule through {n}", dict(iterations=prefix))]
+    TESTS[mode] += [("GrowClust", "max_rms=1.0", dict(max_rms=1.))]
+    TESTS[mode] += [("GrowClust", f"{k}={v}", dict(settings={k: v})) for k, v in [("rmedmax", 1.), ("hshiftmax", 10000)]]
+    TESTS[mode] += [("HypoDD", "no residual cutoff", dict(schedule=NO_CUTOFF))]
+    TESTS[mode] += [("HypoDD", f"schedule through {n}", dict(schedule=through(n))) for n in range(1, 9)]
     # Not in scripts/01_pairs.py: the collapse-kept runs cut after each iteration
-    for n in range(1, 9):
-        prefix = [(min(n, 4), *schedule[0][1:])] + ([(n - 4, *schedule[1][1:])] if n > 4 else [])
-        TESTS[mode] += [("HypoDD", f"collapse kept, through {n}", dict(remove_airquakes=False, iterations=prefix))]
+    TESTS[mode] += [("HypoDD", f"collapse kept, through {n}", dict(schedule=through(n), settings=dict(iaq=False)))
+                    for n in range(1, 9)]
 
 
 # --- The runs ------------------------------------------------------------------------------------
-def seis_run(program, times, opts):
+def seis_run(program, times, opts, velocity_model=model):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        if program == "GrowClust":
-            r = grow.relocate_tables(ev, inv, model, differential_times=times, **(grow_options | opts))
-        else:
-            r = hdd.relocate_tables(cat, inv, model, differential_times=times, **(dd_options | opts))
-    return r[["event_id", "relocated", "cluster", "latitude", "longitude", "depth"]].assign(
-        cluster=lambda x: x.cluster.where(x.relocated))
+        _, table = relocate(program, cat, inv, velocity_model, times, opts)
+    return table[["event_id", "relocated", "cluster", "latitude", "longitude", "depth"]]
 
 
 def growclust_original(times, opts, work, binary=None):
     """The original GrowClust through seis's wrapper; with ``binary``, that program instead."""
-    o = grow_options | opts
     if binary is not None:
         os.environ["SEIS_BIN_DIR"] = str(binary)
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            ref_grow.relocate(cat, inv, model, differential_times=times, workdir=work, **o)
+            ref_grow.relocate(cat, inv, model, differential_times=times, workdir=work, **merged("GrowClust", opts))
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
     out = read_catalog(work / "out.growclust_cat")
@@ -166,12 +156,11 @@ def growclust_original(times, opts, work, binary=None):
 
 
 def hypodd_original(times, opts, work):
-    o = dd_options | opts
-    kinds = times.kind if "kind" in times else pd.Series("ct", index=times.index)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        ref_hdd.relocate(cat, inv, model, catalog_dt=times[kinds.eq("ct")],
-                         cross_dt=times[kinds.eq("cc")] if kinds.eq("cc").any() else None, workdir=work, **o)
+        ref_hdd.relocate(cat, inv, model, catalog_dt=times[times.kind.eq("ct")],
+                         cross_dt=times[times.kind.eq("cc")] if times.kind.eq("cc").any() else None, workdir=work,
+                         **merged("HypoDD", opts))
     reloc = _read_reloc(work / "hypoDD.reloc") if (work / "hypoDD.reloc").exists() else pd.DataFrame()
     if reloc.empty:  # nothing relocated
         reloc = pd.DataFrame(columns=["number", "latitude", "longitude", "depth", "cluster"])
@@ -186,12 +175,11 @@ def hypodd_original(times, opts, work):
     return pd.DataFrame(rows)
 
 
-def snapshot(result, program):
-    """The collapse's row of results/controls.csv; an event left out has the size the program
-    gives it there (GrowClust: a cluster of 1, HypoDD: 0)."""
+def snapshot(result):
+    """The collapse's row of results/controls.csv."""
     r = result.set_index("event_id")
     row = r.loc[COLLAPSE]
-    size = int((r.cluster == row.cluster).sum()) if row.relocated else int(program == "GrowClust")
+    size = int((r.cluster == row.cluster).sum()) if row.relocated else 0
     return dict(relocated=bool(row.relocated), size=size, moved=int(r.relocated.sum()),
                 depth_m=float(row.depth) if row.relocated else None)
 
@@ -251,7 +239,7 @@ def check_saved(mine, program, mode, test):
     saved = pd.read_csv(OUT / f"{SAVED[program, test]}_{mode}.csv").set_index("event_id")
     m = mine.set_index("event_id").loc[saved.index]
     assert (m.relocated == saved.relocated).all(), (program, mode, test)
-    assert (m.cluster.fillna(-1) == saved.cluster.where(saved.relocated).fillna(-1)).all(), (program, mode, test)
+    assert (m.cluster.fillna(-1) == saved.cluster.fillna(-1)).all(), (program, mode, test)
     for c in ("latitude", "longitude", "depth"):
         assert np.allclose(m[c].to_numpy(float), saved[c].to_numpy(float), rtol=0, atol=1e-9), (program, mode, test, c)
 controls = pd.read_csv(OUT / "controls.csv")
@@ -267,7 +255,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for mode, times in inputs.items():
         for k, (program, test, opts) in enumerate(TESTS[mode]):
             mine = seis_run(program, times, opts)
-            snap = snapshot(mine, program)
+            snap = snapshot(mine)
             want = controls[(controls.program == program) & (controls["mode"] == mode) & (controls.test == test)]
             assert len(want) == (0 if test.startswith("collapse kept, through") else 1), (program, mode, test)
             for _, w in want.iterrows():
@@ -285,7 +273,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 log = (work / "hypoDD.log").read_text(errors="replace") if (work / "hypoDD.log").exists() else ""
                 WARNINGS[f"{mode}, {test}"] = sorted({line.strip() for line in log.splitlines() if "warning" in line.lower()})
             if program == "GrowClust" and UPSTREAM is not None:
-                o = grow_options | opts
+                o = merged("GrowClust", opts)["settings"]
                 params = dict(distmax=o["distmax"] / 1000, distmax2=o["distmax2"] / 1000, rmedmax=o["rmedmax"],
                               vshiftmax=o.get("vshiftmax", 2000) / 1000, hshiftmax=o.get("hshiftmax", 2000) / 1000)
                 key = tuple(sorted(params.items()))
@@ -322,7 +310,7 @@ with tempfile.TemporaryDirectory() as tmp:
                         os.environ["SEIS_BIN_DIR"] = str(BIN)
             for run, table in runs.items():
                 events.append(table.assign(program=program, mode=mode, test=test, run=run))
-                tests.append(dict(program=program, mode=mode, test=test, run=run, **snapshot(table, program)))
+                tests.append(dict(program=program, mode=mode, test=test, run=run, **snapshot(table)))
 
     # GrowClust, the two runs with the delays that keep the collapse: what moves the collapse 9.3 m
     # from seis's in both builds of the original. (1) seis on the fine model the original writes and
@@ -349,15 +337,11 @@ with tempfile.TemporaryDirectory() as tmp:
             w = Path(tempfile.mkdtemp(dir=tmp))
             single = growclust_original(times, opts, w)
             datum = float(pd.read_csv(w / "stlist.txt", sep=r"\s+", header=None)[3].mean())
-            fine = sio.read_velocity_model(w / "vzfine.txt", format="growclust.vzmodel", datum=datum, vp_vs_ratio=0.0)
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                r = grow.relocate_tables(ev, inv, fine, differential_times=times, **(grow_options | opts))
-            on_fine = r[["event_id", "relocated", "cluster", "latitude", "longitude", "depth"]].assign(
-                cluster=lambda x: x.cluster.where(x.relocated))
+            fine = sio.read_velocity_model(w / "vzfine.txt", "growclust.vzmodel").to_frame()
+            fine = seis.GradientModel(**fine.assign(depth=fine.depth - datum))
             runs = {"seis": seis_run("GrowClust", times, opts), "original": single,
                     "double-precision original": growclust_original(times, opts, Path(tempfile.mkdtemp(dir=tmp)), f64_bin),
-                    "seis on the original's fine model": on_fine}
+                    "seis on the original's fine model": seis_run("GrowClust", times, opts, fine)}
             for run, base in (("double-precision original", "seis"), ("original", "seis"),
                               ("original", "double-precision original"),
                               ("seis on the original's fine model", "double-precision original")):
@@ -367,7 +351,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # GrowClust: the smallest vshiftmax (whole metres) at which the collapse joins a cluster, and
     # at which all seven events merge, for each program (bisection; merging grows with the limit).
     def merges(binary, times, v):
-        opts = dict(vshiftmax=v)
+        opts = dict(settings=dict(vshiftmax=v))
         if binary == "seis":
             r = seis_run("GrowClust", times, opts)
         else:
