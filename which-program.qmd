@@ -84,20 +84,20 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 ## Relocation {#relocation}
 
-| Data | Program | Nearer to their own fault | Epicentre off | Depth off | Epicentre held (promised) | Depth held (promised) |
+| Data | Program | Nearer to their own fault | Epicentre off | Depth off | Epicentre held (nominal) | Depth held (nominal) |
 |---|---|---|---|---|---|---|
-| | First locations | 67\ % | 205\ m | 373\ m | | |
-| Picks alone | HypoDD | 68\ % | 204\ m | 354\ m | 24\ % (95\ %) | 42\ % (95\ %) |
-| | GrowClust | 69\ % | 195\ m | 311\ m | no level stated | 39\ % (50\ %) |
-| Picks and delays | HypoDD | 100\ % | 18\ m | 63\ m | 3\ % (95\ %) | 7\ % (95\ %) |
-| | GrowClust | 99.6\ % | 24\ m | 52\ m | no level stated | 48\ % (50\ %) |
+| | First locations | 67\ % | 210\ m | 354\ m | | |
+| Picks alone | HypoDD | 66\ % | 205\ m | 335\ m | 24\ % (95\ %) | 44\ % (95\ %) |
+| | GrowClust | 67\ % | 190\ m | 306\ m | no level stated | 38\ % (50\ %) |
+| Picks and delays | HypoDD | 100\ % | 25\ m | 44\ m | 2\ % (95\ %) | 9\ % (95\ %) |
+| | GrowClust | 99.9\ % | 30\ m | 55\ m | no level stated | 49\ % (50\ %) |
 
-: 80 made-up events on two parallel faults 150 m apart, 16 stations, layers with the true mean velocities. Errors are medians within the cluster, once its common shift is taken off. Guessing the fault gives 50\ %. The delays were drawn with errors of 3 to 5 ms, not measured on records ([study 21](studies/21-two-close-faults/index.qmd)). {#tbl-relocation}
+: 80 made-up events on two parallel faults 150 m apart, 16 stations, layers with the mean velocity of each depth (harmonic). Errors are medians within the cluster, once its common shift is taken off. Guessing the fault gives 50\ %. The delays are simulated, not measured on records: their errors have a standard deviation of 3 to 5 ms, and 2\ % of them a further cycle error of 100 ms ([study 21](studies/21-two-close-faults/index.qmd)). {#tbl-relocation}
 
-**Measure delays by correlation; for telling the faults apart either program will then do.** With picks alone neither was much better than the first locations.
+**Measure delays by correlation; for telling the faults apart either program will then do.** That is from simulated delays, with the common shift of the cluster taken off. With picks alone neither program gave much over the first locations.
 
 - **Stated errors:** GrowClust's for depth (with `n_bootstrap`) were about right with delays. HypoDD's were far too small, also in [study 23](studies/23-synthetic-swarm/index.qmd#fault): 1 m, where places were 11 to 33 m off.
-- **With a poor model, a textbook's two layers,** GrowClust's depths were better in this test: 38 m off with delays, against 146 m for HypoDD.
+- **With a poor model, a textbook's two layers,** GrowClust's depths were better in this test: 37 m off with delays, against 146 m for HypoDD.
 - **Not tested here:** with picks alone many pairs of events count as equally good, so GrowClust's result may depend on their order.
 - **Neither finds the place on the map.** The whole cluster stayed 1.1 to 1.2 km off horizontally, like its first locations.
 
