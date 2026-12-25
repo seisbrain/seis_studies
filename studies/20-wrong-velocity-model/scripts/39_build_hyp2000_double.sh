@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-# Build an experiment, not the oracle: the original Hypoinverse 1.41 with every REAL promoted to
-# double precision (gfortran -freal-4-real-8) and its angle constants to eleven digits (hybda.for has
-# six), into build/hyp2000-double/hyp2000. The files and other flags are those of seis's CMake
+# Build two experiments, not the oracle: the original Hypoinverse 1.41 with every REAL promoted to
+# double precision (gfortran -freal-4-real-8) and the angle constants of hybda.for to eleven digits
+# (it has six), into build/hyp2000-double/hyp2000; and the same with the radians in a degree of
+# utmcal.for, which gives the distances, to eleven digits too, into build/hyp2000-exact/hyp2000. The files and other flags are those of seis's CMake
 # Release build of hyp2000 (vendor/hypoinverse/CMakeLists.txt, cmake/SeisCompilers.cmake), from the
-# seis checkout the study ran (SEIS_SOURCE). scripts/40_oracles.py runs it on the files the original
-# read, to see which differences the original's single precision makes.
+# seis checkout the study ran (SEIS_SOURCE). scripts/40_oracles.py runs them on the files the original
+# read, to see which differences the original's precision makes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${SEIS_SOURCE:?set SEIS_SOURCE to the seis checkout at the commit the study ran (REPRODUCE.md)}"
@@ -35,3 +36,17 @@ for f in hyp.for hybda.for hycmd.for hysta.for hydel.for hyate.for hyfmc.for hyc
 done
 "$FC" "${flags[@]}" "${link[@]}" -o "$out/hyp2000" "$out"/obj/*.o
 echo "built $out/hyp2000"
+
+exact=build/hyp2000-exact
+rm -rf "$exact"
+mkdir -p "$exact"
+sed 's|DATA DEGRAD /.0174532/|DATA DEGRAD /.017453292520D0/|' "$src/utmcal.for" > "$exact/utmcal.for"
+if cmp -s "$src/utmcal.for" "$exact/utmcal.for"; then
+  echo "the radians in a degree were not found: did seis's vendored Hypoinverse change?" >&2
+  exit 1
+fi
+"$FC" "${flags[@]}" -I"$src" -J "$out/obj" -c "$exact/utmcal.for" -o "$exact/utmcal.o"
+objects=("$exact/utmcal.o")
+for o in "$out"/obj/*.o; do [ "$o" = "$out/obj/utmcal.o" ] || objects+=("$o"); done
+"$FC" "${flags[@]}" "${link[@]}" -o "$exact/hyp2000" "${objects[@]}"
+echo "built $exact/hyp2000"

@@ -26,7 +26,7 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 : {tbl-colwidths="[36,39,25]"}
 
-**Held** in the tables is the share of cases in which the truth lay inside the stated error. An honest standard deviation holds about 68\ %.
+**Held** in the tables is the share of cases in which the truth lay inside the stated error. A standard deviation holds about 68\ % if the errors are normal.
 
 ## Picking and association {#picking}
 
@@ -66,17 +66,17 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 | Velocity model | Program | Epicentre off | Depth off | Epicentre held | Depth held |
 |---|---|---|---|---|---|
-| The true one, in 3D | NonLinLoc | 0.21\ km | 0.26\ km | 94\ % | 88\ % |
-| Layers | Hypoinverse | 1.13\ km | 1.14\ km | 4\ % | 28\ % |
-| | NonLinLoc | 1.28\ km | 0.99\ km | 10\ % | 45\ % |
-| Layers and station delays | Hypoinverse | 0.75\ km | 0.79\ km | 6\ % | 36\ % |
-| | NonLinLoc | 0.69\ km | 0.50\ km | 23\ % | 64\ % |
+| The true one, in 3D | NonLinLoc | 0.21\ km | 0.26\ km | 94\ % | 89\ % |
+| Layers | Hypoinverse | 1.12\ km | 0.93\ km | 2.5\ % | 36\ % |
+| | NonLinLoc | 1.28\ km | 0.99\ km | 11\ % | 45\ % |
+| Layers and station delays | Hypoinverse | 0.76\ km | 0.63\ km | 7\ % | 44\ % |
+| | NonLinLoc | 0.70\ km | 0.51\ km | 22\ % | 64\ % |
 
-: Median errors of made-up events under and near a network of 16 stations. The layers have the true mean velocity of each depth; a basin, a fault and hills are missing. Picks have errors of 0.05 s (P) and 0.10 s (S), twice that at 60 km, and a few are plainly wrong ([study 20](studies/20-wrong-velocity-model/index.qmd)). Hypoinverse states another measure than NonLinLoc, so 68\ % is only a mark to compare it with. {#tbl-location}
+: Median errors of made-up events under and near a network of 16 stations. Each layer has its mean velocity (harmonic); a basin, a fault and hills are missing. Picks have errors of 0.05 s (P) and 0.10 s (S), twice that at 60 km, and a few are plainly wrong ([study 20](studies/20-wrong-velocity-model/index.qmd)). Hypoinverse states another measure than NonLinLoc, so 68\ % is only a mark to compare it with. {#tbl-location}
 
-**With a model of layers neither program is better: take either, and first [measure station delays](studies/20-wrong-velocity-model/index.qmd#how-far-off) on other events, the times by which waves come late at each station.** Only NonLinLoc takes a 3D model. Its 0.2 km is for the exact structure, which nobody has; an imperfect 3D model was not tested. Outside the network epicentres were a median 2.7 km off with both programs.
+**With a model of layers neither program is better: take either, and first [measure station delays](studies/20-wrong-velocity-model/index.qmd#how-far-off) on other events, the times by which waves come late at each station.** Only NonLinLoc takes a 3D model. Its 0.2 km is for the exact structure, which nobody has; an imperfect 3D model was not tested. Outside the network epicentres were a median 2.6 and 2.7 km off.
 
-- **Don't trust the stated errors when the model is wrong.** To hold 68\ % of the epicentres, Hypoinverse's would have to be 4.7 times as large here and NonLinLoc's 2.9 times. That is no factor to multiply by: in study 25 it was 1.9 to 2.5 for Hypoinverse. Of 715 locations more than 5 km off, with all models and mostly outside the network, 687 had no warning.
+- **Don't trust the stated errors when the model is wrong.** To hold 68\ % of the epicentres, Hypoinverse's would have to be 4.7 times as large here and NonLinLoc's 2.9 times. That is no factor to multiply by: in study 25 it was 1.9 to 2.5 for Hypoinverse. Of 629 locations more than 5 km off, with default settings, all models and mostly outside the network, none had a warning (comments of the origins are not counted).
 - **Invert for the velocities (`locate.invert_velocity_model`) when you don't trust your model; otherwise hold it and find the delays alone.** Locate with the delays: they took a fifth (Hypoinverse) or half (NonLinLoc) off the epicentre errors, but made depths outside the network worse. Don't trust the velocities' stated errors in a 3D earth: they held 10 to 22\ % ([study 28](studies/28-velocity-model-from-picks/index.qmd#when)).
 - **Right layers are not enough.** In [study 25](studies/25-continuous-records/index.qmd), with these but unknown station delays, Hypoinverse's epicentres were a median 0.5 km off, and its error held 17 and 26\ % of them.
 - **With stations underground, as in a mine, take NonLinLoc, and not with its defaults.** Hypoinverse puts all stations at one height: it placed 184 of 200 events from below a mined-out panel above it, NonLinLoc none. With NonLinLoc's defaults, and stations at the surface, 199 of 200 events above the panel came out above the ground ([study 30](studies/30-mine/index.qmd#data) has settings that work).
