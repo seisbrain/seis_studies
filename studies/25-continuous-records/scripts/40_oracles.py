@@ -5,7 +5,7 @@
 - PhaseNet and EQTransformer: SeisBench's `classify` with the same weights, by its defaults.
 - FilterPicker 1.1.0, against seis's legacy mode; ObsPy's recursive STA/LTA and trigger_onset.
 - PyOcto 0.2.2, on the stations, picks, table of times and settings that seis's `octo.associate`
-  passes to its core.
+  passes to its compiled core.
 - REAL, on files of the picks, stations and table of times, against seis's legacy mode on the same
   files; its place in the grid, as its last step starts from the clock.
 - Hypoinverse 1.41, on the events of PhaseNet and Octo; then seis in legacy mode on the original's
@@ -36,9 +36,9 @@ import seis.associate.octo as octo  # noqa: E402
 import seis.associate.octo.core as octo_core  # noqa: E402
 import seis.associate.real as real  # noqa: E402
 import seis.locate.hypoinverse as hypo  # noqa: E402
-from seis import pick  # noqa: E402
+from seis import taup  # noqa: E402
 from seis.associate.real import compat  # noqa: E402
-from seis.core.velocity import velocity_at  # noqa: E402
+from seis.pick import legacy as legacy_pick  # noqa: E402
 from seis.test.reference import hypoinverse as original_hypoinverse  # noqa: E402
 from seis.test.reference import pick as original_pick  # noqa: E402
 from seis.test.reference import pyocto as original_octo  # noqa: E402
@@ -71,7 +71,7 @@ def compared(ours, theirs, on, limits):
 def seisbench(model, waves):
     out = model.classify(waves.copy()).picks
     return pd.DataFrame(dict(station=[p.trace_id.split(".")[1] for p in out], phase_hint=[p.phase for p in out],
-                             time=np.array([p.peak_time.ns for p in out]).astype("datetime64[ns]"), strength=[float(p.peak_value) for p in out]))
+                             time=np.array([p.peak_time.ns for p in out]).astype("datetime64[ns]"), probability=[float(p.peak_value) for p in out]))
 
 
 def by_trace(waves, run):
@@ -83,8 +83,8 @@ def by_trace(waves, run):
 
 
 def sta_lta(x):
-    on, off = (pick.DEFAULTS["recursive"][k] for k in ("on", "off"))
-    onsets = original_pick.trigger(original_pick.characteristic(x, case.RATE, "recursive"), on, off)
+    """With seis's thresholds, on what seis picks: the record without its median."""
+    onsets = original_pick.trigger(original_pick.characteristic(x - np.median(x), case.RATE, "recursive"), 3.5, 1.5)
     return np.array([o[0] for o in onsets], dtype=np.int64)
 
 
@@ -95,11 +95,11 @@ def pickers(hour, waves):
         same_as_studied(ours, studied, picker)
         model = cls.from_pretrained("original", version_str=version)
         yield dict(hour=hour, picker=picker, mode="as the study ran it",
-                   **compared(ours, seisbench(model, waves), ["station", "phase_hint", "time"], dict(strength=PROBABILITY)))
+                   **compared(ours, seisbench(model, waves), ["station", "phase_hint", "time"], dict(probability=PROBABILITY)))
     ours = chains.PICKERS["FilterPicker"](waves)
     same_as_studied(ours, studied, "FilterPicker")
     theirs = by_trace(waves, lambda x: original_pick.filterpicker110(x, case.RATE)[0]["index"])
-    legacy = pick.filterpicker(waves, phases=case.PHASES, legacy_filterpicker110=True)
+    legacy = legacy_pick.filterpicker(waves, phases=case.PHASES)
     for mode, mine in (("as the study ran it", ours), ("legacy mode", legacy)):
         yield dict(hour=hour, picker="FilterPicker", mode=mode, **compared(mine[KEY], theirs, KEY, {}))
     ours = chains.PICKERS["STA/LTA"](waves)
@@ -109,7 +109,7 @@ def pickers(hour, waves):
 
 def same_as_studied(ours, studied, picker):
     kept = studied[studied.picker == picker]
-    columns = [*KEY, "strength", "uncertainty"]
+    columns = [c for c in (*KEY, "strength", "probability", "uncertainty") if c in ours]
     pd.testing.assert_frame_equal(ours[columns].reset_index(drop=True), kept[columns].reset_index(drop=True), check_dtype=False, check_exact=True)
 
 
@@ -145,22 +145,21 @@ def score(events, matched, name):
 
 def of_octo(picks):
     """seis's events and PyOcto's, on what seis passes to its core."""
-    model, core = case.velocity_model(), octo_core.associate_arrays
-    asked, got = {}, {}
+    core, eikonal, got = octo_core._octo.associate, octo_core.eikonal_table, {}
 
-    def resolve(source, station_ids=None, _original=octo_core.resolve_model, **kwargs):
-        asked.update(kwargs, ids=list(station_ids))
-        return _original(source, station_ids, **kwargs)
+    def table(*args, **options):
+        got["table"] = eikonal(*args, **options)
+        return got["table"]
 
     def both(*arrays, **settings):
         given = (picks.time - START).dt.total_seconds()
         assert np.allclose(arrays[3] - arrays[3][0], given - given.iloc[0], rtol=0, atol=1e-6)  # the picks, in their order
         got["picks"] = texts(picks)
         got["ours"] = core(*arrays, **settings)
-        got["theirs"] = pyocto(model, asked, arrays, settings)
+        got["theirs"] = pyocto(got["table"], arrays, settings)
         return got["ours"]
 
-    with mock.patch.object(octo_core, "resolve_model", resolve), mock.patch.object(octo_core, "associate_arrays", both):
+    with mock.patch.object(octo_core, "eikonal_table", table), mock.patch.object(octo_core._octo, "associate", both):
         studied = chains.ASSOCIATORS["Octo"](picks)
     return studied, *(pd.DataFrame(dict(picks=sets(o["event"], got["picks"][o["pick"]]).to_numpy(), time=o["time"], x=o["x"], y=o["y"], depth=o["depth"]))
                  for o in (events_of(got["ours"]), got["theirs"]))
@@ -170,51 +169,55 @@ def events_of(out):
     return dict(event=out["assignment_event"], pick=out["assignment_pick"], **{k: out[k] for k in ("time", "x", "y", "depth")})
 
 
-def pyocto(model, asked, arrays, settings):
+def pyocto(table, arrays, settings):
+    """PyOcto's events. The study changes none of Octo's `settings`, whose defaults are PyOcto's."""
     x, y, z, seconds, station, phase = (np.asarray(a) for a in arrays)
-    given = {k: v for k, v in settings.items() if k in octo_core._SETTINGS and v is not None and k != "legacy_pyocto"}
-    for k in ("picks", "p_picks", "s_picks", "p_and_s_picks"):  # PyOcto's names, and its km
-        if f"min_{k}" in given:
-            given[f"n_{k}"] = given.pop(f"min_{k}")
-    for k in ("min_node_size", "min_node_size_location"):
-        if k in given:
-            given[k] /= 1000
-    po, ids = original_octo.load(), np.asarray(asked["ids"], dtype=object)
-    table = octo.travel_time_table(model, grid_spacing=float(octo_core.DEFAULTS.value("grid_spacing", asked["grid_spacing"])),
-                                   max_distance=asked["max_distance"], max_depth=asked["max_depth"],
-                                   solver=octo_core.DEFAULTS.value("solver", asked["solver"]))
-    tolerance = float(octo_core.DEFAULTS.value("tolerance", None))
-    at_top = [float(velocity_at(model, 0.0, p)) for p in "PS"]
+    model, asked = case.velocity_model().at(depth=0.0), {k: v for k, v in settings.items() if k != "model"}
+    given = {to: asked.pop(k) for k, to in (("min_picks", "n_picks"), ("min_p_picks", "n_p_picks"), ("min_s_picks", "n_s_picks"),
+                                            ("max_residual", "pick_match_tolerance"), ("time_before", "time_before"))}
+    given |= {to: tuple(float(v) / 1000 for v in asked.pop(k)) for k, to in (("xlim", "xlim"), ("ylim", "ylim"), ("depth_range", "zlim"))}
+    assert not asked, asked  # nothing that PyOcto is not given
+    po, ids = original_octo.load(), case.STATIONS.station.to_numpy(object)
     rows = np.flatnonzero(station >= 0)
     with tempfile.TemporaryDirectory() as folder:
         table.write(f"{folder}/table")
         events, taken = original_octo.associate(
             pd.DataFrame(dict(station=ids[station[rows]], time=seconds[rows], phase=np.where(phase[rows] == 0, "P", "S"))),
             pd.DataFrame(dict(id=ids, x=x / 1000, y=y / 1000, z=z / 1000)),
-            po.VelocityModel1D(f"{folder}/table", tolerance, None, at_top[0] / 1000, at_top[1] / 1000), n_threads=1,
-            **{k: tuple(float(v) / 1000 for v in settings[s]) for k, s in (("xlim", "xlim"), ("ylim", "ylim"), ("zlim", "depth_range"))},
-            time_before=float(settings["time_before"]), **given)
+            po.VelocityModel1D(f"{folder}/table", octo.SETTINGS["tolerance"], None, model["vp"] / 1000, model["vs"] / 1000), n_threads=1,
+            n_p_and_s_picks=0, **given)
     row = pd.Series(np.arange(len(events)), index=events["idx"].to_numpy())
     return dict(event=row[taken.event_idx].to_numpy(), pick=rows[taken.pick_idx], time=events.time.to_numpy(float),
                 **{to: events[k].to_numpy(float) * 1000 for to, k in (("x", "x"), ("y", "y"), ("depth", "z"))})
 
 
+DEGREE = 111_190.0  # m, REAL's
+
+
+def write_table(table, path):
+    """The table of travel times as REAL reads it: from its first step of distance on, P and S side by side."""
+    p, s = (table[(table.phase == w) & (table.distance > 0)] for w in "PS")
+    columns = [p.distance / DEGREE, p.depth / 1000, p.travel_time, s.travel_time, p.ray_parameter * DEGREE, s.ray_parameter * DEGREE]
+    columns += [-1000 * t.ray_parameter / np.tan(np.radians(t.takeoff_angle)) for t in (p, s)]  # change of time with depth, s/km
+    path.write_text("".join(" ".join(map(repr, row)) + " P S\n" for row in np.column_stack(columns).tolist()))
+
+
 def of_real(picks):
     """seis's events in the grid as the study ran it, in legacy mode, and REAL's, as REAL prints them."""
     day = str(case.START)[:10]
-    stations, table, d = case.station_table(), chains.travel_times(), real.DEFAULTS
-    degree = 111_190.0
-    apart = [float(np.diff(np.unique(table[c]))[0]) for c in ("distance", "depth")]
+    depth, spacing, node = 40_000.0, 2_000.0, 1_000.0  # seis's defaults, and that of its table of times
+    stations = case.station_table()
+    table = taup.travel_time_table(case.velocity_model(), grid_spacing=node, distance_max=150_000.0, depth_max=depth)
     options = dict(
         D=f"{day.replace('-', '/')}/{stations.latitude.mean():.4f}", V=f"{case.VP / 1000}/{case.VS / 1000}",
-        R=f"{case.SEARCH_RADIUS / degree:.6f}/{d['max_depth'] / 1000}/{case.SEARCH_RADIUS / 5 / degree:.6f}/{d['depth_spacing'] / 1000}/{d['min_interevent_time']}",
-        S=f"{d['min_p_picks']}/{d['min_s_picks']}/{d['min_picks']}/{d['min_p_and_s_picks']}/{d['std0']}/{d['dtps']}/{d['nrt']}/{d['drt']}/100/{d['rsel']}",
-        G=f"{table.distance.max() / degree:.6f}/{table.depth.max() / 1000}/{apart[0] / degree:.6f}/{apart[1] / 1000}")
+        R=f"{case.SEARCH_RADIUS / DEGREE:.6f}/{depth / 1000}/{4000 / DEGREE:.6f}/{spacing / 1000}/0",
+        S="3/0/8/0/0.5/0.1/1.2/0/100/4",
+        G=f"{table.distance.max() / DEGREE:.6f}/{depth / 1000}/{node / DEGREE:.6f}/{node / 1000}")
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         real.io.write_stations(stations, folder / "station.dat")
         real.io.write_picks(picks, folder / "picks", date=day)
-        real.io.write_travel_time_table(table, folder / "ttdb.txt")
+        write_table(table, folder / "ttdb.txt")
         files = (folder / "station.dat", folder / "picks", folder / "ttdb.txt")
         theirs = original_real.run(*files, **options, threads=4)
         compat.run(*files, **options, directory=folder / "seis")
@@ -233,7 +236,7 @@ def associators(hour, arrivals):
     kept = pd.read_parquet(RESULTS / "picks.parquet").query("hour == @hour and draw == 1")
     for picker, p in kept.groupby("picker", sort=False):
         print(hour, picker, len(p), "picks", flush=True)
-        p = p.drop(columns=["hour", "draw", "picker"])
+        p = p.drop(columns=["hour", "draw", "picker"]).dropna(axis=1, how="all")  # (without the columns of other pickers)
         matched = matching.match_picks(p, arrivals)
         true = pd.Series(matched.event.to_numpy(), index=texts(matched))
         true = true[~true.index.duplicated()]  # both horizontals at the same time: the same arrival
@@ -255,15 +258,14 @@ def locations(hour):
     picks = pd.read_parquet(RESULTS / "picks.parquet").query("hour == @hour and draw == 1 and picker == 'PhaseNet'")
     events = chains.ASSOCIATORS["Octo"](picks.drop(columns=["hour", "draw", "picker"]))
     stations, model = case.station_table(), case.velocity_model()
-    order = events.events.event_id
 
-    def rows(out):
+    def rows(out, order=events.events.event_id):
         o = hypo.origin_table(out).set_index("event_id").reindex(order)  # (not located: empty)
         return pd.DataFrame(dict(time=o.time.to_numpy(), latitude=o.latitude.to_numpy(), longitude=o.longitude.to_numpy(),
                                  depth=o.depth.to_numpy(), rms=o.standard_error.to_numpy(), epicentre_stated=o.horizontal_uncertainty.to_numpy(),
                                  depth_stated=o.depth_uncertainty.to_numpy()))
 
-    ours = rows(hypo.locate(events, stations, model))
+    ours = rows(hypo.locate(events, stations, model).catalog)
     kept = pd.read_parquet(RESULTS / "located.parquet").query("hour == @hour and draw == 1 and times == 'picked'")
     for mine, study in (("time", "time"), ("latitude", "latitude"), ("longitude", "longitude"), ("depth", "depth"),
                         ("epicentre_stated", "horizontal_uncertainty"), ("depth_stated", "depth_uncertainty")):
@@ -271,11 +273,9 @@ def locations(hour):
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         theirs = rows(original_hypoinverse.locate(events, stations, model, workdir=folder))
-        data, _ = hypo.io.read_inputs(folder / "seis.sta", folder / "seis.phs", trials="header")
-        layers = {f"{w}_model": hypo.io.read_crh(folder / f"seis_{w}.crh")[1] for w in "ps"}
-        out = hypo.locate_arrays(**data, **layers, legacy_hypoinverse141=True)
-    legacy = pd.DataFrame(dict(time=pd.to_datetime(np.round(out["origin_time"] * 1e6).astype("int64"), unit="us"), latitude=out["latitude"],
-                               longitude=out["longitude"], depth=out["depth"], rms=out["rms"], epicentre_stated=out["erh"], depth_stated=out["erz"]))
+        files = hypo.io.read_inputs(folder / "seis.sta", folder / "seis.phs")
+        out = hypo.legacy.locate(**files, velocity_model=folder / "seis_p.crh", s_velocity_model=folder / "seis_s.crh")
+        legacy = rows(out.catalog, files["catalog"].events.event_id)
     for mode, mine in (("as the study ran it", ours), ("legacy mode, on the original's files", legacy)):
         x, y = case.to_xy(mine.latitude, mine.longitude)
         x0, y0 = case.to_xy(theirs.latitude, theirs.longitude)

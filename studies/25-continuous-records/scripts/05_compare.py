@@ -52,9 +52,9 @@ snr.assign(share=(snr.found / snr.arrivals).round(4)).to_csv(RESULTS / "picks_by
 # What the pickers state: a probability, or an uncertainty
 main = picks[picks.hour.isin(["quiet", "busy"])]
 learned = main[main.picker.isin(["PhaseNet", "EQTransformer"])]
-learned = learned.assign(stated=matching.rounded(learned.strength, [0.1, 0.3, 0.45, 0.55, 0.7, 0.9, 1.0]))
+learned = learned.assign(stated=matching.rounded(learned.probability, [0.1, 0.3, 0.45, 0.55, 0.7, 0.9, 1.0]))
 a = learned.groupby(["hour", "picker", "phase", "stated"], observed=True).agg(
-    picks=("event", "size"), mean_stated=("strength", "mean"), share=("event", lambda e: (e != "").mean())).reset_index()
+    picks=("event", "size"), mean_stated=("probability", "mean"), share=("event", lambda e: (e != "").mean())).reset_index()
 fp = main[(main.picker == "FilterPicker") & main["first"]]
 b = fp.assign(ok=fp.error.abs() <= fp.uncertainty).groupby(["hour", "picker", "phase"]).ok.agg(picks="size", share="mean").reset_index().assign(stated="within the uncertainty")
 pd.concat([a, b]).round(4).to_csv(RESULTS / "stated.csv", index=False)

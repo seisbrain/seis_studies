@@ -23,7 +23,6 @@ import case  # noqa: E402
 import chains  # noqa: E402
 import matching  # noqa: E402
 import seis.locate.hypoinverse as hypo  # noqa: E402
-from seis import core  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 START = pd.Timestamp(case.START)
@@ -38,7 +37,7 @@ def at_true_arrivals(events, rows, matched):
     p = events.picks[["event_id", "resource_id", "time"]].merge(rows[["event_id", "event"]], on="event_id", how="left")
     p = p.merge(matched[["resource_id", "event", "error"]], on="resource_id", how="left", suffixes=("", "_of_pick"))
     error = p.error.where((p.event != "") & (p.event == p.event_of_pick), 0.0)
-    return core.EventTables(**events.as_dict() | dict(picks=events.picks.assign(time=(p.time - pd.to_timedelta(error, unit="s")).to_numpy())))
+    return events.replace(picks=events.picks.assign(time=(p.time - pd.to_timedelta(error, unit="s")).to_numpy()))
 
 
 def shifted(p, rng):
@@ -70,7 +69,7 @@ for (hour, draw, picker), p in picks.groupby(["hour", "draw", "picker"], sort=Fa
                 raise SystemExit("without noise the larger events do not come back")
         if hour in ("quiet", "busy") and (picker, associator) == ("PhaseNet", "Octo"):
             for times, given in (("picked", events), ("true", at_true_arrivals(events, rows, matched))):
-                o = hypo.origin_table(hypo.locate(given, case.station_table(), case.velocity_model()))
+                o = hypo.origin_table(hypo.locate(given, case.station_table(), case.velocity_model()).catalog)
                 o = rows[["event_id", "event", "split"]].merge(o, on="event_id", how="left")  # (not located: empty)
                 located.append(o[["event_id", "event", "split", "time", "latitude", "longitude", "depth", "horizontal_uncertainty",
                                   "depth_uncertainty"]].assign(hour=hour, draw=draw, times=times))

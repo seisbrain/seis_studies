@@ -65,8 +65,8 @@ On the first of the ten draws of both hours, in picks, events, places and times 
 **What the user has** is the right velocities, and seis's defaults but for three things:
 
 - FilterPicker and STA/LTA take S from the horizontals (`phases`), as they pick only P by default and both associators need S picks by default;
-- REAL gets a table of travel times, as it takes no layered model, and the velocities of the layer of the events for its windows;
-- REAL's grid reaches 30 km from the station of the pick it starts from (`search_radius`), which also sets its spacing, 6 km.
+- REAL gets the velocities of the layer of the events for its windows (`vp0`, `vs0`);
+- REAL's grid reaches 30 km from the station of the pick it starts from (`search_radius`), which also sets its spacing.
 
 **What counts as found?** A pick belongs to the nearest true arrival of its phase at its station, if that is within 0.5 s; else it is false. Of several picks of one arrival only the nearest counts as found, and the others are not called false. A true event is found when more than half of the picks of an event in the catalog belong to it. An event of the catalog for which no true one has that many is false.
 
@@ -225,6 +225,5 @@ No bugs.
 
 - The defaults of the classic pickers and of the associators do not fit together: the first pick only P, the second need S.
 - `phases` of the classic pickers names what each component is taken for. It reads as if they could tell S from P.
-- REAL takes no layered model, while Octo and Hypoinverse do. A table of travel times has to be made first.
 
 {{< study-footer >}}

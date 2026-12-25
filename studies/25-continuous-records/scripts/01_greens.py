@@ -25,8 +25,8 @@ from scipy.signal import butter, sosfiltfilt
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import seismograms as sg  # noqa: E402
+import seis  # noqa: E402
 from arrivals import first_arrival  # noqa: E402
-from seis.core import velocity  # noqa: E402
 from seis.test.reference import hspec96  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -35,7 +35,7 @@ LATE = 0.02, 0.15  # s: of the onsets, in the median and at most
 
 sites = case.STATIONS[["x", "y"]].to_numpy()
 distances = np.array([np.hypot(*(sites - place).T) for place in case.PLACES])  # (place, station)
-model = velocity.layered_model(**case.LAYERS)
+model = seis.LayeredModel(**case.LAYERS)
 
 
 def basis(depth, distances, duration):
@@ -62,7 +62,7 @@ wrap = 100 * float(np.abs(a - b).max() / np.abs(b).max())
 rows, onset = [], []
 times = np.arange(traces.shape[-1]) / case.RATE
 for i, j, k in np.ndindex(traces.shape[:3]):
-    t = {w: first_arrival(case.LAYERS["depth"], case.LAYERS["v" + w.lower()], case.DEPTHS[j], distances[i, k]) for w in "PS"}
+    t = {w: first_arrival(case.LAYERS["depth_min"], case.LAYERS["v" + w.lower()], case.DEPTHS[j], distances[i, k]) for w in "PS"}
     rows += [(i, case.DEPTHS[j], case.STATIONS.station[k], w, distances[i, k], t[w]) for w in "PS"]
     z = np.abs(sg.velocity(sg.combine(traces[i, j, k], sg.moment_tensor(30, 60, 40), 37.0), 1.0, 5.0, case.RATE)).max(0)
     largest = z[(times > t["P"] - 0.05) & (times < t["P"] + 0.4)].max()

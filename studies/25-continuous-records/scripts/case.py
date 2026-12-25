@@ -13,7 +13,7 @@ DRAWS = int(os.environ.get("DRAWS", 10))  # of everything below that is drawn
 
 # --- The ground: flat layers with attenuation, as in study 22 --------------------------------------
 LAYERS = dict(
-    depth=[0.0, 2_000.0, 16_000.0, 30_000.0],
+    depth_min=[0.0, 2_000.0, 16_000.0, 30_000.0],
     vp=[5000.0, 6000.0, 6700.0, 8000.0],
     vs=[2900.0, 3500.0, 3850.0, 4500.0],
     density=[2500.0, 2700.0, 2850.0, 3300.0],
@@ -60,7 +60,7 @@ def hour_of_events(kind, rng):
     e = pd.DataFrame(dict(event=[f"e{i:03d}" for i in range(n)], seconds=seconds, mw=mw.round(2), place=place, x=x, y=y,
                           depth=rng.choice(DEPTHS, n), strike=rng.uniform(0, 360, n), dip=rng.uniform(30, 90, n), rake=rng.uniform(-180, 180, n)))
     e["m0"] = 10 ** (1.5 * e.mw + 9.1)
-    vs = np.array(LAYERS["vs"])[np.searchsorted(LAYERS["depth"], e.depth, side="right") - 1]
+    vs = np.array(LAYERS["vs"])[np.searchsorted(LAYERS["depth_min"], e.depth, side="right") - 1]
     e["fc"] = 0.3724 * vs * (16 * STRESS_DROP / (7 * e.m0)) ** (1 / 3)
     return e
 
@@ -101,9 +101,9 @@ VP, VS = 6000.0, 3500.0  # m/s: of the layer of the earthquakes, for REAL's wind
 
 
 def velocity_model():
-    from seis.core import velocity
+    import seis
 
-    return velocity.layered_model(LAYERS["depth"], LAYERS["vp"], LAYERS["vs"])
+    return seis.LayeredModel(**{k: LAYERS[k] for k in ("depth_min", "vp", "vs")})
 
 
 def to_latlon(x, y):
