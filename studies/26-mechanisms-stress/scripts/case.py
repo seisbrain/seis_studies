@@ -16,7 +16,7 @@ TENSOR_DRAWS = min(DRAWS, int(os.environ.get("TENSOR_DRAWS", 10)))  # of them, t
 
 # --- The ground: study 22's four layers, and what the user takes for it --------------------------
 LAYERS = dict(
-    depth=[0.0, 2_000.0, 16_000.0, 30_000.0],
+    depth_min=[0.0, 2_000.0, 16_000.0, 30_000.0],
     vp=[5000.0, 6000.0, 6700.0, 8000.0],
     vs=[2900.0, 3500.0, 3850.0, 4500.0],
     density=[2500.0, 2700.0, 2850.0, 3300.0],
@@ -24,7 +24,7 @@ LAYERS = dict(
     qs=[200.0, 400.0, 500.0, 600.0],
 )
 #: The textbook's two layers, as in study 20, with the density and Q that ISOLA needs.
-TEXTBOOK = dict(depth=[0.0, 15_000.0], vp=[6000.0, 6700.0], vs=[3460.0, 3870.0],
+TEXTBOOK = dict(depth_min=[0.0, 15_000.0], vp=[6000.0, 6700.0], vs=[3460.0, 3870.0],
                 density=[2700.0, 2850.0], qp=[600.0, 1000.0], qs=[300.0, 500.0])
 
 # --- The stress: S1 horizontal, S2 vertical, and faults that slip in it --------------------------

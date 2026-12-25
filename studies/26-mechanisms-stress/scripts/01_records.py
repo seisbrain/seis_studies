@@ -26,9 +26,9 @@ from scipy.signal import butter, resample, sosfiltfilt
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import rays  # noqa: E402
+import seis  # noqa: E402
 import seismograms as sg  # noqa: E402
 import truth  # noqa: E402
-from seis.core import velocity  # noqa: E402
 from seis.test.reference import hspec96  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -36,7 +36,7 @@ RESULTS = STUDY / "results"
 JOBS = int(os.environ.get("JOBS", 6))  # runs of hspec96 at once
 ALLOWED = 3.0  # %
 CLEAR = 0.1  # |P| above which the first motion must agree
-GROUND = velocity.layered_model(**case.LAYERS)
+GROUND = seis.LayeredModel(**case.LAYERS)
 STATIONS = case.STATIONS.iloc[: case.NETWORKS[0]]
 
 
@@ -57,7 +57,7 @@ def paths(event):
 
 
 def corner(event, m0):
-    vs = case.LAYERS["vs"][np.searchsorted(case.LAYERS["depth"], event.depth, side="left") - 1]
+    vs = case.LAYERS["vs"][np.searchsorted(case.LAYERS["depth_min"], event.depth, side="left") - 1]
     return 0.3724 * vs * (16 * case.STRESS_DROP / (7 * m0)) ** (1 / 3)  # Brune's radius, Eshelby's stress drop
 
 
@@ -68,7 +68,7 @@ def first_motions(event, rate=40.0, length=0.15):
     traces, tensor = basis(GROUND, event.depth, distance, rate, 16.0), sg.moment_tensor(event.strike, event.dip, event.rake)
     rows = []
     for station, d, a, b in zip(STATIONS.station, distance, azimuth, traces):
-        takeoff, time, wave = rays.first(case.LAYERS["depth"], case.LAYERS["vp"], event.depth, d)
+        takeoff, time, wave = rays.first(case.LAYERS["depth_min"], case.LAYERS["vp"], event.depth, d)
         up = cumulative_trapezoid(sg.velocity(sg.combine(b, tensor, a), 1.0, 5.0, rate), dx=1 / rate, initial=0)[0]
         i = round(time * rate)
         first = up[i : i + round(length * rate) + 1]
@@ -86,7 +86,7 @@ def apart(a, b, rate=case.MADE_AT):
 # --- Check 2: a whole space -----------------------------------------------------------------------
 def whole_space_check(depth=9_000.0, distances=(2e3, 8e3, 20e3, 68e3), fc=1.0, azimuth=37.0):
     space = dict(vp=6000.0, vs=3500.0, density=2700.0)
-    layer = velocity.layered_model([0.0], [space["vp"]], [space["vs"]], density=[space["density"]], qp=[np.inf], qs=[np.inf])
+    layer = seis.LayeredModel(depth_min=[0.0], vp=[space["vp"]], vs=[space["vs"]], density=[space["density"]], qp=[np.inf], qs=[np.inf])
     found = basis(layer, depth, distances, case.MADE_AT, case.SHAKING, top_boundary="halfspace")
     times = np.arange(found.shape[-1]) / case.MADE_AT
 
