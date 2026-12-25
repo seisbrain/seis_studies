@@ -38,7 +38,7 @@ METHODS = ("stretching", "mwcs", "wcc", "dtw")
 def correlated(records, start, whiten=True):
     """`records`: an array (station, sample) of a day."""
     patch = seis.Patch.from_timeseries(records, start=start, step=1 / case.WAVES["rate"], channel=NAMES)
-    windows = wf.reject_windows(seis.spool(patch).chunk(time=1800, align=True), max_over_std=10)
+    windows = wf.reject_windows(seis.spool(patch).chunk(time=1800, align=True))
     windows = windows.detrend("time").taper(time=0.05)
     if whiten:
         windows = windows.whiten(smooth_size=0.05, time=(0.4, 0.5, 4.0, 5.0))
@@ -70,7 +70,7 @@ def safe_dvv(reference, lags):
     """The largest `max_dvv` for `wcc`, which its warning names."""
     with warnings.catch_warnings(record=True) as given:
         warnings.simplefilter("always")
-        dvv.wcc(reference, reference, lag_window=lags, window_length=WINDOW, max_dvv=0.1)
+        dvv.wcc(reference, reference, lag_min=lags[0], lag_max=lags[1], window_length=WINDOW, max_dvv=0.1)
     said = next(str(w.message) for w in given if issubclass(w.category, RiskySettingWarning))
     return float(re.search(r"; max_dvv=([\d.e-]+) keeps", said).group(1))
 
@@ -94,14 +94,14 @@ def measured(reference, days, band=BROAD, lags=LAGS, methods=METHODS):
     for pair in PAIRS:
         r, current = one_pair(reference, pair), seis.spool([one_pair(p, pair) for p in days])
         safe = safe_dvv(r, lags) if "wcc" in methods else None
-        in_band = dict(lag_window=lags, freqmin=low, freqmax=high)
+        coda, in_band = dict(lag_min=lags[0], lag_max=lags[1]), dict(frequency_min=low, frequency_max=high)
         calls = dict(
-            stretching=lambda: dvv.stretching(r, current, **in_band),
-            mwcs=lambda: dvv.mwcs(r, current, window_length=WINDOW, **in_band),
-            wcc=lambda: dvv.wcc(r, current, lag_window=lags, window_length=WINDOW, max_dvv=safe).assign(max_dvv=safe),
-            dtw=lambda: dvv.dtw(r, current, lag_window=lags))
+            stretching=lambda: dvv.stretching(r, current, **coda, **in_band),
+            mwcs=lambda: dvv.mwcs(r, current, window_length=WINDOW, **coda, **in_band),
+            wcc=lambda: dvv.wcc(r, current, window_length=WINDOW, max_dvv=safe, **coda).assign(max_dvv=safe),
+            dtw=lambda: dvv.dtw(r, current, **coda))
         for method in methods:
             t = calls[method]()
             rows.append(t.assign(method=method, event=f"{pair[0][3]}{pair[1][3]}"))
-    keep = ["event", "method", "patch", "dvv", "dvv_error", "cc", "coherence", "n_windows", "status", "max_dvv"]
+    keep = ["event", "method", "patch", "dvv", "dvv_uncertainty", "cc", "coherence", "n_windows", "status", "max_dvv"]
     return pd.concat(rows, ignore_index=True).reindex(columns=keep)

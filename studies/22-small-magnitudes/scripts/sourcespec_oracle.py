@@ -57,7 +57,7 @@ def config(**overrides) -> AttributeDict:
 
 def smooth_on(freq, data, width, grid):
     """SourceSpec's `_smooth_spectrum` (ssp_build_spectra.py) as written, with the log grid of its
-    last step given: seis samples every spectrum on one grid from `freqmin` (PORTING.md,
+    last step given: seis samples every spectrum on one grid from `frequency_min` (PORTING.md,
     difference 2), SourceSpec on a grid from the spectrum's first frequency. Returns the smoothed
     values on `freq` and on `grid`; `check_smoothing` shows that with SourceSpec's own grid they are
     SourceSpec's, to the bit."""
@@ -133,7 +133,7 @@ def arrays(spec):
     return SimpleNamespace(signal=spec.data, **{name: np.asarray(spec.get_array(name)) for name in names})
 
 
-def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, every_sample=False):
+def spectra(spec, stream, *, frequency_min, frequency_max, taper, smooth_width, nint=1, every_sample=False):
     """SourceSpec's spectra and weights of every window of seis's `spec` patch, cut from the
     traces of `stream` (the stream seis's `spectra` was given). Returns per-spectrum and per-group
     tables: SourceSpec's values on seis's grid beside seis's, and the SourceSpec `Spectrum` objects
@@ -155,7 +155,7 @@ def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, ever
         x = np.asarray(tr.data, dtype=np.float64)
         out = {}
         for name, at in (("signal", first), ("noise", noise_first)):
-            s = window_spectrum(x, rate, at, n, freqmin, freqmax, taper, nint, every_sample)
+            s = window_spectrum(x, rate, at, n, frequency_min, frequency_max, taper, nint, every_sample)
             checks.append(check_smoothing(s, smooth_width))
             linear, on_grid = smooth_on(s.freq, s.data, smooth_width, grid)
             df = s.freq[1] - s.freq[0]
@@ -220,10 +220,11 @@ def _compare(ours, theirs, prefix="", absolute=0.0):
             prefix + "relative": float(rel.max()) if both.any() else np.nan}
 
 
-def fits(spec, table, cfg, *, events, stations, phase):
+def fits(spec, table, cfg, *, events, stations, phase, nudge=None):
     """SourceSpec's `_spec_inversion` on seis's combined spectra and weights (its fit stage's input),
     with the moment coefficient and spreading SourceSpec computes from the same medium and
-    distance; and SourceSpec's derived parameters of seis's own fitted values."""
+    distance; and SourceSpec's derived parameters of seis's own fitted values. With `nudge`, a random
+    generator, each value of the spectra is first changed by up to 1e-15 of itself, as rounding does."""
     spec = arrays(spec)
     grid = spec.frequency
     k_coeff = cfg.kp if phase == "P" else cfg.ks
@@ -248,6 +249,8 @@ def fits(spec, table, cfg, *, events, stations, phase):
             magnitude=AttributeDict(value=None))
         sp.freq_logspaced = grid[valid]
         sp.data_logspaced = spec.signal[k][valid] * geom * coeff
+        if nudge is not None:
+            sp.data_logspaced = sp.data_logspaced * (1 + 1e-15 * nudge.uniform(-1, 1, valid.sum()))
         sp.data_mag_logspaced = ssp_util.moment_to_mag(sp.data_logspaced)
         weight = Spectrum()
         weight.freq_logspaced = grid[valid]
@@ -298,26 +301,34 @@ PARAMETERS = {  # SourceSpec's name: (seis's column, logarithmic average, seis's
 
 def averages(table, cfg):
     """SourceSpec's `compute_summary_statistics` (outliers beyond `nIQR`, weighted means) of seis's
-    station values and their uncertainties, per event: seis's averaging stage, on seis's input."""
-    rows = []
+    station values and their uncertainties, per event: seis's averaging stage, on seis's input.
+    Also, for each fit, whether its Mw, fc and stress drop are averaged or left out as outliers. As
+    in seis, a value whose error has no upper end is left out beforehand, such as Q where the
+    interval of t* reaches 0."""
+    rows, used = [], []
     for event, group in table[table.status == 0].groupby("event_id", sort=False):
         output = ssp_data_types.SourceSpecOutput()
         for r in group.itertuples():
             par = ssp_data_types.StationParameters(station_id=f"{r.network}.{r.station}.{r.location}.{r.channel}")
             for name, (column, _, scale) in PARAMETERS.items():
                 value = getattr(r, column) / scale
-                lower = getattr(r, column + "_lower", np.nan) / scale  # seis's energy has none
-                upper = getattr(r, column + "_upper", np.nan) / scale
+                lower = getattr(r, column + "_lower_uncertainty", np.nan) / scale  # seis's energy has none
+                upper = getattr(r, column + "_upper_uncertainty", np.nan) / scale
                 if column in ("energy", "apparent_stress") and r.energy_status != 0:
+                    value = lower = upper = np.nan
+                if np.isinf(upper):  # see above
                     value = lower = upper = np.nan
                 par[name] = ssp_data_types.SpectralParameter(name, value=value, lower_uncertainty=lower,
                                                              upper_uncertainty=upper)
             output.station_parameters[par.station_id] = par
         ssp_summary_statistics.compute_summary_statistics(cfg, output)
+        for r, par in zip(group.itertuples(), output.station_parameters.values()):
+            used.append(dict(event_id=event, station=r.station, averaged_mw=not par["Mw"].outlier,
+                             averaged_fc=not par["fc"].outlier, averaged_stress_drop=not par["ssd"].outlier))
         row = dict(event_id=event)
         for name, (column, _, scale) in PARAMETERS.items():
             summary = output.summary_spectral_parameters[name]
             row["oracle_" + column] = summary.weighted_mean.value * scale
             row["oracle_" + column + "_count"] = summary.weighted_mean.nobs
         rows.append(row)
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows), pd.DataFrame(used)

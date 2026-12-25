@@ -31,8 +31,8 @@ def qseis(depth, distances, model=case.TRUE_MODEL, surface=True, sampling=SAMPLI
     for i, r in enumerate(model.itertuples()):  # constant layers: two nodes at each top
         values = f"{r.vp / 1000} {r.vs / 1000} {r.density / 1000} {r.qp} {r.qs}"
         if i:
-            nodes.append(f"{r.top / 1000} {before}")
-        nodes.append(f"{r.top / 1000} {values}")
+            nodes.append(f"{r.depth_min / 1000} {before}")
+        nodes.append(f"{r.depth_min / 1000} {values}")
         before = values
     text = "\n".join([
         f"{depth / 1000:.6f}", "0.0", "0 1", str(len(order)), km,

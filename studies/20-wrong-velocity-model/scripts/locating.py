@@ -8,9 +8,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import seis
 import seis.locate.hypoinverse as hypo
 import seis.locate.nonlinloc as nll
-from seis.core import proj, velocity
+from seis.core import proj
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
@@ -20,11 +21,11 @@ STUDY = Path(__file__).resolve().parents[1]
 EVENT = r"d\d+-e\d+"
 
 #: What the guides of the programs say for a model one trusts less.
-ADVISED = {"hypoinverse": dict(reading_error=0.2, rms_error_factor=1.0), "nonlinloc": dict(gau2=(0.05, 0.1, 2.0))}
+ADVISED = {"hypoinverse": dict(reading_error=0.2), "nonlinloc": dict(model_uncertainty=(0.05, 0.1, 2.0))}
 
 GRID = 500.0  # of the 3D model (m), NonLinLoc's default for travel times
 TOP = -1500.0  # of the 3D model, above the highest station
-SEARCH = 1000.0  # NonLinLoc's default spacing of the search (m)
+SEARCH = 1000.0  # spacing of the search in the 3D model (m)
 
 
 def exact_frame():
@@ -37,23 +38,24 @@ def true_grid(function=case.true_velocity):
     x = np.arange(-case.HALF_WIDTH, case.HALF_WIDTH + 1, GRID)
     z = np.arange(TOP, case.BOTTOM + 1, GRID)
     middle = np.stack(np.meshgrid(x, x, z, indexing="ij"), -1) + GRID / 2
-    return velocity.velocity_grid(function(middle, "P"), function(middle, "S"), x=x, y=x, depth=z, projection=exact_frame())
+    return seis.GridModel(vp=function(middle, "P"), vs=function(middle, "S"), x=x, y=x, depth=z, projection=exact_frame())
 
 
 def model_of(program, stations, layers):
     """What `locate` gives a program as its model: the keywords of the call.
 
-    NonLinLoc's travel times are computed once for all calls (the guide's advice). With a 3D model
-    the search covers the model, as when NonLinLoc is given the model itself.
+    NonLinLoc's travel times are computed once for all calls (the guide's advice). The search
+    covers the 3D model from its top.
     """
     if layers is not None:
-        model = velocity.layered_model(*layers)
+        tops, vp, vs = layers
+        model = seis.LayeredModel(depth_min=tops, vp=vp, vs=vs)
         if program == "hypoinverse":
             return dict(velocity_model=model)
-        return dict(grids=nll.travel_time_angle_grids(stations, model))
+        return dict(grids=nll.travel_time_grids(stations, model, angles=True))
     n, deep = int(2 * case.HALF_WIDTH / SEARCH) + 1, int((case.BOTTOM - TOP) / SEARCH) + 1
     search = ((n, n, deep), (-case.HALF_WIDTH, -case.HALF_WIDTH, TOP), (SEARCH,) * 3)
-    return dict(grids=nll.travel_time_angle_grids(stations, true_grid()), search_grid=search)
+    return dict(grids=nll.travel_time_grids(stations, true_grid(), angles=True), settings=dict(search_grid=search))
 
 
 def locate(program, tables, stations, model, **settings):
@@ -69,7 +71,7 @@ def locate(program, tables, stations, model, **settings):
         part = tables.replace(events=tables.events[tables.events.event_id.isin(some)],
                               picks=tables.picks[tables.picks.event_id.isin(some)])
         run = {"hypoinverse": hypo.locate, "nonlinloc": nll.locate}[program]
-        out, named = call(lambda: run(part, stations, **model, **settings), names(some), EVENT)
+        out, named = call(lambda: run(part, stations, **model, **settings).catalog, names(some), EVENT)
         origins = out.origins[out.origins.preferred].set_index("event_id").reindex(some)
         rows.append(pd.DataFrame(dict(
             draw=[int(n[1:3]) for n in names(some)], event=[n[4:] for n in names(some)],

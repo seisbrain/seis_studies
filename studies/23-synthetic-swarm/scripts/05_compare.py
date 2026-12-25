@@ -29,8 +29,8 @@ import truth  # noqa: E402
 from seis import catalog as statistics  # noqa: E402
 
 RESULTS = case.STUDY / "results"
-FOUND = ["triggers", "known", "single", "subspace", "many"]
-MOVED = [f"{name}{way}" for name in ("known", "subspace") for way in ("", "_dd", "_dd_all", "_dd_0")]
+FOUND = ["triggers", "known", "detection", "groups", "many"]
+MOVED = [f"{name}{way}" for name in ("known", "detection") for way in ("", "_dd", "_dd_all", "_dd_1")] + ["groups", "groups_dd"]
 #: Errors (m) for the planes, the same for all catalogs: those that HypoDD states are far too small (its
 #: guide), and with LSQR it states none.
 ERRORS = {"horizontal_uncertainty": 15.0, "depth_uncertainty": 25.0}
@@ -93,7 +93,7 @@ def orientations(c, true):
 
 def numbers(events, whole=False):
     """What a user writes of the catalog. The truth is `whole`: complete from its smallest event on."""
-    table = {"events": events.dropna(subset=["magnitude"])}
+    table = {"events": events.dropna(subset=["magnitude"])[["event_id", "time", "latitude", "longitude", "depth", "magnitude"]]}
     smallest = round(case.SMALLEST + 0.1, 1)
     mc = smallest if whole else statistics.completeness_magnitude(table)
     fit, plus = statistics.b_value(table, mc), statistics.b_positive(table)
@@ -105,7 +105,7 @@ def numbers(events, whole=False):
     region = [(lat[0], lon[0]), (lat[1], lon[0]), (lat[1], lon[1]), (lat[0], lon[1])]
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        p, _ = statistics.fit_etas(table, mc, region, start=case.START, end=case.START + pd.Timedelta(days=case.DAYS))
+        p, _ = statistics.fit_etas(table, mc, region, time_min=case.START, time_max=case.START + pd.Timedelta(days=case.DAYS))
     p = p.set_index("parameter")
     out |= {"background_rate": p.value["background_rate"], "branching": p.value["branching_ratio"],
             "branching_lower": p.lower["branching_ratio"], "branching_upper": p.upper["branching_ratio"],
@@ -131,7 +131,7 @@ for draw in range(1, case.DRAWS + 1):
                 tables["planes"] += [{"draw": draw, "catalog": name} | row for row in faults(of[name], true)]
                 tables["orientations"].append({"draw": draw, "catalog": name} | orientations(of[name], true))
     whole = true.rename(columns={"event": "event_id", "z": "depth"})
-    for name, c in {"truth": whole, "known": of["known_dd"], "single": of["single"], "subspace": of["subspace_dd"]}.items():
+    for name, c in [("truth", whole), *((name, of[f"{name}_dd"]) for name in ("known", "detection", "groups"))]:
         tables["statistics"].append({"draw": draw, "catalog": name} | numbers(c, name == "truth"))
         tables["statistics"][-1]["true_aftershocks"] = (true.parent != "").mean()
     facts = json.loads((case.WORK / "catalogs" / f"{draw:02d}.json").read_text())

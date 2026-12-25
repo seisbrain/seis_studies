@@ -19,7 +19,7 @@ from seis import surface
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 from published import against, blank, published, scatter, tidy  # noqa: E402
-from utah import DATA, MEASURED, OUT, PERIODS, chosen_months, pair_name, song  # noqa: E402
+from utah import DATA, MEASURED, OUT, PERIODS, SONG, chosen_months, pair_name  # noqa: E402
 
 # ---- SeisLib. The stack is the one that 03_measure.py measured: its curves come out again.
 months = [OUT / "stacks" / f"{m:%Y-%m}.pickle" for m in chosen_months()]
@@ -27,12 +27,12 @@ stack = wf.stack(seis.Spool([pickle.loads(m.read_bytes()) for m in months]))[0]
 inventory = seis.read_inventory(DATA / "stations.xml")
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")  # those of 03_measure.py, kept in results/warnings.csv
-    again = surface.measure_dispersion(stack, PERIODS, stations=inventory, velocity_model=song())
+    again = surface.measure_dispersion(stack, PERIODS, stations=inventory, velocity_model=SONG)
 ours = pd.read_csv(MEASURED / "velocities.csv").query("run == 'defaults'")
 assert np.allclose(again.velocity, ours.velocity, atol=0.006), "not the stack that was measured"
 
-ids = [i.split("..")[0] for i in stack.get_array("seed_id").tolist()]
-sources = [i.split("..")[0] for i in stack.get_array("source_seed_id").tolist()]
+ids = [i.split("..")[0] for i in stack.get_array("seed_id")]
+sources = [i.split("..")[0] for i in stack.get_array("source_seed_id")]
 where = inventory.channels.drop_duplicates("station").set_index("station")
 zero = stack.data.shape[1] // 2
 pairs, lags, distance = [], [], []
@@ -46,7 +46,7 @@ for j, a in enumerate(sources):
             lags.append(np.r_[both[zero:], both[:zero]])
             distance.append(float(seis.core.geo.gps2dist_azimuth(*ends)[0]) / 1000)
 grid = np.geomspace(4.0, 50.0, 60)
-curve = surface.dispersion(song(), grid).query("velocity_type == 'phase'")
+curve = surface.dispersion(SONG, grid).query("velocity_type == 'phase'")
 given, made = MEASURED / "seislib.npz", MEASURED / "seislib.csv"
 np.savez(given, pairs=pairs, lags=lags, distance=distance, periods=PERIODS,
          reference_periods=grid, reference_velocities=curve.velocity / 1000)
@@ -103,13 +103,13 @@ profiles, means = pd.read_csv(OUT / "profiles.csv"), pd.read_csv(OUT / "mean_cur
 rows = []
 for (of, start), layers in profiles.groupby(["of", "start"], sort=False):
     predicted = means[(means.of == of) & (means.start == start)]
-    layers = layers.rename(columns=dict(depth="top"))[["top", "vp", "vs", "density"]].reset_index(drop=True)
+    layers = layers[["depth_min", "vp", "vs", "density"]].reset_index(drop=True)
     # with srfdrr96, which corrects the velocities of the flattened layers for the sphere
     original = cps.sensitivity(layers, predicted.period.to_numpy(), spherical=True).query("velocity_type == 'phase'")
     original = original.drop_duplicates("period").velocity.to_numpy()
     off = predicted.predicted.to_numpy() / original - 1
     # the same without the rounding of mean_curves.csv
-    again = surface.dispersion(layers.rename(columns=dict(top="depth")), predicted.period.to_numpy(), settings={"spherical": True})
+    again = surface.dispersion(layers, predicted.period.to_numpy(), settings={"spherical": True})
     unrounded = again.query("velocity_type == 'phase'").velocity.to_numpy() / original - 1
     rows.append(dict(of=of, start=start, n_periods=len(off), largest_difference_percent=100 * np.abs(off).max(),
                      largest_without_rounding_percent=100 * np.abs(unrounded).max()))

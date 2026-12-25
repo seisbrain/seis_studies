@@ -40,8 +40,8 @@ def clean():
         t = measuring.measured(days[0], days[1:], band)
         t["change"] = 100 * t.patch.map(dict(enumerate(changes[1:])))
         t["part"] = 100 * t.dvv / t.change
-        rows.append(t.groupby(["change", "method"], sort=False).part.mean().reset_index().assign(freqmin=band[0], freqmax=band[1]))
-    table = pd.concat(rows).pivot(index=["freqmin", "freqmax", "change"], columns="method", values="part").reset_index()
+        rows.append(t.groupby(["change", "method"], sort=False).part.mean().reset_index().assign(frequency_min=band[0], frequency_max=band[1]))
+    table = pd.concat(rows).pivot(index=["frequency_min", "frequency_max", "change"], columns="method", values="part").reset_index()
     table.round(4).to_csv(ROOT / "results" / "layer_clean.csv", index=False)
     print(table.round(3).to_string(index=False))
 
@@ -49,12 +49,12 @@ def clean():
 def example():
     rows = []
     for change in (0.0, 0.004, 0.02):
-        reference, current = examples.make_dvv_pair(dvv=np.full(20, change), noise=0.4)
+        reference, current = examples.make_dvv_pair(dvv=np.full(20, change), noise_level=0.4)
         with warnings.catch_warnings(record=True) as given:
             warnings.simplefilter("always")
-            t = dvv.wcc(reference, current, lag_window=(10, 60), window_length=10, max_dvv=0.006)
+            t = dvv.wcc(reference, current, lag_min=10, lag_max=60, window_length=10, max_dvv=0.006)
         rows.append(dict(change=100 * change, waveforms=len(t), median=100 * t.dvv.median(), largest=100 * t.dvv.abs().max(),
-                         stated=100 * t.dvv_error.median(), cc=t.cc.median(), status=t.status.max(), warnings=len(given)))
+                         stated=100 * t.dvv_uncertainty.median(), cc=t.cc.median(), status=t.status.max(), warnings=len(given)))
     table = pd.DataFrame(rows)
     table.round(4).to_csv(ROOT / "results" / "example_wcc.csv", index=False)
     print(table.to_string(index=False))
@@ -70,7 +70,7 @@ def main():
             warnings.simplefilter("always")
             t = measuring.measured(reference, days, band, lags, methods)
             t["patch"] *= every
-        where = dict(case=name, freqmin=band[0], freqmax=band[1], lag_from=lags[0], lag_to=lags[1])
+        where = dict(case=name, frequency_min=band[0], frequency_max=band[1], lag_from=lags[0], lag_to=lags[1])
         said.extend(where | dict(warning=w.category.__name__, text=str(w.message)) for w in given)
         tables.append(t.assign(**where))
 
@@ -87,7 +87,8 @@ def main():
     add("year_100", measuring.finer(measuring.stacked(days[:case.BEFORE])), [measuring.finer(d) for d in days[::4]], methods=("dtw",), every=4)
     table = pd.concat(tables, ignore_index=True)
     table.to_parquet(ROOT / "data" / "measured.parquet")
-    pd.DataFrame(said).to_csv(ROOT / "results" / "warnings.csv", index=False)
+    columns = ["case", "frequency_min", "frequency_max", "lag_from", "lag_to", "warning", "text"]
+    pd.DataFrame(said, columns=columns).to_csv(ROOT / "results" / "warnings.csv", index=False)
     print(Counter((s["case"], s["warning"]) for s in said))
     print(table.groupby(["case", "method"]).status.value_counts().unstack())
 

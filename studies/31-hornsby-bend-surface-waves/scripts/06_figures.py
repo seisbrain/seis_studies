@@ -111,14 +111,14 @@ def profiles():
             ax.step(np.r_[hole.vs, hole.vs.iloc[-1]], np.r_[hole.top, 21.0], where="pre", color=t["text"], lw=2.2, label="borehole")
             for start, line, label in (("curve", "-", "seis, start from the curve"), ("line", "--", "seis, start from a straight line")):
                 m = data["seis"].query("modes == @modes and start_vp == @start_vp and start == @start")
-                ax.step(np.r_[m.vs, m.vs.iloc[-1]], np.r_[m.top, 32.0], where="pre", color=colour("seis", theme), lw=1.5, ls=line, label=label)
+                ax.step(np.r_[m.vs, m.vs.iloc[-1]], np.r_[m.depth_min, 32.0], where="pre", color=colour("seis", theme), lw=1.5, ls=line, label=label)
             ax.set(ylim=(30, 0), xlim=(0, 750), title=name, xlabel="S velocity (m/s)")
             ax.grid(True)
         axes[0].set_ylabel("Depth (m)")
         fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=2)
         return fig
 
-    save_figure("profiles", draw, {"seis": p[["modes", "start_vp", "start", "top", "bottom", "vs", "vs_uncertainty"]].round(1),
+    save_figure("profiles", draw, {"seis": p[["modes", "start_vp", "start", "depth_min", "depth_max", "vs", "vs_uncertainty"]].round(1),
                                    "borehole": others.BOREHOLE, "paper": others.PROFILE})
 
 

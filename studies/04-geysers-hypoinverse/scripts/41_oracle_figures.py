@@ -19,7 +19,7 @@ STUDY = Path(__file__).resolve().parents[1]
 
 
 def draw(data, theme):
-    fig, ax = plt.subplots(figsize=(6.4, 4.2), layout="constrained")
+    fig, ax = plt.subplots(figsize=(6.4, 5), layout="constrained")
     t, c = THEMES[theme], colour("seis", theme)
     ax.axhspan(-5, 5, color=t["grid"], lw=0, label="±5 ms: the archive's rounding")
     for mode, marker, face, label in (("default", "o", c, "seis, default mode"),
@@ -32,7 +32,7 @@ def draw(data, theme):
     ax.axhline(0, color=t["muted"], lw=.8)
     ax.grid(True, lw=.5)
     ax.set_axisbelow(True)
-    ax.legend(loc="lower left", ncols=2, fontsize=10)
+    fig.legend(loc="outside upper center", ncols=2, fontsize=10)
     return fig
 
 

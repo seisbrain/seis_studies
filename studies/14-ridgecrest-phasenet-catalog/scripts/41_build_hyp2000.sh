@@ -18,6 +18,10 @@
 #   checks that it, the build of seis's scripts/build_reference.sh and nlyr64 write the same
 #   archive for the study's model cut to its top 20 layers, so that raising the limit is the only
 #   change.
+# - build/hypoinverse/double/hyp2000: an experiment, not the oracle: nlyr64 with every REAL promoted
+#   to double precision (gfortran -freal-4-real-8) and the angle constants of hybda.for and
+#   utmcal.for to eleven digits (they have six), as study 20 builds it. 42_ runs it on the files the
+#   original read, to see which differences the original's precision makes.
 #
 # The flags are those seis's scripts/build_reference.sh gives hyp2000 (CMake Release, gfortran).
 set -euo pipefail
@@ -39,11 +43,12 @@ files=(hyp.for hybda.for hycmd.for hysta.for hydel.for hyate.for hyfmc.for
   hypro.for medwt.for utmcal.for hydelt.f hyedit.f hytime.f hybeg.f
   hypref.for hymagp.for linv.for linvol.for hyfile.for hylinv.for
   hylin.for hycre.for hytre.for trvcon.for hydatum.for allsubs.f)
-build() {  # build NAME: build/hypoinverse/NAME/hyp2000 from build/hypoinverse/src-NAME
+build() {  # build NAME [FLAG...]: build/hypoinverse/NAME/hyp2000 from build/hypoinverse/src-NAME
   local dir="$PWD/$out/$1" s="$PWD/$out/src-$1" f paths=()
+  shift
   mkdir -p "$dir"
   for f in "${files[@]}"; do paths+=("$s/$f"); done
-  (cd "$dir" && "$FC" "${flags[@]}" -I "$s" -o hyp2000 "${paths[@]}")
+  (cd "$dir" && "$FC" "${flags[@]}" "$@" -I "$s" -o hyp2000 "${paths[@]}")
 }
 for name in nlyr20 nlyr64; do
   mkdir -p "$out/src-$name"
@@ -52,6 +57,16 @@ done
 perl -0pi -e 's/PARAMETER \(NLYR=20,LH=36\)/PARAMETER (NLYR=64,LH=36)/' "$out/src-nlyr64/common.inc"
 grep -qF "PARAMETER (NLYR=64,LH=36)" "$out/src-nlyr64/common.inc" || { echo "the edit of common.inc failed" >&2; exit 1; }
 [ "$(diff "$src/common.inc" "$out/src-nlyr64/common.inc" | grep -c '^[<>]')" = 2 ] || { echo "common.inc: more than NLYR changed" >&2; exit 1; }
+cp -r "$out/src-nlyr64" "$out/src-double"
+perl -pi -e 's|/3\.14159,57\.2958,2|/3.1415926536D0,57.295779513D0,2|' "$out/src-double/hybda.for"
+perl -pi -e 's|DATA DEGRAD /\.0174532/|DATA DEGRAD /.017453292520D0/|' "$out/src-double/utmcal.for"
+for f in hybda.for utmcal.for; do
+  if cmp -s "$src/$f" "$out/src-double/$f"; then
+    echo "$f: the angle constants were not found: did seis's vendored Hypoinverse change?" >&2
+    exit 1
+  fi
+done
 build nlyr20
 build nlyr64
-echo "built $out/nlyr20/hyp2000 and $out/nlyr64/hyp2000"
+build double -freal-4-real-8
+echo "built $out/nlyr20/hyp2000, $out/nlyr64/hyp2000 and $out/double/hyp2000"

@@ -10,9 +10,6 @@ cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
 mkdir -p data results fig
-# Only for stories that use them:
-# export OPSDATA_PATH="${OPSDATA_PATH:-$PWD/data/obsplus}"
-# export SEISBENCH_CACHE_ROOT="${SEISBENCH_CACHE_ROOT:-$PWD/data/seisbench}"
 
 bash scripts/00_fetch_data.sh          # downloads data/ (skips what is there)
 $PY scripts/01_mechanisms.py
@@ -46,6 +43,6 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "a7a89439b874649913c50de03e79bcd06cae4691" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" \
   --program "HASH=1.2" \
   --note "HASH 1.2: hash_seis, HASH v1.2's subroutines with seis's include files (larger takeoff tables, 1,000 picks), built by seis's scripts/build_reference.sh (-O3)."

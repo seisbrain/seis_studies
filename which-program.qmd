@@ -26,20 +26,20 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 : {tbl-colwidths="[36,39,25]"}
 
-**Held** in the tables is the share of cases in which the truth lay inside the stated error. An honest standard deviation holds about 68\ %.
+**Held** in the tables is the share of cases in which the truth lay inside the stated error. A standard deviation holds about 68\ % if the errors are normal.
 
 ## Picking and association {#picking}
 
 | Picker | With Octo: events found of 400 | False an hour | With REAL: events found of 400 | False an hour |
 |---|---|---|---|---|
-| PhaseNet | 261 | 0.1 | 253 | 0 |
-| EQTransformer | 245 | 0.2 | 224 | 0.1 |
-| FilterPicker | 214 | 3.3 | 204 | 0.2 |
-| STA/LTA | 133 | 13.3 | 133 | 3.0 |
+| PhaseNet | 274 | 0.3 | 269 | 0 |
+| EQTransformer | 251 | 0.2 | 250 | 0.1 |
+| FilterPicker | 227 | 4.7 | 228 | 1.1 |
+| STA/LTA | 133 | 59.3 | 169 | 11.9 |
 
-: Ten made-up hours with 40 events each, Mw 0 to 3.5, at 12 stations, with the right velocities ([study 25](studies/25-continuous-records/index.qmd)). PhaseNet with Octo found 261 of the 280 events from Mw 1 up. Of the 120 smaller ones only PhaseNet with REAL found any, 2. REAL's search was set by the study, Octo's was left as it comes. {#tbl-picking}
+: Ten made-up hours with 40 events each, Mw 0 to 3.5, at 12 stations, with the right velocities ([study 25](studies/25-continuous-records/index.qmd)). PhaseNet with Octo found 268 of the 280 events from Mw 1 up, and 6 of the 120 smaller ones, more than any other. REAL's search was set by the study, Octo's was left as it comes. {#tbl-picking}
 
-**Take PhaseNet (`pick.model_pick`). Octo and REAL then differ little. With a classic picker take REAL, not Octo as it comes.** With STA/LTA expect false events all the same, in busier hours more than true ones (31 against 13).
+**Take PhaseNet (`pick.model_pick`). Octo and REAL then differ little in quiet hours; in busy ones Octo found 13\ % more events, and made 1.1 false ones an hour in place of 0.4. With a classic picker take REAL, not Octo as it comes.** With STA/LTA give Octo a higher `min_picks` than its default of 8: with 10 it made 21 false events an hour in place of 59, and found 128 in place of 133. Expect more false events than true ones in busier hours all the same, with REAL 162 against 24.
 
 - **Another network gave another order.** At [Hengill, Iceland](studies/35-hengill-records-to-catalog/index.qmd#losses), PhaseNet with Octo found 41 of the operator's 127 events on a day with a swarm, and EQTransformer 54; on a quiet day it was 22 and 16 of 33.
 - **For small, near events recorded at 200 samples a second,** try giving the picker the records [at half speed](studies/35-hengill-records-to-catalog/index.qmd#half-speed), and check it on an hour that you know. At Hengill, where this was chosen on another day with the operator's list at hand, PhaseNet then found 87 and 29 of the operator's events, and 15 and 21 others instead of 5 and 6.
@@ -49,36 +49,36 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 | Detectors (`min_cc`) | Swarms: found | Swarms: wrong | Magnitude at which half are found | Aftershocks: found | Aftershocks: false |
 |--------------------------------|-------------|-------------|----------------|-------------|-------------|
-| Triggers, for comparison | 129 | 4 | 1.1 | | |
-| Subspaces (0.5) | 1,698 | 3 | −0.1 | 13\ % | 0.7\ % |
-| Each known event a template (1.0) | 1,807 | 4 | −0.2 | 38\ % | 0.5\ % |
-| The same, more false alarms allowed | not run | | | 47\ % | 0.8\ % |
+| Triggers, for comparison | 246 | 12 | 0.8 | | |
+| Subspaces (0.5) | 1,537 | 2 | −0.1 | 13\ % | 0.7\ % |
+| Each known event a template (1.0) | 1,805 | 2 | −0.2 | 38\ % | 0.5\ % |
+| The same, more false alarms allowed | 2,060 | 5 | −0.3 | 47\ % | 0.8\ % |
 
 : Swarms: events in five made-up days, where three stations had to agree ([study 23](studies/23-synthetic-swarm/index.qmd#found)). Aftershocks: two days at Borrego Springs, where five had to, and the share found of 2,757 published events; that catalog is not the truth, and the study finds its own count of false events too strict ([study 34](studies/34-borrego-springs-detection/index.qmd)). A subspace is a few waveforms that together describe a group of alike events. {#tbl-detection}
 
-**Make each known event a template (`detect.make_detectors` with `min_cc=1.0`).** With some 20 known events, in the swarms, subspaces (`min_cc=0.5`) did as well. With some 1,000, at Borrego Springs, single templates found 1,291 events and subspaces 415, less than 1\ % of them false. At one station 841 of 1,001 known events fell into one group, whose detector then missed small ones. Nothing in between was tried.
+**Make each known event a template (`detect.make_detectors` with `min_cc=1.0`).** With some 40 known events, in the swarms, subspaces (`min_cc=0.5`) found 15\ % fewer. With some 1,000, at Borrego Springs, single templates found 1,291 events and subspaces 415, less than 1\ % of them false. At one station 841 of 1,001 known events fell into one group, whose detector then missed small ones. Nothing in between was tried.
 
-- **Magnitudes** of the new events scattered by 0.07 with subspaces (stated: 0.09) and by 0.14 with single templates (stated: 0.06).
-- **For b,** how fast the number of events falls with magnitude, use the fuller catalog. In the swarms b was within 0.13 of the truth with it, and up to 0.7 off with the triggers' events.
+- **Magnitudes** of the new events scattered by 0.06 with subspaces (stated: 0.10) and by 0.11 with single templates (stated: 0.19). In the median they were 0.09 and 0.03 too large (means of the five days).
+- **For b,** how fast the number of events falls with magnitude, use the fuller catalog. In the swarms b was 0.10 off at most with it, and up to 0.85 off with the triggers' events.
 - **More can be found at Borrego Springs.** With `false_alarm_rate=100`, as in the last row, and origin times that agree within 0.5 s (`max_time_difference=0.5`), four stations were enough and seis found 56\ %. The published catalog's way, which averages the correlations of all stations first and which seis does not have, found 61\ % there.
 
 ## Location {#location}
 
 | Velocity model | Program | Epicentre off | Depth off | Epicentre held | Depth held |
 |---|---|---|---|---|---|
-| The true one, in 3D | NonLinLoc | 0.21\ km | 0.26\ km | 94\ % | 88\ % |
-| Layers | Hypoinverse | 1.13\ km | 1.14\ km | 4\ % | 28\ % |
-| | NonLinLoc | 1.28\ km | 0.99\ km | 10\ % | 45\ % |
-| Layers and station delays | Hypoinverse | 0.75\ km | 0.79\ km | 6\ % | 36\ % |
-| | NonLinLoc | 0.69\ km | 0.50\ km | 23\ % | 64\ % |
+| The true one, in 3D | NonLinLoc | 0.21\ km | 0.26\ km | 94\ % | 89\ % |
+| Layers | Hypoinverse | 1.12\ km | 0.93\ km | 2.5\ % | 36\ % |
+| | NonLinLoc | 1.28\ km | 0.99\ km | 11\ % | 45\ % |
+| Layers and station delays | Hypoinverse | 0.76\ km | 0.63\ km | 7\ % | 44\ % |
+| | NonLinLoc | 0.70\ km | 0.51\ km | 22\ % | 64\ % |
 
-: Median errors of made-up events under and near a network of 16 stations. The layers have the true mean velocity of each depth; a basin, a fault and hills are missing. Picks have errors of 0.05 s (P) and 0.10 s (S), twice that at 60 km, and a few are plainly wrong ([study 20](studies/20-wrong-velocity-model/index.qmd)). Hypoinverse states another measure than NonLinLoc, so 68\ % is only a mark to compare it with. {#tbl-location}
+: Median errors of made-up events under and near a network of 16 stations. Each layer has its mean velocity (harmonic); a basin, a fault and hills are missing. Picks have errors of 0.05 s (P) and 0.10 s (S), twice that at 60 km, and a few are plainly wrong ([study 20](studies/20-wrong-velocity-model/index.qmd)). Hypoinverse states another measure than NonLinLoc, so 68\ % is only a mark to compare it with. {#tbl-location}
 
-**With a model of layers neither program is better: take either, and first [measure station delays](studies/20-wrong-velocity-model/index.qmd#how-far-off) on other events, the times by which waves come late at each station.** Only NonLinLoc takes a 3D model. Its 0.2 km is for the exact structure, which nobody has; an imperfect 3D model was not tested. Outside the network epicentres were a median 2.7 km off with both programs.
+**With a model of layers neither program is better: take either, and first [measure station delays](studies/20-wrong-velocity-model/index.qmd#how-far-off) on other events, the times by which waves come late at each station.** Only NonLinLoc takes a 3D model. Its 0.2 km is for the exact structure, which nobody has; an imperfect 3D model was not tested. Outside the network epicentres were a median 2.6 and 2.7 km off.
 
-- **Don't trust the stated errors when the model is wrong.** To hold 68\ % of the epicentres, Hypoinverse's would have to be 4.7 times as large here and NonLinLoc's 2.9 times. That is no factor to multiply by: in study 25 it was 1.9 to 2.5 for Hypoinverse. Of 715 locations more than 5 km off, with all models and mostly outside the network, 687 had no warning.
+- **Don't trust the stated errors when the model is wrong.** To hold 68\ % of the epicentres, Hypoinverse's would have to be 4.7 times as large here and NonLinLoc's 2.9 times. That is no factor to multiply by: in study 25 it was 2.2 to 2.5 for Hypoinverse's epicentres. Of 629 locations more than 5 km off, with default settings, all models and mostly outside the network, none had a warning (comments of the origins are not counted).
 - **Invert for the velocities (`locate.invert_velocity_model`) when you don't trust your model; otherwise hold it and find the delays alone.** Locate with the delays: they took a fifth (Hypoinverse) or half (NonLinLoc) off the epicentre errors, but made depths outside the network worse. Don't trust the velocities' stated errors in a 3D earth: they held 10 to 22\ % ([study 28](studies/28-velocity-model-from-picks/index.qmd#when)).
-- **Right layers are not enough.** In [study 25](studies/25-continuous-records/index.qmd), with these but unknown station delays, Hypoinverse's epicentres were a median 0.5 km off, and its error held 17 and 26\ % of them.
+- **Right layers are not enough.** In [study 25](studies/25-continuous-records/index.qmd), with these but unknown station delays, Hypoinverse's epicentres were a median 0.5 to 0.6 km off, and its error held 17 and 22\ % of them.
 - **With stations underground, as in a mine, take NonLinLoc, and not with its defaults.** Hypoinverse puts all stations at one height: it placed 184 of 200 events from below a mined-out panel above it, NonLinLoc none. With NonLinLoc's defaults, and stations at the surface, 199 of 200 events above the panel came out above the ground ([study 30](studies/30-mine/index.qmd#data) has settings that work).
 - **These numbers may change** when the studies run again: Hypoinverse now takes a layered model's depths as below sea level, and NonLinLoc searches exactly to its limits.
 
@@ -96,7 +96,7 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 **Measure delays by correlation; for telling the faults apart either program will then do.** With picks alone neither was much better than the first locations.
 
-- **Stated errors:** GrowClust's for depth (with `n_bootstrap`) were about right with delays. HypoDD's were far too small, also in [study 23](studies/23-synthetic-swarm/index.qmd#fault): 1 m, where places were 10 to 30 m off.
+- **Stated errors:** GrowClust's for depth (with `n_bootstrap`) were about right with delays. HypoDD's were far too small, also in [study 23](studies/23-synthetic-swarm/index.qmd#fault): 1 m, where places were 11 to 33 m off.
 - **With a poor model, a textbook's two layers,** GrowClust's depths were better in this test: 38 m off with delays, against 146 m for HypoDD.
 - **Not tested here:** with picks alone many pairs of events count as equally good, so GrowClust's result may depend on their order.
 - **Neither finds the place on the map.** The whole cluster stayed 1.1 to 1.2 km off horizontally, like its first locations.
@@ -107,15 +107,15 @@ With [made-up earthquakes](studies/26-mechanisms-stress/index.qmd) and 12 statio
 
 | First motions | Events compared | Median angle to the network's |
 |---|---|---|
-| The analysts', at [Borrego Springs](studies/15-borrego-springs-polarities/index.qmd) | 37 | 12.7° |
-| Automatic at the analysts' picks, same events | 37 | 14.5° |
+| The network's, at [Borrego Springs](studies/15-borrego-springs-polarities/index.qmd) | 37 | 14.6° |
+| seis's at the network's picks, same events | 37 | 16.9° |
 | Fully automatic, at [La Habra](studies/19-la-habra-pipeline/index.qmd) | 6 | 70.1° |
 
-: HASH on real data. The network's mechanisms are not the truth: it grades those of Borrego Springs A or B and those of La Habra B or C. The automatic first motions are those of `pick.polarity`, at Borrego Springs with `pick_uncertainty=0.01`. At La Habra the events had only 9 to 14 first motions and lie a median 13 km below the network's depths; seis itself graded four of the six D, its worst grade. {#tbl-mechanisms}
+: HASH on real data. The network's mechanisms are not the truth: it grades those of Borrego Springs A or B and those of La Habra B or C. The automatic first motions are those of `pick.polarity`, at Borrego Springs with its defaults. At La Habra the events had only 9 to 14 first motions and lie a median 13 km below the network's depths; seis itself graded four of the six D, its worst grade. {#tbl-mechanisms}
 
 **Take HASH (`hash.focal_mechanisms`) when you have first motions at many stations around the event, and ISOLA (`isola.moment_tensors`) when you have clear records of a larger one.** This follows from the data each needs; the made-up test gave the two different data and is no contest between them. At [Green River](studies/02-green-river-wyoming/index.qmd), where all rays left in a narrow ring, polarities could not tell a mine collapse from normal slip.
 
-- **Collapse or earthquake? Run ISOLA with `mode="full"` too;** its default can't show a collapse. A fit many points better than the default's is strong evidence for one: of made-up events with an error on each path, none of 200 earthquakes gained more than 5 points, but only 4 of 100 collapses did. The change of volume is a hint: *k* below −0.25 found 96 of the collapses, but took 36 of the earthquakes for one ([study 33](studies/33-crandall-canyon-moment-tensor/index.qmd)).
+- **Collapse or earthquake? Run ISOLA with `mode="full"` too;** its default can't show a collapse. A fit many points better than in the default mode is strong evidence for one: of made-up events with an error on each path, none of 200 earthquakes gained more than 5 points, but only 4 of 100 collapses did. The change of volume is a hint: *k* below −0.25 found 96 of the collapses, but took 36 of the earthquakes for one ([study 33](studies/33-crandall-canyon-moment-tensor/index.qmd)).
 
 ## Stress {#stress}
 
@@ -133,7 +133,7 @@ With [made-up earthquakes](studies/26-mechanisms-stress/index.qmd) and 12 statio
 
 : Median errors for made-up events at 12 stations, with noise, unknown sites and spectra up to 20 Hz, but the right velocities and places. Each size has only 6 events, so the shares are rough. ML's error is counted from the ML of the same event without noise and site effects. The stated error of ML and Mw is the scatter of the stations ([study 22](studies/22-small-magnitudes/index.qmd)). {#tbl-magnitudes}
 
-**Where few of your stations see an event above the noise, take Mw (`source.source_parameters`).** ML (`source.local_magnitudes`) was then too high on average: by 0.2 with three to six of the twelve stations, by 0.57 with two (5 measurements). From Mw 2 on both were a median 0.1 or less off.
+**Where few of your stations see an event above the noise, take Mw (`source.source_parameters`).** ML (`source.local_magnitudes`) was then too high on average: by 0.2 with three to six of the twelve stations, by 0.57 with two (5 measurements). From Mw 2 on both were a median of about 0.1 or less off.
 
 **Keep stress drops to events whose corner frequency, above which the spectrum falls off, lies well inside your band, here Mw 3 and more.** Let t\*, the loss of high frequencies on the way, be fitted: fixed at a value that left out the sites, it made stress drops 4 to 7 times off.
 
@@ -154,10 +154,10 @@ With [made-up earthquakes](studies/26-mechanisms-stress/index.qmd) and 12 statio
 
 | Records | Down to | Stiffer: off | Stiffer: held | Soft layer: off | Soft layer: held |
 |---|---|---|---|---|---|
-| Shots on a line of 94\ m | 15\ m | 6\ % | 100\ % | 40\ % | 68\ % |
-| A day of noise on a line of 460\ m | 75\ m | 15\ % | 95\ % | 13\ % | 93\ % |
-| Both | 75\ m | 6\ % | 100\ % | 13\ % | 85\ % |
-| A day of noise, all from one side | 75\ m | 11\ % | 94\ % | 19\ % | 84\ % |
+| Shots on a line of 94\ m | 14–15\ m | 6\ % | 100\ % | 40\ % | 68\ % |
+| A day of noise on a line of 460\ m | 74–76\ m | 15\ % | 95\ % | 13\ % | 93\ % |
+| Both | 74–76\ m | 6\ % | 100\ % | 13\ % | 85\ % |
+| A day of noise from one side | 74–76\ m | 11\ % | 94\ % | 19\ % | 84\ % |
 
 : Median error of the S velocity of a layer at two made-up sites, one stiffer with depth and one with a soft layer under a stiff one, with the start model made from the curve. The stated errors are 25 to 36\ % ([study 24](studies/24-synthetic-profile/index.qmd)). {#tbl-surface}
 
@@ -165,5 +165,5 @@ With [made-up earthquakes](studies/26-mechanisms-stress/index.qmd) and 12 statio
 
 - **Noise from one side** made the curve 13\ % too fast with a stated error of 1.7\ %, and no warning tells. The top 30\ m came out 19 and 11\ % too fast, which the table does not show for the stiffer site.
 - **Over a soft basin, strike on the soft ground itself.** Where waves came in from the rock over its thin end, the curves were twice as fast as the true ones, with a stated error of 1 to 2 % ([study 29](studies/29-fibre-over-a-basin/index.qmd)).
-- **Two stations (`surface.measure_dispersion`):** next to nothing over 1 km of soil. Between 20 stations [in Utah](studies/32-utah-ambient-noise/index.qmd), at periods of 8 to 20 s, seis was sure of its velocity for 162 of 402 published ones, and these differ by about 0.1\ % in the median.
+- **Two stations (`surface.measure_dispersion`):** next to nothing over 1 km of soil. Between 20 stations [in and around Utah](studies/32-utah-ambient-noise/index.qmd), at periods of 8 to 20 s, seis was sure of its velocity for 161 of 402 published ones, and these differ by about 0.1\ % in the median.
 - **On real soil, give the start model measured P velocities and begin with the lowest mode alone.** At [Hornsby Bend](studies/31-hornsby-bend-surface-waves/index.qmd) S velocities were then 8 to 14\ % from a borehole's in the median. With P velocities from `vp_from_vs`, a rule for rock, and three modes it was 20 to 26\ %, at worst a factor of 2, and both start models agreed on the wrong profile. Image all shots at once with their amplitudes kept (`normalize=None`).

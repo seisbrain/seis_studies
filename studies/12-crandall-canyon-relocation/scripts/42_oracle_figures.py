@@ -30,6 +30,8 @@ def offsets(data, theme):
         g = data[(data.program == program) & (data["mode"] == mode)]
         ax.axvspan(-0.8, 0.8, color=t["grid"], alpha=0.7, lw=0)
         ax.axvline(0, color=t["muted"], lw=1, ls="--")
+        if g.empty:
+            ax.text(0.5, 0.5, "the collapse is in no cluster", transform=ax.transAxes, ha="center", color=t["muted"])
         for run, marker, c, dy in (("original", "o", colour(program.lower(), theme), -0.18),
                                    ("seis", "s", colour("seis", theme), 0.0),
                                    ("double-precision original", "x", t["muted"], 0.18)):
