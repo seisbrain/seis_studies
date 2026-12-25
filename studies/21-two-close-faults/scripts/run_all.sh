@@ -21,7 +21,8 @@ $PY scripts/06_figures.py         # fig/
 
 # The oracles: the original programs on the first draw. SEIS_BIN_DIR is the folder of the programs
 # that seis's scripts/build_reference.sh builds with SEIS_HYPODD=ON, and SEIS_SOURCE that seis
-# checkout, from whose vendored GrowClust an experiment in double precision is built (REPRODUCE.md).
+# checkout, from whose vendored GrowClust an experiment in double precision is built. HYPODD_F64_BIN_DIR
+# is the folder of a hypoDD in double precision (REPRODUCE.md has all three).
 bash scripts/39_build_growclust_f64.sh   # build/growclust_f64/
 $PY scripts/40_oracles.py         # results/oracle_{events,summary,faults,stated}.csv
 
@@ -39,5 +40,5 @@ fi
 
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "7b33ba50f331f06ae796c0f90014bcf1226708f7" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" \
   --program "ttcrpy=1.6.0" --program "GrowClust=53226cf" --program "HypoDD=2.1b"

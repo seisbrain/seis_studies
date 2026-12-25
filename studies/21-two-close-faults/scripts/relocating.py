@@ -60,9 +60,10 @@ def measured_delays(delays, located, number):
 N_BOOTSTRAP = {"mean": 100, "textbook": 0}  # GrowClust's stated errors are looked at with the mean model only
 
 
-def relocate(program, located, stations, model, delays=None, n_bootstrap=0):
+def relocate(program, located, stations, model, delays=None, n_bootstrap=0, seed=0):
     """The preferred origin of each event, by the guide of each program: with the pick times it pairs
-    itself, and with `delays` too if given. GrowClust states errors only with a bootstrap."""
+    itself, and with `delays` too if given. GrowClust states errors only with a bootstrap,
+    which `seed` changes."""
     if program == "hypodd":
         times = hdd.ph2dt_differential_times(located, stations)
         times = times if delays is None else pd.concat([times, delays], ignore_index=True)
@@ -72,7 +73,7 @@ def relocate(program, located, stations, model, delays=None, n_bootstrap=0):
         if delays is not None:  # the coefficients alone say which events are joined first
             times = pd.concat([times, delays], ignore_index=True)
         out = grow.relocate(located, stations, model, differential_times=times,
-                            fill_cc=fill_cc(delays), n_bootstrap=n_bootstrap).catalog
+                            fill_cc=fill_cc(delays), n_bootstrap=n_bootstrap, seed=seed).catalog
     table = reference_origins(out)  # in the order of `located`, NaN for an event without one
     return table.assign(relocated=table.cluster.notna())
 
