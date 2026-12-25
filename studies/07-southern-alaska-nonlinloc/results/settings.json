@@ -1,15 +1,39 @@
 {
-  "seed": 54321,
   "method": "EDT_OT_WT",
-  "octree": [
+  "corr_len": 0.0,
+  "init_num_cells": [
     10,
     10,
-    4,
-    10.0,
-    20000,
-    true
+    4
   ],
-  "grid": [
+  "min_node_size": 10.0,
+  "max_num_nodes": 20000,
+  "stop_on_min_node_size": true,
+  "num_scatter": 5000,
+  "min_num_s_phases": 0,
+  "max_dist_sta_grid": 9999000.0,
+  "phase_ids": [
+    [
+      "P",
+      [
+        "P",
+        "p",
+        "Pn",
+        "Pg"
+      ]
+    ],
+    [
+      "S",
+      [
+        "S",
+        "s",
+        "Sn",
+        "Sg"
+      ]
+    ]
+  ],
+  "seed": 54321,
+  "search_grid": [
     [
       201,
       201,
@@ -33,11 +57,5 @@
   "max_distance": 400000,
   "stations": 80,
   "picks": 274,
-  "dropped": 73,
-  "reasons": {
-    "1": "dollar_phase",
-    "2": "duplicate",
-    "3": "no_grid",
-    "4": "grid_too_small"
-  }
+  "dropped": 73
 }

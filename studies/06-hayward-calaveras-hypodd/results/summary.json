@@ -1,13 +1,15 @@
 {
   "Hayward": {
     "options": {
-      "min_weight": 0.0,
-      "max_pair_station_distance": 120000.0,
       "max_separation": 10000.0,
       "max_neighbors": 10,
-      "min_links": 8,
-      "min_observations": 1,
-      "max_observations": 100
+      "min_obs": 1,
+      "max_obs": 100,
+      "settings": {
+        "minwght": 0.0,
+        "maxdist": 120000.0,
+        "minlnk": 8
+      }
     },
     "missing_pairs": [],
     "extra_pairs": [],
@@ -84,7 +86,6 @@
         20.0
       ]
     ],
-    "cid_changed": true,
     "layers": 10,
     "reference": 16,
     "matched": 16,
@@ -98,13 +99,15 @@
   },
   "Calaveras": {
     "options": {
-      "min_weight": 0.0,
-      "max_pair_station_distance": 500000.0,
       "max_separation": 15000.0,
       "max_neighbors": 15,
-      "min_links": 8,
-      "min_observations": 8,
-      "max_observations": 50
+      "min_obs": 8,
+      "max_obs": 50,
+      "settings": {
+        "minwght": 0.0,
+        "maxdist": 500000.0,
+        "minlnk": 8
+      }
     },
     "missing_pairs": [
       [
@@ -199,16 +202,15 @@
         90.0
       ]
     ],
-    "cid_changed": true,
     "layers": 21,
     "reference": 308,
     "matched": 308,
     "shift_m": [
-      -0.023562689058001535,
-      0.13599835518786013,
-      -0.3623459462510565
+      -0.04241530744897038,
+      0.13424809377658384,
+      -0.4641370969912838
     ],
-    "centroid_m": 0.38774390735899505,
-    "relative_m": 2.1884347541952938
+    "centroid_m": 0.48502046739507143,
+    "relative_m": 2.4125326258154844
   }
 }

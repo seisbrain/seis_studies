@@ -21,6 +21,7 @@ from seis import source  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
 Q = 400.0  # of S in the layer of the sources: what a user would take for a fixed t*
+T_STAR = (0.001, 0.25)  # s: the default bounds of t*
 QUANTITIES = ["mw", "fc", "stress_drop"]
 stations = case.station_table()
 model = case.velocity_model()
@@ -35,11 +36,11 @@ def local(records, labels):
         wa = source.wood_anderson(recording.stream(records, group))
         given = recording.catalog(group, labels["too_deep"])
         for min_snr in (2.0, 0.0):
-            found = source.local_magnitudes(given, stations, wa, min_snr=min_snr)
+            found = source.local_magnitudes(given, stations, wa, min_snr=min_snr).catalog
             m = found.magnitudes.query("magnitude_type == 'ML'").set_index("event_id")
             rows = m.reindex("smi:local/" + group.event)
-            out.append(pd.DataFrame(dict(labels, min_snr=min_snr, event=group.event.to_numpy(), ml=rows.mag.to_numpy(float),
-                                         uncertainty=rows.mag_uncertainty.to_numpy(float), kept=rows.station_count.fillna(0).to_numpy(int))))
+            out.append(pd.DataFrame(dict(labels, min_snr=min_snr, event=group.event.to_numpy(), ml=rows.magnitude.to_numpy(float),
+                                         uncertainty=rows.magnitude_uncertainty.to_numpy(float), kept=rows.station_count.fillna(0).to_numpy(int))))
     return out
 
 
@@ -61,19 +62,19 @@ def spectral(records, labels):
                 parts.append(fit(chosen, t_star_min=t_star, t_star_max=t_star))
             return pd.concat(parts, ignore_index=True)
 
-        spectra = source.spectra(given, recording.stream(records, group), freqmax=case.FREQMAX)
+        spectra = source.spectra(given, recording.stream(records, group), frequency_max=case.FREQMAX)
         free = fit(spectra)
-        ways = {"default": free, "not at a bound": free[~free.t_star_at_bound], "t* fixed": fixed()}
+        ways = {"default": free, "not at a bound": free[~free.t_star.isin(T_STAR)], "t* fixed": fixed()}
         for way, fits in ways.items():
             rows = source.source_parameters(fits).set_index("event_id").reindex("smi:local/" + group.event)
             table = pd.DataFrame(dict(labels, way=way, event=group.event.to_numpy(), stations=rows.n_stations.fillna(0).to_numpy(int),
-                                      snr=rows.snr.to_numpy(float)))
+                                      snr=rows.fc_snr.to_numpy(float)))
             for q in QUANTITIES:
-                for c in (q, f"{q}_lower", f"{q}_upper"):
+                for c in (q, f"{q}_lower_uncertainty", f"{q}_upper_uncertainty"):
                     table[c] = rows[c].to_numpy(float)
             out.append(table)
             each.append(fits.assign(**labels, way=way, event=fits.event_id.map(short))[
-                [*labels, "way", "event", "station", "status", "snr", "mw", "fc", "t_star", "stress_drop", "t_star_at_bound"]])
+                [*labels, "way", "event", "station", "status", "snr", "mw", "fc", "t_star", "stress_drop"]])
     return out, each
 
 

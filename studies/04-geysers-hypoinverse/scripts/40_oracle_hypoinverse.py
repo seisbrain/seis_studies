@@ -6,11 +6,10 @@ hyp2000 (Hypoinverse 1.41, from SEIS_BIN_DIR: seis's scripts/build_reference.sh 
 the vendored sources) runs the example as its readme says, `@testone.hyp` then `LOC`, on the
 example's own station, phase, delay and model files: the files seis read. seis's solution is
 recomputed as scripts/01_datum.py computes it, and once more in seis's legacy mode
-(`legacy_hypoinverse141=True`), which restores the original's precision accidents, to isolate
+(`hypo.legacy.locate`), which restores the original's precision accidents, to isolate
 their effect on the differences.
 """
 
-from io import StringIO
 from pathlib import Path
 import json
 import os
@@ -18,10 +17,11 @@ import shutil
 import subprocess
 import tempfile
 
-import numpy as np
 import pandas as pd
 from obspy import UTCDateTime
 from obspy.geodetics import gps2dist_azimuth
+from seis import core
+import seis.io as sio
 import seis.locate.hypoinverse as hypo
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -39,20 +39,41 @@ def save(name, value):
 
 
 # --- seis, as scripts/01_datum.py runs it, and in legacy mode ---------------------------------
-def cards(name):
-    return StringIO((root / name).read_text())
+inputs = hypo.io.read_inputs(root / "allseed.sta", root / "testone.phs", delays=root / "gey4.del")
+# A CRH file has its depths below the datum (710 m above sea level), seis's models have them below sea level.
+model = sio.read_velocity_model(root / "gey.crh").to_frame()
+model["depth_min"] -= 710.0
+options = dict(start_from="station", vp_vs_ratio=1.78, trial_depth=5000.0, reading_error=.1,
+               full_weight_distance=15000.0,
+               settings=dict(itrdis=4, disw1=3.5, disw2=7.0, itrdi1=1, discu1=50000.0, disw11=3.0, disw21=6.0,
+                             itrres=4, rmscut=.10, rmsw1=2.0, rmsw2=3.0, wtvals=(1.0, .5, .2, .1)))
+located = dict(default=hypo.locate(**inputs, velocity_model=model, **options).catalog,
+               legacy=hypo.legacy.locate(**inputs, velocity_model=hypo.io.read_crh(root / "gey.crh"),
+                                         **options).catalog)
 
 
-args, lines = hypo.io.read_inputs(cards("allseed.sta"), cards("testone.phs"), delays=cards("gey4.del"))
-_, model = hypo.io.read_crh(root / "gey.crh")
-settings = dict(vp_vs_ratio=1.78, trial_depth=5000, reading_error=.1,
-                residual_weighting=(4, .10, 2, 3), initial_distance_weighting=(1, 50000, 3, 6),
-                distance_weighting=(4, 15000, 3.5, 7), code_weights=(1, .5, .2, .1))
-runs = {mode: hypo.locate_arrays(**args, p_model=model, **settings, legacy_hypoinverse141=mode == "legacy")
-        for mode in ("default", "legacy")}
+def solved(catalog):
+    """The origin, and the arrivals with the codes and times of their picks."""
+    picks = catalog.picks.rename(columns={"resource_id": "pick_id"})
+    picks = picks[["pick_id", "network", "station", "location", "channel", "time"]]
+    arrivals = catalog.arrivals.merge(picks, on="pick_id")
+    arrivals["id"] = (arrivals.network + "." + arrivals.station + "." + arrivals.location.replace("", "--")
+                      + "." + arrivals.channel)
+    arrivals["phase"] = arrivals.phase.str.lower()
+    arrivals["time"] = core.times.epoch_seconds(arrivals.time).round(2)
+    origin = hypo.origin_table(catalog).query("preferred").iloc[0]
+    return dict(latitude=origin.latitude, longitude=origin.longitude, time=UTCDateTime(origin.time),
+                depth=origin.depth, model_depth=origin.model_depth, depth_datum=origin.depth_datum,
+                rms=origin.standard_error, erh=origin.horizontal_uncertainty, erz=origin.depth_uncertainty,
+                n_weighted=int((arrivals.time_weight > .1).sum())), arrivals
+
+
+runs, arrivals = {}, {}
+for mode, catalog in located.items():
+    runs[mode], arrivals[mode] = solved(catalog)
 study = json.loads((OUT / "solution.json").read_text())
 for k in ("latitude", "longitude", "depth", "model_depth", "rms", "erh", "erz", "n_weighted"):
-    assert runs["default"][k][0] == study[k], k  # the same seis, the same result
+    assert runs["default"][k] == study[k], k  # the same seis, the same result
 
 # --- The oracle -------------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as tmp:
@@ -81,42 +102,20 @@ bundled = dict(
     print_listing=same_except_run_date(produced["testone.prt"], (root / "testone.prt").read_text()))
 arc_path = OUT / "oracle_testone_arc.txt"
 arc = hypo.io.read_archive(arc_path)
-phs = hypo.io.read_archive(root / "testone.phs")
 printed = produced["testone.prt"].split("GEOID-DEP\n")[1].splitlines()[0].split()
 
 
-def arrival(a, i, phase):
-    codes = [str(a["phase_" + k][i]) for k in ("network", "station", "location", "channel")]
-    return ".".join(codes), phase, float(a[phase + "_time"][i])
-
-
 # The oracle's cards are sorted by distance: join on codes, phase and time, as 01_datum.py does.
-oracle = {arrival(arc, i, p): (arc[p + "_residual"][i], arc[p + "_weight"][i], arc["phase_distance"][i])
-          for p in "ps" for i in np.flatnonzero(arc["has_" + p])}
-rows = []
-for j, i in enumerate(lines["pick_line"]):
-    key = arrival(phs, i, "ps"[args["pick_phase"][j]])
-    res, wt, dist = oracle[key]
-    rows.append(dict(id=key[0], phase=key[1], distance=dist, oracle_residual=res, oracle_weight=wt,
-                     **{f"{m}_{k}": runs[m][f"pick_{k}"][j] for m in runs for k in ("residual", "weight")}))
-df = pd.DataFrame(rows)
-for m in runs:
+ids = [".".join(map(str, c)) for c in zip(*(arc[f"phase_{k}"] for k in ("network", "station", "location", "channel")))]
+df = pd.concat(pd.DataFrame(dict(id=ids, phase=p, time=arc[f"{p}_time"].round(2), distance=arc["phase_distance"],
+                                 oracle_residual=arc[f"{p}_residual"], oracle_weight=arc[f"{p}_weight"]))[arc[f"has_{p}"]]
+               for p in "ps")
+for m, a in arrivals.items():
+    a = a.rename(columns={"time_residual": f"{m}_residual", "time_weight": f"{m}_weight"})
+    df = df.merge(a[["id", "phase", "time", f"{m}_residual", f"{m}_weight"]], on=["id", "phase", "time"])
     df[f"{m}_difference"] = df[f"{m}_residual"] - df.oracle_residual
-# The archive stores a residual in hundredths of a second, limited to -999 (hylst.for: KPRES and
-# KSRES), so it prints a residual below -9.99 s as -9.99. The print listing has the residual itself.
-prt = produced["testone.prt"].splitlines()
-head = next(i for i, x in enumerate(prt) if "=RES)" in x)
-end = prt[head].index(")")
-listing = {}
-for x in prt[head + 1:]:
-    if not x.strip():
-        break
-    if x[end - 6:end].strip():  # (a line for an amplitude alone has no residual)
-        listing[(x[1:5].strip(), x[6:8], x[9:12], x[32].lower())] = float(x[end - 6:end])
-df["clipped"] = df.oracle_residual.eq(-9.99) & df.default_residual.lt(-9.995)
-df["listing_residual"] = [listing.get((*np.array(i.split("."))[[1, 0, 3]], ph), np.nan) if c else np.nan
-                          for i, ph, c in zip(df.id, df.phase, df.clipped)]
-df.to_csv(OUT / "oracle_residuals.csv", index=False)
+assert len(df) == len(arrivals["default"]) == len(arrivals["legacy"])
+df.drop(columns="time").to_csv(OUT / "oracle_residuals.csv", index=False)
 
 # --- The solution against the oracle's printed values ----------------------------------------
 t_oracle = UTCDateTime(arc["header_minute"][0] + arc["header_seconds"][0])
@@ -134,17 +133,17 @@ for m, r in runs.items():
     weighted = df[f"{m}_weight"] > 0
     compared = (df[f"{m}_weight"] >= .1) | (df.oracle_weight >= .1)
     solution[m] = dict(
-        epicentre_km=gps2dist_azimuth(r["latitude"][0], r["longitude"][0], arc["header_latitude"][0],
+        epicentre_km=gps2dist_azimuth(r["latitude"], r["longitude"], arc["header_latitude"][0],
                                       arc["header_longitude"][0])[0] / 1000,
-        time_s=abs(UTCDateTime(r["origin_time"][0]) - t_oracle),
-        time_signed_s=UTCDateTime(r["origin_time"][0]) - t_oracle,  # seis's origin time minus the oracle's
-        model_depth_km=abs(r["model_depth"][0] / 1000 - solution["oracle"]["model_depth_km"]),
-        depth_km=abs(r["depth"][0] / 1000 - solution["oracle"]["depth_km"]),
-        datum_m=r["depth_datum"][0] - solution["oracle"]["datum_m"],
-        rms_s=abs(r["rms"][0] - arc["header_rms"][0]),
-        erh_km=abs(r["erh"][0] / 1000 - solution["oracle"]["erh_km"]),
-        erz_km=abs(r["erz"][0] / 1000 - solution["oracle"]["erz_km"]),
-        n_weighted=int(r["n_weighted"][0]),
+        time_s=abs(r["time"] - t_oracle),
+        time_signed_s=r["time"] - t_oracle,  # seis's origin time minus the oracle's
+        model_depth_km=abs(r["model_depth"] / 1000 - solution["oracle"]["model_depth_km"]),
+        depth_km=abs(r["depth"] / 1000 - solution["oracle"]["depth_km"]),
+        datum_m=r["depth_datum"] - solution["oracle"]["datum_m"],
+        rms_s=abs(r["rms"] - arc["header_rms"][0]),
+        erh_km=abs(r["erh"] / 1000 - solution["oracle"]["erh_km"]),
+        erz_km=abs(r["erz"] / 1000 - solution["oracle"]["erz_km"]),
+        n_weighted=r["n_weighted"],
         readings_weighted=int(weighted.sum()), readings_weighted_oracle=int((df.oracle_weight > 0).sum()),
         largest_residual_difference_s=df.loc[weighted, f"{m}_difference"].abs().max(),
         residuals_within_print=int((df.loc[weighted, f"{m}_difference"].abs() <= 0.005 + 1e-9).sum()),
@@ -155,10 +154,7 @@ for m, r in runs.items():
         compared=int(compared.sum()),
         compared_largest_residual_difference_s=df.loc[compared, f"{m}_difference"].abs().max(),
         compared_largest_weight_difference=(df[f"{m}_weight"] - df.oracle_weight)[compared].abs().max(),
-        unweighted_largest_residual_difference_s=df.loc[~weighted & ~df.clipped, f"{m}_difference"].abs().max(),
-        clipped=[dict(id=x.id, phase=x.phase, seis_residual=x[f"{m}_residual"], archive_residual=x.oracle_residual,
-                      listing_residual=None if np.isnan(x.listing_residual) else x.listing_residual)
-                 for _, x in df[df.clipped].iterrows()])
+        unweighted_largest_residual_difference_s=df.loc[~weighted, f"{m}_difference"].abs().max())
     o = solution["oracle"]
     solution[m]["relative"] = {k: solution[m][k] / o[v] for k, v in (
         ("model_depth_km", "model_depth_km"), ("depth_km", "depth_km"), ("rms_s", "rms"), ("erh_km", "erh_km"),
@@ -166,8 +162,7 @@ for m, r in runs.items():
     # A residual crosses zero, so relative to itself it means nothing: relative to the observed
     # travel time (the pick time minus the oracle's origin time) instead. A weight relative to the
     # oracle's, where the oracle's is at least 0.1 (smaller ones print with one or no digit).
-    travel = np.array([float(phs[p + "_time"][i]) - float(t_oracle.timestamp)
-                       for p, i in zip(np.array(["p", "s"])[args["pick_phase"]], lines["pick_line"])])
+    travel = df.time - t_oracle.timestamp
     heavy = df.oracle_weight >= .1
     solution[m]["relative"].update(
         residual_of_travel_time=(df.loc[weighted, f"{m}_difference"].abs() / travel[weighted]).max(),
@@ -202,10 +197,10 @@ o = solution["oracle"]
 mine = printed_fields(o["latitude"], o["longitude"], arc["header_seconds"][0], o["model_depth_km"],
                       o["depth_km"], o["rms"], o["erh_km"], o["erz_km"], o["n_weighted"])
 for m, r in runs.items():
-    t = UTCDateTime(r["origin_time"][0])
-    theirs = printed_fields(r["latitude"][0], r["longitude"][0], t.second + t.microsecond / 1e6,
-                            r["model_depth"][0] / 1000, r["depth"][0] / 1000, r["rms"][0],
-                            r["erh"][0] / 1000, r["erz"][0] / 1000, int(r["n_weighted"][0]))
+    t = r["time"]
+    theirs = printed_fields(r["latitude"], r["longitude"], t.second + t.microsecond / 1e6,
+                            r["model_depth"] / 1000, r["depth"] / 1000, r["rms"],
+                            r["erh"] / 1000, r["erz"] / 1000, r["n_weighted"])
     solution[m]["printed"] = theirs
     solution[m]["printed_like_oracle"] = [k for k in mine if mine[k] == theirs[k]]
     solution[m]["printed_unlike_oracle"] = [k for k in mine if mine[k] != theirs[k]]

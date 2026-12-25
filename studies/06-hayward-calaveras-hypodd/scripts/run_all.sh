@@ -45,6 +45,6 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "a7a89439b874649913c50de03e79bcd06cae4691" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" \
   --program "HypoDD=2.1b" \
   --note "Oracle builds, conda-forge gfortran 15.3: ph2dt and hypoDD of HypoDD 2.1b (upstream commit fb40407; the build changes nothing in the source but its array dimensions) by seis's build_reference.sh with SEIS_HYPODD=ON (CMake Release: -O3 -std=legacy -fallow-argument-mismatch -mcmodel=medium), and hypoDD and ph2dt at -O0 (CMake Debug, HYPODD_O0_BIN_DIR), which the committed results include."

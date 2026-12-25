@@ -96,7 +96,7 @@ def compared(ours, theirs):
             for d, a, b in zip(DISTANCES, ours, theirs)]
 
 
-rock = pd.DataFrame({"top": [0.0], "vp": [5900.0], "vs": [3400.0], "density": [2700.0], "qp": [1e5], "qs": [1e5]})
+rock = pd.DataFrame({"depth_min": [0.0], "vp": [5900.0], "vs": [3400.0], "density": [2700.0], "qp": [1e5], "qs": [1e5]})
 layers = case.TRUE_MODEL.assign(qp=1e4, qs=1e4)
 result = {"whole space, exact": compared(of_qseis(rock, False), exact(5900.0, 3400.0, 2700.0)),
           "layers, hspec96": compared(of_qseis(layers, True), of_hspec96(layers))}

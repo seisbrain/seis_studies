@@ -1,51 +1,48 @@
 {
-  "grow_datum_m": 1721.25,
-  "grow_sensors": 12,
   "grow_limits": {
-    "max_pair_station_distance": 200000,
     "max_rms": 0.3,
-    "rmedmax": 0.2,
-    "distmax": 15000,
-    "distmax2": 12000
+    "fill_cc": 1.0,
+    "settings": {
+      "delmax": 200000,
+      "rmedmax": 0.2,
+      "distmax": 15000,
+      "distmax2": 12000
+    }
   },
   "vshiftmax": 2000.0,
   "kept_vshiftmax": 5000,
   "hshiftmax": 2000.0,
-  "min_good": 0,
-  "min_cc": 0.6,
-  "tdifmax": 30.0,
   "hypodd": {
-    "max_centroid_distance": 200000,
-    "min_obs_ct": 4,
-    "min_obs_cc": 0,
-    "iterations": [
-      [
-        4,
-        1,
-        0.5,
-        -9,
-        -9000,
-        1,
-        0.5,
-        -9,
-        -9000,
-        70
-      ],
-      [
-        4,
-        1,
-        0.5,
-        6,
-        -9000,
-        1,
-        0.5,
-        6,
-        -9000,
-        70
-      ]
+    "max_station_distance": 200000,
+    "min_obs": 4,
+    "schedule": [
+      {
+        "n_iterations": 4,
+        "weight_cc_p": 1,
+        "weight_cc_s": 0.5,
+        "max_residual_cc": null,
+        "max_separation_cc": null,
+        "weight_ct_p": 1,
+        "weight_ct_s": 0.5,
+        "max_residual_ct": null,
+        "max_separation_ct": null,
+        "damping": 70
+      },
+      {
+        "n_iterations": 4,
+        "weight_cc_p": 1,
+        "weight_cc_s": 0.5,
+        "max_residual_cc": 6.0,
+        "max_separation_cc": null,
+        "weight_ct_p": 1,
+        "weight_ct_s": 0.5,
+        "max_residual_ct": 6.0,
+        "max_separation_ct": null,
+        "damping": 70
+      }
     ],
     "solver": "svd"
   },
   "surface_m": -3100,
-  "kept_remove_airquakes": false
+  "kept_iaq": false
 }

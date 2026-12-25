@@ -67,7 +67,7 @@ if "--redraw" in sys.argv:
         draw_figure(name, draw)
     raise SystemExit
 
-e = pd.read_csv(RESULTS / "events_by_size.csv").query("hour in ('quiet', 'busy') and events > 0")
+e = pd.read_csv(RESULTS / "events_by_size.csv").query("hour in ('quiet', 'busy') and associator in ('Octo', 'REAL') and events > 0")
 e["middle"] = e["size"].str.split(" to ").str[0].astype(float) + 0.25
 save_figure("found", found, e[["hour", "picker", "associator", "middle", "events", "share"]])
 save_figure("picks", picks, pd.read_csv(RESULTS / "picks_by_snr.csv").query("hour == 'quiet'")[["picker", "phase", "snr", "arrivals", "share"]])

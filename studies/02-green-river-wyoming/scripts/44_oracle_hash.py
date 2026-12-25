@@ -7,15 +7,14 @@ unchanged subroutines (SEIS_BIN_DIR), run as seis's oracle tests run it (seis.te
 the four HASH runs of the study:
 
 - mechanisms: scripts/15_polarity_mechanisms.py's run on the merged polarities (gaps 180/90, at
-  least 6 polarities, 300 km), the page's 60 mechanisms;
+  least 6 polarities, 300 km), the page's 59 mechanisms;
 - collapses: its run on the 1995 and 2000 collapses with the azimuthal gap relaxed to 300 and
   450 km;
 - uuss_fixed_terms and uuss_free_terms: scripts/10_hash_uu.py's runs on the UUSS polarities of the
   two Hypoinverse catalogs.
 
-The study ran seis with its default legacy_hash_v12=False, which fixes three bugs of HASH v1.2
-(seis's PORTING.md for HASH, deviations 1 to 3); legacy_hash_v12=True restores them, so seis is
-also run that way, as the like-for-like comparison. The comparisons follow study 15
+The study ran seis's hash.focal_mechanisms, which fixes three bugs of HASH v1.2 (seis's PORTING.md for
+HASH, deviations 1 to 3); hash.legacy.focal_mechanisms restores them, so seis is also run that way, as the like-for-like comparison. The comparisons follow study 15
 (scripts/40_oracle_hash.py there):
 
 1. seis as run: the copy of each step reproduces the study's mechanisms.
@@ -67,8 +66,8 @@ REALIZATIONS = 8
 LEAST = 10  # the events diff_mc.rs needs in every realization before its limits decide
 MANY = 48  # one-trial realizations of a run with fewer
 DEC = ["positive", "negative"]
-KW = dict(max_azimuthal_gap=180.0, max_takeoff_gap=90.0, max_station_distance=300000.0, min_observations=6)
-RELAXED = dict(max_azimuthal_gap=300.0, max_takeoff_gap=90.0, max_station_distance=450000.0, min_observations=6)
+KW = dict(max_azimuthal_gap=180.0, max_takeoff_gap=90.0, max_station_distance=300000.0, min_picks=6)
+RELAXED = dict(max_azimuthal_gap=300.0, max_takeoff_gap=90.0, max_station_distance=450000.0, min_picks=6)
 COLLAPSES = ("uu50109970", "uu50194715")
 
 
@@ -89,7 +88,7 @@ def strict(x):
 tables, cid = load_tables()
 inv = load_inventory()
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
-model = uuss_model(datum=1990.0)
+model = uuss_model()
 cat = hyp["catalogs"]["fixed_terms"]
 pw = pd.read_pickle(OUT / "polarity_wf.pkl").set_index("resource_id")
 pref = cat.origins[cat.origins.preferred]
@@ -101,7 +100,7 @@ picks = picks.drop(columns="phase")
 seis_pol = picks.resource_id.map(pw.polarity)
 picks = picks.assign(polarity=picks.polarity.where(
     picks.polarity.isin(DEC), seis_pol.where(seis_pol.isin(DEC), picks.polarity)))
-cat_m = core.EventTables(**{**cat.as_dict(), "picks": picks})
+cat_m = cat.replace(picks=picks)
 collapse_ids = [e for e, c in cid.items() if c in COLLAPSES]
 RUNS = {
     "mechanisms": (cat_m, KW),
@@ -167,8 +166,8 @@ def leads():
         warnings.simplefilter("ignore")
         kw = {key: int(v) if "gap" in key else v for key, v in RELAXED.items()}
         solved = set(rows(original(cat_m, inv, model, **kw, n_trials=1)).event_id)
-        for legacy in (False, True):
-            r = rows(hash.focal_mechanisms(cat_m, inv, model, **RELAXED, n_trials=1, seed=0, legacy_hash_v12=legacy))
+        for solve in (hash.focal_mechanisms, hash.legacy.focal_mechanisms):
+            r = rows(solve(cat_m, inv, model, **RELAXED, n_trials=1, seed=0).catalog)
             solved &= set(r.event_id[r.n_acceptable > 500])
     return sorted(solved - set(collapse_ids))
 
@@ -179,10 +178,10 @@ assert len(LEADS) >= MANY - 1, len(LEADS)
 
 def seis_run(run, n_trials=30, seed=0, legacy=False):
     catalog, kw = RUNS[run]
+    program = hash.legacy if legacy else hash
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return rows(hash.focal_mechanisms(catalog, inv, model, **kw, n_trials=n_trials, seed=seed,
-                                          legacy_hash_v12=legacy))
+        return rows(program.focal_mechanisms(catalog, inv, model, **kw, n_trials=n_trials, seed=seed).catalog)
 
 
 def realization(run, k):
@@ -306,7 +305,7 @@ def monte_carlo(run, side, s, o):
     mc_limits.setdefault(side, {})[run] = out
 
 
-AS_RUN, LEGACY = "as run (legacy_hash_v12=False)", "legacy_hash_v12=True"
+AS_RUN, LEGACY = "as run", "legacy"
 for run in RUNS:
     monte_carlo(run, AS_RUN, seis_reals[run], oracle_reals[run])
     monte_carlo(run, LEGACY, legacy_reals[run], oracle_reals[run])
@@ -479,7 +478,7 @@ def numbers(run, r):
 
 summary, page = [], {}
 for run in RUNS:
-    for side, reals in (("seis, as run", seis_reals[run]), ("seis, legacy_hash_v12=True", legacy_reals[run]),
+    for side, reals in (("seis, as run", seis_reals[run]), ("seis, legacy", legacy_reals[run]),
                         ("hash_seis", oracle_reals[run])):
         nn = [numbers(run, r) for r in reals]
         page.setdefault(run, {})[side] = dict(
@@ -510,16 +509,17 @@ for c in pm["collapses_relaxed"]:
 ex = examples.load()
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
-    implosion = core.to_tables(hypo.locate(ex.catalog, ex.inventory, ex.model))
-implosion = core.EventTables(**{**implosion.as_dict(), "picks": implosion.picks.assign(
-    polarity=implosion.picks.polarity.where(implosion.picks.phase_hint != "P", "negative"))})
+    implosion = hypo.locate(ex.catalog, ex.inventory, ex.model).catalog
+implosion = implosion.replace(picks=implosion.picks.assign(
+    polarity=implosion.picks.polarity.where(implosion.picks.phase_hint != "P", "negative")))
 
 
 def implosion_run(seed=None, shift=None, legacy=False):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         if shift is None:
-            return rows(hash.focal_mechanisms(implosion, ex.inventory, ex.model, seed=seed, legacy_hash_v12=legacy))
+            program = hash.legacy if legacy else hash
+            return rows(program.focal_mechanisms(implosion, ex.inventory, ex.model, seed=seed).catalog)
         return rows(original(shifted(implosion, shift, set(implosion.events.event_id)), ex.inventory, ex.model))
 
 
@@ -533,19 +533,20 @@ for side in (AS_RUN, LEGACY):
 pd.DataFrame(noise).to_csv(OUT / "oracle_hash_noise.csv", index=False)
 page["implosion"] = {name: dict(mechanisms=[len(r) for r in reals],
                                 grades=[dict(sorted(r.grade.value_counts().items())) for r in reals])
-                     for name, reals in (("seis, as run", imp[AS_RUN]), ("seis, legacy_hash_v12=True", imp[LEGACY]),
+                     for name, reals in (("seis, as run", imp[AS_RUN]), ("seis, legacy", imp[LEGACY]),
                                          ("hash_seis", imp["oracle"]))}
 
 
 # --- verdicts ---------------------------------------------------------------------------------------
 def verdict(run):
     """Per run: within the one-trial limits (the implosion, HASH's defaults, has thirty trials only),
-    and within the Monte-Carlo limits when they decide (10 events or more), else within those of
-    the 48 realizations."""
+    and within the Monte-Carlo limits and those of the sampled one-trial runs when they decide (10
+    events or more), else within those of the 48 realizations."""
     def ok(side):
         tests = list(one_trial[side].get(run, {}).values())
         if mc_limits[side][run]["events"]["met"]:
             tests.append(dict(met=mc_limits[side][run]["limits met"]))
+            tests += one_trial_sampled[side].get(run, {}).values()
         else:
             tests += one_trial_many[side][run].values()
         return all(v["met"] for v in tests if isinstance(v, dict) and "met" in v)

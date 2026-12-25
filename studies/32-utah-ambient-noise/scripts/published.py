@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from utah import DATA, PERIODS, STATIONS, pair_name
 
-FEWEST = 5  # pairs behind a number: with one or two, it would tell the published velocity of a pair
+FEWEST = 7  # pairs behind a number: with fewer, two versions of a table can tell the published velocity of a pair
 
 COLUMNS = ["a", "b", "lat_a", "lon_a", "lat_b", "lon_b", "km", "n_windows", "period", "wave", "velocity", "weight"]
 

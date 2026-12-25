@@ -26,7 +26,6 @@ import pandas as pd
 from obspy.signal.cross_correlation import correlate_template
 import seis
 from seis import core
-from seis.core import to_obspy, velocity
 import seis.associate.octo as octo
 import seis.locate.hypoinverse as hypo
 import seis.waveform as wf
@@ -41,23 +40,19 @@ warnings.simplefilter("ignore")
 # --- seis, as scripts/02_catalog.py ran it ------------------------------------------------------
 inv = seis.read_inventory(DATA / "stations.xml")
 z, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
-model = velocity.layered_model(z, vp, vp / 1.73)
+model = seis.LayeredModel(depth_min=z, vp=vp, vs=vp / 1.73)
 picks = pd.read_csv(OUT / "picks.csv", keep_default_na=False, dtype={"location": str}, parse_dates=["time"],
                     usecols=["resource_id", "network", "station", "location", "channel", "phase_hint", "time"])
-events = octo.associate(picks, inv, model, depth_range=(0.0, 25000.0), min_picks=8, min_p_picks=4, min_s_picks=2,
-                        min_p_and_s_picks=2)
-located = hypo.locate(events, inv, model)
+events = octo.associate(picks, inv, model, depth_max=25000.0, min_picks=8, min_p_picks=4, min_s_picks=2).catalog
+located = hypo.locate(events, inv, model).catalog
 st = seis.spool(DATA / "waveforms.mseed")
-windows = []
-for event in core.to_catalog(located):
-    for phase in ("P", "S"):
-        windows.extend(wf.trim_to(st, event, phase=phase, pre=2.0, post=3.0))
+windows = [w for phase in ("P", "S") for w in wf.trim_to(st, located, phase=phase, pre=2.0, post=3.0)]
 filtered = seis.Spool(windows).pass_filter(time=(2.0, 12.0)).load()
 measured = wf.correlation_differential_times(located, filtered, pre=PRE, post=POST, max_lag=MAX_LAG)
 accepted = measured[measured.cc >= THRESHOLD].reset_index(drop=True)
 committed = json.loads((OUT / "stages.json").read_text())
 assert (len(windows), len(measured), len(accepted)) == (committed["windows"], committed["cc"], committed["strong"])
-pick_of = {str(p.resource_id): p for e in to_obspy(located) for p in e.picks}
+pick_of = {str(p.resource_id): p for e in core.to_catalog(located) for p in e.picks}
 traces = {}
 for tr in filtered.to_obspy():
     traces.setdefault((tr.stats.network, tr.stats.station, tr.stats.location, tr.stats.channel), []).append(tr)

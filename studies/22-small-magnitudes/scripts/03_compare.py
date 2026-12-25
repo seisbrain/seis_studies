@@ -5,8 +5,9 @@ give the truth back.
 
 Writes to results/: accuracy.csv (errors by cause, way and magnitude), few_stations.csv (ML of the
 small events by how many stations the default averages, with it and without a least ratio),
-coverage.csv (stated errors), order.csv (which of two stress drops is larger), rules.csv (what
-is left when events of few stations or much noise go).
+within_two.csv (stress drops within a factor of 2), usable_fits.csv (how many fits of a station
+count), coverage.csv (stated errors), order.csv (which of two stress drops is larger), rules.csv
+(what is left when events of few stations or much noise go).
 Errors of corner frequency and stress drop are in log10: 0.3 is a factor of 2.
 """
 
@@ -33,7 +34,7 @@ three["error"] = three.error.where(three.kept >= 3)
 parts.append(three)
 for what in ("mw", "fc", "stress_drop"):
     log = (lambda x: x) if what == "mw" else np.log10
-    found, low, high = fits[what], fits[f"{what}_lower"], fits[f"{what}_upper"]
+    found, low, high = fits[what], fits[f"{what}_lower_uncertainty"], fits[f"{what}_upper_uncertainty"]
     part = fits.assign(what=what, error=log(found) - log(fits[f"{what}_true"]))
     part["stated"] = np.where(part.error > 0, log(found) - log(found - low), log(found + high) - log(found))
     parts.append(part)
@@ -42,6 +43,10 @@ table["stated"] = table.stated.fillna(table.uncertainty)
 
 accuracy = number(table, ["cause", "what", "way", "size"])
 accuracy.round(4).to_csv(RESULTS / "accuracy.csv", index=False)
+
+stress = table[(table.what == "stress_drop") & table.error.notna()].assign(within_two=lambda t: t.error.abs() <= np.log10(2))
+stress.groupby(["cause", "way", "size"], sort=False).within_two.agg(found="size", within_two="sum").reset_index().to_csv(
+    RESULTS / "within_two.csv", index=False)
 
 base = table[(table.cause == "none") & (table.way == "default") & (table["size"] >= 3)]
 for what, allowed in (("mw", 0.1), ("fc", np.log10(1.15))):
@@ -59,13 +64,19 @@ rows = []
 for groups in (["cause", "stations"], ["cause", "near"]):
     p = pair.assign(near=np.where(pair.kept_2 < 12, "fewer than 12", "all 12"))
     for key, g in p.groupby(groups, observed=True, sort=False):
-        row = dict(cause=key[0], split=groups[1], stations=key[1], events=len(g))
+        row = dict(cause=key[0], split=groups[1], stations=key[1], events=len(g), different_events=g.event.nunique())
         for name, column in (("default", "error_2"), ("without", "error_0")):
             e = g[column].dropna()
             row |= {f"{name}_found": len(e), f"{name}_bias": e.mean(), f"{name}_median": e.abs().median(), f"{name}_worst_tenth": e.abs().quantile(0.9)}
         rows.append(row)
 few = pd.DataFrame(rows)
 few.round(4).to_csv(RESULTS / "few_stations.csv", index=False)
+
+# How many fits of a station are usable, and how many averages have none
+each = pd.read_parquet(RESULTS / "stations.parquet").merge(truth[["event", "size"]], on="event")
+usable = each.assign(usable=each.status == 0).groupby(["cause", "way", "size"], sort=False).agg(fits=("usable", "size"), usable=("usable", "sum"))
+lost = fits[fits.mw.isna()].groupby(["cause", "way", "size"]).event.agg(without_average="size", different_events="nunique")
+usable.join(lost).fillna(0).astype(int).reset_index().to_csv(RESULTS / "usable_fits.csv", index=False)
 
 shares = coverage(table.assign(ratio=table.error.abs() / table.stated)[lambda t: t.stated > 0], "ratio", ["cause", "what", "way", "size"])
 shares.round(4).to_csv(RESULTS / "coverage.csv", index=False)

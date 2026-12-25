@@ -8,12 +8,13 @@
 #
 # SEIS_BIN_DIR is the folder of the original programs that seis's scripts/build_reference.sh builds
 # (REPRODUCE.md): SPECFEM2D makes the waves, Hypoinverse and NonLinLoc are the oracles. The
-# simulations take some 11 hours of one core in all; data/waves/ keeps those that are done.
+# simulations took 11 to 19 hours of one core in all; data/waves/ keeps those that are done: empty it
+# after a change of scripts/case.py.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=13dd55506317ed1d765bd3170db6a5c4a36c0ace  # the seis that is installed
+SEIS_COMMIT=e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c  # the seis that is installed
 export OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1  # one core for each of WORKERS
 mkdir -p data results fig
 
@@ -29,7 +30,9 @@ $PY scripts/09_kinds.py        # results/{kinds,kinds_named,kinds_events,kinds_b
 $PY scripts/10_figures.py      # fig/
 
 # The oracles: the original programs on the first draw, and SPECFEM2D beside seis's version of it.
-$PY scripts/40_oracles.py      # results/oracle_{events,summary,shares,waves}.csv
+$PY scripts/40_oracles.py      # results/oracle_{events,summary,shares,waves}.csv, results/oracle_tolerances.json
+# Three simulations again, against those kept.
+$PY scripts/41_repeat.py       # results/repeated_simulations.csv
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
@@ -47,4 +50,4 @@ ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
 $PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "$SEIS_COMMIT" \
   --program "SPECFEM2D=8.1.0" --program "Hypoinverse=1.41" --program "NonLinLoc=7.1.07" \
-  --note "Simulations that are done are kept; making them all takes some 11 hours of one core."
+  --note "Simulations that are done are kept; making them all took 11 to 19 hours of one core."

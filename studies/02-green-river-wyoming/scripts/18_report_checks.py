@@ -7,7 +7,7 @@ It reads results of 13_source.py and 15_polarity_mechanisms.py and writes
 results/report_checks.json:
 
 - spectral Mw against UUSS ML, per fit (13_source.py only compared with seis ML);
-- how many of the 60 HASH mechanisms (gaps 180/90 deg) have an azimuthal gap
+- how many of the HASH mechanisms (gaps 180/90 deg) have an azimuthal gap
   within HASH's default of 90 deg. The takeoff gaps were not kept, so this is an
   upper bound on the events the default gaps (90/60 deg) would accept;
 - median residual per station and phase before station terms (elevation delays
@@ -28,7 +28,7 @@ sys.path.insert(
 )  # scripts dir (python -I)
 import numpy as np
 import pandas as pd
-from common import DATA, DETAIL_START, OUT, km_xy, uuss_model
+from common import DATA, DETAIL_START, OUT, km_xy, load_tables, uuss_model
 
 src = pickle.load(open(OUT / "source.pkl", "rb"))
 ml = pd.read_csv(OUT / "ml_seis.csv", index_col="event_id")
@@ -119,9 +119,11 @@ res["nonlinloc_located_in_every_run"] = {
 wide = pd.read_csv(DATA / "comcat_look" / "wide.csv")
 details = sorted((DATA / "comcat" / "detail").glob("*.geojson"))
 sources = {"uu": 0, "us": 0}
-tensors = []
+tensors, texts = [], {}
 for f in details:
     products = json.load(open(f))["properties"]["products"]
+    for p in products.get("impact-text", []):
+        texts[f.stem] = p["contents"][""]["bytes"].strip()
     for src in sources:
         sources[src] += any(
             p.get("source") == src for p in products.get("phase-data", [])
@@ -134,9 +136,16 @@ res["catalog_products"] = {
     "box_details": len(details),
     "events_with_phase_data": sources,
     "moment_tensors": tensors,
+    "impact_texts": texts,
+}
+tables, _ = load_tables()
+res["uuss_products"] = {
+    "picks_with_a_phase_hint": int((tables.picks.phase_hint.fillna("") != "").sum()),
+    "amplitudes": int(len(tables.amplitudes)),
+    "magnitude_types": tables.magnitudes.magnitude_type.value_counts().to_dict(),
 }
 
-top = float(uuss_model(datum=1990.0).depth.iloc[0])  # model top, m below sea level
+top = float(uuss_model().to_frame().depth_min[0])  # model top, m below sea level
 start = hyp["catalogs"]["fixed_terms"].origins
 start = start[start.preferred].set_index("event_id")
 reloc = pickle.load(open(OUT / "relocation.pkl", "rb"))["results"]

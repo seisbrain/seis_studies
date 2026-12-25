@@ -23,8 +23,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import others  # noqa: E402
+import seis  # noqa: E402
 from seis import surface  # noqa: E402
-from seis.core import velocity  # noqa: E402
+from seis.core import earth  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "results"
@@ -54,9 +55,9 @@ def start_model(curves, kind, start_vp):
         vs = np.interp(middle, [0.0, 30.0], [200.0, 700.0])
     if start_vp == "measured":  # the start must be a solid, so where it is too fast vp goes up with it
         vp = np.maximum(at_borehole("vp", middle), 1.5 * vs)
-        return velocity.layered_model(TOPS, vp, vs, density=np.full(len(vs), 1900.0))
-    vp = velocity.vp_from_vs(vs)
-    return velocity.layered_model(TOPS, vp, vs, density=velocity.density_from_vp(vp))
+        return seis.LayeredModel(depth_min=TOPS, vp=vp, vs=vs, density=1900.0)
+    vp = earth.vp_from_vs(vs)
+    return seis.LayeredModel(depth_min=TOPS, vp=vp, vs=vs, density=earth.density_from_vp(vp))
 
 
 def curves_of(origin):
@@ -76,14 +77,14 @@ def references():
     out = published[["frequency", "velocity"]].rename(columns={"velocity": "measured"})
     for name, (top, v) in vs.items():
         vp = np.maximum(at_borehole("vp", top + 0.5), 1.5 * v)
-        curve = surface.dispersion(velocity.layered_model(top, vp, v, density=np.full(len(v), 1900.0)), np.sort(1 / out.frequency.to_numpy()))
+        curve = surface.dispersion(seis.LayeredModel(depth_min=top, vp=vp, vs=v, density=1900.0), np.sort(1 / out.frequency.to_numpy()))
         curve = curve.query("velocity_type == 'phase' and mode == 0")
         out[name] = np.interp(1 / out.frequency, curve.period, curve.velocity)
     return out
 
 
 def main():
-    layers, runs = [], []
+    profiles, runs = [], []
     for origin in ("this study", "published"):
         for modes in ("all", "fundamental"):
             curves = curves_of(origin)
@@ -94,16 +95,14 @@ def main():
                     warnings.simplefilter("always")
                     begin = start_model(curves, start, start_vp)
                     before = len(told)
-                    model, fit = surface.invert_dispersion(curves, begin, vp_rule=rule)
+                    _, layers, fit = surface.invert_dispersion(curves, begin, vp_rule=rule)
                 kinds = [" ".join(sorted({w.category.__name__ for w in some})) for some in (told[:before], told[before:])]
                 what = dict(curves=origin, modes=modes, start_vp=start_vp, vp_rule=rule, start=start)
-                bottom = np.r_[model.depth.to_numpy()[1:], np.inf]
-                layers.append(model[["depth", "vp", "vs", "density", "vs_uncertainty", "start_vs"]].assign(bottom=bottom, **what))
-                runs.append(what | dict(velocities=len(fit), misfit=model.attrs["rms_misfit"], converged=model.attrs["converged"],
-                                        iterations=model.attrs["iterations"], warnings_start=kinds[0], warnings_search=kinds[1]))
-    layers = pd.concat(layers).rename(columns={"depth": "top"})
-    layers[["curves", "modes", "start_vp", "vp_rule", "start", "top", "bottom", "vp", "vs", "density", "vs_uncertainty", "start_vs"]].round(3).to_csv(
-        RESULTS / "profiles.csv", index=False)
+                profiles.append(layers.assign(depth_max=np.r_[layers.depth_min[1:], np.inf], **what))
+                runs.append(what | dict(velocities=len(fit), misfit=layers.attrs["rms_misfit"], converged=layers.attrs["converged"],
+                                        iterations=layers.attrs["iterations"], warnings_start=kinds[0], warnings_search=kinds[1]))
+    pd.concat(profiles)[["curves", "modes", "start_vp", "vp_rule", "start", "depth_min", "depth_max", "vp", "vs", "density", "vs_uncertainty",
+                         "start_vs"]].round(3).to_csv(RESULTS / "profiles.csv", index=False)
     runs = pd.DataFrame(runs).round(3)
     runs.to_csv(RESULTS / "profile_runs.csv", index=False)
     print(runs.to_string(index=False))

@@ -19,7 +19,7 @@ import plotstyle  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
 fig_dir = STUDY / "fig"
-RUNS = ("control", "automatic", "automatic_after_warning", "restricted", "restricted_after_warning")
+RUNS = ("control", "automatic", "automatic_own_uncertainty", "restricted", "restricted_own_uncertainty")
 
 m = pd.read_csv(STUDY / "results/oracle_mechanisms.csv")
 rows = []
@@ -33,7 +33,7 @@ data.to_csv(fig_dir / "oracle_rotations.csv", index=False)
 
 
 def draw(fig, c):
-    for ax, suffix, title in zip(fig.axes, ["", "_after_warning"], ["Catalog uncertainties", "After the warning"]):
+    for ax, suffix, title in zip(fig.axes, ["", "_own_uncertainty"], ["Default: 0.01 s", "Each pick's own"]):
         for name, style in (("control", ":"), ("automatic", "-"), ("restricted", "--")):
             run = name if name == "control" else name + suffix
             for program, label in (("seis", "seis"), ("hash", "original")):
@@ -41,7 +41,7 @@ def draw(fig, c):
                 ax.ecdf(series, color=c[program], ls=style, lw=1.8,
                         label=f"{name.capitalize()}, {label} ({len(series)})")
         ax.axvline(35, color=c["muted"], ls=":", lw=1)
-        ax.set(title=title, xlabel="Rotation from SCSN (°)", xlim=(0, 95), ylim=(0, 1.04))
+        ax.set(title=title, xlabel="Rotation from SCSN (°)", xlim=(0, 75), ylim=(0, 1.04))
         ax.legend(loc="lower right", fontsize=7.5)
     fig.axes[0].set_ylabel("Fraction of solutions")
 

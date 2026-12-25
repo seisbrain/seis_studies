@@ -15,16 +15,16 @@ from common import DATUM, OUT, hk_model, inventory, load_tables, save_tables
 t = load_tables("tables_clean")
 inv = inventory()
 model = hk_model()
-print(hypo.DEFAULTS)
 t0 = time.time()
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
-    located = hypo.locate(t, inv, model)
+    located = hypo.locate(t, inv, model).catalog
     elapsed = time.time() - t0
 import json
 from seis import core
 
 channels = core.channel_table(inv)
+layers = model.to_frame()
 
 (OUT / "settings.json").write_text(
     json.dumps(
@@ -38,8 +38,8 @@ channels = core.channel_table(inv)
             cluster_window_s=[-2, 6],
             section_half_width_km=[3, 4],
             min_mw_stations=3,
-            layers=model.depth.tolist(),
-            vp=model.vp.tolist(),
+            layers=layers.depth_min.tolist(),
+            vp=layers.vp.tolist(),
             vp_vs=1.73,
             datum=DATUM,
             minimum_waveform_mag=1.0,

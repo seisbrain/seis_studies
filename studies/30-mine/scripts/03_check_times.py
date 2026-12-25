@@ -67,6 +67,8 @@ worst = table.loc[table.groupby(["wave", "ground", "frequency", "round_edge"])["
 number = table.groupby(["wave", "ground", "frequency", "round_edge"])["size"].agg(["size", "median"]).reset_index()
 summary = number.rename(columns={"size": "records", "median": "median_ms"}).merge(
     worst[["wave", "ground", "frequency", "round_edge", "event", "x", "depth", "difference_ms", "late_by_panel_ms"]])
+# (what was taken off as the pulse's beginning before its peak)
+summary["offset_ms"] = summary.wave.map(lead) * case.CHECK_FREQUENCY / summary.frequency
 summary.round(3).to_csv(STUDY / "results" / "ray_check_summary.csv", index=False)
 print(summary.round(2).to_string())
 print(table[table.event == "beside"].query("wave == 'P' and round_edge")[["frequency", "x", "difference_ms"]].round(2).to_string())

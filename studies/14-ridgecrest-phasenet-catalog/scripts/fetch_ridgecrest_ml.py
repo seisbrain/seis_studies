@@ -7,7 +7,7 @@ GaMMA catalog are on OSF (doi:10.17605/OSF.IO/3GP72). Fetches:
 - OSF: stations.csv and catalog_gamma.csv whole; picks_gamma.csv cut to the window.
 - SCEDC FDSN: continuous three-component waveforms 2019-07-07T23:55 to 2019-07-08T01:05 at
   the 17 OSF station codes (one instrument each: HH, else EH, else HN), StationXML with
-  responses, and the SCSN catalog with analyst picks for 2019-07-08T00:00-01:00 within 1 degree
+  responses, and the SCSN catalog with the network's picks for 2019-07-08T00:00-01:00 within 1 degree
   of (35.705 N, 117.504 W), the paper's centre.
 Run: python -I fetch.py OUTDIR
 """

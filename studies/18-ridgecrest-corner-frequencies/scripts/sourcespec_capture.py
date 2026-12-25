@@ -6,9 +6,9 @@
 
 Runs SourceSpec's own `main()` unchanged, in SourceSpec's own environment, with the arguments
 given, and records the traces and windows (P, S and noise) that its `process_traces` returns, the combined ("H") signal
-and noise spectra and the weights that its `build_spectra` returns and the station fits of its
-`spectral_inversion`, which the command does not write. Nothing in the run is changed: the two functions are called as they are and their
-results passed on.
+and noise spectra and the weights that its `build_spectra` returns, the station fits of its
+`spectral_inversion` and the limits of Mw they were given, which the command does not write. Nothing
+in the run is changed: the functions are called as they are and their results passed on.
 """
 
 import sys
@@ -19,7 +19,7 @@ from sourcespec import source_spec, ssp_build_spectra, ssp_inversion, ssp_proces
 out, sys.argv = sys.argv[1], ["source_spec", *sys.argv[2:]]
 kept = {}
 process, build = ssp_process_traces.process_traces, ssp_build_spectra.build_spectra
-invert = ssp_inversion.spectral_inversion
+invert, curve_fit = ssp_inversion.spectral_inversion, ssp_inversion._curve_fit
 
 
 def process_traces(config, st):
@@ -62,9 +62,15 @@ def spectral_inversion(config, spec_st, weight_st):
     return output
 
 
+def fit_with_limits(config, spec, weight, yerr, initial_values, bounds):
+    kept[f"mw_limits|{spec.id}"] = np.array([bounds.Mw_min, bounds.Mw_max])
+    return curve_fit(config, spec, weight, yerr, initial_values, bounds)
+
+
 ssp_process_traces.process_traces = process_traces
 ssp_build_spectra.build_spectra = build_spectra
 ssp_inversion.spectral_inversion = spectral_inversion
+ssp_inversion._curve_fit = fit_with_limits
 try:
     source_spec.main()
 except SystemExit as e:
