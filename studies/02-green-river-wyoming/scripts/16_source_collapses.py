@@ -76,8 +76,7 @@ for c in ("uu50109970", "uu50194715"):
             "stations_in_stream": vel.get_channels().station.nunique(),
             "channels": sorted(set(vel.get_channels().channel)),
         }
-        # the UU EH channels of 1995 and 2000 are 12-bit telemetry and clip (|counts| at ~950-1300 and ~2050-2100 for
-        # hundreds of samples); the BH channels (broadband, 24-bit) do not
+        # the UU EH channels of 1995 and 2000 are clipped: count the samples near their peaks
         near_peak = {}
         for tr in st.select(channel="EH?"):
             a = np.abs(tr.data.astype(float))
@@ -94,7 +93,7 @@ for c in ("uu50109970", "uu50194715"):
         plain = source.clipped_traces(raw.select(channel="EH?"))
         row["flagged_eh_without_full_scale"] = int(plain.clipped.sum())
         # each raw EH channel's extremes (counts) and its samples within 2 % and within 20 % of its peak: a
-        # clipped channel has thousands of the latter, as its largest values pile up where the telemetry stops
+        # clipped channel has many of the latter, as its largest values pile up at one level
         row["eh_peaks"] = {
             tr.id: [
                 int(np.min(tr.data)),

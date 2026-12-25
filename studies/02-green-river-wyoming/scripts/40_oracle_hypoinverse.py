@@ -460,16 +460,14 @@ def rms_tie(run, eid, first, second, agrees):
 
 
 def explanation(row):
-    """Why a solution of seis differs from the original's, from the experiments, in this order: within
-    the tolerances; diverged by their rule; left out by seis because it stopped far from the stations
-    (the event's comment says so, on the original's files in both modes); for the others, which seis's
-    default mode may leave out for its readings' weights, in a composite, another trial depth
-    through a tie of the printed RMS; within or diverged on the original's files in legacy mode, which
-    is due to the files' rounding where seis's default mode gets there on those files too, and
-    otherwise to the documented deviations that legacy mode reverts; or within them or diverged there
-    against the original compiled in double precision, where that build moves the original's own solution
-    beyond the tolerances (the original's precision). A composite may also differ through a tie of the
-    printed RMS on the original's files in legacy mode, or against the double-precision build."""
+    """Why a solution of seis differs from the original's: the first of the experiments, in this order,
+    in which the two agree (within the tolerances, or diverged by their rule). As run; left out by seis
+    because it stopped far from the stations (the event's comment says so, on the original's files in
+    both modes); on the original's files (their rounding); on them in legacy mode too (the documented
+    deviations it reverts); that against the original compiled in double precision, where that build
+    moves the original's own solution beyond the tolerances (the original's precision). A free run's
+    composite may at each step take another trial depth than the original through a tie of the
+    printed RMS: then the solutions from seis's depth must agree at that step."""
     if row.located_by == "both" and row.within:
         return "within"
     if row.located_by == "both" and row.diverged:
@@ -479,16 +477,18 @@ def explanation(row):
         far = all(row.event_id in stopped_far[(mode, row.run)] for mode in (FILES, LEGACY))
         if far:
             return "stopped far, left out by seis"
-    if row.located_by == "both" and composite(row.run) and rms_tie(*key, SEIS, "original", lambda k: single.get(k, "not explained") != "not explained"):
-        return "a tie of the original's printed RMS"
-    if key in settled[LEGACY]:
-        return ("the files' rounding" if key in settled[FILES] else
-                "the files' rounding and the deviations legacy mode reverts")
-    if composite(row.run) and rms_tie(*key, LEGACY, "original", settled[LEGACY].__contains__):
-        return "the files' rounding and the deviations legacy mode reverts, and a tie of the printed RMS"
-    if key in moved and (key in settled[MATCHED] or composite(row.run)
-                         and rms_tie(*key, LEGACY, DOUBLED, settled[MATCHED].__contains__)):
+    tie = ", and a tie of the original's printed RMS"
+    for comes, second, cause in ((SEIS, "original", ""), (FILES, "original", "the files' rounding"),
+                                 (LEGACY, "original", "the files' rounding and the deviations legacy mode reverts")):
+        if cause and key in settled[comes]:
+            return cause
+        if composite(row.run) and rms_tie(*key, comes, second, settled[comes].__contains__):
+            return (cause + tie) if cause else "a tie of the original's printed RMS"
+    precision = settled[MATCHED] & moved
+    if key in precision:
         return "the original's precision"
+    if composite(row.run) and rms_tie(*key, LEGACY, DOUBLED, precision.__contains__):
+        return "the original's precision" + tie
     return "not explained"
 
 
@@ -499,8 +499,7 @@ d = per_event[per_event["mode"] == DOUBLED]
 d_within = d[(d.located_by == "both") & d.within.fillna(False).astype(bool)]
 moved = set(zip(d.run, d.event_id)) - set(zip(d_within.run, d_within.event_id))
 as_run_rows = [r for r in per_event.itertuples() if r.mode == SEIS]
-single = {(r.run, r.event_id): explanation(r) for r in as_run_rows if not composite(r.run)}
-found = single | {(r.run, r.event_id): explanation(r) for r in as_run_rows if composite(r.run)}
+found = {(r.run, r.event_id): explanation(r) for r in as_run_rows}
 per_event["explanation"] = [found[(r.run, r.event_id)] if r.mode == SEIS else "" for r in per_event.itertuples()]
 # the control: does the original keep its own solutions when started from them?
 per_event["original_restart_moves"] = [restart_moves(r.run, r.event_id) if r.mode == SEIS else None

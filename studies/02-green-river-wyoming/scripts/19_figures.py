@@ -38,7 +38,7 @@ def catalog(fig, c, d):
             label=f"{name} ({len(g)})",
         )
     a.axvline(
-        pd.Timestamp(d["start"]), color=c["reference"], ls=":", label="GAWY installed"
+        pd.Timestamp(d["start"]), color=c["reference"], ls=":", label="August 2018"
     )
     a.set(ylabel="ComCat magnitude", title="Green River district")
     a.legend(ncol=2, loc="upper left")

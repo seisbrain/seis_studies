@@ -3,11 +3,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Build an experiment, not the seis of this study: seis's HypoDD with two details as the original
 # hypoDD has them (seis's crates/seis-hypodd/PORTING.md, "Ray tolerance and steps under a layer
-# top"), into build/hypodd_details/relocate_files, which relocates the files of a hypoDD.inp:
+# top"), into build/hypodd_details/relocate_files, which relocates the files of a hypoDD.inp. The
+# variable HYPODD_DETAILS switches each on; with neither, the program is seis's:
 #
-# - epicentral distances: geodesics on an ellipsoid (a = 6378.1126 km, 1/f = 294.5268), a fit to
+# - distances: geodesics on an ellipsoid (a = 6378.1126 km, 1/f = 294.5268), a fit to
 #   the distances that hypoDD prints in hypoDD.src;
-# - the step to longitude: with the cosine of the mean latitude of the event and the centroid.
+# - steps: azimuths from the event's north, and the step to longitude with the cosine of the mean
+#   latitude of the event and the centroid.
 #
 # Both are read from what hypoDD printed; its source was not read. The third detail there, the
 # tolerance of its direct rays, is left out: every event this study relocates stays in the model's
@@ -70,14 +72,25 @@ index 88e7529..22d9288 100644
  pub mod data;
 diff --git a/crates/seis-hypodd/src/like.rs b/crates/seis-hypodd/src/like.rs
 new file mode 100644
-index 0000000..4be0c14
+index 0000000..4cded1e
 --- /dev/null
 +++ b/crates/seis-hypodd/src/like.rs
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,97 @@
 +//! An experiment of study 02 of seis_studies, not a part of seis: hypoDD's
 +//! versions of two details of PORTING.md, *Ray tolerance and steps under a
-+//! layer top*. The formulas are fits to the binary's printed output.
++//! layer top*, each switched on by its name in HYPODD_DETAILS (distances,
++//! steps); with neither, the program is seis's. The formulas are fits to the
++//! binary's printed output.
 +use seis_core::frame::LocalFrame;
++
++/// Whether HYPODD_DETAILS names the detail.
++fn on(name: &str) -> bool {
++    static NAMES: std::sync::OnceLock<String> = std::sync::OnceLock::new();
++    NAMES
++        .get_or_init(|| std::env::var("HYPODD_DETAILS").unwrap_or_default())
++        .split(',')
++        .any(|n| n == name)
++}
 +
 +/// The ellipsoid that fits the printed distances (km, 1): a geodesic on it
 +/// gives them to their print digit.
@@ -121,16 +134,32 @@ index 0000000..4be0c14
 +    (f64::NAN, f64::NAN)
 +}
 +
-+/// The station (east, north, depth) as the event at `p` sees it.
++/// The station (east, north, depth) as the event at `p` sees it: `distances`
++/// changes how far it is, `steps` counts its azimuth from the event's north,
++/// the axes that `step` takes, and not from the centroid's.
 +pub fn station(frame: &LocalFrame, p: [f64; 3], s: [f64; 3]) -> [f64; 3] {
-+    let (x, y) = plane(frame.to_latlon(p[0], p[1]), frame.to_latlon(s[0], s[1]));
-+    [p[0] + x, p[1] + y, s[2]]
++    let (distances, steps) = (on("distances"), on("steps"));
++    if !distances && !steps {
++        return s;
++    }
++    let (gx, gy) = plane(frame.to_latlon(p[0], p[1]), frame.to_latlon(s[0], s[1]));
++    let (fx, fy) = (s[0] - p[0], s[1] - p[1]);
++    let (geodesic, flat) = (gx.hypot(gy), fx.hypot(fy));
++    if geodesic == 0.0 || flat == 0.0 {
++        return s;
++    }
++    let (x, y, length) = if steps { (gx, gy, geodesic) } else { (fx, fy, flat) };
++    let scale = if distances { geodesic } else { flat } / length;
++    [p[0] + x * scale, p[1] + y * scale, s[2]]
 +}
 +
 +/// The place of `p` after a step east `dx` and north `dy` (km), converted to
 +/// a longitude with the cosine of the mean latitude of the place and the
 +/// centroid.
 +pub fn step(frame: &LocalFrame, p: [f64; 3], dx: f64, dy: f64) -> [f64; 2] {
++    if !on("steps") {
++        return [p[0] + dx, p[1] + dy];
++    }
 +    let (lat, lon) = frame.to_latlon(p[0], p[1]);
 +    // km per degree, on the same ellipsoid.
 +    let d = 1e-3;
@@ -145,7 +174,7 @@ index 0000000..4be0c14
 +    [x, y]
 +}
 diff --git a/crates/seis-hypodd/src/relocate.rs b/crates/seis-hypodd/src/relocate.rs
-index 514793a..d8e4e81 100644
+index 514793a..0c4bc51 100644
 --- a/crates/seis-hypodd/src/relocate.rs
 +++ b/crates/seis-hypodd/src/relocate.rs
 @@ -1292,7 +1292,7 @@ fn relocate_cluster(
@@ -219,10 +248,10 @@ index 514793a..d8e4e81 100644
                  f64::NAN
              };
          }
-+        let [dx, dy] = [0, 1].map(|a| state.pos[k][a] - before[a]);
-+        let [x, y] = crate::like::step(frame, before, dx, dy);
-+        state.pos[k][0] = x;
-+        state.pos[k][1] = y;
++        let step = [0, 1].map(|a| x[c + a] * scale[c + a]);
++        let [east, north] = crate::like::step(frame, before, step[0], step[1]);
++        state.pos[k][0] = east;
++        state.pos[k][1] = north;
      }
      if state.pos.iter().any(|p| p.iter().any(|v| !v.is_finite()))
          || state.tau.iter().any(|v| !v.is_finite())

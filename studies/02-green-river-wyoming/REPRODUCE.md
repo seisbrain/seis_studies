@@ -1,6 +1,6 @@
 # Reproducing Green River: mining-induced seismicity
 
-These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/02-green-river-wyoming/. The raw data (about 300 MB) is not included: `data/SOURCE.md` lists every query and the terms of each source.
+These are the scripts, data sources and environment record of the case study at https://seisbrain.github.io/seis_studies/studies/02-green-river-wyoming/. The raw data is not included: `data/SOURCE.md` lists every query and the terms of each source.
 
 The study ran on seis 0.0.1 at commit e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c. Use that commit: another version of seis can give other numbers.
 

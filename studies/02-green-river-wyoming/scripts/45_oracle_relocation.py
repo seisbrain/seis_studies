@@ -31,7 +31,8 @@ them and seis's two relocations against results/relocation.pkl, and then:
   rounded fine model (deviation 2).
 - hypoDD 2.1b (a black box; its source is not read), through seis's reference wrapper, on the
   same catalog and correlation times; also as HYPODD_F64_BIN_DIR's build in double precision, and
-  against seis's HypoDD with two details as hypoDD has them (scripts/48_build_hypodd_details.sh):
+  against seis's HypoDD on the same files (scripts/48_build_hypodd_details.sh), as it is (the
+  control), with each of two details as hypoDD has them, and with both:
   experiments that test where the differences come from.
 
 Writes results/oracle_delays.csv, oracle_families.csv, oracle_relocation_events.csv and
@@ -70,6 +71,9 @@ if not all((BIN / p).is_file() for p in ("growclust", "hypoDD")):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs, built with SEIS_HYPODD=ON (REPRODUCE.md)")
 F64 = STUDY / "build/growclust_f64/growclust_f64"
 DETAILS = STUDY / "build/hypodd_details/relocate_files"
+# seis's HypoDD on the original's files: as it is (the control), with each detail of the original, with both
+DETAILED = {"HypoDD, seis on the original's files": "", "HypoDD, seis with the original's distances": "distances",
+            "HypoDD, seis with the original's steps": "steps", "HypoDD, seis with the original's distances and steps": "distances,steps"}
 if not (os.environ.get("HYPODD_F64_BIN_DIR") and F64.is_file() and DETAILS.is_file()):
     raise SystemExit("set HYPODD_F64_BIN_DIR and run scripts/47_ and 48_ first (REPRODUCE.md): the verdicts need these builds")
 PRE, POST, MAX_LAG, THRESHOLD = 0.2, 1.0, 0.3, 0.7
@@ -336,10 +340,11 @@ def hypodd_run(work, binary=None):
         os.environ["SEIS_BIN_DIR"] = str(BIN)
 
 
-def details_run(work):
-    """seis's HypoDD with two details of the original (scripts/48_build_hypodd_details.sh), on the
-    files the wrapper wrote for the original in ``work``."""
-    subprocess.run([DETAILS, work / "hypoDD.inp", work / "details.csv"], check=True)
+def details_run(work, details):
+    """seis's HypoDD with ``details`` of the original (scripts/48_build_hypodd_details.sh; "" for none),
+    on the files the wrapper wrote for the original in ``work``."""
+    subprocess.run([DETAILS, work / "hypoDD.inp", work / "details.csv"], check=True,
+                   env=os.environ | {"HYPODD_DETAILS": details})
     out = pd.read_csv(work / "details.csv")
     # the wrapper numbers the events from 1 in the catalog's order, and counts depths from the model's top
     numbers = core.to_tables(objects, read_picks=False).events.event_id.to_numpy()
@@ -368,7 +373,8 @@ with tempfile.TemporaryDirectory() as tmp:
         runs["HypoDD, original"] = hypodd_run(tmp / "dd")
         # the same source built in double precision (REPRODUCE.md), an experiment
         runs["HypoDD, double-precision original"] = hypodd_run(tmp / "dd-f64", os.environ["HYPODD_F64_BIN_DIR"])
-        runs["HypoDD, seis with the original's distances and steps"] = details_run(tmp / "dd")
+        for name, details in DETAILED.items():
+            runs[name] = details_run(tmp / "dd", details)
 start = o.loc[ids]
 
 
@@ -482,7 +488,8 @@ report["comparison"] = [pairwise(a, b) for a, b in (
     ("HypoDD, original", "HypoDD, seis"),
     ("HypoDD, double-precision original", "HypoDD, seis"),
     ("HypoDD, original", "HypoDD, double-precision original"),
-    ("HypoDD, double-precision original", "HypoDD, seis with the original's distances and steps"),
+    ("HypoDD, seis on the original's files", "HypoDD, seis"),
+    *(("HypoDD, double-precision original", name) for name in DETAILED),
     ("HypoDD, original", "HypoDD, seis with the original's distances and steps"))
     if a in runs and b in runs]
 by = {(c["run"], c["against"]): c for c in report["comparison"]}
@@ -514,10 +521,14 @@ dd_ok = all(v for k, v in met.items() if k.startswith("HypoDD"))
 # hypoDD's difference is made of documented deviations of seis's HypoDD (PORTING.md, "Single
 # precision", and "Ray tolerance and steps under a layer top": the distances and the step to
 # longitude) when, without them, the two agree within the same limits: hypoDD in double precision
-# against seis with those two details as hypoDD has them
-dd_same = by.get(("HypoDD, double-precision original", "HypoDD, seis with the original's distances and steps"))
-dd_explained = bool(dd_same and dd_same["same_relocated"] and dd_same["largest_horizontal_m"] < 0.75
-                    and dd_same["largest_depth_m"] < 2.05)
+# against seis with those two details as hypoDD has them. The control, seis as it is on the same files,
+# must give seis's own places to the original's print (1e-6 degrees, 1 m) and miss the limits
+dd_same = by[("HypoDD, double-precision original", "HypoDD, seis with the original's distances and steps")]
+dd_control = by[("HypoDD, seis on the original's files", "HypoDD, seis")]
+dd_files = by[("HypoDD, double-precision original", "HypoDD, seis on the original's files")]
+dd_explained = bool(dd_same["same_relocated"] and dd_same["largest_horizontal_m"] < 0.75 and dd_same["largest_depth_m"] < 2.05
+                    and dd_control["same_relocated"] and dd_control["largest_horizontal_m"] < 0.1 and dd_control["largest_depth_m"] < 0.5
+                    and dd_files["largest_horizontal_m"] >= 0.75)
 report["verdicts"] = {
     "correlation delays": "none: no original program",
     "families": "none: no original program",
