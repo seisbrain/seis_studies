@@ -40,20 +40,22 @@ from common import OUT, ROOT, batches, comcat_id, hk_model, inventory, load_tabl
 from obspy.geodetics import gps2dist_azimuth
 from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
 from seis import source
-from seis.core import to_obspy
-from seis.core.velocity import velocity_at
+from seis.core import to_catalog
 
 T0 = time.time()
 PARTS = 2  # the batches run in this many processes side by side (three need more than 8 GB of memory)
 PART = int(sys.argv[1]) if len(sys.argv) > 1 else None  # the process of one part, which writes to argv[2]
 warnings.simplefilter("ignore")
 RESPONSE = dict(output="VEL", pre_filt=(0.2, 0.4, 40.0, 45.0), water_level=60)
-D = source.DEFAULTS
+D = source.SETTINGS  # the other numbers here are the defaults of the functions of seis.source
+PRE = 1.0  # s before the S pick, where local_magnitudes starts
+N_IQR = 1.5
 FULL_SCALE = 7.9e6  # counts, as scripts/14_source.py
-SPECTRA = dict(freqmin=D["freqmin"], freqmax=D["freqmax"], taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
+SPECTRA = dict(frequency_min=0.5, frequency_max=30.0, taper=D["taper_halfwidth"],
+               smooth_width=D["spectral_smooth_width_decades"])
 RELATIVE = ("signal_relative", "noise_relative", "weight_relative", "snr_relative")
 inv, model = inventory(), hk_model()
-TOPS, VP, VS = (model[k].to_numpy() for k in ("depth", "vp", "vs"))
+TOPS, VP, VS = (model.to_frame()[k].to_numpy() for k in ("depth_min", "vp", "vs"))
 obspy_inv = obspy.read_inventory(str(ROOT / "data/stations_1deg.xml"))
 cat = load_tables("tables_grow")
 o = cat.origins[cat.origins.preferred].set_index("event_id")
@@ -99,12 +101,12 @@ def hypocentral(ev, lat, lon, elevation):
 
 CFG = sso.layered(sso.config(
     wave_type="S", weighting=D["weighting"], inv_algorithm="TNC", fc_min_max=None,
-    t_star_min_max=[D["t_star_min"], D["t_star_max"]], free_surface_amplification=D["free_surface"],
-    rps=D["s_radiation"], rpp=D["p_radiation"], geom_spread_model=D["geometric_spreading"],
-    geom_spread_n_exponent=D["spreading_exponent"], geom_spread_cutoff_distance=D["spreading_cutoff"] / 1e3,
-    Mw_0_variability=1.0, nIQR=D["n_iqr"], spectral_smooth_width_decades=D["smooth_width"]),
+    t_star_min_max=[0.001, 0.25], free_surface_amplification=2.0, rps=0.62, rpp=0.52,
+    geom_spread_model=D["geom_spread_model"], geom_spread_n_exponent=D["geom_spread_n_exponent"],
+    geom_spread_cutoff_distance=D["geom_spread_cutoff_distance"] / 1e3,
+    Mw_0_variability=1.0, nIQR=N_IQR, spectral_smooth_width_decades=D["spectral_smooth_width_decades"]),
     TOPS, VP, VS, np.full(len(VP), 2500.0))
-CFG_ML = sso.config(nIQR=D["n_iqr"])
+CFG_ML = sso.config(nIQR=N_IQR)
 
 seis_mags, seis_fits = [], []
 records = {k: dict(traces=0, samples=0, identical_samples=0, observed=0.0) for k in ("response", "wood_anderson")}
@@ -151,7 +153,7 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
     vel = pre.remove_response(inv, **RESPONSE).load()
     sub = cat.select(ids)
     wa = source.wood_anderson(vel)
-    out = source.local_magnitudes(sub, inv, wa)
+    out = source.local_magnitudes(sub, inv, wa).catalog
     seis_mags.append(out.magnitudes)
     spec = source.spectra(sub, vel)
     fits = source.fit_spectra(sub, inv, model, spec)
@@ -176,13 +178,13 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
     # --- Local magnitudes: SourceSpec's formula and average
     kept = out.magnitudes[out.magnitudes.method_id.astype(str).str.contains("seis", na=False)
                           & (out.magnitudes.magnitude_type == "ML")].set_index("event_id")
-    for event in source.local_magnitudes(to_obspy(sub), inv, wa):
+    for event in source.local_magnitudes(to_catalog(sub), inv, wa).catalog:
         ev = str(event.resource_id)
         mine = [m for m in event.magnitudes if str(m.method_id).endswith("/ML") and "seis" in str(m.method_id)]
         if not mine:
             assert ev not in kept.index, ev
             continue
-        assert mine[0].mag == kept.mag[ev], ev
+        assert mine[0].mag == kept.magnitude[ev], ev
         sm = {s.amplitude_id.id: s for s in event.station_magnitudes if s.amplitude_id}
         channel_ml = []
         for a in event.amplitudes:
@@ -192,8 +194,8 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
             t0 = a.time_window.reference.ns - round(a.time_window.begin * 1e9)
             t1 = a.time_window.reference.ns + round(a.time_window.end * 1e9)
             # seis.source's rule: of the records that hold the pick, the one that holds the most of the window
-            # (which starts signal_pre_time before it)
-            pick_ns = t0 + round(D["signal_pre_time"] * 1e9)
+            # (which starts PRE before it)
+            pick_ns = t0 + round(PRE * 1e9)
             holding = [x for x in oracle_wa[w.get_seed_string()]
                     if x[0].stats.starttime.ns <= pick_ns <= x[0].stats.endtime.ns]
             ours, them = max(holding, key=lambda x: sso.held(x[0], t0, t1))
@@ -224,7 +226,7 @@ for number, (ids, raw) in enumerate(batches() if PART is not None else ()):
         geometry.append((r.distance, theirs))
     for ev, (lat, lon, depth) in events.items():
         hypo = sso.event_config(CFG, lat, lon, depth).event.hypocenter
-        medium.append((depth, hypo.vp * 1e3, float(velocity_at(model, depth, "P")), hypo.vs * 1e3, float(velocity_at(model, depth, "S"))))
+        medium.append((depth, hypo.vp * 1e3, float(model.at(depth=depth)["vp"]), hypo.vs * 1e3, float(model.at(depth=depth)["vs"])))
     mine = {}
     f = sso.fits(spec, fits, CFG, events=events, receivers=receivers, phase="S", keep=mine)
     own |= mine
@@ -291,7 +293,8 @@ trapezoid_off = ((energy_rows.energy - energy_rows.trapezoid_energy).abs() / ene
 # An error interval of the stress drop that nearly reaches 0 has a lower end that is a difference of nearly equal
 # numbers: what one unit in its last place changes of an event's average is that average's tolerance, if above 1e-12
 one_unit = np.maximum.reduce([
-    (source.source_parameters(fits.assign(stress_drop_lower=np.nextafter(fits.stress_drop_lower, end))).stress_drop
+    (source.source_parameters(fits.assign(
+        stress_drop_lower_uncertainty=np.nextafter(fits.stress_drop_lower_uncertainty, end))).stress_drop
      - params.stress_drop).abs() / params.stress_drop for end in (-np.inf, np.inf)])
 one_unit = averages.event_id.map(pd.Series(one_unit, params.event_id.to_numpy()))
 avg = {}
@@ -402,7 +405,7 @@ summary = dict(
 # --- The page's numbers: seis's, and SourceSpec's own fits of seis's spectra averaged by SourceSpec -----------
 scsn = cat.magnitudes.set_index("event_id")
 scsn = scsn[scsn.magnitude_type.isin(["Ml", "ML", "Mw"])]
-scsn = scsn.mag[~scsn.index.duplicated()]
+scsn = scsn.magnitude[~scsn.index.duplicated()]
 
 
 def mw_numbers(p):
@@ -466,8 +469,9 @@ v["averages"] = "agrees within tolerance" if all(
 # bound of fc. seis gives the first, which https://github.com/seisbrain/seis/issues/85 was to prevent.
 TRACED = {("ci41580744", "WNM")}
 same_status = bool(((fit_rows.status == 0) == (fit_rows.oracle_status == "fitted")).all())
+# (a spectrum that SourceSpec does not begin to fit has no misfit to compare)
 v["fits"] = "agrees within tolerance" if tol_fit.all() and same_status else "differs: documented deviation" if (tol_fit | seis_better).all() and only_oracle_seis_better.all() and (
-    refused_seis_better.all()) else "differs: seis defect" if {(x["event"], x["station"]) for x in summary["fits"][
+    refused_seis_better | refused.misfit_refused.isna()).all() else "differs: seis defect" if {(x["event"], x["station"]) for x in summary["fits"][
         "seis_misfit_larger"]} <= TRACED else "differs: not explained"
 e = summary["energy"]
 v["energy"] = "agrees within tolerance" if e["sourcespec_sum"] <= 1e-9 and not (e["only_seis"] or e["only_sourcespec"]) else \

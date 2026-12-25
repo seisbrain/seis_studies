@@ -20,7 +20,8 @@ sys.path.insert(
 )  # scripts dir (python -I)
 import json
 import numpy as np, pandas as pd
-from common import OUT, comcat_id, pt_axes
+import seis.source.hash as hash
+from common import OUT, comcat_id, hk_model, inventory, load_tables, pt_axes
 
 
 def frohlich(p_pl, t_pl):
@@ -95,7 +96,8 @@ res["scsn_focal_mechanisms"] = summary(
 fm_ids = set(scsn[scsn.kind == "focal-mechanism"].comcat_id)
 h = pd.read_pickle(OUT / "hash_scsn.pkl")
 h = h[h.event_id.map(comcat_id).isin(fm_ids)]
-over = (h.azimuthal_gap_y > 90) | (h.takeoff_gap > 60)
+with_defaults = hash.focal_mechanisms(load_tables("tables_grow"), inventory(), hk_model()).catalog
+over = ~h.event_id.isin(with_defaults.focal_mechanisms.event_id)
 res["default_gaps"] = {
     "scsn_fm_events": len(fm_ids),
     "with_relaxed_gaps": len(h),

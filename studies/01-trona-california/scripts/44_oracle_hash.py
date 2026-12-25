@@ -8,9 +8,10 @@ three HASH runs of scripts/11_hash.py: SCSN's polarities on the Hypoinverse and 
 locations, and the waveform polarities on the GrowClust locations (gaps 120 and 90 degrees, HASH's
 defaults otherwise).
 
-The study ran seis with its default legacy_hash_v12=False, which fixes three bugs of HASH v1.2
-(seis's PORTING.md for HASH, deviations 1 to 3); legacy_hash_v12=True restores them, so seis is also
-run that way, as the like-for-like comparison. As in study 02 (scripts/44_oracle_hash.py there):
+The study ran `hash.focal_mechanisms`, which fixes three bugs of HASH v1.2 (seis's PORTING.md for
+HASH, deviations 1 to 3) and ends the rays at the mean height of the sensors, not at the model's top
+(deviation 29); `hash.legacy.focal_mechanisms` does as the original, so seis is also run that way, as
+the like-for-like comparison. As in study 02 (scripts/44_oracle_hash.py there):
 
 1. seis as run: the copy of each step reproduces the study's mechanisms.
 2. Thirty trials, as the study ran them: four realizations of each side (the original's single
@@ -111,8 +112,8 @@ def rows(result):
 def seis_run(run, n_trials=30, seed=0, legacy=False):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return rows(hash.focal_mechanisms(CATALOGS[run], inv, model, **KW, n_trials=n_trials, seed=seed,
-                                          legacy_hash_v12=legacy))
+        program = hash.legacy if legacy else hash
+        return rows(program.focal_mechanisms(CATALOGS[run], inv, model, **KW, n_trials=n_trials, seed=seed).catalog)
 
 
 def oracle_run(run, n_trials=30, k=0, workdir=None):
@@ -240,7 +241,7 @@ def monte_carlo(run, side, s, o):
     mc_limits.setdefault(side, {})[run] = out
 
 
-AS_RUN, LEGACY = "as run (legacy_hash_v12=False)", "legacy_hash_v12=True"
+AS_RUN, LEGACY = "as run", "hash.legacy"
 for run in CATALOGS:
     monte_carlo(run, AS_RUN, seis_reals[run], oracle_reals[run])
     monte_carlo(run, LEGACY, legacy_reals[run], oracle_reals[run])
@@ -257,11 +258,10 @@ for run in CATALOGS:
         rest = both[both.n_acceptable <= 500]  # seis's count; hash_seis prints at most 500
         rot = rest.event_id.map(rotations(s, o)).to_numpy(float)
         gp = (rest.probability - rest.probability_oracle).abs()
-        # the original truncates the gaps to whole degrees, seis as run does not (deviation 3)
+        # the original truncates the gaps to whole degrees, seis as run does not (deviation 3), and its rays end at
+        # the mean height of the sensors, not at the model's top (deviation 29), which turns some of them over
         gaps = (both.gap == both.gap_oracle) if legacy else (np.floor(both.gap) == both.gap_oracle)
         on_file = np.floor(both.gap_file) == both.gap_oracle
-        if not legacy:  # seis's own gaps are those of the file's azimuths, to the rounding of two of them
-            assert (both.gap - both.gap_file).abs().max() <= 0.001 + 1e-9, run
         same = (rest.grade == rest.grade_oracle) & (rest.n == rest.n_oracle)
         limits = {"solved by both": ("all", f"{len(both)} of {len(m)}", len(both) == len(m)),
                   "median rotation, not sampled, degrees": ("below 0.02", float(np.median(rot)), np.median(rot) < 0.02),
@@ -323,7 +323,7 @@ def ranges(all_numbers):
 
 page = {}
 for run in CATALOGS:
-    for side, reals in (("seis, as run", seis_reals[run]), ("seis, legacy_hash_v12=True", legacy_reals[run]),
+    for side, reals in (("seis, as run", seis_reals[run]), ("seis, hash.legacy", legacy_reals[run]),
                         ("hash_seis", oracle_reals[run])):
         each = [numbers(r) for r in reals]
         page.setdefault(run, {})[side] = dict(first=each[0], range=ranges(each))

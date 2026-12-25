@@ -89,7 +89,7 @@ No seis program computes a number of this section: the counts, Mc, b, the rate a
   - layer tops 0, 5.5, 16, 32 km;
   - Vp 5.5, 6.3, 6.7, 7.8 km/s;
   - Vp/Vs 1.73;
-  - top hung at 865 m above sea level (the median of the datums, 614–1,695 m, from which Hypoinverse hangs it event by event).
+  - top hung at 865 m above sea level (the median of the datums, the mean elevations of the stations closest to each event, 614–1,695 m). seis keeps the interfaces at these depths below sea level for every event; the original Hypoinverse hangs the model from each event's datum, as `hypo.legacy.locate` does.
   - Depths are in metres below sea level.
 - **Hypoinverse** (`hypo.locate`, Klein 2002; 2,658 events).
   - 2,657 events were located; event 40188706 has no picks in SCEDC.
@@ -119,7 +119,7 @@ The original hyp2000 1.41, on the picks, stations, model and settings seis got, 
 | Cause | Events |
 |---|---|
 | The rounding of the original's files | 6 |
-| That, and the deviations that `legacy_hypoinverse141=True` reverts | 64 |
+| That, and the deviations that `hypo.legacy.locate` reverts | 64 |
 | The original's single precision and short constants for angles (seen by compiling it with both changed) | 21 |
 
 Double precision needs the constants for angles in full, too: the original writes them with six digits, and with those left as they are 6 events stayed unexplained in the previous version of this page ([seis#81](https://github.com/seisbrain/seis/issues/81)). In legacy mode seis then prints the same solution as the double-precision original for 2,650 of the 2,657 events.
@@ -139,7 +139,7 @@ Sources: [`results/oracle_hypoinverse.json`](https://github.com/seisbrain/seis_s
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: NonLinLoc 7.1.07 — differs: documented deviation
 
-The original Vel2Grid, Grid2Time and NLLoc of NonLinLoc 7.1.07, on the arrays that seis's locator got, with seis's grid geometry, model, stations and settings. NLLoc's result depends on the order in which its file lists picks at the same time. seis takes them by station and phase (PORTING.md, "Differences"), and the file has that order here. Of the 277 hypocentres, 149 are the ones the original prints (0.1 m horizontally, 1 mm in depth) and 178 are within the tolerances of seis's tests for the position (0.085 m and 24.15 m), 154 of them in origin time and RMS too (5.325 and 1.845 ms). The others differ by up to 104 m horizontally and 211 m in depth, because seis computes its own travel-time grids ([`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-nonlinloc/PORTING.md), "Eikonal solver"), within 13 ms of Grid2Time's. On the original's grids, seis gives the original's printed hypocentre for all 277 events.
+The original Vel2Grid, Grid2Time and NLLoc of NonLinLoc 7.1.07, on the picks that seis used, with seis's grid geometry, model, stations and settings. NLLoc's result depends on the order in which its file lists picks at the same time. seis takes them by station and phase (PORTING.md, "Differences"), and the file has that order here. Of the 277 hypocentres, 149 are the ones the original prints (0.1 m horizontally, 1 mm in depth) and 178 are within the tolerances of seis's tests for the position (0.085 m and 24.15 m), 154 of them in origin time and RMS too (5.325 and 1.845 ms). The others differ by up to 104 m horizontally and 211 m in depth, because seis computes its own travel-time grids ([`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-nonlinloc/PORTING.md), "Eikonal solver"), within 13 ms of Grid2Time's. On the original's grids, seis gives the original's printed hypocentre for all 277 events.
 
 The section's numbers from the original (seis's in brackets where they differ):
 
@@ -153,7 +153,7 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
 ## 4. Relative relocation (`07`, `09`, `13`, `15`, `25`, `18`, `19`)
 
 - **Catalog differential times.**
-  - `locate.catalog_differential_times(max_separation=5000, min_observations=8)` gave 6.93 M differential times for 304,977 pairs.
+  - `locate.catalog_differential_times(max_separation=5000, min_obs=8)` gave 6.93 M differential times for 304,977 pairs.
   - The ph2dt-style `hdd.ph2dt_differential_times` gave 403,680 for 17,223 pairs.
   - Both leave out picks to which Hypoinverse gave no weight (new in this version of seis).
 - **Cross-correlation.**
@@ -161,7 +161,7 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
   - `wf.correlation_differential_times(max_separation=5000)` measured 897,768 P and S delays between 39,062 pairs of events. Median cc 0.47 (10–90 %: 0.29–0.75).
   - Noise null: the same measurement with picks moved to origin − 3 s. Its 99th percentiles give the thresholds: P cc ≥ 0.7534, S cc ≥ 0.6629 (rounded).
   - 105,536 measurements kept (68,312 P, 37,224 S).
-- **GrowClust** (Trugman & Shearer 2017; `grow.relocate` + `relocate_tables`, 30 bootstrap resamples, `min_cc=0.66`).
+- **GrowClust** (Trugman & Shearer 2017; `grow.relocate`, 30 bootstrap resamples, `min_good_cc=0.66`).
   - Input: catalog differential times plus the cross-correlation times that pass the threshold.
   - 2,605 of 2,658 events relocated, in 31 clusters of 2 or more (largest 576).
   - Median RMS: P 0.083 s, S 0.141 s.
@@ -282,7 +282,7 @@ Sources: [`results/oracle_delays.json`](https://github.com/seisbrain/seis_studie
 - **HASH on waveform polarities** (`pick.polarity`, Pugh et al. 2016).
   - Preprocessing: HHZ, detrend, taper, causal 1 Hz highpass.
   - Onset uncertainty fixed at 0.02 s with offset 0 (`pick_uncertainty=0.02, pick_offset=0`). With the picks' own SCSN weight-class uncertainties and the default offset (`pick_uncertainty="own"`), only 808 picks are decided.
-  - 8,660 polarities were decided; seis leaves undecided the picks that seem to come after the first motion. They agree with SCSN on 99.89 % of the 6,640 picks where both decide (99.26 % for reviewed picks).
+  - 8,660 polarities were decided. They agree with SCSN on 99.89 % of the 6,640 picks where both decide (99.26 % for reviewed picks).
   - With only 23 stations (WBM has no picks), 599 events reach 8 polarities, giving 367 mechanisms (B 7, C 20, D 340).
   - Median Kagan angle: 33° against SCSN (129 matches), and 28° against HASH on SCSN polarities (266 events; 7° where both are A–B).
 - **Stress and faulting style.**
@@ -317,7 +317,7 @@ As run, seis misses some of them, through bugs of HASH v1.2 that it fixes by def
 - *Probabilities.* Seis's are 0.014, 0.013 and 0.015 lower on average (three standard errors are 0.0026–0.0036).
 - *Grades.* A mean 80.8 and 59.5 disagree on the two sets of locations (limits 65.7 and 50.7); with the waveform polarities 22.0 do (limit 23.3).
 
-With the bugs restored (`legacy_hash_v12=True`), both programs solve the same 734, 737 and 375 events, and every limit is met.
+With the bugs restored (`hash.legacy.focal_mechanisms`), both programs solve the same 734, 737 and 375 events, and every limit is met.
 
 The section's numbers from the original, as ranges over the four realizations (seis's as run in brackets):
 

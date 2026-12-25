@@ -23,10 +23,10 @@ sys.path.insert(
 )  # scripts dir (python -I)
 import json
 import numpy as np, pandas as pd
-from seis import source
 from common import OUT, ROOT, kagan_angle, ruptures_2019, xy
 
 ZONE_KM = 5.0
+T_STAR_MIN = 0.001  # s, the default of seis.source.fit_spectra
 NORTH = (35.957, -117.392)
 res = {
     "definitions": {
@@ -149,7 +149,7 @@ res["spectral_fits"] = {
     "fitted": int(len(good)),
     # within 10 % of the lower bound (a fitted value never sits exactly on it)
     "t_star_within_10pct_of_lower_bound_of_fitted": round(
-        float((good.t_star <= source.DEFAULTS["t_star_min"] * 1.1).mean()), 3
+        float((good.t_star <= T_STAR_MIN * 1.1).mean()), 3
     ),
     "fc_at_upper_bound_of_all": round(float((f.status == 4).mean()), 3),
 }

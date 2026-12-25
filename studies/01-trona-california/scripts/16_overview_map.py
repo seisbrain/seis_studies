@@ -15,7 +15,7 @@ wide = pd.read_csv(ROOT / "data/comcat_wide.csv")
 wide = wide[wide.type == "earthquake"]
 box = pd.read_csv(ROOT / "data/comcat.csv")
 box = box[box.type == "earthquake"]
-st = core.station_table(inventory())
+st = core.channel_table(inventory()).drop_duplicates(["network", "station"])
 
 plot_data(
     "overview_map",

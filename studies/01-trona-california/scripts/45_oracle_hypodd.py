@@ -51,7 +51,7 @@ def strict(x):
 
 # --- The inputs of scripts/09 and 25, and seis as it ran --------------------------------------------
 located, inv, model = load_tables("tables_hypo"), inventory(), hk_model()
-TOP = float(model["depth"].iloc[0])
+TOP = float(model.to_frame().depth_min.iloc[0])
 ph = pd.read_pickle(OUT / "dt_ph2dt.pkl")
 cc, null = pd.read_pickle(OUT / "dt_cc.pkl"), pd.read_pickle(OUT / "dt_cc_null.pkl")
 threshold = {p: float(null[null.phase == p].cc.quantile(0.99)) for p in ("P", "S")}
@@ -64,7 +64,7 @@ BOTH = pd.concat([ph, good], ignore_index=True)
 
 
 def seis_run(times):
-    return hypodd_table(hdd.relocate(located, inv, model, differential_times=times, solver="lsqr")).set_index("event_id")
+    return hypodd_table(hdd.relocate(located, inv, model, differential_times=times, solver="lsqr").catalog).set_index("event_id")
 
 
 def same(mine, kept):
