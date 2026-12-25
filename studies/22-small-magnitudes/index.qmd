@@ -9,7 +9,7 @@ synthetic: true
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`7b33ba5`](https://github.com/seisbrain/seis/commit/7b33ba50f331f06ae796c0f90014bcf1226708f7) on 23 December 2026, and is shown as it came out. What it met in seis is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`e56d6aa`](https://github.com/seisbrain/seis/commit/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c) on 25 December 2026, and is shown as it came out. What it met in seis is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/22-small-magnitudes/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/22-small-magnitudes/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/data/SOURCE.md).
@@ -46,14 +46,14 @@ How big was it, and how much stress did it release? The smaller an earthquake, t
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: ObsPy and SourceSpec 1.8 — differs: documented deviation
 
-On the first of the 10 draws, with noise and sites ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/scripts/40_oracles.py), [`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_summary.csv)): ML with ObsPy's instrument agrees within 1e-14, SourceSpec's spectra, on seis's windows and frequencies, within 6e-13 and its averages of seis's fits within 2e-13, as fractions. Its own fits differ in 345 of 496 cases by more than seis's own test allows, always with the larger misfit: see section 4. Not compared: the other draws, the runs with t\* fixed, and the stated errors.
+On the first of the 10 draws, with noise and sites ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/scripts/40_oracles.py), [`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_summary.csv)): ML with ObsPy's instrument agrees within 1e-14, SourceSpec's spectra, on seis's windows and frequencies, within 2e-12 and its averages of seis's fits within 2e-14, as fractions. Its own fits differ in 338 of 495 cases by more than seis's own test allows, always with the larger misfit, and move by as much themselves when their input changes in the last digit: see section 4. Not compared: the other draws, the runs with t\* fixed, and the stated errors.
 :::
 
 ## 1. Data
 
 **The earthquakes:** 42 of Mw 1.5 to 4.5 at 5, 9 and 13 km depth, with stress drops of 1, 3 and 10 MPa and drawn mechanisms. Their spectra are Brune's, and their corner frequencies 0.9 to 61 Hz.
 
-**The records** are the full seismograms of the original hspec96 in flat layers with attenuation, at 12 stations up to 56 km away, 50 samples a second. The same steps give the exact seismogram of a whole space within about 1 % of its peak, for a source of 1 Hz between 0.5 and 4 Hz ([`results/check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/check.json)). Two of them, one near and one far, were made again outside the scripts with seis's hspec96 and four times the damping (`alp` 10): between 0.2 and 4 Hz they differ by at most 0.2 % of the record's peak, and ML by 0.0015.
+**The records** are the full seismograms of the original hspec96 in flat layers with attenuation, at 12 stations up to 56 km away, 50 samples a second. The same steps give the exact seismogram of a whole space within about 1 % of its peak, for a source of 1 Hz between 0.5 and 4 Hz ([`results/check.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/check.json)).
 
 **What the user does not know** is drawn 10 times:
 
@@ -106,7 +106,7 @@ ObsPy's Wood-Anderson instrument on the same records, with the peaks, the curve 
 
 ## 4. Moment, corner frequency and stress drop
 
-![Mean error by true Mw for each cause. Corner frequency and stress drop are in powers of ten: −1 is ten times too low.](fig/errors.png){#fig-errors fig-alt="Four panels against true Mw. ML is up to 0.3 too high at Mw 1.5 with noise, and up to 0.16 too low with the sites. Mw is 0.04 to 0.18 too low in every case and about 0.1 too high when the events are too deep. Corner frequency and stress drop are close from Mw 2.5 or 3 on and fall steeply below, to 0.9 and 2.7 powers of ten too low at Mw 1.5."}
+![Mean error by true Mw for each cause. Corner frequency and stress drop are in powers of ten: −1 is ten times too low.](fig/errors.png){#fig-errors fig-alt="Four panels against true Mw. At Mw 1.5 ML is 0.3 too high with noise, 0.37 when the events are too deep as well, and 0.16 too low with the sites alone. Mw is 0.04 to 0.18 too low, but 0.05 to 0.12 too high when the events are too deep. Corner frequency and stress drop are close from Mw 2.5 or 3 on and fall steeply below, to 0.9 and 2.7 powers of ten too low at Mw 1.5."}
 
 | True Mw | True corner frequency (Hz) | Stress drop off by a factor of: default | t\* fixed |
 |---|---|---|---|
@@ -122,20 +122,22 @@ ObsPy's Wood-Anderson instrument on the same records, with the peaks, the curve 
 
 - **The small ones are off with clean records too:** 40 and 4.4 times at Mw 1.5 and 2.0. A corner near or above the highest frequency leaves little bend in the spectrum to find. Noise and sites make it 480 and 22 times.
 - **Stress drops come out low,** by 35 to 48 % (geometric mean) from Mw 3 on, and by 37 to 48 % with clean records. They multiply small errors: a corner 5 % too low makes 14 %, and an Mw 0.05 too low 16 %.
-- **t\* fixed** to the travel time over the true Q of the layer of the sources, 400, does no harm with clean records (1.4 to 1.7 times off from Mw 2.5 on). With noise and sites it does: the corners come out too low, most likely as it leaves out the attenuation at the sites. Fewer fits are usable then, too. At Mw 1.5 it is nearer than the default, but still 110 times off. At Mw 4.5, 6 of the 60 measurements have no usable fit, all of one event.
+- **t\* fixed** to the travel time over the true Q of the layer of the sources, 400, does no harm with clean records (1.4 to 1.7 times off from Mw 2.5 on). With noise and sites it does: the corners come out too low, most likely as it leaves out the attenuation at the sites. At Mw 1.5 it is nearer than the default, but still 110 times off. At Mw 4.5 only 333 of the 720 fits of a station are usable, with the default 653, and 6 of the 60 measurements have none, all of one event ([`results/usable_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/usable_fits.csv)).
 - **Leaving out fits whose t\* is at its limit** changes little from Mw 2.5 on. Below, the stress drops are then 310 and 16 times off in place of 480 and 22.
 - **A signal-to-noise ratio of 5 or more** (`fc_snr` in the table of `source_parameters()`, the median of the stations that its corner frequency is averaged from) leaves out 55 of the 174 stress drops that are off by more than a factor of 3, and none of the 246 others. Of the Mw it takes 3 of the 10 that are more than 0.3 off, and 52 of the 410 others.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 — differs: documented deviation
 
-SourceSpec's functions on the same input, one stage after the other. Its spectra of the 504 windows, on seis's frequencies, and its averages of the 42 events agree with seis's within 6e-13 and 2e-13, as fractions (tolerances 1e-9 and 1e-12). The averages are of seis's fits, so that they test the averaging alone.
+SourceSpec's functions on the same input, one stage after the other. Its spectra of the 504 windows, on seis's frequencies, and its averages of the 42 events agree with seis's within 2e-12 and 2e-14, as fractions (tolerances 1e-9 and 1e-12). The averages are of seis's fits, so that they test the averaging alone.
 
-**Its fits** agree within what seis's own test allows (0.001 in Mw, 0.5 % in corner frequency, 0.0005 s in t\*) in 151 of 496 cases, one for each event and station. In the other 345 seis's misfit is the smaller one ([`results/oracle_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_fits.csv)): SourceSpec goes downhill from one starting point, seis searches a grid first ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-source/PORTING.md), difference 7). In these spectra a low corner and a strong attenuation look alike, so that a small gain in misfit can move the corner far. Of the 426 that seis counts as usable 275 differ, by up to 0.34 in Mw and 5.5 times in corner frequency; seis leaves some of them out of its averages as outliers, the one with 5.5 among them. The other 70 count in SourceSpec only: seis leaves them out, as they end at or near a limit of the corner frequency.
+**Its fits** agree within what seis's own test allows (0.001 in Mw, 0.5 % in corner frequency, 0.0005 s in t\*) in 157 of 495 cases, one for each event and station. In the other 338 seis's misfit is the smaller one ([`results/oracle_fits.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_fits.csv)): SourceSpec goes downhill from one starting point, seis searches a grid first ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-source/PORTING.md), difference 7). In these spectra a low corner and a strong attenuation look alike, so that a small gain in misfit can move the corner far. Of the 426 that seis counts as usable 269 differ, by up to 0.36 in Mw and 6.2 times in corner frequency. The other 69 count in SourceSpec only: seis leaves them out, as they end at or near a limit of the corner frequency.
 
-**Which is nearer the truth?** With the plain mean over the usable station fits as an event's Mw, not either program's own average, seis's is a median 0.08 off at Mw 1.5 and 2.0 and SourceSpec's 0.10; from Mw 2.5 on it is 0.08 and 0.09 ([`results/oracle_accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_accuracy.csv)). The corner frequencies are equally far off.
+**Where SourceSpec's fits end depends on rounding.** Five times more they were made with each value of the spectra changed by up to 1e-15 of itself ([`results/oracle_rounding.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_rounding.csv)). Each time 378 to 397 of them moved by more than the limits above, and 146 to 182 agreed with seis's; where they did not, seis's misfit was always the smaller one. So these counts will be others on another computer.
 
-SourceSpec's limit on Mw, 10 % around its first guess, was opened for the comparison, as seis has none (difference 8). SourceSpec gives no fit for 8 of the 504 spectra, none of which seis counts as usable either: in 6 it finds no range of frequencies for a first Mw, in 2 it rejects its fit, as the corner is close to the lower end of its range.
+**Which is nearer the truth?** With the plain mean over the usable station fits as an event's Mw, not either program's own average, seis's is a median 0.08 off at all sizes ([`results/oracle_accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/22-small-magnitudes/results/oracle_accuracy.csv)). SourceSpec's is 0.08 to 0.10 off at Mw 1.5 and 2.0, depending on the rounding, and 0.08 to 0.09 from Mw 2.5 on. The corner frequencies are about equally far off.
+
+SourceSpec's limit on Mw, 10 % around its first guess, was opened for the comparison, as seis has none (difference 8). SourceSpec gives no fit for 9 of the 504 spectra, none of which seis counts as usable either: in 6 it finds no range of frequencies for a first Mw, in 3 it rejects its fit, as the corner is close to the lower end of its range.
 :::
 
 ## 5. Do the stated errors say so?
@@ -191,9 +193,5 @@ Each row repeats a number of sections 3 to 5; what was compared with other progr
 ## Bugs and friction found in seis {#bugs}
 
 No bugs.
-
-### Friction
-
-- The guide's `params[params.fc_snr >= 5]` is meant for corner frequencies, but it takes the whole row away. Here 55 of 420 rows went, 52 of them with an Mw less than 0.3 off.
 
 {{< study-footer >}}

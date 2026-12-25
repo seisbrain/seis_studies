@@ -220,10 +220,11 @@ def _compare(ours, theirs, prefix="", absolute=0.0):
             prefix + "relative": float(rel.max()) if both.any() else np.nan}
 
 
-def fits(spec, table, cfg, *, events, stations, phase):
+def fits(spec, table, cfg, *, events, stations, phase, nudge=None):
     """SourceSpec's `_spec_inversion` on seis's combined spectra and weights (its fit stage's input),
     with the moment coefficient and spreading SourceSpec computes from the same medium and
-    distance; and SourceSpec's derived parameters of seis's own fitted values."""
+    distance; and SourceSpec's derived parameters of seis's own fitted values. With `nudge`, a random
+    generator, each value of the spectra is first changed by up to 1e-15 of itself, as rounding does."""
     spec = arrays(spec)
     grid = spec.frequency
     k_coeff = cfg.kp if phase == "P" else cfg.ks
@@ -248,6 +249,8 @@ def fits(spec, table, cfg, *, events, stations, phase):
             magnitude=AttributeDict(value=None))
         sp.freq_logspaced = grid[valid]
         sp.data_logspaced = spec.signal[k][valid] * geom * coeff
+        if nudge is not None:
+            sp.data_logspaced = sp.data_logspaced * (1 + 1e-15 * nudge.uniform(-1, 1, valid.sum()))
         sp.data_mag_logspaced = ssp_util.moment_to_mag(sp.data_logspaced)
         weight = Spectrum()
         weight.freq_logspaced = grid[valid]
