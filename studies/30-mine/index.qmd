@@ -53,7 +53,7 @@ Each number is one of the sections below, whose callouts say what was compared w
 - **Hypoinverse:** a start asked for at 500 m under the station with the first P (`start_from`, `trial_depth`). seis begins 0.005° north and 0.005° west of that station, some 700 m away, and moves the depth to 1,020 m with the layered models: near the top of a layer, here at 520 m, it starts 500 m below that top. Pick errors of 6 ms (`reading_error`), and shorter last steps with a stricter weight for picks that do not fit (`dquit`, `drqt`, `rmscut`). These were chosen on picks without errors, before any result with the panel was seen. Hypoinverse takes no layer that is slower than the one above it, so the seam and the layer above are one layer for it, also where this page says "true layers".
 - **NonLinLoc:** travel times every 10 m in place of 44 m (a fiftieth of the network's width, the default), a model error of at least 2 ms in place of 50 ms, and a search from the ground (10 m above it) to 2 km depth and 1 km around the stations, down to cells of 1 m.
 
-All are in [`scripts/locating.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/30-mine/scripts/locating.py). **For your own mine** put layers, panel, stations and errors into [`scripts/case.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/30-mine/scripts/case.py) empty `data/waves/`, and run the study again.
+All are in [`scripts/locating.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/30-mine/scripts/locating.py). **For your own mine** put layers, panel, stations and errors into [`scripts/case.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/30-mine/scripts/case.py), empty `data/waves/`, and run the study again.
 
 **Checks before the results**
 
