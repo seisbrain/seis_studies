@@ -26,80 +26,89 @@
         "version": "0.0.1"
       },
       "uses": {
-        "seis.core.tables.to_tables": [
+        "seis": [
           "scripts/03_baseline.py:22",
-          "scripts/03_baseline.py:38",
           "scripts/40_oracles.py:36",
-          "scripts/40_oracles.py:64"
+          "scripts/locating.py:11"
+        ],
+        "seis.core.tables.to_tables": [
+          "scripts/03_baseline.py:23",
+          "scripts/03_baseline.py:39",
+          "scripts/40_oracles.py:41",
+          "scripts/40_oracles.py:71"
+        ],
+        "seis.LayeredModel": [
+          "scripts/03_baseline.py:46",
+          "scripts/locating.py:52"
         ],
         "seis.io": [
           "scripts/04_locate.py:19",
-          "scripts/40_oracles.py:32"
+          "scripts/40_oracles.py:37"
         ],
         "seis.io.read_events": [
           "scripts/04_locate.py:27",
-          "scripts/40_oracles.py:57"
+          "scripts/40_oracles.py:63"
         ],
         "seis.locate.hypoinverse": [
-          "scripts/40_oracles.py:33",
-          "scripts/locating.py:11"
-        ],
-        "seis.locate.nonlinloc": [
-          "scripts/40_oracles.py:34",
+          "scripts/40_oracles.py:38",
           "scripts/locating.py:12"
         ],
+        "seis.locate.nonlinloc": [
+          "scripts/40_oracles.py:39",
+          "scripts/locating.py:13"
+        ],
         "seis.test.reference.hypoinverse": [
-          "scripts/40_oracles.py:37"
+          "scripts/40_oracles.py:42"
         ],
         "seis.test.reference.nonlinloc": [
-          "scripts/40_oracles.py:38"
-        ],
-        "seis.locate.hypoinverse.io.read_inputs": [
-          "scripts/40_oracles.py:75"
-        ],
-        "seis.locate.hypoinverse.io.read_crh": [
-          "scripts/40_oracles.py:76",
-          "scripts/40_oracles.py:77"
-        ],
-        "seis.locate.hypoinverse.locate_arrays": [
-          "scripts/40_oracles.py:78"
+          "scripts/40_oracles.py:43"
         ],
         "seis.test.reference.hypoinverse.locate": [
-          "scripts/40_oracles.py:92"
+          "scripts/40_oracles.py:86"
         ],
-        "seis.test.reference.nonlinloc.locate": [
-          "scripts/40_oracles.py:111"
-        ],
-        "seis.locate.nonlinloc.io.read_control_inputs": [
-          "scripts/40_oracles.py:112"
-        ],
-        "seis.io.read_grid": [
-          "scripts/40_oracles.py:114"
-        ],
-        "seis.core.proj": [
-          "scripts/locating.py:13"
-        ],
-        "seis.core.velocity": [
-          "scripts/locating.py:13"
-        ],
-        "seis.core.proj.Projection.from_proj": [
-          "scripts/locating.py:32"
-        ],
-        "seis.core.velocity.velocity_grid": [
-          "scripts/locating.py:40"
-        ],
-        "seis.core.velocity.layered_model": [
-          "scripts/locating.py:50"
-        ],
-        "seis.locate.nonlinloc.travel_time_angle_grids": [
-          "scripts/locating.py:53",
-          "scripts/locating.py:56"
+        "seis.locate.hypoinverse.origin_table": [
+          "scripts/40_oracles.py:106"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/locating.py:71"
+          "scripts/40_oracles.py:106",
+          "scripts/40_oracles.py:126",
+          "scripts/locating.py:73"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/40_oracles.py:122",
+          "scripts/40_oracles.py:141"
+        ],
+        "seis.io.read_velocity_model": [
+          "scripts/40_oracles.py:124"
+        ],
+        "seis.locate.hypoinverse.legacy.locate": [
+          "scripts/40_oracles.py:127",
+          "scripts/40_oracles.py:142"
+        ],
+        "seis.test.reference.nonlinloc.locate": [
+          "scripts/40_oracles.py:160"
+        ],
+        "seis.locate.nonlinloc.io.read_inputs": [
+          "scripts/40_oracles.py:161"
+        ],
+        "seis.io.read_grid": [
+          "scripts/40_oracles.py:163"
+        ],
+        "seis.core.proj": [
+          "scripts/locating.py:14"
+        ],
+        "seis.core.proj.Projection.from_proj": [
+          "scripts/locating.py:33"
+        ],
+        "seis.GridModel": [
+          "scripts/locating.py:41"
+        ],
+        "seis.locate.nonlinloc.travel_time_grids": [
+          "scripts/locating.py:55",
+          "scripts/locating.py:58"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/locating.py:71"
+          "scripts/locating.py:73"
         ]
       }
     },
@@ -120,7 +129,7 @@
       "uses": {
         "obspy": [
           "scripts/02_picks.py:13",
-          "scripts/40_oracles.py:27"
+          "scripts/40_oracles.py:31"
         ],
         "obspy.core.event.Catalog": [
           "scripts/02_picks.py:15",
@@ -151,7 +160,7 @@
           "scripts/02_picks.py:62"
         ],
         "obspy.read_events": [
-          "scripts/40_oracles.py:111"
+          "scripts/40_oracles.py:160"
         ]
       }
     },
@@ -172,7 +181,7 @@
       "uses": {
         "obspy": [
           "scripts/02_picks.py:13",
-          "scripts/40_oracles.py:27"
+          "scripts/40_oracles.py:31"
         ],
         "obspy.core.event.Catalog": [
           "scripts/02_picks.py:15",
@@ -203,7 +212,7 @@
           "scripts/02_picks.py:62"
         ],
         "obspy.read_events": [
-          "scripts/40_oracles.py:111"
+          "scripts/40_oracles.py:160"
         ]
       }
     },
@@ -224,7 +233,7 @@
       "uses": {
         "obspy": [
           "scripts/02_picks.py:13",
-          "scripts/40_oracles.py:27"
+          "scripts/40_oracles.py:31"
         ],
         "obspy.core.event.Catalog": [
           "scripts/02_picks.py:15",
@@ -255,7 +264,7 @@
           "scripts/02_picks.py:62"
         ],
         "obspy.read_events": [
-          "scripts/40_oracles.py:111"
+          "scripts/40_oracles.py:160"
         ]
       }
     },
@@ -274,21 +283,24 @@
       },
       "uses": {
         "seis.locate.hypoinverse": [
-          "scripts/40_oracles.py:33",
-          "scripts/locating.py:11"
+          "scripts/40_oracles.py:38",
+          "scripts/locating.py:12"
         ],
-        "seis.locate.hypoinverse.io.read_inputs": [
-          "scripts/40_oracles.py:75"
-        ],
-        "seis.locate.hypoinverse.io.read_crh": [
-          "scripts/40_oracles.py:76",
-          "scripts/40_oracles.py:77"
-        ],
-        "seis.locate.hypoinverse.locate_arrays": [
-          "scripts/40_oracles.py:78"
+        "seis.locate.hypoinverse.origin_table": [
+          "scripts/40_oracles.py:106"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/locating.py:71"
+          "scripts/40_oracles.py:106",
+          "scripts/40_oracles.py:126",
+          "scripts/locating.py:73"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/40_oracles.py:122",
+          "scripts/40_oracles.py:141"
+        ],
+        "seis.locate.hypoinverse.legacy.locate": [
+          "scripts/40_oracles.py:127",
+          "scripts/40_oracles.py:142"
         ]
       }
     },
@@ -310,18 +322,18 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/40_oracles.py:34",
-          "scripts/locating.py:12"
+          "scripts/40_oracles.py:39",
+          "scripts/locating.py:13"
         ],
-        "seis.locate.nonlinloc.io.read_control_inputs": [
-          "scripts/40_oracles.py:112"
+        "seis.locate.nonlinloc.io.read_inputs": [
+          "scripts/40_oracles.py:161"
         ],
-        "seis.locate.nonlinloc.travel_time_angle_grids": [
-          "scripts/locating.py:53",
-          "scripts/locating.py:56"
+        "seis.locate.nonlinloc.travel_time_grids": [
+          "scripts/locating.py:55",
+          "scripts/locating.py:58"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/locating.py:71"
+          "scripts/locating.py:73"
         ]
       }
     },
@@ -342,18 +354,18 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/40_oracles.py:34",
-          "scripts/locating.py:12"
+          "scripts/40_oracles.py:39",
+          "scripts/locating.py:13"
         ],
-        "seis.locate.nonlinloc.io.read_control_inputs": [
-          "scripts/40_oracles.py:112"
+        "seis.locate.nonlinloc.io.read_inputs": [
+          "scripts/40_oracles.py:161"
         ],
-        "seis.locate.nonlinloc.travel_time_angle_grids": [
-          "scripts/locating.py:53",
-          "scripts/locating.py:56"
+        "seis.locate.nonlinloc.travel_time_grids": [
+          "scripts/locating.py:55",
+          "scripts/locating.py:58"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/locating.py:71"
+          "scripts/locating.py:73"
         ]
       }
     },
@@ -372,83 +384,12 @@
         "doi": "10.1111/j.1365-246X.1991.tb03461.x"
       },
       "uses": {
-        "seis.locate.nonlinloc.travel_time_angle_grids": [
-          "scripts/locating.py:53",
-          "scripts/locating.py:56"
+        "seis.locate.nonlinloc.travel_time_grids": [
+          "scripts/locating.py:55",
+          "scripts/locating.py:58"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/locating.py:71"
-        ]
-      }
-    },
-    {
-      "key": "sethian1996",
-      "type": "article",
-      "text": "Sethian, J. A. (1996). A Fast Marching Level Set Method for Monotonically Advancing Fronts. Proceedings of the National Academy of Sciences, 93(4), 1591–1595. https://doi.org/10.1073/pnas.93.4.1591",
-      "fields": {
-        "author": "Sethian, James A.",
-        "title": "A Fast Marching Level Set Method for Monotonically Advancing Fronts",
-        "journal": "Proceedings of the National Academy of Sciences",
-        "year": "1996",
-        "volume": "93",
-        "number": "4",
-        "pages": "1591--1595",
-        "doi": "10.1073/pnas.93.4.1591"
-      },
-      "uses": {
-        "seis.locate.nonlinloc.travel_time_angle_grids": [
-          "scripts/locating.py:53",
-          "scripts/locating.py:56"
-        ],
-        "seis.locate.nonlinloc.locate": [
-          "scripts/locating.py:71"
-        ]
-      }
-    },
-    {
-      "key": "fomel2009",
-      "type": "article",
-      "text": "Fomel, S., Luo, S., & Zhao, H. (2009). Fast Sweeping Method for the Factored Eikonal Equation. Journal of Computational Physics, 228(17), 6440–6455. https://doi.org/10.1016/j.jcp.2009.05.029",
-      "fields": {
-        "author": "Fomel, Sergey and Luo, Songting and Zhao, Hongkai",
-        "title": "Fast Sweeping Method for the Factored Eikonal Equation",
-        "journal": "Journal of Computational Physics",
-        "year": "2009",
-        "volume": "228",
-        "number": "17",
-        "pages": "6440--6455",
-        "doi": "10.1016/j.jcp.2009.05.029"
-      },
-      "uses": {
-        "seis.locate.nonlinloc.travel_time_angle_grids": [
-          "scripts/locating.py:53",
-          "scripts/locating.py:56"
-        ],
-        "seis.locate.nonlinloc.locate": [
-          "scripts/locating.py:71"
-        ]
-      }
-    },
-    {
-      "key": "treister2016",
-      "type": "article",
-      "text": "Treister, E., & Haber, E. (2016). A Fast Marching Algorithm for the Factored Eikonal Equation. Journal of Computational Physics, 324, 210–225. https://doi.org/10.1016/j.jcp.2016.08.012",
-      "fields": {
-        "author": "Treister, Eran and Haber, Eldad",
-        "title": "A Fast Marching Algorithm for the Factored Eikonal Equation",
-        "journal": "Journal of Computational Physics",
-        "year": "2016",
-        "volume": "324",
-        "pages": "210--225",
-        "doi": "10.1016/j.jcp.2016.08.012"
-      },
-      "uses": {
-        "seis.locate.nonlinloc.travel_time_angle_grids": [
-          "scripts/locating.py:53",
-          "scripts/locating.py:56"
-        ],
-        "seis.locate.nonlinloc.locate": [
-          "scripts/locating.py:71"
+          "scripts/locating.py:73"
         ]
       }
     },
@@ -466,7 +407,7 @@
       },
       "uses": {
         "seis.locate.nonlinloc.locate": [
-          "scripts/locating.py:71"
+          "scripts/locating.py:73"
         ]
       }
     }

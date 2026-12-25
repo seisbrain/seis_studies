@@ -10,5 +10,5 @@ The travel times are those of rays through the structure in `scripts/case.py`. [
 | Check | Largest difference |
 |---|---|
 | Against the exact time, in rock whose velocity grows evenly with depth | 0.26 ms |
-| Against rays from a grid of half the spacing | 0.10 ms (P), 0.56 ms (S) |
-| Against rays that start from a straight line | 0.19 ms (P), 1.5 ms (S) |
+| Against rays from a grid of half the spacing | 0.08 ms (P), 0.73 ms (S) |
+| Against rays that start from a straight line | 0.15 ms (P), 0.89 ms (S) |

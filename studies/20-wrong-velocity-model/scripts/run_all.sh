@@ -23,7 +23,7 @@ $PY scripts/06_figures.py         # fig/
 # that seis's scripts/build_reference.sh builds; SEIS_SOURCE is that seis checkout, whose
 # Hypoinverse 39_ builds in double precision, an experiment (REPRODUCE.md).
 bash scripts/39_build_hyp2000_double.sh  # build/hyp2000-double/
-$PY scripts/40_oracles.py         # results/oracle_{events,summary,shares}.csv
+$PY scripts/40_oracles.py         # results/oracle_{events,summary,shares,starts}.csv
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json
@@ -39,5 +39,5 @@ fi
 
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "32bcee6680254628d083cd4ec2ed1b3715aa16b4" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" \
   --program "ttcrpy=1.6.0" --program "Hypoinverse=1.41" --program "NonLinLoc=7.1.07"
