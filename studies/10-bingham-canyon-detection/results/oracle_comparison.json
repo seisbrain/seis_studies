@@ -3,21 +3,21 @@
     "response": "ObsPy 1.5.2",
     "picks": "filterpicker 1.1.0 (Bagagli's NumPy reimplementation of FilterPicker)",
     "association": "PyOcto 0.2.2",
-    "location": "Hypoinverse 1.41 (hyp2000, seis a7a8943 vendor/, line endings only)"
+    "location": "Hypoinverse 1.41 (hyp2000, seis's vendor/, line endings only)"
   },
   "response": {
     "tolerance": 1e-09,
     "traces": 378,
-    "observed": 2.2666771972524778e-12,
-    "identical_samples": 43674,
+    "observed": 2.2666228979240953e-12,
+    "identical_samples": 43716,
     "samples": 3092884,
     "verdict": "agrees within tolerance"
   },
   "bandpass": {
     "tolerance": 1e-11,
     "traces": 126,
-    "observed": 1.6277611663453048e-14,
-    "identical_samples": 12426,
+    "observed": 1.693198801173249e-14,
+    "identical_samples": 12293,
     "samples": 1030961,
     "verdict": "agrees within tolerance"
   },
@@ -27,9 +27,6 @@
       "filterpicker110": 71,
       "same_sample": 51,
       "same_band": 31,
-      "other_band": {
-        "0 and 1": 20
-      },
       "same_uncertainty": 43,
       "other_uncertainty_same_band": 6,
       "other_uncertainty_same_band_at_floor_b": 6,
@@ -41,14 +38,12 @@
       "filterpicker110": 71,
       "same_sample": 71,
       "same_band": 71,
-      "other_band": {},
       "same_uncertainty": 71,
       "other_uncertainty_same_band": 0,
       "other_uncertainty_same_band_at_floor_b": 0,
       "other_uncertainty_other_band": 0,
       "uncertainty_relative": 0.0
     },
-    "uncertainty_tolerance": 1e-12,
     "verdict": "differs: documented deviation (seis-pick PORTING.md, FilterPicker differences 1-5)",
     "legacy_verdict": "identical"
   },
@@ -77,22 +72,32 @@
       "identical": 6,
       "residual": 0.0
     },
+    "study": {
+      "seis_events": 6,
+      "oracle_events": 6,
+      "same_picks": 6,
+      "time": 0.504628317,
+      "horizontal": 1129.622277191733,
+      "depth": 2875.0,
+      "input": "the study's own association, on travel times of its own 1 km apart, against PyOcto's, on the shared files: not the same input, so no verdict; the stage's verdict is that of octo.compat on the same files"
+    },
     "stations": 14,
     "picks": 90,
     "time_before": 23.56978599321609,
+    "compared": "octo.compat with PyOcto, on the same files of travel times",
     "verdict": "identical"
   },
   "hypoinverse": {
     "default": {
       "worst": {
         "horizontal": 31.647455430240818,
-        "depth": 102.64249404684347,
-        "time": 0.01376,
-        "rms": 0.0058896244622228255,
+        "depth": 102.64249404674547,
+        "time": 0.013760384,
+        "rms": 0.005889624462222839,
         "gap": 1.6010119214741394,
         "error": 0.0,
-        "residual": 0.011426587885344897,
-        "weight": 0.011306399811828571,
+        "residual": 0.011426587885344675,
+        "weight": 0.011306399811829904,
         "distance": 55.42618759096886,
         "azimuth": 1.3623072339050282,
         "takeoff": 0.8032627693294216
@@ -135,13 +140,13 @@
         {
           "event_id": "smi:local/seis/octo/event/5eeb7cf8a599e99a",
           "station": "CFS",
-          "seis_residual": -0.37406230756763126,
+          "seis_residual": -0.37406230756763104,
           "oracle_residual": -0.37,
-          "seis_weight": 0.8413063998118285,
+          "seis_weight": 0.8413063998118299,
           "oracle_weight": 0.83,
-          "seis_rms": 0.19924214951720814,
+          "seis_rms": 0.19924214951720828,
           "oracle_rms": 0.2,
-          "seis_residual_in_rms": 1.8774255772387372
+          "seis_residual_in_rms": 1.8774255772387347
         }
       ],
       "weight_tolerance_differential_tests": 0.04,
@@ -151,8 +156,8 @@
     "legacy": {
       "worst": {
         "horizontal": 161.5947965915778,
-        "depth": 114.8015032787473,
-        "time": 0.127368,
+        "depth": 114.80150327874276,
+        "time": 0.127368192,
         "rms": 0.04023627097245658,
         "gap": 2.0,
         "error": 1941.2625357539073,
@@ -231,11 +236,11 @@
           "station": "CFS",
           "seis_residual": -0.3728541394148046,
           "oracle_residual": -0.37,
-          "seis_weight": 0.8466566698137262,
+          "seis_weight": 0.8466566698137264,
           "oracle_weight": 0.83,
-          "seis_rms": 0.19954044361220696,
+          "seis_rms": 0.199540443612207,
           "oracle_rms": 0.2,
-          "seis_residual_in_rms": 1.8685642502600666
+          "seis_residual_in_rms": 1.8685642502600663
         }
       ],
       "weight_tolerance_differential_tests": 0.02,
@@ -245,13 +250,13 @@
     "cards": {
       "worst": {
         "horizontal": 19.124323713795132,
-        "depth": 50.124746583478554,
-        "time": 0.008756,
-        "rms": 0.005970235477310654,
+        "depth": 50.12474658373003,
+        "time": 0.008755712000000027,
+        "rms": 0.00597023547731064,
         "gap": 1.3614021834144978,
         "error": 0.0,
-        "residual": 0.010357018192555287,
-        "weight": 0.026270619584892185,
+        "residual": 0.01035701819255573,
+        "weight": 0.026270619584890853,
         "distance": 59.669305848421274,
         "azimuth": 1.0917416181008548,
         "takeoff": 0.8061927950597862
@@ -293,18 +298,18 @@
         {
           "event_id": "smi:local/seis/octo/event/5eeb7cf8a599e99a",
           "station": "CFS",
-          "seis_residual": -0.37067626122882125,
+          "seis_residual": -0.37067626122882147,
           "oracle_residual": -0.37,
-          "seis_weight": 0.8562706195848921,
+          "seis_weight": 0.8562706195848908,
           "oracle_weight": 0.83,
-          "seis_rms": 0.20007849744035117,
+          "seis_rms": 0.20007849744035106,
           "oracle_rms": 0.2,
-          "seis_residual_in_rms": 1.8526541630958115
+          "seis_residual_in_rms": 1.8526541630958135
         }
       ],
       "weight_tolerance_differential_tests": 0.04,
       "weights_within_differential_tests": true,
-      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it, layers from the stations)",
       "within_tolerances_on": {
         "card times": true,
         "card times and header trial": true,
@@ -314,12 +319,12 @@
     "cards_legacy": {
       "worst": {
         "horizontal": 156.24752323294462,
-        "depth": 91.90794535075656,
-        "time": 0.127448,
+        "depth": 91.90794535072928,
+        "time": 0.127448064,
         "rms": 0.03951550170801982,
         "gap": 0.0,
         "error": 1886.0546065579292,
-        "residual": 0.167448124192571,
+        "residual": 0.16744812419257088,
         "weight": 0.0515081534544517,
         "distance": 180.518472115525,
         "azimuth": 2.0,
@@ -369,35 +374,13 @@
         {
           "event_id": "smi:local/seis/octo/event/c7ff8254c8632a41",
           "station": "TRS",
-          "seis_residual": 0.27255187580742934,
+          "seis_residual": 0.27255187580742946,
           "oracle_residual": 0.39,
           "seis_weight": 1.000037304420219,
           "oracle_weight": 0.99,
           "seis_rms": 0.2895155017080198,
           "oracle_rms": 0.25,
-          "seis_residual_in_rms": 0.9414068476454207
-        },
-        {
-          "event_id": "smi:local/seis/octo/event/5eeb7cf8a599e99a",
-          "station": "CFS",
-          "seis_residual": -0.36177074505762996,
-          "oracle_residual": -0.37,
-          "seis_weight": 0.8815081534544517,
-          "oracle_weight": 0.83,
-          "seis_rms": 0.19987123638268936,
-          "oracle_rms": 0.2,
-          "seis_residual_in_rms": 1.8100190482884437
-        },
-        {
-          "event_id": "smi:local/seis/octo/event/5eeb7cf8a599e99a",
-          "station": "MID",
-          "seis_residual": 0.058229340773058524,
-          "oracle_residual": 0.06,
-          "seis_weight": 1.0197646375556115,
-          "oracle_weight": 1.03,
-          "seis_rms": 0.19987123638268936,
-          "oracle_rms": 0.2,
-          "seis_residual_in_rms": 0.29133427013764
+          "seis_residual_in_rms": 0.941406847645421
         },
         {
           "event_id": "smi:local/seis/octo/event/5eeb7cf8a599e99a",
@@ -412,14 +395,25 @@
         },
         {
           "event_id": "smi:local/seis/octo/event/5eeb7cf8a599e99a",
-          "station": "NOQ",
-          "seis_residual": -0.12177067830042776,
-          "oracle_residual": -0.12,
+          "station": "CFS",
+          "seis_residual": -0.36177074505762996,
+          "oracle_residual": -0.37,
+          "seis_weight": 0.8815081534544517,
+          "oracle_weight": 0.83,
+          "seis_rms": 0.19987123638268936,
+          "oracle_rms": 0.2,
+          "seis_residual_in_rms": 1.8100190482884437
+        },
+        {
+          "event_id": "smi:local/seis/octo/event/5eeb7cf8a599e99a",
+          "station": "FTT",
+          "seis_residual": 0.1882292454056269,
+          "oracle_residual": 0.19,
           "seis_weight": 1.0197646375556115,
           "oracle_weight": 1.03,
           "seis_rms": 0.19987123638268936,
           "oracle_rms": 0.2,
-          "seis_residual_in_rms": 0.6092456348610159
+          "seis_residual_in_rms": 0.941752544349244
         },
         {
           "event_id": "smi:local/seis/octo/event/5eeb7cf8a599e99a",
@@ -445,19 +439,30 @@
         },
         {
           "event_id": "smi:local/seis/octo/event/5eeb7cf8a599e99a",
-          "station": "FTT",
-          "seis_residual": 0.1882292454056269,
-          "oracle_residual": 0.19,
+          "station": "NOQ",
+          "seis_residual": -0.12177067830042776,
+          "oracle_residual": -0.12,
           "seis_weight": 1.0197646375556115,
           "oracle_weight": 1.03,
           "seis_rms": 0.19987123638268936,
           "oracle_rms": 0.2,
-          "seis_residual_in_rms": 0.941752544349244
+          "seis_residual_in_rms": 0.6092456348610159
+        },
+        {
+          "event_id": "smi:local/seis/octo/event/5eeb7cf8a599e99a",
+          "station": "MID",
+          "seis_residual": 0.058229340773058524,
+          "oracle_residual": 0.06,
+          "seis_weight": 1.0197646375556115,
+          "oracle_weight": 1.03,
+          "seis_rms": 0.19987123638268936,
+          "oracle_rms": 0.2,
+          "seis_residual_in_rms": 0.29133427013764
         }
       ],
       "weight_tolerance_differential_tests": 0.02,
       "weights_within_differential_tests": false,
-      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it, layers from the stations)",
       "within_tolerances_on": {
         "card times": false,
         "card times and header trial": true,
@@ -467,73 +472,182 @@
     "picks_moved_to_card_times": 15,
     "picks": 46,
     "largest_move": 0.005,
-    "depth_uncertainty_km": [
-      21.87988438936609,
-      22.131421405017967,
-      21.23519030750097,
-      18.062965670801987,
-      21.11255548601725,
-      12.9142004015598
-    ],
+    "layers_below_sea_level_vs_below_stations": {
+      "worst": {
+        "horizontal": 395.76396841538116,
+        "depth": 1089.0764354036778,
+        "time": 0.0707328,
+        "rms": 0.03797712560580749,
+        "gap": 0.9936816726140307,
+        "error": 2227.101544667196,
+        "residual": 0.1025546621733806,
+        "weight": 0.5471657448555597,
+        "distance": 395.7247602636333,
+        "azimuth": 2.1345181206780524,
+        "takeoff": 61.37094522647091
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": false,
+        "depth": false,
+        "time": false,
+        "rms": false,
+        "gap": true,
+        "error": false,
+        "residual": false,
+        "weight": false,
+        "distance": false,
+        "azimuth": false,
+        "takeoff": false
+      },
+      "flips": 23,
+      "weight_off_taper": 0.0,
+      "origins_as_printed": 0,
+      "arrivals": 46
+    },
+    "study": {
+      "worst": {
+        "horizontal": 401.14733017632955,
+        "depth": 1084.4627769214585,
+        "time": 0.07070656,
+        "rms": 0.038734976088599216,
+        "gap": 2.1944426804880663,
+        "error": 2110.284157405298,
+        "residual": 0.10483397267213324,
+        "weight": 0.5358593450437298,
+        "distance": 437.4740318218566,
+        "azimuth": 2.9625707090584683,
+        "takeoff": 61.55964807279243
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": false,
+        "depth": false,
+        "time": false,
+        "rms": false,
+        "gap": false,
+        "error": false,
+        "residual": false,
+        "weight": false,
+        "distance": false,
+        "azimuth": false,
+        "takeoff": false
+      },
+      "flips": 24,
+      "weight_off_taper": 0.004042553191489384,
+      "origins_as_printed": 0,
+      "arrivals": 46,
+      "input": "the study's own locations, layers from sea level, against hyp2000's, layers from the stations: not the same input, so no verdict"
+    },
+    "depth_uncertainty_km": {
+      "study": {
+        "smi:local/seis/octo/event/c7ff8254c8632a41": 21.881841412676263,
+        "smi:local/seis/octo/event/a24f7d12b906e2b0": 22.49890169735046,
+        "smi:local/seis/octo/event/a8744af37f9a3d40": 20.087989334923765,
+        "smi:local/seis/octo/event/5eeb7cf8a599e99a": 14.932715842594702,
+        "smi:local/seis/octo/event/a1d8417ed34cab6d": 21.112556071747395,
+        "smi:local/seis/octo/event/f899d6829736dd1d": 12.232294767626916
+      },
+      "layers from the stations": {
+        "smi:local/seis/octo/event/a24f7d12b906e2b0": 22.131421405017967,
+        "smi:local/seis/octo/event/a1d8417ed34cab6d": 21.112555486017246,
+        "smi:local/seis/octo/event/c7ff8254c8632a41": 21.87988438936609,
+        "smi:local/seis/octo/event/a8744af37f9a3d40": 21.23519030750096,
+        "smi:local/seis/octo/event/f899d6829736dd1d": 12.914200401559798,
+        "smi:local/seis/octo/event/5eeb7cf8a599e99a": 18.062965670801997
+      },
+      "original": {
+        "smi:local/seis/octo/event/c7ff8254c8632a41": 21.84,
+        "smi:local/seis/octo/event/a24f7d12b906e2b0": 22.02,
+        "smi:local/seis/octo/event/a8744af37f9a3d40": 21.15,
+        "smi:local/seis/octo/event/5eeb7cf8a599e99a": 17.94,
+        "smi:local/seis/octo/event/a1d8417ed34cab6d": 21.26,
+        "smi:local/seis/octo/event/f899d6829736dd1d": 13.0
+      }
+    },
     "card_precision_spread": {
       "default": {
         "smi:local/seis/octo/event/5eeb7cf8a599e99a": {
-          "horizontal_median": 18.975428108271107,
-          "depth_median": 4.395216444876155,
-          "time_median": 0.002031,
-          "rms_median": 0.0015183676783128847,
-          "weight_median": 0.03696293363751435,
-          "horizontal_p95": 401.52697684413806,
-          "depth_p95": 12.864408600620518,
-          "time_p95": 0.033967550000000006,
-          "rms_p95": 0.03954342710731967,
-          "weight_p95": 0.523923157281134,
-          "seis_rms_min": 0.15770659904553272,
-          "seis_rms_max": 0.20377956527137378,
-          "draws_rms_beyond_test": 11,
+          "horizontal_median": 19.234079973942713,
+          "depth_median": 4.4480140793255885,
+          "time_median": 0.0017008640000000055,
+          "rms_median": 0.001537944997576396,
+          "weight_median": 0.0330354190537695,
+          "horizontal_p95": 402.3330084753392,
+          "depth_p95": 12.874595598654077,
+          "time_p95": 0.035092352,
+          "rms_p95": 0.03919119057016704,
+          "weight_p95": 0.524849399411167,
+          "seis_rms_min": 0.15939291366669606,
+          "seis_rms_max": 0.2044945112401895,
+          "draws_rms_beyond_test": 14,
           "draws_within_test_quantities": [
             "horizontal",
             "depth",
             "time",
             "rms"
           ],
-          "draws_within_test": 87
+          "draws_within_test": 86
         },
         "smi:local/seis/octo/event/a1d8417ed34cab6d": {
-          "horizontal_median": 23.126475315806744,
-          "depth_median": 71.90522306414152,
-          "time_median": 0.017336,
-          "rms_median": 0.0014226680151597504,
+          "horizontal_median": 19.724507101716583,
+          "depth_median": 71.64438541296806,
+          "time_median": 0.014486912000000025,
+          "rms_median": 0.0017629086285431556,
           "weight_median": 0.0,
-          "horizontal_p95": 44.046906350547566,
-          "depth_p95": 262.0489316092958,
-          "time_p95": 0.22894925,
-          "rms_p95": 0.00400431428398577,
+          "horizontal_p95": 38.24116209545819,
+          "depth_p95": 994.3694359734433,
+          "time_p95": 0.22991583999999998,
+          "rms_p95": 0.0038201090528105996,
           "weight_p95": 0.0,
-          "seis_rms_min": 0.23934939600257588,
-          "seis_rms_max": 0.48533655972237716,
-          "draws_rms_beyond_test": 4,
+          "seis_rms_min": 0.23862803905997879,
+          "seis_rms_max": 0.4825143563871861,
+          "draws_rms_beyond_test": 2,
           "draws_within_test_quantities": [
             "horizontal",
             "depth",
             "time",
             "rms"
           ],
-          "draws_within_test": 39
+          "draws_within_test": 50
         },
         "smi:local/seis/octo/event/a24f7d12b906e2b0": {
-          "horizontal_median": 27.57205405953386,
-          "depth_median": 7.650558612931661,
-          "time_median": 0.003071,
-          "rms_median": 0.004042048850348118,
-          "weight_median": 0.004774328250662319,
-          "horizontal_p95": 50.86221148753704,
-          "depth_p95": 8.527410045255579,
-          "time_p95": 0.006995149999999999,
-          "rms_p95": 0.006250834386147796,
-          "weight_p95": 0.005581602761407356,
-          "seis_rms_min": 0.28311206728173116,
-          "seis_rms_max": 0.2890461854102856,
+          "horizontal_median": 32.10646536552551,
+          "depth_median": 7.6277300251233555,
+          "time_median": 0.0029804799999999998,
+          "rms_median": 0.00381008575000627,
+          "weight_median": 0.004661436146633169,
+          "horizontal_p95": 50.01271324906381,
+          "depth_p95": 8.521198523660797,
+          "time_p95": 0.007181542399999973,
+          "rms_p95": 0.005940587901943325,
+          "weight_p95": 0.005657373276362537,
+          "seis_rms_min": 0.28322205381350424,
+          "seis_rms_max": 0.28924242623874935,
           "draws_rms_beyond_test": 0,
           "draws_within_test_quantities": [
             "horizontal",
@@ -541,21 +655,21 @@
             "time",
             "rms"
           ],
-          "draws_within_test": 93
+          "draws_within_test": 94
         },
         "smi:local/seis/octo/event/a8744af37f9a3d40": {
-          "horizontal_median": 14.37626688896988,
-          "depth_median": 2.9663861081549214,
-          "time_median": 0.0073675,
-          "rms_median": 0.001286176410786738,
-          "weight_median": 0.002628165220495915,
-          "horizontal_p95": 25.313395270865538,
-          "depth_p95": 3.071168569887715,
-          "time_p95": 0.00890125,
-          "rms_p95": 0.003040204191572532,
-          "weight_p95": 0.006022178430397789,
-          "seis_rms_min": 0.2389374588675867,
-          "seis_rms_max": 0.2435019074038661,
+          "horizontal_median": 12.927223903537637,
+          "depth_median": 2.9653739344778103,
+          "time_median": 0.006902783999999995,
+          "rms_median": 0.0014937535880602815,
+          "weight_median": 0.002527247129646637,
+          "horizontal_p95": 26.502339772488103,
+          "depth_p95": 3.06373019749453,
+          "time_p95": 0.008711718400000002,
+          "rms_p95": 0.0030729217863994505,
+          "weight_p95": 0.005861402736725241,
+          "seis_rms_min": 0.23872363372221553,
+          "seis_rms_max": 0.24444077576218237,
           "draws_rms_beyond_test": 0,
           "draws_within_test_quantities": [
             "horizontal",
@@ -566,40 +680,40 @@
           "draws_within_test": 100
         },
         "smi:local/seis/octo/event/c7ff8254c8632a41": {
-          "horizontal_median": 15.595923799368023,
-          "depth_median": 0.7186134090898832,
-          "time_median": 0.008768,
-          "rms_median": 0.0006297345310336544,
-          "weight_median": 0.0017997861035029539,
-          "horizontal_p95": 35.4729433476545,
-          "depth_p95": 0.884357394712832,
-          "time_p95": 0.0104488,
-          "rms_p95": 0.0018186399817304631,
-          "weight_p95": 0.003829868749936699,
-          "seis_rms_min": 0.24745849852163015,
-          "seis_rms_max": 0.25204486883218435,
-          "draws_rms_beyond_test": 0,
+          "horizontal_median": 16.691029656900866,
+          "depth_median": 0.7353850260124801,
+          "time_median": 0.008767999999999998,
+          "rms_median": 0.0008407470444712489,
+          "weight_median": 0.0018822680560846572,
+          "horizontal_p95": 37.34657746998516,
+          "depth_p95": 0.8942737807609973,
+          "time_p95": 0.010460966399999983,
+          "rms_p95": 0.0022402975150218494,
+          "weight_p95": 0.003634670934794498,
+          "seis_rms_min": 0.24741518666171736,
+          "seis_rms_max": 0.2875130338926007,
+          "draws_rms_beyond_test": 1,
           "draws_within_test_quantities": [
             "horizontal",
             "depth",
             "time",
             "rms"
           ],
-          "draws_within_test": 100
+          "draws_within_test": 99
         },
         "smi:local/seis/octo/event/f899d6829736dd1d": {
-          "horizontal_median": 11.080619073821644,
-          "depth_median": 0.3654642639000656,
-          "time_median": 0.0007425,
-          "rms_median": 0.0060874646110092995,
+          "horizontal_median": 10.68319124054083,
+          "depth_median": 10.429107221146865,
+          "time_median": 0.0006241280000000016,
+          "rms_median": 0.0059410847507342865,
           "weight_median": 0.004042553191489384,
-          "horizontal_p95": 22.21436871151048,
-          "depth_p95": 0.4101661174139565,
-          "time_p95": 0.001689,
-          "rms_p95": 0.0075219999804844355,
+          "horizontal_p95": 21.49505547502909,
+          "depth_p95": 10.477350091569226,
+          "time_p95": 0.002278361599999973,
+          "rms_p95": 0.007025152481805558,
           "weight_p95": 0.004042553191489384,
-          "seis_rms_min": 0.12210783858226913,
-          "seis_rms_max": 0.12619103907769072,
+          "seis_rms_min": 0.12202326062380028,
+          "seis_rms_max": 0.12624550902280804,
           "draws_rms_beyond_test": 0,
           "draws_within_test_quantities": [
             "horizontal",
@@ -612,18 +726,18 @@
       },
       "legacy": {
         "smi:local/seis/octo/event/5eeb7cf8a599e99a": {
-          "horizontal_median": 37.20617616032695,
-          "depth_median": 3.218893096289179,
-          "time_median": 0.001791,
-          "rms_median": 0.0022971554150158086,
-          "weight_median": 0.05923179594788908,
-          "horizontal_p95": 71.62332598321876,
-          "depth_p95": 4.026891173995002,
-          "time_p95": 0.006300249999999993,
-          "rms_p95": 0.005671232104478674,
-          "weight_p95": 0.09300314534239817,
-          "seis_rms_min": 0.18671212509778198,
-          "seis_rms_max": 0.2058073173302265,
+          "horizontal_median": 35.228860355433966,
+          "depth_median": 3.3250084265336,
+          "time_median": 0.0028528640000000226,
+          "rms_median": 0.0026907441609255456,
+          "weight_median": 0.05352801467724194,
+          "horizontal_p95": 68.18616960250522,
+          "depth_p95": 4.769965584036009,
+          "time_p95": 0.008244646399999998,
+          "rms_p95": 0.005552130578200165,
+          "weight_p95": 0.09189396060839161,
+          "seis_rms_min": 0.1615745886356167,
+          "seis_rms_max": 0.20763671784552767,
           "draws_rms_beyond_test": 1,
           "draws_within_test_quantities": [
             "horizontal",
@@ -631,43 +745,43 @@
             "time",
             "rms"
           ],
-          "draws_within_test": 81
+          "draws_within_test": 82
         },
         "smi:local/seis/octo/event/a1d8417ed34cab6d": {
-          "horizontal_median": 21.203701626499836,
-          "depth_median": 130.8412296245133,
-          "time_median": 0.029228,
-          "rms_median": 0.0017418540785147096,
+          "horizontal_median": 20.740257976123623,
+          "depth_median": 145.0451101960101,
+          "time_median": 0.031219712,
+          "rms_median": 0.001497955507068216,
           "weight_median": 0.0,
-          "horizontal_p95": 47.3337690758436,
-          "depth_p95": 1005.03505619294,
-          "time_p95": 0.23729785,
-          "rms_p95": 0.005167243918926188,
+          "horizontal_p95": 45.50303038258021,
+          "depth_p95": 1003.4285292885888,
+          "time_p95": 0.23680026880000002,
+          "rms_p95": 0.004223412615339828,
           "weight_p95": 0.0,
-          "seis_rms_min": 0.2371577303892326,
-          "seis_rms_max": 0.4796339201154728,
-          "draws_rms_beyond_test": 2,
+          "seis_rms_min": 0.23721098836144816,
+          "seis_rms_max": 0.48501021680113715,
+          "draws_rms_beyond_test": 1,
           "draws_within_test_quantities": [
             "horizontal",
             "depth",
             "time",
             "rms"
           ],
-          "draws_within_test": 21
+          "draws_within_test": 28
         },
         "smi:local/seis/octo/event/a24f7d12b906e2b0": {
-          "horizontal_median": 62.33125474507858,
-          "depth_median": 4.55264578869668,
-          "time_median": 0.0041565000000000005,
-          "rms_median": 0.0025466353322061708,
-          "weight_median": 0.007845088806135991,
-          "horizontal_p95": 169.72850472845505,
-          "depth_p95": 10.436346254887837,
-          "time_p95": 0.010241799999999999,
-          "rms_p95": 0.007865708065821255,
-          "weight_p95": 0.024917867217425883,
-          "seis_rms_min": 0.28119785812279263,
-          "seis_rms_max": 0.29344847236161237,
+          "horizontal_median": 53.33130017145757,
+          "depth_median": 4.340720661439661,
+          "time_median": 0.0038027520000000264,
+          "rms_median": 0.0024245231939157286,
+          "weight_median": 0.011950222257992249,
+          "horizontal_p95": 177.05613481471394,
+          "depth_p95": 10.903703326697542,
+          "time_p95": 0.0102329728,
+          "rms_p95": 0.007057490212032892,
+          "weight_p95": 0.025244882054406264,
+          "seis_rms_min": 0.27995368653112446,
+          "seis_rms_max": 0.2940335651264012,
           "draws_rms_beyond_test": 0,
           "draws_within_test_quantities": [
             "horizontal",
@@ -675,21 +789,21 @@
             "time",
             "rms"
           ],
-          "draws_within_test": 45
+          "draws_within_test": 47
         },
         "smi:local/seis/octo/event/a8744af37f9a3d40": {
-          "horizontal_median": 16.969502732079015,
-          "depth_median": 2.8552552702363414,
-          "time_median": 0.002294,
-          "rms_median": 0.0010840891258165342,
-          "weight_median": 0.003301722339728863,
-          "horizontal_p95": 40.315998608657054,
-          "depth_p95": 3.5258415061554103,
-          "time_p95": 0.0054582,
-          "rms_p95": 0.003781302891032645,
-          "weight_p95": 0.006952735090804879,
-          "seis_rms_min": 0.23867870833789762,
-          "seis_rms_max": 0.2445529370256805,
+          "horizontal_median": 17.389943555568212,
+          "depth_median": 2.899808320555394,
+          "time_median": 0.0020573440000000165,
+          "rms_median": 0.001295666189563019,
+          "weight_median": 0.0027175855834749574,
+          "horizontal_p95": 38.211557707407614,
+          "depth_p95": 3.5125999601850255,
+          "time_p95": 0.005285747200000013,
+          "rms_p95": 0.003498448402714914,
+          "weight_p95": 0.0071865959827146775,
+          "seis_rms_min": 0.23711859090696769,
+          "seis_rms_max": 0.2452745280259146,
           "draws_rms_beyond_test": 0,
           "draws_within_test_quantities": [
             "horizontal",
@@ -697,21 +811,21 @@
             "time",
             "rms"
           ],
-          "draws_within_test": 98
+          "draws_within_test": 99
         },
         "smi:local/seis/octo/event/c7ff8254c8632a41": {
-          "horizontal_median": 23.96649704877791,
-          "depth_median": 1.313893976431686,
-          "time_median": 0.004704,
-          "rms_median": 0.0012417976456657598,
-          "weight_median": 0.0030998290769072567,
-          "horizontal_p95": 167.78064410781076,
+          "horizontal_median": 24.006587631540228,
+          "depth_median": 1.3537467750376635,
+          "time_median": 0.004703999999999986,
+          "rms_median": 0.0012575614412034392,
+          "weight_median": 0.0029264628104203605,
+          "horizontal_p95": 164.89819999891915,
           "depth_p95": 30.28125,
-          "time_p95": 0.128104,
-          "rms_p95": 0.040520953718385044,
-          "weight_p95": 0.010122918654423718,
-          "seis_rms_min": 0.24686752835661088,
-          "seis_rms_max": 0.29172841894916574,
+          "time_p95": 0.1283719424,
+          "rms_p95": 0.04087724946055305,
+          "weight_p95": 0.010116298595615603,
+          "seis_rms_min": 0.24690865261624026,
+          "seis_rms_max": 0.29203236938372895,
           "draws_rms_beyond_test": 33,
           "draws_within_test_quantities": [
             "horizontal",
@@ -719,21 +833,21 @@
             "time",
             "rms"
           ],
-          "draws_within_test": 67
+          "draws_within_test": 66
         },
         "smi:local/seis/octo/event/f899d6829736dd1d": {
-          "horizontal_median": 14.953031775077857,
-          "depth_median": 0.05962867732057475,
-          "time_median": 0.0040485,
-          "rms_median": 0.0056613381056710085,
+          "horizontal_median": 15.793561718451823,
+          "depth_median": 0.08845339652307871,
+          "time_median": 0.003858304,
+          "rms_median": 0.005749276517847651,
           "weight_median": 0.004042553191489384,
-          "horizontal_p95": 31.05072596717143,
-          "depth_p95": 0.3471936501434809,
-          "time_p95": 0.00617975,
-          "rms_p95": 0.008101752832837204,
+          "horizontal_p95": 32.5391667509052,
+          "depth_p95": 0.3701599410149867,
+          "time_p95": 0.005984307199999999,
+          "rms_p95": 0.007590924106843127,
           "weight_p95": 0.004042553191489384,
-          "seis_rms_min": 0.12117432999539422,
-          "seis_rms_max": 0.12689014218463798,
+          "seis_rms_min": 0.12165694742583437,
+          "seis_rms_max": 0.12722398823325579,
           "draws_rms_beyond_test": 0,
           "draws_within_test_quantities": [
             "horizontal",
@@ -746,24 +860,16 @@
       }
     },
     "on_files": {
-      "oracle_iterations": [
-        7,
-        6,
-        5,
-        6,
-        8,
-        6
-      ],
       "card times, default": {
         "worst": {
           "horizontal": 19.124323713795132,
-          "depth": 50.124746583478554,
-          "time": 0.008756,
-          "rms": 0.005970235477310654,
+          "depth": 50.12474658373003,
+          "time": 0.008755712000000027,
+          "rms": 0.00597023547731064,
           "gap": 1.3614021834144978,
           "error": 0.0,
-          "residual": 0.010357018192555287,
-          "weight": 0.026270619584892185,
+          "residual": 0.01035701819255573,
+          "weight": 0.026270619584890853,
           "distance": 59.669305848421274,
           "azimuth": 1.0917416181008548,
           "takeoff": 0.8061927950597862
@@ -797,25 +903,17 @@
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 1,
-        "arrivals": 46,
-        "iterations": [
-          7,
-          6,
-          5,
-          6,
-          8,
-          6
-        ]
+        "arrivals": 46
       },
       "card times, legacy": {
         "worst": {
           "horizontal": 156.24752323294462,
-          "depth": 91.90794535075656,
-          "time": 0.127448,
+          "depth": 91.90794535072928,
+          "time": 0.127448064,
           "rms": 0.03951550170801982,
           "gap": 0.0,
           "error": 1886.0546065579292,
-          "residual": 0.167448124192571,
+          "residual": 0.16744812419257088,
           "weight": 0.0515081534544517,
           "distance": 180.518472115525,
           "azimuth": 2.0,
@@ -850,29 +948,21 @@
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 1,
-        "arrivals": 46,
-        "iterations": [
-          5,
-          6,
-          5,
-          6,
-          8,
-          6
-        ]
+        "arrivals": 46
       },
       "card times and header trial, default": {
         "worst": {
-          "horizontal": 19.54404542490435,
-          "depth": 50.49854205334282,
-          "time": 0.008826,
-          "rms": 0.005970235710755431,
-          "gap": 1.361477217464028,
+          "horizontal": 19.556151583693218,
+          "depth": 50.49854205320753,
+          "time": 0.00881459200000001,
+          "rms": 0.005970235591740744,
+          "gap": 1.3614517240644375,
           "error": 0.0,
           "residual": 0.01035713195700981,
-          "weight": 0.02621825396131172,
+          "weight": 0.026236710996878743,
           "distance": 59.66928947817615,
-          "azimuth": 1.1052703208264347,
-          "takeoff": 0.8081546727489695
+          "azimuth": 1.1055735784024705,
+          "takeoff": 0.8084570004207023
         },
         "tolerance": {
           "horizontal": 50.0,
@@ -903,26 +993,18 @@
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 1,
-        "arrivals": 46,
-        "iterations": [
-          7,
-          6,
-          5,
-          6,
-          8,
-          6
-        ]
+        "arrivals": 46
       },
       "card times and header trial, legacy": {
         "worst": {
           "horizontal": 10.265202276430873,
           "depth": 4.8965310966938205,
-          "time": 0.00415,
-          "rms": 0.0049288239397715095,
+          "time": 0.004150271999999955,
+          "rms": 0.004928823939771565,
           "gap": 0.0,
           "error": 0.0,
           "residual": 0.0041504165499580414,
-          "weight": 0.004758377964869331,
+          "weight": 0.0047583779648695534,
           "distance": 47.2124331824358,
           "azimuth": 0.0,
           "takeoff": 0.8239088366359226
@@ -956,29 +1038,21 @@
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 6,
-        "arrivals": 46,
-        "iterations": [
-          7,
-          6,
-          5,
-          6,
-          8,
-          6
-        ]
+        "arrivals": 46
       },
       "every input as read, default": {
         "worst": {
-          "horizontal": 19.54404542490435,
-          "depth": 50.49854205334282,
-          "time": 0.008826,
-          "rms": 0.005970235710755431,
-          "gap": 1.361477217464028,
+          "horizontal": 19.556151583693218,
+          "depth": 50.49854205320753,
+          "time": 0.00881459200000001,
+          "rms": 0.005970235591740744,
+          "gap": 1.3614517240644375,
           "error": 0.0,
           "residual": 0.01035713195700981,
-          "weight": 0.02621825396131172,
+          "weight": 0.026236710996878743,
           "distance": 59.66928947817615,
-          "azimuth": 1.1052703208264347,
-          "takeoff": 0.8081546727489695
+          "azimuth": 1.1055735784024705,
+          "takeoff": 0.8084570004207023
         },
         "tolerance": {
           "horizontal": 50.0,
@@ -1009,26 +1083,18 @@
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 1,
-        "arrivals": 46,
-        "iterations": [
-          7,
-          6,
-          5,
-          6,
-          8,
-          6
-        ]
+        "arrivals": 46
       },
       "every input as read, legacy": {
         "worst": {
           "horizontal": 10.265202276430873,
           "depth": 4.8965310966938205,
-          "time": 0.00415,
-          "rms": 0.0049288239397715095,
+          "time": 0.004150271999999955,
+          "rms": 0.004928823939771565,
           "gap": 0.0,
           "error": 0.0,
           "residual": 0.0041504165499580414,
-          "weight": 0.004758377964869331,
+          "weight": 0.0047583779648695534,
           "distance": 47.2124331824358,
           "azimuth": 0.0,
           "takeoff": 0.8239088366359226
@@ -1062,68 +1128,86 @@
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 6,
-        "arrivals": 46,
-        "iterations": [
-          7,
-          6,
-          5,
-          6,
-          8,
-          6
-        ]
+        "arrivals": 46
+      },
+      "every input as read, legacy, against hyp2000 in double precision": {
+        "worst": {
+          "horizontal": 10.265202276430873,
+          "depth": 4.8965310966938205,
+          "time": 0.004150271999999955,
+          "rms": 0.004928823939771565,
+          "gap": 0.0,
+          "error": 0.0,
+          "residual": 0.0041504165499580414,
+          "weight": 0.0047583779648695534,
+          "distance": 47.2124331824358,
+          "azimuth": 0.0,
+          "takeoff": 0.8239088366359226
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": true,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.004042553191489384,
+        "origins_as_printed": 6,
+        "arrivals": 46
       }
-    },
-    "header_trial": {
-      "event_id": "smi:local/seis/octo/event/c7ff8254c8632a41",
-      "model_depth_km": 10.82,
-      "time": 0.004694938659667969,
-      "latitude_minutes": 0.003727438600122923,
-      "longitude_minutes": 0.004530722214894922
     },
     "header_trials": {
       "trials": 81,
       "default": {
         "within_tolerances": 33,
-        "same_stop_iteration": 30,
-        "outside_with_another_stop": 48,
         "largest": {
-          "horizontal": 150.30848715637399,
-          "depth": 31.738093092151132,
-          "time": 0.1391429901123047,
-          "rms": 0.04020432515990574
+          "horizontal": 150.30833082184907,
+          "depth": 31.78641750337175,
+          "time": 0.13913151999999995,
+          "rms": 0.04020433726205519
         }
       },
       "legacy": {
         "within_tolerances": 72,
-        "same_stop_iteration": 72,
-        "outside_with_another_stop": 9,
         "largest": {
           "horizontal": 158.578996782719,
           "depth": 32.36574956858206,
-          "time": 0.13668227195739746,
+          "time": 0.136682368,
           "rms": 0.039841380464194165
         }
       },
       "default_outside_where_legacy_is_within": 42,
-      "legacy_ended_at_the_oracles_iteration": {
-        "reached": 81,
+      "legacy_against_double_precision": {
         "within_tolerances": 81,
-        "outside_by_itself_then_within": 9,
-        "outside_by_itself_not_reached": 0,
         "largest": {
-          "horizontal": 29.641010994641462,
-          "depth": 2.3503926534820607,
-          "time": 0.004486560821533203,
-          "rms": 0.003377962678776436
+          "horizontal": 9.303004519432221,
+          "depth": 2.3657495685820606,
+          "time": 0.0044864000000000015,
+          "rms": 0.003377962678776547
         }
       },
-      "stops": {
+      "ends": {
         "oracle": {
-          "iterations": {
-            "5": 48,
-            "7": 30,
-            "8": 3
-          },
           "rms": {
             "0.25": 33,
             "0.29": 48
@@ -1134,34 +1218,26 @@
           ]
         },
         "default": {
-          "iterations": {
-            "7": 81
-          },
           "rms": {
             "0.25": 81
           },
           "model_depth_km": [
-            1.3825302086217277,
-            1.3851380930921513
+            1.382579,
+            1.385186
           ]
         },
         "legacy": {
-          "iterations": {
-            "5": 45,
-            "7": 30,
-            "8": 6
-          },
           "rms": {
             "0.25": 36,
             "0.29": 45
           },
           "model_depth_km": [
             1.35125,
-            1.385365749568582
+            1.3853659999999999
           ]
         }
       },
-      "verdict": "differs: not explained (legacy mode is beyond the tolerances at 9 of the 81, on files both programs read, and the default mode at 48)"
+      "verdict": "differs: documented deviation (legacy mode is beyond the tolerances at 9 of the 81 and the default mode at 48; of hyp2000 in double precision with more precise angle constants legacy mode is within them everywhere: seis-hypoinverse PORTING.md, Single precision in the original)"
     }
   },
   "end_to_end": {
@@ -1332,9 +1408,9 @@
       "associated": 46,
       "matched_picks": 30,
       "median_abs_pick_error": 0.046476,
-      "median_abs_time": 0.3177585,
-      "median_horizontal_km": 0.5718231375083613,
-      "median_abs_vertical_km": 1.3298630092894477
+      "median_abs_time": 0.313992832,
+      "median_horizontal_km": 0.6906125606865787,
+      "median_abs_vertical_km": 1.0476110527127287
     },
     "oracles": {
       "found": [
@@ -1492,9 +1568,9 @@
       "associated": 43,
       "matched_picks": 28,
       "median_abs_pick_error": 0.051475999999999994,
-      "median_abs_time": 0.23,
+      "median_abs_time": 0.28,
       "median_horizontal_km": 0.6421007756009063,
-      "median_abs_vertical_km": 1.26
+      "median_abs_vertical_km": 1.12
     },
     "seis_legacy_picks": {
       "found": [
@@ -1652,9 +1728,9 @@
       "associated": 43,
       "matched_picks": 28,
       "median_abs_pick_error": 0.051475999999999994,
-      "median_abs_time": 0.22913,
-      "median_horizontal_km": 0.6576545755886569,
-      "median_abs_vertical_km": 1.2671047907863595
+      "median_abs_time": 0.269515904,
+      "median_horizontal_km": 0.6557723744411903,
+      "median_abs_vertical_km": 0.6451360898949788
     },
     "oracle_picks": 71,
     "oracle_events": 6,
@@ -1664,12 +1740,12 @@
       "worst": {
         "horizontal": 101.02617892988503,
         "depth": 53.681654279967915,
-        "time": 0.009755,
-        "rms": 0.0047836074721636646,
-        "gap": 1.6435095718596244,
+        "time": 0.009754751999999978,
+        "rms": 0.004783607472163762,
+        "gap": 1.6435095718510695,
         "error": 0.0,
-        "residual": 0.012941886188462592,
-        "weight": 0.013750260314028928,
+        "residual": 0.012941886188462148,
+        "weight": 0.013750260314767448,
         "distance": 110.49081084286551,
         "azimuth": 1.0509360583326384,
         "takeoff": 1.2279006371035166
@@ -1702,76 +1778,23 @@
       },
       "flips": 0,
       "weight_off_taper": 0.004042553191489384,
-      "origins_as_printed": 1,
-      "arrivals": 43
-    },
-    "legacy_chain_location_cards": {
-      "worst": {
-        "horizontal": 30.09835237164909,
-        "depth": 48.966238912416884,
-        "time": 0.008287,
-        "rms": 0.005031510552589782,
-        "gap": 1.6070415407958762,
-        "error": 0.0,
-        "residual": 0.010448879999906818,
-        "weight": 0.010719023653411375,
-        "distance": 60.914782872205684,
-        "azimuth": 1.02437744641324,
-        "takeoff": 1.0921764231783584
-      },
-      "tolerance": {
-        "horizontal": 50.0,
-        "depth": 100.0,
-        "time": 0.015,
-        "rms": 0.011,
-        "gap": 2.0,
-        "error": 30.0,
-        "residual": 0.025,
-        "weight": 0.01,
-        "distance": 100.0,
-        "azimuth": 1.5,
-        "takeoff": 2.0
-      },
-      "within": {
-        "horizontal": true,
-        "depth": true,
-        "time": true,
-        "rms": true,
-        "gap": true,
-        "error": true,
-        "residual": true,
-        "weight": false,
-        "distance": true,
-        "azimuth": true,
-        "takeoff": true
-      },
-      "flips": 0,
-      "weight_off_taper": 0.004042553191489384,
-      "origins_as_printed": 1,
+      "origins_as_printed": 0,
       "arrivals": 43
     },
     "legacy_chain_location_input": "seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same input, so no verdict; the stage's verdict is that on every input as Hypoinverse read it",
     "legacy_chain_on_files": {
-      "oracle_iterations": [
-        8,
-        5,
-        5,
-        5,
-        5,
-        6
-      ],
       "card times, default": {
         "worst": {
-          "horizontal": 30.09835237164909,
+          "horizontal": 30.09835237168297,
           "depth": 48.966238912416884,
-          "time": 0.008287,
+          "time": 0.008286848000000013,
           "rms": 0.005031510552589782,
           "gap": 1.6070415407958762,
           "error": 0.0,
-          "residual": 0.010448879999906818,
-          "weight": 0.010719023653411375,
+          "residual": 0.010448879999906596,
+          "weight": 0.010719023653411486,
           "distance": 60.914782872205684,
-          "azimuth": 1.02437744641324,
+          "azimuth": 1.024377446412302,
           "takeoff": 1.0921764231783584
         },
         "tolerance": {
@@ -1802,27 +1825,19 @@
         },
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
-        "origins_as_printed": 1,
-        "arrivals": 43,
-        "iterations": [
-          8,
-          5,
-          5,
-          5,
-          5,
-          6
-        ]
+        "origins_as_printed": 0,
+        "arrivals": 43
       },
       "card times, legacy": {
         "worst": {
           "horizontal": 91.3965273320556,
           "depth": 17.750874807188666,
-          "time": 0.009705,
+          "time": 0.009705344,
           "rms": 0.004625663485730583,
           "gap": 0.0,
           "error": 0.0,
           "residual": 0.012974256428028935,
-          "weight": 0.007233427180244334,
+          "weight": 0.007233427180244445,
           "distance": 107.56690373850877,
           "azimuth": 1.0,
           "takeoff": 1.145529195158531
@@ -1856,29 +1871,21 @@
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 1,
-        "arrivals": 43,
-        "iterations": [
-          7,
-          5,
-          5,
-          5,
-          5,
-          6
-        ]
+        "arrivals": 43
       },
       "card times and header trial, default": {
         "worst": {
-          "horizontal": 30.085623412106443,
-          "depth": 50.97484076297769,
-          "time": 0.00815,
-          "rms": 0.005019984170225977,
-          "gap": 1.6070410623520104,
+          "horizontal": 30.085623412879517,
+          "depth": 51.190001115883206,
+          "time": 0.008161152000000005,
+          "rms": 0.005018750365414423,
+          "gap": 1.607040871059354,
           "error": 0.0,
-          "residual": 0.010439040545252215,
-          "weight": 0.010701321500774075,
-          "distance": 60.913899073229906,
-          "azimuth": 1.024351548601544,
-          "takeoff": 1.0937213625826416
+          "residual": 0.01043806732207328,
+          "weight": 0.010699656715555173,
+          "distance": 60.91393075774637,
+          "azimuth": 1.0243515486085073,
+          "takeoff": 1.0938862577696398
         },
         "tolerance": {
           "horizontal": 50.0,
@@ -1908,27 +1915,19 @@
         },
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
-        "origins_as_printed": 1,
-        "arrivals": 43,
-        "iterations": [
-          8,
-          5,
-          5,
-          5,
-          5,
-          6
-        ]
+        "origins_as_printed": 0,
+        "arrivals": 43
       },
       "card times and header trial, legacy": {
         "worst": {
           "horizontal": 27.761269480214132,
           "depth": 5.042272917061268,
-          "time": 0.004934,
-          "rms": 0.004384960430165466,
+          "time": 0.004934016,
+          "rms": 0.00438496043016548,
           "gap": 1.0,
           "error": 0.0,
           "residual": 0.010896821984615529,
-          "weight": 0.007279407137406713,
+          "weight": 0.007279407137406602,
           "distance": 50.790251245126505,
           "azimuth": 1.0,
           "takeoff": 0.9938278581188769
@@ -1962,29 +1961,21 @@
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 5,
-        "arrivals": 43,
-        "iterations": [
-          8,
-          5,
-          5,
-          5,
-          5,
-          6
-        ]
+        "arrivals": 43
       },
       "every input as read, default": {
         "worst": {
-          "horizontal": 30.085623412106443,
-          "depth": 50.97484076297769,
-          "time": 0.00815,
-          "rms": 0.005019984170225977,
-          "gap": 1.6070410623520104,
+          "horizontal": 30.085623412879517,
+          "depth": 51.190001115883206,
+          "time": 0.008161152000000005,
+          "rms": 0.005018750365414423,
+          "gap": 1.607040871059354,
           "error": 0.0,
-          "residual": 0.010439040545252215,
-          "weight": 0.010701321500774075,
-          "distance": 60.913899073229906,
-          "azimuth": 1.024351548601544,
-          "takeoff": 1.0937213625826416
+          "residual": 0.01043806732207328,
+          "weight": 0.010699656715555173,
+          "distance": 60.91393075774637,
+          "azimuth": 1.0243515486085073,
+          "takeoff": 1.0938862577696398
         },
         "tolerance": {
           "horizontal": 50.0,
@@ -2014,27 +2005,19 @@
         },
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
-        "origins_as_printed": 1,
-        "arrivals": 43,
-        "iterations": [
-          8,
-          5,
-          5,
-          5,
-          5,
-          6
-        ]
+        "origins_as_printed": 0,
+        "arrivals": 43
       },
       "every input as read, legacy": {
         "worst": {
           "horizontal": 27.761269480214132,
           "depth": 5.042272917061268,
-          "time": 0.004934,
-          "rms": 0.004384960430165466,
+          "time": 0.004934016,
+          "rms": 0.00438496043016548,
           "gap": 1.0,
           "error": 0.0,
           "residual": 0.010896821984615529,
-          "weight": 0.007279407137406713,
+          "weight": 0.007279407137406602,
           "distance": 50.790251245126505,
           "azimuth": 1.0,
           "takeoff": 0.9938278581188769
@@ -2068,19 +2051,56 @@
         "flips": 0,
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 5,
-        "arrivals": 43,
-        "iterations": [
-          8,
-          5,
-          5,
-          5,
-          5,
-          6
-        ]
+        "arrivals": 43
+      },
+      "every input as read, legacy, against hyp2000 in double precision": {
+        "worst": {
+          "horizontal": 9.469213903933515,
+          "depth": 4.957727082938732,
+          "time": 0.004934016,
+          "rms": 0.00438496043016548,
+          "gap": 0.0,
+          "error": 0.0,
+          "residual": 0.004934141107822643,
+          "weight": 0.004544118572518796,
+          "distance": 49.20531811697823,
+          "azimuth": 0.0,
+          "takeoff": 0.9938278581188769
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": true,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.004042553191489384,
+        "origins_as_printed": 6,
+        "arrivals": 43
       }
     },
     "legacy_chain_verdict": {
-      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it, layers from the stations)",
       "within_tolerances_on": {
         "card times": true,
         "card times and header trial": true,
@@ -2088,7 +2108,7 @@
       }
     },
     "legacy_chain_legacy_mode_verdict": {
-      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it, layers from the stations)",
       "within_tolerances_on": {
         "card times": false,
         "card times and header trial": true,
@@ -2125,46 +2145,55 @@
       "corners": 4,
       "zerophase": false
     },
-    "filterpicker": {
-      "filter_window": 3.0,
-      "long_window": 5.0,
-      "up_window": 0.2,
-      "trigger_threshold": 10.0,
-      "pick_threshold": 10.0,
-      "period_ratio": 2,
-      "legacy_filterpicker110": false,
-      "on": 10.0,
-      "off": 5.0
-    },
     "association": {
-      "depth_range": [
-        -3000,
-        20000
-      ],
+      "depth_min": -3000,
+      "depth_max": 20000,
       "min_picks": 4,
-      "min_p_picks": 4,
-      "min_s_picks": 0,
-      "min_p_and_s_picks": 0
+      "min_p_picks": 4
     },
-    "pyocto_model": "seis's station tables of the model (octo.station_tables, plfd eikonal, 1000 m), as PyOcto's StationSpecificVelocityModel1D directory, tolerance 2 s",
+    "octo": {
+      "time_slicing": 1200.0,
+      "min_node_size": 10000.0,
+      "min_node_size_location": 1500.0,
+      "min_interevent_time": 3.0,
+      "exponential_edt": false,
+      "edt_pick_std": 1.0,
+      "max_pick_overlap": 4,
+      "refinement_iterations": 3,
+      "location_split_depth": 6,
+      "location_split_return": 4,
+      "min_pick_fraction": 0.25,
+      "time_before": null,
+      "tolerance": 2.0,
+      "association_cutoff_distance": null,
+      "location_cutoff_distance": null,
+      "delta": 1000.0
+    },
+    "pyocto_model": "files of travel times in the model's layers by seis's octo.compat, 0.1 km apart, as PyOcto's StationSpecificVelocityModel1D, tolerance 2 s",
     "hypoinverse": {
-      "fix_depth": false,
-      "min_picks": 4,
-      "reading_error": 0.1,
-      "rms_error_factor": 1.0,
-      "max_iterations": 20,
-      "min_adjustment": 40.0,
-      "min_rms_change": 0.001,
-      "keep_weak_events": false,
-      "s_weight": 1.0,
-      "code_weights": [
+      "itrdis": 4,
+      "disw1": 1.0,
+      "disw2": 3.0,
+      "itrdi1": 100,
+      "discu1": 50000.0,
+      "disw11": 3.0,
+      "disw21": 6.0,
+      "itrres": 4,
+      "rmscut": 0.16,
+      "rmsw1": 1.5,
+      "rmsw2": 3.0,
+      "ljunk": false,
+      "wtvals": [
         1.0,
         0.75,
         0.5,
         0.25
       ],
-      "min_datum_elevation": -120.0,
-      "legacy_hypoinverse141": false,
+      "swt": 1.0,
+      "ercof": 1.0,
+      "itrlim": 20,
+      "dquit": 40.0,
+      "drqt": 0.001,
       "dxfix": 7000.0,
       "dzmax": 30000.0,
       "dzair": 0.5,
@@ -2174,37 +2203,16 @@
       "bacfac": 0.6,
       "dxmax": 50000.0,
       "d2far": 250000.0,
-      "distance_weighting": [
-        4,
-        50000.0,
-        1.0,
-        3.0
-      ],
-      "initial_distance_weighting": [
-        100,
-        50000.0,
-        3.0,
-        6.0
-      ],
-      "residual_weighting": [
-        4,
-        0.16,
-        1.5,
-        3.0
-      ],
-      "vp_vs_ratio": 1.73,
-      "s_offset": 0.0,
-      "use_catalog_trial": true,
+      "ielmin": -120.0,
+      "posb": 0.0,
       "weight_thresholds": [
         0.05,
         0.1,
         0.2,
         0.4
-      ],
-      "delays": [],
-      "trial_depth": 5000.0
+      ]
     }
   },
   "verdict": "differs: documented deviation (picks)",
-  "moved_inputs_verdict": "differs: not explained (header_trials)"
+  "moved_inputs_verdict": "differs: documented deviation (header_trials)"
 }

@@ -22,186 +22,142 @@
       "uses": {
         "seis": [
           "scripts/01_bingham.py:11",
-          "scripts/40_oracle_chain.py:30"
+          "scripts/40_oracle_chain.py:29"
         ],
         "seis.core": [
           "scripts/01_bingham.py:12",
-          "scripts/40_oracle_chain.py:31"
+          "scripts/40_oracle_chain.py:30",
+          "scripts/chain_oracle.py:32"
         ],
         "seis.pick": [
           "scripts/01_bingham.py:12",
-          "scripts/40_oracle_chain.py:31",
-          "scripts/chain_oracle.py:34"
-        ],
-        "seis.core.velocity": [
-          "scripts/01_bingham.py:13",
-          "scripts/40_oracle_chain.py:32"
-        ],
-        "seis.associate.octo": [
-          "scripts/01_bingham.py:14",
-          "scripts/40_oracle_chain.py:33",
+          "scripts/40_oracle_chain.py:30",
           "scripts/chain_oracle.py:32"
         ],
+        "seis.associate.octo": [
+          "scripts/01_bingham.py:13",
+          "scripts/40_oracle_chain.py:31",
+          "scripts/chain_oracle.py:33"
+        ],
         "seis.locate.hypoinverse": [
-          "scripts/01_bingham.py:15",
-          "scripts/40_oracle_chain.py:34"
-        ],
-        "seis.spool": [
-          "scripts/01_bingham.py:75",
-          "scripts/40_oracle_chain.py:76",
-          "scripts/40_oracle_chain.py:88"
-        ],
-        "seis.core.velocity.layered_model": [
-          "scripts/01_bingham.py:79",
-          "scripts/40_oracle_chain.py:80"
-        ],
-        "seis.associate.octo.station_tables": [
-          "scripts/01_bingham.py:80",
-          "scripts/40_oracle_chain.py:81"
-        ],
-        "seis.pick.filterpicker": [
-          "scripts/01_bingham.py:102",
-          "scripts/40_oracle_chain.py:89",
-          "scripts/40_oracle_chain.py:303"
-        ],
-        "seis.associate.octo.associate": [
-          "scripts/01_bingham.py:105",
-          "scripts/40_oracle_chain.py:97",
-          "scripts/40_oracle_chain.py:128",
-          "scripts/40_oracle_chain.py:131",
-          "scripts/40_oracle_chain.py:244",
-          "scripts/40_oracle_chain.py:304"
-        ],
-        "seis.core.to_catalog": [
-          "scripts/01_bingham.py:107",
-          "scripts/40_oracle_chain.py:98",
-          "scripts/40_oracle_chain.py:245",
-          "scripts/40_oracle_chain.py:305"
-        ],
-        "seis.locate.hypoinverse.locate": [
-          "scripts/01_bingham.py:108",
-          "scripts/40_oracle_chain.py:99",
-          "scripts/40_oracle_chain.py:144",
-          "scripts/40_oracle_chain.py:151",
-          "scripts/40_oracle_chain.py:152",
-          "scripts/40_oracle_chain.py:200",
-          "scripts/40_oracle_chain.py:306",
-          "scripts/40_oracle_chain.py:321"
-        ],
-        "seis.locate.hypoinverse.origin_table": [
-          "scripts/01_bingham.py:109",
-          "scripts/chain_oracle.py:41",
-          "scripts/chain_oracle.py:531"
-        ],
-        "seis.core.to_tables": [
-          "scripts/01_bingham.py:127"
-        ],
-        "seis.core.channel_table": [
-          "scripts/01_bingham.py:131"
-        ],
-        "seis.pick.DEFAULTS": [
-          "scripts/01_bingham.py:136",
-          "scripts/40_oracle_chain.py:375"
-        ],
-        "seis.locate.hypoinverse.DEFAULTS": [
-          "scripts/40_oracle_chain.py:378"
-        ],
-        "seis.associate.octo.core": [
-          "scripts/chain_oracle.py:33",
-          "scripts/chain_oracle.py:199",
-          "scripts/chain_oracle.py:200"
-        ],
-        "seis.core.velocity.velocity_at": [
-          "scripts/chain_oracle.py:35",
-          "scripts/chain_oracle.py:228"
-        ],
-        "seis.test.reference.hypoinverse": [
-          "scripts/chain_oracle.py:36"
-        ],
-        "seis.test.reference.hypoinverse._fortran": [
+          "scripts/01_bingham.py:14",
+          "scripts/40_oracle_chain.py:32",
           "scripts/chain_oracle.py:37"
         ],
-        "seis.test.reference.hypoinverse.formats": [
+        "seis.spool": [
+          "scripts/01_bingham.py:74",
+          "scripts/40_oracle_chain.py:76",
+          "scripts/40_oracle_chain.py:87"
+        ],
+        "seis.LayeredModel": [
+          "scripts/01_bingham.py:78",
+          "scripts/40_oracle_chain.py:80"
+        ],
+        "seis.pick.filterpicker": [
+          "scripts/01_bingham.py:100",
+          "scripts/40_oracle_chain.py:88",
+          "scripts/chain_oracle.py:142"
+        ],
+        "seis.associate.octo.associate": [
+          "scripts/01_bingham.py:103",
+          "scripts/40_oracle_chain.py:93",
+          "scripts/40_oracle_chain.py:250",
+          "scripts/chain_oracle.py:234"
+        ],
+        "seis.locate.hypoinverse.locate": [
+          "scripts/01_bingham.py:105",
+          "scripts/40_oracle_chain.py:94",
+          "scripts/40_oracle_chain.py:260",
+          "scripts/chain_oracle.py:333",
+          "scripts/chain_oracle.py:338"
+        ],
+        "seis.locate.hypoinverse.origin_table": [
+          "scripts/01_bingham.py:107",
+          "scripts/40_oracle_chain.py:220",
+          "scripts/40_oracle_chain.py:309",
+          "scripts/chain_oracle.py:76",
+          "scripts/chain_oracle.py:333",
+          "scripts/chain_oracle.py:400",
+          "scripts/chain_oracle.py:404",
+          "scripts/chain_oracle.py:502"
+        ],
+        "seis.core.to_tables": [
+          "scripts/01_bingham.py:119",
+          "scripts/chain_oracle.py:255",
+          "scripts/chain_oracle.py:394"
+        ],
+        "seis.core.channel_table": [
+          "scripts/01_bingham.py:123",
+          "scripts/chain_oracle.py:194"
+        ],
+        "seis.locate.hypoinverse.legacy.locate": [
+          "scripts/40_oracle_chain.py:140",
+          "scripts/40_oracle_chain.py:176",
+          "scripts/chain_oracle.py:342"
+        ],
+        "seis.pick.legacy.filterpicker": [
+          "scripts/40_oracle_chain.py:249",
+          "scripts/chain_oracle.py:143"
+        ],
+        "seis.associate.octo.SETTINGS": [
+          "scripts/40_oracle_chain.py:315",
+          "scripts/chain_oracle.py:235"
+        ],
+        "seis.locate.hypoinverse.SETTINGS": [
+          "scripts/40_oracle_chain.py:318"
+        ],
+        "seis.associate.octo.compat": [
+          "scripts/chain_oracle.py:34",
+          "scripts/chain_oracle.py:245"
+        ],
+        "seis.associate.octo.core": [
+          "scripts/chain_oracle.py:35",
+          "scripts/chain_oracle.py:233"
+        ],
+        "seis.io": [
+          "scripts/chain_oracle.py:36"
+        ],
+        "seis.test.reference.hypoinverse": [
           "scripts/chain_oracle.py:38"
         ],
-        "seis.locate.hypoinverse.core": [
-          "scripts/chain_oracle.py:39",
-          "scripts/chain_oracle.py:371"
-        ],
-        "seis.locate.hypoinverse.io": [
-          "scripts/chain_oracle.py:40"
-        ],
         "seis.test.reference.pick": [
-          "scripts/chain_oracle.py:42"
+          "scripts/chain_oracle.py:39"
         ],
         "seis.test.reference.pyocto": [
-          "scripts/chain_oracle.py:43"
-        ],
-        "seis.test.reference._programs.run_program": [
-          "scripts/chain_oracle.py:44",
-          "scripts/chain_oracle.py:449"
-        ],
-        "seis.test.reference.pick.filterpicker110": [
-          "scripts/chain_oracle.py:132"
-        ],
-        "seis.pick.filterpicker_arrays": [
-          "scripts/chain_oracle.py:133",
-          "scripts/chain_oracle.py:134"
-        ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:186",
-          "scripts/chain_oracle.py:190"
-        ],
-        "seis.associate.octo.core.associate_arrays": [
-          "scripts/chain_oracle.py:204",
-          "scripts/chain_oracle.py:205"
-        ],
-        "seis.associate.octo.core.DEFAULTS.value": [
-          "scripts/chain_oracle.py:217",
-          "scripts/chain_oracle.py:225",
-          "scripts/chain_oracle.py:227"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:225"
-        ],
-        "seis.associate.octo.TravelTimeModel.table": [
-          "scripts/chain_oracle.py:229"
-        ],
-        "seis.test.reference.pyocto.load": [
-          "scripts/chain_oracle.py:247"
-        ],
-        "seis.associate.octo.core._SETTINGS": [
-          "scripts/chain_oracle.py:250"
-        ],
-        "seis.test.reference.pyocto.associate": [
-          "scripts/chain_oracle.py:266"
-        ],
-        "seis.test.reference.hypoinverse.formats._base_minute": [
-          "scripts/chain_oracle.py:316"
-        ],
-        "seis.test.reference.hypoinverse._fortran.implied": [
-          "scripts/chain_oracle.py:317"
-        ],
-        "seis.locate.hypoinverse.io.read_inputs": [
-          "scripts/chain_oracle.py:339"
-        ],
-        "seis.locate.hypoinverse.io.read_crh": [
-          "scripts/chain_oracle.py:340"
-        ],
-        "seis.locate.hypoinverse.core.locate_arrays": [
-          "scripts/chain_oracle.py:362",
-          "scripts/chain_oracle.py:368",
-          "scripts/chain_oracle.py:390",
-          "scripts/chain_oracle.py:416"
-        ],
-        "seis.locate.hypoinverse.core.locate": [
-          "scripts/chain_oracle.py:372"
-        ],
-        "seis.test.reference.hypoinverse.formats.read_archive": [
-          "scripts/chain_oracle.py:411"
+          "scripts/chain_oracle.py:40"
         ],
         "seis.test.reference.hypoinverse.locate": [
-          "scripts/chain_oracle.py:570"
+          "scripts/chain_oracle.py:71",
+          "scripts/chain_oracle.py:397"
+        ],
+        "seis.test.reference.pick.filterpicker110": [
+          "scripts/chain_oracle.py:145"
+        ],
+        "seis.associate.octo.compat.get_crs": [
+          "scripts/chain_oracle.py:196"
+        ],
+        "seis.associate.octo.compat.StationSpecificVelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:211"
+        ],
+        "seis.associate.octo.compat.VelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:218"
+        ],
+        "seis.associate.octo.core._time_before": [
+          "scripts/chain_oracle.py:227"
+        ],
+        "seis.test.reference.pyocto.load": [
+          "scripts/chain_oracle.py:242"
+        ],
+        "seis.locate.hypoinverse.io.read_inputs": [
+          "scripts/chain_oracle.py:309",
+          "scripts/chain_oracle.py:384"
+        ],
+        "seis.io.read_velocity_model": [
+          "scripts/chain_oracle.py:326",
+          "scripts/chain_oracle.py:385"
+        ],
+        "seis.core.concat_tables": [
+          "scripts/chain_oracle.py:337"
         ]
       }
     },
@@ -222,45 +178,43 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_bingham.py:9",
-          "scripts/01_bingham.py:38",
-          "scripts/40_oracle_chain.py:29",
+          "scripts/01_bingham.py:37",
+          "scripts/40_oracle_chain.py:28",
           "scripts/40_oracle_chain.py:55",
           "scripts/chain_oracle.py:31",
-          "scripts/chain_oracle.py:398",
-          "scripts/chain_oracle.py:587"
+          "scripts/chain_oracle.py:297"
         ],
         "obspy": [
           "scripts/01_bingham.py:10",
-          "scripts/40_oracle_chain.py:27",
+          "scripts/40_oracle_chain.py:26",
           "scripts/chain_oracle.py:29"
         ],
         "obspy.Stream": [
-          "scripts/01_bingham.py:50",
-          "scripts/01_bingham.py:75",
+          "scripts/01_bingham.py:49",
+          "scripts/01_bingham.py:74",
           "scripts/40_oracle_chain.py:62",
           "scripts/40_oracle_chain.py:76",
-          "scripts/40_oracle_chain.py:109",
-          "scripts/chain_oracle.py:96",
-          "scripts/chain_oracle.py:106",
-          "scripts/chain_oracle.py:111"
+          "scripts/40_oracle_chain.py:105",
+          "scripts/chain_oracle.py:120",
+          "scripts/chain_oracle.py:130"
         ],
         "obspy.read": [
-          "scripts/01_bingham.py:52",
+          "scripts/01_bingham.py:51",
           "scripts/40_oracle_chain.py:64"
         ],
         "seis.spool": [
-          "scripts/01_bingham.py:75",
+          "scripts/01_bingham.py:74",
           "scripts/40_oracle_chain.py:76",
-          "scripts/40_oracle_chain.py:88"
+          "scripts/40_oracle_chain.py:87"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_bingham.py:87"
+          "scripts/01_bingham.py:85"
         ],
         "obspy.Inventory": [
-          "scripts/40_oracle_chain.py:106"
+          "scripts/40_oracle_chain.py:102"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracle_chain.py:108"
+          "scripts/40_oracle_chain.py:104"
         ]
       }
     },
@@ -281,45 +235,43 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_bingham.py:9",
-          "scripts/01_bingham.py:38",
-          "scripts/40_oracle_chain.py:29",
+          "scripts/01_bingham.py:37",
+          "scripts/40_oracle_chain.py:28",
           "scripts/40_oracle_chain.py:55",
           "scripts/chain_oracle.py:31",
-          "scripts/chain_oracle.py:398",
-          "scripts/chain_oracle.py:587"
+          "scripts/chain_oracle.py:297"
         ],
         "obspy": [
           "scripts/01_bingham.py:10",
-          "scripts/40_oracle_chain.py:27",
+          "scripts/40_oracle_chain.py:26",
           "scripts/chain_oracle.py:29"
         ],
         "obspy.Stream": [
-          "scripts/01_bingham.py:50",
-          "scripts/01_bingham.py:75",
+          "scripts/01_bingham.py:49",
+          "scripts/01_bingham.py:74",
           "scripts/40_oracle_chain.py:62",
           "scripts/40_oracle_chain.py:76",
-          "scripts/40_oracle_chain.py:109",
-          "scripts/chain_oracle.py:96",
-          "scripts/chain_oracle.py:106",
-          "scripts/chain_oracle.py:111"
+          "scripts/40_oracle_chain.py:105",
+          "scripts/chain_oracle.py:120",
+          "scripts/chain_oracle.py:130"
         ],
         "obspy.read": [
-          "scripts/01_bingham.py:52",
+          "scripts/01_bingham.py:51",
           "scripts/40_oracle_chain.py:64"
         ],
         "seis.spool": [
-          "scripts/01_bingham.py:75",
+          "scripts/01_bingham.py:74",
           "scripts/40_oracle_chain.py:76",
-          "scripts/40_oracle_chain.py:88"
+          "scripts/40_oracle_chain.py:87"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_bingham.py:87"
+          "scripts/01_bingham.py:85"
         ],
         "obspy.Inventory": [
-          "scripts/40_oracle_chain.py:106"
+          "scripts/40_oracle_chain.py:102"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracle_chain.py:108"
+          "scripts/40_oracle_chain.py:104"
         ]
       }
     },
@@ -340,45 +292,43 @@
       "uses": {
         "obspy.geodetics.gps2dist_azimuth": [
           "scripts/01_bingham.py:9",
-          "scripts/01_bingham.py:38",
-          "scripts/40_oracle_chain.py:29",
+          "scripts/01_bingham.py:37",
+          "scripts/40_oracle_chain.py:28",
           "scripts/40_oracle_chain.py:55",
           "scripts/chain_oracle.py:31",
-          "scripts/chain_oracle.py:398",
-          "scripts/chain_oracle.py:587"
+          "scripts/chain_oracle.py:297"
         ],
         "obspy": [
           "scripts/01_bingham.py:10",
-          "scripts/40_oracle_chain.py:27",
+          "scripts/40_oracle_chain.py:26",
           "scripts/chain_oracle.py:29"
         ],
         "obspy.Stream": [
-          "scripts/01_bingham.py:50",
-          "scripts/01_bingham.py:75",
+          "scripts/01_bingham.py:49",
+          "scripts/01_bingham.py:74",
           "scripts/40_oracle_chain.py:62",
           "scripts/40_oracle_chain.py:76",
-          "scripts/40_oracle_chain.py:109",
-          "scripts/chain_oracle.py:96",
-          "scripts/chain_oracle.py:106",
-          "scripts/chain_oracle.py:111"
+          "scripts/40_oracle_chain.py:105",
+          "scripts/chain_oracle.py:120",
+          "scripts/chain_oracle.py:130"
         ],
         "obspy.read": [
-          "scripts/01_bingham.py:52",
+          "scripts/01_bingham.py:51",
           "scripts/40_oracle_chain.py:64"
         ],
         "seis.spool": [
-          "scripts/01_bingham.py:75",
+          "scripts/01_bingham.py:74",
           "scripts/40_oracle_chain.py:76",
-          "scripts/40_oracle_chain.py:88"
+          "scripts/40_oracle_chain.py:87"
         ],
         "obspy.UTCDateTime": [
-          "scripts/01_bingham.py:87"
+          "scripts/01_bingham.py:85"
         ],
         "obspy.Inventory": [
-          "scripts/40_oracle_chain.py:106"
+          "scripts/40_oracle_chain.py:102"
         ],
         "obspy.read_inventory": [
-          "scripts/40_oracle_chain.py:108"
+          "scripts/40_oracle_chain.py:104"
         ]
       }
     },
@@ -397,48 +347,39 @@
       },
       "uses": {
         "seis.associate.octo": [
-          "scripts/01_bingham.py:14",
-          "scripts/40_oracle_chain.py:33",
-          "scripts/chain_oracle.py:32"
-        ],
-        "seis.associate.octo.station_tables": [
-          "scripts/01_bingham.py:80",
-          "scripts/40_oracle_chain.py:81"
+          "scripts/01_bingham.py:13",
+          "scripts/40_oracle_chain.py:31",
+          "scripts/chain_oracle.py:33"
         ],
         "seis.associate.octo.associate": [
-          "scripts/01_bingham.py:105",
-          "scripts/40_oracle_chain.py:97",
-          "scripts/40_oracle_chain.py:128",
-          "scripts/40_oracle_chain.py:131",
-          "scripts/40_oracle_chain.py:244",
-          "scripts/40_oracle_chain.py:304"
+          "scripts/01_bingham.py:103",
+          "scripts/40_oracle_chain.py:93",
+          "scripts/40_oracle_chain.py:250",
+          "scripts/chain_oracle.py:234"
+        ],
+        "seis.associate.octo.SETTINGS": [
+          "scripts/40_oracle_chain.py:315",
+          "scripts/chain_oracle.py:235"
+        ],
+        "seis.associate.octo.compat": [
+          "scripts/chain_oracle.py:34",
+          "scripts/chain_oracle.py:245"
         ],
         "seis.associate.octo.core": [
-          "scripts/chain_oracle.py:33",
-          "scripts/chain_oracle.py:199",
-          "scripts/chain_oracle.py:200"
+          "scripts/chain_oracle.py:35",
+          "scripts/chain_oracle.py:233"
         ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:186",
-          "scripts/chain_oracle.py:190"
+        "seis.associate.octo.compat.get_crs": [
+          "scripts/chain_oracle.py:196"
         ],
-        "seis.associate.octo.core.associate_arrays": [
-          "scripts/chain_oracle.py:204",
-          "scripts/chain_oracle.py:205"
+        "seis.associate.octo.compat.StationSpecificVelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:211"
         ],
-        "seis.associate.octo.core.DEFAULTS.value": [
-          "scripts/chain_oracle.py:217",
-          "scripts/chain_oracle.py:225",
+        "seis.associate.octo.compat.VelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:218"
+        ],
+        "seis.associate.octo.core._time_before": [
           "scripts/chain_oracle.py:227"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:225"
-        ],
-        "seis.associate.octo.TravelTimeModel.table": [
-          "scripts/chain_oracle.py:229"
-        ],
-        "seis.associate.octo.core._SETTINGS": [
-          "scripts/chain_oracle.py:250"
         ]
       }
     },
@@ -457,48 +398,38 @@
       },
       "uses": {
         "seis.locate.hypoinverse": [
-          "scripts/01_bingham.py:15",
-          "scripts/40_oracle_chain.py:34"
+          "scripts/01_bingham.py:14",
+          "scripts/40_oracle_chain.py:32",
+          "scripts/chain_oracle.py:37"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/01_bingham.py:108",
-          "scripts/40_oracle_chain.py:99",
-          "scripts/40_oracle_chain.py:144",
-          "scripts/40_oracle_chain.py:151",
-          "scripts/40_oracle_chain.py:152",
-          "scripts/40_oracle_chain.py:200",
-          "scripts/40_oracle_chain.py:306",
-          "scripts/40_oracle_chain.py:321"
+          "scripts/01_bingham.py:105",
+          "scripts/40_oracle_chain.py:94",
+          "scripts/40_oracle_chain.py:260",
+          "scripts/chain_oracle.py:333",
+          "scripts/chain_oracle.py:338"
         ],
         "seis.locate.hypoinverse.origin_table": [
-          "scripts/01_bingham.py:109",
-          "scripts/chain_oracle.py:41",
-          "scripts/chain_oracle.py:531"
+          "scripts/01_bingham.py:107",
+          "scripts/40_oracle_chain.py:220",
+          "scripts/40_oracle_chain.py:309",
+          "scripts/chain_oracle.py:76",
+          "scripts/chain_oracle.py:333",
+          "scripts/chain_oracle.py:400",
+          "scripts/chain_oracle.py:404",
+          "scripts/chain_oracle.py:502"
         ],
-        "seis.locate.hypoinverse.DEFAULTS": [
-          "scripts/40_oracle_chain.py:378"
+        "seis.locate.hypoinverse.legacy.locate": [
+          "scripts/40_oracle_chain.py:140",
+          "scripts/40_oracle_chain.py:176",
+          "scripts/chain_oracle.py:342"
         ],
-        "seis.locate.hypoinverse.core": [
-          "scripts/chain_oracle.py:39",
-          "scripts/chain_oracle.py:371"
-        ],
-        "seis.locate.hypoinverse.io": [
-          "scripts/chain_oracle.py:40"
+        "seis.locate.hypoinverse.SETTINGS": [
+          "scripts/40_oracle_chain.py:318"
         ],
         "seis.locate.hypoinverse.io.read_inputs": [
-          "scripts/chain_oracle.py:339"
-        ],
-        "seis.locate.hypoinverse.io.read_crh": [
-          "scripts/chain_oracle.py:340"
-        ],
-        "seis.locate.hypoinverse.core.locate_arrays": [
-          "scripts/chain_oracle.py:362",
-          "scripts/chain_oracle.py:368",
-          "scripts/chain_oracle.py:390",
-          "scripts/chain_oracle.py:416"
-        ],
-        "seis.locate.hypoinverse.core.locate": [
-          "scripts/chain_oracle.py:372"
+          "scripts/chain_oracle.py:309",
+          "scripts/chain_oracle.py:384"
         ]
       }
     },
@@ -517,152 +448,9 @@
       },
       "uses": {
         "seis.spool": [
-          "scripts/01_bingham.py:75",
+          "scripts/01_bingham.py:74",
           "scripts/40_oracle_chain.py:76",
-          "scripts/40_oracle_chain.py:88"
-        ]
-      }
-    },
-    {
-      "key": "podvin1991",
-      "type": "article",
-      "text": "Podvin, P., & Lecomte, I. (1991). Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools. Geophysical Journal International, 105(1), 271–284. https://doi.org/10.1111/j.1365-246X.1991.tb03461.x",
-      "fields": {
-        "author": "Podvin, Pascal and Lecomte, Isabelle",
-        "title": "Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools",
-        "journal": "Geophysical Journal International",
-        "year": "1991",
-        "volume": "105",
-        "number": "1",
-        "pages": "271--284",
-        "doi": "10.1111/j.1365-246X.1991.tb03461.x"
-      },
-      "uses": {
-        "seis.associate.octo.station_tables": [
-          "scripts/01_bingham.py:80",
-          "scripts/40_oracle_chain.py:81"
-        ],
-        "seis.associate.octo.associate": [
-          "scripts/01_bingham.py:105",
-          "scripts/40_oracle_chain.py:97",
-          "scripts/40_oracle_chain.py:128",
-          "scripts/40_oracle_chain.py:131",
-          "scripts/40_oracle_chain.py:244",
-          "scripts/40_oracle_chain.py:304"
-        ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:186",
-          "scripts/chain_oracle.py:190"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:225"
-        ]
-      }
-    },
-    {
-      "key": "sethian1996",
-      "type": "article",
-      "text": "Sethian, J. A. (1996). A Fast Marching Level Set Method for Monotonically Advancing Fronts. Proceedings of the National Academy of Sciences, 93(4), 1591–1595. https://doi.org/10.1073/pnas.93.4.1591",
-      "fields": {
-        "author": "Sethian, James A.",
-        "title": "A Fast Marching Level Set Method for Monotonically Advancing Fronts",
-        "journal": "Proceedings of the National Academy of Sciences",
-        "year": "1996",
-        "volume": "93",
-        "number": "4",
-        "pages": "1591--1595",
-        "doi": "10.1073/pnas.93.4.1591"
-      },
-      "uses": {
-        "seis.associate.octo.station_tables": [
-          "scripts/01_bingham.py:80",
-          "scripts/40_oracle_chain.py:81"
-        ],
-        "seis.associate.octo.associate": [
-          "scripts/01_bingham.py:105",
-          "scripts/40_oracle_chain.py:97",
-          "scripts/40_oracle_chain.py:128",
-          "scripts/40_oracle_chain.py:131",
-          "scripts/40_oracle_chain.py:244",
-          "scripts/40_oracle_chain.py:304"
-        ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:186",
-          "scripts/chain_oracle.py:190"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:225"
-        ]
-      }
-    },
-    {
-      "key": "fomel2009",
-      "type": "article",
-      "text": "Fomel, S., Luo, S., & Zhao, H. (2009). Fast Sweeping Method for the Factored Eikonal Equation. Journal of Computational Physics, 228(17), 6440–6455. https://doi.org/10.1016/j.jcp.2009.05.029",
-      "fields": {
-        "author": "Fomel, Sergey and Luo, Songting and Zhao, Hongkai",
-        "title": "Fast Sweeping Method for the Factored Eikonal Equation",
-        "journal": "Journal of Computational Physics",
-        "year": "2009",
-        "volume": "228",
-        "number": "17",
-        "pages": "6440--6455",
-        "doi": "10.1016/j.jcp.2009.05.029"
-      },
-      "uses": {
-        "seis.associate.octo.station_tables": [
-          "scripts/01_bingham.py:80",
-          "scripts/40_oracle_chain.py:81"
-        ],
-        "seis.associate.octo.associate": [
-          "scripts/01_bingham.py:105",
-          "scripts/40_oracle_chain.py:97",
-          "scripts/40_oracle_chain.py:128",
-          "scripts/40_oracle_chain.py:131",
-          "scripts/40_oracle_chain.py:244",
-          "scripts/40_oracle_chain.py:304"
-        ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:186",
-          "scripts/chain_oracle.py:190"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:225"
-        ]
-      }
-    },
-    {
-      "key": "treister2016",
-      "type": "article",
-      "text": "Treister, E., & Haber, E. (2016). A Fast Marching Algorithm for the Factored Eikonal Equation. Journal of Computational Physics, 324, 210–225. https://doi.org/10.1016/j.jcp.2016.08.012",
-      "fields": {
-        "author": "Treister, Eran and Haber, Eldad",
-        "title": "A Fast Marching Algorithm for the Factored Eikonal Equation",
-        "journal": "Journal of Computational Physics",
-        "year": "2016",
-        "volume": "324",
-        "pages": "210--225",
-        "doi": "10.1016/j.jcp.2016.08.012"
-      },
-      "uses": {
-        "seis.associate.octo.station_tables": [
-          "scripts/01_bingham.py:80",
-          "scripts/40_oracle_chain.py:81"
-        ],
-        "seis.associate.octo.associate": [
-          "scripts/01_bingham.py:105",
-          "scripts/40_oracle_chain.py:97",
-          "scripts/40_oracle_chain.py:128",
-          "scripts/40_oracle_chain.py:131",
-          "scripts/40_oracle_chain.py:244",
-          "scripts/40_oracle_chain.py:304"
-        ],
-        "seis.associate.octo.core.resolve_model": [
-          "scripts/chain_oracle.py:186",
-          "scripts/chain_oracle.py:190"
-        ],
-        "seis.associate.octo.travel_time_table": [
-          "scripts/chain_oracle.py:225"
+          "scripts/40_oracle_chain.py:87"
         ]
       }
     },
@@ -682,13 +470,13 @@
       },
       "uses": {
         "seis.pick.filterpicker": [
-          "scripts/01_bingham.py:102",
-          "scripts/40_oracle_chain.py:89",
-          "scripts/40_oracle_chain.py:303"
+          "scripts/01_bingham.py:100",
+          "scripts/40_oracle_chain.py:88",
+          "scripts/chain_oracle.py:142"
         ],
-        "seis.pick.filterpicker_arrays": [
-          "scripts/chain_oracle.py:133",
-          "scripts/chain_oracle.py:134"
+        "seis.pick.legacy.filterpicker": [
+          "scripts/40_oracle_chain.py:249",
+          "scripts/chain_oracle.py:143"
         ]
       }
     },
@@ -710,16 +498,125 @@
       },
       "uses": {
         "seis.associate.octo.associate": [
-          "scripts/01_bingham.py:105",
-          "scripts/40_oracle_chain.py:97",
-          "scripts/40_oracle_chain.py:128",
-          "scripts/40_oracle_chain.py:131",
-          "scripts/40_oracle_chain.py:244",
-          "scripts/40_oracle_chain.py:304"
+          "scripts/01_bingham.py:103",
+          "scripts/40_oracle_chain.py:93",
+          "scripts/40_oracle_chain.py:250",
+          "scripts/chain_oracle.py:234"
+        ]
+      }
+    },
+    {
+      "key": "podvin1991",
+      "type": "article",
+      "text": "Podvin, P., & Lecomte, I. (1991). Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools. Geophysical Journal International, 105(1), 271–284. https://doi.org/10.1111/j.1365-246X.1991.tb03461.x",
+      "fields": {
+        "author": "Podvin, Pascal and Lecomte, Isabelle",
+        "title": "Finite Difference Computation of Traveltimes in Very Contrasted Velocity Models: A Massively Parallel Approach and Its Associated Tools",
+        "journal": "Geophysical Journal International",
+        "year": "1991",
+        "volume": "105",
+        "number": "1",
+        "pages": "271--284",
+        "doi": "10.1111/j.1365-246X.1991.tb03461.x"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/01_bingham.py:103",
+          "scripts/40_oracle_chain.py:93",
+          "scripts/40_oracle_chain.py:250",
+          "scripts/chain_oracle.py:234"
         ],
-        "seis.associate.octo.core.associate_arrays": [
-          "scripts/chain_oracle.py:204",
-          "scripts/chain_oracle.py:205"
+        "seis.associate.octo.compat.StationSpecificVelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:211"
+        ],
+        "seis.associate.octo.compat.VelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:218"
+        ]
+      }
+    },
+    {
+      "key": "sethian1996",
+      "type": "article",
+      "text": "Sethian, J. A. (1996). A Fast Marching Level Set Method for Monotonically Advancing Fronts. Proceedings of the National Academy of Sciences, 93(4), 1591–1595. https://doi.org/10.1073/pnas.93.4.1591",
+      "fields": {
+        "author": "Sethian, James A.",
+        "title": "A Fast Marching Level Set Method for Monotonically Advancing Fronts",
+        "journal": "Proceedings of the National Academy of Sciences",
+        "year": "1996",
+        "volume": "93",
+        "number": "4",
+        "pages": "1591--1595",
+        "doi": "10.1073/pnas.93.4.1591"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/01_bingham.py:103",
+          "scripts/40_oracle_chain.py:93",
+          "scripts/40_oracle_chain.py:250",
+          "scripts/chain_oracle.py:234"
+        ],
+        "seis.associate.octo.compat.StationSpecificVelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:211"
+        ],
+        "seis.associate.octo.compat.VelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:218"
+        ]
+      }
+    },
+    {
+      "key": "fomel2009",
+      "type": "article",
+      "text": "Fomel, S., Luo, S., & Zhao, H. (2009). Fast Sweeping Method for the Factored Eikonal Equation. Journal of Computational Physics, 228(17), 6440–6455. https://doi.org/10.1016/j.jcp.2009.05.029",
+      "fields": {
+        "author": "Fomel, Sergey and Luo, Songting and Zhao, Hongkai",
+        "title": "Fast Sweeping Method for the Factored Eikonal Equation",
+        "journal": "Journal of Computational Physics",
+        "year": "2009",
+        "volume": "228",
+        "number": "17",
+        "pages": "6440--6455",
+        "doi": "10.1016/j.jcp.2009.05.029"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/01_bingham.py:103",
+          "scripts/40_oracle_chain.py:93",
+          "scripts/40_oracle_chain.py:250",
+          "scripts/chain_oracle.py:234"
+        ],
+        "seis.associate.octo.compat.StationSpecificVelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:211"
+        ],
+        "seis.associate.octo.compat.VelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:218"
+        ]
+      }
+    },
+    {
+      "key": "treister2016",
+      "type": "article",
+      "text": "Treister, E., & Haber, E. (2016). A Fast Marching Algorithm for the Factored Eikonal Equation. Journal of Computational Physics, 324, 210–225. https://doi.org/10.1016/j.jcp.2016.08.012",
+      "fields": {
+        "author": "Treister, Eran and Haber, Eldad",
+        "title": "A Fast Marching Algorithm for the Factored Eikonal Equation",
+        "journal": "Journal of Computational Physics",
+        "year": "2016",
+        "volume": "324",
+        "pages": "210--225",
+        "doi": "10.1016/j.jcp.2016.08.012"
+      },
+      "uses": {
+        "seis.associate.octo.associate": [
+          "scripts/01_bingham.py:103",
+          "scripts/40_oracle_chain.py:93",
+          "scripts/40_oracle_chain.py:250",
+          "scripts/chain_oracle.py:234"
+        ],
+        "seis.associate.octo.compat.StationSpecificVelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:211"
+        ],
+        "seis.associate.octo.compat.VelocityModel1D.create_model": [
+          "scripts/chain_oracle.py:218"
         ]
       }
     }
