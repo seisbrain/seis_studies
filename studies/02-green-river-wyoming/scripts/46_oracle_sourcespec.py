@@ -13,7 +13,7 @@
   elevations from the StationXML (elevation less burial depth, seis's receiver position).
 - The page's numbers: SourceSpec's own fits of seis's spectra, averaged by SourceSpec.
 
-The study's SourceSpec-style settings are seis's defaults (seis.source.DEFAULTS); the
+The study's SourceSpec-style settings are seis's defaults; the
 matching SourceSpec settings are in results/oracle_sourcespec.json. seis is rerun as
 scripts/13_source.py runs it and must reproduce results/ml_seis.csv and results/source.pkl
 exactly. The collapses of scripts/16_source_collapses.py are compared the same way (their P
@@ -46,8 +46,7 @@ from obspy.geodetics import gps2dist_azimuth
 from obspy.signal.invsim import WOODANDERSON, simulate_seismometer
 from sourcespec import clipping_detection
 from seis import core, source
-from seis.core import geo, to_obspy
-from seis.core.velocity import velocity_at
+from seis.core import geo
 
 T0 = time.time()
 warnings.simplefilter("ignore")
@@ -67,9 +66,10 @@ class Numpy:
 
 clipping_detection.np = Numpy()
 RESPONSE = dict(output="VEL", pre_filt=(0.2, 0.4, 35.0, 45.0), water_level=60)
-D = source.DEFAULTS
-SPECTRA = dict(freqmin=D["freqmin"], freqmax=D["freqmax"], taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
-TOPS = np.array([0.0, 1400.0, 15500.0, 25400.0, 42000.0]) - 1990.0  # common.uuss_model(datum=1990)
+D = source.SETTINGS
+SHAPE = dict(taper=D["taper_halfwidth"], smooth_width=D["spectral_smooth_width_decades"])
+SPECTRA = dict(frequency_min=0.5, frequency_max=30.0, **SHAPE)  # the defaults of source.spectra
+TOPS = np.array([0.0, 1400.0, 15500.0, 25400.0, 42000.0]) - 1990.0  # common.uuss_model()
 VP = np.array([3400.0, 5900.0, 6400.0, 7500.0, 7900.0])
 
 
@@ -90,24 +90,22 @@ def strict(x):
 tables, cid = load_tables()
 inv = load_wf_inventory()
 obspy_inv = obspy.read_inventory(str(DATA / "stations" / "waveforms" / "stations_waveforms.xml"))
-sta = core.station_table(inv).drop_duplicates(["network", "station"]).set_index(["network", "station"])
+sta = core.channel_table(inv).drop_duplicates(["network", "station"]).set_index(["network", "station"])
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
 cat = hyp["catalogs"]["fixed_terms"]
-model = uuss_model(datum=1990.0)
-assert np.array_equal(model.depth, TOPS) and np.array_equal(model.vp, VP)
+model = uuss_model()
+assert np.array_equal(model.to_frame().depth_min, TOPS) and np.array_equal(model.to_frame().vp, VP)
 pn = pd.read_pickle(OUT / "phasenet_picks.pkl")
 MAXD = 150000.0
 E2000 = next(e for e, c in cid.items() if c == "uu50194715")
 picks = p_picks_with_phase(cat)
 have_s = set(map(tuple, picks[picks.phase_hint == "S"][["event_id", "network", "station"]].values))
-add = pn[(pn.phase == "S") & (pn.strength >= 0.5)]
+add = pn[(pn.phase == "S") & (pn.probability >= 0.5)]
 add = add[[(e, n, s) not in have_s for e, n, s in add[["event_id", "network", "station"]].values]]
 add = add.assign(resource_id=[f"smi:local/phasenet/{i}" for i in range(len(add))], phase_hint="S",
                  channel=add.location.map(lambda _: ""), evaluation_mode="automatic")
 picks = pd.concat([picks, add[[c for c in add.columns if c in picks.columns]]], ignore_index=True)
-d = cat.as_dict()
-d["picks"] = picks
-cat_s = core.EventTables(**d)
+cat_s = cat.replace(picks=picks)
 o = cat_s.origins[cat_s.origins.preferred].set_index("event_id")
 ids = [e for e in o.index if (o.loc[e, "time"] >= DETAIL_START) or e == E2000]
 
@@ -134,18 +132,18 @@ for ev in ids:
     vel = pre.remove_response(inv, **RESPONSE).load()
     one = cat_s.select([ev])
     wa = source.wood_anderson(vel)
-    out = source.local_magnitudes(one, inv, wa)
+    out = source.local_magnitudes(one, inv, wa).catalog
     s_ev, p_ev = source.spectra(one, vel, phase="S"), source.spectra(one, vel, phase="P")
     spec_s.append(s_ev)
     spec_p.append(p_ev)
     m = out.magnitudes
     m = m[m.method_id.astype(str).str.contains("seis")]
     if len(m):
-        ml_rows.append({"event_id": ev, "ml_seis": float(m.mag.iloc[0]), "n_sta": int(m.station_count.iloc[0])})
+        ml_rows.append({"event_id": ev, "ml_seis": float(m.magnitude.iloc[0]), "n_sta": int(m.station_count.iloc[0])})
     # (The oracles work on ObsPy's traces of seis's samples.)
     pre, vel, wa_traces = (s.to_obspy().sort() for s in (pre, vel, wa))
     runs[ev] = dict(pre=pre, vel=vel, wa=wa_traces, wa_spool=wa, one=one, local=out, S=s_ev, P=p_ev,
-                    ml=float(m.mag.iloc[0]) if len(m) else np.nan)
+                    ml=float(m.magnitude.iloc[0]) if len(m) else np.nan)
 FITS = {"S_brune": ("S", {}), "S_madariaga": ("S", dict(radius_constant=0.21)),
         "S_tstar0.02": ("S", dict(t_star_min=0.02, t_star_max=0.02)), "P_kaneko": ("P", {}),
         "P_madariaga": ("P", dict(radius_constant=0.32))}
@@ -246,14 +244,14 @@ medium = []
 for ev, (lat, lon, depth) in events.items():
     c = sso.event_config(base, lat, lon, depth)
     medium.append(dict(point="source", event_id=ev, depth=depth,
-                       vp=c.event.hypocenter.vp * 1e3, seis_vp=float(velocity_at(model, depth, "P")),
-                       vs=c.event.hypocenter.vs * 1e3, seis_vs=float(velocity_at(model, depth, "S")),
+                       vp=c.event.hypocenter.vp * 1e3, seis_vp=float(model.at(depth=depth)["vp"]),
+                       vs=c.event.hypocenter.vs * 1e3, seis_vs=float(model.at(depth=depth)["vs"]),
                        rho=c.event.hypocenter.rho))
 for (ev, n, s_, loc, inst), (lat, lon, el) in receivers.items():
     mp = sso.ssp_util.MediumProperties(lon, lat, -el / 1e3, base)
     medium.append(dict(point="receiver", event_id=ev, station=f"{n}.{s_}.{loc}.{inst}", depth=-el,
-                       vp=mp.get("vp", "stations") * 1e3, seis_vp=float(velocity_at(model, -el, "P")),
-                       vs=mp.get("vs", "stations") * 1e3, seis_vs=float(velocity_at(model, -el, "S")),
+                       vp=mp.get("vp", "stations") * 1e3, seis_vp=float(model.at(depth=-el)["vp"]),
+                       vs=mp.get("vs", "stations") * 1e3, seis_vs=float(model.at(depth=-el)["vs"]),
                        rho=mp.get("rho", "stations")))
 medium = pd.DataFrame(medium)
 medium["nearest_interface_m"] = [float(np.min(np.abs(TOPS - z))) for z in medium.depth]
@@ -262,13 +260,13 @@ same_medium = bool(np.allclose(medium.vp, medium.seis_vp, rtol=1e-12, atol=0)
                    and np.allclose(medium.vs, medium.seis_vs, rtol=1e-12, atol=0) and (medium.rho == 2500).all())
 
 # --- Local magnitudes: SourceSpec's formula and average ------------------------------------------
-cfg_ml = sso.config(nIQR=D["n_iqr"])
+cfg_ml = sso.config(nIQR=1.5)
 
 
 def local_ml_oracle(ev, one, inventory, wa, oracle_wa, ml_, hypocentres=None, obspy_inventory=None):
     """SourceSpec's local magnitude of an event from the oracle's Wood-Anderson records, beside
     seis's (``ml_``): the amplitudes' rows and the event's, None where seis has no ML."""
-    obj = source.local_magnitudes(to_obspy(one), inventory, wa)[0]
+    obj = source.local_magnitudes(core.to_catalog(one), inventory, wa).catalog[0]
     event_ml = [m for m in obj.magnitudes if str(m.method_id).endswith("/ML")]
     assert len(event_ml) == 1 and event_ml[0].mag == ml_ or not event_ml and np.isnan(ml_), ev
     if not event_ml:
@@ -335,17 +333,17 @@ geometry_rows = []
 
 def run_config(name, spread=None):
     """SourceSpec's configuration of a fit: its defaults, then seis's settings of that fit
-    (seis.source.DEFAULTS, and the run's own; ``spread``: another spreading), and the layered UUSS
+    (the defaults of source.fit_spectra and source.source_parameters, and the run's own; ``spread``: another spreading), and the layered UUSS
     medium."""
     ph, kw = FITS[name]
-    t_star = [kw.get("t_star_min", D["t_star_min"]), kw.get("t_star_max", D["t_star_max"])]
+    t_star = [kw.get("t_star_min", 0.001), kw.get("t_star_max", 0.25)]
     k = kw.get("radius_constant")
     c = sso.config(wave_type=ph, weighting=D["weighting"], inv_algorithm="TNC", fc_min_max=None,
-                   t_star_min_max=t_star, free_surface_amplification=D["free_surface"], rps=D["s_radiation"],
-                   rpp=D["p_radiation"], geom_spread_model=spread or D["geometric_spreading"],
-                   geom_spread_n_exponent=D["spreading_exponent"],
-                   geom_spread_cutoff_distance=D["spreading_cutoff"] / 1e3, Mw_0_variability=1.0,
-                   nIQR=D["n_iqr"], spectral_smooth_width_decades=D["smooth_width"],
+                   t_star_min_max=t_star, free_surface_amplification=2.0, rps=0.62,
+                   rpp=0.52, geom_spread_model=spread or D["geom_spread_model"],
+                   geom_spread_n_exponent=D["geom_spread_n_exponent"],
+                   geom_spread_cutoff_distance=D["geom_spread_cutoff_distance"] / 1e3, Mw_0_variability=1.0,
+                   nIQR=1.5, spectral_smooth_width_decades=D["spectral_smooth_width_decades"],
                    **({("kp" if ph == "P" else "ks"): k} if k else {}))
     return sso.layered(c, TOPS, VP, VP / 1.74, np.full(len(VP), 2500.0))
 
@@ -372,11 +370,9 @@ for name, (ph, _) in FITS.items():
 COLLAPSES = ("uu50109970", "uu50194715")
 coll_inv = seis.read_inventory(str(DATA / "stations" / "collapses" / "stations_collapses.xml"))
 coll_obspy = obspy.read_inventory(str(DATA / "stations" / "collapses" / "stations_collapses.xml"))
-coll_sta = core.station_table(coll_inv).drop_duplicates(["network", "station"]).set_index(["network", "station"])
+coll_sta = core.channel_table(coll_inv).drop_duplicates(["network", "station"]).set_index(["network", "station"])
 ccat = hyp["catalogs"]["fixed_terms"]
-cd = ccat.as_dict()
-cd["picks"] = p_picks_with_phase(ccat)
-ccat = core.EventTables(**cd)
+ccat = ccat.replace(picks=p_picks_with_phase(ccat))
 co = ccat.origins[ccat.origins.preferred].set_index("event_id")
 collapse_committed = json.loads((OUT / "source_collapses.json").read_text())
 collapse_page, clip_rows, collapse_ml = {}, [], {}
@@ -397,8 +393,8 @@ for c in COLLAPSES:
     clean = obspy.Stream([tr for tr, bad in zip(raw, flags, strict=True) if not bad])
     vel = tapered(seis.spool(clean).demean("time"), None).remove_response(
         coll_inv, output="VEL", pre_filt=(0.05, 0.1, 8.0, 9.5), water_level=60).load()
-    sp = source.spectra(one, vel, phase="P", window_length=10.0, freqmin=0.1, freqmax=8.0)
-    cspec = dict(freqmin=0.1, freqmax=8.0, taper=D["taper_halfwidth"], smooth_width=D["smooth_width"])
+    sp = source.spectra(one, vel, phase="P", window_length=10.0, frequency_min=0.1, frequency_max=8.0)
+    cspec = dict(frequency_min=0.1, frequency_max=8.0, **SHAPE)
     traces = vel.to_obspy().sort()
     w, g, _, check = sso.spectra(sp, traces, **cspec)
     w2, g2, _, _ = sso.spectra(sp, traces, **cspec, every_sample=True)
@@ -414,7 +410,7 @@ for c in COLLAPSES:
                           largest_amplitude_difference=max(x["relative"] for x in more),
                           largest_record_difference=max(x["relative"] for x in records))
     for spread in ("r_power_n", "boatwright"):
-        f = source.fit_spectra(one, coll_inv, model, sp, geometric_spreading=spread)
+        f = source.fit_spectra(one, coll_inv, model, sp, settings={"geom_spread_model": spread})
         p = source.source_parameters(f).set_index("event_id")
         want = collapse_committed[c][f"P_{spread}_all"]
         assert all(float(p.loc[ev, k]) == want[k] for k in ("mw", "fc", "stress_drop", "n_stations")), (c, spread)
@@ -708,7 +704,7 @@ summary["verdicts"] = v
 summary["deviations"] = {
     "source": "seis-source PORTING.md, 'Deliberate differences from SourceSpec'",
     "fits": "difference 7 (seis's grid search and Levenberg-Marquardt, SourceSpec's TNC); with the fixed t*, 25",
-    "energy": "difference 11 (seis's trapezoid on its log grid, SourceSpec's sum over linear frequencies)",
+    "energy": "difference 11 (seis's trapezoid on its log grid to the last weight above 0.2, SourceSpec's sum over linear frequencies)",
     "statuses": "difference 13 (seis keeps failed fits with a status, SourceSpec drops them)",
     "geometry": "difference 27 (the receiver's burial depth)",
     "clipping": "difference 26 (a flat-top count, not SourceSpec's kernel density)",

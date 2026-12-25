@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import seis
 
 GR = Path(__file__).resolve().parents[1]  # the study folder
 DATA = GR / "data"
@@ -67,20 +68,14 @@ def in_polygon(lon, lat, ring):
     return MPath(ring).contains_points(np.column_stack([lon, lat]))
 
 
-def uuss_model(datum=None):
+def uuss_model(datum=1990.0):
     """UUSS 'Wasatch Front' 1D model (quake.utah.edu, Location computation 1981-2012), Vp/Vs 1.74.
 
-    Layer tops in m below the model top; with ``datum`` (m above sea level) the top is hung there,
-    giving depths in m below sea level (NonLinLoc); without, the top is at 0 (Hypoinverse hangs it
-    at its own depth datum).
+    Its top is at the surface, ``datum`` (m above sea level): the depths are in m below sea level.
     """
-    from seis.core import velocity
-
-    tops = np.array([0.0, 1400.0, 15500.0, 25400.0, 42000.0])
+    tops = np.array([0.0, 1400.0, 15500.0, 25400.0, 42000.0]) - datum
     vp = np.array([3400.0, 5900.0, 6400.0, 7500.0, 7900.0])
-    if datum is not None:
-        tops = tops - datum
-    return velocity.layered_model(tops, vp, vp / 1.74)
+    return seis.LayeredModel(depth_min=tops, vp=vp, vs=vp / 1.74)
 
 
 def load_tables():
@@ -91,14 +86,22 @@ def load_tables():
 
 
 def load_inventory():
-    import seis
-
     return seis.read_inventory(str(DATA / "stations" / "picks" / "stations_picks.xml"))
 
 
-def load_wf_inventory():
-    import seis
+def picked_first(inv, picks):
+    """The channels of ``inv``, those with picks first and of them the newest: a travel-time grid is of
+    one place, the first listed of its station, and seis refuses it for picks of a sensor elsewhere."""
+    from seis import core
 
+    key = ["network", "station", "location", "channel"]
+    channels = core.channel_table(inv)
+    picked = pd.MultiIndex.from_frame(channels[key]).isin(pd.MultiIndex.from_frame(picks[key]))
+    return channels.assign(picked=picked).sort_values(
+        ["picked", "time_min"], ascending=False, kind="stable").drop(columns="picked")
+
+
+def load_wf_inventory():
     return seis.read_inventory(str(DATA / "stations" / "waveforms" / "stations_waveforms.xml"))
 
 
@@ -159,8 +162,6 @@ def clipped(stream, comcat_id):
 def tapered(spool, max_length=1.0):
     """Every record with its ends tapered over 5 % of its length, `max_length` (s) at most, as
     ObsPy's `taper(0.05, max_length=max_length)` does, whose tapers of n samples span n - 1 steps."""
-    import seis
-
     def taper(patch):
         time = patch.get_coord("time")
         rate = np.timedelta64(1, "s") / time.step

@@ -30,7 +30,7 @@ f = fits["S_brune"]
 ok = f[(f.status == 0) & (f.station == "SVWY")].sort_values("snr", ascending=False)
 if len(ok):
     r = ok.iloc[0]
-    (S,) = [s for s in src["spectra_S"] if r.event_id in s.get_array("event_id").to_pylist()]
+    (S,) = [s for s in src["spectra_S"] if r.event_id in s.get_array("event_id")]
     S = S.select(combined=S.get_array("combined")).select(station="SVWY")
     signal, noise = S.data[0], S.get_array("noise")[0]
     fr = S.get_array("frequency")

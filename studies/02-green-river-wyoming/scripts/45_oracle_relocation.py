@@ -58,7 +58,6 @@ from obspy.signal.cross_correlation import correlate_template
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import squareform
 from seis import core, locate
-from seis.core import to_obspy
 from seis.test.reference import growclust as ref_grow
 from seis.test.reference import hypodd as ref_hdd
 
@@ -95,12 +94,7 @@ ids = [e for e in o.index if o.loc[e, "time"] >= DETAIL_START and o.loc[e, "dept
 assert ids == committed["ids"]
 picks = p_picks_with_phase(cat)
 picks = picks[picks.event_id.isin(ids) & picks.phase_hint.isin(["P", "S"])]
-d = cat.as_dict()
-d["picks"] = picks
-for k in ("events", "origins", "arrivals", "magnitudes", "amplitudes", "focal_mechanisms"):
-    if k in d and d[k] is not None and "event_id" in d[k]:
-        d[k] = d[k][d[k].event_id.isin(ids)]
-sub = core.EventTables(**d)
+sub = cat.replace(picks=picks).select(ids)
 traces = []
 for ev in ids:
     st = read_event_stream(cid[ev])
@@ -108,7 +102,7 @@ for ev in ids:
         continue
     traces += list(st.select(channel="[HBE]H?").merge(fill_value=0))
 stream = tapered(seis.spool(obspy.Stream(traces)).demean("time"), None).pass_filter(time=(2.0, 15.0)).load()
-model = uuss_model(datum=1990.0)
+model = uuss_model()
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     ct = locate.catalog_differential_times(sub, max_separation=10000.0)
@@ -128,9 +122,9 @@ def moved(result, name):
 with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     runs = {
-        "GrowClust, seis": moved(grow.relocate(sub, inv, model, differential_times=dt_all, fill_cc=0.0, min_cc=0.7,
-                                               max_pair_station_distance=200000.0), "growclust"),
-        "HypoDD, seis": moved(hdd.relocate(sub, inv, model, differential_times=dt_all, max_centroid_distance=200000.0, solver="lsqr"), "hypodd"),
+        "GrowClust, seis": moved(grow.relocate(sub, inv, model, differential_times=dt_all, fill_cc=0.0, min_good_cc=0.7,
+                                               settings={"delmax": 200000.0}).catalog, "growclust"),
+        "HypoDD, seis": moved(hdd.relocate(sub, inv, model, differential_times=dt_all, max_station_distance=200000.0, solver="lsqr").catalog, "hypodd"),
     }
 for name, key in (("GrowClust, seis", "growclust"), ("HypoDD, seis", "hypodd")):
     want = committed["results"][key]
@@ -140,7 +134,7 @@ for name, key in (("GrowClust, seis", "growclust"), ("HypoDD, seis", "hypodd")):
 print({k: len(v) for k, v in runs.items()})
 
 # --- Correlation delays: ObsPy's template match on every lag of the relocation --------------------
-pick_objects = {str(p.resource_id): p for e in to_obspy(sub) for p in e.picks}
+pick_objects = {str(p.resource_id): p for e in core.to_catalog(sub) for p in e.picks}
 by_channel = {}
 for tr in stream.to_obspy():
     by_channel.setdefault(tr.id, []).append(tr)
@@ -246,7 +240,7 @@ n = len(windows)
 starts = [(w.get_array("time")[0] - w.get_array("reference_time")[0]) / np.timedelta64(1, "s") for w in windows]
 rate = np.timedelta64(1, "s") / windows[0].get_coord("time").step
 pad = round(MAX_LAG * rate)
-fam_lag, fam_status = fam.pairs.get_array("lag"), fam.pairs.get_array("status")
+fam_lag = fam.pairs.get_array("lag")  # a pair that is not measured has no cc
 rows, obspy_cc = [], np.full((n, n), np.nan)
 for i in range(n):
     for j in range(i + 1, n):
@@ -265,14 +259,14 @@ for i in range(n):
         if measured:
             obspy_cc[i, j] = obspy_cc[j, i] = peak
         rows.append(dict(trace=i, other=j, cc=fam.pairs.data[i, j], lag=fam_lag[i, j],
-                         status=int(fam_status[i, j]), obspy_measured=measured, obspy_cc=peak,
+                         measured=bool(np.isfinite(fam.pairs.data[i, j])), obspy_measured=measured, obspy_cc=peak,
                          obspy_lag=starts[j] - starts[i] + (k + d - pad) / rate, refinement=how,
                          obspy_whole_sample_cc=f[k]))
 families = pd.DataFrame(rows)
 families["lag_difference"] = families.obspy_lag - families.lag
 families["cc_difference"] = families.obspy_cc - families.cc
 families.to_csv(OUT / "oracle_families.csv", index=False)
-measured_pairs = families[families.status == 0]
+measured_pairs = families[families.measured]
 distance = 1 - fam.pairs.data
 distance[np.isnan(distance)] = 2.0
 np.fill_diagonal(distance, 0.0)
@@ -292,12 +286,12 @@ obspy_clusters = fcluster(linkage(squareform(od, checks=False), "average"), t=1 
 sizes = pd.Series(fam.traces.cluster.to_numpy()).value_counts()
 report["families"] = dict(
     windows=n, pairs=len(families), measured_pairs=len(measured_pairs),
-    same_pairs_measured=int(((families.status == 0) == families.obspy_measured).sum()),
+    same_pairs_measured=int((families.measured == families.obspy_measured).sum()),
     by_refinement=measured_pairs.refinement.value_counts().to_dict(),
     largest_lag_difference_s=float(measured_pairs.lag_difference.abs().max()),
     largest_cc_difference=float(measured_pairs.cc_difference.abs().max()),
     largest_whole_sample_cc_below_seis=float((measured_pairs.cc - measured_pairs.obspy_whole_sample_cc).max()),
-    scipy_linkage_largest_difference=float(np.abs(scipy_tree - fam.linkage).max()),
+    scipy_linkage_largest_difference=float(np.abs(scipy_tree - fam.tree).max()),
     scipy_same_clusters=same_partition(scipy_clusters, fam.traces.cluster.to_numpy()),
     obspy_same_clusters=same_partition(obspy_clusters, fam.traces.cluster.to_numpy()),
     largest_family=int(sizes.max()), obspy_largest_family=int(pd.Series(obspy_clusters).value_counts().max()))
@@ -311,15 +305,15 @@ report["families"]["check"] = "passed" if (
 print(report["families"])
 
 # --- The originals -------------------------------------------------------------------------------
-objects = to_obspy(sub)
+objects = core.to_catalog(sub)
 
 def growclust_run(work, binary=None):
     """The original GrowClust through the wrapper; ``binary``: that folder."""
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
     try:
-        result = ref_grow.relocate(objects, inv, model, differential_times=dt_all, fill_cc=0.0, min_cc=0.7,
-                                   max_pair_station_distance=200000.0, workdir=work)
+        result = ref_grow.relocate(objects, inv, model, differential_times=dt_all, fill_cc=0.0, min_good_cc=0.7,
+                                   settings={"delmax": 200000.0}, workdir=work)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
     return moved(result, "growclust")
@@ -330,7 +324,7 @@ def hypodd_run(work, binary=None):
     work.mkdir()
     os.environ["SEIS_BIN_DIR"] = str(binary or BIN)
     try:
-        return moved(ref_hdd.relocate(objects, inv, model, catalog_dt=ct, cross_dt=cc, max_centroid_distance=200000.0,
+        return moved(ref_hdd.relocate(objects, inv, model, catalog_dt=ct, cross_dt=cc, max_station_distance=200000.0,
                                       solver="lsqr", workdir=work), "hypodd")
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
@@ -345,10 +339,10 @@ with tempfile.TemporaryDirectory() as tmp:
         # vzfine.txt; seis on that model (depths from the original's datum, the mean elevation of
         # its station list)
         datum = float(pd.read_csv(tmp / "gc" / "stlist.txt", sep=r"\s+", header=None)[3].mean())
-        rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", format="growclust.vzmodel", datum=datum,
-                                          vp_vs_ratio=1.74)
+        fine = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", "growclust.vzmodel").to_frame()
+        rounded = seis.GradientModel(**fine.assign(depth=fine.depth - datum))
         runs["GrowClust, seis on the original's rounded model"] = moved(grow.relocate(
-            sub, inv, rounded, differential_times=dt_all, fill_cc=0.0, min_cc=0.7, max_pair_station_distance=200000.0), "growclust")
+            sub, inv, rounded, differential_times=dt_all, fill_cc=0.0, min_good_cc=0.7, settings={"delmax": 200000.0}).catalog, "growclust")
         if F64.is_file():
             (tmp / "f64").mkdir()
             (tmp / "f64" / "growclust").symlink_to(F64)
@@ -372,7 +366,7 @@ events.to_csv(OUT / "oracle_relocation_events.csv", index=False)
 
 # --- The page's numbers from each run (scripts/14_relocation.py and 18_report_checks.py) --------
 la_ids = start[start.latitude.between(41.53, 41.60) & start.longitude.between(-109.93, -109.83)].index
-TOP = float(model.depth.iloc[0])
+TOP = float(model.to_frame().depth_min[0])
 
 
 def page(t):

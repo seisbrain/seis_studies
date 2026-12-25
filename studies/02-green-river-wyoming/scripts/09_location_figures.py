@@ -22,7 +22,6 @@ from common import (
     permit_polygons,
 )
 from seis import core
-from seis.core import proj
 
 tables, cid = load_tables()
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
@@ -69,17 +68,12 @@ summ["nll_ellipse_semimajor_m_median"] = float(N.max_horizontal_uncertainty.medi
 summ["nll_depth_uncertainty_m_median"] = float(N.depth_uncertainty.median())
 
 # scatter depth distribution per event (relative to the surface)
-a = nl["arrays"]
-P = proj.Projection.from_trans("AZIMUTHAL_EQUIDIST WGS-84 41.6 -109.8 0.0")
-ids = np.array(nl["event_ids"])
-sc = a["scatter"]
-ev = a["scatter_event"]
+sc = nl["samples"]
 q = []
-for k in np.unique(ev):
-    z = sc[ev == k, 2]
+for event_id, z in sc.groupby("event_id", sort=False).depth:
     q.append(
         (
-            ids[k],
+            event_id,
             *np.percentile(z, [16, 50, 84]),
             np.mean((z > MINE_BSL - 500) & (z < MINE_BSL + 500)),
         )
@@ -109,7 +103,7 @@ for name in ("elev", "terms"):
         [z / 1000, rel.quantile(0.25), rel.median(), rel.quantile(0.75), len(rel)]
     )
 bins = np.arange(-1.0, 16.0, 0.25)
-hist, edges = np.histogram((sc[:, 2] + SURF) / 1000, bins=bins, density=True)
+hist, edges = np.histogram((sc.depth + SURF) / 1000, bins=bins, density=True)
 plot_data(
     "depth_resolution",
     scan=scan,
@@ -124,16 +118,14 @@ j = (
     .join(N[["latitude", "longitude"]].add_suffix("_n"), how="left")
 )
 la = j[(j.latitude.between(41.53, 41.60)) & (j.longitude.between(-109.93, -109.83))]
-sel = (sc[:, 0] > -12000) & (sc[:, 0] < 0) & (sc[:, 1] < -1000) & (sc[:, 1] > -9000)
-lat_s, lon_s = (
-    P.to_latlon(sc[sel, 0], sc[sel, 1]) if hasattr(P, "to_latlon") else (None, None)
-)
+x, y = km_xy(sc.latitude, sc.longitude)
+near = sc[(x > -12) & (x < 0) & (y < -1) & (y > -9)]
 
 plot_data(
     "locations_map",
     events=j.values,
     little=la.values,
-    pdf=[lon_s, lat_s],
+    pdf=[near.longitude, near.latitude],
     mines=MINES[["longitude", "latitude", "name"]].values,
     rings=[
         r

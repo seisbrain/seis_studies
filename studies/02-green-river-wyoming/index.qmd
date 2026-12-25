@@ -36,7 +36,7 @@ The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tr
 - **Polarities.** Regional rays leave at 27–35° from the vertical (5th–95th percentile), so polarities sample only a narrow ring around the downward axis.
   - The 1995 and 2000 collapses are 96–100 % dilatational (1 up and 24 down; 0 up and 15 down).
   - The Little America events (41 in a box there, in any year) are a median 73 % dilatational, 14 of them at least 80 %. The other district events are a median 47 %.
-  - HASH fits both collapses with normal-faulting double couples (misfit 0.00–0.05), and warns that their polarities are almost all of one sign and sample a narrow ring of takeoff angles. Polarities alone cannot separate collapse from normal slip in this network.
+  - HASH fits both collapses with normal-faulting double couples (misfit 0.00–0.05). Their polarities are almost all of one sign and sample a narrow ring of takeoff angles. Polarities alone cannot separate collapse from normal slip in this network.
 - **Magnitudes.**
   - seis ML (Hutton & Boore) is 0.46 below UUSS ML (σ 0.27, n = 67), probably a difference of calibration.
   - S-spectral Mw is UUSS ML − 0.13, with a median fc of 3.2 Hz (IQR 2.4–4.4).
@@ -71,7 +71,7 @@ hypoDD relocates the same 74 events as seis, within 1.8 m; seis's own tests allo
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HASH v1.2 — differs: documented deviation
 
-HASH draws random numbers, so the mechanisms change even between two runs of the same program. Over eight realizations of each, seis's 60 mechanisms are typically 38.1° from the original's (the median of the 60, averaged over the realizations), about as far as the original's are from each other (38.7°; limit 49.4°). Seis gives probabilities 0.010 lower on average (limit 0.005), through HASH v1.2 bugs that it fixes by default; with the bugs restored (`legacy_hash_v12=True`) every limit is met (section 5's note). The original also fits the collapses with double couples whose planes are not held: they rotate by up to 90° against its first realization, and seis's by up to 87°. An independent check reproduces the polarities that seis measured on the waveforms (section 4's notes); the rest are UUSS's.
+HASH draws random numbers, so the mechanisms change even between two runs of the same program. Over eight realizations of each, seis's 60 mechanisms are typically 38.1° from the original's (the median of the 60, averaged over the realizations), about as far as the original's are from each other (38.7°; limit 49.4°). Seis gives probabilities 0.010 lower on average (limit 0.005), through HASH v1.2 bugs that it fixes by default; with the bugs restored (`hash.legacy.focal_mechanisms`) every limit is met (section 5's note). The original also fits the collapses with double couples whose planes are not held: they rotate by up to 90° against its first realization, and seis's by up to 87°. An independent check reproduces the polarities that seis measured on the waveforms (section 4's notes); the rest are UUSS's.
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -145,7 +145,7 @@ The deep events' scan from the original hyp2000 1.41, on the inputs seis got: of
 ## 3. Absolute location and depth (`07`, `08`, `09`)
 These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
 
-- **Datum and elevation in Hypoinverse.** seis Hypoinverse puts the model top at the depth datum and every station on it.
+- **Datum and elevation in Hypoinverse.** The model's depths are below sea level, with its top at 1,990 m a.s.l. For each event seis Hypoinverse cuts the model at the depth datum, the mean elevation of the stations closest to where the event starts, and puts every station on it.
   - Elevation delays: (h − 1,990 m)·cos i / v, with v = 3.4 km/s for P and 1.95 km/s for S.
   - Station terms: median residual over at least 5 picks, iterated four times at a fixed depth of 480 m.
   - RMS 0.317 → 0.128 → 0.106 → 0.097 s; the largest station median fell from 0.85 to 0.07 s.
@@ -157,7 +157,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - P arrived 0.26–0.56 s early at 0.9–1.25° (PCCW, RDMU, BMUT, BSUT, MCU, RSUT, BW06).
   - P arrived 0.23–0.80 s late at the 19 stations at 1.4–1.8°, on the Wasatch Front and in SE Idaho.
   - Local S arrived 0.44–0.85 s late at SVWY, GAWY, FMC and BRWY, which points to a Vp/Vs above 1.74 in the basin.
-- **Distance weighting.** From the fourth iteration, Hypoinverse's default gives full weight to 50 km, or to the second-closest station where that is farther, and none beyond three times that. Most stations here are farther than 100 km, so many phases would count little or not at all. The scripts use `distance_weighting=(4, 250000, 1, 3)`, under which hardly any loses weight for its distance. (A first, unscripted try with the defaults is not reported here.)
+- **Distance weighting.** From the fourth iteration, Hypoinverse's default gives full weight to 50 km, or to the second-closest station where that is farther, and none beyond three times that. Most stations here are farther than 100 km, so many phases would count little or not at all. The scripts use `full_weight_distance=250000`, under which hardly any loses weight for its distance. (A first, unscripted try with the defaults is not reported here.)
 - **Free depth with station terms.**
   - Epicentres lie a median 1.06 km from UUSS (5–95 %: 0.26–3.2 km).
   - RMS 0.101 s, against UUSS's 0.18 s.
@@ -172,7 +172,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
   - Maximum-likelihood depth: a median 1.14 km below the surface. 68 % depth width: median 4.1 km.
   - Median probability within ±500 m of the trona level: 0.18.
   - Without terms, the maximum likelihood goes near the grid top at −2,600 m (median −2,547 m, 0.56 km above the ground) at a median RMS of 0.35 s (77 located events; `results/report_checks.json`). ComCat's above-ground depths may have a similar cause; this study can't tell.
-  - NonLinLoc rejects five deep ComCat events with terms, four without. The medians above are over the 76 located events, those of the PDF over all 81.
+  - NonLinLoc rejects five deep ComCat events with terms, four without. The medians above are over the 76 located events.
 - **Middle of Little America** (median latitude and longitude of the 42 events).
   - Hypoinverse: 41.5576° N, 109.8799° W.
   - NonLinLoc: 41.5570° N, 109.8799° W.
@@ -185,7 +185,7 @@ These are the 81 events since 2018-08-16, with 1,498 UUSS picks.
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The original hyp2000 1.41, on the picks, stations, model, delays and settings seis got, in all 40 runs of the section (three of its settings occur twice or three times): 4,783 solutions that both programs have, of the 121 events with picks. 3,189 are within the tolerances of seis's own tests, which are 0.1 km, 0.015 s and an RMS 0.006 s apart (0.012 s for fixed depths), and 1,310 more within its rule for iterations that diverge (1.5 km). The other 284, up to 268 km apart, are accounted for by causes that [`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hypoinverse/PORTING.md) documents. The check takes them away one after the other and gives each solution one cause, by the rules in its script. The counts say how many solutions a cause can account for, not that it was proven for each:
+The original hyp2000 1.41, on the picks, stations, model, delays and settings seis got (it hangs the model's top at the depth datum, where seis cuts the model; seis's legacy mode does as the original), in all 40 runs of the section (three of its settings occur twice or three times): 4,783 solutions that both programs have, of the 121 events with picks. 3,189 are within the tolerances of seis's own tests, which are 0.1 km, 0.015 s and an RMS 0.006 s apart (0.012 s for fixed depths), and 1,310 more within its rule for iterations that diverge (1.5 km). The other 284, up to 268 km apart, are accounted for by causes that [`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hypoinverse/PORTING.md) documents. The check takes them away one after the other and gives each solution one cause, by the rules in its script. The counts say how many solutions a cause can account for, not that it was proven for each:
 
 | Cause | Solutions |
 |---|---|
@@ -206,7 +206,7 @@ Sources: [`results/oracle_hypoinverse.json`](https://github.com/seisbrain/seis_s
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: NonLinLoc 7.1.07 — agrees within tolerance
 
-The original Vel2Grid, Grid2Time and NLLoc of NonLinLoc 7.1.07, on the arrays that seis's locator got, print seis's hypocentre (to 0.1 m horizontally and 1 mm in depth) for all 76 events with the terms and all 77 without. Origin times are within 0.8 ms and RMS within 0.2 ms; seis computes its own travel-time grids ([`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-nonlinloc/PORTING.md), "Eikonal solver"), which lie within 10.1 ms of Grid2Time's, node by node.
+The original Vel2Grid, Grid2Time and NLLoc of NonLinLoc 7.1.07, on the picks that seis's locator got, print seis's hypocentre (to 0.1 m horizontally and 1 mm in depth) for all 76 events with the terms and all 77 without. Origin times are within 0.8 ms and RMS within 0.2 ms; seis computes its own travel-time grids ([`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-nonlinloc/PORTING.md), "Eikonal solver"), which lie within 10.1 ms of Grid2Time's, node by node.
 
 The PDF samples come from different random generators (PORTING.md, deviation 13), so both programs also ran with four more seeds, and their statistics agree within that variation: a median 68 % depth width of 4.00–4.04 km from the original and 3.98–4.07 km from seis, and a median probability within ±500 m of the trona level of 0.170–0.181 and 0.171–0.182.
 
@@ -215,19 +215,19 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
 
 ## 4. Picks, polarities and relative relocation (`11`, `12`, `14`, `17`)
 
-- **PhaseNet (`seis.pick.seisbench`).** On 80 event windows it found 1,452 P and 462 S picks that match a predicted arrival.
+- **PhaseNet (`seis.pick.model_pick`).** On 80 event windows it found 1,452 P and 462 S picks that match a predicted arrival.
   - Against UUSS, P is a median 0.06 s late (MAD 0.06 s; 60 % within 0.1 s, 89 % within 0.5 s).
   - S is a median 0.06 s late (113 pairs; 64 % within 0.1 s).
   - Another 349 S picks match a predicted S where UUSS has no pick.
   - In 13 windows it also has later P picks at both SVWY and GAWY, not always at the same time; some may be further events.
-- **Waveform polarities (`pick.polarity`, Pugh).** I set `pick_uncertainty=0.02` and `pick_offset=0`.
+- **Waveform polarities (`pick.polarity`, Pugh).** I set `pick_uncertainty=0.02` and `pick_offset=0` (seis takes one sample where that is longer: 0.025 s and 0.05 s for the BH channels of 40 and 20 samples/s).
   - 1,430 P picks of 83 events. seis decided 659 (415 down, 244 up).
   - It agrees with UUSS on 98.7 % of the 314 picks both decided, and adds 345 where UUSS has none.
 - **Cross-correlation.** 2–15 Hz zero-phase filter, which pads the ends of each record; P on Z and S on the horizontals; window −0.2 to +1.0 s; maximum lag 0.3 s.
   - The pairs are those of the catalog times, which leave out the picks of weight 0.
   - 14,252 of 16,591 pick pairs measured, median cc 0.769.
   - 8,513 times at cc ≥ 0.7 (8,169 P, 344 S) over 1,244 pairs.
-- **GrowClust.** Catalog times enter with cc = 0. `min_cc=0.7` sets which times count as good when pairs are ranked; the others are used too.
+- **GrowClust.** Catalog times enter with cc = 0. `min_good_cc=0.7` sets which times count as good when pairs are ranked; the others are used too.
   - 70 events relocated; median shift 0.46 km; median depth change +18 m.
   - 5 events end up to 0.76 km above the top of the input model (the 1,990 m datum). GrowClust warns about the 4 above its own working top, 2,159 m a.s.l., the mean elevation of the stations it used. The fifth lies between the two surfaces.
 - **HypoDD.** With the solver LSQR, because SVD, the default, relocates only 4 of the 81 events ([`results/relocation_summary.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/relocation_summary.json), `hypodd_svd`). LSQR brings a damping with it (70, its default), and the study doesn't tell the effect of the two apart. It relocated 74 events and left out 7, with a warning that gives each one's reason: relocated above the surface, or no usable differential times.
@@ -238,20 +238,19 @@ Sources: [`results/oracle_nonlinloc.json`](https://github.com/seisbrain/seis_stu
   - GrowClust puts the cluster a median 0.17 km further east (41 events in both; `results/report_checks.json`), as the original GrowClust does (0.17 km; in double precision 0.22 km, note below). Absolute depth is not controlled, and depth trades off with E–W position, so an offset of this size says nothing about the mine.
 - **Families (`wf.cluster`).** SVWY HHZ P windows (−0.5 to +3 s, average linkage, cc ≥ 0.7).
   - 71 windows, median pair cc 0.43. One family has 30 members with similar 3 s waveforms (average linkage: a few of its pairs correlate below 0.7) (@fig-relocation).
-  - 10 windows were left out: 9 because an event window held two events' P picks, and 1 without a P pick in its span.
 
 ![Starting, HypoDD and GrowClust epicentres of the Little America cluster, coloured by depth below the surface, with the permit boundary; an E–W section; the 30 events of the largest SVWY family aligned by `wf.cluster`.](fig/relocation.png){#fig-relocation fig-alt="Five stacked panels. Little America epicentres before relocation, after HypoDD (a narrow north-south band on the permit boundary) and after GrowClust (a compact group further east plus a few shallow outliers to the west). An east-west section with depths below the surface around the trona bed. The 30 aligned P waveforms of the largest SVWY family, similar over 3 seconds."}
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SeisBench 0.13.0 — identical
 
-The PhaseNet picks from SeisBench 0.13.0 itself (torch 2.16.0, CPU): `PhaseNet.from_pretrained("original", version_str="2").classify`, on the same records and at the same thresholds (0.3). Against `seis.pick.seisbench.pick` on the 81 windows (80 with a pick that matches a predicted arrival), all 2,983 picks are identical (windows overlap, so some picks count twice): the same station, phase and time to the nanosecond, and the same peak value (largest difference 0). Matched to the predicted arrivals by the study's rule, SeisBench's picks give the same 1,914 picks behind the section's counts and the same 63 later picks at SVWY and GAWY, so every PhaseNet number here is SeisBench's ([`results/oracle_picks.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_picks.json), `phasenet`; per pick [`results/oracle_phasenet.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_phasenet.csv)). seis's PhaseNet module is a thin layer that runs SeisBench's model on the same samples.
+The PhaseNet picks from SeisBench 0.13.0 itself (torch 2.16.0, CPU): `PhaseNet.from_pretrained("original", version_str="2").classify`, on the same records and at the same thresholds (0.3). Against `seis.pick.model_pick` on the 81 windows (80 with a pick that matches a predicted arrival), all 2,983 picks are identical (windows overlap, so some picks count twice): the same station, phase and time to the nanosecond, and the same peak value (largest difference 0). Matched to the predicted arrivals by the study's rule, SeisBench's picks give the same 1,914 picks behind the section's counts and the same 63 later picks at SVWY and GAWY, so every PhaseNet number here is SeisBench's ([`results/oracle_picks.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_picks.json), `phasenet`; per pick [`results/oracle_phasenet.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_phasenet.csv)). seis's PhaseNet module is a thin layer that runs SeisBench's model on the same samples.
 :::
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — Pugh's method has no original program
 
-The polarities: seis measured 1,214 of the 1,430 P picks. Every one of its probabilities of an upward first motion is within 4.4e-13 of an independent evaluation of the method's equations (tolerance 1e-9), with the same decision for all 1,214. Four picks lie after the first motion by the rule of seis's docs for late picks (deviation 7 of its [`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-pick/PORTING.md)), which the check applies too: seis leaves their polarity undecided. That evaluation runs on traces that ObsPy 1.5.2 preprocessed (`detrend("linear")`, `taper(0.05, max_length=1.0)`, `filter("highpass", freq=1.0)`), which are within 4.0e-11 of seis's on all 4,027 traces (relative to each trace's peak; tolerance 1e-9). The one trace of no samples, in the 2000 file, which ObsPy cannot filter, is not among them: seis does not read it ([`results/oracle_picks.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_picks.json), `polarity` and `preprocessing`; per pick [`results/oracle_polarity_check.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_polarity_check.csv)).
+The polarities: seis measured 1,214 of the 1,430 P picks. Every one of its probabilities of an upward first motion is within 4.4e-13 of an independent evaluation of the method's equations (tolerance 1e-9), with the same decision for all 1,214. That evaluation runs on traces that ObsPy 1.5.2 preprocessed (`detrend("linear")`, `taper(0.05, max_length=1.0)`, `filter("highpass", freq=1.0)`), which are within 4.0e-11 of seis's on all 4,027 traces (relative to each trace's peak; tolerance 1e-9). The one trace of no samples, in the 2000 file, which ObsPy cannot filter, is not among them: seis does not read it ([`results/oracle_picks.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_picks.json), `polarity` and `preprocessing`; per pick [`results/oracle_polarity_check.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_polarity_check.csv)).
 
 seis's `pick.polarity` implements the Bayesian method of Pugh et al. (2016) from the paper's equations, with no code of any implementation, and seis has no oracle for it ([`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-pick/PORTING.md) of seis's pickers). So `scripts/42_oracle_picks.py` evaluates those equations in numpy, as study 15 does, on the trace that seis's docs name for each pick.
 
@@ -313,9 +312,9 @@ Sources: [`results/oracle_relocation.json`](https://github.com/seisbrain/seis_st
   - 1995: 207/27/−114, P plunge 67°, misfit 0.05, n = 25.
   - 2000: 55/68/−126, P plunge 52°, misfit 0.00, n = 15.
   - Both grade D. With only one ring of takeoff angles the planes are not held, and the P axis only loosely: over eight realizations its median plunge is 40–69°.
-  - HASH says so: its warnings (`PoorFitWarning`) for each collapse name polarities almost all of one sign (24 of 25 and 15 of 15 down), which bound the P-axis region and not the planes, and takeoff angles in a ring narrower than 15° (30–41° and 30°).
+  - The polarities of each are almost all of one sign (24 of 25 and 15 of 15 down), which bounds the P-axis region and not the planes.
   - UUSS TDMT 2000: vertical-P CLVD (plunge 88°), M0 3.24 × 10¹⁵ N m, Mw 4.27.
-  - In a synthetic test (`repro/f_hash_implosion.py`), all-dilatational data give 12 mechanisms graded B–D, and the warning for all 12 ([`results/hash_implosion.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/hash_implosion.json)).
+  - In a synthetic test (`repro/f_hash_implosion.py`), all-dilatational data give 12 mechanisms graded B–D ([`results/hash_implosion.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/hash_implosion.json)).
 - **Answer.**
   - All-dilatational P is necessary for a pure closure, but not sufficient: a steep normal fault looks the same on a 27° ring.
   - Compressions rule out a pure closure. Nearly every event has at least one (40 of 41 Little America, all 24 other district, all 4 deep), but a single compression can be a misread onset. Those with 30 % or more (21 of 24 other district, all 4 deep, 18 of 41 Little America) are unlikely to be pure closures.
@@ -333,7 +332,7 @@ The study's four HASH runs (the 60 mechanisms, the two collapses, and `10_hash_u
 - One event is missing: the original solves 25 on the UUSS polarities with the free depths, seis 24 (50241915, whose azimuthal gap the original truncates to the limit of 180°).
 - With one trial, the one event that needs no random draw is 0.11° away (limit 0.02°).
 
-The cause is three bugs of HASH v1.2 that seis fixes by default (PORTING.md, deviations 1 to 3). With `legacy_hash_v12=True`, which restores them, every limit is met, for the two collapses over 48 realizations (below).
+The cause is three bugs of HASH v1.2 that seis fixes by default (PORTING.md, deviations 1 to 3). With `hash.legacy.focal_mechanisms`, which restores them, every limit is met, for the two collapses over 48 realizations (below).
 
 - **The collapses.** Two events are too few for the Monte-Carlo limits, so they are compared over 48 realizations of each program with one trial: seis lies a mean 41.4° from the original, the original 42.3° from itself and seis 39.8° (limit 53.9°).
 - **The page's numbers from the original.** 60 mechanisms, 59 D and 1 C (seis 58 D and 2 C), median misfit 0.20 (seis 0.19). The median P-axis plunge is 46–53° over its eight realizations (seis 41–50°), and 46–66° for the two collapses (seis 40–69°). Its mechanisms of the collapses rotate by up to 90° against its first realization (seis's 87°): one ring of takeoff angles does not hold them. The implosion also gives 12 mechanisms graded B–D.
@@ -371,16 +370,16 @@ Sources: [`results/oracle_hash.json`](https://github.com/seisbrain/seis_studies/
     - An earlier version of this page gave Mw 2.86 from six stations. Five of them (TCUT, MCU, LSUT, FPU and WVUT) rested on channels that are probably clipped and are now left out.
     - No BH channel gives a usable P spectrum (`results/source_collapses.json`).
 
-![seis ML and spectral Mw against UUSS ML; fc against M0 with Brune constant-stress-drop lines; fc with t* free against t* fixed at 0.02 s; an S spectrum at SVWY with its Brune fit.](fig/source_parameters.png){#fig-source-parameters fig-alt="Four stacked panels. seis magnitudes against UUSS ML, mostly below the one-to-one line. Corner frequency against moment, scattered mostly between the 0.01 and 10 MPa Brune lines. Corner frequencies with t-star fixed at 0.02 s fall well below those with t-star free. An S displacement spectrum at SVWY far above the noise, with its fitted Brune model."}
+![seis ML and spectral Mw against UUSS ML; fc against M0 with Brune constant-stress-drop lines; fc with t* free against t* fixed at 0.02 s; an S spectrum at SVWY with its Brune fit, the model spectrum scaled to the record.](fig/source_parameters.png){#fig-source-parameters fig-alt="Four stacked panels. seis magnitudes against UUSS ML, mostly below the one-to-one line. Corner frequency against moment, scattered mostly between the 0.01 and 10 MPa Brune lines. Corner frequencies with t-star fixed at 0.02 s fall well below those with t-star free. An S displacement spectrum at SVWY far above the noise, with its fitted Brune model."}
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: documented deviation
 
 SourceSpec 1.8, run in process on seis's input of each stage, and ObsPy 1.5.2 for the records. The 2,818 response-corrected and Wood–Anderson traces, 1,102 amplitudes and channel magnitudes, 81 event magnitudes (74 identical) and 380 event averages agree within their tolerances; the worst is the response, within 1.5e-10 against 1e-9. (Values of Q without an upper bound were taken out before SourceSpec's average, as seis leaves them out: difference 33.) The spectra, the fits and the energies differ, through deviations that seis's source module documents ([`PORTING.md`](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-source/PORTING.md)):
 
-- **The spectra** (difference 1). Of 5,508 component spectra, 312 are beyond 1e-9, all in windows of an even number of samples, whose last sample SourceSpec drops. Each differs by 0.3–2.7 % at the median over its frequencies, and one by 15.3 times SourceSpec's value at 0.55 Hz (SVWY, 60481932). With seis's FFT in SourceSpec's code, all agree within 1.3e-10. 52 of the 1,075 combined spectra differ through them.
+- **The spectra** (difference 1). SourceSpec's functions got the band that seis uses, which ends at 0.8 of a record's Nyquist frequency (difference 34). Of 5,508 component spectra, 312 are beyond 1e-9, all in windows of an even number of samples, whose last sample SourceSpec drops. Each differs by 0.3–2.7 % at the median over its frequencies, and one by 15.3 times SourceSpec's value at 0.55 Hz (SVWY, 60481932). With seis's FFT in SourceSpec's code, all agree within 1.3e-10. 52 of the 1,075 combined spectra differ through them.
 - **The fits** (difference 7: seis's grid search and Levenberg–Marquardt, SourceSpec's TNC; with t* fixed also difference 25). 944 of the 2,090 fits that both programs make are within Mw 0.001, fc 0.5 % and t* 5e-4. The rest differ by up to 0.55 in Mw, a factor of 27 in fc (HWUT, 60528607) and 0.071 s in t*. In all 2,090 seis's misfit is not larger than SourceSpec's. The same holds for the 197 that only SourceSpec accepts, as seis finds their corner at the edge of the band.
-- **The energies** (difference 11: SourceSpec sums over its linear frequencies, seis integrates on its log grid; the spectra of difference 1 change 90 of the 1,610, by up to 29 %). They are a median 3.9 % apart, and at most by 10.8 times SourceSpec's value, where the noise almost cancels the signal (MCU, 60407507). 62 exist in one program only. The page quotes none.
+- **The energies** (difference 11: SourceSpec sums over its linear frequencies to the end of the band, seis integrates on its log grid to the last frequency with a weight above 0.2; the spectra of difference 1 change 90 of the 1,610, by up to 29 %). They are a median 3.9 % apart, and at most by 10.8 times SourceSpec's value, where the noise almost cancels the signal (MCU, 60407507). 62 exist in one program only. The page quotes none.
 - **The clipping screen** (difference 26: seis counts samples at the largest and smallest value, or beyond a `full_scale`; SourceSpec scores the shape of the amplitude distribution). On the collapses' raw records within 450 km, SourceSpec flags the same 27 of the 30 EH channels of 1995 as seis with the study's `full_scale`, and 25 of the 26 of 2000 (seis all 26) ([`results/oracle_source_clipping.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/02-green-river-wyoming/results/oracle_source_clipping.csv)).
 
 The page's numbers from SourceSpec's own fits of the spectra that both programs fit (seis's in brackets):
