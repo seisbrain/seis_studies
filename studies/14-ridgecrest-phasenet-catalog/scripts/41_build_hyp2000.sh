@@ -21,7 +21,7 @@
 # - build/hypoinverse/double/hyp2000: an experiment, not the oracle: nlyr64 with every REAL promoted
 #   to double precision (gfortran -freal-4-real-8) and the angle constants of hybda.for to eleven
 #   digits (it has six), as study 20 builds it. 42_ runs it on the files the original read, to see
-#   which differences the original's single precision makes.
+#   which differences the original's precision makes.
 #
 # The flags are those seis's scripts/build_reference.sh gives hyp2000 (CMake Release, gfortran).
 set -euo pipefail

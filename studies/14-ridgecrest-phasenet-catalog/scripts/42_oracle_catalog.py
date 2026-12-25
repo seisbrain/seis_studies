@@ -23,7 +23,7 @@ Each stage's oracle gets the inputs seis's stage got (scripts/02_catalog.py):
    origins to 0.01 minutes and 0.01 s, as the original reads them. seis runs again with
    seis.locate.hypoinverse.legacy, and on the inputs exactly as the original read them. That last
    run is also compared with the original compiled in double precision with longer angle constants
-   (41_), on the same files: what remains of the differences is the original's single precision.
+   (41_), on the same files.
 3. The chain: SeisBench's picks (results/oracle_picks.csv, scripts/40_oracle_seisbench.py),
    PyOcto and the rebuilt hyp2000, scored as scripts/02_catalog.py scores seis's catalog.
 """
@@ -207,8 +207,8 @@ for mode, result in (("default", events), ("legacy", legacy_events)):
 association["legacy, PyOcto given seconds since 1970"] = compare_groups(
     seis_groups(legacy_events, picks), oracle_groups(*run_pyocto(picks, epoch=True)[:2]))[0]
 # PORTING.md's differential-test limits (default mode: the number of events within 1 %, at least
-# 95 % of them with the same picks, those within 1e-6 s and km; legacy mode: bit-identical, here
-# within the same 1e-6 for the run on seconds since 1970).
+# 95 % of them with the same picks, those within 1e-6 s and km; in legacy mode every event
+# has the same picks, and the same 1e-6 holds).
 for mode, x in association.items():
     legacy = mode.startswith("legacy")
     n = max(x["events"], x["oracle_events"])

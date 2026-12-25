@@ -66,10 +66,12 @@ result = dict(
     seis_only=int((m._merge == "left_only").sum()), oracle_only=int((m._merge == "right_only").sum()),
     same_station_phase_and_time=len(both),
     same_picks=same_picks, probability_tolerance=TOLERANCE,
+    same_probability=int((apart == 0).sum()),
     largest_probability_difference=float(apart.max()) if len(both) else None,
+    largest_relative_probability_difference=float((apart / both.probability_oracle).max()) if len(both) else None,
     by_station_and_phase_identical=bool(
         study.groupby(["station", "phase_hint"]).size().equals(oracle.groupby(["station", "phase_hint"]).size())),
-    verdict="within tolerance" if same_picks and (apart <= TOLERANCE).all() else "differs",
+    verdict="agrees within tolerance" if same_picks and (apart <= TOLERANCE).all() else "differs",
     torch_threads=torch.get_num_threads())
 (OUT / "oracle_seisbench.json").write_text(json.dumps(result, indent=2, default=float) + "\n")
 print(json.dumps(result, indent=2, default=float))
