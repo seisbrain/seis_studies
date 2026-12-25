@@ -8,6 +8,8 @@ of its stage, as seis's oracle tests run them:
   et al., 2012; not Lomax's own program), through `seis.test.reference.pick.filterpicker110`;
 - `Associators`: PyOcto 0.2.2 and seis's `octo.compat`, which has PyOcto's interface, on the same
   picks, stations, files of travel times and settings;
+- `double_precision`: an experiment, not an oracle: Hypoinverse with every real in double precision
+  (scripts/39_build_hyp2000_double.sh), to see which differences its single precision makes;
 - `ref_hypo.locate`: Hypoinverse 1.41 (hyp2000) on the same catalog, with `compare_locations` and the
   limits of seis's oracle test. Hypoinverse reads rounded files: `as_read` gives seis any of its
   inputs as they stand there. It puts the top of the model at the stations, and seis at the depths
@@ -19,14 +21,18 @@ Catalogs are seis's event tables throughout.
 from __future__ import annotations
 
 from pathlib import Path
+from unittest import mock
 import itertools
+import os
 
 import numpy as np
 import obspy
 import pandas as pd
 from obspy.geodetics import gps2dist_azimuth
 from seis import core, pick
+import seis.associate.octo as octo
 import seis.associate.octo.compat as compat
+import seis.associate.octo.core as octo_core
 import seis.io as sio
 import seis.locate.hypoinverse as hypo
 import seis.test.reference.hypoinverse as ref_hypo
@@ -54,6 +60,32 @@ LEGACY_GAP, FLIPS = 1.0, 0.02
 # seis's own pick times is compared on another input; the verdict is the one on every input as read.
 SEIS_TIMES = ("seis's own pick times, which Hypoinverse reads to 0.01 s from its phase cards: not the same "
               "input, so no verdict; the stage's verdict is that on every input as Hypoinverse read it")
+
+
+DOUBLE = Path(__file__).resolve().parents[1] / "build" / "hyp2000-double"
+
+
+def double_precision(catalog, stations, model):
+    """`ref_hypo.locate` with the build of hyp2000 in double precision."""
+    with mock.patch.dict(os.environ, SEIS_BIN_DIR=str(DOUBLE)):
+        return ref_hypo.locate(catalog, stations, model)
+
+
+def predictions_table(located):
+    """The rows of the study's predictions.csv, as its first script builds them."""
+    o = hypo.origin_table(located).query("preferred")
+    picks = located.picks
+    stations = (picks.network + "." + picks.station).groupby(picks.event_id).nunique()
+    return pd.DataFrame(dict(
+        event_id=o.event_id, new=o.depth_datum.notna(), stations=o.event_id.map(stations), time=o.time,
+        lat=o.latitude, lon=o.longitude, depth=o.depth / 1000, depth_error=o.depth_uncertainty / 1000,
+        datum=o.depth_datum, rms=o.standard_error, remark=o.remark.fillna("")))
+
+
+# What the study itself has, and why no verdict rests on it.
+STUDY_PLACES = "the study's own locations, layers from sea level, against hyp2000's, layers from the stations: not the same input"
+STUDY_EVENTS = ("the study's own association, on travel times of its own 1 km apart, against PyOcto's, on the shared files: "
+                "not the same input, so no verdict; the stage's verdict is that of octo.compat on the same files")
 
 
 def location_verdict(summary, legacy=False):
@@ -124,11 +156,11 @@ def compare_picks(table, a, b):
     x, y = (table[table.source == s].set_index([*NSLC, "time"]) for s in (a, b))
     both = x.merge(y, left_index=True, right_index=True, suffixes=("_a", "_b"), validate="1:1")
     uncertainty = (both.uncertainty_a - both.uncertainty_b).abs() / both.uncertainty_b
-    bands = ~np.isclose(both.period_a, both.period_b)
-    other = uncertainty > 1e-12
+    bands = both.period_a != both.period_b
+    other = both.uncertainty_a != both.uncertainty_b
     # filterpicker 1.1.0's uncertainty floor, a 20th of the band's period, twice seis's
     # (seis-pick PORTING.md, difference 4).
-    floor = np.isclose(both.uncertainty_b, both.period_b / 20)
+    floor = (both.uncertainty_b - both.period_b / 20).abs() < 1e-12
     return dict(**{a: len(x), b: len(y)}, same_sample=len(both), same_band=int((~bands).sum()),
                 same_uncertainty=int((~other).sum()),
                 other_uncertainty_same_band=int((other & ~bands).sum()),
@@ -184,8 +216,23 @@ class Associators:
             self.surface = {f"surface_{w}_velocity": float(surface[f"v{w}"]) / 1000 for w in "ps"}
             self.path = Path(workdir) / "table"
             compat.VelocityModel1D.create_model(steps, self.DELTA, reach, below, self.path)
-        self.settings = dict(limits, zlim=(top, bottom), time_before=float(np.hypot(reach, bottom) / rows.vs.min()),
+        self.settings = dict(limits, zlim=(top, bottom),
+                             time_before=self._time_before(inventory, model, depth_min=depth_min, depth_max=depth_max,
+                                                           min_picks=min_picks, min_p_picks=min_p_picks),
                              n_picks=min_picks, n_p_picks=min_p_picks, n_s_picks=0, n_p_and_s_picks=0)
+
+    def _time_before(self, *args, **settings):
+        """How far back `octo.associate` lets each slice of time reach (s) on the same input: it finds that
+        itself, from the longest travel time, and does not return it."""
+        found, original = [], octo_core._time_before
+
+        def spy(*a):
+            found.append(original(*a))
+            return found[-1]
+
+        with mock.patch.object(octo_core, "_time_before", spy):
+            octo.associate(self.picks, *args, **settings)
+        return found[0] + octo.SETTINGS["tolerance"]
 
     def _run(self, module, **mode):
         tables = getattr(module, self.kind)(self.path, 2.0, **self.surface)
@@ -295,15 +342,22 @@ def below_stations(catalog, stations, model):
 MODES = dict(default=below_stations, legacy=lambda *args: hypo.legacy.locate(*args).catalog)
 
 
+DOUBLED = "every input as read, legacy, against hyp2000 in double precision"
+
+
 def on_files(catalog, stations, model, theirs, workdir, runs):
     """Both modes of seis with hyp2000's inputs in `workdir` against its locations `theirs`: for each of
-    `runs` (name: the inputs as read) the summary, keyed "<name>, <mode>", and the rows of the events."""
+    `runs` (name: the inputs as read) the summary, keyed "<name>, <mode>", and the rows of the events; and
+    legacy mode on every input as read against hyp2000 in double precision (`DOUBLED`)."""
     out, rows = {}, []
     for name, inputs in runs.items():
         given = as_read(catalog, stations, model, workdir, inputs)
         for mode, locate in MODES.items():
             table, out[f"{name}, {mode}"] = compare_locations(locate(*given), theirs)
             rows.append(table.assign(mode=f"{mode}, {name}"))
+    given = as_read(catalog, stations, model, workdir)
+    table, out[DOUBLED] = compare_locations(MODES["legacy"](*given), double_precision(catalog, stations, model))
+    rows.append(table.assign(mode="legacy, every input as read, against hyp2000 in double precision"))
     return out, pd.concat(rows, ignore_index=True)
 
 
@@ -325,7 +379,8 @@ ORIGIN = ("horizontal", "depth", "time", "rms")  # an origin's quantities in HYP
 def header_trials(workdir, event, trials_dir):
     """hyp2000 and both modes of seis from the 81 header trials within one unit of the one that hyp2000 read
     in `workdir` for `event` (a row of the catalog): origin time 0.01 s, latitude and longitude
-    0.01 minute, depth 0.01 km, each -1, 0 and 1. A row for each trial. The files go to `trials_dir`."""
+    0.01 minute, depth 0.01 km, each -1, 0 and 1, and legacy mode against hyp2000 in double precision from
+    the same. A row for each trial. The files go to `trials_dir`."""
     read = hypo.io.read_inputs(Path(workdir) / "seis.sta", Path(workdir) / "seis.phs")
     model = sio.read_velocity_model(Path(workdir) / "seis_p.crh", s_source=Path(workdir) / "seis_s.crh")
     one = read["catalog"].select(str(event + 1))
@@ -350,19 +405,31 @@ def header_trials(workdir, event, trials_dir):
         out[f"{mode}_rms"], out[f"{mode}_model_depth"] = table.standard_error.to_numpy(), table.model_depth.to_numpy()
         for k in ORIGIN:
             out[f"{mode}_{k}_apart"] = apart[k].to_numpy()
+    doubled = double_precision(trials, read["stations"], model)
+    apart = compare_locations(found, doubled)[0].set_index("event_id").loc[ids]  # `found`: legacy mode's
+    for k in ORIGIN:
+        out[f"legacy_{k}_apart_from_double"] = apart[k].to_numpy()
     return out
+
+
+SINGLE = ("of hyp2000 in double precision with exact angle constants legacy mode is within them everywhere: "
+          "seis-hypoinverse PORTING.md, Single precision in the original")
 
 
 def summarize_trials(trials):
     """`header_trials` in summary: at how many of the trials each mode's origin is within the oracle test's
     tolerances of hyp2000's, and the RMS and depths each program ends with. Both read the same files, so
-    a trial where legacy mode, which reverts the documented deviations, is beyond them is not explained."""
+    a trial where legacy mode, which reverts the documented deviations, is beyond them is explained only if
+    it is within them of hyp2000 in double precision."""
     ok = {mode: np.logical_and.reduce([trials[f"{mode}_{k}_apart"] <= HYPO_TOLERANCE[k] for k in ORIGIN]) for mode in MODES}
     out = dict(trials=len(trials))
     for mode in MODES:
         out[mode] = dict(within_tolerances=int(ok[mode].sum()),
                          largest={k: float(trials[f"{mode}_{k}_apart"].max()) for k in ORIGIN})
     out["default_outside_where_legacy_is_within"] = int((~ok["default"] & ok["legacy"]).sum())
+    exact = np.logical_and.reduce([trials[f"legacy_{k}_apart_from_double"] <= HYPO_TOLERANCE[k] for k in ORIGIN])
+    out["legacy_against_double_precision"] = dict(
+        within_tolerances=int(exact.sum()), largest={k: float(trials[f"legacy_{k}_apart_from_double"].max()) for k in ORIGIN})
     out["ends"] = {who: dict(rms={str(k): int(n) for k, n in
                                   trials[f"{who}_rms"].map("{:.2f}".format).value_counts().sort_index().items()},
                              model_depth_km=[float(trials[f"{who}_model_depth"].min() / 1000),
@@ -372,6 +439,8 @@ def summarize_trials(trials):
         "agrees within tolerance" if ok["default"].all() and ok["legacy"].all() else
         "differs: documented deviation (the default mode is beyond the tolerances at some trials, and legacy mode, "
         "which reverts the deviations PORTING.md lists for it, at none)" if ok["legacy"].all() else
+        f"differs: documented deviation (legacy mode is beyond the tolerances at {int((~ok['legacy']).sum())} of the "
+        f"{len(trials)} and the default mode at {int((~ok['default']).sum())}; {SINGLE})" if exact.all() else
         f"differs: not explained (legacy mode is beyond the tolerances at {int((~ok['legacy']).sum())} of the "
         f"{len(trials)}, on files both programs read, and the default mode at {int((~ok['default']).sum())})")
     return out
@@ -381,7 +450,7 @@ def files_verdict(runs, mode):
     """The verdict of a location stage in one of seis's modes ("default" or "legacy") from its runs on
     hyp2000's inputs (`runs`, keyed "<inputs>, <mode>"): that on every input as hyp2000 read it, the only
     one in which both programs have the same input; and, beside it, on which of the sets of inputs the
-    mode is within the tolerances."""
+    mode is within the tolerances. In all of them the layers begin at the stations, as in hyp2000."""
     def ok(name, which):
         return not location_verdict(runs[f"{name}, {which}"], legacy=which == "legacy").startswith("differs")
 
@@ -389,10 +458,13 @@ def files_verdict(runs, mode):
     within = {name: ok(name, mode) for name in names}
     every = "every input as read"
     if within[every]:
-        verdict = "agrees within tolerance (on every input as hyp2000 read it)"
+        verdict = "agrees within tolerance (on every input as hyp2000 read it, layers from the stations)"
     elif ok(every, "legacy"):
-        verdict = ("differs: documented deviation (on every input as hyp2000 read it the default mode is beyond the "
+        verdict = ("differs: documented deviation (on every input as hyp2000 read it, layers from the stations, the default mode is beyond the "
                    "tolerances, and legacy mode, which reverts the deviations PORTING.md lists for it, is within them)")
+    elif not location_verdict(runs[DOUBLED], legacy=True).startswith("differs"):
+        verdict = ("differs: documented deviation (beyond the tolerances on every input as hyp2000 read it, legacy mode "
+                   f"too; {SINGLE})")
     else:
         verdict = "differs: not explained (beyond the tolerances on every input as hyp2000 read it, legacy mode too)"
     return dict(verdict=verdict, within_tolerances_on=within)

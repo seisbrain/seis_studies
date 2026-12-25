@@ -44,7 +44,6 @@
       "other_uncertainty_other_band": 0,
       "uncertainty_relative": 0.0
     },
-    "uncertainty_tolerance": 1e-12,
     "verdict": "differs: documented deviation (seis-pick PORTING.md, FilterPicker differences 1-5)",
     "legacy_verdict": "identical"
   },
@@ -79,11 +78,13 @@
       "same_picks": 6,
       "time": 0.504628317,
       "horizontal": 1129.622277191733,
-      "depth": 2875.0
+      "depth": 2875.0,
+      "input": "the study's own association, on travel times of its own 1 km apart, against PyOcto's, on the shared files: not the same input, so no verdict; the stage's verdict is that of octo.compat on the same files"
     },
     "stations": 14,
     "picks": 90,
-    "time_before": 51.020522045553086,
+    "time_before": 23.56978599321609,
+    "compared": "octo.compat with PyOcto, on the same files of travel times",
     "verdict": "identical"
   },
   "hypoinverse": {
@@ -308,7 +309,7 @@
       ],
       "weight_tolerance_differential_tests": 0.04,
       "weights_within_differential_tests": true,
-      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it, layers from the stations)",
       "within_tolerances_on": {
         "card times": true,
         "card times and header trial": true,
@@ -461,7 +462,7 @@
       ],
       "weight_tolerance_differential_tests": 0.02,
       "weights_within_differential_tests": false,
-      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it, layers from the stations)",
       "within_tolerances_on": {
         "card times": false,
         "card times and header trial": true,
@@ -516,14 +517,78 @@
       "origins_as_printed": 0,
       "arrivals": 46
     },
-    "depth_uncertainty_km": [
-      21.881841412676263,
-      22.49890169735046,
-      20.087989334923765,
-      14.932715842594702,
-      21.112556071747395,
-      12.232294767626916
-    ],
+    "study": {
+      "worst": {
+        "horizontal": 401.14733017632955,
+        "depth": 1084.4627769214585,
+        "time": 0.07070656,
+        "rms": 0.038734976088599216,
+        "gap": 2.1944426804880663,
+        "error": 2110.284157405298,
+        "residual": 0.10483397267213324,
+        "weight": 0.5358593450437298,
+        "distance": 437.4740318218566,
+        "azimuth": 2.9625707090584683,
+        "takeoff": 61.55964807279243
+      },
+      "tolerance": {
+        "horizontal": 50.0,
+        "depth": 100.0,
+        "time": 0.015,
+        "rms": 0.011,
+        "gap": 2.0,
+        "error": 30.0,
+        "residual": 0.025,
+        "weight": 0.01,
+        "distance": 100.0,
+        "azimuth": 1.5,
+        "takeoff": 2.0
+      },
+      "within": {
+        "horizontal": false,
+        "depth": false,
+        "time": false,
+        "rms": false,
+        "gap": false,
+        "error": false,
+        "residual": false,
+        "weight": false,
+        "distance": false,
+        "azimuth": false,
+        "takeoff": false
+      },
+      "flips": 24,
+      "weight_off_taper": 0.004042553191489384,
+      "origins_as_printed": 0,
+      "arrivals": 46,
+      "input": "the study's own locations, layers from sea level, against hyp2000's, layers from the stations: not the same input, so no verdict"
+    },
+    "depth_uncertainty_km": {
+      "study": {
+        "smi:local/seis/octo/event/c7ff8254c8632a41": 21.881841412676263,
+        "smi:local/seis/octo/event/a24f7d12b906e2b0": 22.49890169735046,
+        "smi:local/seis/octo/event/a8744af37f9a3d40": 20.087989334923765,
+        "smi:local/seis/octo/event/5eeb7cf8a599e99a": 14.932715842594702,
+        "smi:local/seis/octo/event/a1d8417ed34cab6d": 21.112556071747395,
+        "smi:local/seis/octo/event/f899d6829736dd1d": 12.232294767626916
+      },
+      "layers from the stations": {
+        "smi:local/seis/octo/event/a24f7d12b906e2b0": 22.131421405017967,
+        "smi:local/seis/octo/event/a1d8417ed34cab6d": 21.112555486017246,
+        "smi:local/seis/octo/event/c7ff8254c8632a41": 21.87988438936609,
+        "smi:local/seis/octo/event/a8744af37f9a3d40": 21.23519030750096,
+        "smi:local/seis/octo/event/f899d6829736dd1d": 12.914200401559798,
+        "smi:local/seis/octo/event/5eeb7cf8a599e99a": 18.062965670801997
+      },
+      "original": {
+        "smi:local/seis/octo/event/c7ff8254c8632a41": 21.84,
+        "smi:local/seis/octo/event/a24f7d12b906e2b0": 22.02,
+        "smi:local/seis/octo/event/a8744af37f9a3d40": 21.15,
+        "smi:local/seis/octo/event/5eeb7cf8a599e99a": 17.94,
+        "smi:local/seis/octo/event/a1d8417ed34cab6d": 21.26,
+        "smi:local/seis/octo/event/f899d6829736dd1d": 13.0
+      }
+    },
     "card_precision_spread": {
       "default": {
         "smi:local/seis/octo/event/5eeb7cf8a599e99a": {
@@ -1064,6 +1129,51 @@
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 6,
         "arrivals": 46
+      },
+      "every input as read, legacy, against hyp2000 in double precision": {
+        "worst": {
+          "horizontal": 10.265202276430873,
+          "depth": 4.8965310966938205,
+          "time": 0.004150271999999955,
+          "rms": 0.004928823939771565,
+          "gap": 0.0,
+          "error": 0.0,
+          "residual": 0.0041504165499580414,
+          "weight": 0.0047583779648695534,
+          "distance": 47.2124331824358,
+          "azimuth": 0.0,
+          "takeoff": 0.8239088366359226
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": true,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.004042553191489384,
+        "origins_as_printed": 6,
+        "arrivals": 46
       }
     },
     "header_trials": {
@@ -1087,6 +1197,15 @@
         }
       },
       "default_outside_where_legacy_is_within": 42,
+      "legacy_against_double_precision": {
+        "within_tolerances": 81,
+        "largest": {
+          "horizontal": 9.303004519432221,
+          "depth": 2.3657495685820606,
+          "time": 0.0044864000000000015,
+          "rms": 0.003377962678776547
+        }
+      },
       "ends": {
         "oracle": {
           "rms": {
@@ -1118,7 +1237,7 @@
           ]
         }
       },
-      "verdict": "differs: not explained (legacy mode is beyond the tolerances at 9 of the 81, on files both programs read, and the default mode at 48)"
+      "verdict": "differs: documented deviation (legacy mode is beyond the tolerances at 9 of the 81 and the default mode at 48; of hyp2000 in double precision with exact angle constants legacy mode is within them everywhere: seis-hypoinverse PORTING.md, Single precision in the original)"
     }
   },
   "end_to_end": {
@@ -1933,10 +2052,55 @@
         "weight_off_taper": 0.004042553191489384,
         "origins_as_printed": 5,
         "arrivals": 43
+      },
+      "every input as read, legacy, against hyp2000 in double precision": {
+        "worst": {
+          "horizontal": 9.469213903933515,
+          "depth": 4.957727082938732,
+          "time": 0.004934016,
+          "rms": 0.00438496043016548,
+          "gap": 0.0,
+          "error": 0.0,
+          "residual": 0.004934141107822643,
+          "weight": 0.004544118572518796,
+          "distance": 49.20531811697823,
+          "azimuth": 0.0,
+          "takeoff": 0.9938278581188769
+        },
+        "tolerance": {
+          "horizontal": 50.0,
+          "depth": 100.0,
+          "time": 0.015,
+          "rms": 0.011,
+          "gap": 2.0,
+          "error": 30.0,
+          "residual": 0.025,
+          "weight": 0.01,
+          "distance": 100.0,
+          "azimuth": 1.5,
+          "takeoff": 2.0
+        },
+        "within": {
+          "horizontal": true,
+          "depth": true,
+          "time": true,
+          "rms": true,
+          "gap": true,
+          "error": true,
+          "residual": true,
+          "weight": true,
+          "distance": true,
+          "azimuth": true,
+          "takeoff": true
+        },
+        "flips": 0,
+        "weight_off_taper": 0.004042553191489384,
+        "origins_as_printed": 6,
+        "arrivals": 43
       }
     },
     "legacy_chain_verdict": {
-      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it, layers from the stations)",
       "within_tolerances_on": {
         "card times": true,
         "card times and header trial": true,
@@ -1944,7 +2108,7 @@
       }
     },
     "legacy_chain_legacy_mode_verdict": {
-      "verdict": "agrees within tolerance (on every input as hyp2000 read it)",
+      "verdict": "agrees within tolerance (on every input as hyp2000 read it, layers from the stations)",
       "within_tolerances_on": {
         "card times": false,
         "card times and header trial": true,
@@ -2050,5 +2214,5 @@
     }
   },
   "verdict": "differs: documented deviation (picks)",
-  "moved_inputs_verdict": "differs: not explained (header_trials)"
+  "moved_inputs_verdict": "differs: documented deviation (header_trials)"
 }

@@ -7,10 +7,10 @@ These are the scripts, data sources and environment record of the case study at 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io] @ git+https://github.com/seisbrain/seis@e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" "obsplus==0.3.5" matplotlib
+   pip install "seis[io] @ git+https://github.com/seisbrain/seis@e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" "obsplus==0.3.5" "obspy==1.5.2" matplotlib
    ```
 
-2. Install and build the original programs the study compares seis with, its oracles. ObsPy 1.5.2 comes with seis. filterpicker 1.1.0 (M. Bagagli's Python reimplementation of FilterPicker) and PyOcto 0.2.2 come from PyPI (PyOcto's C++ core compiles on install), without the dependencies seis already has; PyOcto also needs pyproj 3.8.0, which seis does not install. Hypoinverse 1.41, `hyp2000`, is built from the seis sources at the same commit, which vendor it (this needs CMake, Ninja, gfortran and a C compiler; HypoDD is not needed here):
+2. Install and build the original programs the study compares seis with, its oracles. ObsPy 1.5.2 was installed in step 1. filterpicker 1.1.0 (M. Bagagli's Python reimplementation of FilterPicker) and PyOcto 0.2.2 come from PyPI (PyOcto's C++ core compiles on install), without the dependencies seis already has; PyOcto also needs pyproj 3.8.0, which seis does not install. Hypoinverse 1.41, `hyp2000`, is built from the seis sources at the same commit, which vendor it (this needs CMake, Ninja, make, gfortran, a C compiler and the internet; HypoDD is not needed here). `scripts/run_all.sh` also builds it in double precision, an experiment and no oracle, from `SEIS_SOURCE`:
 
    ```bash
    pip install --no-deps filterpicker==1.1.0 pyocto==0.2.2
@@ -19,7 +19,7 @@ These are the scripts, data sources and environment record of the case study at 
    git -C seis-src fetch -q origin e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c
    git -C seis-src checkout e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c
    SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
-   export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
+   export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin" SEIS_SOURCE="$PWD/seis-src"
    ```
 
 3. Run everything, from fetching the data to the figures, from this folder:
@@ -28,7 +28,7 @@ These are the scripts, data sources and environment record of the case study at 
    bash scripts/run_all.sh
    ```
 
-   It writes `results/`, `fig/` and a new `environment.json`; the oracle step stops with a message if `SEIS_BIN_DIR` is not set.
+   It writes `results/`, `fig/` and a new `environment.json`; the oracle step stops with a message if `SEIS_BIN_DIR` or `SEIS_SOURCE` is not set.
 
 ## Licences
 

@@ -189,8 +189,10 @@ rawm=pd.read_csv(OUT/"raw.csv")
 pd.DataFrame([dict(event_id=e,found=e in set(matches.reference),
     reviewed_stations=g.station.nunique(),stations_with_exact_record=g[g.exact_available].station.nunique(),
     filterpicker_matches=int(rawm[rawm.event_id==e].prediction.notna().sum()),
+    # (the event's window of records is 10 s before to 60 s after the origin)
+    triggered_stations=raw[raw.time.between(t-pd.Timedelta("10s"),t+pd.Timedelta("60s"))].station.nunique(),
     filterpicker_stations=" ".join(sorted(rawm[(rawm.event_id==e)&rawm.prediction.notna()].station.unique())))
-    for e,g in review.groupby("event_id",sort=False)]).to_csv(OUT/"events.csv",index=False)
+    for e,g in review.groupby("event_id",sort=False) for t in ref.time[ref.event_id==e]]).to_csv(OUT/"events.csv",index=False)
 errors_p=match_picks(assigned,"associated")
 exact=match_picks(assigned,"exact",True)
 save("score",dict(traces=len(spans),gaps=len(st.get_gaps()),all_catalog_picks=len(truth.picks),
