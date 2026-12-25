@@ -14,7 +14,6 @@ import seis
 import seis.io as sio
 import seis.associate.octo as octo
 import seis.locate.hypoinverse as hypo
-from seis.core import velocity
 
 STUDY = Path(__file__).resolve().parents[1]
 out = STUDY / "results"
@@ -179,17 +178,17 @@ start = perf_counter()
 events = octo.associate(
     picks,
     inv,
-    (6000.0, 6000.0 / 1.73),
-    depth_range=(0, 30000),
+    velocity_p=6000.0,
+    velocity_s=6000.0 / 1.73,
+    depth_max=30000,
     min_picks=8,
     min_p_picks=4,
     min_s_picks=2,
-    min_p_and_s_picks=2,
-)
+).catalog
 assoc = perf_counter()
 depth, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
-model = velocity.layered_model(depth, vp, vp / 1.73)
-located = hypo.locate(events, inv, model, use_catalog_trial=True)
+model = seis.LayeredModel(depth_min=depth, vp=vp, vs=vp / 1.73)
+located = hypo.locate(events, inv, model).catalog
 stop = perf_counter()
 
 
@@ -242,7 +241,7 @@ summary = dict(
         vp=6000,
         vp_vs=1.73,
         layer_steps_m=int(depth[1] - depth[0]),
-        minima=[8, 4, 2, 2],
+        minima=[8, 4, 2],
     ),
     paper_six_minutes=24,
     local=len(catalog),

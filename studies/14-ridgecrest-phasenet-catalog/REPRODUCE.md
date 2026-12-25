@@ -8,7 +8,7 @@ These are the scripts, data sources and environment record of the case study at 
    python3.14 -m venv .venv
    . .venv/bin/activate
    pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
-   pip install "seis[io,seisbench] @ git+https://github.com/seisbrain/seis@a7a89439b874649913c50de03e79bcd06cae4691" "seisbench==0.13.0" "pyocto==0.2.2" matplotlib
+   pip install "seis[io,obspy,seisbench] @ git+https://github.com/seisbrain/seis@a7a89439b874649913c50de03e79bcd06cae4691" "seisbench==0.13.0" "pyocto==0.2.2" matplotlib
    ```
 
    SeisBench is the oracle of the picks and PyOcto 0.2.2, the version seis's Octo ports, the oracle of the association.

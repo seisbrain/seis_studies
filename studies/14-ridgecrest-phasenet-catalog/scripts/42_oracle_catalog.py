@@ -11,16 +11,17 @@ Each stage's oracle gets the inputs seis's stage got (scripts/02_catalog.py):
    ids seis uses, NET.STA.LOC, in the order of their first pick), PyOcto's own transverse Mercator
    projection centred on them (get_crs), seis's search volume (the projected stations' extent and
    20 km, depth 0-30 km), the 0D model of 6,000 and 6,000/1.73 m/s with seis's default tolerance of
-   2 s, the study's minimum pick counts, and time_before computed as seis computes it (the longest S
+   2 s, the study's minimum pick counts (seis asks for no
+   station with both a P and an S pick, so PyOcto is told 0), and time_before computed as seis computes it (the longest S
    travel time from a 9 x 9 x 5 grid of the volume to a station, plus the tolerance). seis runs
-   again with legacy_pyocto=True, which reverts its deviations 1 and 2.
+   again with seis.associate.octo.legacy, which has PyOcto's errors.
 2. Location: Hypoinverse 1.41 (hyp2000) through seis.test.reference.hypoinverse, on seis's Octo
-   events, the inventory and the model, with use_catalog_trial=True. The study's model has 61
+   events, the inventory and the model. The study's model has 61
    layers and Hypoinverse holds 20, so the oracle is hyp2000 rebuilt with NLYR=64
    (scripts/41_build_hyp2000.sh); the reference wrapper's own 20-layer check is raised to match.
    The wrapper writes the model's velocities to 0.001 km/s, the picks to 0.01 s and the trial
    origins to 0.01 minutes and 0.01 s, as the original reads them. seis runs again with
-   legacy_hypoinverse141=True, and on the inputs exactly as the original read them.
+   seis.locate.hypoinverse.legacy, and on the inputs exactly as the original read them.
 3. The chain: SeisBench's picks (results/oracle_picks.csv, scripts/40_oracle_seisbench.py),
    PyOcto and the rebuilt hyp2000, scored as scripts/02_catalog.py scores seis's catalog.
 """
@@ -43,7 +44,6 @@ import seis
 import seis.associate.octo as octo
 import seis.io as sio
 import seis.locate.hypoinverse as hypo
-from seis.core import velocity
 from seis.test.reference import hypoinverse as reference_hypo
 from seis.test.reference import pyocto as reference_octo
 from seis.test.reference.hypoinverse import formats as hypo_formats
@@ -63,8 +63,8 @@ if pyocto is None:
 BASE = pd.Timestamp("2019-07-08")
 VP, VS, TOLERANCE, PAD = 6000.0, 6000.0 / 1.73, 2.0, 20000.0
 ZLIM = (0.0, 30000.0)
-COUNTS = dict(min_picks=8, min_p_picks=4, min_s_picks=2, min_p_and_s_picks=2)
-PYOCTO_COUNTS = {k.replace("min_", "n_"): v for k, v in COUNTS.items()}  # PyOcto's names
+COUNTS = dict(min_picks=8, min_p_picks=4, min_s_picks=2)
+PYOCTO_COUNTS = {k.replace("min_", "n_"): v for k, v in COUNTS.items()} | dict(n_p_and_s_picks=0)  # PyOcto's names
 warnings.simplefilter("ignore")
 
 
@@ -77,15 +77,16 @@ def save(name, value):
 picks = pd.read_csv(OUT / "picks.csv", keep_default_na=False, parse_dates=["time"])
 inv = seis.read_inventory(DATA / "stations.xml")
 depth, vp = np.loadtxt(STUDY / "data/hash/vz.socal").T * 1000
-model = velocity.layered_model(depth, vp, vp / 1.73)
+model = seis.LayeredModel(depth_min=depth, vp=vp, vs=vp / 1.73)
 
 
 def associate(table, legacy=False):
-    return octo.associate(table, inv, (VP, VS), depth_range=ZLIM, **COUNTS, legacy_pyocto=legacy)
+    program = octo.legacy if legacy else octo
+    return program.associate(table, inv, velocity_p=VP, velocity_s=VS, depth_min=ZLIM[0], depth_max=ZLIM[1], **COUNTS).catalog
 
 
 def locate(events, legacy=False):
-    return hypo.locate(events, inv, model, use_catalog_trial=True, legacy_hypoinverse141=legacy)
+    return (hypo.legacy if legacy else hypo).locate(events, inv, model).catalog
 
 
 def hour(table):
@@ -196,11 +197,11 @@ oracle_events, oracle_assignments, oracle_setup = run_pyocto(picks)
 theirs = oracle_groups(oracle_events, oracle_assignments)
 legacy_events = associate(picks, legacy=True)
 association = {}
-for mode, result in (("default", events), ("legacy_pyocto", legacy_events)):
+for mode, result in (("default", events), ("legacy", legacy_events)):
     summary, per_event = compare_groups(seis_groups(result, picks), theirs)
     association[mode] = summary
 # The same, with PyOcto given seconds since 1970: what float seconds since 1970 change.
-association["legacy_pyocto, PyOcto given seconds since 1970"] = compare_groups(
+association["legacy, PyOcto given seconds since 1970"] = compare_groups(
     seis_groups(legacy_events, picks), oracle_groups(*run_pyocto(picks, epoch=True)[:2]))[0]
 # PORTING.md's differential-test limits (default mode: the number of events within 1 %, at least
 # 95 % of them with the same picks, those within 1e-6 s and km; legacy mode: bit-identical, here
@@ -230,7 +231,7 @@ def run_hyp2000(catalog, workdir=None):
     hypo_formats.MAX_CRH_LAYERS = 64
     try:
         assert program_path("hyp2000").resolve().parent == HYP2000.resolve()
-        return reference_hypo.locate(catalog, inv, model, use_catalog_trial=True, workdir=workdir)
+        return reference_hypo.locate(catalog, inv, model, workdir=workdir)
     finally:
         os.environ["SEIS_BIN_DIR"], hypo_formats.MAX_CRH_LAYERS = saved
 
@@ -250,8 +251,9 @@ def origins(result, workdir=None):
                                    weighted_s=(w & a.phase.eq("S")).groupby(a.event_id).sum()))
     else:
         ids = events.events.event_id.to_numpy()
-        counts = pd.DataFrame([dict(event_id=ids[x.event_id - 1], weighted=x.n_phases, weighted_s=x.n_s)
-                               for x in hypo_formats.read_archive(Path(workdir) / "seis.arc")]).set_index("event_id")
+        x = hypo.io.read_archive(Path(workdir) / "seis.arc")
+        counts = pd.DataFrame(dict(weighted=x["header_n_weighted"], weighted_s=x["header_n_s_weighted"]),
+                              index=ids[x["header_event_id"] - 1])
     return o.assign(located=hy).join(counts.astype(float))
 
 
@@ -306,38 +308,30 @@ def compare_locations(x, y, legacy):
 
 
 def on_original_inputs(wd, legacy):
-    """seis on the station, phase and model files the original read (the reference wrapper's
-    command file: header trials, ZTR 5, MIN 4, ERR 0.1, SAL with the S model), as origins."""
-    data, _ = hypo.io.read_inputs(wd / "seis.sta", wd / "seis.phs", trials="header")
-    _, p_model = hypo.io.read_crh(wd / "seis_p.crh")
-    _, s_model = hypo.io.read_crh(wd / "seis_s.crh")
-    out = hypo.locate_arrays(**data, p_model=p_model, s_model=s_model, trial_depth=5000, min_picks=4,
-                             reading_error=0.1, legacy_hypoinverse141=legacy)
-    # n_weighted counts the final weights above 0.1, which origins() counts in seis's catalogs
-    above = np.add.reduceat((out["pick_weight"] > 0.1).astype(int), data["event_offsets"][:-1])
-    assert np.array_equal(above, out["n_weighted"])
-    # seis starts where hyp2000 started: the header's trials are its first iteration's hypocentres, as
-    # printed (0.01 minute, 0.01 km), and the models are the CRH files it read (velocities to 0.001 km/s)
-    first = first_iterations(wd)
-    k = np.array(sorted(first))
-    same = (np.isclose(data["trial_latitude"][k], [first[e][0] for e in k], rtol=0, atol=0.0051 / 60)
-            & np.isclose(data["trial_longitude"][k], [first[e][1] for e in k], rtol=0, atol=0.0051 / 60)
-            & np.isclose(data["trial_model_depth"][k] / 1000, [first[e][2] for e in k], rtol=0, atol=0.0051))
-    assert len(k) == len(events.events) and same.all()
-    return pd.DataFrame(dict(
-        time=pd.to_datetime(np.round(out["origin_time"] * 1e6).astype("int64"), unit="us"),
-        latitude=out["latitude"], longitude=out["longitude"], depth=out["depth"], standard_error=out["rms"],
-        weighted=out["n_weighted"].astype(float), weighted_s=out["n_s_weighted"].astype(float),
-        located=out["status"] == 0),
-        index=events.events.event_id.to_numpy())
+    """seis on the station, phase and model files the original read (velocities to 0.001 km/s, picks
+    to 0.01 s, trials to 0.01 minutes), as origins."""
+    files = hypo.io.read_inputs(wd / "seis.sta", wd / "seis.phs")
+    # seis starts where hyp2000 started: the file's trials are its first iteration's hypocentres, as
+    # printed (0.01 minute, 0.01 km)
+    first, trials = first_iterations(wd), hypo.io.read_archive(wd / "seis.phs")
+    first = np.array([first[e] for e in range(len(events.events))])
+    for k, (name, unit, half) in enumerate((("latitude", 1, 0.0051 / 60), ("longitude", 1, 0.0051 / 60), ("depth", 1000, 0.0051))):
+        assert np.allclose(trials[f"header_{name}"] / unit, first[:, k], rtol=0, atol=half), name
+    if legacy:
+        out = hypo.legacy.locate(**files, velocity_model=wd / "seis_p.crh", s_velocity_model=wd / "seis_s.crh")
+    else:
+        rounded = seis.LayeredModel(depth_min=depth, vp=vp.round(), vs=(vp / 1.73).round())
+        out = hypo.locate(**files, velocity_model=rounded)
+    result = origins(out.catalog)
+    return result.set_index(events.events.event_id.to_numpy()[result.index.astype(int) - 1])
 
 
 with tempfile.TemporaryDirectory() as tmp:
     oracle_located = run_hyp2000(events, workdir=tmp)
     theirs_o = origins(oracle_located, tmp)
-    runs = {"as run": origins(located), "legacy_hypoinverse141": origins(locate(events, legacy=True)),
+    runs = {"as run": origins(located), "legacy": origins(locate(events, legacy=True)),
             "on the original's inputs": on_original_inputs(Path(tmp), False),
-            "on the original's inputs, legacy_hypoinverse141": on_original_inputs(Path(tmp), True)}
+            "on the original's inputs, legacy": on_original_inputs(Path(tmp), True)}
     # the phase file's trials are the Octo origins, in the order of the events
     header = [x for x in (Path(tmp) / "seis.phs").read_text().splitlines() if x[:1].isdigit()]
     assert len(header) == len(events.events)
@@ -350,7 +344,7 @@ pd.concat(per_event).to_csv(OUT / "oracle_locations.csv")
 # Raising NLYR changes nothing else: on the model's top 20 layers, the build of seis's
 # scripts/build_reference.sh, the unchanged sources built by 41_ and the rebuild with NLYR=64 write
 # the same archive.
-top20 = model.iloc[:20]
+top20 = seis.LayeredModel(depth_min=depth[:20], vp=vp[:20], vs=vp[:20] / 1.73)
 
 
 def archive(binary_dir, catalog, short):
@@ -360,7 +354,7 @@ def archive(binary_dir, catalog, short):
         # the build in binary_dir, not the package's own bin, which the wrapper also searches
         assert program_path("hyp2000").resolve().parent == Path(binary_dir).resolve()
         with tempfile.TemporaryDirectory() as tmp:
-            reference_hypo.locate(catalog, inv, short, use_catalog_trial=True, workdir=tmp)
+            reference_hypo.locate(catalog, inv, short, workdir=tmp)
             return (Path(tmp) / "seis.arc").read_bytes()
     finally:
         os.environ["SEIS_BIN_DIR"] = saved
@@ -369,7 +363,7 @@ def archive(binary_dir, catalog, short):
 stock = Path(os.environ["SEIS_BIN_DIR"].split(os.pathsep)[0])
 builds = dict(build_reference_sh=stock, nlyr20=HYP2000.parent / "nlyr20", nlyr64=HYP2000)
 archives = {name: archive(d, events, top20) for name, d in builds.items()}
-location["setup"] = dict(model_layers=len(model), nlyr_stock=20, nlyr_rebuild=64,
+location["setup"] = dict(model_layers=len(depth), nlyr_stock=20, nlyr_rebuild=64,
                          print_precision=dict(model_km_s=0.001, picks_s=0.01, trial_minutes=0.01, trial_time_s=0.01))
 location["rebuild_check"] = dict(
     model="the study's model cut to its top 20 layers", builds=list(archives),
@@ -515,7 +509,7 @@ def verdicts(s):
 
 accepted = {x["criterion"]: x for x in json.loads((OUT / "acceptance.json").read_text())}
 mine_v, theirs_v = verdicts(chain_scores["seis"]), verdicts(chain_scores["oracles"])
-picks_identical = json.loads((OUT / "oracle_seisbench.json").read_text())["verdict"] == "identical"
+same_picks = json.loads((OUT / "oracle_seisbench.json").read_text())["same_picks"]
 chain_scores["acceptance"] = []
 for criterion, row in accepted.items():
     if criterion in mine_v:  # seis's verdicts recomputed here are acceptance.json's
@@ -523,10 +517,10 @@ for criterion, row in accepted.items():
         assert (limit, met) == (row["limit"], row["verdict"] == "met"), criterion
         limit, observed, met = theirs_v[criterion]
         basis = "scored on the chain's catalog"
-    else:  # the pick criteria: the chain's picks are SeisBench's, identical to seis's
-        assert picks_identical and criterion in {"SCSN pick recall", "SCSN median |Δt|", "OSF pick recall",
+    else:  # the pick criteria: the chain's picks are SeisBench's, which are seis's
+        assert same_picks and criterion in {"SCSN pick recall", "SCSN median |Δt|", "OSF pick recall",
                                                  "OSF median |Δt|"}, criterion
-        observed, met, basis = row["observed"], row["verdict"] == "met", "the picks are identical"
+        observed, met, basis = row["observed"], row["verdict"] == "met", "the picks are the same"
     chain_scores["acceptance"].append(dict(criterion=criterion, limit=row["limit"], seis=row["observed"],
                                            seis_verdict=row["verdict"], oracles=observed,
                                            oracles_verdict="met" if met else "missed", basis=basis))
