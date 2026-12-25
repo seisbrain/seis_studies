@@ -12,14 +12,14 @@ from seis import surface
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 from published import against, blank, published, scatter, tidy  # noqa: E402
-from utah import MEASURED, OUT, PERIODS, STATIONS, song  # noqa: E402
+from utah import MEASURED, OUT, PERIODS, SONG, STATIONS  # noqa: E402
 
 LIMITS = {  # written down before the first run, for the year, the defaults and periods of 20 pairs or more
     "median_difference": 0.5, "share_within_1": 0.68, "share_within_2": 0.90, "share_a_cycle_off": 0.02,
 }
 theirs = published()
 # How good the model is that the cycles are counted with: that of Song et al. (1996)
-model = surface.dispersion(song(), PERIODS).query("velocity_type == 'phase'").set_index("period").velocity
+model = surface.dispersion(SONG, PERIODS).query("velocity_type == 'phase'").set_index("period").velocity
 expected = against(theirs[["pair", "period", "distance"]].assign(velocity=theirs.period.map(model)), theirs)
 ours = pd.read_csv(MEASURED / "velocities.csv").query("velocity_type == 'phase'")
 
