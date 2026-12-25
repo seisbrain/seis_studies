@@ -17,7 +17,6 @@ import seis.io as sio
 import seis.waveform as wf
 import seis.locate.growclust as grow
 import seis.locate.hypodd as hdd
-from seis.core import velocity
 
 STUDY = Path(__file__).resolve().parents[1]
 out = STUDY / "results"
@@ -48,8 +47,8 @@ catalog = sio.read_events(data / "events.xml")
 inv = seis.read_inventory(data / "stations.xml")
 st = seis.spool(data / "waveforms.mseed")
 vp = np.array([3400, 5900, 6400, 7500, 7900])
-model = velocity.layered_model(
-    np.array([0, 1400, 15500, 25400, 42000]) - 1500, vp, vp / 1.74
+model = seis.LayeredModel(
+    depth_min=np.array([0, 1400, 15500, 25400, 42000]) - 1500, vp=vp, vs=vp / 1.74
 )
 ct = locate.catalog_differential_times(catalog)
 info = dict(
@@ -59,7 +58,7 @@ info = dict(
         window=[-0.25, 1.0],
         lag=0.3,
         threshold=0.7,
-        layer_tops_m=model.depth.tolist(),
+        layer_tops_m=model.to_frame()["depth_min"].tolist(),
         vp=vp.tolist(),
         vpvs=1.74,
         scale=111.19,
@@ -82,9 +81,9 @@ for phase, components in [("P", "Z"), ("S", "NE")]:
     subset = filtered.select(channel=f"*[{components}]")
     cuts = wf.trim_to(subset, catalog, phase=phase, **window)
     groups = defaultdict(list)
-    # In time order: the correlation of two equally long windows depends on which comes first.
+    # In time order
     for cut in sorted(cuts, key=lambda cut: cut.get_array("time")[0]):
-        groups[cut.get_array("seed_id")[0].as_py()].append(cut)
+        groups[cut.get_array("seed_id")[0]].append(cut)
     for channel, traces in sorted(groups.items()):
         if len(traces) < 2:
             continue
@@ -123,9 +122,8 @@ gc = grow.relocate(
     model,
     differential_times=pd.concat([ct, cc], ignore_index=True),
     fill_cc=0.0,
-    min_cc=threshold,
-    vp_vs_ratio=1.74,
-)
+    min_good_cc=threshold,
+).catalog
 mid = perf_counter()
 dd = hdd.relocate(
     catalog,
@@ -133,7 +131,7 @@ dd = hdd.relocate(
     model,
     differential_times=pd.concat([ph, cc], ignore_index=True),
     solver="lsqr",
-)
+).catalog
 end = perf_counter()
 
 pang = pd.read_csv(data / "pang2020/magna.txt", sep=r"\s+", skiprows=12).set_index(
@@ -186,12 +184,8 @@ for name, table, elapsed in [
 ]:
     o = origins(table).loc[ids]
     x = position(o.longitude, o.latitude, o.depth / 1000)
-    used = (
-        o.method_id.str.lower().str.endswith(name.lower())
-        if name != "UUSS"
-        else pd.Series(True, index=ids)
-    )
-
+    # An event that was not relocated keeps its origin, without a cluster.
+    used = o.cluster.notna() | (name == "UUSS")
     mask = used.to_numpy()
     scores[name] = dict(
         **metrics(x[mask], truth[mask]),
