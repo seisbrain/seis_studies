@@ -1,6 +1,6 @@
 ---
 title: "Southern Alaska: NonLinLoc sample"
-finding: "seis reproduces NonLinLoc's Alaska sample, and pins the same five peaks at the top of the grid."
+finding: "seis reproduces NonLinLoc's Alaska sample, and puts the same five peaks within 1.1 km of the top of the grid."
 subtitle: "NonLinLoc sample: the 2018 Mw 7.1 Anchorage earthquake and six of its aftershocks, 30 November 2018"
 description: "NonLinLoc's own southern Alaska sample relocated with seis: maximum-likelihood hypocentres against the original's output, and a check for solutions stuck at the search ceiling."
 region: "Southern Alaska, USA"
@@ -21,7 +21,7 @@ An Alaska analyst reviewing uncertain aftershock depths wants to reproduce NonLi
 
 - **Agreement.** All seven events located, and all seven agree with the original within 2 km horizontally, 3 km vertically and 0.5 s. The largest differences are in block 7: 0.21 km in depth and 0.006 s in origin time.
 - **Boundary.** Five of the seven reference peaks lie within 1.1 km of the grid top at −5 km (depths −4.9 to −4.0 km, above sea level), and seis puts the same five there. Only blocks 1 and 4 are deep (44.9 and 36.7 km).
-- **Acceptance.** 4 of 4 limits met. The five shallow solutions agree with the original but are not resolved depths: both programs find the peak at the edge of the search.
+- **Acceptance.** 4 of 4 limits met. The five shallow solutions agree with the original but are not resolved depths: both programs find the peak near the edge of the search.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: NonLinLoc 7.1.07 — differs: documented deviation
@@ -48,7 +48,7 @@ NonLinLoc's `nlloc_sample`: the control file `run/nlloc_sample.in`, the observat
 
 : Acceptance ([`results/acceptance.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/acceptance.json)).
 
-seis skipped 73 of 274 picks: 64 because the path exceeds the grid (`PickSkippedWarning`), 9 because the station has no grid (`MissingStationWarning`) ([`results/dropped.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/dropped.csv)). Five of the nine are NP040_D0, the first station observed in five blocks: the observations spell it `NP040_D0`, the station list `NP_8040_D0`. The other four (`NP_AMJG1`, `NP0521`, `NP_AHOU1`, `NP_ABBK1`) are not in the station list at all. The study keeps the supplied spellings.
+seis skipped 73 of 274 picks: 64 because the station's travel-time grid does not cover the whole search volume (`PickSkippedWarning`), 9 because the station has no grid (`MissingStationWarning`) ([`results/dropped.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/07-southern-alaska-nonlinloc/results/dropped.csv)). Five of the nine are NP040_D0, the first station observed in five blocks: the observations spell it `NP040_D0`, the station list `NP_8040_D0`. The other four (`NP_AMJG1`, `NP0521`, `NP_AHOU1`, `NP_ABBK1`) are not in the station list at all. The study keeps the supplied spellings.
 
 ![Maximum-likelihood depths of seis and the original for each observation block; the shading covers the first 3 km below the grid top.](fig/peaks.png){#fig-peaks fig-alt="The NonLinLoc peaks overlap the archive positions at this scale. Five of seven are close to the grid top and only two are deep."}
 
@@ -66,18 +66,18 @@ Against the original run here, the study's table is unchanged (its locations equ
 
 **Picks.** The original uses, in each block, exactly the picks seis uses (matched by station and time): it too leaves out the 73 picks seis drops, at stations without a travel-time grid and at those whose 2D grid does not reach across the search volume.
 
-**Travel times.** Grid2Time's 80 2D grids (401 × 106 nodes each) and seis's agree to 1.04e-5 of 1 + *t* on average and 2.1e-3 at most (5.2 ms, station AV_AUSB), within the study's tolerances (3.5e-3 and 1.3e-4 of 1 + *t*, those of an earlier oracle test of seis). seis's Podvin-Lecomte solver implements Grid2Time's method without translating it, and differs from it in documented ways (`PORTING.md`, "Podvin-Lecomte finite differences" and deliberate difference 1, [link](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-nonlinloc/PORTING.md)).
+**Travel times.** Grid2Time's 80 2D grids (401 × 106 nodes each) and seis's agree to 1.04e-5 of 1 + *t* on average and 2.1e-3 at most (station AV_AUSB), and by at most 5.2 ms, within the study's tolerances (3.5e-3 and 1.3e-4 of 1 + *t*, those of an earlier oracle test of seis). seis's Podvin-Lecomte solver implements Grid2Time's method without translating it, and differs from it in documented ways (`PORTING.md`, "Podvin-Lecomte finite differences" and deliberate difference 1, [link](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-nonlinloc/PORTING.md)).
 
-**Locations on Grid2Time's grids.** `nll.locate` on the grid files Grid2Time wrote, with the same picks and control, finds the original's hypocentres within 0.4 mm in depth and the printed 0.05 m in epicentre, its origin times within 0.5 µs, its RMS within 1e-6 s and its residuals within 0.05 ms, the criteria of seis's test `test_locations_with_the_original_files_match_the_hyp_files` (1 m, 1 ms, 2 ms). So seis's locator reproduces NLLoc, and block 7's 205 m comes from the travel times alone. That block's peak lies 0.5 to 0.7 km below the grid top on a nearly flat likelihood: the original's own depth uncertainty there is 2.3 km (one standard deviation of its pdf samples), so times a few milliseconds apart move the peak by a tenth of it.
+**Locations on Grid2Time's grids.** `nll.locate` on the grid files Grid2Time wrote, with the same picks and control, finds the original's hypocentres within 0.4 mm in depth and the printed 0.05 m in epicentre, its origin times within 0.5 µs, its RMS within 1e-6 s and its residuals within 0.05 ms, the criteria of seis's test `test_locations_with_the_original_files_match_the_hyp_files` (1 m, 1 ms, 2 ms). So seis's locator reproduces NLLoc, and block 7's 205 m comes from the travel times alone. That block's peak lies 0.5 km (original) and 0.7 km (seis) below the grid top; the 0.2 km between them is 9 % of the original's own depth uncertainty there, 2.3 km (one standard deviation of its pdf samples).
 
-**Seeds.** Run with seeds 1, 2 and 3 instead of the sample's 54321, the original and seis each find the same maximum-likelihood hypocentres and origin times to the last digit: the oct-tree's random samples change only the scatter and its statistics, which the study does not use.
+**Seeds.** Run with seeds 1, 2 and 3 instead of the sample's 54321, the original and seis each find the same maximum-likelihood hypocentres and origin times to the last digit: the oct-tree's random samples change only the scatter and its statistics, such as the depth uncertainties given here, which are those of the sample's seed.
 
-![The study's figure from the original run here: maximum-likelihood depths per observation block, the original's with one standard deviation of its pdf samples, and seis's on its own grids and on Grid2Time's.](fig/oracle_peaks.png){#fig-oracle-peaks fig-alt="Depths of seven blocks, axis from 50 km down to minus 7 km. Blocks 1 and 4 near 45 and 37 km, the other five at the grid top near minus 4 to minus 5 km; the original's points, seis's on its own grids and seis's on Grid2Time's grids coincide, except a small offset at block 7. The original's error bars span several kilometres, from 2.3 km at block 7 to 20 km at block 6."}
+![The study's figure from the original run here: maximum-likelihood depths per observation block, the original's with one standard deviation of its pdf samples, and seis's on its own grids and on Grid2Time's.](fig/oracle_peaks.png){#fig-oracle-peaks fig-alt="Depths of seven blocks, with an axis from minus 7 km at the top to 52 km at the bottom. Blocks 1 and 4 near 45 and 37 km, the other five near the grid top at minus 4 to minus 5 km; the original's points, seis's on its own grids and seis's on Grid2Time's grids coincide, except a small offset at block 7. The original's error bars span several kilometres, from 2.3 km at block 7 to 20 km at block 6."}
 :::
 
 ## 3. Interpretation
 
-The port reproduces the original to within a fraction of a grid cell. The more useful answer for the analyst is that five of the six aftershocks have their probability peak at the top of the search grid, above sea level, in both programs. These are boundary solutions, not shallow events: agreement between two implementations does not make a depth resolved, and these five should be flagged rather than interpreted.
+The port reproduces the original to within a fraction of a grid cell. The more useful answer for the analyst is that five of the six aftershocks have their probability peak within 1.1 km of the top of the search grid, above sea level, in both programs. These solutions do not show that the events are shallow: agreement between two implementations does not make a depth resolved, and these five should be flagged rather than interpreted.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: NonLinLoc 7.1.07 — differs: documented deviation
@@ -96,6 +96,6 @@ No bugs.
 
 ### Friction
 
-- A solution can agree with a reference and still sit at the search ceiling; a distance-to-boundary column beside the status would flag these without re-deriving the grid limits.
+- A solution can agree with a reference and still sit near the top of the search. seis says so in the origin's comment; the distance itself, given here, has to be computed from the grid's limits.
 
 {{< study-footer >}}
