@@ -1,6 +1,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""The picks of every run made into events, by both associators; the events of PhaseNet and Octo
+"""The picks of every run made into events, by both associators, and those of STA/LTA by Octo with
+more picks asked of an event, too; the events of PhaseNet and Octo
 located by Hypoinverse, with the times as picked and with the true ones. Stops if the hour without
 noise does not give the larger events back.
 
@@ -31,7 +32,6 @@ picks = pd.read_parquet(RESULTS / "picks.parquet")
 truth = pd.read_parquet(RESULTS / "arrivals.parquet")
 
 
-
 def at_true_arrivals(events, rows, matched):
     """`events` with the picks of the event's own arrivals at their true times; the others stay."""
     p = events.picks[["event_id", "resource_id", "time"]].merge(rows[["event_id", "event"]], on="event_id", how="left")
@@ -53,7 +53,7 @@ for (hour, draw, picker), p in picks.groupby(["hour", "draw", "picker"], sort=Fa
     p = p.drop(columns=["hour", "draw", "picker"])
     matched = matching.match_picks(p, arrivals)
     moved = shifted(p, np.random.default_rng([case.SEED, 20, draw]))
-    for associator, run in chains.ASSOCIATORS.items():
+    for associator, run in (chains.ASSOCIATORS | (chains.STRICTER if picker == "STA/LTA" else {})).items():
         start = time.perf_counter()
         events = run(p)
         spent[associator] = spent.get(associator, 0) + time.perf_counter() - start

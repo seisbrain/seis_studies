@@ -109,7 +109,7 @@ def pickers(hour, waves):
 
 def same_as_studied(ours, studied, picker):
     kept = studied[studied.picker == picker]
-    columns = [c for c in (*KEY, "strength", "probability", "uncertainty") if c in ours]
+    columns = [*KEY, *(c for c in ("strength", "probability", "uncertainty") if kept[c].notna().any())]  # what this picker states
     pd.testing.assert_frame_equal(ours[columns].reset_index(drop=True), kept[columns].reset_index(drop=True), check_dtype=False, check_exact=True)
 
 
@@ -143,8 +143,8 @@ def score(events, matched, name):
     return {f"{name}found": len(set(own) - {""}), f"{name}false": own.count("")}
 
 
-def of_octo(picks):
-    """seis's events and PyOcto's, on what seis passes to its core."""
+def of_octo(picks, run):
+    """seis's events and PyOcto's, on what seis passes to its core in `run`."""
     core, eikonal, got = octo_core._octo.associate, octo_core.eikonal_table, {}
 
     def table(*args, **options):
@@ -160,7 +160,7 @@ def of_octo(picks):
         return got["ours"]
 
     with mock.patch.object(octo_core, "eikonal_table", table), mock.patch.object(octo_core._octo, "associate", both):
-        studied = chains.ASSOCIATORS["Octo"](picks)
+        studied = run(picks)
     return studied, *(pd.DataFrame(dict(picks=sets(o["event"], got["picks"][o["pick"]]).to_numpy(), time=o["time"], x=o["x"], y=o["y"], depth=o["depth"]))
                  for o in (events_of(got["ours"]), got["theirs"]))
 
@@ -240,10 +240,11 @@ def associators(hour, arrivals):
         matched = matching.match_picks(p, arrivals)
         true = pd.Series(matched.event.to_numpy(), index=texts(matched))
         true = true[~true.index.duplicated()]  # both horizontals at the same time: the same arrival
-        events, ours, theirs = of_octo(p)
-        of_study(hour, picker, "Octo", events, matched)
-        yield dict(hour=hour, picker=picker, associator="Octo", mode="as the study ran it",
-                   **compared(ours, theirs, ["picks"], OCTO), **score(ours, true, ""), **score(theirs, true, "original_"))
+        for associator, run in (dict(Octo=chains.ASSOCIATORS["Octo"]) | (chains.STRICTER if picker == "STA/LTA" else {})).items():
+            events, ours, theirs = of_octo(p, run)
+            of_study(hour, picker, associator, events, matched)
+            yield dict(hour=hour, picker=picker, associator=associator, mode="as the study ran it",
+                       **compared(ours, theirs, ["picks"], OCTO), **score(ours, true, ""), **score(theirs, true, "original_"))
         events, studied, legacy, theirs = of_real(p)
         of_study(hour, picker, "REAL", events, matched)
         yield dict(hour=hour, picker=picker, associator="REAL", mode="as the study ran it", **compared(studied, theirs, ["picks"], {}),

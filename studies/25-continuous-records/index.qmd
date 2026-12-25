@@ -1,6 +1,6 @@
 ---
 title: "Synthetic: continuous records to a catalog"
-finding: "PhaseNet with Octo finds 98 % of the events of Mw 1.5 to 2 in a quiet hour, and makes one false event in ten hours. Classic pickers find fewer, and up to 13 false ones an hour."
+finding: "PhaseNet with Octo finds 98 % of the events of Mw 1.5 to 2 in a quiet hour, and makes three false events in ten hours. STA/LTA with Octo's defaults finds half as many events of all sizes, and makes 59 false ones an hour."
 subtitle: "Made-up earthquakes in a quiet and in a busy hour"
 description: "Which of four pickers and two associators make a catalog of continuous records, from which magnitude on it is complete, and how many of its events never happened."
 region: "A made-up network"
@@ -9,25 +9,26 @@ synthetic: true
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`7b33ba5`](https://github.com/seisbrain/seis/commit/7b33ba50f331f06ae796c0f90014bcf1226708f7) on 24 December 2026, and is shown as it came out. What it met in seis is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`e56d6aa`](https://github.com/seisbrain/seis/commit/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c) on 25 December 2026, and is shown as it came out. What it met in seis is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/25-continuous-records/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/25-continuous-records/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/data/SOURCE.md).
 
-**The picker decides: with PhaseNet or EQTransformer nearly every event of the catalog is real, with STA/LTA and Octo about one in two in the quiet hour and one in five in the busy one.** The order of the pickers in the quiet hour stays the same with half and with twice the energy of the scattered waves.
+**The picker decides: with PhaseNet or EQTransformer more than nine in ten events of the catalog are real, with STA/LTA and Octo's defaults one in five in the quiet hour and one in 44 in the busy one.** A picker with so many false picks needs a higher `min_picks` than Octo's default of 8: with 10, Octo makes 21 false events an hour in place of 59 in the quiet hour, 23 in place of 95 in the busy one, and finds nearly as many true ones. Most events are false even then. The order of the pickers in the quiet hour stays the same with half and with twice the energy of the scattered waves.
 
 | Picker | Associator | Quiet hour: found of 400 | False an hour | Busy hour: found of 2,000 | False an hour |
 |---|---|---|---|---|---|
-| PhaseNet | Octo | 261 | 0.1 | 119 | 0.5 |
-| PhaseNet | REAL | 253 | 0 | 121 | 0.2 |
-| EQTransformer | Octo | 245 | 0.2 | 82 | 0.4 |
-| EQTransformer | REAL | 224 | 0.1 | 86 | 0.1 |
-| FilterPicker | Octo | 214 | 3.3 | 88 | 2.4 |
-| FilterPicker | REAL | 204 | 0.2 | 71 | 0.3 |
-| STA/LTA | Octo | 133 | 13.3 | 25 | 9.3 |
-| STA/LTA | REAL | 133 | 3.0 | 13 | 3.1 |
+| PhaseNet | Octo | 274 | 0.3 | 148 | 1.1 |
+| PhaseNet | REAL | 269 | 0 | 131 | 0.4 |
+| EQTransformer | Octo | 251 | 0.2 | 97 | 1.0 |
+| EQTransformer | REAL | 250 | 0.1 | 88 | 0.3 |
+| FilterPicker | Octo | 227 | 4.7 | 119 | 4.0 |
+| FilterPicker | REAL | 228 | 1.1 | 97 | 0.6 |
+| STA/LTA | Octo | 133 | 59.3 | 22 | 95.1 |
+| STA/LTA | Octo, `min_picks=10` | 128 | 21.3 | 21 | 23.0 |
+| STA/LTA | REAL | 169 | 11.9 | 24 | 16.2 |
 
-: Ten draws of each hour, seis's defaults but for the options named in section 1. The busy hour has 200 events, most of them far too small to be seen ([`results/chains.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/chains.csv)). {#tbl-top}
+: Ten draws of each hour, seis's defaults but for the options named in section 1 and the row that says otherwise. The busy hour has 200 events, most of them far too small to be seen ([`results/chains.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/chains.csv)). {#tbl-top}
 
 This is one made-up network, with noise halfway between quiet and loud: the magnitudes are its own, not a rule for others.
 
@@ -37,17 +38,18 @@ You have continuous records and want a catalog. Which picker and which associato
 
 ## Summary
 
-- **Complete from Mw 1.5** with PhaseNet and Octo, in both hours: from there on at least 90 % of the events of every half unit of magnitude are found. Of those of Mw 1 to 1.5 it finds 64 % in the quiet hour and 47 % in the busy one, and below Mw 1 next to none.
+- **Complete from Mw 1.5** with PhaseNet and Octo, in both hours: from there on at least 90 % of the events of every half unit of magnitude are found. Of those of Mw 1 to 1.5 it finds 78 % in the quiet hour and 62 % in the busy one, and below Mw 1 few.
 - **PhaseNet finds more events than EQTransformer** with either associator and in both hours, and picks more precisely. EQTransformer makes fewer false picks, which hardly shows in the catalogs.
-- **The classic pickers miss large events with Octo:** FilterPicker 15 % and STA/LTA 43 % of those of Mw 3 to 3.5 in the quiet hour. With REAL it is 2 and 5 %.
-- **Octo or REAL:** with a learned picker they differ little. With a classic one REAL makes far fewer false events.
-- **Associating shifted picks shows too few false events, not their number:** on average fewer than there are wherever there are any, for FilterPicker with Octo 0.2 an hour where 3.3 are false.
-- **Hypoinverse's stated errors are too small here:** the epicentre lies within them in 17 and 26 % of the events, and it does so no more often with the true arrival times.
+- **The classic pickers miss large events with Octo:** FilterPicker 13 % and STA/LTA 47 % of those of Mw 3 to 3.5 in the quiet hour. With REAL it is 0 and 3 %.
+- **For STA/LTA raise `min_picks` above Octo's default,** the only one of Octo's minima tried that a user of `octo.associate` can set. Its picks are nearly all false, and eight of them come together by chance all the time: with Octo's defaults 82 % of the events are false in the quiet hour and 98 % in the busy one. With `min_picks=10` it is still 62 and 91 %. More than 10 was not tried. A minimum of 3 stations with both P and S, which PyOcto has and `octo.associate` does not, brings about the same with 8 picks: 205 and 231 false events in the ten hours of each kind instead of 593 and 951, and 134 and 28 true ones instead of 133 and 22. That was tried outside the scripts, on the same picks, by setting it in the compiled core.
+- **Octo or REAL:** with a learned picker they differ little in the quiet hour. In the busy one Octo finds 10 to 13 % more events and makes more false ones, about 1 an hour in place of 0.3 to 0.4. With a classic picker REAL makes far fewer false events.
+- **Associating shifted picks does not give the number of false events:** for FilterPicker with Octo it shows 0.4 an hour in the busy hour, where 4.0 are false, and for PhaseNet with Octo 1.3 in the quiet one, where 0.3 are.
+- **Hypoinverse's stated errors are too small here:** the epicentre lies within them in 17 and 22 % of the events, and hardly more often with the true arrival times.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: seven original programs — differs: documented deviation
 
-On the first of the ten draws of both hours, in picks, events, places and times ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/scripts/40_oracles.py)). PhaseNet, EQTransformer and STA/LTA give the picks of SeisBench and ObsPy. seis's legacy modes give those of FilterPicker 1.1.0 and the events of PyOcto and REAL. As the study ran them, FilterPicker and REAL differ by their documented deviations, and Octo in one event of 157. Hypoinverse differs by more than its tolerances in the place, time or RMS of 4 of 42 events, and in the stated errors of 5. Which and why is in the sections below. Not compared: the other draws, and the shifted picks.
+On the first of the ten draws of both hours, in picks, events, places and times ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/scripts/40_oracles.py)). PhaseNet, EQTransformer and STA/LTA give the picks of SeisBench and ObsPy. seis's legacy modes give those of FilterPicker 1.1.0 and the events of REAL and PyOcto. As the study ran them, FilterPicker differs by its documented deviations, Octo in 13 of 295 events (with `min_picks=10` in 5 of 63) and REAL in 4 of 169. Hypoinverse differs by more than its tolerances in the place, time or RMS of 6 of 44 events, and in the stated errors of 6. Which and why is in the sections below. Not compared: the other draws, and the shifted picks.
 :::
 
 ## 1. Data
@@ -64,9 +66,11 @@ On the first of the ten draws of both hours, in picks, events, places and times 
 
 **What the user has** is the right velocities, and seis's defaults but for three things:
 
-- FilterPicker and STA/LTA take S from the horizontals (`phases`), as they pick only P by default and both associators need S picks by default;
+- FilterPicker and STA/LTA take S from the horizontals (`phases`), as they pick only P by default;
 - REAL gets the velocities of the layer of the events for its windows (`vp0`, `vs0`);
 - REAL's grid reaches 30 km from the station of the pick it starts from (`search_radius`), which also sets its spacing.
+
+Both associators take 8 picks for an event by default, at least 3 of them P and none that has to be S. For STA/LTA, whose picks are mostly false, Octo ran a second time with `min_picks=10`.
 
 **What counts as found?** A pick belongs to the nearest true arrival of its phase at its station, if that is within 0.5 s; else it is false. Of several picks of one arrival only the nearest counts as found, and the others are not called false. A true event is found when more than half of the picks of an event in the catalog belong to it. An event of the catalog for which no true one has that many is false.
 
@@ -82,11 +86,11 @@ The left column was written before the run of the study. A try had been seen: 42
 |---|---|
 | The learned pickers make far fewer false picks than FilterPicker and STA/LTA; EQTransformer finds fewer true ones than PhaseNet. | **Right.** |
 | FilterPicker finds the most P waves, its S picks are poor, and with Octo it gives the most false events. | **Wrong:** PhaseNet finds the most P waves, and STA/LTA gives the most false events. FilterPicker finds the most S waves, with many false S picks. |
-| Octo finds more events than REAL, most of all in the busy hour. | **Half right:** in the quiet hour, except with STA/LTA. In the busy hour REAL finds a few more with the learned pickers. |
+| Octo finds more events than REAL, most of all in the busy hour. | **Half right:** in the busy hour, except with STA/LTA. In the quiet hour they find about as many, and REAL more with STA/LTA. |
 | 90 % of the events are found from about Mw 1 on in the quiet hour, and from half a unit more in the busy one. | **Wrong:** from Mw 1.5 on with PhaseNet and Octo, in both. |
 | Of the picks to which a learned picker gives a probability of 0.5, not half are true. | (Meant: fewer than half.) **Wrong but for PhaseNet's P picks:** of those with 0.45 to 0.55, 38 and 29 % are true. Of the others it is 67 to 85 %. |
 | Half or twice the scattered waves change how much each picker finds, not which finds most. | **Right,** in the quiet hour, the only one tried. |
-| The picks of each station shifted by a random time and associated again give at least as many events as the catalog has false ones, and not more than some three times as many: the shifted picks of real earthquakes are chance picks too. | **Wrong:** in no combination do they give more on average, and with FilterPicker and Octo far fewer. |
+| The picks of each station shifted by a random time and associated again give at least as many events as the catalog has false ones, and not more than some three times as many: the shifted picks of real earthquakes are chance picks too. | **Wrong:** they give fewer in most combinations, and four to five times as many for the learned pickers with Octo in the quiet hour. |
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — a comparison with expectations, not a computation
@@ -115,19 +119,19 @@ The numbers are those of the sections below, whose callouts compare them with ot
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SeisBench, ObsPy, FilterPicker — differs: documented deviation
 
-On the first draw of both hours ([`results/oracle_picks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/oracle_picks.csv)). SeisBench 0.13.0 with the same weights gives the same 1,191 picks of PhaseNet and 884 of EQTransformer, with probabilities within 1e-5 (tolerance 5e-5). ObsPy 1.5.2 gives the same 5,751 picks of STA/LTA.
+On the first draw of both hours ([`results/oracle_picks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/oracle_picks.csv)). SeisBench 0.13.0 with the same weights gives the same 1,191 picks of PhaseNet and 884 of EQTransformer, with probabilities within 1e-5 (tolerance 5e-5). ObsPy 1.5.2 gives the same 5,746 picks of STA/LTA.
 
-FilterPicker 1.1.0 gives 2,524 picks and seis 3,469, of which 2,062 are the same. The legacy mode gives all 2,524 exactly, so the rest comes from the deviations it takes back ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-pick/PORTING.md)).
+FilterPicker 1.1.0 gives 2,524 picks and seis 3,469, of which 2,062 are the same. The legacy mode gives all 2,524 exactly, so the rest comes from the deviations it takes back ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-pick/PORTING.md)).
 :::
 
 ## 4. Events
 
-![Share of the events found, by true magnitude, for each picker and associator. The dashed line is 90 %.](fig/found.png){#fig-found fig-alt="Four panels, Octo and REAL in the quiet and the busy hour. Next to nothing is found below Mw 1. With PhaseNet the share is 47 to 70 % at Mw 1 to 1.5 and 81 to 98 % at 1.5 to 2; EQTransformer and FilterPicker follow, and STA/LTA is last nearly everywhere. With Octo FilterPicker and STA/LTA lose events again at the largest magnitudes."}
+![Share of the events found, by true magnitude, for each picker and associator. The dashed line is 90 %.](fig/found.png){#fig-found fig-alt="Four panels, Octo and REAL in the quiet and the busy hour. Of the events below Mw 1 no picker finds more than 10 %. With PhaseNet the share is 53 to 78 % at Mw 1 to 1.5 and 92 to 100 % at 1.5 to 2; EQTransformer and FilterPicker follow, and STA/LTA is last nearly everywhere. With Octo FilterPicker and STA/LTA lose events again at the largest magnitudes."}
 
 - **The largest events of the busy hour are few:** 12 of Mw 2 to 2.5 and 4 above, in all ten draws ([`results/events_by_size.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/events_by_size.csv)).
-- **What are the false events made of?** Not of noise alone. A look outside the scripts at those of Octo: with FilterPicker half of their picks or more are arrivals of true events, right or taken for the other phase, and most others lie in the waves of an event. With STA/LTA 45 % of the picks in the quiet hour and 76 % in the busy one lie elsewhere, in the noise.
-- **Splitting** an event into two, or joining two into one (at least five picks of a second earthquake), hardly happens: once in ten hours at most in any combination.
-- **Without any noise** the learned pickers with Octo find all 40 events of a quiet hour and no false one. FilterPicker and STA/LTA then make more false events with Octo than with noise, 15 and 30 in the one hour tried: earthquakes alone are enough to make them.
+- **What are the false events made of?** A look outside the scripts at those of Octo. With FilterPicker 63 to 70 % of their picks are arrivals of true events, right or taken for the other phase, and most others come within 30 s after one: these events are made of earthquakes. With STA/LTA and the defaults 70 % of the picks come from neither: these are made mostly of noise.
+- **Splitting** an event into two, or joining two into one (at least five picks of a second earthquake), hardly happens: twice in ten hours at most in any combination.
+- **Without any noise** the learned pickers find all 40 events of a quiet hour and no false one, with either associator. FilterPicker and STA/LTA then make 22 and 35 false events with Octo in the one hour tried, and 6 and 27 with REAL: earthquakes alone are enough to make them.
 
 ### A check that needs no truth
 
@@ -135,27 +139,28 @@ Shift the picks of each station by a random time, and associate again. What come
 
 | Picker | Associator | Quiet hour: false | From shifted picks | Busy hour: false | From shifted picks |
 |---|---|---|---|---|---|
-| PhaseNet | Octo | 0.1 | 0 | 0.5 | 0 |
-| PhaseNet | REAL | 0 | 0 | 0.2 | 0 |
-| EQTransformer | Octo | 0.2 | 0 | 0.4 | 0 |
-| EQTransformer | REAL | 0.1 | 0 | 0.1 | 0 |
-| FilterPicker | Octo | 3.3 | 0.2 | 2.4 | 0 |
-| FilterPicker | REAL | 0.2 | 0.1 | 0.3 | 0 |
-| STA/LTA | Octo | 13.3 | 2.7 | 9.3 | 8.1 |
-| STA/LTA | REAL | 3.0 | 1.5 | 3.1 | 2.6 |
+| PhaseNet | Octo | 0.3 | 1.3 | 1.1 | 0 |
+| PhaseNet | REAL | 0 | 0 | 0.4 | 0 |
+| EQTransformer | Octo | 0.2 | 1.0 | 1.0 | 0 |
+| EQTransformer | REAL | 0.1 | 0 | 0.3 | 0 |
+| FilterPicker | Octo | 4.7 | 2.8 | 4.0 | 0.4 |
+| FilterPicker | REAL | 1.1 | 0.3 | 0.6 | 0 |
+| STA/LTA | Octo | 59.3 | 47.5 | 95.1 | 94.2 |
+| STA/LTA | Octo, `min_picks=10` | 21.3 | 5.1 | 23.0 | 19.9 |
+| STA/LTA | REAL | 11.9 | 5.6 | 16.2 | 15.2 |
 
-: Events an hour, means of ten draws. In no combination are there more from the shifted picks; at least as many as the false ones were expected. In single draws it can be the other way round: in 11 of 160 the shifted picks give more ([`results/shifted.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/shifted.csv), `shifted_more_draws` in [`results/chains.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/chains.csv)). {#tbl-shifted}
+: Events an hour, means of ten draws. At least as many from the shifted picks as there are false ones were expected. Where there are false events, that holds on average only for the learned pickers with Octo in the quiet hour, where both are few. In single draws the shifted picks give more in 30 of 180 ([`results/shifted.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/shifted.csv), `shifted_more_draws` in [`results/chains.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/chains.csv)). {#tbl-shifted}
 
-It comes near the truth only where the false events are made of noise: STA/LTA in the busy hour. The picks that one real event leaves at several stations belong together, and the shift takes them apart. So false events made of them do not come back. That is the likely reason; it was not tested.
+It comes near the truth where the false events are made of noise: STA/LTA in the busy hour. For the learned pickers with Octo in the quiet hour it shows too many, elsewhere too few wherever there are any. The picks that one real event leaves at several stations belong together, and the shift takes them apart. So false events made of them do not come back. That is the likely reason; it was not tested.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: PyOcto 0.2.2 and REAL — differs: documented deviation
 
 The same picks of the first draw of both hours, given to the originals ([`results/oracle_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/oracle_events.csv)).
 
-**Octo:** 156 of 157 events have the same picks, times and places as PyOcto's. The other one, from FilterPicker's picks in the busy hour, has 12 picks in seis and 10 in PyOcto, 8 of them the same (looked up outside the scripts). In legacy mode, also outside the scripts, seis gives all 17 of PyOcto's events for these picks. So the difference comes from what that mode takes back: the original at times skips a group of picks that it has not tried, and sums its misfit in another way ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-octo/PORTING.md), deviations 1 and 2).
+**Octo:** PyOcto got what seis gives to its own core: the table of travel times, the volume and the minima of picks, which are not PyOcto's defaults. So this compares the search, not the two programs as they come. seis makes 295 events and PyOcto 288, and 282 have the same picks, times and places. The others are of the classic pickers' picks, all but three of STA/LTA's. For STA/LTA with `min_picks=10` it is 63 events, 61 and 58. In legacy mode, outside the scripts, seis gives all of PyOcto's events with the same picks, 288 and 61. So the difference comes from what that mode takes back: the original at times skips a group of picks that it has not tried, and sums its misfit in another way ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-octo/PORTING.md), deviations 1 and 2).
 
-**REAL:** in legacy mode, on REAL's files, seis gives the same 107 events as REAL, with the same picks, times and places as printed. As the study ran it, seis gives 120, of which 69 have the same picks. It finds 113 true events and makes 7 false ones, REAL 103 and 4. Only the picks were compared here. The differences come from the deviations that the legacy mode takes back, REAL's reading of its table of travel times one row off among them, or from the rounding of its files; which does how much was not tried ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-real/PORTING.md)).
+**REAL:** in legacy mode, on REAL's files, seis gives the same 170 events as REAL, with the same picks, times and places as printed. As the study ran it, seis gives 169, of which 165 have the same picks. Both find 133 true events; seis makes 36 false ones, REAL 37. Only the picks were compared here. The two had tables of travel times made alike, but not the same one. So the differences come from that, from the deviations that the legacy mode takes back, or from the rounding of REAL's files; which does how much was not tried ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-real/PORTING.md)).
 :::
 
 ## 5. Places
@@ -164,25 +169,25 @@ The events of PhaseNet and Octo, located by Hypoinverse with the right velocitie
 
 | Hour | Times | Epicentre off by | Depth off by | Epicentre within its stated error | Depth |
 |---|---|---|---|---|---|
-| Quiet | as picked | 0.52 km (1.0) | 0.79 km (3.0) | 17 % | 64 % |
-| Quiet | true | 0.48 km (0.91) | 0.72 km (3.0) | 16 % | 63 % |
-| Busy | as picked | 0.51 km (1.6) | 1.1 km (3.3) | 26 % | 49 % |
-| Busy | true | 0.49 km (1.5) | 1.1 km (3.0) | 26 % | 52 % |
+| Quiet | as picked | 0.54 km (1.1) | 0.81 km (3.0) | 17 % | 64 % |
+| Quiet | true | 0.49 km (1.1) | 0.76 km (3.0) | 16 % | 61 % |
+| Busy | as picked | 0.58 km (2.1) | 1.3 km (3.7) | 22 % | 52 % |
+| Busy | true | 0.62 km (2.4) | 1.1 km (3.5) | 22 % | 53 % |
 
-: The median, and in brackets what the worst tenth exceeds, for 261 and 119 events ([`results/accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/accuracy.csv), [`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/coverage.csv)). "True" puts the event's own picks at the true arrival times, which include the stations' delays. Picks that are not the event's stay as they are. {#tbl-places}
+: The median, and in brackets what the worst tenth exceeds, for 274 and 148 events ([`results/accuracy.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/accuracy.csv), [`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/coverage.csv)). "True" puts the event's own picks at the true arrival times, which include the stations' delays. Picks that are not the event's stay as they are. {#tbl-places}
 
-- **The picker's errors in time matter little for the median error:** with the true times the places are hardly better. What is left are the stations' delays, wrong picks in the event, and the few stations that have a small event.
-- **The stated errors are too small.** The epicentre's is Hypoinverse's `horizontal_uncertainty`, the farthest that one standard error reaches sideways. It would have to be 1.9 to 2.5 times as large to hold 68 % of the epicentres. Hypoinverse knows nothing of the delays.
-- **Depths come out too shallow,** on average by 0.8 to 0.9 km with the picked times and 0.5 to 0.6 km with the true ones.
+- **The picker's errors in time matter little for the median error:** with the true times the epicentres are 0.05 km better in the quiet hour and none better in the busy one. What is left are the stations' delays, wrong picks in the event, and the few stations that have a small event.
+- **The stated errors are too small.** The epicentre's is Hypoinverse's `horizontal_uncertainty`, the farthest that one standard error reaches sideways. It would have to be 2.2 to 2.5 times as large to hold 68 % of the epicentres. Hypoinverse knows nothing of the delays.
+- **Depths come out too shallow,** on average by 0.9 km with the picked times and 0.5 km with the true ones.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: Hypoinverse 1.41 — differs: documented deviation
 
-The 42 events of the first draw of both hours ([`results/oracle_locations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/oracle_locations.csv)). As the study ran it, 38 are within the tolerances of seis's own tests (100 m, 0.015 s, RMS 0.006 s), and the other four up to 0.27 km in epicentre and 5.4 km in depth away: by the rounding of the original's files or the deviations that the legacy mode takes back ([PORTING.md](https://github.com/seisbrain/seis/blob/7b33ba50f331f06ae796c0f90014bcf1226708f7/crates/seis-hypoinverse/PORTING.md)).
+The 44 events of the first draw of both hours ([`results/oracle_locations.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/25-continuous-records/results/oracle_locations.csv)). As the study ran it, 38 are within the tolerances of seis's own tests (100 m, 0.015 s, RMS 0.006 s), and the other six up to 1.1 km in epicentre and 5.7 km in depth away: by the rounding of the original's files or the deviations that the legacy mode takes back ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-hypoinverse/PORTING.md)).
 
-The stated errors of 37 agree within 15 m plus 3 %. Of the others the stated depth errors differ most, by up to 50 km, for events whose depth is hardly known.
+The stated errors of 38 agree within 15 m plus 3 %. Of the others the stated depth errors differ most, by up to 48 km, for events whose depth is hardly known.
 
-In legacy mode, on the original's files, the stated errors of all 42 agree, and 41 are within the tighter tolerances of that mode (50 m in epicentre, 100 m in depth, 0.010 s). The other one is 0.15 km away in both. That is the original's single precision: against a build of it in double precision (by study 01's script, tried outside the scripts here) all 42 agree within 14 m and 10 m.
+In legacy mode, on the original's files, 43 are within the tighter tolerances of that mode (50 m in epicentre, 100 m in depth, 0.010 s), and the stated errors of 43 agree. The other one is 0.16 km away in epicentre and 1.4 km in depth. That is the original's single precision: against a build of it in double precision (by study 01's script, tried outside the scripts here) all 44 agree within 11 m and 5 m, and so do the stated errors.
 :::
 
 ## 6. What to choose when
@@ -192,11 +197,11 @@ From this study's numbers alone, for a network like this one:
 | When | Then |
 |---|---|
 | You have three-component records | Take PhaseNet with Octo or REAL. |
-| You want no false events | A learned picker with REAL made 1 or 2 in ten hours at most. |
-| You must take a classic picker | Take REAL, not Octo with its defaults, and expect false events with STA/LTA all the same. |
-| You want to know how many events are false | Shifting the picks and associating again tells too few on average. A small number proves nothing. |
+| You want no false events | A learned picker with REAL made none or 1 in ten quiet hours (2 at most with other scattered waves) and 3 or 4 in ten busy ones. |
+| You must take a classic picker | Take REAL. If you use STA/LTA with Octo, raise `min_picks` above its default. With STA/LTA expect more false events than true ones in a busy hour all the same. |
+| You want to know how many events are false | Shifting the picks and associating again does not tell. A small number proves nothing. A large one, as for STA/LTA with Octo, came with many false events. |
 | You filter picks by probability | Do not read 0.5 as "every other one is true". |
-| You use Hypoinverse's stated errors | Double them if the stations have delays you do not know: about twice the stated error held 68 % of the epicentres here. |
+| You use Hypoinverse's stated errors | Take them as too small if the stations have delays you do not know. Here 68 % of the epicentres were within 2.2 to 2.5 times the stated error, and 68 % of the depths within 1.2 to 1.6 times. That is no factor for other networks. |
 
 What this does not show: wrong velocities, other settings of the pickers and associators than those of section 1, single-component stations, and larger networks.
 
@@ -223,7 +228,7 @@ No bugs.
 
 ### Friction
 
-- The defaults of the classic pickers and of the associators do not fit together: the first pick only P, the second need S.
+- Octo's default of 8 picks does not fit `trigger` with S picks from the horizontals: nearly all events of a busy hour are false. The only hint is a warning on events at the edges of the search, which it says may be false.
 - `phases` of the classic pickers names what each component is taken for. It reads as if they could tell S from P.
 
 {{< study-footer >}}

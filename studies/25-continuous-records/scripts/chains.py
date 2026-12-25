@@ -24,3 +24,6 @@ ASSOCIATORS = {
     "REAL": lambda picks: real.associate(picks, case.station_table(), case.velocity_model(), search_radius=case.SEARCH_RADIUS,
                                          settings=dict(vp0=case.VP, vs0=case.VS)).catalog,
 }
+
+#: One more, for the picker with the most false picks: Octo with more picks asked of an event than its default of 8.
+STRICTER = {"Octo, min_picks=10": lambda picks: octo.associate(picks, case.station_table(), case.velocity_model(), min_picks=10).catalog}

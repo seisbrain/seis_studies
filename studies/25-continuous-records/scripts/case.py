@@ -93,7 +93,7 @@ def noise_level(f):
 
 
 # --- What the user has, and gives to the programs --------------------------------------------------
-#: FilterPicker and STA/LTA pick only P by default, and both associators need S by default.
+#: FilterPicker and STA/LTA pick only P by default.
 PHASES = {"Z": "P", "N": "S", "E": "S"}
 #: REAL searches around the station of a P pick: no event is farther from its nearest station.
 SEARCH_RADIUS = 30_000.0  # m
