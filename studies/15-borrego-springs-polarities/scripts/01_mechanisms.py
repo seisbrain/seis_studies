@@ -1,7 +1,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""Blind the analyst labels, measure first motions with each pick's own uncertainty and with
-seis's default of 0.01 s for all, and compare HASH on both."""
+"""Take the network's first motions off, measure them anew with each pick's own uncertainty and with
+seis's default (0.01 s, or one sample if that is longer), and compare HASH on both."""
 
 import json
 from pathlib import Path
@@ -49,53 +49,63 @@ assert all(
 p = t.picks.query("phase_hint=='P'").copy()
 truth = p.polarity.copy()
 p = p.drop(columns="polarity")
-measured = pick.polarity(spool, p, pick_uncertainty="own")
-assert measured.resource_id.equals(p.resource_id)
+default = pick.polarity(spool, p)  # 0.01 s, or one sample if that is longer
+own = pick.polarity(spool, p, pick_uncertainty="own")  # each pick's own
 keys = ["network", "station", "location", "channel"]
-audit = measured[keys + ["time", "polarity", "p_up", "p_down"]].copy()
+audit = default[keys + ["time"]].copy()
 audit["event"] = p.event_id.str.split("=").str[-1]
-audit["analyst"] = truth
+audit["catalog"] = truth
+audit["evaluation_mode"] = p.evaluation_mode
 audit["id"] = audit[keys].agg(".".join, axis=1)
 inventory_ids = set(core.channel_table(inv)[keys].agg(".".join, axis=1))
 audit["metadata"] = audit.id.isin(inventory_ids)
 audit["waveform"] = audit.id.isin(spool.get_channels().seed_id)
-audit.to_csv(out / "polarity.csv", index=False)
 audit[~audit.metadata].to_csv(out / "missing.csv", index=False)
 known = truth.isin(["positive", "negative"])
-automatic = measured.polarity.isin(["positive", "negative"])
 stats = dict(
     channel_epochs=len(channels),
     reversals=0,
     missing=int((~audit.metadata).sum()),
     missing_ids=audit[~audit.metadata].id.unique().tolist(),
-    analyst=truth.value_counts().to_dict(),
-    automatic_labels=measured.polarity.fillna("unmeasured").value_counts().to_dict(),
-    added=int((~known & automatic).sum()),
-)
-# Change only onset-time uncertainty. Keep every analyst pick time and the Pugh threshold.
-probe = pick.polarity(spool, p)
-assert probe.resource_id.equals(p.resource_id)
-audit[["polarity", "p_up", "p_down"]] = probe[["polarity", "p_up", "p_down"]]
-audit.to_csv(out / "polarity_after_warning.csv", index=False)
-decided = probe.polarity.isin(["positive", "negative"])
-stats["after_warning"] = dict(
-    measured=probe.p_up.count(),
-    sigma=0.01,
-    decided=decided.sum(),
-    added=(decided & ~known).sum(),
-    joint=(decided & known).sum(),
-    agree=(decided & known & probe.polarity.eq(truth)).sum(),
-)
-stats["coverage"] = dict(
     picks=len(p),
-    measured=measured.p_up.count(),
-    automatic=automatic.sum(),
+    catalog=truth.value_counts().to_dict(),
+    own_uncertainty_median=p.uncertainty.median(),
 )
-after = " (after the warning)"
-scenarios = [("", measured.polarity, automatic), (after, probe.polarity, decided)]
+suffix_own = " (own uncertainties)"
+scenarios = []
+for name, suffix, table in [
+    ("default", "", default),
+    ("own_uncertainty", suffix_own, own),
+]:
+    assert table.resource_id.equals(p.resource_id)
+    columns = ["polarity", "p_up", "p_down"]
+    file = "polarity" if name == "default" else f"polarity_{name}"
+    audit.assign(**table[columns]).to_csv(out / f"{file}.csv", index=False)
+    decided = table.polarity.isin(["positive", "negative"])
+    stats["polarity_" + name] = dict(
+        measured=table.p_up.count(),
+        decided=decided.sum(),
+        added=(decided & ~known).sum(),
+        joint=(decided & known).sum(),
+        agree=(decided & known & table.polarity.eq(truth)).sum(),
+    )
+    scenarios.append((name.replace("_", " "), suffix, table.polarity, decided))
+# Decided picks by the uncertainty that the network gives them.
+by_uncertainty = dict(picks=p.uncertainty.notna(), catalog=known)
+by_uncertainty |= {name.replace(" ", "_"): ok for name, _, _, ok in scenarios}
+pd.DataFrame(by_uncertainty).groupby(p.uncertainty).sum().to_csv(
+    out / "by_uncertainty.csv"
+)
+# The network's picks are of its analysts ("manual") and of its automatic picker.
+by_mode = dict(picks=p.evaluation_mode.notna(), catalog=known)
+for name, _, labels, valid in scenarios:
+    name = name.replace(" ", "_")
+    by_mode |= {f"{name}_joint": known & valid}
+    by_mode |= {f"{name}_agree": known & valid & labels.eq(truth)}
+pd.DataFrame(by_mode).groupby(p.evaluation_mode).sum().to_csv(out / "by_mode.csv")
 agreement = []
 for channel in ["HHZ", "EHZ", "HNZ", "all", "BHZ"]:
-    for suffix, labels, valid in scenarios:
+    for scenario, suffix, labels, valid in scenarios:
         mask = (
             pd.Series(True, index=p.index)
             if channel == "all"
@@ -107,7 +117,7 @@ for channel in ["HHZ", "EHZ", "HNZ", "all", "BHZ"]:
         agreement.append(
             dict(
                 channel=channel,
-                scenario="after warning" if suffix else "default",
+                scenario=scenario,
                 joint=n,
                 agree=agree,
                 rate=agree / n if n else None,
@@ -172,12 +182,12 @@ options = dict(
 angles = pd.DataFrame(index=ref.index)
 for name, suffix, labels in [
     ("control", "", truth),
-    ("automatic", "", measured.polarity),
-    ("automatic", after, probe.polarity),
-    ("restricted", "", measured.polarity.where(known, "undecidable")),
-    ("restricted", after, probe.polarity.where(known, "undecidable")),
+    ("automatic", "", default.polarity),
+    ("automatic", suffix_own, own.polarity),
+    ("restricted", "", default.polarity.where(known, "undecidable")),
+    ("restricted", suffix_own, own.polarity.where(known, "undecidable")),
 ]:
-    key = name + "_after_warning" if suffix else name
+    key = name + "_own_uncertainty" if suffix else name
     picks = t.picks.copy()
     picks.loc[p.index, "polarity"] = labels
     cat = hash.focal_mechanisms(t.replace(picks=picks), inv, model, **options).catalog
@@ -220,7 +230,7 @@ for name, suffix, labels in [
 for name, med, count in [("control", 25, 30), ("automatic", 35, 25)]:
     variants = [("", stats[name])]
     if name == "automatic":
-        variants.append((after, stats["automatic_after_warning"]))
+        variants.append((suffix_own, stats["automatic_own_uncertainty"]))
     for suffix, s in variants:
         check(
             name + " median" + suffix,
@@ -237,12 +247,16 @@ for name, med, count in [("control", 25, 30), ("automatic", 35, 25)]:
             s["within"] >= count,
             "Events in range",
         )
-for suffix, key in [("", "automatic"), (after, "automatic_after_warning")]:
+for suffix, key in [("", "automatic"), (suffix_own, "automatic_own_uncertainty")]:
     diff = stats[key]["median"] - stats["control"]["median"]
     check(
         "Median increase" + suffix, "≤10°", diff, diff <= 10, "Automatic minus control"
     )
 angles.to_csv(fig / "rotations.csv", index=False)
+# The default's mechanisms on the events that the picks' own uncertainties give one for, too.
+stats["automatic"]["median_same_events"] = angles.automatic[
+    angles.automatic_own_uncertainty.notna()
+].median()
 stats["catalog_with_ratios"] = int((ref.ratios > 0).sum())
 stats["sensitivity_check"] = dict(dip=-90, negative=0)
 stats["settings"] = options | dict(vp_vs=1.73)

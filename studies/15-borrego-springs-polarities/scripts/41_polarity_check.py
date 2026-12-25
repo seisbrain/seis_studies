@@ -6,8 +6,8 @@ seis's pick.polarity implements the Bayesian method of Pugh et al. (2016) from t
 equations, with no code of any implementation, and seis has no oracle for it (seis's About the
 pickers note, "First-motion polarity", and crates/seis-pick/PORTING.md). This script evaluates the equations as that note and pick.polarity's
 docstring state them, in numpy, on the records as ObsPy reads them, for every pick seis measured in
-the study's two runs (the picks' own uncertainties, and the default of 0.01 s), and compares p_up
-and the decisions with results/polarity.csv and results/polarity_after_warning.csv.
+the study's two runs (seis's default of 0.01 s, and the picks' own uncertainties), and compares p_up
+and the decisions with results/polarity.csv and results/polarity_own_uncertainty.csv.
 
 The equations, for a pick at time tau with standard deviation s (the pick's uncertainty, else the
 mean of its lower and upper ones, else 0.01 s; at least one sample), with the defaults pick_offset 0,
@@ -104,7 +104,7 @@ def p_up(pk, sigma_t):
 
 
 rows, checks = [], {}
-for name, sigma in (("polarity", None), ("polarity_after_warning", 0.01)):
+for name, sigma in (("polarity", DEFAULT_SIGMA), ("polarity_own_uncertainty", None)):
     seis = pd.read_csv(OUT / f"{name}.csv", keep_default_na=False, na_values=[""])
     assert len(seis) == len(picks)
     assert (seis.station.to_numpy() == [pk.waveform_id.station_code for pk in picks]).all()
