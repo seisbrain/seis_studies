@@ -39,7 +39,8 @@ from synthetic import errors  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
 RESULTS = STUDY / "results"
-#: Of seis's oracle tests (tests/oracle_tests): the epicentre and depth (m), origin time and RMS (s).
+#: The epicentre and depth (m), origin time and RMS (s). Hypoinverse: the limits of seis's oracle tests (tests/oracle_tests).
+#: NonLinLoc: the study's limits, rounded from those of these tests.
 TOLERANCE = {"hypoinverse": (50.0, 100.0, 0.015, 0.011), "nonlinloc": (0.085, 24.15, 0.0053, 0.0018)}
 WAVES_TOLERANCE = 1e-6  # of the largest motion, as in study 29; the files are rounded to 32 bits
 
@@ -91,10 +92,21 @@ def rows(out, ids=None):
 
 
 def effective_start(model, asked):
-    """Where seis starts (m): 500 m below a layer top within 200 m of the depth asked for, else there
-    (PORTING.md, "A free trial depth near a layer top starts below it"; for a last layer, as here)."""
-    near = [top for top in model.depth_min if top > 0 and abs(top - asked) <= 200]
-    return max(near) + 500.0 if near else asked
+    """Where seis starts (m): 500 m below the deepest layer top within 200 m of the depth asked for, else
+    there. If the layer under that top is thinner than 1 km, the next top counts, once; if the layer there
+    is thin too, its middle (PORTING.md, "A free trial depth near a layer top starts below it")."""
+    tops = [top for top in model.depth_min if top > 0]
+
+    def below(top):
+        return min((t for t in tops if t > top + 1e-3), default=np.inf)
+
+    near = [top for top in tops if abs(top - asked) <= 200 + 1e-3]
+    if not near:
+        return asked
+    top = max(near)
+    if below(top) - top < 1000 - 1e-3:
+        top = below(top)
+    return top + min(500.0, (below(top) - top) / 2)
 
 
 def run_original(program, name, work):
@@ -116,7 +128,8 @@ def run_original(program, name, work):
         p, s = (sio.read_velocity_model(work / f"seis_{wave}.crh") for wave in "ps")
         inputs |= given | dict(velocity_model=p.replace(vs=s.to_frame().vp))
         ours = rows(hypo.locate(**inputs).catalog, ids)
-        assert ours.equals(rows(hypo.locate(**inputs | dict(trial_depth=start)).catalog, ids))  # seis does start there
+        if effective_start(model, start) == start:  # (else seis would move that one again)
+            assert ours.equals(rows(hypo.locate(**inputs | dict(trial_depth=start)).catalog, ids))  # seis does start there
         return theirs, {"on the original's files": (ours, theirs), "on its files, the original from seis's start": (ours, there),
                         "on its files, legacy mode": (rows(hypo.legacy.locate(**inputs).catalog, ids), theirs)}
     out = original_nonlinloc.locate(tables, stations, layers, max_depth=BOTTOM, workdir=work)

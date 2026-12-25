@@ -1,9 +1,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """Three of the shortest simulations once more, into a temporary folder: are they the same bit for bit as
-those in data/waves/, which may have been made on another commit of seis?
-
-    41_repeat.py COMMIT WAVES_COMMIT      the seis that is installed, and that of data/waves/
+those in data/waves/, which may have been made on another commit of seis (REPRODUCE.md)?
 
 A hash is the SHA-256 of all that a file of 02_simulate.py holds: the name, type, shape and bytes of each
 array. Writes results/repeated_simulations.csv.
@@ -45,11 +43,9 @@ def again(name, folder):
 
 
 if __name__ == "__main__":
-    commit, waves_commit = sys.argv[1:]
     with tempfile.TemporaryDirectory() as folder, ProcessPoolExecutor(min(3, case.WORKERS), max_tasks_per_child=1) as pool:
         found = list(pool.map(again, AGAIN, [folder] * len(AGAIN)))
-    table = pd.DataFrame(dict(run=AGAIN, kept_commit=waves_commit, again_commit=commit, kept_sha256=[a for a, _ in found],
-                              again_sha256=[b for _, b in found], equal=[a == b for a, b in found]))
+    table = pd.DataFrame(dict(run=AGAIN, kept_sha256=[a for a, _ in found], again_sha256=[b for _, b in found], equal=[a == b for a, b in found]))
     table.to_csv(RESULTS / "repeated_simulations.csv", index=False)
     print(table.to_string())
     if not table.equal.all():

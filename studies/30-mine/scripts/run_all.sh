@@ -31,8 +31,8 @@ $PY scripts/10_figures.py      # fig/
 
 # The oracles: the original programs on the first draw, and SPECFEM2D beside seis's version of it.
 $PY scripts/40_oracles.py      # results/oracle_{events,summary,shares,waves}.csv, results/oracle_tolerances.json
-# Three simulations again, against those kept. WAVES_COMMIT is the seis that made data/waves/, if not this one.
-$PY scripts/41_repeat.py "$SEIS_COMMIT" "${WAVES_COMMIT:-$SEIS_COMMIT}"  # results/repeated_simulations.csv
+# Three simulations again, against those kept.
+$PY scripts/41_repeat.py       # results/repeated_simulations.csv
 
 # The seis functions and classes the scripts use, and the papers behind them.
 $PY -m seis citations scripts/ --format json --output results/citations.json

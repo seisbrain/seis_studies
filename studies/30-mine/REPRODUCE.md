@@ -30,7 +30,7 @@ These are the scripts and the environment record of the case study at https://se
 
    **For your own mine** change `scripts/case.py` first, and empty `data/waves/` after every change of it: the script does not notice every change, and would go on with waves of the old mine.
 
-**Which step ran on which commit.** All steps ran on the commit above, but for the 75 simulations of `scripts/02_simulate.py`. These were made on 9f98cb330c9e5a9d6d6b134098fea670797e4a64, a commit shortly before it, and kept. Between the two commits only files of Hypoinverse changed: its reading of input files, its tests and its documentation. `scripts/41_repeat.py` makes three simulations again on the commit above, in a temporary folder: "times below P panel" and "times away S solid" by the original SPECFEM2D, and "times below P panel, by seis". They are equal bit for bit to those kept (`results/repeated_simulations.csv`, with hashes). The other 72 were not repeated on it. Say with `WAVES_COMMIT=COMMIT` which seis made `data/waves/`, if it is not the one that is installed.
+**Which step ran on which commit.** All steps ran on the commit above, but for the 75 simulations of `scripts/02_simulate.py`. These were made on 9f98cb330c9e5a9d6d6b134098fea670797e4a64, a commit shortly before it, and kept. Between the two commits only files of Hypoinverse changed: its reading of input files, its tests and its documentation. `scripts/41_repeat.py` makes three simulations again on the commit above, in a temporary folder: "times below P panel" and "times away S solid" by the original SPECFEM2D, and "times below P panel, by seis". They are equal bit for bit to those kept (`results/repeated_simulations.csv`, with hashes). The other 72 were not repeated on it.
 
 ## Licences
 
