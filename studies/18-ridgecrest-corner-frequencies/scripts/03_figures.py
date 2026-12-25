@@ -127,7 +127,7 @@ def draw_stations(fig, c):
             yticklabels=labels,
             ylim=(len(g) - 0.4, -0.6),
             xscale="log",
-            xlim=(0.9, 26),
+            xlim=(0.8, 26),
             xlabel="S corner (Hz)",
         )
         ax.set_xticks([1, 2, 5, 10, 20], labels=["1", "2", "5", "10", "20"])
