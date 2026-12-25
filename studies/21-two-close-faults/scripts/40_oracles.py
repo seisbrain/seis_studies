@@ -28,10 +28,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import measures  # noqa: E402
 import relocating  # noqa: E402
+import seis  # noqa: E402
 import seis.io as sio  # noqa: E402
 import seis.locate.hypodd as hdd  # noqa: E402
 from seis import locate  # noqa: E402
-from seis.core import to_obspy  # noqa: E402
+from seis.core import to_catalog  # noqa: E402
 from seis.core._relative import event_numbers  # noqa: E402
 from seis.test.reference import growclust as ref_grow  # noqa: E402
 from seis.test.reference import hypodd as ref_hdd  # noqa: E402
@@ -57,7 +58,7 @@ delays = pd.read_csv(STUDY / "data" / "delays-01.csv")
 
 def original(program, located, model, given, n_bootstrap=0):
     """What the original program writes, in the columns of seis's tables (m)."""
-    objects = to_obspy(located)
+    objects = to_catalog(located)
     names = {number: event for event, number in event_numbers(objects).items()}
     start = located.origins[located.origins.preferred].set_index("event_id")
     with tempfile.TemporaryDirectory() as work:
@@ -98,7 +99,7 @@ def rounded(name):
     tops, vp, vs = case.given_models()[name]
     datum = stations.elevation.mean()
     below = np.r_[tops[0], (tops[1:] + datum).round() - datum]
-    return relocating.velocity.layered_model(below, vp.round(1), vs.round(1))
+    return seis.LayeredModel(depth_min=below, vp=vp.round(1), vs=vs.round(1))
 
 
 out = []
@@ -121,7 +122,7 @@ for model_name in case.given_models():
                                                by="seis, model rounded"))
         if model_name == "mean":
             tops, vp, vs = case.given_models()["mean"]
-            away = relocating.velocity.layered_model(np.array([AWAY.get(t, t) for t in tops]), vp, vs)
+            away = seis.LayeredModel(depth_min=np.array([AWAY.get(t, t) for t in tops]), vp=vp, vs=vs)
             labels.update(model="mean, tops 1 km away", data="picks", program="hypodd")
             out.append(relocating.rows(relocating.relocate("hypodd", some, stations, away), **labels, by="seis"))
             out.append(relocating.rows(original("hypodd", some, away, None), **labels, by="original"))
