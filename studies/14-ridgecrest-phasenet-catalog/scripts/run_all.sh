@@ -27,7 +27,7 @@ $PY scripts/03_figures.py
 # After the seis scripts: each oracle script first checks that its copy of the seis step reproduces
 # the results this run wrote, then runs the original on the same inputs.
 $PY scripts/40_oracle_seisbench.py      # results/oracle_picks.csv, oracle_seisbench.json
-bash scripts/41_build_hyp2000.sh        # build/hypoinverse/: hyp2000 with NLYR 20 (as built) and 64
+bash scripts/41_build_hyp2000.sh        # build/hypoinverse/: hyp2000 with NLYR 20 (as built), 64, and 64 in double precision
 $PY scripts/42_oracle_catalog.py        # results/oracle_*.csv|json
 $PY scripts/43_oracle_figures.py        # fig/oracle_activity.*
 
@@ -50,6 +50,6 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "a7a89439b874649913c50de03e79bcd06cae4691" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" \
   --program "PyOcto=0.2.2" --program "Hypoinverse=1.41" \
   --note "SeisBench, the oracle of the picks, is the package in packages. Hypoinverse 1.41: hyp2000 rebuilt from seis's vendored sources with NLYR=64 in common.inc (the original holds 20 layers, the study's model has 61), otherwise as seis's scripts/build_reference.sh builds it."
