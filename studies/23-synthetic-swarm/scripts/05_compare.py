@@ -31,9 +31,6 @@ from seis import catalog as statistics  # noqa: E402
 RESULTS = case.STUDY / "results"
 FOUND = ["triggers", "known", "detection", "groups", "many"]
 MOVED = [f"{name}{way}" for name in ("known", "detection") for way in ("", "_dd", "_dd_all", "_dd_1")] + ["groups", "groups_dd"]
-#: Errors (m) for the planes, the same for all catalogs: those that HypoDD states are far too small (its
-#: guide), and with LSQR it states none.
-ERRORS = {"horizontal_uncertainty": 15.0, "depth_uncertainty": 25.0}
 
 
 def found(c, true):
@@ -56,7 +53,7 @@ def magnitudes(c, true):
 def places(name, c, true):
     c = c[c.true >= 0].reset_index(drop=True)
     events = len(c)
-    c = moved(c) if "_" in name else c
+    c = truth.moved(c) if "_" in name else c
     error = truth.places(c, true)
     shift = error.median()
     away = np.sqrt(((error - shift) ** 2).sum(axis=1))
@@ -65,27 +62,8 @@ def places(name, c, true):
             "stated_horizontal": c.horizontal_uncertainty.median(), "stated_depth": c.depth_uncertainty.median()}
 
 
-def moved(c):
-    return c[c.method_id.str.contains("hypodd")].reset_index(drop=True)
-
-
-def faults(c, true):
-    """One row for each plane that is found, with the angle to the fault of most of its events."""
-    c = moved(c)
-    events = {"events": c[["event_id", "time", "latitude", "longitude", "depth"]]}
-    found, members = statistics.fault_planes(events, **ERRORS)
-    of = members.merge(c[["event_id", "true"]], on="event_id")
-    of = of[of.true >= 0].assign(plane=lambda m: true.plane.to_numpy()[m.true])
-    for p in found.itertuples():
-        on = of[of.plane_id == p.plane_id].plane
-        fault = case.PLANES.set_index("plane").loc[on.mode()[0]]
-        yield {"plane": on.mode()[0], "share_of_it": (on == on.mode()[0]).mean(), "events": p.n_events, "strike": p.strike,
-               "dip": p.dip, "length": p.length, "width": p.width, "thickness": p.thickness,
-               "angle": float(truth.angle(p.strike, p.dip, fault.strike, fault.dip)), "stated_angle": p.normal_uncertainty}
-
-
 def orientations(c, true):
-    p = truth.planes(moved(c), true)
+    p = truth.planes(c, true)
     has = p[p.strike.notna()]
     return {"events": len(p), "events_with_a_plane": len(has), "median_angle": has.angle.median(),
             "inside_stated": (has.angle <= has.normal_uncertainty).mean() if len(has) else np.nan}
@@ -128,7 +106,7 @@ for draw in range(1, case.DRAWS + 1):
         if "_" in name:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")  # (of planes that are left out)
-                tables["planes"] += [{"draw": draw, "catalog": name} | row for row in faults(of[name], true)]
+                tables["planes"] += [{"draw": draw, "catalog": name} | row for row in truth.faults(of[name], true)]
                 tables["orientations"].append({"draw": draw, "catalog": name} | orientations(of[name], true))
     whole = true.rename(columns={"event": "event_id", "z": "depth"})
     for name, c in [("truth", whole), *((name, of[f"{name}_dd"]) for name in ("known", "detection", "groups"))]:

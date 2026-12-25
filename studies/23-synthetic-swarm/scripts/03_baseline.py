@@ -16,7 +16,6 @@ from importlib import import_module
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
@@ -48,11 +47,7 @@ bounds["places within 400 m"] = max(result["known_places"][k] for k in ("horizon
 # The same events with the times of the rays in place of the picks: what is left is the location's own error.
 names = known[known.true >= 0].set_index("event_id").true
 tables = made["known"].select(names.index.tolist())
-of = true.iloc[names.loc[tables.picks["event_id"]]]
-station = case.STATIONS.set_index("station").loc[tables.picks["station"]]
-away = np.hypot(station.x.to_numpy() - of.x.to_numpy(), station.y.to_numpy() - of.y.to_numpy())
-travel = [first_arrival(TRUE, z, d, phase)[0] for z, d, phase in zip(of.z, away, tables.picks["phase_hint"])]
-exact = of.time.to_numpy() + pd.to_timedelta(np.array(travel, float), "s").to_numpy()
+exact = truth.ray_times(tables.picks, names, true)
 late = (tables.picks["time"].to_numpy() - exact) / np.timedelta64(1, "s")
 result["picks_later_than_the_rays"] = {phase: round(float(np.median(late[tables.picks["phase_hint"] == phase])), 3) for phase in "PS"}
 moved = w.hypo.locate(tables.replace(picks=tables.picks.assign(time=exact)), str(case.WORK / "stations.xml"), TRUE).catalog

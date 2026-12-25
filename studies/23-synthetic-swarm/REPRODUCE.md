@@ -40,7 +40,7 @@ These are the scripts and the environment record of the case study at https://se
    bash scripts/run_all.sh
    ```
 
-   This takes some 45 minutes, 20 of them for the comparisons with the original programs, 5 GB of memory and 3 GB of disk. A small run: `DRAWS=1 bash scripts/run_all.sh`. The records go to `data/`, or to another folder that the variable `WORK` names. For your own stations, noise and faults, change `scripts/case.py` first.
+   This takes some 45 minutes, 15 to 20 of them for the comparisons with the original programs, 5 GB of memory and 3 GB of disk. A small run: `DRAWS=1 bash scripts/run_all.sh`. The records go to `data/`, or to another folder that the variable `WORK` names. For your own stations, noise and faults, change `scripts/case.py` first.
 
 ## Licences
 

@@ -6,7 +6,7 @@
     detected(known, records, before, ...)    more events by detection with the known ones
     relocated(catalog, times, ...)           HypoDD with correlation times
 
-A setting that is not a default is one that a guide of seis gave on 23 December 2026, with its page named
+A setting that is not a default is one that a guide of seis gave on 25 December 2026, with its page named
 beside it.
 """
 
@@ -19,16 +19,16 @@ import seis.locate.hypoinverse as hypo
 import seis.waveform as wf
 from seis import detect, pick, source
 
-BAND = (1.0, 10.0)  # Hz: "Find small earthquakes"
+BAND = (1.0, 10.0)  # Hz: "Subspace detection"
 
 
 def user_model(layers, vp_vs):
     return seis.LayeredModel(**layers, vs=layers["vp"] / vp_vs)
 
 
-def triggers(raw, inventory, model):
-    """Events with locations and ML, and all picks, with the settings of "Phase picking"."""
-    picks = pd.concat([picked(raw.select(station=s)) for s in stations(inventory)], ignore_index=True)
+def triggers(raw, inventory, model, **options):
+    """Events with locations and ML, and all picks, with the settings of "Classic pickers"."""
+    picks = pd.concat([picked(raw.select(station=s), **options) for s in stations(inventory)], ignore_index=True)
     located = hypo.locate(octo.associate(picks, inventory, model).catalog, inventory, model).catalog
     return with_ml(located, raw, inventory), picks
 
@@ -37,21 +37,24 @@ def stations(inventory):
     return inventory.stations["station"].unique()
 
 
-def picked(raw):
-    """The P and S picks of a station."""
-    band = (raw.chunk(time=None).detrend("time").taper(time=(1.0, "s"))
-            .pass_filter(time=(2.0, 20.0), zerophase=False).load())
+def picked(raw, filtered_onsets=True):
+    """The P and S picks of a station. Without `filtered_onsets` the last two steps, AR-AIC and `refine`,
+    get the raw records (08_raw_records.py)."""
+    joined = raw.chunk(time=None)
+    band = joined.detrend("time").taper(time=(1.0, "s")).pass_filter(time=(2.0, 20.0), zerophase=False).load()
     found = pick.filterpicker(band)
+    records = band if filtered_onsets else joined.load()
     before, after = pd.Timedelta("10s"), pd.Timedelta("30s")
     windows = seis.Spool([
         window for p in found.itertuples()
-        for window in band.select(network=p.network, station=p.station, time=(p.time - before, p.time + after))])
+        for window in records.select(network=p.network, station=p.station, time=(p.time - before, p.time + after))])
     picks = pick.ar_aic(windows).drop_duplicates(["network", "station", "phase_hint", "time"])
-    return pick.refine(band, picks)
+    return pick.refine(records, picks)
 
 
 def with_ml(located, raw, inventory):
-    """Local magnitudes, those of fewer than three stations left out ("Source parameters")."""
+    """Local magnitudes, those of fewer than three stations left out ("Source parameters and magnitudes").
+    That page turns the water level off, which changes nothing here, as the response is flat."""
     horizontal = raw.select(channel="HH[NE]").chunk(time=None).load()
     origin, minute = located.origins["time"][located.origins["preferred"]], pd.Timedelta("60s")
     windows = seis.Spool([part for t in origin for part in horizontal.select(time=(t - minute, t + minute))])
@@ -81,7 +84,8 @@ def filtered(raw):
 
 
 def detected(known, records, before, false_alarm_rate=1.0, **options):
-    """The known events and the new ones; `records` and `before`, those of a quiet day, are filtered."""
+    """The known events and the new ones ("Subspace detection"); `records` and `before`, those of a quiet
+    day, are filtered."""
     detectors = detect.make_detectors(known, records, pre=1.0, post=8.0, **options)
     detectors = detect.set_thresholds(detectors, before, false_alarm_rate=false_alarm_rate)
     detections = detect.scan(records, detectors)
@@ -89,19 +93,20 @@ def detected(known, records, before, false_alarm_rate=1.0, **options):
 
 
 def differential_times(catalog, records):
-    """Those of the correlation, and the correlation that noise gives in one of a hundred cases
-    ("Find small earthquakes": relocate them)."""
+    """All times of the correlation, those that are better than noise, and the limits of these: for P and
+    for S the correlation that noise gives in one of a hundred cases ("Subspace detection": relocate them)."""
     times = wf.correlation_differential_times(catalog, records)
     origin = catalog.origins[catalog.origins["preferred"]].set_index("event_id")["time"]
     early = catalog.picks["event_id"].map(origin) - pd.Timedelta(3, "s")
     noise = wf.correlation_differential_times(catalog.replace(picks=catalog.picks.assign(time=early)), records)
-    return times, float(noise["cc"].quantile(0.99))
+    limit = noise.groupby("phase")["cc"].quantile(0.99)
+    return times, times[times["cc"] >= times["phase"].map(limit)], limit
 
 
 def relocated(catalog, times, inventory, model, **options):
     """With SVD, the default, up to 200 events in a cluster. Of more it is an error, which says to take
-    LSQR ("HypoDD": more than 200 events). Its default damping gives a condition number of 82 in the
-    first swarm, near the 40 to 80 of the guide."""
+    LSQR ("HypoDD": more than 200 events). Its damping stays at the default, with which the condition
+    number is above the 40 to 80 of the guide (results/runs.csv)."""
     try:
         return hdd.relocate(catalog, inventory, model, differential_times=times, **options).catalog
     except ValueError as error:

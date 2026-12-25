@@ -371,9 +371,7 @@ def relocation():
     for name, of, options in (("known_dd", "known", {}), ("known_dd_all", "known", {}), ("detection_dd", "detection", {}),
                               ("detection_dd_uncut", "detection", {"schedule": uncut}),
                               ("detection_dd_1", "detection", {"min_obs": 1, "solver": "lsqr"})):
-        begin, times = time.time(), KEPT[f"{of}_times"]
-        if not name.endswith("all"):
-            times = times[times["cc"] >= KEPT[f"{of}_floor"]]
+        begin, times = time.time(), KEPT[f"{of}_times" if name.endswith("all") else f"{of}_good_times"]
         events = linked(KEPT[of], times, options.get("min_obs", 8))
         catalog, times = KEPT[of].select(events), among(times, events)
         seis_run = hdd.relocate(catalog, INVENTORY, MODEL, differential_times=times, **options).catalog

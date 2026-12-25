@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-# Run the whole study: make the swarms and their records, make the catalogs, compare, draw, then
-# record the environment. scripts/case.py holds all there is to change for another swarm, network or
-# noise. A small run: DRAWS=1 bash scripts/run_all.sh
+# Run the whole study: make the swarms and their records, make the catalogs, compare, draw, try other
+# velocities and raw records, then record the environment. scripts/case.py holds all there is to change for
+# another swarm, network or noise. A small run: DRAWS=1 bash scripts/run_all.sh
 #
 #   scripts/run_all.sh          (PYTHON=... chooses the interpreter; default python)
 #
@@ -26,6 +26,8 @@ $PY scripts/03_baseline.py        # results/baseline.json: stops if records with
 $PY scripts/04_catalogs.py        # data/catalogs/*: the catalogs of each draw
 $PY scripts/05_compare.py         # results/{found,found_by_magnitude,found_by_hour,magnitudes,places,planes,orientations,statistics,runs}.csv
 $PY scripts/06_figures.py         # fig/
+$PY scripts/07_dip.py             # results/dip.csv: why the main fault comes out too flat
+$PY scripts/08_raw_records.py     # results/raw_records.csv: raw records for AR-AIC and for refining its picks
 
 # The oracles: other programs on the first draw.
 bash scripts/39_build_hyp2000_double.sh  # build/hyp2000-double/
