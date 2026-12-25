@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import measures  # noqa: E402
 import relocating  # noqa: E402
+import seis  # noqa: E402
 from seis.core.tables import to_tables  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -30,7 +31,7 @@ flat["event_id"] = "smi:local/d00-" + flat.event
 picks = flat[["event_id", "station", "phase", "arrival"]].rename(columns=dict(phase="phase_hint", arrival="time"))
 tables = to_tables({"events": pd.DataFrame(dict(event_id=picks.event_id.unique())), "picks": picks.assign(network="XX", uncertainty=0.05)})
 tops = np.arange(0, case.BOTTOM, 250.0)
-model = relocating.velocity.layered_model(tops, case.rock_vp(tops + 125), case.rock_vp(tops + 125) / 1.73)
+model = seis.LayeredModel(depth_min=tops, vp=case.rock_vp(tops + 125), vs=case.rock_vp(tops + 125) / 1.73)
 
 out = []
 located = relocating.first_locations(tables, stations, model)

@@ -39,61 +39,52 @@
         "version": "0.0.1"
       },
       "uses": {
-        "seis.core.velocity": [
-          "scripts/01_records.py:31",
-          "scripts/user.py:23"
+        "seis": [
+          "scripts/01_records.py:29",
+          "scripts/10_low_frequencies.py:38",
+          "scripts/seis_used.py:17",
+          "scripts/user.py:19"
         ],
         "seis.test.reference.hspec96": [
           "scripts/01_records.py:32",
-          "scripts/10_low_frequencies.py:38"
+          "scripts/10_low_frequencies.py:42"
         ],
-        "seis.core.velocity.layered_model": [
+        "seis.LayeredModel": [
           "scripts/01_records.py:39",
           "scripts/01_records.py:89",
-          "scripts/user.py:48"
+          "scripts/10_low_frequencies.py:124",
+          "scripts/user.py:49"
         ],
         "seis.test.reference.hspec96.compute_arrays": [
           "scripts/01_records.py:47",
-          "scripts/10_low_frequencies.py:67"
+          "scripts/10_low_frequencies.py:71"
         ],
-        "seis.greens": [
-          "scripts/07_stated_errors.py:23",
-          "scripts/10_low_frequencies.py:37",
-          "scripts/user.py:22"
+        "seis.synthetic": [
+          "scripts/10_low_frequencies.py:41",
+          "scripts/user.py:23"
         ],
-        "seis.greens.hspec96.compute": [
-          "scripts/07_stated_errors.py:46"
-        ],
-        "seis.greens.MOMENT_COMPONENTS": [
-          "scripts/07_stated_errors.py:47",
-          "scripts/user.py:97"
-        ],
-        "seis.greens.hspec96": [
-          "scripts/10_low_frequencies.py:123",
+        "seis.synthetic.hspec96": [
           "scripts/10_low_frequencies.py:127",
-          "scripts/10_low_frequencies.py:130"
+          "scripts/10_low_frequencies.py:131",
+          "scripts/10_low_frequencies.py:134"
         ],
-        "seis.greens.qseis": [
-          "scripts/10_low_frequencies.py:127"
+        "seis.synthetic.qseis": [
+          "scripts/10_low_frequencies.py:131"
         ],
         "seis.source.hash": [
-          "scripts/40_oracle_hash.py:31",
-          "scripts/user.py:19"
-        ],
-        "seis.source.hash.legacy": [
-          "scripts/40_oracle_hash.py:32"
+          "scripts/40_oracle_hash.py:32",
+          "scripts/user.py:20"
         ],
         "seis.test.reference.hash.focal_mechanisms": [
           "scripts/40_oracle_hash.py:36",
-          "scripts/40_oracle_hash.py:70",
-          "scripts/40_oracle_hash.py:111"
+          "scripts/40_oracle_hash.py:46"
         ],
         "seis.source.hash.focal_mechanisms": [
-          "scripts/40_oracle_hash.py:42",
-          "scripts/user.py:84"
+          "scripts/40_oracle_hash.py:49",
+          "scripts/user.py:85"
         ],
         "seis.source.hash.legacy.focal_mechanisms": [
-          "scripts/40_oracle_hash.py:42"
+          "scripts/40_oracle_hash.py:49"
         ],
         "seis.source.isola.core": [
           "scripts/41_oracle_isola.py:30"
@@ -110,15 +101,12 @@
           "scripts/41_oracle_isola.py:74"
         ],
         "seis.source.satsi": [
-          "scripts/42_oracle_satsi.py:25",
-          "scripts/user.py:21"
+          "scripts/42_oracle_satsi.py:27",
+          "scripts/user.py:22"
         ],
         "seis.source.satsi.stress_field": [
-          "scripts/42_oracle_satsi.py:93",
-          "scripts/user.py:148"
-        ],
-        "seis": [
-          "scripts/seis_used.py:17"
+          "scripts/42_oracle_satsi.py:101",
+          "scripts/user.py:149"
         ],
         "seis._seis": [
           "scripts/seis_used.py:18"
@@ -130,20 +118,23 @@
           "scripts/seis_used.py:37"
         ],
         "seis.source.isola": [
-          "scripts/user.py:20"
+          "scripts/user.py:21"
         ],
         "seis.core.EventTables": [
-          "scripts/user.py:23",
-          "scripts/user.py:65"
+          "scripts/user.py:24",
+          "scripts/user.py:66"
         ],
-        "seis.greens.compute_for_pairs": [
-          "scripts/user.py:96"
+        "seis.synthetic.compute_for_pairs": [
+          "scripts/user.py:97"
+        ],
+        "seis.synthetic.MOMENT_COMPONENTS": [
+          "scripts/user.py:98"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/user.py:113"
+          "scripts/user.py:114"
         ],
         "seis.source.satsi.stress_tensor": [
-          "scripts/user.py:137"
+          "scripts/user.py:138"
         ]
       }
     },
@@ -160,28 +151,23 @@
         "year": "2002"
       },
       "uses": {
-        "seis.greens": [
-          "scripts/07_stated_errors.py:23",
-          "scripts/10_low_frequencies.py:37",
-          "scripts/user.py:22"
+        "seis.synthetic": [
+          "scripts/10_low_frequencies.py:41",
+          "scripts/user.py:23"
         ],
-        "seis.greens.hspec96.compute": [
-          "scripts/07_stated_errors.py:46"
+        "seis.synthetic.hspec96": [
+          "scripts/10_low_frequencies.py:127",
+          "scripts/10_low_frequencies.py:131",
+          "scripts/10_low_frequencies.py:134"
         ],
-        "seis.greens.MOMENT_COMPONENTS": [
-          "scripts/07_stated_errors.py:47",
+        "seis.synthetic.qseis": [
+          "scripts/10_low_frequencies.py:131"
+        ],
+        "seis.synthetic.compute_for_pairs": [
           "scripts/user.py:97"
         ],
-        "seis.greens.hspec96": [
-          "scripts/10_low_frequencies.py:123",
-          "scripts/10_low_frequencies.py:127",
-          "scripts/10_low_frequencies.py:130"
-        ],
-        "seis.greens.qseis": [
-          "scripts/10_low_frequencies.py:127"
-        ],
-        "seis.greens.compute_for_pairs": [
-          "scripts/user.py:96"
+        "seis.synthetic.MOMENT_COMPONENTS": [
+          "scripts/user.py:98"
         ]
       }
     },
@@ -200,28 +186,23 @@
         "doi": "10.1111/j.1365-246X.2008.03797.x"
       },
       "uses": {
-        "seis.greens": [
-          "scripts/07_stated_errors.py:23",
-          "scripts/10_low_frequencies.py:37",
-          "scripts/user.py:22"
+        "seis.synthetic": [
+          "scripts/10_low_frequencies.py:41",
+          "scripts/user.py:23"
         ],
-        "seis.greens.hspec96.compute": [
-          "scripts/07_stated_errors.py:46"
+        "seis.synthetic.hspec96": [
+          "scripts/10_low_frequencies.py:127",
+          "scripts/10_low_frequencies.py:131",
+          "scripts/10_low_frequencies.py:134"
         ],
-        "seis.greens.MOMENT_COMPONENTS": [
-          "scripts/07_stated_errors.py:47",
+        "seis.synthetic.qseis": [
+          "scripts/10_low_frequencies.py:131"
+        ],
+        "seis.synthetic.compute_for_pairs": [
           "scripts/user.py:97"
         ],
-        "seis.greens.hspec96": [
-          "scripts/10_low_frequencies.py:123",
-          "scripts/10_low_frequencies.py:127",
-          "scripts/10_low_frequencies.py:130"
-        ],
-        "seis.greens.qseis": [
-          "scripts/10_low_frequencies.py:127"
-        ],
-        "seis.greens.compute_for_pairs": [
-          "scripts/user.py:96"
+        "seis.synthetic.MOMENT_COMPONENTS": [
+          "scripts/user.py:98"
         ]
       }
     },
@@ -240,16 +221,13 @@
         "doi": "10.1785/0220110096"
       },
       "uses": {
-        "seis.greens.hspec96.compute": [
-          "scripts/07_stated_errors.py:46"
-        ],
-        "seis.greens.hspec96": [
-          "scripts/10_low_frequencies.py:123",
+        "seis.synthetic.hspec96": [
           "scripts/10_low_frequencies.py:127",
-          "scripts/10_low_frequencies.py:130"
+          "scripts/10_low_frequencies.py:131",
+          "scripts/10_low_frequencies.py:134"
         ],
-        "seis.greens.compute_for_pairs": [
-          "scripts/user.py:96"
+        "seis.synthetic.compute_for_pairs": [
+          "scripts/user.py:97"
         ]
       }
     },
@@ -268,16 +246,13 @@
         "doi": "10.1785/BSSA0710040959"
       },
       "uses": {
-        "seis.greens.hspec96.compute": [
-          "scripts/07_stated_errors.py:46"
-        ],
-        "seis.greens.hspec96": [
-          "scripts/10_low_frequencies.py:123",
+        "seis.synthetic.hspec96": [
           "scripts/10_low_frequencies.py:127",
-          "scripts/10_low_frequencies.py:130"
+          "scripts/10_low_frequencies.py:131",
+          "scripts/10_low_frequencies.py:134"
         ],
-        "seis.greens.compute_for_pairs": [
-          "scripts/user.py:96"
+        "seis.synthetic.compute_for_pairs": [
+          "scripts/user.py:97"
         ]
       }
     },
@@ -296,16 +271,13 @@
         "doi": "10.1785/BSSA0700041015"
       },
       "uses": {
-        "seis.greens.hspec96.compute": [
-          "scripts/07_stated_errors.py:46"
-        ],
-        "seis.greens.hspec96": [
-          "scripts/10_low_frequencies.py:123",
+        "seis.synthetic.hspec96": [
           "scripts/10_low_frequencies.py:127",
-          "scripts/10_low_frequencies.py:130"
+          "scripts/10_low_frequencies.py:131",
+          "scripts/10_low_frequencies.py:134"
         ],
-        "seis.greens.compute_for_pairs": [
-          "scripts/user.py:96"
+        "seis.synthetic.compute_for_pairs": [
+          "scripts/user.py:97"
         ]
       }
     },
@@ -324,8 +296,8 @@
         "doi": "10.1785/BSSA0890030733"
       },
       "uses": {
-        "seis.greens.qseis": [
-          "scripts/10_low_frequencies.py:127"
+        "seis.synthetic.qseis": [
+          "scripts/10_low_frequencies.py:131"
         ]
       }
     },
@@ -345,18 +317,15 @@
       },
       "uses": {
         "seis.source.hash": [
-          "scripts/40_oracle_hash.py:31",
-          "scripts/user.py:19"
-        ],
-        "seis.source.hash.legacy": [
-          "scripts/40_oracle_hash.py:32"
+          "scripts/40_oracle_hash.py:32",
+          "scripts/user.py:20"
         ],
         "seis.source.hash.focal_mechanisms": [
-          "scripts/40_oracle_hash.py:42",
-          "scripts/user.py:84"
+          "scripts/40_oracle_hash.py:49",
+          "scripts/user.py:85"
         ],
         "seis.source.hash.legacy.focal_mechanisms": [
-          "scripts/40_oracle_hash.py:42"
+          "scripts/40_oracle_hash.py:49"
         ]
       }
     },
@@ -376,18 +345,15 @@
       },
       "uses": {
         "seis.source.hash": [
-          "scripts/40_oracle_hash.py:31",
-          "scripts/user.py:19"
-        ],
-        "seis.source.hash.legacy": [
-          "scripts/40_oracle_hash.py:32"
+          "scripts/40_oracle_hash.py:32",
+          "scripts/user.py:20"
         ],
         "seis.source.hash.focal_mechanisms": [
-          "scripts/40_oracle_hash.py:42",
-          "scripts/user.py:84"
+          "scripts/40_oracle_hash.py:49",
+          "scripts/user.py:85"
         ],
         "seis.source.hash.legacy.focal_mechanisms": [
-          "scripts/40_oracle_hash.py:42"
+          "scripts/40_oracle_hash.py:49"
         ]
       }
     },
@@ -404,18 +370,15 @@
       },
       "uses": {
         "seis.source.hash": [
-          "scripts/40_oracle_hash.py:31",
-          "scripts/user.py:19"
-        ],
-        "seis.source.hash.legacy": [
-          "scripts/40_oracle_hash.py:32"
+          "scripts/40_oracle_hash.py:32",
+          "scripts/user.py:20"
         ],
         "seis.source.hash.focal_mechanisms": [
-          "scripts/40_oracle_hash.py:42",
-          "scripts/user.py:84"
+          "scripts/40_oracle_hash.py:49",
+          "scripts/user.py:85"
         ],
         "seis.source.hash.legacy.focal_mechanisms": [
-          "scripts/40_oracle_hash.py:42"
+          "scripts/40_oracle_hash.py:49"
         ]
       }
     },
@@ -443,10 +406,10 @@
           "scripts/41_oracle_isola.py:59"
         ],
         "seis.source.isola": [
-          "scripts/user.py:20"
+          "scripts/user.py:21"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/user.py:113"
+          "scripts/user.py:114"
         ]
       }
     },
@@ -474,10 +437,10 @@
           "scripts/41_oracle_isola.py:59"
         ],
         "seis.source.isola": [
-          "scripts/user.py:20"
+          "scripts/user.py:21"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/user.py:113"
+          "scripts/user.py:114"
         ]
       }
     },
@@ -507,10 +470,10 @@
           "scripts/41_oracle_isola.py:59"
         ],
         "seis.source.isola": [
-          "scripts/user.py:20"
+          "scripts/user.py:21"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/user.py:113"
+          "scripts/user.py:114"
         ]
       }
     },
@@ -538,10 +501,10 @@
           "scripts/41_oracle_isola.py:59"
         ],
         "seis.source.isola": [
-          "scripts/user.py:20"
+          "scripts/user.py:21"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/user.py:113"
+          "scripts/user.py:114"
         ]
       }
     },
@@ -568,10 +531,10 @@
           "scripts/41_oracle_isola.py:59"
         ],
         "seis.source.isola": [
-          "scripts/user.py:20"
+          "scripts/user.py:21"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/user.py:113"
+          "scripts/user.py:114"
         ]
       }
     },
@@ -597,10 +560,10 @@
           "scripts/41_oracle_isola.py:59"
         ],
         "seis.source.isola": [
-          "scripts/user.py:20"
+          "scripts/user.py:21"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/user.py:113"
+          "scripts/user.py:114"
         ]
       }
     },
@@ -628,10 +591,10 @@
           "scripts/41_oracle_isola.py:59"
         ],
         "seis.source.isola": [
-          "scripts/user.py:20"
+          "scripts/user.py:21"
         ],
         "seis.source.isola.moment_tensors": [
-          "scripts/user.py:113"
+          "scripts/user.py:114"
         ]
       }
     },
@@ -651,15 +614,15 @@
       },
       "uses": {
         "seis.source.satsi": [
-          "scripts/42_oracle_satsi.py:25",
-          "scripts/user.py:21"
+          "scripts/42_oracle_satsi.py:27",
+          "scripts/user.py:22"
         ],
         "seis.source.satsi.stress_field": [
-          "scripts/42_oracle_satsi.py:93",
-          "scripts/user.py:148"
+          "scripts/42_oracle_satsi.py:101",
+          "scripts/user.py:149"
         ],
         "seis.source.satsi.stress_tensor": [
-          "scripts/user.py:137"
+          "scripts/user.py:138"
         ]
       }
     },
@@ -679,15 +642,15 @@
       },
       "uses": {
         "seis.source.satsi": [
-          "scripts/42_oracle_satsi.py:25",
-          "scripts/user.py:21"
+          "scripts/42_oracle_satsi.py:27",
+          "scripts/user.py:22"
         ],
         "seis.source.satsi.stress_field": [
-          "scripts/42_oracle_satsi.py:93",
-          "scripts/user.py:148"
+          "scripts/42_oracle_satsi.py:101",
+          "scripts/user.py:149"
         ],
         "seis.source.satsi.stress_tensor": [
-          "scripts/user.py:137"
+          "scripts/user.py:138"
         ]
       }
     },
@@ -707,15 +670,15 @@
       },
       "uses": {
         "seis.source.satsi": [
-          "scripts/42_oracle_satsi.py:25",
-          "scripts/user.py:21"
+          "scripts/42_oracle_satsi.py:27",
+          "scripts/user.py:22"
         ],
         "seis.source.satsi.stress_field": [
-          "scripts/42_oracle_satsi.py:93",
-          "scripts/user.py:148"
+          "scripts/42_oracle_satsi.py:101",
+          "scripts/user.py:149"
         ],
         "seis.source.satsi.stress_tensor": [
-          "scripts/user.py:137"
+          "scripts/user.py:138"
         ]
       }
     },
@@ -735,15 +698,15 @@
       },
       "uses": {
         "seis.source.satsi": [
-          "scripts/42_oracle_satsi.py:25",
-          "scripts/user.py:21"
+          "scripts/42_oracle_satsi.py:27",
+          "scripts/user.py:22"
         ],
         "seis.source.satsi.stress_field": [
-          "scripts/42_oracle_satsi.py:93",
-          "scripts/user.py:148"
+          "scripts/42_oracle_satsi.py:101",
+          "scripts/user.py:149"
         ],
         "seis.source.satsi.stress_tensor": [
-          "scripts/user.py:137"
+          "scripts/user.py:138"
         ]
       }
     },
@@ -763,15 +726,15 @@
       },
       "uses": {
         "seis.source.satsi": [
-          "scripts/42_oracle_satsi.py:25",
-          "scripts/user.py:21"
+          "scripts/42_oracle_satsi.py:27",
+          "scripts/user.py:22"
         ],
         "seis.source.satsi.stress_field": [
-          "scripts/42_oracle_satsi.py:93",
-          "scripts/user.py:148"
+          "scripts/42_oracle_satsi.py:101",
+          "scripts/user.py:149"
         ],
         "seis.source.satsi.stress_tensor": [
-          "scripts/user.py:137"
+          "scripts/user.py:138"
         ]
       }
     },
@@ -791,15 +754,15 @@
       },
       "uses": {
         "seis.source.satsi": [
-          "scripts/42_oracle_satsi.py:25",
-          "scripts/user.py:21"
+          "scripts/42_oracle_satsi.py:27",
+          "scripts/user.py:22"
         ],
         "seis.source.satsi.stress_field": [
-          "scripts/42_oracle_satsi.py:93",
-          "scripts/user.py:148"
+          "scripts/42_oracle_satsi.py:101",
+          "scripts/user.py:149"
         ],
         "seis.source.satsi.stress_tensor": [
-          "scripts/user.py:137"
+          "scripts/user.py:138"
         ]
       }
     },
@@ -819,15 +782,15 @@
       },
       "uses": {
         "seis.source.satsi": [
-          "scripts/42_oracle_satsi.py:25",
-          "scripts/user.py:21"
+          "scripts/42_oracle_satsi.py:27",
+          "scripts/user.py:22"
         ],
         "seis.source.satsi.stress_field": [
-          "scripts/42_oracle_satsi.py:93",
-          "scripts/user.py:148"
+          "scripts/42_oracle_satsi.py:101",
+          "scripts/user.py:149"
         ],
         "seis.source.satsi.stress_tensor": [
-          "scripts/user.py:137"
+          "scripts/user.py:138"
         ]
       }
     },
@@ -858,13 +821,13 @@
           "scripts/user.py:14"
         ],
         "obspy.UTCDateTime": [
-          "scripts/user.py:103"
+          "scripts/user.py:104"
         ],
         "obspy.Stream": [
-          "scripts/user.py:104"
+          "scripts/user.py:105"
         ],
         "obspy.Trace": [
-          "scripts/user.py:104"
+          "scripts/user.py:105"
         ]
       }
     },
@@ -895,13 +858,13 @@
           "scripts/user.py:14"
         ],
         "obspy.UTCDateTime": [
-          "scripts/user.py:103"
+          "scripts/user.py:104"
         ],
         "obspy.Stream": [
-          "scripts/user.py:104"
+          "scripts/user.py:105"
         ],
         "obspy.Trace": [
-          "scripts/user.py:104"
+          "scripts/user.py:105"
         ]
       }
     },
@@ -932,13 +895,13 @@
           "scripts/user.py:14"
         ],
         "obspy.UTCDateTime": [
-          "scripts/user.py:103"
+          "scripts/user.py:104"
         ],
         "obspy.Stream": [
-          "scripts/user.py:104"
+          "scripts/user.py:105"
         ],
         "obspy.Trace": [
-          "scripts/user.py:104"
+          "scripts/user.py:105"
         ]
       }
     },
@@ -958,7 +921,7 @@
       },
       "uses": {
         "seis.source.isola.moment_tensors": [
-          "scripts/user.py:113"
+          "scripts/user.py:114"
         ]
       }
     }
