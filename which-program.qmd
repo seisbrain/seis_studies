@@ -32,14 +32,14 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 | Picker | With Octo: events found of 400 | False an hour | With REAL: events found of 400 | False an hour |
 |---|---|---|---|---|
-| PhaseNet | 261 | 0.1 | 253 | 0 |
-| EQTransformer | 245 | 0.2 | 224 | 0.1 |
-| FilterPicker | 214 | 3.3 | 204 | 0.2 |
-| STA/LTA | 133 | 13.3 | 133 | 3.0 |
+| PhaseNet | 274 | 0.3 | 269 | 0 |
+| EQTransformer | 251 | 0.2 | 250 | 0.1 |
+| FilterPicker | 227 | 4.7 | 228 | 1.1 |
+| STA/LTA | 133 | 59.3 | 169 | 11.9 |
 
-: Ten made-up hours with 40 events each, Mw 0 to 3.5, at 12 stations, with the right velocities ([study 25](studies/25-continuous-records/index.qmd)). PhaseNet with Octo found 261 of the 280 events from Mw 1 up. Of the 120 smaller ones only PhaseNet with REAL found any, 2. REAL's search was set by the study, Octo's was left as it comes. {#tbl-picking}
+: Ten made-up hours with 40 events each, Mw 0 to 3.5, at 12 stations, with the right velocities ([study 25](studies/25-continuous-records/index.qmd)). PhaseNet with Octo found 268 of the 280 events from Mw 1 up, and 6 of the 120 smaller ones, more than any other. REAL's search was set by the study, Octo's was left as it comes. {#tbl-picking}
 
-**Take PhaseNet (`pick.model_pick`). Octo and REAL then differ little. With a classic picker take REAL, not Octo as it comes.** With STA/LTA expect false events all the same, in busier hours more than true ones (31 against 13).
+**Take PhaseNet (`pick.model_pick`). Octo and REAL then differ little in quiet hours; in busy ones Octo found 13\ % more events, and made 1.1 false ones an hour in place of 0.4. With a classic picker take REAL, not Octo as it comes.** With STA/LTA give Octo a higher `min_picks` than its default of 8: with 10 it made 21 false events an hour in place of 59, and found 128 in place of 133. Expect more false events than true ones in busier hours all the same, with REAL 162 against 24.
 
 - **Another network gave another order.** At [Hengill, Iceland](studies/35-hengill-records-to-catalog/index.qmd#losses), PhaseNet with Octo found 41 of the operator's 127 events on a day with a swarm, and EQTransformer 54; on a quiet day it was 22 and 16 of 33.
 - **For small, near events recorded at 200 samples a second,** try giving the picker the records [at half speed](studies/35-hengill-records-to-catalog/index.qmd#half-speed), and check it on an hour that you know. At Hengill, where this was chosen on another day with the operator's list at hand, PhaseNet then found 87 and 29 of the operator's events, and 15 and 21 others instead of 5 and 6.
@@ -76,9 +76,9 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 **With a model of layers neither program is better: take either, and first [measure station delays](studies/20-wrong-velocity-model/index.qmd#how-far-off) on other events, the times by which waves come late at each station.** Only NonLinLoc takes a 3D model. Its 0.2 km is for the exact structure, which nobody has; an imperfect 3D model was not tested. Outside the network epicentres were a median 2.6 and 2.7 km off.
 
-- **Don't trust the stated errors when the model is wrong.** To hold 68\ % of the epicentres, Hypoinverse's would have to be 4.7 times as large here and NonLinLoc's 2.9 times. That is no factor to multiply by: in study 25 it was 1.9 to 2.5 for Hypoinverse. Of 629 locations more than 5 km off, with default settings, all models and mostly outside the network, none had a warning (comments of the origins are not counted).
+- **Don't trust the stated errors when the model is wrong.** To hold 68\ % of the epicentres, Hypoinverse's would have to be 4.7 times as large here and NonLinLoc's 2.9 times. That is no factor to multiply by: in study 25 it was 2.2 to 2.5 for Hypoinverse's epicentres. Of 629 locations more than 5 km off, with default settings, all models and mostly outside the network, none had a warning (comments of the origins are not counted).
 - **Invert for the velocities (`locate.invert_velocity_model`) when you don't trust your model; otherwise hold it and find the delays alone.** Locate with the delays: they took a fifth (Hypoinverse) or half (NonLinLoc) off the epicentre errors, but made depths outside the network worse. Don't trust the velocities' stated errors in a 3D earth: they held 10 to 22\ % ([study 28](studies/28-velocity-model-from-picks/index.qmd#when)).
-- **Right layers are not enough.** In [study 25](studies/25-continuous-records/index.qmd), with these but unknown station delays, Hypoinverse's epicentres were a median 0.5 km off, and its error held 17 and 26\ % of them.
+- **Right layers are not enough.** In [study 25](studies/25-continuous-records/index.qmd), with these but unknown station delays, Hypoinverse's epicentres were a median 0.5 to 0.6 km off, and its error held 17 and 22\ % of them.
 - **With stations underground, as in a mine, take NonLinLoc, and not with its defaults.** Hypoinverse puts all stations at one height: it placed 184 of 200 events from below a mined-out panel above it, NonLinLoc none. With NonLinLoc's defaults, and stations at the surface, 199 of 200 events above the panel came out above the ground ([study 30](studies/30-mine/index.qmd#data) has settings that work).
 - **These numbers may change** when the studies run again: Hypoinverse now takes a layered model's depths as below sea level, and NonLinLoc searches exactly to its limits.
 
