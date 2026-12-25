@@ -8,7 +8,7 @@ programs: ["Surface waves · Dispersion"]
 ---
 
 ::: {.callout-note appearance="simple"}
-This study ran on seis 0.0.1 at commit [`1e99bfe`](https://github.com/seisbrain/seis/commit/1e99bfe49926b8dd5e358d983ac52949eb7a425a) on 23 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
+This study ran on seis 0.0.1 at commit [`e56d6aa`](https://github.com/seisbrain/seis/commit/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c) on 25 December 2026, and is shown as it came out. It found no bugs in seis; the friction it met is [below](#bugs).
 :::
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/31-hornsby-bend-surface-waves/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/31-hornsby-bend-surface-waves/results). Data sources and their terms are in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/data/SOURCE.md).
@@ -130,7 +130,7 @@ The difference is there with the published picks too: three modes are 27 to 34 %
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: srfdis96 of CPS 3.30 — agrees within tolerance
 
-The first three modes of all 32 profiles between 6 and 60 Hz, 2,612 velocities: 2,610 agree within the 0.0003 % that [seis's PORTING.md](https://github.com/seisbrain/seis/blob/1e99bfe49926b8dd5e358d983ac52949eb7a425a/crates/seis-surface/PORTING.md) allows, as `srfdis96` stops its search at one part in a million. Of these, 130 are the same at the four decimals saved, and the largest difference is 0.0006 m/s. Two, less than 0.5 % short of the longest period of their mode, `srfdis96` does not find, as that document says can happen ([`results/oracle_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/oracle_models.csv)). `srfdis96` [5] ran with steps of 0.25 m/s, not its usual 5, which can miss modes that lie close together.
+The first three modes of all 32 profiles between 6 and 60 Hz, 2,612 velocities: 2,610 agree within the 0.0003 % that [seis's PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-surface/PORTING.md) allows, as `srfdis96` stops its search at one part in a million. Of these, 130 are the same at the four decimals saved, and the largest difference is 0.0006 m/s. Two, less than 0.5 % short of the longest period of their mode, `srfdis96` does not find, as that document says can happen ([`results/oracle_models.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/oracle_models.csv)). `srfdis96` [5] ran with steps of 0.25 m/s, not its usual 5, which can miss modes that lie close together.
 
 The search for a profile is seis's own and has no original.
 :::
@@ -172,9 +172,7 @@ Not tested on another line.
 
 No bugs. Friction:
 
-- seis's guide didn't mention `normalize=None`, which made the largest difference here. Since added to the guide.
 - The default shortest wave of the picker, twice the distance of the channels, is the gauge length of these cables, where they record nothing.
-- The documented way to a start model, `vp_from_vs()`, led to a profile 2 times off here, as it is for rock and this is soil. `density_from_vp()` does warn. Since added to the guide.
 - seis doesn't read Seismic Unix files, the usual format of such surveys. [`scripts/records.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/scripts/records.py) does it with NumPy in a few lines.
 
 {{< study-footer >}}
