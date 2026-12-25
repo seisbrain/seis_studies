@@ -23,6 +23,7 @@ $PY scripts/06_extra.py      # results/{kept_out,magnitude_shift}.csv
 $PY scripts/07_velocity.py   # results/{velocity,velocity_runs}.csv
 $PY scripts/08_figures.py    # fig/
 $PY scripts/09_known_model.py  # results/known_model.csv: made-up times in the published model, inverted like the picks
+$PY scripts/10_recipes.py    # results/recipes.csv: which records the classic pickers need
 
 # The oracles: SeisBench, PyOcto, Hypoinverse, NonLinLoc, GrowClust and HypoDD on the inputs that seis got.
 $PY scripts/40_oracles.py    # results/oracles.json

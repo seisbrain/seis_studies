@@ -55,7 +55,7 @@ The records are open, from ETH Zurich: the 2C network of the COSEISMIQ project, 
 
 **The yardstick is not the truth.** "By hand" means that a person checked what the operator's system had found; what it missed is missing. In early 2020 the operator took over settings of the authors' automatic system [6], so the two lists are not independent.
 
-**The same event** has an origin time within 1.5 s, one to one, the nearest first; the operator's are at least 13 s apart. By chance 1.4 to 3.9 events match on the swarm day and 0.12 at most on the quiet one, in the mean over eight shifts of one list by 50 to 300 s. The paper's wider rule gives the automatic catalog one match more.
+**The same event** has an origin time within 1.5 s, one to one, the nearest first; the operator's are at least 13 s apart. By chance 1.4 to 3.0 events match on the swarm day and 0.12 at most on the quiet one, in the mean over eight shifts of one list by 50 to 300 s. The paper's wider rule gives the automatic catalog one match more.
 
 ## 2. The defaults {#losses}
 
@@ -72,22 +72,38 @@ located = hypo.locate(events, stations, model).catalog
 - **PhaseNet [2] finds 33 % of the operator's P picks and 33 % of the S picks on the swarm day,** and 70 and 70 % on the quiet one, within 0.3 s and at the stations with records ([`results/ways.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/ways.csv)).
 - **An event needs 8 picks,** Octo's default. No event of which PhaseNet found that many was missed.
 - **It is the small events that are missing:** of those below magnitude 0.5 the defaults find 47 of 132, of the larger ones 23 of 28 ([`results/by_magnitude.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/by_magnitude.csv)).
-- **The other pickers miss events too:**
+- **The other pickers miss events too.** The classic ones find most from 5 to 40 Hz, 98 and 27, nearly as many as PhaseNet at half speed:
 
 | Picker | Swarm day: found of 127 | Not the operator's | Epicentre off | Quiet day: found of 33 | Not the operator's | Epicentre off |
 |------------------------------|-----------|-----------|-----------|-----------|-----------|-----------|
 | PhaseNet | 47 | 6 | 0.6 km | 23 | 12 | 0.2 km |
 | EQTransformer | 58 | 7 | 0.5 km | 16 | 6 | 0.2 km |
 | FilterPicker (P waves only), `min_interevent_time=10` | 68 | 27 | 2.1 km | 19 | 6 | 0.8 km |
-| AR-AIC on FilterPicker's windows, as in the guide | 33 | 89 | 1.7 km | 19 | 13 | 0.7 km |
-| The same with a band of 5 to 40 Hz (added afterwards) | 53 | 96 | 1.1 km | 26 | 14 | 0.8 km |
-| That band, and without `refine` | 56 | 96 | 0.7 km | 26 | 14 | 0.3 km |
+| FilterPicker, AR-AIC and `refine`, 2 to 20 Hz | 74 | 48 | 0.4 km | 24 | 18 | 0.4 km |
+| **The same, 5 to 40 Hz** | **98** | 35 | 0.5 km | **27** | 19 | 0.3 km |
+| The same, 5 to 40 Hz, without `refine` | 99 | 32 | 0.4 km | 27 | 20 | 0.4 km |
 | **PhaseNet, half speed** | **100** | 22 | 0.5 km | **30** | 25 | 0.3 km |
 | EQTransformer, half speed | 85 | 25 | 0.6 km | 20 | 6 | 0.2 km |
 
-: Events found with each picker, and the median distance from the operator's epicentres. Octo has its defaults but for FilterPicker, with the option that its guide advises for triggers. The row "added afterwards" was run when the others were known ([`results/ways.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/ways.csv)). {#tbl-pickers}
+: Events found with each picker, and the median distance from the operator's epicentres. Octo has its defaults but for FilterPicker alone, with the option that its guide advises for triggers. "Half speed": [section 3](#half-speed) ([`results/ways.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/ways.csv)). {#tbl-pickers}
 
-AR-AIC looks for waves between 1 and 15 Hz unless told otherwise; those of small events nearby are higher. With the guide's recipe Octo put 50 of the 122 events of the swarm day into the lowest 1.25 km of its search, which goes down to 40 km, and seis warned of it. The other band, and leaving out `refine`, were chosen on the same hour as half speed. In that band fewer of the operator's picks were matched with `refine` than without, on both days.
+**The classic recipe of seis's guide** is FilterPicker, AR-AIC on windows around its picks, and `refine`, all on one copy of the records, filtered causally from 2 to 20 Hz, or for weak events nearby from 5 to 40 Hz, with that band for AR-AIC's own search too. With the lower band Octo put 13 of the 122 events of the swarm day into the lowest 1.25 km of its search, which goes down to 40 km, and seis warned of it; with the higher one 6 of 133.
+
+**For the classic pickers this study is no independent test:** the guide's recipe changed on 25 December 2026, because of [study 23](../23-synthetic-swarm/index.qmd) and of a comparison on pieces of these two days, which the table below repeats on the whole days. AR-AIC's band of 5 to 40 Hz, and leaving out `refine`, were chosen on the same hour as half speed. The rows of the neural pickers don't depend on it.
+
+| Records for FilterPicker, AR-AIC and `refine` | P picks within 0.1 s, of 2,792 | Later by (spread) | S picks within 0.1 s, of 2,107 | Later by (spread) |
+|------------------------------|-----------|---------------|-----------|---------------|
+| 2 to 20 Hz for all three | 1,000 | 0.022 (0.013) s | 1,113 | 0.024 (0.055) s |
+| 2 to 20 Hz, without `refine` | 1,013 | −0.021 (0.024) s | 802 | −0.043 (0.103) s |
+| 2 to 20 Hz, `refine` on 1 to 15 Hz | 621 | 0.024 (0.115) s | 899 | 0.023 (0.091) s |
+| 2 to 20 Hz, `refine` on raw records | 350 | −0.108 (0.193) s | 440 | −0.109 (0.202) s |
+| 2 to 20 Hz for FilterPicker, the others raw | 291 | −0.010 (0.181) s | 334 | −0.031 (0.182) s |
+| **5 to 40 Hz for all three** | **1,599** | 0.016 (0.013) s | 1,092 | 0.015 (0.083) s |
+| 5 to 40 Hz, without `refine` | 1,620 | −0.019 (0.030) s | 900 | −0.048 (0.090) s |
+
+: How many of the operator's picks on both days, at stations with records, have a pick within 0.1 s. Of those that have one within 0.5 s: by how much it is later in the median, and half the range that holds 68 % ([`results/recipes.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/recipes.csv)). {#tbl-recipes}
+
+Raw records spoil AR-AIC and `refine`. Low-frequency noise is a likely reason, which was not tested. On the filtered copy that was picked, `refine` brings more S picks within 0.1 s and about halves the spread of the P picks. From 5 to 40 Hz it hardly changes how many events are found.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SeisBench, and PyOcto on seis's travel times — identical
@@ -226,7 +242,7 @@ seis's function is not a port. VELEST (version of 11 February 1992) got the same
 ## 7. On your own network {#own}
 
 - **Check the picks first.** Count, for a few events that you know, how many of their picks the picker finds. In the "stricter" way 71 of the 73 events with 10 or more were found on the swarm day, and 29 of 29 on the quiet one ([`results/by_picks.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/35-hengill-records-to-catalog/results/by_picks.csv)).
-- **If your stations record 200 samples a second and the events are small and near, try half speed** ([section 3](#half-speed)), and compare on an hour that you know.
+- **If your stations record 200 samples a second and the events are small and near, try half speed** ([section 3](#half-speed)) or the classic pickers from 5 to 40 Hz ([section 2](#losses)), and compare on an hour that you know.
 - **Try a few values of `min_picks`** with the check in Octo's guide. 7, one fewer than the default, looked good here, but only afterwards.
 - **Compare depths only within one locator and velocity model.**
 

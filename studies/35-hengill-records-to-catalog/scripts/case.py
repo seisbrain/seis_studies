@@ -1,7 +1,8 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """What the study chose, in one place: the two days, the stations, the ways, the rules of the comparison.
-Written down before the first run on the two days, after a trial on one hour of a third day (15 March 2020)."""
+Written down before the first run on the two days, after a trial on one hour of a third day (15 March 2020). The recipe
+of the classic pickers is newer: see RECIPES."""
 
 import os
 from pathlib import Path
@@ -32,12 +33,27 @@ M_LAT, M_LON = 111_400.0, 111_320.0 * np.cos(np.radians(CENTRE[0]))
 NATIONAL = ["BJA", "EDA", "HEI", "KAS", "KRO", "SAN", "SOL", "VOS"]
 
 #: The pickers. "half speed": the records of 200 samples a second are given to the network as if they were of 100, so
-#: that an event looks twice as long and half as high in frequency. "guide": as the guide of seis.pick has it.
+#: that an event looks twice as long and half as high in frequency.
 NETWORKS = {"PhaseNet": "phasenet", "EQTransformer": "eqtransformer"}
-#: Of AR-AIC: the options, and whether its picks are refined. The one without was chosen with half speed, on an hour of
-#: another day; the one before it was added when its results were known, to tell the band from `refine`.
-NEAR = {"frequency_min": 5.0, "frequency_max": 40.0}
-CLASSIC = {"AR-AIC, guide": ({}, True), "AR-AIC, 5 to 40 Hz": (NEAR, True), "AR-AIC, 5 to 40 Hz, not refined": (NEAR, False)}
+#: The classic recipe: the records that FilterPicker gets, those that AR-AIC gets, in windows around FilterPicker's
+#: picks, and those that `refine` gets (None: it is left out). They are filtered causally in a band (Hz), or RAW.
+#: "guide": one copy for all three, as in the guide of seis.pick since 25 December 2026. That change came from study 23
+#: and from a comparison on these two days, so they are no independent test of it. AR-AIC's band of 5 to 40 Hz was chosen
+#: with half speed, on an hour of another day; every station records the 100 samples a second that it needs.
+RAW, GUIDE, NEAR = (), (2.0, 20.0), (5.0, 40.0)
+RECIPES = {
+    "AR-AIC, guide": (GUIDE, GUIDE, GUIDE),
+    "AR-AIC, guide, not refined": (GUIDE, GUIDE, None),
+    "AR-AIC, guide, refined on 1 to 15 Hz": (GUIDE, GUIDE, (1.0, 15.0)),
+    "AR-AIC, guide, refined on raw records": (GUIDE, GUIDE, RAW),
+    "AR-AIC and refine on raw records": (GUIDE, RAW, RAW),
+    "AR-AIC, 5 to 40 Hz": (NEAR, NEAR, NEAR),
+    "AR-AIC, 5 to 40 Hz, not refined": (NEAR, NEAR, None),
+}
+#: AR-AIC's own band for its first search: the default, 1 to 15 Hz, or the same as that of the records
+SEARCH = {GUIDE: {}, NEAR: {"frequency_min": NEAR[0], "frequency_max": NEAR[1]}}
+#: The recipes that go on to events; of the others only the picks are compared (10_recipes.py)
+CLASSIC = ["AR-AIC, guide", "AR-AIC, 5 to 40 Hz", "AR-AIC, 5 to 40 Hz, not refined"]
 
 #: The ways from picks to events, one change from each to the next: whose picks, and the options of the associator.
 #: "check" is the smallest number of picks that the check of 03_associate.py allows.
