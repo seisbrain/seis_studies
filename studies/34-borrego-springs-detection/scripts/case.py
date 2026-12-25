@@ -34,7 +34,7 @@ NEAREST = ["AZ.TRO.HH", "AZ.LVA2.HH", "PB.B086.EH", "AZ.FRD.HH", "CI.BOR.HH", "A
            "AZ.SND.HH", "AZ.BZN.HH", "CI.DNR.HH", "PB.B082.EH", "CI.PMD.HH", "CI.TOR.HH"]
 KEPT_OUT = NEAREST[2::3]
 DETECT = [s for s in NEAREST if s not in KEPT_OUT]
-#: Stations that neither the network's analysts nor the authors used: the 4 nearest sites of the
+#: Stations that neither the network nor the authors used: the 4 nearest sites of the
 #: temporary network YN that are 2 km or more apart. Fetched from 5 h on 10 June, three hours before it began.
 TEMPORARY = ["YN.TR02.HH", "YN.TR04.HH", "YN.DW01.EH", "YN.ALCY.EH"]
 TEMPORARY_FROM = pd.Timestamp("2016-06-10T05:00")

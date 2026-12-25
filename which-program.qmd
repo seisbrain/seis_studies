@@ -52,11 +52,11 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 | Triggers, for comparison | 129 | 4 | 1.1 | | |
 | Subspaces (0.5) | 1,698 | 3 | −0.1 | 13\ % | 0.7\ % |
 | Each known event a template (1.0) | 1,807 | 4 | −0.2 | 38\ % | 0.5\ % |
-| The same, more false alarms allowed | not run | | | 47\ % | 0.8\ % |
+| The same, more false alarms allowed | not run | | | 47\ % | 0.9\ % |
 
 : Swarms: events in five made-up days, where three stations had to agree ([study 23](studies/23-synthetic-swarm/index.qmd#found)). Aftershocks: two days at Borrego Springs, where five had to, and the share found of 2,757 published events; that catalog is not the truth, and the study finds its own count of false events too strict ([study 34](studies/34-borrego-springs-detection/index.qmd)). A subspace is a few waveforms that together describe a group of alike events. {#tbl-detection}
 
-**Make each known event a template (`detect.make_detectors` with `min_cc=1.0`).** With some 20 known events, in the swarms, subspaces (`min_cc=0.5`) did as well. With some 1,000, at Borrego Springs, single templates found 1,291 events and subspaces 415, less than 1\ % of them false. At one station 841 of 1,001 known events fell into one group, whose detector then missed small ones. Nothing in between was tried.
+**Make each known event a template (`detect.make_detectors` with `min_cc=1.0`).** With some 20 known events, in the swarms, subspaces (`min_cc=0.5`) did as well. With some 1,000, at Borrego Springs, single templates found 1,292 events and subspaces 415, less than 1\ % of them false. At one station 841 of 1,001 known events fell into one group, whose detector has to look for all of them at once; that is the likely reason. Nothing in between was tried.
 
 - **Magnitudes** of the new events scattered by 0.07 with subspaces (stated: 0.09) and by 0.14 with single templates (stated: 0.06).
 - **For b,** how fast the number of events falls with magnitude, use the fuller catalog. In the swarms b was within 0.13 of the truth with it, and up to 0.7 off with the triggers' events.

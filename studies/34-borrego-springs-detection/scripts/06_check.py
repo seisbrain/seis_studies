@@ -1,7 +1,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """The events that both sides have, and those of one side only, at stations that no detection used: four of the
-temporary network YN, which neither the network's analysts nor the authors had, and the four kept out here.
+temporary network YN, which neither the network nor the authors used, and the four kept out here.
 
 Two measures, each beside what it gives when all events are moved by some seconds (SHIFTS):
 - louder: whether the ground moves more at the times of P and S than before P. It knows nothing of likeness.
@@ -48,7 +48,7 @@ def with_straight_rays(tables, stations):
         north = (o.latitude - p.latitude) * 111_200.0
         east = (o.longitude - p.longitude) * 111_200.0 * np.cos(np.radians(PLACE[0]))
         away = np.sqrt(north**2 + east**2 + (o.depth + p.elevation) ** 2)
-        rows.append(pd.DataFrame({"pick_id": [f"{e}/{code}" for e in o.event_id], "event_id": o.event_id.to_numpy(), "network": s[:2], "station": code,
+        rows.append(pd.DataFrame({"resource_id": [f"{e}/{code}" for e in o.event_id], "event_id": o.event_id.to_numpy(), "network": s[:2], "station": code,
                                   "phase_hint": "P", "time": (o.time + pd.to_timedelta(away / 5000.0, "s")).to_numpy()}))
     return tables.replace(picks=pd.concat(rows, ignore_index=True))
 
