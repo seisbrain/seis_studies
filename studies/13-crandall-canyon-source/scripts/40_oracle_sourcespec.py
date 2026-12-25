@@ -187,6 +187,11 @@ fits["misfit_ratio"] = fits.misfit_seis / fits.misfit_oracle
 fits.to_csv(OUT / "oracle_fits.csv", index=False)
 energies["relative"] = (energies.energy - energies.oracle_energy).abs() / energies.oracle_energy
 energies["trapezoid_relative"] = (energies.energy - energies.trapezoid_energy).abs() / energies.trapezoid_energy
+# The two parts of difference 11: seis's rule over SourceSpec's band, and where seis's integral ends.
+energies["whole_band_relative"] = ((energies.trapezoid_energy_whole_band - energies.oracle_energy).abs()
+                                   / energies.oracle_energy)
+energies["end_relative"] = ((energies.trapezoid_energy - energies.trapezoid_energy_whole_band).abs()
+                            / energies.trapezoid_energy_whole_band)
 energies.to_csv(OUT / "oracle_energies.csv", index=False)
 avg = sso.averages(all_fits, cfg).merge(params, on="event_id")
 avg.to_csv(OUT / "oracle_averages.csv", index=False)
@@ -413,7 +418,10 @@ def experiments(run, eid, capture):
         theirs = capture[f"fit|{key}"]
         row.update(sourcespec_mw=theirs[0], sourcespec_fc=theirs[1], sourcespec_t_star=theirs[2],
                    seis_on_sourcespec_mw=got[0], seis_on_sourcespec_fc=got[1], seis_on_sourcespec_t_star=got[2],
-                   seis_on_sourcespec_status=got[3], misfit_sourcespec=float(objective(theirs)),
+                   seis_on_sourcespec_status=got[3],
+                   sourcespec_at_mw_limit=bool(np.isclose(theirs[0], capture[f"mw_limits|{key}"], rtol=1e-6,
+                                                          atol=0).any()),
+                   misfit_sourcespec=float(objective(theirs)),
                    misfit_seis_on_sourcespec=float(objective(list(got[:3]))), sourcespec_grid_start=float(f[0]))
         assert all(seis_input[s].stats.sampling_rate == capture[f"trace|{s}|rate"][0] for s in members)
         n = len(members)
@@ -586,6 +594,7 @@ def end_to_end(run):
                 compared_frequencies=sorted({int(x) for x in e.grid_frequencies}),
                 sourcespec_frequencies=sorted({int(x) for x in e.sourcespec_grid_points}),
                 grid_observed=float(e.grid_relative.max()), processing_change=float(e.processing_change.max()),
+                at_mw_limit=[f"{x.event_id} {x.station}" for x in e[e.sourcespec_at_mw_limit.eq(True)].itertuples()],
                 identical_station_values=int(((e.seis_mw == e.sourcespec_mw) & (e.seis_fc == e.sourcespec_fc)).sum()),
                 mw_within=int(((e.seis_mw - e.sourcespec_mw).abs() <= 1e-3).sum()),
                 mw_difference_max=float((e.seis_mw - e.sourcespec_mw).abs().max()),
@@ -636,12 +645,17 @@ summary = dict(
                          t_star=float(fits.t_star_difference.max())),
               worst_misfit_ratio=float(fits.misfit_ratio.max()), best_misfit_ratio=float(fits.misfit_ratio.min()),
               outside=fits.loc[~tol_fit, ["event_id", "station", "mw_difference", "fc_relative", "t_star_difference",
-                                         "misfit_ratio"]].to_dict("records")),
+                                         "misfit_ratio", "oracle_at_mw_limit"]].to_dict("records"),
+              at_mw_limit=int(fits.oracle_at_mw_limit.eq(True).sum())),
     derived=dict(tolerance=1e-12, **derived),
     energy=dict(tolerance=1e-9, energies=int(energy_ok.sum()),
                 sourcespec_sum=float(energies.relative[energy_ok].max()),
                 sourcespec_sum_median=float(energies.relative[energy_ok].median()),
                 trapezoid=float(energies.trapezoid_relative[energies.energy.notna()].max()),
+                rule_alone=float(energies.whole_band_relative[energy_ok].max()),
+                rule_alone_median=float(energies.whole_band_relative[energy_ok].median()),
+                end_alone=float(energies.end_relative[energy_ok].max()),
+                ends_below_the_band=int((energies.end_relative[energy_ok] > 1e-9).sum()),
                 oracle_only_nan=energies.loc[energies.oracle_energy.isna() & energies.energy.notna(),
                                              ["event_id", "station", "oracle_noise_ratio",
                                               "trapezoid_noise_ratio"]].to_dict("records"),
@@ -696,10 +710,10 @@ summary["verdicts"].update(
     scaling="identical" if summary["scaling"]["same_events"] else UNEXPLAINED,
     peaks="agrees within tolerance" if (summary["peaks"]["response"] <= 1e-9 and summary["peaks"]["filter"] <= 1e-11
                                         and summary["peaks"]["peaks_identical"] == len(ppv_rows)) else UNEXPLAINED,
-    fits="differs: documented deviation (difference 7, the optimizer)" if bool(seis_better.all()) else UNEXPLAINED,
-    energy="differs: documented deviation (difference 11, the integration)"
+    fits="differs: documented deviation (difference 7, the optimizer, and 8, its limits of Mw)" if bool(seis_better.all()) else UNEXPLAINED,
+    energy="differs: documented deviation (difference 11, the integration rule and the end of the integral)"
     if summary["energy"]["trapezoid"] <= 1e-9 else UNEXPLAINED,
-    end_to_end="differs: documented deviation (differences 2 and 7, and 26 on the original files; and an input "
+    end_to_end="differs: documented deviation (differences 2, 7 and 8, and 26 on the original files; and an input "
                "difference of these runs, SourceSpec's own processing of the records: on seis's velocity the causal "
                "0.05-19 Hz band-pass that the study's SourceSpec run sets, and from the original files its "
                "response removal and band-pass)")
