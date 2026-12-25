@@ -19,7 +19,7 @@ them and seis's two relocations against results/relocation.pkl, and then:
   whole-sample peak is reported too (within half a sample of seis's lag, studies 12 and 16's
   check). Pairs whose two traces have different sampling rates (seis resamples one) are counted
   and left out.
-- Families: wf.cluster is not a rewrite either. Each pair of the 71 SVWY windows is measured again
+- Families: wf.cluster is not a rewrite either. Each pair of the 80 SVWY windows is measured again
   with correlate_template (the first window's samples that stay inside the second at every lag
   within 0.3 s, against the second), refined the same way: the pairs measured (a peak inside the
   lags and positive), lags and coefficients must be seis's within 1e-9. SciPy's average linkage on

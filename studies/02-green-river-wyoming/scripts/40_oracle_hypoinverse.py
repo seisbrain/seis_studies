@@ -176,7 +176,7 @@ for name, dl in (("elev", ELEV), ("terms", TERMS)):
     seis_runs[f"fixed_{name}"] = seis_locate(dl, trial_depth=MINE, fix_depth=True)
     for k in ("free", "fixed"):
         want = study["results"][f"{k}_{name}"][RESULT]
-        pd.testing.assert_frame_equal(seis_runs[f"{k}_{name}"][1].loc[want.index, RESULT], want, check_dtype=False)
+        pd.testing.assert_frame_equal(seis_runs[f"{k}_{name}"][1].loc[want.index, RESULT], want)
         assert len(seis_runs[f"{k}_{name}"][1]) == len(want)
     for z in ZS:
         seis_runs[f"scan_{name} {z:g}"] = seis_locate(dl, trial_depth=z, fix_depth=True)

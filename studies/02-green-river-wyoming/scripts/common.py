@@ -188,7 +188,9 @@ def plot_data(name, **values):
         if isinstance(x, dict):
             return {k:convert(v) for k,v in x.items()}
         if isinstance(x, float):
-            return round(x, 8) if np.isfinite(x) else None
+            if not np.isfinite(x):
+                return None
+            return round(x, 8) if abs(x) >= 1e-3 else float(f"{x:.6g}")  # spectra are of 1e-4 m s and less
         return x
 
     (FIG / f"{name}.json").write_text(json.dumps(convert(values), allow_nan=False, separators=(",",":")))
