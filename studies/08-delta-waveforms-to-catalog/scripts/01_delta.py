@@ -212,3 +212,12 @@ for label,v,limit in [
     check(label,f"≤{limit}",v,v<=limit,"Compared with preferred P picks and fixed story origin")
 
 save("acceptance", checks)
+
+# Whose fault is the early origin time, the picks' or the model's? The analysts' P in place of the picks
+# at the same stations, located in the same way.
+theirs=associations.picks[associations.picks.station.isin(review.station)].copy()
+theirs["time"]=theirs.station.map(review.set_index("station").time)
+o=hypo.locate(associations.replace(picks=theirs),inv,model).catalog.origins.query("preferred").iloc[0]
+save("analyst_picks",dict(picks=len(theirs),depth=o.depth/1000,rms=o.standard_error,
+    origin_time_error=(o.time-pd.Timestamp("2023-10-18 16:29:14.990")).total_seconds(),
+    epicentral_km=distance(o.latitude,o.longitude,lat0,lon0)))
