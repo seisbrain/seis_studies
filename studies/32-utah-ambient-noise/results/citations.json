@@ -28,8 +28,10 @@
         "seis": [
           "scripts/02_stacks.py:12",
           "scripts/03_measure.py:15",
-          "scripts/06_figures.py:141",
-          "scripts/40_oracles.py:16"
+          "scripts/05_profile.py:10",
+          "scripts/06_figures.py:142",
+          "scripts/40_oracles.py:16",
+          "scripts/utah.py:8"
         ],
         "seis.waveform": [
           "scripts/02_stacks.py:13",
@@ -41,8 +43,8 @@
         ],
         "seis.read_inventory": [
           "scripts/02_stacks.py:26",
-          "scripts/03_measure.py:26",
-          "scripts/06_figures.py:143",
+          "scripts/03_measure.py:24",
+          "scripts/06_figures.py:144",
           "scripts/40_oracles.py:27"
         ],
         "seis.spool": [
@@ -53,32 +55,33 @@
         ],
         "seis.waveform.stack": [
           "scripts/02_stacks.py:45",
-          "scripts/03_measure.py:54",
-          "scripts/03_measure.py:71",
+          "scripts/03_measure.py:51",
+          "scripts/03_measure.py:68",
           "scripts/40_oracles.py:26"
         ],
         "seis.surface": [
           "scripts/03_measure.py:17",
           "scripts/04_compare.py:11",
-          "scripts/05_profile.py:10",
+          "scripts/05_profile.py:11",
           "scripts/40_oracles.py:18"
         ],
-        "seis.core.velocity": [
-          "scripts/03_measure.py:18",
-          "scripts/05_profile.py:11",
-          "scripts/utah.py:28"
-        ],
         "seis.surface.measure_dispersion": [
-          "scripts/03_measure.py:35",
+          "scripts/03_measure.py:33",
           "scripts/40_oracles.py:30"
         ],
         "seis.surface.invert_dispersion": [
-          "scripts/03_measure.py:50",
-          "scripts/05_profile.py:41"
+          "scripts/03_measure.py:47",
+          "scripts/05_profile.py:42"
+        ],
+        "seis.LayeredModel": [
+          "scripts/03_measure.py:47",
+          "scripts/05_profile.py:35",
+          "scripts/05_profile.py:36",
+          "scripts/utah.py:23"
         ],
         "seis.Spool": [
-          "scripts/03_measure.py:54",
-          "scripts/03_measure.py:71",
+          "scripts/03_measure.py:51",
+          "scripts/03_measure.py:68",
           "scripts/40_oracles.py:26"
         ],
         "seis.surface.dispersion": [
@@ -86,15 +89,14 @@
           "scripts/40_oracles.py:49",
           "scripts/40_oracles.py:112"
         ],
-        "seis.core.velocity.vp_from_vs": [
-          "scripts/05_profile.py:32"
+        "seis.core.earth": [
+          "scripts/05_profile.py:12"
         ],
-        "seis.core.velocity.layered_model": [
-          "scripts/05_profile.py:35",
-          "scripts/utah.py:32"
+        "seis.core.earth.vp_from_vs": [
+          "scripts/05_profile.py:33"
         ],
-        "seis.core.velocity.density_from_vp": [
-          "scripts/05_profile.py:35"
+        "seis.core.earth.density_from_vp": [
+          "scripts/05_profile.py:36"
         ],
         "seis.core.geo.gps2dist_azimuth": [
           "scripts/40_oracles.py:47"
@@ -124,16 +126,16 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/02_stacks.py:26",
-          "scripts/03_measure.py:26",
-          "scripts/06_figures.py:143",
+          "scripts/03_measure.py:24",
+          "scripts/06_figures.py:144",
           "scripts/40_oracles.py:27"
         ],
         "seis.spool": [
           "scripts/02_stacks.py:31"
         ],
         "seis.Spool": [
-          "scripts/03_measure.py:54",
-          "scripts/03_measure.py:71",
+          "scripts/03_measure.py:51",
+          "scripts/03_measure.py:68",
           "scripts/40_oracles.py:26"
         ]
       }
@@ -155,16 +157,16 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/02_stacks.py:26",
-          "scripts/03_measure.py:26",
-          "scripts/06_figures.py:143",
+          "scripts/03_measure.py:24",
+          "scripts/06_figures.py:144",
           "scripts/40_oracles.py:27"
         ],
         "seis.spool": [
           "scripts/02_stacks.py:31"
         ],
         "seis.Spool": [
-          "scripts/03_measure.py:54",
-          "scripts/03_measure.py:71",
+          "scripts/03_measure.py:51",
+          "scripts/03_measure.py:68",
           "scripts/40_oracles.py:26"
         ]
       }
@@ -186,16 +188,16 @@
       "uses": {
         "seis.read_inventory": [
           "scripts/02_stacks.py:26",
-          "scripts/03_measure.py:26",
-          "scripts/06_figures.py:143",
+          "scripts/03_measure.py:24",
+          "scripts/06_figures.py:144",
           "scripts/40_oracles.py:27"
         ],
         "seis.spool": [
           "scripts/02_stacks.py:31"
         ],
         "seis.Spool": [
-          "scripts/03_measure.py:54",
-          "scripts/03_measure.py:71",
+          "scripts/03_measure.py:51",
+          "scripts/03_measure.py:68",
           "scripts/40_oracles.py:26"
         ]
       }
@@ -218,8 +220,8 @@
           "scripts/02_stacks.py:31"
         ],
         "seis.Spool": [
-          "scripts/03_measure.py:54",
-          "scripts/03_measure.py:71",
+          "scripts/03_measure.py:51",
+          "scripts/03_measure.py:68",
           "scripts/40_oracles.py:26"
         ]
       }
@@ -244,12 +246,33 @@
         ],
         "seis.waveform.stack": [
           "scripts/02_stacks.py:45",
-          "scripts/03_measure.py:54",
-          "scripts/03_measure.py:71",
+          "scripts/03_measure.py:51",
+          "scripts/03_measure.py:68",
           "scripts/40_oracles.py:26"
         ],
         "seis.surface.measure_dispersion": [
-          "scripts/03_measure.py:35",
+          "scripts/03_measure.py:33",
+          "scripts/40_oracles.py:30"
+        ]
+      }
+    },
+    {
+      "key": "aki1957",
+      "type": "article",
+      "text": "Aki, K. (1957). Space and Time Spectra of Stationary Stochastic Waves, with Special Reference to Microtremors. Bulletin of the Earthquake Research Institute, University of Tokyo, 35(3), 415–456. https://doi.org/10.15083/0000033938",
+      "fields": {
+        "author": "Aki, Keiiti",
+        "title": "Space and Time Spectra of Stationary Stochastic Waves, with Special Reference to Microtremors",
+        "journal": "Bulletin of the Earthquake Research Institute, University of Tokyo",
+        "year": "1957",
+        "volume": "35",
+        "number": "3",
+        "pages": "415--456",
+        "doi": "10.15083/0000033938"
+      },
+      "uses": {
+        "seis.surface.measure_dispersion": [
+          "scripts/03_measure.py:33",
           "scripts/40_oracles.py:30"
         ]
       }
@@ -270,7 +293,7 @@
       },
       "uses": {
         "seis.surface.measure_dispersion": [
-          "scripts/03_measure.py:35",
+          "scripts/03_measure.py:33",
           "scripts/40_oracles.py:30"
         ]
       }
@@ -291,7 +314,7 @@
       },
       "uses": {
         "seis.surface.measure_dispersion": [
-          "scripts/03_measure.py:35",
+          "scripts/03_measure.py:33",
           "scripts/40_oracles.py:30"
         ]
       }
@@ -312,7 +335,7 @@
       },
       "uses": {
         "seis.surface.measure_dispersion": [
-          "scripts/03_measure.py:35",
+          "scripts/03_measure.py:33",
           "scripts/40_oracles.py:30"
         ]
       }
@@ -333,7 +356,7 @@
       },
       "uses": {
         "seis.surface.measure_dispersion": [
-          "scripts/03_measure.py:35",
+          "scripts/03_measure.py:33",
           "scripts/40_oracles.py:30"
         ]
       }
@@ -354,8 +377,8 @@
       },
       "uses": {
         "seis.surface.invert_dispersion": [
-          "scripts/03_measure.py:50",
-          "scripts/05_profile.py:41"
+          "scripts/03_measure.py:47",
+          "scripts/05_profile.py:42"
         ],
         "seis.surface.dispersion": [
           "scripts/04_compare.py:22",
@@ -377,8 +400,8 @@
       },
       "uses": {
         "seis.surface.invert_dispersion": [
-          "scripts/03_measure.py:50",
-          "scripts/05_profile.py:41"
+          "scripts/03_measure.py:47",
+          "scripts/05_profile.py:42"
         ]
       }
     },
@@ -398,8 +421,8 @@
       },
       "uses": {
         "seis.surface.invert_dispersion": [
-          "scripts/03_measure.py:50",
-          "scripts/05_profile.py:41"
+          "scripts/03_measure.py:47",
+          "scripts/05_profile.py:42"
         ]
       }
     },
@@ -419,14 +442,14 @@
       },
       "uses": {
         "seis.surface.invert_dispersion": [
-          "scripts/03_measure.py:50",
-          "scripts/05_profile.py:41"
+          "scripts/03_measure.py:47",
+          "scripts/05_profile.py:42"
         ],
-        "seis.core.velocity.vp_from_vs": [
-          "scripts/05_profile.py:32"
+        "seis.core.earth.vp_from_vs": [
+          "scripts/05_profile.py:33"
         ],
-        "seis.core.velocity.density_from_vp": [
-          "scripts/05_profile.py:35"
+        "seis.core.earth.density_from_vp": [
+          "scripts/05_profile.py:36"
         ]
       }
     },

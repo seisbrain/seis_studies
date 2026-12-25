@@ -11,6 +11,7 @@ from matplotlib.ticker import NullLocator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 from figures import THEMES, colour, draw_figure, save_figure  # noqa: E402
+from published import FEWEST  # noqa: E402
 from utah import DATA, MEASURED, MINE, OUT, PERIODS, STATIONS  # noqa: E402
 
 UTAH = [(42, -114.05), (42, -111.05), (41, -111.05), (41, -109.05), (37, -109.05), (37, -114.05), (42, -114.05)]
@@ -60,10 +61,10 @@ def by_period(d, theme):
     fig, (ax, low) = plt.subplots(2, 1, figsize=(7.2, 6.0), sharex=True, layout="constrained", height_ratios=[3, 2])
     ax.axhspan(-1, 1, color=t["grid"], alpha=0.6, lw=0, label="published error, 1 %")
     x = d.period.to_numpy()
-    enough = d.n_settled >= 5
+    enough = d.n_settled >= FEWEST
     for shift, middle, half, name, mark, c, on in (
         (0.975, d["median"], d.scatter, "seis minus published", "o", colour("seis", theme), enough),
-        (1.025, d.halves_median, d.halves_scatter, "published: summer minus winter", "s", other(theme), d.n_halves >= 5),
+        (1.025, d.halves_median, d.halves_scatter, "published: summer minus winter", "s", other(theme), d.n_halves >= FEWEST),
     ):
         ax.errorbar(shift * x[on], middle[on], half[on], fmt=mark, ms=6, lw=1.8, capsize=3, color=c, label=name)
     ax.axhline(0, color=t["muted"], lw=0.8)
