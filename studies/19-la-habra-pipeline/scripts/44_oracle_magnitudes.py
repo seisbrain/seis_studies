@@ -244,7 +244,7 @@ keys = ["event_id", "network", "station", "location", "channel"]
 assert len(oracle_fits) == len(fits) and (oracle_fits[keys].to_numpy() == fits[keys].to_numpy()).all()
 kept = (fits.status == 0).to_numpy()
 assert (oracle_fits.oracle_status[kept] == "fitted").all()
-own_mw = fits.assign(mw=np.where(kept, oracle_fits.oracle_mw, fits.mw))  # with seis's uncertainties, the weights
+own_mw = fits.assign(mw=np.where(kept, oracle_fits.oracle_mw, fits.mw))  # with seis's uncertainties, so its weights
 own = own_mw.assign(mw_lower_uncertainty=np.where(kept, oracle_fits.oracle_mw_error, fits.mw_lower_uncertainty),
                     mw_upper_uncertainty=np.where(kept, oracle_fits.oracle_mw_error, fits.mw_upper_uncertainty))
 own_average, own_mw_average = sso.averages(own, cfg), sso.averages(own_mw, cfg)
@@ -287,7 +287,7 @@ summary = dict(
             difference=float(abs(params.mw.iloc[0] - averages.oracle_mw.iloc[0])), tolerance=1e-12,
             # SourceSpec's fits and average of seis's spectra: through the fit stage
             sourcespec_fits=float(own_average.oracle_mw.iloc[0]),
-            # of which, its station Mw alone, averaged with seis's uncertainties (the weights)
+            # of which, its station Mw alone, averaged with seis's uncertainties (which determine the weights)
             sourcespec_fits_with_seis_uncertainties=float(own_mw_average.oracle_mw.iloc[0]),
             sourcespec_fits_tolerance=1e-3,
             sourcespec_fits_count=int(own_average.oracle_mw_count.iloc[0]),
@@ -314,7 +314,7 @@ summary["mw_verdict"] = (
     "differs: not explained" if not (spectra_ok and averages_ok and fitted) else "agrees within tolerance" if fits_ok else
     "differs: documented deviation (seis-source PORTING.md difference 7: in every fit outside the tolerance "
     "SourceSpec's TNC stops at a higher misfit than seis's; the Mw differs through the station Mw of those fits "
-    "and through their uncertainties, which are the weights)" if summary["fits"]["misfit_ratio_max"] <= 1.0 else
+    "and through their uncertainties, which determine the weights)" if summary["fits"]["misfit_ratio_max"] <= 1.0 else
     "differs: not explained")
 save("oracle_magnitudes", summary)
 print(json.dumps({k: v for k, v in summary.items() if k != "averages"}, indent=1, default=str))

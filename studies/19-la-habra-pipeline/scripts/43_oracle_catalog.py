@@ -202,7 +202,7 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None, commands
 # which both programs have the same input; in the default mode, and in legacy mode, which reverts the
 # documented deviations. An event beyond the tolerances is explained if legacy mode is within them of
 # the original, or of the original compiled in double precision with exact angle constants; an event left
-# over is followed step by step in both (trace), and explained only if the first thing that differs is a
+# over is followed step by step in both (trace), and counted as traced only if the first time or azimuth that differs is a
 # travel time next to a hundredth of a second. Beside them the study's own run, on seis's inputs in full:
 # how far the published locations are from the original's.
 EVERY = "every input as Hypoinverse read it"
@@ -248,7 +248,7 @@ def readings(result):
 
 
 def uncut_time(event, o, station, phase, distance):
-    """A travel time before legacy mode cuts it: from the default mode, which does not cut, started at `o`
+    """An estimate of a travel time before legacy mode cuts it, computed again outside its run: from the default mode, which does not cut, started at `o`
     and held there (steps of a millimetre), with the station moved to legacy's `distance` (legacy mode
     rounds its coordinates)."""
     catalog, stations, layers = files
@@ -303,8 +303,12 @@ def trace(event_id):
         out["differ"].append(dict(
             iteration=int(r.iteration), station=r.station, phase=r.phase, seis_time=float(r.seis_time),
             original_time=r.original_time, seis_azimuth=float(r.seis_azimuth), original_azimuth=int(r.original_azimuth),
-            seis_time_before_cutting=full, from_a_hundredth=abs(full - round(full, 2))))
-    out["explained"] = bool(out["differ"]) and first.iteration.iloc[0] > FIRST_STOP and all(
+            seis_time_uncut_computed_again=full, from_a_hundredth=abs(full - round(full, 2))))
+    at = table[table.iteration == first.iteration.iloc[0]] if len(first) else table[:0]
+    out["weights_that_differ_there_as_printed"] = [
+        dict(station=r.station, phase=r.phase, seis=float(r.seis_weight), original=r.original_weight)
+        for r in at.itertuples() if abs(r.seis_weight - r.original_weight) > 0.00501]
+    out["first_difference_is_a_time_next_to_a_hundredth"] = bool(out["differ"]) and first.iteration.iloc[0] > FIRST_STOP and all(
         x["seis_azimuth"] == x["original_azimuth"] and x["from_a_hundredth"] <= NEXT_TO for x in out["differ"])
     return out, table
 
@@ -333,17 +337,18 @@ traced = {e: trace(e) for e in open_events}
 if traced:
     pd.concat([t for _, t in traced.values()]).to_csv(OUT / "oracle_trace.csv", index=False)
 traced = {e: dict(time=when[e], **x) for e, (x, _) in traced.items()}
-open_events = [e for e in open_events if not traced[e]["explained"]]
+open_events = [e for e in open_events if not traced[e]["first_difference_is_a_time_next_to_a_hundredth"]]
 location["explained"] = dict(events=len(events.events), within_default=len(within["default"]), within_legacy=len(within["legacy"]),
                              within_legacy_double_precision=len(within["legacy, against double precision"]),
                              traced=traced, not_explained=open_events)
 location["verdict"] = (
     every["verdict"] if not every["verdict"].startswith("differs") else
     f"differs: not explained ({len(open_events)} events beyond the oracle test's tolerances in every comparison)" if open_events else
-    "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in "
+    f"differs: documented deviation (seis-hypoinverse PORTING.md: {len(events.events) - len(traced)} of {len(events.events)} "
+    "events are within the oracle test's tolerances in at least one comparison, in "
     "default mode, in legacy mode, or in legacy mode against the original in double precision"
-    + (f"; {len(traced)} is beyond them in all three, and the first thing that differs in it is a travel time next to a "
-       "hundredth of a second, where both programs cut it)" if traced else ")"))
+    + (f"; {len(traced)} is within them in none and was traced: the first travel time or azimuth seen to differ is a time next "
+       "to a hundredth of a second, where both programs cut it, which is probably the cause)" if traced else ")"))
 # The rebuild changes nothing else: on the model's top 20 layers, the unchanged build (as seis's
 # scripts/build_reference.sh builds it and as 41_ builds it) and the NLYR=64 build write the same archive.
 top20 = seis.LayeredModel(depth_min=z[:20], vp=vp[:20], vs=vp[:20] / 1.73)
@@ -630,6 +635,8 @@ for trials, programs in hash_runs.items():
     for name in ("seis", LEGACY):
         for k, (x, y) in enumerate(zip(programs[name], programs["original"])):
             hash_rows.append(rotations(x, y).assign(run=name.replace("seis", trials), realization=k).reset_index())
+for k, (x, y) in enumerate(zip(at_sea_level, mc_oracle, strict=True)):
+    hash_rows.append(rotations(x, y).assign(run=AT_SEA_LEVEL.replace("seis", "30 trials"), realization=k).reset_index())
 pd.concat(hash_rows, ignore_index=True).to_csv(OUT / "oracle_hash.csv", index=False)
 # Every realization's preferred mechanisms, in the form of the study's hash.csv (and the mean plane
 # uncertainty), for scripts/45_oracle_acceptance.py.

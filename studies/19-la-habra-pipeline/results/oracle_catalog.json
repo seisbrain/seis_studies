@@ -463,16 +463,24 @@
               "original_time": 11.3,
               "seis_azimuth": 114.0,
               "original_azimuth": 114,
-              "seis_time_before_cutting": 11.299999867544729,
+              "seis_time_uncut_computed_again": 11.299999867544729,
               "from_a_hundredth": 1.3245527163974202e-07
             }
           ],
-          "explained": true
+          "weights_that_differ_there_as_printed": [
+            {
+              "station": "WLT",
+              "phase": "P",
+              "seis": 0.20441034429951302,
+              "original": 0.21
+            }
+          ],
+          "first_difference_is_a_time_next_to_a_hundredth": true
         }
       },
       "not_explained": []
     },
-    "verdict": "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in default mode, in legacy mode, or in legacy mode against the original in double precision; 1 is beyond them in all three, and the first thing that differs in it is a travel time next to a hundredth of a second, where both programs cut it)",
+    "verdict": "differs: documented deviation (seis-hypoinverse PORTING.md: 143 of 144 events are within the oracle test's tolerances in at least one comparison, in default mode, in legacy mode, or in legacy mode against the original in double precision; 1 is within them in none and was traced: the first travel time or azimuth seen to differ is a time next to a hundredth of a second, where both programs cut it, which is probably the cause)",
     "rebuild_check": {
       "model": "the study's model cut to its top 20 layers",
       "builds": [

@@ -46,15 +46,22 @@ for (sta, phase), g in scsn_picks.groupby(["station", "phase_hint"]):
                 scsn=scsn_picks.at[i, "time"],
                 scsn_mode=scsn_picks.at[i, "evaluation_mode"],
                 automatic=auto.at[j, "time"],
+                automatic_row=j,
                 difference=d,
             )
         )
 pairs = pd.DataFrame(rows)
-pairs.to_csv(OUT / "paired_picks.csv", index=False)
+pairs.drop(columns="automatic_row").to_csv(OUT / "paired_picks.csv", index=False)
 stats = {}
 for phase, g in pairs.groupby("phase"):
     n = int((scsn_picks.phase_hint == phase).sum())
+    # The automatic picks without a partner that are within 0.5 s of a network pick that has one.
+    alone = auto[(auto.phase_hint == phase) & ~auto.index.isin(g.automatic_row)]
+    near = sum(bool(((g.scsn[g.station == a.station] - a.time).abs() <= pd.Timedelta("0.5s")).any())
+               for a in alone.itertuples())
     stats[phase] = dict(
+        unpaired=len(alone),
+        unpaired_near_a_paired_one=near,
         total=n,
         matched=len(g),
         automatic=int((auto.phase_hint == phase).sum()),
