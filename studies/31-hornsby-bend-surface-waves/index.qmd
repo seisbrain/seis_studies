@@ -61,7 +61,7 @@ The steps are those of seis's guide: 300 trial velocities, evenly spaced in slow
 - **Why the defaults stop early.** They count every channel alike. The slow, short waves fade along the line: at 30 to 45 Hz the far end moves 0.2 to 12 % as much as the near end ([`results/far_end.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/far_end.csv)). What is left there still counts fully and hides them. On the first 30 m alone, the median shot reaches 4.8 to 5.7 m with all channels counted alike, against 7.8 to 9.4 m on the whole line ([`results/near_and_far.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/near_and_far.csv)). With `normalize=None` a strong channel counts more.
 - **What it costs.** The best peak at each frequency is then 1, however badly the channels agree, so `min_height` can't keep noise out.
 - **The strongest mode isn't always the lowest.** For single shots without options it was mode 1 or 2 in 14 of 48 cases. seis warned of a second curve in 9 of them ([`results/defaults.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/defaults.csv)).
-- **Points for the modes.** The mean image of the geophones shows three ridges. One point on each was read from it, once: 207 m/s at 15 Hz, 277 at 22 Hz, 399 at 25 Hz ([`results/guide_points.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/guide_points.csv)). They serve as `guide` for all shots and all three lines, with `min_height=0.3` and `wavelengths` from 2 m (geophones) or 2.5 m (cables) to 47 m, half the line. With all shots at once, mode 1 is then 0.5 to 1.0 % off the paper in the median, and mode 2 is 0.6 % off on the geophones.
+- **Points for the modes.** The mean image of the geophones shows three ridges. One point on each was read from it, once: 207 m/s at 15 Hz, 277 at 22 Hz, 399 at 25 Hz ([`results/guide_points.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/31-hornsby-bend-surface-waves/results/guide_points.csv)). They serve as `guide` for all shots and all three lines, with `min_height=0.3`, `wavelength_min` 2 m (geophones) or 2.5 m (cables) and `wavelength_max` 47 m, half the line. With all shots at once, mode 1 is then 0.5 to 1.0 % off the paper in the median, and mode 2 is 0.6 % off on the geophones.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: none — seis's own way to pick; compared in section 3
@@ -149,7 +149,7 @@ higher = surface.pick_dispersion(
 ).assign(mode=1)
 ```
 
-- **On a cable,** convert nothing, and give `wavelengths` from one and a half times the gauge length on.
+- **On a cable,** convert nothing, and give one and a half times the gauge length as `wavelength_min`.
 - **On soil,** put measured P velocities into the start model. `vp_from_vs()` is for rock. That choice usually mattered more here than `vp_rule`. Begin with mode 0 alone. Distrust the profile where two start models disagree, but don't trust it because they agree: here they agreed on the worst one.
 
 Not shown here: other ground, weak sources such as traffic, or a cable loose in a duct.
