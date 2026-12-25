@@ -12,6 +12,12 @@ START=$(date +%s)
 PY="${PYTHON:-python} -I"
 mkdir -p data results fig
 
+# The original programs of the last steps (below), before hours of work without them.
+for program in "${SEIS_BIN_DIR:-}/growclust" "${SEIS_BIN_DIR:-}/hypoDD" "${HYPODD_F64_BIN_DIR:-}/hypoDD"; do
+  [ -x "$program" ] || { echo "no $program: build the original programs first (REPRODUCE.md)" >&2; exit 1; }
+done
+[ -d "${SEIS_SOURCE:-}/vendor/growclust" ] || { echo "set SEIS_SOURCE to a checkout of seis (REPRODUCE.md)" >&2; exit 1; }
+
 $PY scripts/01_travel_times.py    # results/{stations,events,travel_times}.csv, solver_check.json: the truth
 $PY scripts/02_picks.py           # data/{picks,delays}-*: what the user has in each draw; results/drawn.csv
 $PY scripts/03_baseline.py        # results/baseline.csv: stops if the right model does not give the faults back
@@ -41,4 +47,4 @@ fi
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
 $PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" \
-  --program "ttcrpy=1.6.0" --program "GrowClust=53226cf" --program "HypoDD=2.1b"
+  --program "ttcrpy=1.6.0" --program "pyproj=3.8.0" --program "GrowClust=53226cf" --program "HypoDD=2.1b"

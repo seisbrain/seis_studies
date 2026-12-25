@@ -7,20 +7,23 @@ These are the scripts and the environment record of the case study at https://se
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" matplotlib ttcrpy==1.6.0 pyproj
+   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" \
+       obspy==1.5.2 numpy==2.5.5 scipy==1.18.1 pandas==3.1.2 pyarrow==27.0.0 matplotlib==3.11.2 ttcrpy==1.6.0 pyproj==3.8.0
    ```
 
-2. Build the original programs the study compares seis with, GrowClust and `hypoDD` of HypoDD 2.1b, from the seis sources at the same commit. seis vendors GrowClust. It does not vendor HypoDD, which carries no licence: the script downloads its source from the upstream repository and compiles it for local use only. Do not redistribute the binaries. The build output is kept out of view, since compiler messages quote source lines (this needs CMake, Ninja, gfortran and a C compiler):
+2. Build the original programs the study compares seis with, GrowClust and `hypoDD` of HypoDD 2.1b, from the seis sources at the same commit. seis vendors GrowClust. It does not vendor HypoDD, which carries no licence: the script downloads its source from the upstream repository and compiles it for local use only. Do not redistribute the binaries. The build output is kept out of view, since compiler messages quote source lines (this needs CMake, Ninja, make, curl, sha256sum, gfortran, perl and a C compiler; the programs switched off are not needed here). If a build fails, stop there: `scripts/run_all.sh` does not start without the programs:
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
+   git -C seis-src fetch -q origin e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c
    git -C seis-src checkout e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c
-   SEIS_HYPODD=ON bash seis-src/scripts/build_reference.sh > /dev/null 2>&1 || echo "the reference build failed"
+   SEIS_HYPODD=ON SEIS_QSEIS=OFF SEIS_ISOLA=OFF SEIS_CLUSTER2000=OFF SEIS_VELEST=OFF SEIS_SPECFEM2D=OFF \
+     bash seis-src/scripts/build_reference.sh > /dev/null 2>&1
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    export SEIS_SOURCE="$PWD/seis-src"
    ```
 
-   `scripts/run_all.sh` also builds GrowClust in double precision from `SEIS_SOURCE` (this needs Perl).
+   `scripts/run_all.sh` also builds GrowClust in double precision from `SEIS_SOURCE`.
 
    The comparison also needs hypoDD in double precision, an experiment and not the oracle: the same downloaded source with two compiler flags. Its source is not read or changed; keep this output out of view too.
 

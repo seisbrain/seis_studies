@@ -1,6 +1,6 @@
 ---
 title: "Synthetic: two close faults, relocated"
-finding: "For made-up events, located with the mean velocity of each depth: with delays from correlation, HypoDD and GrowClust put 100 and 99.9 % of them nearer to their own of two faults 150 m apart; with picks alone 66 and 67 %, no more than the first locations (67 %)."
+finding: "For made-up events on two faults 150 m apart, with the mean velocity of each depth and the common shift taken off: with simulated correlation delays HypoDD and GrowClust put 100 and 99.9 % nearer to their own fault; with picks alone 66 and 67 %, no more than the first locations (67 %; guessing gives 50 %)."
 subtitle: "Made-up earthquakes on two known planes"
 description: "Whether HypoDD and GrowClust tell two parallel faults 150 or 500 m apart, and what delays from correlation add to the picks."
 region: "A made-up network"
@@ -14,7 +14,7 @@ This study ran on seis 0.0.1 at commit [`e56d6aa`](https://github.com/seisbrain/
 
 The numbers come from the [scripts](https://github.com/seisbrain/seis_studies/tree/main/studies/21-two-close-faults/scripts) (run in order by `scripts/run_all.sh`) and the files in [`results/`](https://github.com/seisbrain/seis_studies/tree/main/studies/21-two-close-faults/results). How the data are made is in [`data/SOURCE.md`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/data/SOURCE.md).
 
-**Delays from correlation tell apart two faults 150 m from each other; picks alone do not, whichever program relocates them.** At 500 m picks alone are enough for more than 9 of 10 events.
+**With simulated correlation delays, and the common shift of the cluster taken off, both programs put nearly every event nearer to its own of two faults 150 m apart. Picks alone gave little over the first locations.** At 500 m, with the mean model, the first locations already do so for more than 9 of 10 events.
 
 | Events nearer to their own fault, % | Faults 150 m apart | 500 m apart |
 |---|---|---|
@@ -36,16 +36,16 @@ The programs are seis's own versions of HypoDD and GrowClust. The folded notes c
 
 ## Summary
 
-- **Told apart.** With delays both pairs of faults are, by both programs, even with a poor model. With picks alone those 500 m apart are for the most part, those 150 m apart are not.
+- **Told apart.** With the simulated delays, and the common shift taken off, 99.5 to 100 % of the events are nearer to their own fault, for both pairs of faults and both programs, even with a poor model. With picks alone it is 93 to 94 % at 500 m and 66 to 67.5 % at 150 m, little over the first locations; guessing gives 50 %.
 - **How far off.** With delays and the mean model, events are a median 25 to 30 m from their true place in the cluster horizontally and 44 to 60 m in depth. With picks alone it is about 190 to 205 m and 290 to 335 m, hardly better than the first locations.
-- **The distance between the faults** comes out 4 to 7 % too large with the mean model and 6 to 10 % with a textbook's, with delays. The wrong model is the likely reason, but it was not tested by itself.
+- **The median distance between the faults** comes out 4 to 7 % too large with the mean model and 6 to 10 % with a textbook's, with delays. The wrong model is the likely reason, but it was not tested by itself.
 - **The cluster as a whole** stays about as far off as the first locations: 1.1 to 1.2 km horizontally, whatever the data.
 - **Stated errors** with the mean model. HypoDD's nominal 95 % errors hold the true epicentre of 22 to 24 % of the events with picks alone and of 1 to 2 % with delays, and the true depth of 44 to 45 % and of 9 to 10 %. GrowClust's depth errors, nominally 50 %, hold 38 % with picks alone and 49 to 56 % with delays.
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: HypoDD and GrowClust — differs: not explained
 
-The original hypoDD 2.1b and GrowClust on the first of the 10 draws, each of the 8 runs ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/scripts/40_oracles.py)). They relocate the same events as seis, put the same share nearer to their own fault within 2.5 points, and the same distance between the faults within 14 m ([`results/oracle_faults.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_faults.csv)). Single events differ by more than seis's own tests allow in 3 of 8 runs with HypoDD and in 7 of 8 with GrowClust; section 3 gives the sizes. GrowClust's differences are explained there, HypoDD's not ([seis#82](https://github.com/seisbrain/seis/issues/82)).
+The original hypoDD 2.1b and GrowClust on the first of the 10 draws, each of the 8 runs ([`scripts/40_oracles.py`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/scripts/40_oracles.py)). They relocate the same events as seis, put the same share nearer to their own fault within 2.5 points, and the same distance between the faults within 14 m ([`results/oracle_faults.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_faults.csv)). Single events differ by more than seis's own tests allow in 3 of 8 runs with HypoDD and in 7 of 8 with GrowClust; section 3 gives the sizes. GrowClust's differences in place are explained there, HypoDD's not ([seis#82](https://github.com/seisbrain/seis/issues/82)).
 
 Not compared: the other draws, the pairing of the picks (the originals get seis's differential times), the origin times, and the first locations. Their program is compared in [study 20](../20-wrong-velocity-model/index.qmd): seis counts the depths of the layers from sea level, the original Hypoinverse from the stations, so its first locations would be others.
 :::
@@ -76,7 +76,7 @@ The left column was written before the run.
 |---|---|
 | With picks alone the faults 500 m apart are told apart, those 150 m apart are not. | **Right, for most events:** 93.5 and 94 % of the events are nearer to their own fault at 500 m, 66 and 67 % at 150 m. |
 | With delays both are, and the relative errors fall from some 100 m to some 10 or 20 m. | **Right for the faults; the errors are larger:** with the mean model the medians fall from 190–205 m to 25–30 m horizontally, and from 290–335 m to 44–60 m in depth. |
-| The distance found is wrong by some per cent with a wrong model, and by more with the textbook's. | **Right with delays:** 7 % too large with the mean model and 10 % with the textbook's in HypoDD, 4 and 6 % (near and far faults) against 6 and 8 % in GrowClust, whose ranges over the draws overlap. With picks alone the distance changes too much from draw to draw to say. |
+| The distance found is wrong by some per cent with a wrong model, and by more with the textbook's. | **Right with delays:** in the median 7 % too large with the mean model and 10 % with the textbook's in HypoDD, 4 and 6 % (near and far faults) against 6 and 8 % in GrowClust, whose ranges over the draws overlap. With picks alone the distance changes too much from draw to draw to say. |
 | GrowClust leaves out more events; HypoDD suffers more from the delays that are wrong by a cycle. | **The first is right, but by little:** GrowClust leaves out up to 6 of 800, HypoDD none. The second was not tested: that needs a run without these delays. |
 | The stated errors are too small with picks alone, as pairs share their picks. | **Right, and with delays HypoDD's are worse still:** 1 to 10 % inside in place of 95 %. |
 
@@ -122,19 +122,14 @@ How far each event is from its true place, once the shift is taken off:
 
 With the textbook's model the picks alone do improve the first locations, in depth from some 560 and 600 m to 320 to 365 m. And there the programs differ with delays: HypoDD's depths are three to four times as far off as GrowClust's. Why was not looked into; each program also pairs the picks by its own rules.
 
-**Just under the top of a layer** depth is poorly determined: the direct rays to the stations leave almost horizontally, a travel time says next to nothing about depth, and the next step is large and nearly arbitrary. For the near faults with picks alone in the mean model, on the first draw, seis's HypoDD and the original put the events a median 92 m apart in depth. With the layer tops at 5.5 and 8 km moved 1 km away from the events, in both, it is 2 m. The programs then come close to each other, but not to the truth: seis's depths are a median 334 m off with the tops as they are, and 398 m with the tops moved ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_summary.csv)).
+**Just under the top of a layer** depth is poorly determined: the direct rays to the stations leave almost horizontally, a travel time says next to nothing about depth, and the next step is large and nearly arbitrary. For the near faults with picks alone in the mean model, on the first draw, seis's HypoDD and the original put the events a median 92 m apart in depth. With the layer tops at 5.5 and 8 km moved 1 km away from the events, in both, it is 2.1 m, but 58 of the 80 events are still outside the limit of the comparison below, by up to 4.2 m. For the far faults the median goes from 0.64 to 0.52 m, and 15 of 80 events are outside in place of 29, by up to 1.9 m. So moving the tops lessens the disagreement and does not settle its cause. Nor does it bring the depths closer to the truth: seis's are a median 334 m off with the tops as they are and 398 m with the tops moved for the near faults, 318 and 340 m for the far ones ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_summary.csv)).
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: hypoDD 2.1b — differs: not explained
 
-The original, run as a black box on the first draw, with the differential times, first locations and models that seis got. The limit is that of seis's own tests on made-up events: every event within 0.82 m horizontally and 1.05 m in depth, once the shift is taken off both ([`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_summary.csv), each event in [`oracle_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_events.csv)). The study was first set up with 0.75 and 2.05 m, which seis's tests use with the other solver and on another dataset; that would leave 2 runs outside, not 3.
+The original, run as a black box on the first draw with seis's differential times, first locations and models, puts every event within 0.82 m horizontally and 1.05 m in depth of seis's place, the limit of seis's own tests on made-up events, in 5 of the 8 runs. In the other 3, all in the mean model, these are outside: 1 of 80 events for the near faults with delays, by 2 mm in depth; 29 of 80 for the far faults with picks alone (median 0.25 m horizontally and 0.64 m in depth, at most 0.65 and 3.8 m); and all 80 for the near faults with picks alone (median 5 and 92 m, at most 40 and 364 m) ([seis#82](https://github.com/seisbrain/seis/issues/82)).
 
-- **5 of the 8 runs are within it:** all 4 with the textbook's model and, with the mean model, the far faults with delays.
-- **The near faults with delays, mean model:** 1 of 80 events is outside, by 2 mm in depth.
-- **Picks alone, mean model, the far faults:** 29 of 80 events are outside, all in depth, by up to 3.8 m. The median difference is 0.3 m horizontally and 0.6 m in depth.
-- **Picks alone, mean model, the near faults:** all 80 are outside. The median difference is 5 m horizontally and 92 m in depth, at most 40 and 364 m.
-
-The precision of the original is not the reason: compiled in double precision it is outside the limit in the same 3 runs, by as much in depth. The last run most likely comes from the layers, as told above: the two programs trace rays just under a layer top slightly differently ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-hypodd/PORTING.md), "Ray tolerance and steps under a layer top"). But with the tops moved, 58 of 80 events are still outside, by up to 4.2 m. What remains is not explained ([seis#82](https://github.com/seisbrain/seis/issues/82)). For the study it matters little: the depths are a median 318 to 334 m off there.
+Each run is in [`results/oracle_summary.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_summary.csv), each event in [`oracle_events.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_events.csv). The study was first set up with limits of 0.75 and 2.05 m, which seis's tests use with the other solver and on another dataset; they would leave 2 runs outside, not 3.
 :::
 
 ::: {.callout-note .oracle collapse="true"}
@@ -145,7 +140,7 @@ The original on the same runs relocates the same events, with the same clusters.
 Two things make the difference ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-growclust/PORTING.md), deviations 1 and 2), and taking them away one after the other shows it:
 
 - **Single precision.** The original compiled in double precision ([`scripts/39_build_growclust_f64.sh`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/scripts/39_build_growclust_f64.sh)) agrees with seis in 5 of the 8 runs: by a median 0.4 to 0.7 m horizontally and 0.2 to 0.3 m in depth.
-- **The rounded model.** The original rounds velocities to 0.1 m/s and layer tops to whole metres. In the other 3 runs, all in the mean model, the median is still up to 9 m horizontally and 14 m in depth. With the model rounded in seis too, all 8 runs agree, by a median of 0.4 to 0.7 m horizontally and 0.2 to 0.3 m in depth, and no event differs by more than 1.21 m horizontally or 0.68 m in depth.
+- **The rounded model.** The original rounds velocities to 0.1 m/s and layer tops to whole metres. In the other 3 runs, all in the mean model, the median is still up to 9 m horizontally and 14 m in depth. With the model rounded in seis too, all 8 runs agree, by a median of 0.4 to 0.7 m horizontally and 0.2 to 0.3 m in depth, and every event is within 1.22 m horizontally and 0.68 m in depth.
 
 Such small changes matter because near ties, in joining the events and in the search for the best place, are then resolved otherwise.
 :::
@@ -161,27 +156,23 @@ Such small changes matter because near ties, in joining the events and in the se
 : With the mean model, relative to the cluster, over 80 events and 10 draws, and in brackets the 95 % range when the events are drawn again from these ([`results/coverage.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/coverage.csv)). GrowClust's horizontal error states no level and is left out. {#tbl-coverage}
 
 - **HypoDD** (SVD, its default) takes each differential time to have an error of its own. Here pairs share their picks and records, and the model is wrong; the errors know neither.
-- **GrowClust** draws the differential times again, 100 times (`n_bootstrap=100`), and states how much the depths change. With delays its depth errors are about right here.
+- **GrowClust** draws the differential times again, 100 times (`n_bootstrap=100`), and states how much the depths change. With delays its depth errors are close to nominal for the near faults (49 %) and hold somewhat too many for the far ones (56 %, 52–61).
 
 ::: {.callout-note .oracle collapse="true"}
-## Oracle: hypoDD 2.1b — differs: not explained
+## Oracle: hypoDD 2.1b, GrowClust 53226cf — differs: not explained
 
-On the first draw the original's stated errors hold the same share of the true epicentres and depths as seis's in 7 of the 8 runs ([`results/oracle_stated.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_stated.csv)). In the eighth, the near faults with picks alone in the mean model, it is 29 against 26 % of the epicentres and 44 against 45 % of the depths. The places themselves differ there (section 3, [seis#82](https://github.com/seisbrain/seis/issues/82)).
-:::
+**HypoDD.** On the first draw the original's stated errors hold the same share of the true epicentres and depths as seis's in 7 of the 8 runs ([`results/oracle_stated.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_stated.csv)). In the eighth, the near faults with picks alone in the mean model, it is 29 against 26 % of the epicentres and 44 against 45 % of the depths. The places themselves differ there ([seis#82](https://github.com/seisbrain/seis/issues/82)).
 
-::: {.callout-note .oracle collapse="true"}
-## Oracle: GrowClust 53226cf — differs: documented deviation
+**GrowClust.** No limit was set for this comparison, so these are numbers without a verdict, on the first draw and with 100 resamplings in each:
 
-On the first draw, with 100 resamplings in each ([`results/oracle_stated.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/21-two-close-faults/results/oracle_stated.csv)):
-
-| True depths inside the stated error, % | The original | seis | seis with 4 other seeds |
+| True depths inside the stated error, % | The original | seis | seis, all five seeds |
 |---|---|---|---|
 | Near faults, picks | 32.5 | 26 | 26–31 |
 | Near faults, delays too | 39 | 44 | 34–44 |
 | Far faults, picks | 36 | 40 | 37.5–41 |
 | Far faults, delays too | 52.5 | 55 | 51–55 |
 
-So the resampling alone moves seis's share by 4 to 10 points, and the original lies within that range or one event of 80 outside it. The programs also differ in two ways known beforehand: the original draws the first and last time of each pair half as often ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-growclust/PORTING.md), deviations 7 and 9), and their places differ (section 3). How much each of these does was not tested, and no limit is set for this comparison.
+The seed alone moves seis's share by 4 to 10 points, and the original lies within that range or one event of 80 outside it. The programs also differ in how they resample ([PORTING.md](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-growclust/PORTING.md), deviations 7, 9, 10 and 10a): the original draws other random numbers, takes the first and the last of the whole list of differential times half as often as the others, passes over the first pair of events, and counts the resamplings that leave an event alone, which seis leaves out. And their places differ (section 3). Each of these may contribute; none was tested.
 :::
 
 ## 5. What to choose when
@@ -190,11 +181,11 @@ From this study's numbers alone, for a network like this one:
 
 | When | Then |
 |---|---|
-| You want to see faults a few hundred metres apart or less | Measure delays by correlation. For telling the faults apart either program will do. |
+| You want to see faults a few hundred metres apart or less | Measure delays by correlation: with simulated ones both programs put nearly every event nearer to its own fault, once the common shift was taken off. For that either program will do. |
 | You have picks alone | Expect little from relocating if your model is about right: errors stay near 200 m horizontally and 300 m in depth, as in the first locations. With a poor model it helps somewhat. |
-| You give the distance between two faults | Allow for a wrong model: with delays the distance was 4 to 10 % too large here. In HypoDD the scatter from draw to draw does not show it. |
+| You give the distance between two faults | Allow for a wrong model: with delays the median distance was 4 to 10 % too large here. In HypoDD the scatter from draw to draw does not show it. |
 | You give errors of a relocation | Not HypoDD's stated ones as they are: here they held the true depth of at most 45 % of the events, and the true epicentre of at most 24 %, in place of 95 %. |
-| Your events lie just under the top of a layer | Do not lean on their depths: they are poorly determined. In one run with picks alone seis's HypoDD and the original differed by a median 92 m. Moving the tops brought the programs together, but the depths no closer to the truth. |
+| Your events lie just under the top of a layer | Do not lean on their depths: they are poorly determined. In one run with picks alone seis's HypoDD and the original differed by a median 92 m. Moving the tops brought the programs closer together, but the depths no closer to the truth. |
 | You need the place on the map | Relocation does not give it: the cluster stays 1.1 to 1.2 km off horizontally, as its first locations are. |
 
 What this does not show: other depths, networks, pick errors or fault shapes, how good real delays are, and from what distance on picks alone are enough: only 150 and 500 m were tried.

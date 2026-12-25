@@ -3,7 +3,7 @@
 """The oracles: the original hypoDD and GrowClust on the first draw, for each of the 8 runs.
 
 Both get the inputs that seis's version got: the same first locations, model and differential
-times. The original hypoDD is a black box: its source is not read. Experiments say why they differ:
+times. The original hypoDD is a black box: its source is not read. Experiments test why they differ:
 both originals compiled in double precision (GrowClust by scripts/39_build_growclust_f64.sh, hypoDD
 as REPRODUCE.md says); seis's GrowClust with the model rounded as the original rounds it, velocities
 to 0.1 m/s and layer tops to whole metres below the mean elevation of the stations; HypoDD with the
@@ -183,7 +183,7 @@ def summary(g):
         depth_largest=ok.depth.max(), depth_error_seis=ok.depth_error_seis.median(), depth_error_original=ok.depth_error_original.median()))
 
 
-runs = apart.groupby([*key[:-1], "of", "by"], sort=False)[apart.columns.tolist()].apply(summary).round(2).reset_index()
+runs = apart.groupby([*key[:-1], "of", "by"], sort=False)[apart.columns.tolist()].apply(summary).round(4).reset_index()
 runs.to_csv(STUDY / "results" / "oracle_summary.csv", index=False)
 known = table[table.relocated & table.depth_uncertainty.notna() & (table.by.isin(["seis", "original"]) | seeds)]
 stated = known.assign(depth_in=known.depth_error.abs() <= known.depth_uncertainty,
