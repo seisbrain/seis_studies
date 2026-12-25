@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Everything to change for another mine: the layers, the panel, the stations, the errors of the picks.
 
-Put in your own and run scripts/run_all.sh: it gives the tables and figures of the study for your
-case. Nothing here comes from seis. Lengths are in m, velocities in m/s, times in s, frequencies in
+Put in your own, EMPTY data/waves/ and run scripts/run_all.sh: it gives the tables and figures of the
+study for your case. (02_simulate.py keeps the simulations that are there, and does not notice every change,
+such as a station moved to the other side of the panel.) Nothing here comes from seis. Lengths are in m, velocities in m/s, times in s, frequencies in
 Hz; x is east and y north of the middle of the panel, depths are below the (flat) ground.
 """
 

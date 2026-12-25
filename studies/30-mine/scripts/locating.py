@@ -23,8 +23,9 @@ PROGRAMS = ("hypoinverse", "nonlinloc")
 GRID, MARGIN, BOTTOM = 10.0, 1000.0, 2000.0  # m: NonLinLoc's travel times, and the reach of its search
 
 #: The defaults of both are for earthquakes tens of km apart. For a mine: errors of ms, a search of
-#: a few km, a start at the depth of the seam, and steps that go on until they are short. rmscut takes
+#: a few km, a start asked for at the depth of the seam, and steps that go on until they are short. rmscut takes
 #: picks out that are wrong by tens of ms. Those of Hypoinverse were chosen on picks without errors.
+#: seis moves a start within 200 m of a layer top to 500 m below it: from 500 to 1020 m in models with the top at 520 m.
 SETTINGS = {
     "hypoinverse": dict(start_from="station", trial_depth=500.0, reading_error=0.006,
                         settings=dict(dquit=1.0, drqt=1e-5, rmscut=0.01)),

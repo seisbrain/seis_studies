@@ -26,9 +26,11 @@ These are the scripts and the environment record of the case study at https://se
    bash scripts/run_all.sh
    ```
 
-   The simulations take some 11 hours of one core in all (`WORKERS` sets how many run at a time), the rest a quarter of an hour on three cores. Simulations that are done are kept in `data/waves/`. For your own mine, change `scripts/case.py` first.
+   The simulations took 11 hours of one core in all in one run and 19 in another, on a busier machine (`WORKERS` sets how many run at a time); the rest takes some 25 minutes on three cores, 8 of them for three simulations that are made again. These times were read off the runs and are in no results file. Simulations that are done are kept in `data/waves/`.
 
-**Which step ran on which commit.** All steps ran on the commit above, but for the 75 simulations of `scripts/02_simulate.py`. These were made on 9f98cb330c9e5a9d6d6b134098fea670797e4a64, a commit shortly before it, and kept. Between the two commits only files of Hypoinverse changed: its reading of input files, its tests and its documentation. Three simulations were also made again on the commit above, into another folder: "times below P panel" and "times away S solid" by the original SPECFEM2D, and "times below P panel, by seis". Every number in their files (motion, times, number of elements and steps, and the settings they were made with) is equal bit for bit. The other 72 were not repeated on it.
+   **For your own mine** change `scripts/case.py` first, and empty `data/waves/` after every change of it: the script does not notice every change, and would go on with waves of the old mine.
+
+**Which step ran on which commit.** All steps ran on the commit above, but for the 75 simulations of `scripts/02_simulate.py`. These were made on 9f98cb330c9e5a9d6d6b134098fea670797e4a64, a commit shortly before it, and kept. Between the two commits only files of Hypoinverse changed: its reading of input files, its tests and its documentation. `scripts/41_repeat.py` makes three simulations again on the commit above, in a temporary folder: "times below P panel" and "times away S solid" by the original SPECFEM2D, and "times below P panel, by seis". They are equal bit for bit to those kept (`results/repeated_simulations.csv`, with hashes). The other 72 were not repeated on it. Say with `WAVES_COMMIT=COMMIT` which seis made `data/waves/`, if it is not the one that is installed.
 
 ## Licences
 

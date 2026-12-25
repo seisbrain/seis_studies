@@ -7,12 +7,15 @@ Each program (SEIS_BIN_DIR: seis's scripts/build_reference.sh) gets the picks, t
 surface, each model and the settings that seis got. seis is run beside it as 06_locate.py runs it,
 which must reproduce data/locations.parquet, and then with what is known to differ taken away, one
 thing after the other. Hypoinverse: on the files that the original read, which round the picks to 0.01 s
-and the places to 0.01 minute; there in the legacy mode, which has the original's rounding and errors.
+and the places to 0.01 minute; there in the legacy mode, which has the original's rounding, errors and start; and in the
+default mode against the original started where seis starts (effective_start), which takes the start alone away.
 NonLinLoc: the original's search and map; then also its travel times; then also picks rounded as in its file.
 
-Writes results/oracle_{events,summary,shares,waves}.csv.
+Writes results/oracle_{events,summary,shares,waves}.csv and results/oracle_tolerances.json (limits, largest
+differences, how many are beyond, and the verdicts).
 """
 
+import json
 import sys
 import tempfile
 import warnings
@@ -87,32 +90,47 @@ def rows(out, ids=None):
         azimuth=o.azimuth_max_horizontal_uncertainty.to_numpy(), depth_stated=o.depth_uncertainty.to_numpy()))
 
 
+def effective_start(model, asked):
+    """Where seis starts (m): 500 m below a layer top within 200 m of the depth asked for, else there
+    (PORTING.md, "A free trial depth near a layer top starts below it"; for a last layer, as here)."""
+    near = [top for top in model.depth_min if top > 0 and abs(top - asked) <= 200]
+    return max(near) + 500.0 if near else asked
+
+
 def run_original(program, name, work):
-    """The original's origins, and seis's with less and less that differs, {name: origins}."""
+    """The original's origins, and seis's with less and less that differs, {name: (origins, those of the original)}."""
     layers, given = case.MODELS[name][1], SETTINGS[program]
     if program == "hypoinverse":
         model, s = model_of(program, stations, layers)["velocity_model"], given["settings"]
         commands = [f"CON 20 {s['dquit'] / 1000:.4f} {s['drqt']:.6f}", f"RMS 4 {s['rmscut']:.3f} 1.5 3"]
-        theirs = rows(original_hypoinverse.locate(tables, stations, model, start_from=given["start_from"], workdir=work, commands=commands,
-                                                  trial_depth=given["trial_depth"], reading_error=given["reading_error"]))
+        start, found = effective_start(model, given["trial_depth"]), {}
+        for z in (given["trial_depth"], start):
+            (work / f"{z:.0f}").mkdir(exist_ok=True)
+            found[z] = rows(original_hypoinverse.locate(tables, stations, model, start_from=given["start_from"], workdir=work / f"{z:.0f}",
+                                                        commands=commands, trial_depth=z, reading_error=given["reading_error"]))
+        theirs, there = found[given["trial_depth"]], found[start]
+        work = work / f"{given['trial_depth']:.0f}"
         inputs = hypo.io.read_inputs(work / "seis.sta", work / "seis.phs")
         ids = inputs["catalog"].events.event_id.tolist()
         assert len(ids) == len(order)  # each event has picks, in the order of the phase file
         p, s = (sio.read_velocity_model(work / f"seis_{wave}.crh") for wave in "ps")
         inputs |= given | dict(velocity_model=p.replace(vs=s.to_frame().vp))
-        return theirs, {"on the original's files": rows(hypo.locate(**inputs).catalog, ids),
-                        "on its files, legacy mode": rows(hypo.legacy.locate(**inputs).catalog, ids)}
+        ours = rows(hypo.locate(**inputs).catalog, ids)
+        assert ours.equals(rows(hypo.locate(**inputs | dict(trial_depth=start)).catalog, ids))  # seis does start there
+        return theirs, {"on the original's files": (ours, theirs), "on its files, the original from seis's start": (ours, there),
+                        "on its files, legacy mode": (rows(hypo.legacy.locate(**inputs).catalog, ids), theirs)}
     out = original_nonlinloc.locate(tables, stations, layers, max_depth=BOTTOM, workdir=work)
     control = nll.io.read_inputs(work / "nll_P.in", root=work)["settings"]
     search = dict(search_grid=control["search_grid"], min_node_size=given["settings"]["min_node_size"])
     theirs = [g for f in sorted((work / "time").glob("*.time.hdr")) for g in sio.read_grid(f)]
     rounded = tables.replace(picks=tables.picks.assign(time=tables.picks.time.dt.round("100us")))
     keys = dict(model_uncertainty=given["model_uncertainty"])
-    return rows(out), {
+    theirs_found = rows(out)
+    return theirs_found, {k: (v, theirs_found) for k, v in {
         "the original's search": rows(nll.locate(tables, stations, layers, grid_spacing=GRID, **keys,
                                                  settings=search | dict(projection=control["projection"])).catalog),
         "its search and times": rows(nll.locate(tables, stations, grids=theirs, **keys, settings=search).catalog),
-        "its search, times and rounded picks": rows(nll.locate(rounded, stations, grids=theirs, **keys, settings=search).catalog)}
+        "its search, times and rounded picks": rows(nll.locate(rounded, stations, grids=theirs, **keys, settings=search).catalog)}.items()}
 
 
 def difference(mine, theirs):
@@ -134,11 +152,11 @@ for name in case.MODELS:
         with tempfile.TemporaryDirectory() as folder, warnings.catch_warnings():
             warnings.simplefilter("ignore")
             original, others = run_original(program, name, Path(folder))
-        for mode, mine in {"as the study ran it": ours, **others}.items():
-            found = difference(mine, original)
-            within = (found.to_numpy() <= np.array(TOLERANCE[program])).all(1) | (mine.depth.isna() & original.depth.isna()).to_numpy()
+        for mode, (mine, theirs) in {"as the study ran it": (ours, original), **others}.items():
+            found = difference(mine, theirs)
+            within = (found.to_numpy() <= np.array(TOLERANCE[program])).all(1) | (mine.depth.isna() & theirs.depth.isna()).to_numpy()
             table.append(pd.DataFrame(dict(program=program, model=name, mode=mode, event=order, group=group.loc[order].to_numpy(),
-                                           **found, located=mine.depth.notna(), located_original=original.depth.notna(), within=within)))
+                                           **found, located=mine.depth.notna(), located_original=theirs.depth.notna(), within=within)))
         for who, out in (("seis", ours), ("original", original)):
             e = errors(out, events, case.to_xy).assign(group=group.loc[order].to_numpy())
             for g, part in e.groupby("group", sort=False):
@@ -150,7 +168,7 @@ table.round(5).to_csv(RESULTS / "oracle_events.csv", index=False)
 summary = table.groupby(["program", "mode"], sort=False).agg(
     locations=("within", "size"), within=("within", "sum"), horizontal_median=("horizontal", "median"), horizontal_largest=("horizontal", "max"),
     depth_median=("depth", "median"), depth_largest=("depth", "max"), time_largest=("time", "max"), rms_largest=("rms", "max")).reset_index()
-summary.round(4).to_csv(RESULTS / "oracle_summary.csv", index=False)
+summary.round(6).to_csv(RESULTS / "oracle_summary.csv", index=False)
 shares = pd.DataFrame(shares)
 shares.round(3).to_csv(RESULTS / "oracle_shares.csv", index=False)
 print(summary.round(3).to_string())
@@ -163,3 +181,24 @@ assert np.array_equal(t, t2)
 out = pd.DataFrame(dict(x=waves.NEAR[:, 0], depth=waves.NEAR[:, 1], largest_difference=off, within=off <= WAVES_TOLERANCE))
 out.to_csv(RESULTS / "oracle_waves.csv", index=False, float_format="%.3g")
 print(f"SPECFEM2D: {out.within.sum()} of {len(out)} receivers within {WAVES_TOLERANCE:g}, largest {off.max():.2g} of the largest motion")
+
+# The limits, what is beyond them, and the verdicts: beyond a limit, a documented deviation needs a mode in
+# which what PORTING.md documents is taken away and all locations are within the limits.
+verdicts = {}
+for program, limits in TOLERANCE.items():
+    t = table[table.program == program]
+    run = t[t["mode"] == "as the study ran it"]
+    explained = t.groupby("mode").within.all().any()
+    verdicts[program] = dict(
+        limits=dict(zip(("horizontal_m", "depth_m", "time_s", "rms_s"), limits)),
+        largest={f"{k}_{u}": round(float(run[k].max()), 6) for k, u in (("horizontal", "m"), ("depth", "m"), ("time", "s"), ("rms", "s"))},
+        beyond={f"{k}_{u}": run.event[run[k] > limit].tolist() if (run[k] > limit).sum() <= 5 else int((run[k] > limit).sum())
+                for (k, u), limit in zip((("horizontal", "m"), ("depth", "m"), ("time", "s"), ("rms", "s")), limits)},
+        locations=len(run), identical=int((run[["horizontal", "depth", "time", "rms"]] == 0).all(axis=1).sum()), within=int(run.within.sum()),
+        verdict="agrees within tolerance" if run.within.all() else "differs: documented deviation" if explained else "differs: not explained")
+verdicts["specfem2d"] = dict(
+    limits=dict(largest_difference=WAVES_TOLERANCE), largest=dict(largest_difference=float(f"{off.max():.3g}")), receivers=len(out),
+    identical=int((off == 0).sum()), within=int(out.within.sum()),
+    verdict="agrees within tolerance" if out.within.all() else "differs: not explained")
+(RESULTS / "oracle_tolerances.json").write_text(json.dumps(verdicts, indent=2) + "\n")
+print(json.dumps(verdicts, indent=2))

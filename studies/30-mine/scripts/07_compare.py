@@ -48,6 +48,8 @@ over["wrong"], over["level"] = (over.level != over.group) & (over.level != "leve
 # ... and whether the stated error of a wrong one reaches back to the right side of the panel
 back = np.where(over.group == "above", over.depth - case.PANEL["roof"], case.PANEL["floor"] - over.depth)
 over["open"] = back < over.depth_stated
+# ... and of all, whether the depth with its stated error reaches both over the roof and under the floor
+over["spans"] = (over.depth - over.depth_stated < case.PANEL["roof"]) & (over.depth + over.depth_stated > case.PANEL["floor"])
 
 
 def share(g):
@@ -56,7 +58,7 @@ def share(g):
     s = each[rng.integers(0, len(each), (RESAMPLES, len(each)))].sum(1)
     low, high = np.quantile(s[:, 0] / s[:, 1], [0.025, 0.975])
     return pd.Series(dict(located=len(g), wrong=g.wrong.sum(), wrong_share=g.wrong.mean(), low=low, high=high,
-                          level_share=g.level.mean(), wrong_said_open=(g.wrong & g.open).sum()))
+                          level_share=g.level.mean(), wrong_said_open=(g.wrong & g.open).sum(), spans_panel=g.spans.sum()))
 
 
 over.groupby(by, sort=False)[over.columns.tolist()].apply(share).round(4).reset_index().to_csv(STUDY / "results" / "side.csv", index=False)

@@ -82,7 +82,7 @@ def waves_figure(data, theme):
                     label={"solid": "without the panel", "panel": "with the panel"}[ground] if x == data["records"].x.min() else None)
     for ground, ink in (("solid", t["muted"]), ("panel", t["text"])):
         k = data["rays"][data["rays"].ground == ground]
-        ax.plot(k.begins, k.x, "|", color=ink, ms=13, mew=2, label=f"first wave by the rays, {'with' if ground == 'panel' else 'without'} the panel")
+        ax.plot(k.begins, k.x, "|", color=ink, ms=13, mew=2, label=f"rays, corrected, {'with' if ground == 'panel' else 'without'} the panel")
     ax.axhspan(-P["half_x"], P["half_x"], color=t["grid"], alpha=0.6, lw=0)
     ax.set(xlabel="Time after the source (s)", ylabel="Place along the section (m)")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False, ncols=2)
