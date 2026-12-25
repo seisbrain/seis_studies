@@ -125,6 +125,11 @@ energies["relative"] = (energies.energy - energies.oracle_energy).abs() / energi
 energies["trapezoid_relative"] = (energies.energy - energies.trapezoid_energy).abs() / energies.trapezoid_energy
 energies["relative_every_sample"] = ((energies.energy - energies.oracle_energy_every_sample).abs()
                                      / energies.oracle_energy_every_sample)
+# The two parts of difference 11: seis's rule over SourceSpec's band, and where seis's integral ends.
+energies["whole_band_relative"] = ((energies.trapezoid_energy_whole_band - energies.oracle_energy).abs()
+                                   / energies.oracle_energy)
+energies["end_relative"] = ((energies.trapezoid_energy - energies.trapezoid_energy_whole_band).abs()
+                            / energies.trapezoid_energy_whole_band)
 energies.to_csv(OUT / "oracle_energies.csv", index=False)
 # The study's stress drops (k 0.32 for P, 0.21 for S, Vs 3,500 m/s) by SourceSpec's formulas, of
 # SourceSpec's averages of seis's station values.
@@ -342,7 +347,10 @@ def experiments(phase, run, event_id, capture):
         theirs = capture[f"fit|{key}"]
         row.update(sourcespec_mw=theirs[0], sourcespec_fc=theirs[1], sourcespec_t_star=theirs[2],
                    seis_on_sourcespec_mw=got[0], seis_on_sourcespec_fc=got[1], seis_on_sourcespec_t_star=got[2],
-                   seis_on_sourcespec_status=got[3], misfit_sourcespec=float(objective(theirs)),
+                   seis_on_sourcespec_status=got[3],
+                   sourcespec_at_mw_limit=bool(np.isclose(theirs[0], capture[f"mw_limits|{key}"], rtol=1e-6,
+                                                          atol=0).any()),
+                   misfit_sourcespec=float(objective(theirs)),
                    misfit_seis_on_sourcespec=float(objective(list(got[:3]))), sourcespec_grid_start=float(f[0]))
         # The components SourceSpec combined: those it did not set aside (and why it did).
         everything = [s for s in seeds if s.split(".")[:2] == [net, sta]]
@@ -502,9 +510,11 @@ def not_fitted(phase, run):
 def verdict_of(e, missing):
     """The end-to-end verdict, citing each seis-source difference where the data show it: 1 where a
     window is even, 27 where the windows-and-distances step leaves tolerance at a buried sensor, 28
-    where a window's length differs, 26 where SourceSpec's clipping check set components aside."""
+    where a window's length differs, 26 where SourceSpec's clipping check set components aside, 8
+    where SourceSpec's Mw ended at one of its limits."""
     windows_moved = ~stays(e, "seis_grid", "seis_windows")
     cited = ((["1 (the FFT of an even window)"] if e.even_window.any() else []) + ["2", "7"]
+             + (["8 (the limits of Mw)"] if e.sourcespec_at_mw_limit.any() else [])
              + (["27 (the distance to the sensor)"] if (windows_moved & (e.burial_depth > 0)).any() else [])
              + (["28 (the window's samples)"] if (e.seis_window_samples != e.sourcespec_window_samples).any() else [])
              + (["26 (SourceSpec's clipping check)"] if any("clipping" in x["set_aside"] for x in missing) else []))
@@ -537,6 +547,7 @@ def end_to_end(phase, run):
                 sourcespec_frequencies=sorted({int(x) for x in e.sourcespec_grid_points}),
                 sourcespec_last_frequency=sorted({float(x) for x in e.sourcespec_last_frequency}),
                 seis_last_frequency=sorted({float(x) for x in e.seis_last_frequency}),
+                at_mw_limit=[f"{x.event_id} {x.instrument}" for x in e[e.sourcespec_at_mw_limit].itertuples()],
                 identical_station_values=int(((e.seis_mw == e.sourcespec_mw) & (e.seis_fc == e.sourcespec_fc)).sum()),
                 mw_within=int(((e.seis_mw - e.sourcespec_mw).abs() <= 1e-3).sum()),
                 mw_difference=[float((e.seis_mw - e.sourcespec_mw).abs().min()),
@@ -600,7 +611,9 @@ summary = dict(
                          t_star=float(fits.t_star_difference.max())),
               worst_misfit_ratio=float(fits.misfit_ratio.max()), best_misfit_ratio=float(fits.misfit_ratio.min()),
               outside=fits.loc[~tol_fit, ["phase", "event_id", "station", "status", "mw_difference", "fc_relative",
-                                         "t_star_difference", "misfit_ratio"]].to_dict("records")),
+                                         "t_star_difference", "misfit_ratio",
+                                         "oracle_at_mw_limit"]].to_dict("records"),
+              at_mw_limit=int(fits.oracle_at_mw_limit.eq(True).sum())),
     derived=dict(tolerance=1e-12, **derived),
     energy=dict(tolerance=1e-9, energies=int(energy_ok.sum()),
                 sourcespec_sum=float(energies.relative[energy_ok].max()),
@@ -610,6 +623,10 @@ summary = dict(
                 sourcespec_sum_every_sample_median=float(energies.relative_every_sample[energy_ok].median()),
                 within_1_percent_every_sample=int((energies.relative_every_sample[energy_ok] <= 0.01).sum()),
                 trapezoid=float(energies.trapezoid_relative[energies.energy.notna()].max()),
+                rule_alone=float(energies.whole_band_relative[energy_ok].max()),
+                rule_alone_median=float(energies.whole_band_relative[energy_ok].median()),
+                end_alone=float(energies.end_relative[energy_ok].max()),
+                ends_below_the_band=int((energies.end_relative[energy_ok] > 1e-9).sum()),
                 oracle_only_nan=energies.loc[energies.oracle_energy.isna() & energies.energy.notna(),
                                              ["phase", "event_id", "station", "oracle_noise_ratio",
                                               "trapezoid_noise_ratio"]].to_dict("records"),
@@ -622,10 +639,11 @@ summary = dict(
     verdicts=dict(
         component_spectra="differs: documented deviation (the even P windows, seis-source difference 1)",
         combined_spectra="differs: documented deviation (the even P windows, seis-source difference 1)",
-        fits="differs: documented deviation (TNC stops at a higher misfit, seis-source difference 7)",
+        fits="differs: documented deviation (TNC stops at a higher misfit, seis-source difference 7, or at its "
+             "limit of Mw, difference 8)",
         derived="agrees within tolerance",
-        energy="differs: documented deviation (the integration rule, seis-source difference 11, and at the even "
-               "P windows also SourceSpec's FFT, difference 1)",
+        energy="differs: documented deviation (the integration rule and the end of the integral, seis-source "
+               "difference 11, and at the even P windows also SourceSpec's FFT, difference 1)",
         averages="agrees within tolerance",
         study_stress_drop="agrees within tolerance"),
     settings=dict(
