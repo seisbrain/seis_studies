@@ -2,20 +2,20 @@
 
 These are the scripts and the environment record of the case study at https://seisbrain.github.io/seis_studies/studies/30-mine/. The scripts make all data.
 
-1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit 13dd55506317ed1d765bd3170db6a5c4a36c0ace; installing seis from git needs a Rust toolchain):
+1. Make a Python environment with the versions in `environment.json` (here Python 3.14 and seis at commit e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c; installing seis from git needs a Rust toolchain):
 
    ```bash
    python3.14 -m venv .venv
    . .venv/bin/activate
-   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@13dd55506317ed1d765bd3170db6a5c4a36c0ace" matplotlib pyproj
+   pip install "seis[io,obspy] @ git+https://github.com/seisbrain/seis@e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" matplotlib pyproj
    ```
 
 2. Build the original programs, SPECFEM2D, which makes the waves, and Hypoinverse and NonLinLoc, with which seis's are compared, from the seis sources at the same commit (this needs CMake, Ninja, gfortran and a C compiler, and downloads SPECFEM2D):
 
    ```bash
    git clone https://github.com/seisbrain/seis seis-src
-   git -C seis-src fetch -q origin 13dd55506317ed1d765bd3170db6a5c4a36c0ace
-   git -C seis-src checkout 13dd55506317ed1d765bd3170db6a5c4a36c0ace
+   git -C seis-src fetch -q origin e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c
+   git -C seis-src checkout e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c
    SEIS_HYPODD=OFF bash seis-src/scripts/build_reference.sh
    export SEIS_BIN_DIR="$PWD/seis-src/build/reference/seis/bin"
    ```
@@ -26,7 +26,9 @@ These are the scripts and the environment record of the case study at https://se
    bash scripts/run_all.sh
    ```
 
-   The simulations take some 11 hours of one core in all (`WORKERS` sets how many run at a time); those that are done are kept in `data/waves/`. For your own mine, change `scripts/case.py` first.
+   The simulations take some 11 hours of one core in all (`WORKERS` sets how many run at a time), the rest a quarter of an hour on three cores. Simulations that are done are kept in `data/waves/`. For your own mine, change `scripts/case.py` first.
+
+**Which step ran on which commit.** All steps ran on the commit above, but for the 75 simulations of `scripts/02_simulate.py`. These were made on 9f98cb330c9e5a9d6d6b134098fea670797e4a64, a commit shortly before it, and kept. Between the two commits only files of Hypoinverse changed: its reading of input files, its tests and its documentation. Three simulations were also made again on the commit above, into another folder: "times below P panel" and "times away S solid" by the original SPECFEM2D, and "times below P panel, by seis". Every number in their files (motion, times, number of elements and steps, and the settings they were made with) is equal bit for bit. The other 72 were not repeated on it.
 
 ## Licences
 

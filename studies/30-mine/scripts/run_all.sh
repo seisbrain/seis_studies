@@ -13,7 +13,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=13dd55506317ed1d765bd3170db6a5c4a36c0ace  # the seis that is installed
+SEIS_COMMIT=e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c  # the seis that is installed
 export OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1  # one core for each of WORKERS
 mkdir -p data results fig
 
