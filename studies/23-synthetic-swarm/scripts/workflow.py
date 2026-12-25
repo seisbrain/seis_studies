@@ -17,19 +17,18 @@ import seis.locate.hypodd as hdd
 import seis.locate.hypoinverse as hypo
 import seis.waveform as wf
 from seis import detect, pick, source
-from seis.core import velocity
 
 BAND = (1.0, 10.0)  # Hz: "Find small earthquakes"
 
 
 def user_model(layers, vp_vs):
-    return velocity.layered_model(layers["top"], layers["vp"], layers["vp"] / vp_vs)
+    return seis.LayeredModel(**layers, vs=layers["vp"] / vp_vs)
 
 
 def triggers(raw, inventory, model):
     """Events with locations and ML, and all picks, with the settings of "Phase picking"."""
     picks = pd.concat([picked(raw.select(station=s)) for s in stations(inventory)], ignore_index=True)
-    located = hypo.locate(octo.associate(picks, inventory, model), inventory, model)
+    located = hypo.locate(octo.associate(picks, inventory, model).catalog, inventory, model).catalog
     return with_ml(located, raw, inventory), picks
 
 
@@ -56,7 +55,7 @@ def with_ml(located, raw, inventory):
     origin, minute = located.origins["time"][located.origins["preferred"]], pd.Timedelta("60s")
     windows = seis.Spool([part for t in origin for part in horizontal.select(time=(t - minute, t + minute))])
     moved = windows.remove_response(inventory, output="VEL", pre_filt=(0.15, 0.3, 16, 19), water_level=60)
-    sized = source.local_magnitudes(located, inventory, source.wood_anderson(moved))
+    sized = source.local_magnitudes(located, inventory, source.wood_anderson(moved)).catalog
     few = sized.magnitudes.query("station_count < 3")["event_id"]
     return without_magnitudes(sized, few)
 
@@ -85,7 +84,7 @@ def detected(known, records, before, false_alarm_rate=1.0, **options):
     detectors = detect.make_detectors(known, records, pre=1.0, post=8.0, **options)
     detectors = detect.set_thresholds(detectors, before, false_alarm_rate=false_alarm_rate)
     detections = detect.scan(records, detectors)
-    return detect.associate(detections, detectors, min_stations=3), detections, detectors
+    return detect.associate(detections, known, min_stations=3).catalog, detections, detectors
 
 
 def differential_times(catalog, records):
@@ -103,11 +102,11 @@ def relocated(catalog, times, inventory, model, **options):
     LSQR ("HypoDD": more than 200 events). Its default damping gives condition numbers of 67 to 89
     here, near the 40 to 80 of the guide."""
     try:
-        return hdd.relocate(catalog, inventory, model, differential_times=times, **options)
+        return hdd.relocate(catalog, inventory, model, differential_times=times, **options).catalog
     except ValueError as error:
         if 'solver="lsqr"' not in str(error):
             raise
-        return hdd.relocate(catalog, inventory, model, differential_times=times, solver="lsqr", **options)
+        return hdd.relocate(catalog, inventory, model, differential_times=times, solver="lsqr", **options).catalog
 
 
 def rows(tables):
@@ -117,6 +116,5 @@ def rows(tables):
            "method_id", "associated_station_count"]]
     m = tables.magnitudes
     m = m[m["preferred"]] if "preferred" in m and len(m) else m
-    m = m[["event_id", "mag", "mag_uncertainty"]].rename(columns={"mag": "magnitude", "mag_uncertainty": "magnitude_uncertainty"})
-    out = o.merge(m, on="event_id", how="left").sort_values("time", ignore_index=True)
+    out = o.merge(m[["event_id", "magnitude", "magnitude_uncertainty"]], on="event_id", how="left").sort_values("time", ignore_index=True)
     return out.assign(magnitude=out["magnitude"].astype(float), depth=out["depth"].astype(float))

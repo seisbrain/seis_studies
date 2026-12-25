@@ -93,7 +93,7 @@ def found(data, theme):
 
 PANEL = {"truth": "Truth", "known": "Known events, as located", "known_dd": "Known events, relocated",
          "subspace_dd": "Subspace detection, relocated", "subspace_dd_all": "... with all correlation times",
-         "subspace_dd_0": "... every event linked"}
+         "subspace_dd_1": "... every event linked"}
 
 
 def planes(data, theme):

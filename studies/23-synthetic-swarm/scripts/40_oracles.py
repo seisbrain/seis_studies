@@ -40,8 +40,7 @@ import seis.locate.hypoinverse as hypo  # noqa: E402
 import truth  # noqa: E402
 import workflow as w  # noqa: E402
 from seis import pick  # noqa: E402
-from seis.core import to_obspy  # noqa: E402
-from seis.core.tables import to_tables  # noqa: E402
+from seis.core import to_catalog, to_tables  # noqa: E402
 
 HERE, RESULTS = Path(__file__).resolve().parent, case.STUDY / "results"
 RECORDS = case.WORK / "records" / "01"
@@ -82,21 +81,21 @@ def picks():
 
     band = (seis.spool([str(RECORDS / "swarm-S01.mseed")]).chunk(time=None).detrend("time").taper(time=(1.0, "s"))
             .pass_filter(time=(2.0, 20.0), zerophase=False).load())
-    ours, legacy, out = pick.filterpicker(band), pick.filterpicker(band, legacy_filterpicker110=True), {"FilterPicker": {}}
+    ours, legacy, out = pick.filterpicker(band), pick.legacy.filterpicker(band), {"FilterPicker": {}}
     trace = band.to_obspy().select(component="Z")[0]
     theirs, _ = original.filterpicker110(trace.data, case.RATE)
     for name, mine in (("default", ours), ("legacy mode", legacy)):
         at = np.rint((mine.time - trace.stats.starttime.datetime).dt.total_seconds() * case.RATE).astype(int)
         out["FilterPicker"][name] = {"seis": len(at), "original": len(theirs["index"]),
                                      "same_sample": int(np.isin(at, theirs["index"]).sum())}
-    apart = {"default": [], "legacy mode": []}
+    pickers, apart = {"default": pick.ar_aic, "legacy mode": pick.legacy.ar_aic}, {"default": [], "legacy mode": []}
     for p in ours.itertuples():
         window = band.select(time=(p.time - pd.Timedelta("10s"), p.time + pd.Timedelta("30s")))
         traces = window.to_obspy()
         begin = pd.Timestamp(traces[0].stats.starttime.datetime)
         both = original.ar_aic(*(traces.select(component=c)[0].data for c in "ZNE"), case.RATE)
-        for name in apart:
-            found = pick.ar_aic(window, legacy_obspy=name != "default").set_index("phase_hint").time
+        for name, picker in pickers.items():
+            found = picker(window).set_index("phase_hint").time
             apart[name] += [(found[phase] - begin).total_seconds() - t for phase, t in zip("PS", both) if phase in found]
     out["AR-AIC"] = {name: {"picks": len(x), "difference_s": spread(x), "within_a_sample": int((np.abs(x) <= 0.0201).sum())}
                      for name, x in apart.items()}
@@ -104,35 +103,61 @@ def picks():
 
 
 def association():
-    from chain_oracle import Octo, compare_octo
+    """PyOcto's own script on the picks of the study, once with PyOcto and once with seis's search, to which
+    `octo.compat` gives PyOcto's interface: with the settings of `octo.associate`, and one table of travel times,
+    which seis makes. And how many events of the study's own run have the same picks."""
+    from seis.associate.octo import compat
+    from seis.test.reference import pyocto
 
+    given, layers = KEPT["picks"], MODEL.to_frame() / 1000  # km
+    x, y = case.STATIONS.x / 1000, case.STATIONS.y / 1000
+    stations = pd.DataFrame({"id": case.STATIONS.station, "x": x, "y": y, "z": 0.0})
+    picks = pd.DataFrame({"station": given.station, "phase": given.phase_hint, "time": (given.time - case.START).dt.total_seconds()})
+    # PyOcto's velocities are linear between the rows of a model: two rows at each interface are layers.
+    points = layers.loc[layers.index.repeat(2), ["vp", "vs"]].assign(depth=[0.0, *layers.depth_min[1:].repeat(2), 100.0])
+    runs = {}
     with tempfile.TemporaryDirectory() as folder:
-        runs = Octo(folder)
-        with runs.record():
-            octo.associate(KEPT["picks"], INVENTORY, MODEL)
-        with runs.pyocto():
-            octo.associate(KEPT["picks"], INVENTORY, MODEL)
-    ours, theirs = (call["out"] for call in runs.calls)
+        compat.VelocityModel1D.create_model(points, 1.0, 150.0, 100.0, f"{folder}/table")
+        for name, program in (("seis", compat), ("oracle", pyocto.load())):
+            search = program.OctoAssociator(
+                velocity_model=program.VelocityModel1D(f"{folder}/table", 2.0), xlim=(x.min() - 20, x.max() + 20),
+                ylim=(y.min() - 20, y.max() + 20), zlim=(0, 40), time_before=60, n_picks=8, n_p_picks=3, n_s_picks=0, n_p_and_s_picks=0)
+            runs[name] = search.associate(picks, stations)
     # Two picks of one station, phase and time are the same to PyOcto, which takes either of them.
-    same = KEPT["picks"].groupby(["network", "station", "phase_hint", "time"], sort=False).ngroup().to_numpy()
-    return compare_octo(ours, theirs, same)
+    same = given.groupby(["network", "station", "phase_hint", "time"], sort=False).ngroup()
+    events = {name: found.set_index("idx").assign(taken=on.groupby("event_idx").pick_idx.apply(lambda rows: frozenset(same.iloc[rows])),
+                                                  residuals=on.groupby("event_idx").residual.apply(sorted))
+              for name, (found, on) in runs.items()}
+    both = events["seis"].merge(events["oracle"], on="taken", suffixes=("", "_there"))
+    apart = {k: (both[k] - both[f"{k}_there"]).abs() for k in ("time", "x", "y", "z")}
+    study = octo.associate(given, INVENTORY, MODEL).catalog.picks
+    study = study.merge(given.assign(same=same)[["resource_id", "same"]], on="resource_id").groupby("event_id").same.apply(frozenset)
+    return {"seis_events": len(events["seis"]), "oracle_events": len(events["oracle"]), "same_picks": len(both),
+            "seis_assignments": len(runs["seis"][1]), "oracle_assignments": len(runs["oracle"][1]),
+            "time": apart["time"].max(), "horizontal": 1000 * np.hypot(apart["x"], apart["y"]).max(), "depth": 1000 * apart["z"].max(),
+            "identical": int((sum(apart.values()) == 0).sum()),
+            "residual": max((np.abs(np.subtract(a, b)).max() for a, b in zip(both.residuals, both.residuals_there)), default=np.nan),
+            "events_of_the_study": len(study), "of_these_with_the_same_picks": int(study.isin(events["oracle"].taken).sum())}
 
 
 def locations():
     """As the study ran it, with the inputs that the original read from its files, which round them, and in
     the mode that rounds azimuths to whole degrees as the original does."""
-    from chain_oracle import compare_locations, hypoinverse, locate_on_files
+    from chain_oracle import compare_locations
+    from seis.test.reference import hypoinverse as original
 
-    events, out = octo.associate(KEPT["picks"], INVENTORY, MODEL), {}
+    events, out = octo.associate(KEPT["picks"], INVENTORY, MODEL).catalog, {}
     with tempfile.TemporaryDirectory() as folder:
-        theirs = to_obspy(hypoinverse(events, INVENTORY, MODEL, workdir=folder))
-        for name, ours in (("as run", hypo.locate(events, INVENTORY, MODEL)),
-                           ("on the original's files", locate_on_files(events, INVENTORY, MODEL, folder)),
-                           ("on its files, in legacy mode", locate_on_files(events, INVENTORY, MODEL, folder,
-                                                                            legacy_hypoinverse141=True))):
-            _, result = compare_locations(to_obspy(ours), theirs)
-            keep = "events", "events_within", "origins_within", "events_beyond", "largest", "median", "tolerance"
-            out[name] = {k: result[k] for k in keep}
+        theirs = to_catalog(original.locate(events, INVENTORY, MODEL, workdir=folder))
+        stations, phases, p, s = (Path(folder) / f"seis{name}" for name in (".sta", ".phs", "_p.crh", "_s.crh"))
+        read = hypo.io.read_inputs(stations, phases)
+        runs = {"as run": hypo.locate(events, INVENTORY, MODEL),
+                "on the original's files": hypo.locate(**read, velocity_model=MODEL.to_frame().round()),  # (they have whole m/s)
+                "on its files, in legacy mode": hypo.legacy.locate(**read, velocity_model=p, s_velocity_model=s)}
+    for name, run in runs.items():
+        _, result = compare_locations(to_catalog(run.catalog), theirs)
+        keep = "events", "events_within", "origins_within", "events_beyond", "largest", "median", "tolerance"
+        out[name] = {k: result[k] for k in keep}
     return out
 
 
@@ -234,9 +259,9 @@ def grouped(at, station, least=3, apart=1.0):
         left &= np.abs(at - middle) > apart
 
 
-def used(catalog):
+def used(tables):
     """How many differential times HypoDD or seis used to the end, as the comments on their origins say."""
-    text = " ".join(c.text for e in catalog for c in e.preferred_origin().comments if "HypoDD" in (c.text or ""))
+    text = " ".join(c for origin in tables.origins.query("preferred").comments for c in origin)
     return sum(int(p) + int(s) for p, s in re.findall(r"(\d+) P and (\d+) S cross-correlation", text)) // 2
 
 
@@ -244,15 +269,26 @@ def among(times, events):
     return times[times["event_id_1"].isin(events) & times["event_id_2"].isin(events)]
 
 
+def linked(catalog, times, min_obs):
+    """The events of the catalog that at least `min_obs` times link to another one."""
+    pairs = times.groupby(["event_id_1", "event_id_2"]).size()
+    named = {event for pair in pairs.index[pairs >= min_obs] for event in pair}
+    return [event for event in catalog.events["event_id"] if event in named]
+
+
+def moved(rows):
+    return rows.method_id.str.contains("hypodd")
+
+
 def last_depth(event, catalog, times, options):
     """The depth (m) of an event that HypoDD drops, after the last iteration in which it still had times."""
-    steps = options.get("iterations", hdd.DEFAULTS["iterations"])
-    for n in range(int(steps[:, 0].sum()) - 1, 0, -1):
-        cut = steps.copy()
-        cut[:, 0] = np.clip(n - (np.cumsum(steps[:, 0]) - steps[:, 0]), 0, steps[:, 0])
-        table = hdd.relocate_tables(catalog, INVENTORY, MODEL, differential_times=times, **options | {"iterations": cut[cut[:, 0] > 0]})
-        row = table.set_index("event_id").loc[event]
-        if row.relocated:
+    steps = options.get("schedule", hdd.SCHEDULE)
+    before = steps.n_iterations.cumsum() - steps.n_iterations
+    for n in range(steps.n_iterations.sum() - 1, 0, -1):
+        cut = steps.assign(n_iterations=(n - before).clip(0, steps.n_iterations)).query("n_iterations > 0")
+        run = hdd.relocate(catalog, INVENTORY, MODEL, differential_times=times, **options | {"schedule": cut}).catalog
+        row = w.rows(run).set_index("event_id").loc[event]
+        if "hypodd" in row.method_id:
             return row.depth
     return np.nan
 
@@ -264,48 +300,45 @@ def relocation():
     without cutoffs of the residuals both programs use the same times to the end."""
     from seis.test.reference import hypodd as original
 
-    uncut = hdd.DEFAULTS["iterations"].copy()
-    uncut[:, [3, 7]] = np.inf
+    uncut = hdd.SCHEDULE.assign(max_residual_cc=np.inf, max_residual_ct=np.inf)
     inventory, columns, out = obspy.read_inventory(str(case.WORK / "stations.xml")), ["time", "latitude", "longitude", "depth"], {}
     for name, of, options in (("known_dd", "known", {}), ("known_dd_all", "known", {}), ("subspace_dd", "subspace", {}),
-                              ("subspace_dd_uncut", "subspace", {"iterations": uncut}),
-                              ("subspace_dd_0", "subspace", {"min_obs": 0, "solver": "lsqr"})):
-        begin, times, options = time.time(), KEPT[f"{of}_times"], {"differential_times": KEPT[f"{of}_times"], **options}
+                              ("subspace_dd_uncut", "subspace", {"schedule": uncut}),
+                              ("subspace_dd_1", "subspace", {"min_obs": 1, "solver": "lsqr"})):
+        begin, times = time.time(), KEPT[f"{of}_times"]
         if not name.endswith("all"):
-            options["differential_times"] = times[times["cc"] >= KEPT[f"{of}_floor"]]
-        table = hdd.relocate_tables(KEPT[of], INVENTORY, MODEL, **options)
-        linked, lost = table["cluster"] >= 0, table["event_id"][(table["cluster"] >= 0) & ~table["relocated"]]
-        catalog, times = KEPT[of].select(table["event_id"][linked].tolist()), among(options.pop("differential_times"), table["event_id"][linked])
-        seis_run = hdd.relocate(catalog, INVENTORY, MODEL, differential_times=times, **options)
+            times = times[times["cc"] >= KEPT[f"{of}_floor"]]
+        events = linked(KEPT[of], times, options.get("min_obs", 8))
+        catalog, times = KEPT[of].select(events), among(times, events)
+        seis_run = hdd.relocate(catalog, INVENTORY, MODEL, differential_times=times, **options).catalog
         ours = w.rows(seis_run).set_index("event_id")
+        lost = ours.index[~moved(ours)]
         if name != "subspace_dd_uncut" and not w.rows(KEPT[name]).set_index("event_id").loc[ours.index, columns].equals(ours[columns]):
             raise RuntimeError(f"{name}: seis on the linked events alone gives other places")
-        original_run = original.relocate(to_obspy(catalog), inventory, MODEL, cross_dt=times, use_catalog=False, **options)
-        theirs = w.rows(to_tables(original_run)).set_index("event_id")
+        original_run = to_tables(original.relocate(to_catalog(catalog), inventory, MODEL, cross_dt=times, use_catalog=False, **options))
+        theirs = w.rows(original_run).set_index("event_id")
         both = ours.join(theirs, rsuffix="_there", how="inner")
-        moved = both.method_id.str.contains("hypodd") & both.method_id_there.str.contains("hypodd")
-        b = both[moved]
+        b = both[moved(both) & both.method_id_there.str.contains("hypodd")]
         xy = [np.stack([*case.to_xy(b[f"latitude{s}"], b[f"longitude{s}"]), b[f"depth{s}"]]) for s in ("", "_there")]
         d = xy[0] - xy[1]
         apart = np.sqrt(((d - np.median(d, axis=1)[:, None])**2).sum(axis=0))
-        out[name] = {"events": len(both), "moved_by_both": int(moved.sum()),
-                     "moved_by_seis": int(both.method_id.str.contains("hypodd").sum()),
-                     "moved_by_the_original": int(both.method_id_there.str.contains("hypodd").sum()),
-                     "times_used_by_seis": used(to_obspy(seis_run)), "times_used_by_the_original": used(original_run),
+        out[name] = {"events": len(both), "moved_by_both": len(b), "moved_by_seis": int(moved(ours).sum()),
+                     "moved_by_the_original": int(moved(theirs).sum()),
+                     "times_used_by_seis": used(seis_run), "times_used_by_the_original": used(original_run),
                      "difference_m": spread(np.sqrt((d**2).sum(axis=0))),
                      "difference_without_the_common_shift_m": spread(apart) | {"events_above_3_m": int((apart > 3).sum())}}
         # How far the whole group moved down, and how far if the events that lose all their times are left out before.
         start = w.rows(catalog).set_index("event_id").depth
         down = {"seis": (b.depth - start[b.index]).median(), "original": (b.depth_there - start[b.index]).median()}
         if len(lost):
-            rest = w.rows(hdd.relocate(catalog, INVENTORY, MODEL, differential_times=among(times, set(start.index) - set(lost)), **options))
+            rest = w.rows(hdd.relocate(catalog, INVENTORY, MODEL, differential_times=among(times, set(start.index) - set(lost)), **options).catalog)
             rest = rest.set_index("event_id").loc[b.index]
             down |= {"events_lost": len(lost), "these_before_they_were_lost": [last_depth(e, catalog, times, options) - start[e] for e in lost],
                      "seis_without_these": (rest.depth - start[b.index]).median()}
         out[name] |= {"group_moved_down_m": down, "seconds": round(time.time() - begin)}
         for who, table in (("seis", ours), ("original", theirs)):
             c = truth.matched(table.reset_index(), TRUE)
-            c = c[c.method_id.str.contains("hypodd") & (c.true >= 0)]
+            c = c[moved(c) & (c.true >= 0)]
             error = truth.places(c, TRUE)
             away = np.sqrt(((error - error.median()) ** 2).sum(axis=1))
             p = truth.planes(c, TRUE)
@@ -345,9 +378,9 @@ def planes():
     imaging = str(Path(os.environ["SEIS_FAULT_IMAGING_PYTHON"]).parents[1] / "hypo_fault_imaging-0.1.1" / "src")
     faultnvc = str(Path(os.environ["SEIS_FAULTNVC_PYTHON"]).parents[1] / "FaultNVC_v0.2.0" / "FaultNVC")
     out = {}
-    for name in ("known_dd", "subspace_dd", "subspace_dd_all", "subspace_dd_0"):
+    for name in ("known_dd", "subspace_dd", "subspace_dd_all", "subspace_dd_1"):
         c = w.rows(KEPT[name])
-        c = c[c.method_id.str.contains("hypodd")].drop(columns=["horizontal_uncertainty", "depth_uncertainty"]).reset_index(drop=True)
+        c = c[moved(c)].drop(columns=["horizontal_uncertainty", "depth_uncertainty"]).reset_index(drop=True)
         x, y = case.to_xy(c.latitude, c.longitude)
         # The plane at each event, with 1000 trials of each program.
         events = pd.DataFrame({"ID": range(len(c)), "LAT": c.latitude, "LON": c.longitude, "DEPTH": c.depth / 1000,
@@ -356,7 +389,7 @@ def planes():
                                "MI": c.time.dt.minute, "SC": c.time.dt.second})
         n = np.array(elsewhere("SEIS_FAULT_IMAGING_PYTHON", "run_originals.py", "planes",
                                given={"events": events.to_dict("list"), "max_separation": 150, "source": imaging}), float)
-        mine = catalog.event_planes({"events": c}, 150, min_events=5, **errors)
+        mine = catalog.event_planes({"events": c}, max_separation=150, min_events=5, **errors)
         theirs = np.isfinite(n[:, 0]) & (n[:, 3] >= 0.8)
         both = mine.strike.notna().to_numpy() & theirs
         a, b = truth.normals(mine.strike, mine.dip)[:, both], n[both][:, [1, 0, 2]].T

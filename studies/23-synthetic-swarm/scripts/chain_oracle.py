@@ -1,33 +1,13 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""The originals of the chain picks -> events -> locations, each on seis's own input of its stage, as
-seis's oracle tests run them:
-
-- `Octo`: PyOcto 0.2.2 on the stations, picks, travel-time tables and settings that seis's
-  `octo.associate` passes to its core (`associate_arrays`): its front end (projection, tables,
-  defaults) is seis's, its search PyOcto's;
-- `hypoinverse`: Hypoinverse 1.41 (hyp2000) on the same catalog, through
-  `seis.test.reference.hypoinverse.locate`, with `compare_locations` from seis's oracle test;
-  `locate_on_files` gives seis every input as Hypoinverse read it from the wrapper's files.
-"""
+"""Locations of seis and of Hypoinverse 1.41 compared as seis's oracle test compares them."""
 
 from __future__ import annotations
 
-from contextlib import contextmanager
-from pathlib import Path
-from unittest import mock
 import math
 
-import numpy as np
 import pandas as pd
 from obspy.geodetics import gps2dist_azimuth
-import seis.associate.octo as octo
-import seis.associate.octo.core as octo_core
-import seis.locate.hypoinverse.core as hypo_core
-import seis.locate.hypoinverse.io as hypo_io
-from seis.core.velocity import velocity_at
-import seis.test.reference.hypoinverse as ref_hypo
-import seis.test.reference.pyocto as ref_pyocto
 
 # The tolerances of seis's Hypoinverse oracle test (tests/oracle_tests/test_hypoinverse.py): a few
 # units of the archive file the reference reads (0.01 s, 0.01 minute, 0.01 km, whole degrees).
@@ -47,205 +27,14 @@ LEGACY_GAP, FLIPS = 1.0, 0.02
 ORIGIN = ("horizontal", "depth", "time", "rms")  # an origin's quantities in HYPO_TOLERANCE
 
 
-class Octo:
-    """seis's `octo.associate`, its core (`associate_arrays`) recorded (`record`) or replaced by
-    PyOcto 0.2.2 on the same inputs (`pyocto`). Each call's inputs and outputs go to `calls`."""
-
-    def __init__(self, workdir):
-        self.workdir = Path(workdir)
-        self.calls = []
-
-    @contextmanager
-    def _patched(self, core):
-        models = []
-        resolve = octo_core.resolve_model
-
-        def resolve_model(model, station_ids=None, **kwargs):
-            models.append((model, None if station_ids is None else list(station_ids), kwargs))
-            return resolve(model, station_ids, **kwargs)
-
-        def associate_arrays(*arrays, **kwargs):
-            call = dict(arrays=arrays, kwargs=kwargs, source=models[0][0], ids=models[0][1],
-                        resolve=models[0][2])
-            call["out"] = core(call)
-            self.calls.append(call)
-            return call["out"]
-
-        with mock.patch.object(octo_core, "resolve_model", resolve_model), \
-                mock.patch.object(octo_core, "associate_arrays", associate_arrays):
-            yield
-
-    def record(self):
-        original = octo_core.associate_arrays
-        return self._patched(lambda call: original(*call["arrays"], **call["kwargs"]))
-
-    def pyocto(self):
-        return self._patched(self._pyocto)
-
-    def _model(self, po, call):
-        """PyOcto's model of the `TravelTimeModel` seis resolved: its table file (seis's eikonal
-        table, PORTING.md difference 8) with the stations at the model's top velocities, or the
-        directory of seis's station tables."""
-        kw = call["kwargs"]
-        model, source = kw["model"], call["source"]
-        assert kw.get("location_model") in (None, model), "one model for association and location"
-        tolerance = float(octo_core.DEFAULTS.value("tolerance", None))
-        path = self.workdir / f"model{len(self.calls)}"
-        if model.kind == "table":
-            # seis's table of the model, built again as `resolve_model` built it (the same call of
-            # `travel_time_table`, which `resolve_model` makes with the datum at sea level), and
-            # checked against the model seis searched with on a grid of sources and stations.
-            assert model.datum == 0.0, "PyOcto's tables start at sea level"
-            r = call["resolve"]
-            table = octo.travel_time_table(source, grid_spacing=float(octo_core.DEFAULTS.value("grid_spacing", r["grid_spacing"])),
-                                           max_distance=r["max_distance"], max_depth=r["max_depth"],
-                                           solver=octo_core.DEFAULTS.value("solver", r["solver"]))
-            surface = [float(velocity_at(source, 0.0, phase)) for phase in "PS"]
-            again = octo.TravelTimeModel.table(table, tolerance, surface_p_velocity=surface[0],
-                                               surface_s_velocity=surface[1])
-            x = np.linspace(0, r["max_distance"] * 0.7, 15)
-            zz = np.linspace(0, r["max_depth"] * 0.9, 15)
-            gx, gz = (np.ascontiguousarray(g.ravel()) for g in np.meshgrid(x, zz))
-            for phase in "PS":
-                for station_depth in (-2000.0, 0.0):
-                    a = model.travel_time(gx, gx * 0, gz, phase, 0.0, 0.0, station_depth)
-                    b = again.travel_time(gx, gx * 0, gz, phase, 0.0, 0.0, station_depth)
-                    assert np.array_equal(a, b, equal_nan=True), "not the table seis searched"
-            table.write(str(path))
-            return po.VelocityModel1D(path, tolerance, None, surface[0] / 1000, surface[1] / 1000)
-        assert model.kind == "station_tables"
-        path.mkdir(exist_ok=True)
-        source.write(path)
-        return po.StationSpecificVelocityModel1D(path, tolerance)
-
-    def _pyocto(self, call):
-        po = ref_pyocto.load()
-        sx, sy, sz, seconds, station, phase = (np.asarray(a) for a in call["arrays"])
-        kw = dict(call["kwargs"])
-        settings = {k: v for k, v in kw.items() if k in octo_core._SETTINGS and v is not None}  # the core's
-        assert not settings.get("legacy_pyocto"), "PyOcto has no legacy mode"
-        settings.pop("legacy_pyocto", None)
-        for k in ("picks", "p_picks", "s_picks", "p_and_s_picks"):  # PyOcto's names
-            if f"min_{k}" in settings:
-                settings[f"n_{k}"] = settings.pop(f"min_{k}")
-        for k in ("min_node_size", "min_node_size_location"):
-            if k in settings:
-                settings[k] /= 1000
-        assert kw.get("station_p_delay") is None and kw.get("station_s_delay") is None
-        ids = np.asarray(call["ids"], dtype=object)
-        stations = pd.DataFrame({"id": ids, "x": sx / 1000, "y": sy / 1000, "z": sz / 1000})
-        rows = np.flatnonzero(station >= 0)
-        picks = pd.DataFrame({"station": ids[station[rows]], "time": seconds[rows],
-                              "phase": np.where(phase[rows] == 0, "P", "S")})
-        km = lambda limits: tuple(float(v) / 1000 for v in limits)  # noqa: E731
-        events, assignments = ref_pyocto.associate(
-            picks, stations, self._model(po, call), n_threads=1, xlim=km(kw["xlim"]), ylim=km(kw["ylim"]),
-            zlim=km(kw["depth_range"]), time_before=float(kw["time_before"]), **settings)
-        call["pyocto"] = dict(events=events, assignments=assignments, picks=picks, stations=stations)
-        if not len(events):
-            empty = np.array([], dtype=float)
-            return dict(time=empty, x=empty, y=empty, depth=empty, n_picks=np.array([], dtype=np.int64),
-                        assignment_event=np.array([], dtype=np.int64), assignment_pick=np.array([], dtype=np.int64),
-                        assignment_residual=empty)
-        position = pd.Series(np.arange(len(events)), index=events["idx"].to_numpy())
-        a = assignments.assign(event=position[assignments.event_idx].to_numpy()).sort_values(
-            ["event", "pick_idx"], kind="stable")
-        return dict(time=events.time.to_numpy(float), x=events.x.to_numpy(float) * 1000,
-                    y=events.y.to_numpy(float) * 1000, depth=events.z.to_numpy(float) * 1000,
-                    n_picks=events.picks.to_numpy(np.int64), assignment_event=a.event.to_numpy(np.int64),
-                    assignment_pick=rows[a.pick_idx.to_numpy()].astype(np.int64),
-                    assignment_residual=a.residual.to_numpy(float))
-
-
-def octo_events(out):
-    """Events of `associate_arrays` output: time, x, y, depth (m) and the set of their pick rows."""
-    picks = pd.DataFrame({"event": out["assignment_event"], "pick": out["assignment_pick"]})
-    sets = picks.groupby("event").pick.apply(frozenset)
-    return pd.DataFrame({"time": out["time"], "x": out["x"], "y": out["y"], "depth": out["depth"],
-                         "n_picks": out["n_picks"], "picks": [sets.get(i, frozenset()) for i in range(len(out["time"]))]})
-
-
-def compare_octo(ours, theirs, same):
-    """Events with the same picks, paired, and the largest differences of time (s) and place (m).
-
-    ``same`` numbers the rows of the picks, with one number for picks of one station, phase and time
-    (PASC's two sensors): which of them an event takes is chance in PyOcto (seis-octo PORTING.md,
-    deviation 4).
-    """
-    ours, theirs = ({**out, "assignment_pick": same[out["assignment_pick"]]} for out in (ours, theirs))
-    a, b = octo_events(ours), octo_events(theirs)
-    paired = a.reset_index().merge(b.reset_index(), on="picks", suffixes=("_a", "_b"))
-    out = dict(seis_events=len(a), oracle_events=len(b), same_picks=len(paired),
-               seis_assignments=int(len(ours["assignment_pick"])), oracle_assignments=int(len(theirs["assignment_pick"])))
-    if len(paired):
-        out.update(time=float((paired.time_a - paired.time_b).abs().max()),
-                   horizontal=float(np.hypot(paired.x_a - paired.x_b, paired.y_a - paired.y_b).max()),
-                   depth=float((paired.depth_a - paired.depth_b).abs().max()),
-                   identical=int(((paired.time_a == paired.time_b) & (paired.x_a == paired.x_b)
-                                  & (paired.y_a == paired.y_b) & (paired.depth_a == paired.depth_b)).sum()))
-        res = pd.DataFrame({"event": ours["assignment_event"], "pick": ours["assignment_pick"],
-                            "r": ours["assignment_residual"]}).merge(
-            pd.DataFrame({"pick": theirs["assignment_pick"], "r": theirs["assignment_residual"]}), on="pick")
-        out["residual"] = float((res.r_x - res.r_y).abs().max()) if len(res) else 0.0
-    return out
-
-
-# What seis's arrays take from the files hyp2000 reads: the pick times, the trial origins, the model
-# and the stations.
-FILE_INPUTS = ("pick_time", "trial_latitude", "trial_longitude", "trial_model_depth", "trial_origin_time",
-               "p_model", "s_model", "station_latitude", "station_longitude", "station_elevation")
-
-
-def locate_on_files(catalog, inventory, model, workdir, **settings):
-    """`hypo.locate` with the arrays it passes to its core replaced by those hyp2000 read in `workdir`:
-    the pick times from the phase cards (0.01 s), the trial hypocentres from the archive headers
-    (0.01 s, 0.01 minute, 0.01 km), the station coordinates (0.0001 minute, whole metres) and the CRH
-    models (velocities to 0.001 km/s). Returns the located catalog."""
-    read, _ = hypo_io.read_inputs(Path(workdir) / "seis.sta", Path(workdir) / "seis.phs", trials="header")
-    read |= {f"{w}_model": hypo_io.read_crh(Path(workdir) / f"seis_{w}.crh")[1] for w in "ps"}
-    original, calls = hypo_core.locate_arrays, []
-
-    def locate_arrays(**kw):
-        for k in ("event_offsets", "pick_station", "pick_phase", "pick_weight_code"):
-            assert np.array_equal(kw[k], read[k]), f"{k}: not the catalog the files were written from"
-        assert np.abs(kw["pick_time"] - read["pick_time"]).max() <= 0.005 + 1e-6
-        calls.append(original(**{**kw, **{k: read[k] for k in FILE_INPUTS if k in kw}}))
-        return calls[-1]
-
-    with mock.patch.object(hypo_core, "locate_arrays", locate_arrays):
-        located = hypo_core.locate(catalog, inventory, model, **settings)
-    assert len(calls) == 1
-    return located
-
-
-def arrivals_table(ours, theirs):
-    """Per arrival of the events both programs located: residuals, weights and the event's RMS of
-    each, and the residual in RMS units (where a reading sits on Hypoinverse's residual taper)."""
-    rows = []
-    for a, b in zip(ours, theirs, strict=True):
-        o, r = a.preferred_origin(), b.preferred_origin()
-        mine = {str(x.pick_id): x for x in o.arrivals}
-        station = {str(q.resource_id): q.waveform_id.station_code for q in a.picks}
-        for y in r.arrivals:
-            x = mine[str(y.pick_id)]
-            # Not the pick's id: seis makes a new random one on every run.
-            rows.append(dict(event_id=str(a.resource_id), station=station[str(y.pick_id)],
-                             phase=y.phase,
-                             seis_residual=x.time_residual, oracle_residual=y.time_residual,
-                             seis_weight=x.time_weight, oracle_weight=y.time_weight,
-                             weight_difference=abs(x.time_weight - y.time_weight),
-                             seis_rms=o.quality.standard_error, oracle_rms=r.quality.standard_error,
-                             seis_residual_in_rms=abs(x.time_residual) / o.quality.standard_error))
-    return pd.DataFrame(rows)
-
-
-def hypoinverse(catalog, inventory, model, **settings):
-    """Hypoinverse 1.41 (hyp2000 from SEIS_BIN_DIR) on `catalog`, with seis's defaults."""
-    return ref_hypo.locate(catalog, inventory, model, **settings)
+def by_station(event):
+    """The arrivals of an event's preferred origin, by station and phase."""
+    station = {str(p.resource_id): p.waveform_id.station_code for p in event.picks}
+    return {(station[str(x.pick_id)], x.phase): x for x in event.preferred_origin().arrivals}
 
 
 def compare_locations(ours, theirs, legacy=False):
-    """`compare` of seis's oracle test (test_hypoinverse.py): per event a row with the largest
+    """`compare` of seis's oracle test (test_hypoinverse.py), of the same events in the same order: per event a row with the largest
     difference of each quantity, and in all the largest of each and the arrivals compared. An event is
     `within` if both programs located it and every quantity is within the test's tolerance
     (HYPO_TOLERANCE; the gap LEGACY_GAP in legacy mode), except that in an event with a reading on
@@ -258,7 +47,6 @@ def compare_locations(ours, theirs, legacy=False):
     start, end, floor = RESIDUAL_TAPER
     rows = []
     for a, b in zip(ours, theirs, strict=True):
-        assert a.resource_id == b.resource_id
         o, r = a.preferred_origin(), b.preferred_origin()
         located = [x is not None and x.method_id is not None and x.method_id.id.endswith("hypoinverse")
                    for x in (o, r)]
@@ -278,14 +66,13 @@ def compare_locations(ours, theirs, legacy=False):
             elif x is not None:
                 errors.append(max(abs(x - y) - 0.05 * y, 0.0))
         diff["error"] = max(errors)
-        mine = {str(x.pick_id): x for x in o.arrivals}
-        assert len(mine) == len(r.arrivals) > 0
+        mine, other = by_station(a), by_station(b)
+        assert mine.keys() == other.keys() and other
         flips = 0
         for k in ("residual", "weight", "distance", "azimuth", "takeoff"):
             diff[k] = 0.0
-        for y in r.arrivals:
-            x = mine[str(y.pick_id)]
-            assert x.phase == y.phase
+        for key, y in other.items():
+            x = mine[key]
             diff["residual"] = max(diff["residual"], abs(x.time_residual - y.time_residual))
             diff["weight"] = max(diff["weight"], abs(x.time_weight - y.time_weight))
             diff["distance"] = max(diff["distance"], abs(x.distance - y.distance) * 111190.0)

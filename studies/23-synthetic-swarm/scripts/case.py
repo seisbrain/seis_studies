@@ -64,7 +64,7 @@ def by_day(hour):
 # --- The velocities ----------------------------------------------------------------------------
 #: The truth: tops of the layers, vp, vs, density (kg/m3), Qp, Qs.
 TRUE_MODEL = pd.read_csv(StringIO("""\
-top,vp,vs,density,qp,qs
+depth_min,vp,vs,density,qp,qs
 0,2600,1300,2100,80,40
 400,4000,2200,2400,200,100
 1500,5200,2950,2600,400,200
@@ -75,7 +75,7 @@ top,vp,vs,density,qp,qs
 #: What the user has: three layers with one Vp/Vs, 3 % too slow at the depth of the swarm, and on the
 #: whole too fast on the way up: the P waves reach the stations up to 3 % too early, the S waves up to
 #: 6.5 % (03_baseline.py).
-USER_LAYERS = pd.DataFrame({"top": [0.0, 2000.0, 10000.0], "vp": [4000.0, 5700.0, 6500.0]})
+USER_LAYERS = pd.DataFrame({"depth_min": [0.0, 2000.0, 10000.0], "vp": [4000.0, 5700.0, 6500.0]})
 USER_VP_VS = 1.73
 
 # --- The swarm ---------------------------------------------------------------------------------
