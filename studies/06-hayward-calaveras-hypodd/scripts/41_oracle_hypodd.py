@@ -4,9 +4,10 @@
 
 hypoDD (HypoDD 2.1b, from SEIS_BIN_DIR, run as a black box: seis's HypoDD is clean room, and
 the original's source is never read) runs in a copy of each example's dt.cc, dt.ct, event.sel
-and station.sel, with the example's hypoDD.inp (cluster 1, CID 1) and with the copy that seis
-read (CID 0, every cluster; scripts/01_compare.py then keeps cluster 1). seis's relocations are
-recomputed as scripts/01_compare.py computes them and must reproduce results/<example>.csv.
+and station.sel, with the example's hypoDD.inp (cluster 1, CID 1) and with a copy that asks
+for every cluster (CID 0), as seis relocates them (scripts/01_compare.py then keeps cluster 1).
+seis's relocations are recomputed as scripts/01_compare.py computes them and must reproduce
+results/<example>.csv.
 
 Then every criterion of seis's own oracle tests of these examples (crates/seis-hypodd/tests/
 oracle.rs, PORTING.md "Differential results and tolerances") is evaluated, and one more: the
@@ -16,6 +17,7 @@ centred depths of each example keep a 1:1 slope on the original's.
 from pathlib import Path
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -113,39 +115,29 @@ def read_res(path):
 
 
 # --- seis, as scripts/01_compare.py runs it -------------------------------------------------
-def seis_inputs(src, text=None):
-    """read_inputs on the copy of hypoDD.inp (or of text) with CID 0, as scripts/01_compare.py
-    reads it."""
-    control = with_cid(text or (src / "hypoDD.inp").read_text(), 0)
-    with tempfile.TemporaryDirectory() as work:
-        for name in INPUTS:
-            (Path(work) / name).symlink_to((src / name).resolve())
-        (Path(work) / "hypoDD.inp").write_text(control)
-        return hdd.io.read_inputs(Path(work) / "hypoDD.inp")
+def cut_schedule(schedule, n):
+    """The first n iterations of the sets of iterations."""
+    before = schedule.n_iterations.cumsum() - schedule.n_iterations
+    left = (n - before).clip(lower=0)
+    return schedule.assign(n_iterations=np.minimum(schedule.n_iterations, left)).query("n_iterations > 0")
 
 
-def cut_sets(sets, n):
-    out, left = [], n
-    for row in sets:
-        if left <= 0:
-            break
-        r = row.copy()
-        r[0] = min(row[0], left)
-        left -= r[0]
-        out.append(r)
-    return np.array(out)
+COMMENT = re.compile(r"HypoDD cluster \d+; (?P<n_cc_p>\d+) P and (?P<n_cc_s>\d+) S cross-correlation, "
+                     r"(?P<n_ct_p>\d+) P and (?P<n_ct_s>\d+) S catalog differential times; "
+                     r"rms cc (?P<rms_cc>[\d.]+) s; rms ct (?P<rms_ct>[\d.]+) s")
 
 
 def seis_run(kw, n=None):
-    """seis's relocation (cluster 1, relocated events), its iteration sets cut to n."""
+    """seis's relocation (cluster 1, relocated events), its iteration sets cut to n. The numbers
+    of times and the RMS residuals of an event are in the comment of its new origin."""
     if n is not None:
-        kw = {**kw, "iterations": cut_sets(kw["iterations"], n)}
+        kw = {**kw, "schedule": cut_schedule(kw["schedule"], n)}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        t = hdd.relocate_tables(**kw)
-    a = t[(t.status == 0) & (t.cluster == 1)].set_index("event_id")
+        catalog = hdd.relocate(**kw).catalog
+    a = catalog.origins.query("preferred and cluster == 1").set_index("event_id")
     a.index = a.index.astype(int)
-    return a
+    return a.join(a.comments.str[0].str.extract(COMMENT).astype(float))
 
 
 # --- Comparisons -----------------------------------------------------------------------------
@@ -228,7 +220,7 @@ report, rows, per_event = {}, [], []
 with tempfile.TemporaryDirectory() as tmp:
     for name, src in EXAMPLES.items():
         # seis, as the study ran it, before the original runs: the same result
-        kw = seis_inputs(src)
+        kw = hdd.io.read_inputs(src / "hypoDD.inp")
         seis = seis_run(kw)
         study = pd.read_csv(OUT / f"{name}.csv", index_col="id")
         assert sorted(seis.index) == sorted(study.index), name

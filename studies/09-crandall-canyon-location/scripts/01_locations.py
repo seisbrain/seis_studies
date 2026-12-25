@@ -9,10 +9,10 @@ import pandas as pd
 from obspy.geodetics import gps2dist_azimuth
 import obsplus
 import obspy
+import seis
 from seis import core
-from seis.core import velocity
-import seis.locate.nonlinloc as nll
 import seis.locate.hypoinverse as hypo
+import seis.locate.nonlinloc as nll
 
 STUDY = Path(__file__).resolve().parents[1]
 DATA = STUDY / "data"
@@ -91,8 +91,8 @@ save("selection",dict(readings=len(audit),stations=len(channels.drop_duplicates(
 tops = np.array([0, 100, 360, 2040, 2480, 3880, 4140, 30700, 45000])
 vp = np.array([3500, 4000, 4300, 4400, 4840, 5810, 6200, 6800, 7900])
 vs = np.array([1780, 2040, 2190, 2530, 2780, 3340, 3560, 3910, 4540])
-model = velocity.layered_model(tops - 3100, vp, vs)
-model.assign(top_below_datum=tops, vp_vs=vp / vs).to_csv(OUT / "model.csv", index=False)
+model = seis.LayeredModel(depth_min=tops - 3100, vp=vp, vs=vs)
+model.to_frame().assign(top_below_datum=tops, vp_vs=vp / vs).to_csv(OUT / "model.csv", index=False)
 
 # Pechmann et al. (2008), Table 3. Preserve the printed minutes and depths.
 paper = pd.DataFrame([
@@ -113,10 +113,10 @@ def model_check(name, limit, value, passed):
     check(name, limit, value, passed, "Trail Mountain layers with the Crandall Canyon datum")
 
 
-grids=nll.travel_time_grids(inv,model,top=-3100,max_depth=40000,
-    grid_spacing=500,max_distance=600000)
-save("settings",dict(trial_depth=5000,grid_spacing=500,top=-3100,max_depth=40000,
-    max_distance=600000,flag_km=.5,search_spacing=[1000,1000,500]))
+grids=nll.travel_time_grids(inv,model,depth_min=-3100,depth_max=40000,
+    grid_spacing=500,margin=200000)
+save("settings",dict(trial_depth=5000,grid_spacing=500,depth_min=-3100,depth_max=40000,
+    margin=200000,flag_km=.5,search_spacing=[1000,1000,500]))
 records=[]
 residuals=[]
 for phases in ("P","PS"):
@@ -124,11 +124,11 @@ for phases in ("P","PS"):
         picks=[p for (_,_,ph),p in first.items() if ph in phases]) for eid,first in selected.items()])
     for name in ("Hypoinverse","NonLinLoc"):
         if name=="Hypoinverse":
-            result=hypo.locate(blind,inv,model,use_catalog_trial=False,fix_depth=False,trial_depth=5000)
+            result=hypo.locate(blind,inv,model,start_from="station",trial_depth=5000).catalog
             details=hypo.origin_table(result).set_index("event_id")
         else:
             result=nll.locate(blind,inv,grids=grids,
-                search_grid=((401,401,81),(-200000,-200000,-3100),(1000,1000,500)))
+                settings=dict(search_grid=((401,401,81),(-200000,-200000,-3100),(1000,1000,500)))).catalog
         for event in result:
             eid=str(event.resource_id)
             r=reference.loc[eid]

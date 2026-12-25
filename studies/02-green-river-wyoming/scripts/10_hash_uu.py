@@ -19,12 +19,12 @@ from seis import core
 tables, cid = load_tables()
 inv = load_inventory()
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
-model = uuss_model(datum=1990.0)
+model = uuss_model()
 KW = dict(
     max_azimuthal_gap=180.0,
     max_takeoff_gap=90.0,
     max_station_distance=300000.0,
-    min_observations=6,
+    min_picks=6,
 )
 out = {}
 caught = []
@@ -32,10 +32,7 @@ for name in ("fixed_terms", "free_terms"):
     cat = hyp["catalogs"][name]
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        res = hash.focal_mechanisms(cat, inv, model, **KW)
-        inputs = hash.focal_mechanism_inputs(
-            cat, inv, model, max_station_distance=KW["max_station_distance"]
-        )
+        res = hash.focal_mechanisms(cat, inv, model, **KW).catalog
     caught += [(x.category.__name__, str(x.message)[:300]) for x in w]
     fm = core.to_tables(res).focal_mechanisms
     fm = fm[fm.preferred].copy()
@@ -58,8 +55,6 @@ cols = [
     "n_acceptable",
 ]
 print(out["fixed_terms"][cols].round(1).to_string())
-# polarity input: takeoff range of the rays HASH used
-tk = inputs["takeoff"] if "takeoff" in inputs else None
 summ = {
     "n_mech": {k: len(v) for k, v in out.items()},
     "quality": {k: v.quality.value_counts().to_dict() for k, v in out.items()},
@@ -82,10 +77,6 @@ summ = {
     else None,
     "warnings": sorted(set(caught)),
 }
-if tk is not None:
-    summ["takeoff_deg_p5_50_95"] = (
-        np.percentile(np.asarray(tk), [5, 50, 95]).round(1).tolist()
-    )
 pickle.dump(out, open(OUT / "hash_uu.pkl", "wb"))
 (OUT / "hash_uu.json").write_text(json.dumps(summ, indent=1, default=str))
 print(json.dumps(summ, indent=1, default=str))

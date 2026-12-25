@@ -19,7 +19,7 @@ from scipy.signal import butter, sosfiltfilt
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import seismograms as sg  # noqa: E402
-from seis.core import velocity  # noqa: E402
+import seis  # noqa: E402
 from seis.test.reference import hspec96  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -44,7 +44,8 @@ def apart(a, b, rate):
 RATE, CORNER, DEPTH = 40.0, 1.0, 9_000.0
 distances = np.array([8e3, 20e3])
 space = dict(vp=6000.0, vs=3500.0, density=2700.0)
-layer = velocity.layered_model([0.0], [space["vp"]], [space["vs"]], density=[space["density"]], qp=[np.inf], qs=[np.inf])
+layer = seis.LayeredModel(depth_min=[0.0], vp=[space["vp"]], vs=[space["vs"]], density=[space["density"]],
+                          qp=[np.inf], qs=[np.inf])
 found = basis(layer, [DEPTH], distances, RATE, 12.7, top_boundary="halfspace")[0]
 times = np.arange(found.shape[-1]) / RATE
 
@@ -64,7 +65,7 @@ for mechanism in ((30, 60, 40), (200, 80, -100), (100, 45, 90)):
         exact_check.append(apart(ours, np.array([-down, north * c + east * s, east * c - north * s]), RATE))
 
 # The traces, and check 2
-model = velocity.layered_model(**case.LAYERS)
+model = seis.LayeredModel(**case.LAYERS)
 traces = basis(model, case.DEPTHS, case.STATIONS.distance, case.RATE, case.AFTER)
 last = case.STATIONS.distance.max()
 longer = basis(model, [case.DEPTHS[0]], [last], case.RATE, 2 * case.AFTER)[0, 0]

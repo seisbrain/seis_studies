@@ -55,8 +55,7 @@ for event_id, event in EVENTS.iterrows():
         for c in STATIONS[event_id]])
     found = pick.filterpicker(raw)
     expected = event.time + pd.to_timedelta(pd.Series(travel, index=stations["station"]), unit="s")
-    after = (found["time"].dt.tz_localize(None) if found["time"].dt.tz is not None else found["time"])
-    off = (after - found["station"].map(expected)).dt.total_seconds()
+    off = (found["time"] - found["station"].map(expected)).dt.total_seconds()
     found = found[(off > -EARLY) & (off < LATE)].drop_duplicates("station")
     found = pick.polarity(raw, pick.refine(raw, found), overwrite=True).set_index("station")
     away = distances(event_id, stations)[0]
@@ -67,10 +66,8 @@ for event_id, event in EVENTS.iterrows():
             row[name] = "positive" if motion(m, ray)[s] > 0 else "negative"
         rows.append(row)
         if station in found.index:
-            onset = found["time"][station]
-            onset = onset.tz_localize(None) if onset.tzinfo is not None else onset
             patch = raw.select(station=station)[0]
-            t = (patch.get_array("time") - onset.to_datetime64()) / np.timedelta64(1, "s")
+            t = (patch.get_array("time") - found["time"][station].to_datetime64()) / np.timedelta64(1, "s")
             near = (t > -1.0) & (t < 0.8)
             x = patch.data.ravel()[near].astype(float)
             x -= np.median(x[t[near] < -0.1])

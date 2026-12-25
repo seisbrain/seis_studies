@@ -16,7 +16,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import measuring  # noqa: E402
 import waves  # noqa: E402
-from seis.core import velocity  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 ALLOWED = {"curve": 3.0, "profile": 2.0}  # %, the median of the errors
@@ -44,9 +43,8 @@ def main():
         exact = pd.DataFrame(dict(wave="rayleigh", velocity_type="phase", period=periods,
                                   velocity=np.interp(periods, t.period, t.velocity)))
         exact["uncertainty"] = 0.01 * exact.velocity  # as the damping bends the curve by up to 1 %
-        start = velocity.layered_model(layers.top, layers.vp, 1.1 * layers.vs, density=layers.density)
-        found = measuring.surface.invert_dispersion(exact, start, vp_rule="fixed")[0]
-        off = 100 * np.abs(found.vs.to_numpy() / layers.vs.to_numpy() - 1)
+        found = measuring.surface.invert_dispersion(exact, layers.assign(vs=1.1 * layers.vs), vp_rule="fixed").layers
+        off = 100 * np.abs(found.vs / layers.vs - 1)
         rows.append(dict(site=site, what="profile", of="exact curve", values=len(off), median=np.median(off), largest=off.max()))
     table = pd.DataFrame(rows).assign(allowed=lambda t: t.what.map(ALLOWED))
     table.round(3).to_csv(RESULTS / "baseline.csv", index=False)

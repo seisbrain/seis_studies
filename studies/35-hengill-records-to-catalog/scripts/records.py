@@ -9,7 +9,9 @@ import seis.io as sio
 from case import DATA, FULL, KEEP, M_LAT, M_LON, MEASURED, NATIONAL, OUT, SAME, SHIFTS, span
 from others import PUBLISHED_MODEL
 from seis import core, source
-from seis.core import velocity
+
+#: The published model, as printed
+MODEL = seis.LayeredModel(**PUBLISHED_MODEL)
 
 
 def files(day):
@@ -29,22 +31,13 @@ def stations():
     return table[near].drop_duplicates(["network", "station"]).reset_index(drop=True)
 
 
-def model():
-    """The published model, as printed."""
-    return velocity.layered_model(*(PUBLISHED_MODEL[c].to_numpy() for c in ("depth", "vp", "vs")))
-
-
-def model_from_the_stations(places):
-    """The published model from the stations' mean height down.
-
-    Hypoinverse hangs the top of a model at the height of the stations, whatever depth the model gives it. The
-    published one starts 1,000 m above the sea, and the stations are at 300 m: without this cut every layer would be
-    700 m too deep."""
-    m, top = model(), -places.elevation.mean()
-    first = int(np.searchsorted(m.depth, top, side="right")) - 1
-    m = m.iloc[first:].reset_index(drop=True)
-    m.loc[0, "depth"] = top
-    return velocity.layered_model(*(m[c].to_numpy() for c in ("depth", "vp", "vs")))
+def model_from(height):
+    """The published model from this height (m above the sea) down. HypoDD takes the top of a model for its surface and
+    raises the stations below it to it. The published model starts 1,000 m above the sea, and the stations are at 300 m:
+    without this cut their paths would be 700 m too long."""
+    deeper = PUBLISHED_MODEL.depth_min[PUBLISHED_MODEL.depth_min > -height]
+    tops = np.append(-height, deeper)
+    return seis.LayeredModel(depth_min=tops, **MODEL.at(depth=tops))
 
 
 def picks(day, picker):

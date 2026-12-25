@@ -5,11 +5,15 @@
 Each program (SEIS_BIN_DIR: seis's scripts/build_reference.sh) gets the QuakeML file, the stations
 and each model of depth that seis got, with the default settings. seis is run beside it as
 scripts/04_locate.py runs it, which must reproduce results/locations.parquet, and then with what is
-known to differ taken away, one thing after the other. Hypoinverse: seis on the station, phase and
-model files the original read, which round the input; there in its legacy mode, which reverts seis's
+known to differ taken away, one thing after the other. Hypoinverse: the original hangs the model from
+the stations, where seis counts its depths from sea level, so the original gets for each event the
+layers that seis used, from the event's depth datum down; then seis on the station, phase and model
+files the original read, which round the input; there in its legacy mode, which reverts seis's
 documented deviations; and that against the original compiled in double precision with longer
-angle constants (scripts/39_build_hyp2000_double.sh). NonLinLoc: the original's projection and search
-grid, then also its travel times (Grid2Time's), then also the picks rounded to 0.1 ms.
+angle constants, first those of hybda.for, then also that of utmcal.for
+(scripts/39_build_hyp2000_double.sh). NonLinLoc: the original's projection and search grid, then also
+its travel times (Grid2Time's), then also the picks rounded to 0.1 ms; and, to compare stated errors
+with, the original against itself with another seed of its random numbers.
 The 3D model is left out: the wrapper of the original in seis takes models of depth only.
 
 Writes results/oracle_events.csv, one row for each event and step (``first_within`` is the first step
@@ -29,6 +33,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
+import seis  # noqa: E402
 import seis.io as sio  # noqa: E402
 import seis.locate.hypoinverse as hypo  # noqa: E402
 import seis.locate.nonlinloc as nll  # noqa: E402
@@ -36,6 +41,7 @@ from locating import locate, model_of  # noqa: E402
 from seis.core.tables import to_tables  # noqa: E402
 from seis.test.reference import hypoinverse as original_hypoinverse  # noqa: E402
 from seis.test.reference import nonlinloc as original_nonlinloc  # noqa: E402
+from seis.test.reference.nonlinloc import core as original_control  # noqa: E402
 from synthetic import errors  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
@@ -46,12 +52,16 @@ RESULTS = STUDY / "results"
 TOLERANCE = {"hypoinverse": (50.0, 100.0, 0.015, 0.011), "nonlinloc": (0.085, 24.15, 0.0053, 0.0018)}
 
 #: Hypoinverse's modes, in the order of what they take away; "settled_in" names the first within.
-FILES = "on the original's files"
-LEGACY = "on its files, legacy mode"
-DOUBLE = "on its files, legacy mode, against the original in double precision"
-BUILD = STUDY / "build" / "hyp2000-double"
-if not (BUILD / "hyp2000").exists():
-    raise SystemExit("build the double-precision experiment first: bash scripts/39_build_hyp2000_double.sh")
+SAME = "the original in seis's layers"
+FILES = "in the same layers, on the original's files"
+LEGACY = "in the same layers, on its files, legacy mode"
+DOUBLE = "in the same layers, on its files, legacy mode, against the original in double precision"
+EXACT = DOUBLE + ", and its distances with a longer constant"
+BUILDS = {DOUBLE: STUDY / "build" / "hyp2000-double", EXACT: STUDY / "build" / "hyp2000-exact"}
+if not all((folder / "hyp2000").exists() for folder in BUILDS.values()):
+    raise SystemExit("build the double-precision experiments first: bash scripts/39_build_hyp2000_double.sh")
+#: What the last row of NonLinLoc's steps compares: how far its random numbers move the stated errors.
+SEEDS = "the original against itself with another seed"
 
 path = STUDY / "data" / "picks" / "judged-01.xml"
 tables = sio.read_events(path)
@@ -60,66 +70,111 @@ events = pd.read_csv(RESULTS / "events.csv")
 study = pd.read_parquet(RESULTS / "locations.parquet").query("draw == 1 and setting == 'default'")
 
 
-def rows(out):
-    o = to_tables(out).origins
-    o = o[o.preferred].set_index("event_id").reindex(tables.events.event_id)
-    return pd.DataFrame(dict(event=[i[-4:] for i in o.index], time=o.time.to_numpy(), latitude=o.latitude.to_numpy(),
+def rows(out, events=tables.events):
+    """One row for each of `events`, in their order, which all files keep."""
+    out = to_tables(out)
+    o = out.origins[out.origins.preferred].set_index("event_id").reindex(out.events.event_id)
+    assert len(o) == len(events)
+    return pd.DataFrame(dict(event=[i[-4:] for i in events.event_id], time=o.time.to_numpy(), latitude=o.latitude.to_numpy(),
                              longitude=o.longitude.to_numpy(), depth=o.depth.to_numpy(), rms=o.standard_error.to_numpy(),
                              radius=o.horizontal_uncertainty.to_numpy(), major=o.max_horizontal_uncertainty.to_numpy(),
                              minor=o.min_horizontal_uncertainty.to_numpy(),
                              azimuth=o.azimuth_max_horizontal_uncertainty.to_numpy(), depth_stated=o.depth_uncertainty.to_numpy()))
 
 
-def on_files(work, legacy):
-    """seis on the station, phase and model files the original read, from their trials."""
-    data, _ = hypo.io.read_inputs(work / "seis.sta", work / "seis.phs", trials="header")
-    _, p_model = hypo.io.read_crh(work / "seis_p.crh")
-    _, s_model = hypo.io.read_crh(work / "seis_s.crh")
-    out = hypo.locate_arrays(**data, p_model=p_model, s_model=s_model, legacy_hypoinverse141=legacy)
-    ids = tables.events.event_id.to_numpy()
-    assert len(ids) == len(out["depth"])  # every event has picks, in the order of the phase file
-    return pd.DataFrame(dict(
-        event=[i[-4:] for i in ids], time=pd.to_datetime(np.round(out["origin_time"] * 1e6).astype("int64"), unit="us"),
-        latitude=out["latitude"], longitude=out["longitude"], depth=out["depth"], rms=out["rms"],
-        radius=out["erh"], depth_stated=out["erz"])).where(pd.Series(out["status"] == 0))
-
-
-def run_hypoinverse(model, folder, double=False):
-    """The original's origins; its files stay in ``folder``."""
+def run_hypoinverse(some, model, folder, build=None):
+    """The origins of the original, or of one of `BUILDS`, for the events of `some`; its files stay in ``folder``."""
     kept = os.environ["SEIS_BIN_DIR"]
-    os.environ["SEIS_BIN_DIR"] = str(BUILD) if double else kept
+    os.environ["SEIS_BIN_DIR"] = str(BUILDS[build]) if build else kept
     try:
-        return rows(original_hypoinverse.locate(tables, stations, model, workdir=folder))
+        return rows(original_hypoinverse.locate(some, stations, model, workdir=folder), some.events)
     finally:
         os.environ["SEIS_BIN_DIR"] = kept
 
 
+def of_events(ids):
+    """`tables` with these events alone."""
+    return tables.replace(events=tables.events[tables.events.event_id.isin(ids)],
+                          picks=tables.picks[tables.picks.event_id.isin(ids)])
+
+
+def from_datum(model, top):
+    """`model` with its first layer reaching up to `top` (m above sea level), as seis extends it there."""
+    below = model.to_frame().depth_min[1:]
+    assert below.iloc[0] > -top  # only the first layer reaches above sea level
+    return model.replace(depth_min=np.r_[-top, below])
+
+
+def datums(some, model):
+    """The height (m) at which seis's layers begin, for each event."""
+    return hypo.origin_table(hypo.locate(some, stations, model).catalog).query("preferred").set_index("event_id").depth_datum
+
+
+def in_the_same_layers(model, folder):
+    """The steps in which both programs have the same layers. The original takes one model for a run, so
+    the events that have one datum go together: its model begins there, as seis cuts it."""
+    datum = datums(tables, model)
+    parts = {k: [] for k in (FILES, LEGACY, SAME, *BUILDS)}
+    for number, (top, ids) in enumerate(datum.groupby(datum).groups.items()):
+        some, layers = of_events(ids), from_datum(model, top)
+        work = folder / str(number)
+        work.mkdir()
+        parts[SAME].append(run_hypoinverse(some, layers, work))
+        for build in BUILDS:
+            again = folder / f"{number}-{BUILDS[build].name}"
+            again.mkdir()
+            parts[build].append(run_hypoinverse(some, layers, again, build))
+            for name in ("seis.sta", "seis.phs", "seis_p.crh", "seis_s.crh"):
+                assert (work / name).read_bytes() == (again / name).read_bytes(), name
+        inputs = hypo.io.read_inputs(work / "seis.sta", work / "seis.phs")
+        p_model, s_model = work / "seis_p.crh", work / "seis_s.crh"
+        on_file = sio.read_velocity_model(p_model, s_source=s_model)
+        on_file = on_file.replace(depth_min=on_file.to_frame().depth_min - top)  # the file's are below the stations
+        parts[FILES].append(rows(hypo.locate(**inputs, velocity_model=on_file).catalog, some.events))
+        parts[LEGACY].append(rows(hypo.legacy.locate(**inputs, velocity_model=p_model, s_velocity_model=s_model).catalog, some.events))
+    order = [i[-4:] for i in tables.events.event_id]
+    return {k: pd.concat(v).set_index("event").loc[order].reset_index() for k, v in parts.items()}
+
+
+def other_seed(model, seed=12345):
+    """The original NonLinLoc's origins with another seed than the wrapper's."""
+    written = original_control.control_file
+
+    def with_seed(*args):
+        text = written(*args)
+        assert text.count("CONTROL 1 54321\n") == 1
+        return text.replace("CONTROL 1 54321\n", f"CONTROL 1 {seed}\n")
+    original_control.control_file = with_seed
+    try:
+        return rows(original_nonlinloc.locate(obspy.read_events(str(path)), stations, model))
+    finally:
+        original_control.control_file = written
+
+
 def run_original(program, layers, folder):
-    """The original's origins, and seis's runs with less and less that differs ({name: (seis's
-    origins, the original's)})."""
+    """The original's origins, and the runs with less and less that differs ({name: (seis's
+    origins, the original's)}; None for seis's as the study ran it)."""
     model = model_of("hypoinverse", stations, layers)["velocity_model"]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         if program == "hypoinverse":
-            work, again = Path(folder) / "single", Path(folder) / "double"
-            work.mkdir(parents=True), again.mkdir()
-            theirs, exact = run_hypoinverse(model, work), run_hypoinverse(model, again, double=True)
-            for name in ("seis.sta", "seis.phs", "seis_p.crh", "seis_s.crh"):
-                assert (work / name).read_bytes() == (again / name).read_bytes(), name
-            files, legacy = on_files(work, False), on_files(work, True)
-            return theirs, {FILES: (files, theirs), LEGACY: (legacy, theirs), DOUBLE: (legacy, exact)}
+            same = in_the_same_layers(model, Path(folder))
+            return run_hypoinverse(tables, model, None), {
+                SAME: (None, same[SAME]), FILES: (same[FILES], same[SAME]), LEGACY: (same[LEGACY], same[SAME]),
+                DOUBLE: (same[LEGACY], same[DOUBLE]), EXACT: (same[LEGACY], same[EXACT])}
         out = original_nonlinloc.locate(obspy.read_events(str(path)), stations, model, workdir=folder)
-    control = nll.io.read_control_inputs(Path(folder) / "nll_P.in")
+        reseeded = other_seed(model)
+    control = nll.io.read_inputs(Path(folder) / "nll_P.in", root=folder)["settings"]
     files = sorted((Path(folder) / "time").glob("*.time.hdr"))
-    theirs = [g for f in files for g in sio.read_grid(f, mmap=False)]
-    search, frame = control["locate"]["search_grid"], control["projection"]
+    theirs = [g for f in files for g in sio.read_grid(f)]
+    search = dict(search_grid=control["search_grid"])
     out = rows(out)
 
     rounded = tables.replace(picks=tables.picks.assign(time=tables.picks.time.dt.round("100us")))
-    return out, {name: (locate(program, picks, stations, inputs, **settings)[0], out) for name, picks, inputs, settings in (
-        ("original's search", tables, dict(velocity_model=model), dict(search_grid=search, projection=frame)),
-        ("original's search and times", tables, dict(grids=theirs), dict(search_grid=search)),
-        ("original's search, times and picks", rounded, dict(grids=theirs), dict(search_grid=search)))}
+    return out, {name: (locate(program, picks, stations, inputs, settings=settings)[0], out) for name, picks, inputs, settings in (
+        ("original's search", tables, dict(velocity_model=model), search | dict(projection=control["projection"])),
+        ("original's search and times", tables, dict(grids=theirs), search),
+        ("original's search, times and picks", rounded, dict(grids=theirs), search))} | {SEEDS: (reseeded, out)}
 
 
 def difference(mine, theirs):
@@ -161,15 +216,18 @@ for name, (label, layers) in case.given_models().items():
             original, others = run_original(program, layers, folder)
             ours, _ = locate(program, tables, stations, model_of(program, stations, layers))
             kept = study[(study.program == program) & (study.model == name)].set_index("event").loc[ours.event]
-            for column in ("time", "latitude", "longitude", "depth", "rms", "depth_stated"):
+            for column in ("time", "latitude", "longitude", "depth", "rms", "depth_stated", "radius", "major", "minor", "azimuth"):
                 assert np.array_equal(ours[column], kept[column], equal_nan=True), (program, name, column)
             modes = []
             for mode, (mine, theirs) in {"as the study ran it": (ours, original), **others}.items():
+                mine = ours if mine is None else mine
                 own, far = errors(mine, events, case.to_xy), errors(theirs, events, case.to_xy)
                 found = difference(mine, theirs)
+                across = "radius" if program == "hypoinverse" else "major"
                 modes.append(pd.DataFrame(dict(
                     program=program, model=name, mode=mode, event=mine.event, **found, depth_stated=mine.depth_stated,
-                    depth_stated_original=theirs.depth_stated, located=mine.depth.notna(),
+                    depth_stated_original=theirs.depth_stated, horizontal_stated=mine[across],
+                    horizontal_stated_original=theirs[across], located=mine.depth.notna(),
                     located_original=theirs.depth.notna(), horizontal_error=own.horizontal_error,
                     horizontal_error_original=far.horizontal_error, depth_error=own.depth_error,
                     depth_error_original=far.depth_error, within=inside(program, found, mine, theirs))))

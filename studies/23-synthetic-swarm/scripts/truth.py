@@ -68,7 +68,7 @@ def planes(catalog, true, max_separation=150, horizontal_uncertainty=15, depth_u
 
     moved = catalog[catalog.method_id.str.contains("hypodd")]
     events = moved[["event_id", "time", "latitude", "longitude", "depth"]]
-    found = event_planes({"events": events}, max_separation, horizontal_uncertainty=horizontal_uncertainty,
+    found = event_planes({"events": events}, max_separation=max_separation, horizontal_uncertainty=horizontal_uncertainty,
                          depth_uncertainty=depth_uncertainty)
     found = found.merge(moved[["event_id", "true"]], on="event_id")
     of = case.PLANES.set_index("plane").reindex(true.plane.to_numpy()[found.true]).reset_index()

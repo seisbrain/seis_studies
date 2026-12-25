@@ -13,7 +13,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=73e0accf98300280db145df4ac0f8c1b4f865a05  # the seis that is installed
+SEIS_COMMIT=e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c  # the seis that is installed
 mkdir -p data results fig
 
 $PY scripts/01_waves.py           # data/waves/*.npy: SPECFEM2D, 13 runs; those that are there are kept

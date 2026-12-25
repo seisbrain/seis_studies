@@ -29,7 +29,7 @@ def velest(events, picks, places, start, *, iterations=20, vthet=1.0, stathet=0.
     model = ["start"]
     for v in ("vp", "vs"):
         model.append(f"{len(start):2d}")
-        top = start["depth"].to_numpy() / 1000.0
+        top = start["depth_min"].to_numpy() / 1000.0
         top[0] = -3.0  # the first layer has to begin above the stations
         model += [f"{speed:5.2f}     {z:7.2f}  {1.0:7.3f}" for speed, z in zip(start[v] / 1000.0, top, strict=True)]
     stations = ["(a4,f7.4,a1,1x,f8.4,a1,1x,i4,1x,i1,1x,i3,1x,f5.2,2x,f5.2,3x,i1)"]

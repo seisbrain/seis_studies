@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import seis.associate.octo as octo  # noqa: E402
 import seis.associate.real as real  # noqa: E402
-from seis import pick, taup  # noqa: E402
+from seis import pick  # noqa: E402
 
 PICKERS = {
     "PhaseNet": lambda st: pick.model_pick(st),
@@ -19,12 +19,11 @@ PICKERS = {
 }
 
 
-def travel_times():
-    """REAL takes no layered model but a table of its times."""
-    return taup.travel_time_table(case.velocity_model(), max_distance=150_000.0, max_depth=30_000.0)
-
-
 ASSOCIATORS = {
-    "Octo": lambda picks: octo.associate(picks, case.station_table(), case.velocity_model()),
-    "REAL": lambda picks: real.associate(picks, case.station_table(), travel_times(), vp0=case.VP, vs0=case.VS, search_radius=case.SEARCH_RADIUS),
+    "Octo": lambda picks: octo.associate(picks, case.station_table(), case.velocity_model()).catalog,
+    "REAL": lambda picks: real.associate(picks, case.station_table(), case.velocity_model(), search_radius=case.SEARCH_RADIUS,
+                                         settings=dict(vp0=case.VP, vs0=case.VS)).catalog,
 }
+
+#: One more, for the picker with the most false picks: Octo with more picks asked of an event than its default of 8.
+STRICTER = {"Octo, min_picks=10": lambda picks: octo.associate(picks, case.station_table(), case.velocity_model(), min_picks=10).catalog}

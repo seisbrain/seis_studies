@@ -19,6 +19,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import locating  # noqa: E402
+import seis  # noqa: E402
 from seis.core.tables import to_tables  # noqa: E402
 from synthetic import errors  # noqa: E402
 
@@ -42,15 +43,15 @@ tops = np.arange(0, case.BOTTOM, 500.0)
 rock = case.rock_vp(tops + 250)
 layers = (tops, rock, rock / 1.73)
 thin = np.arange(0, case.BOTTOM, 100.0)
-thin = locating.velocity.layered_model(thin, case.rock_vp(thin + 50), case.rock_vp(thin + 50) / 1.73)
-fine = dict(grids=locating.nll.travel_time_angle_grids(flat_stations, thin, grid_spacing=100.0, solver="fmm",
-                                                       projection=locating.exact_frame()))
+thin = seis.LayeredModel(depth_min=thin, vp=case.rock_vp(thin + 50), vs=case.rock_vp(thin + 50) / 1.73)
+fine = dict(grids=locating.nll.travel_time_grids(flat_stations, thin, grid_spacing=100.0, angles=True,
+                                                 settings=dict(projection=locating.exact_frame())))
 real, flat = exact_picks(STUDY / "results" / "travel_times.csv"), exact_picks(STUDY / "data" / "flat_times.csv")
 runs = {
     ("nonlinloc", "3D structure"): (real, stations, locating.model_of("nonlinloc", stations, None)),
     ("nonlinloc", "flat rock"): (flat, flat_stations, locating.model_of("nonlinloc", flat_stations, layers)),
     ("nonlinloc", "flat rock, fine grid"): (flat, flat_stations, fine),
-    ("nonlinloc", "flat rock, fine grid, no model error"): (flat, flat_stations, fine | dict(gau2=(0.001, 0.002, 2.0))),
+    ("nonlinloc", "flat rock, fine grid, no model error"): (flat, flat_stations, fine | dict(model_uncertainty=(0.001, 0.002, 2.0))),
     ("hypoinverse", "flat rock"): (flat, flat_stations, locating.model_of("hypoinverse", flat_stations, layers)),
     ("hypoinverse", "flat rock, thin layers"): (flat, flat_stations, dict(velocity_model=thin)),
 }
