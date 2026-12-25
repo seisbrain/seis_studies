@@ -21,7 +21,9 @@ Each stage's oracle gets the inputs seis's stage got (scripts/02_catalog.py):
    (scripts/41_build_hyp2000.sh); the reference wrapper's own 20-layer check is raised to match.
    The wrapper writes the model's velocities to 0.001 km/s, the picks to 0.01 s and the trial
    origins to 0.01 minutes and 0.01 s, as the original reads them. seis runs again with
-   seis.locate.hypoinverse.legacy, and on the inputs exactly as the original read them.
+   seis.locate.hypoinverse.legacy, and on the inputs exactly as the original read them. That last
+   run is also compared with the original compiled in double precision with longer angle constants
+   (41_), on the same files: what remains of the differences is the original's single precision.
 3. The chain: SeisBench's picks (results/oracle_picks.csv, scripts/40_oracle_seisbench.py),
    PyOcto and the rebuilt hyp2000, scored as scripts/02_catalog.py scores seis's catalog.
 """
@@ -53,9 +55,10 @@ STUDY = Path(__file__).resolve().parents[1]
 OUT = STUDY / "results"
 DATA = STUDY / "data/ridgecrest-ml"
 HYP2000 = STUDY / "build/hypoinverse/nlyr64"
+DOUBLE = STUDY / "build/hypoinverse/double"
 if not os.environ.get("SEIS_BIN_DIR"):
     raise SystemExit("set SEIS_BIN_DIR to seis's reference programs (hyp2000): seis's scripts/build_reference.sh")
-if not (HYP2000 / "hyp2000").is_file():
+if not all((d / "hyp2000").is_file() for d in (HYP2000, DOUBLE)):
     raise SystemExit("run scripts/41_build_hyp2000.sh first (SEIS_SOURCE: a seis checkout)")
 pyocto = reference_octo.load()
 if pyocto is None:
@@ -224,13 +227,13 @@ oracle_events.to_csv(OUT / "oracle_octo_events.csv", index=False)
 
 
 # --- 2. Location: Hypoinverse 1.41 with room for 61 layers ---------------------------------------
-def run_hyp2000(catalog, workdir=None):
-    """The reference wrapper with the rebuilt hyp2000 first on its path."""
+def run_hyp2000(catalog, workdir=None, build=HYP2000):
+    """The reference wrapper with a rebuilt hyp2000 first on its path."""
     saved = os.environ.get("SEIS_BIN_DIR", ""), hypo_formats.MAX_CRH_LAYERS
-    os.environ["SEIS_BIN_DIR"] = os.pathsep.join([str(HYP2000), saved[0]])
+    os.environ["SEIS_BIN_DIR"] = os.pathsep.join([str(build), saved[0]])
     hypo_formats.MAX_CRH_LAYERS = 64
     try:
-        assert program_path("hyp2000").resolve().parent == HYP2000.resolve()
+        assert program_path("hyp2000").resolve().parent == build.resolve()
         return reference_hypo.locate(catalog, inv, model, workdir=workdir)
     finally:
         os.environ["SEIS_BIN_DIR"], hypo_formats.MAX_CRH_LAYERS = saved
@@ -326,9 +329,13 @@ def on_original_inputs(wd, legacy):
     return result.set_index(events.events.event_id.to_numpy()[result.index.astype(int) - 1])
 
 
-with tempfile.TemporaryDirectory() as tmp:
+with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as tmp_double:
     oracle_located = run_hyp2000(events, workdir=tmp)
     theirs_o = origins(oracle_located, tmp)
+    # the original in double precision, on the same files
+    theirs_double = origins(run_hyp2000(events, workdir=tmp_double, build=DOUBLE), tmp_double)
+    for name in ("seis.sta", "seis.phs", "seis_p.crh", "seis_s.crh"):
+        assert (Path(tmp) / name).read_bytes() == (Path(tmp_double) / name).read_bytes(), name
     runs = {"as run": origins(located), "legacy": origins(locate(events, legacy=True)),
             "on the original's inputs": on_original_inputs(Path(tmp), False),
             "on the original's inputs, legacy": on_original_inputs(Path(tmp), True)}
@@ -339,6 +346,9 @@ location, per_event = {}, []
 for mode, x in runs.items():
     rows, location[mode] = compare_locations(x, theirs_o, "legacy" in mode)
     per_event.append(rows.assign(mode=mode))
+mode = "on the original's inputs, legacy, against the original in double precision"
+rows, location[mode] = compare_locations(runs["on the original's inputs, legacy"], theirs_double, True)
+per_event.append(rows.assign(mode=mode))
 pd.concat(per_event).to_csv(OUT / "oracle_locations.csv")
 
 # Raising NLYR changes nothing else: on the model's top 20 layers, the build of seis's
