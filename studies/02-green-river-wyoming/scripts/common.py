@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Shared paths and helpers for the Green River trona case study."""
 
+import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import seis
 
 GR = Path(__file__).resolve().parents[1]  # the study folder
 DATA = GR / "data"
@@ -16,7 +18,7 @@ FIG.mkdir(parents=True, exist_ok=True)
 # Study box (see report section 1)
 BOX = dict(lat=(41.35, 41.85), lon=(-110.10, -109.50))
 CENTER = (41.60, -109.80)
-# Detailed window: from the installation of UU.GAWY (closest station) onwards
+# Detailed window
 DETAIL_START = pd.Timestamp("2018-08-16")
 
 # Mine sites: MSHA Mines.txt (mine id, name, operator, lat, lon) -- see data/SOURCE.md
@@ -67,20 +69,14 @@ def in_polygon(lon, lat, ring):
     return MPath(ring).contains_points(np.column_stack([lon, lat]))
 
 
-def uuss_model(datum=None):
+def uuss_model(datum=1990.0):
     """UUSS 'Wasatch Front' 1D model (quake.utah.edu, Location computation 1981-2012), Vp/Vs 1.74.
 
-    Layer tops in m below the model top; with ``datum`` (m above sea level) the top is hung there,
-    giving depths in m below sea level (NonLinLoc); without, the top is at 0 (Hypoinverse hangs it
-    at its own depth datum).
+    Its top is at the surface, ``datum`` (m above sea level): the depths are in m below sea level.
     """
-    from seis.core import velocity
-
-    tops = np.array([0.0, 1400.0, 15500.0, 25400.0, 42000.0])
+    tops = np.array([0.0, 1400.0, 15500.0, 25400.0, 42000.0]) - datum
     vp = np.array([3400.0, 5900.0, 6400.0, 7500.0, 7900.0])
-    if datum is not None:
-        tops = tops - datum
-    return velocity.layered_model(tops, vp, vp / 1.74)
+    return seis.LayeredModel(depth_min=tops, vp=vp, vs=vp / 1.74)
 
 
 def load_tables():
@@ -90,15 +86,37 @@ def load_tables():
     return d["tables"], d["comcat_id"]
 
 
-def load_inventory():
-    import seis
+def moment_tensor(comcat_id):
+    """The fields of the event's UU moment tensor in its ComCat detail file: moment (N m), Mw, the P
+    axis (degrees) and the principal values (N m)."""
+    detail = json.loads((DATA / "comcat" / "detail" / f"{comcat_id}.geojson").read_text())
+    (product,) = detail["properties"]["products"]["moment-tensor"]
+    p = product["properties"]
+    m0 = float(p["scalar-moment"])
+    return {
+        "source": product["source"], "m0": m0, "mw": round(2 / 3 * (np.log10(m0) - 9.1), 2),
+        "p_azimuth": float(p["p-axis-azimuth"]), "p_plunge": float(p["p-axis-plunge"]),
+        "principal_values": [float(p[f"{k}-axis-length"]) for k in "tnp"], "inversion_type": p["inversion-type"],
+    }
 
+
+def load_inventory():
     return seis.read_inventory(str(DATA / "stations" / "picks" / "stations_picks.xml"))
 
 
-def load_wf_inventory():
-    import seis
+def picked_first(inv, picks):
+    """The channels of ``inv``, those with picks first and of them the newest: a travel-time grid is of
+    one place, the first listed of its station, and seis refuses it for picks of a sensor elsewhere."""
+    from seis import core
 
+    key = ["network", "station", "location", "channel"]
+    channels = core.channel_table(inv)
+    picked = pd.MultiIndex.from_frame(channels[key]).isin(pd.MultiIndex.from_frame(picks[key]))
+    return channels.assign(picked=picked).sort_values(
+        ["picked", "time_min"], ascending=False, kind="stable").drop(columns="picked")
+
+
+def load_wf_inventory():
     return seis.read_inventory(str(DATA / "stations" / "waveforms" / "stations_waveforms.xml"))
 
 
@@ -136,9 +154,9 @@ def one_sensor(stream):
     return obspy.Stream([tr for tr in stream if (tr.stats.station, tr.stats.location) != ("HTU", "02")])
 
 
-# The analog telemetry of the EH channels stops at 934 counts or more in 1995 and at 1,883 or more in 2000,
+# The largest values of the clipped EH channels pile up at 934 counts or more in 1995 and at 1,883 or more in 2000,
 # by the channel: there the largest values pile up (eh_peaks in results/source_collapses.json). These limits
-# are a little below. Noise lies on top of the clipped records, so they have no flat part.
+# are a little below.
 EH_FULL_SCALE = {"uu50109970": 900.0, "uu50194715": 1850.0}
 
 
@@ -146,10 +164,10 @@ def clipped(stream, comcat_id):
     """Whether each record (raw counts) is clipped."""
     from seis import source
 
-    telemetry = stream.select(channel="EH?") if comcat_id in EH_FULL_SCALE else []
-    others = [tr for tr in stream if not any(tr is x for x in telemetry)]
+    eh = stream.select(channel="EH?") if comcat_id in EH_FULL_SCALE else []
+    others = [tr for tr in stream if not any(tr is x for x in eh)]
     bad = {}
-    for records, full_scale in (telemetry, EH_FULL_SCALE.get(comcat_id)), (others, None):
+    for records, full_scale in (eh, EH_FULL_SCALE.get(comcat_id)), (others, None):
         if len(records):
             flags = source.clipped_traces(records, full_scale=full_scale).clipped
             bad |= {tr.id: bool(x) for tr, x in zip(records, flags, strict=True)}
@@ -159,8 +177,6 @@ def clipped(stream, comcat_id):
 def tapered(spool, max_length=1.0):
     """Every record with its ends tapered over 5 % of its length, `max_length` (s) at most, as
     ObsPy's `taper(0.05, max_length=max_length)` does, whose tapers of n samples span n - 1 steps."""
-    import seis
-
     def taper(patch):
         time = patch.get_coord("time")
         rate = np.timedelta64(1, "s") / time.step
@@ -187,7 +203,9 @@ def plot_data(name, **values):
         if isinstance(x, dict):
             return {k:convert(v) for k,v in x.items()}
         if isinstance(x, float):
-            return round(x, 8) if np.isfinite(x) else None
+            if not np.isfinite(x):
+                return None
+            return round(x, 8) if abs(x) >= 1e-3 else float(f"{x:.6g}")  # spectra are of 1e-4 m s and less
         return x
 
     (FIG / f"{name}.json").write_text(json.dumps(convert(values), allow_nan=False, separators=(",",":")))

@@ -8,7 +8,7 @@
     "max_azimuthal_gap": 180.0,
     "max_takeoff_gap": 90.0,
     "max_station_distance": 300000.0,
-    "min_observations": 6
+    "min_picks": 6
    }
   },
   "collapses": {
@@ -17,7 +17,7 @@
     "max_azimuthal_gap": 300.0,
     "max_takeoff_gap": 90.0,
     "max_station_distance": 450000.0,
-    "min_observations": 6
+    "min_picks": 6
    }
   },
   "uuss_fixed_terms": {
@@ -26,7 +26,7 @@
     "max_azimuthal_gap": 180.0,
     "max_takeoff_gap": 90.0,
     "max_station_distance": 300000.0,
-    "min_observations": 6
+    "min_picks": 6
    }
   },
   "uuss_free_terms": {
@@ -35,36 +35,36 @@
     "max_azimuthal_gap": 180.0,
     "max_takeoff_gap": 90.0,
     "max_station_distance": 300000.0,
-    "min_observations": 6
+    "min_picks": 6
    }
   }
  },
  "monte_carlo": {
-  "as run (legacy_hash_v12=False)": {
+  "as run": {
    "mechanisms": {
     "median (median rotation, degrees)": {
-     "tolerance": 49.350922619474176,
-     "observed": 38.0740805751157,
+     "tolerance": 49.988188141281206,
+     "observed": 40.594504159910215,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 53.897404583065736,
-     "observed": 41.50835951698336,
+     "tolerance": 54.27594430975621,
+     "observed": 43.04943114395343,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.04488095238095238,
-     "observed": 0.028720833333333334,
+     "tolerance": 0.04168280871670703,
+     "observed": 0.02898728813559322,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.684523809523809,
-     "observed": 1.8635416666666667,
+     "tolerance": 2.6670702179176757,
+     "observed": 1.832627118644068,
      "met": true
     },
     "grade disagreements": {
-     "tolerance": 2.857142857142857,
-     "observed": 0.625,
+     "tolerance": 2.571428571428571,
+     "observed": 0.75,
      "met": true
     },
     "failure disagreements": {
@@ -73,20 +73,20 @@
      "met": true
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0050)",
-     "observed": -0.009937499999999998,
-     "events": 60,
+     "tolerance": "within 3 standard errors (0.0046)",
+     "observed": -0.00840254237288136,
+     "events": 59,
      "met": false
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.3242)",
-     "observed": -0.015625,
-     "events": 60,
+     "tolerance": "within 3 standard errors (0.3272)",
+     "observed": 0.07838983050847458,
+     "events": 59,
      "met": true
     },
     "events": {
      "tolerance": "at least 10",
-     "observed": 60,
+     "observed": 59,
      "met": true,
      "reason": "diff_mc.rs asserts at least 10 events solved in every realization before its limits; with fewer, the limits are reported but decide nothing"
     },
@@ -95,23 +95,23 @@
    },
    "collapses": {
     "median (median rotation, degrees)": {
-     "tolerance": 70.49771894207085,
-     "observed": 60.982697339408794,
+     "tolerance": 72.14345040814801,
+     "observed": 53.14446155096218,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 53.26083410102953,
-     "observed": 45.3025389947482,
+     "tolerance": 50.47517860667274,
+     "observed": 40.29048634024226,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.038214285714285715,
-     "observed": 0.025750000000000002,
+     "tolerance": 0.03607142857142859,
+     "observed": 0.023750000000000004,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.4642857142857144,
-     "observed": 1.65625,
+     "tolerance": 1.6160714285714286,
+     "observed": 1.3125,
      "met": true
     },
     "grade disagreements": {
@@ -125,14 +125,14 @@
      "met": true
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0162)",
-     "observed": -0.013500000000000012,
+     "tolerance": "within 3 standard errors (0.0173)",
+     "observed": -0.011750000000000038,
      "events": 2,
      "met": true
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (1.1065)",
-     "observed": 0.65625,
+     "tolerance": "within 3 standard errors (0.9114)",
+     "observed": -0.375,
      "events": 2,
      "met": true
     },
@@ -147,28 +147,28 @@
    },
    "uuss_fixed_terms": {
     "median (median rotation, degrees)": {
-     "tolerance": 52.838565209289825,
-     "observed": 43.36594085523889,
+     "tolerance": 57.06104929044583,
+     "observed": 45.73733919334495,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 56.85744021773217,
-     "observed": 46.03358091602726,
+     "tolerance": 59.51963642254985,
+     "observed": 46.800633137251126,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.039357142857142854,
-     "observed": 0.02588,
+     "tolerance": 0.03661428571428572,
+     "observed": 0.02604,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.6999999999999997,
-     "observed": 1.795,
+     "tolerance": 2.692857142857143,
+     "observed": 1.6975,
      "met": true
     },
     "grade disagreements": {
-     "tolerance": 2.142857142857143,
-     "observed": 0.25,
+     "tolerance": 2.0,
+     "observed": 0.0,
      "met": true
     },
     "failure disagreements": {
@@ -177,14 +177,14 @@
      "met": true
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0058)",
-     "observed": -0.013060000000000002,
+     "tolerance": "within 3 standard errors (0.0062)",
+     "observed": -0.010780000000000001,
      "events": 25,
      "met": false
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.4507)",
-     "observed": 0.12,
+     "tolerance": "within 3 standard errors (0.4574)",
+     "observed": 0.1725,
      "events": 25,
      "met": true
     },
@@ -199,23 +199,23 @@
    },
    "uuss_free_terms": {
     "median (median rotation, degrees)": {
-     "tolerance": 48.444882588188776,
-     "observed": 45.08522864743911,
+     "tolerance": 47.572084807945885,
+     "observed": 41.921321789034124,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 49.24982690118189,
-     "observed": 43.93184451599848,
+     "tolerance": 50.62547188828569,
+     "observed": 43.304400961766596,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.04107142857142857,
-     "observed": 0.029083333333333333,
+     "tolerance": 0.04714285714285714,
+     "observed": 0.028291666666666666,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.864285714285714,
-     "observed": 1.7994791666666667,
+     "tolerance": 2.3964285714285714,
+     "observed": 2.0703125,
      "met": true
     },
     "grade disagreements": {
@@ -229,14 +229,14 @@
      "met": true
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0082)",
-     "observed": -0.010520833333333335,
+     "tolerance": "within 3 standard errors (0.0085)",
+     "observed": -0.010000000000000016,
      "events": 24,
      "met": false
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.6027)",
-     "observed": 0.3307291666666667,
+     "tolerance": "within 3 standard errors (0.5250)",
+     "observed": 0.3619791666666667,
      "events": 24,
      "met": true
     },
@@ -302,31 +302,31 @@
     "limits met": false
    }
   },
-  "legacy_hash_v12=True": {
+  "legacy": {
    "mechanisms": {
     "median (median rotation, degrees)": {
-     "tolerance": 49.350922619474176,
-     "observed": 37.29015254489508,
+     "tolerance": 49.988188141281206,
+     "observed": 37.90610652200884,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 53.897404583065736,
-     "observed": 41.12789948906317,
+     "tolerance": 54.27594430975621,
+     "observed": 42.58492339575787,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.04488095238095238,
-     "observed": 0.027975,
+     "tolerance": 0.04168280871670703,
+     "observed": 0.02914830508474576,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.684523809523809,
-     "observed": 1.8697916666666665,
+     "tolerance": 2.6670702179176757,
+     "observed": 1.8665254237288136,
      "met": true
     },
     "grade disagreements": {
-     "tolerance": 2.857142857142857,
-     "observed": 0.625,
+     "tolerance": 2.571428571428571,
+     "observed": 0.375,
      "met": true
     },
     "failure disagreements": {
@@ -335,20 +335,20 @@
      "met": true
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0051)",
-     "observed": 0.0002583333333333368,
-     "events": 60,
+     "tolerance": "within 3 standard errors (0.0050)",
+     "observed": 0.003114406779661013,
+     "events": 59,
      "met": true
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.3209)",
-     "observed": -0.04479166666666667,
-     "events": 60,
+     "tolerance": "within 3 standard errors (0.3179)",
+     "observed": 0.012711864406779662,
+     "events": 59,
      "met": true
     },
     "events": {
      "tolerance": "at least 10",
-     "observed": 60,
+     "observed": 59,
      "met": true,
      "reason": "diff_mc.rs asserts at least 10 events solved in every realization before its limits; with fewer, the limits are reported but decide nothing"
     },
@@ -357,23 +357,23 @@
    },
    "collapses": {
     "median (median rotation, degrees)": {
-     "tolerance": 70.49771894207085,
-     "observed": 60.13699846486246,
+     "tolerance": 72.14345040814801,
+     "observed": 55.133690823977446,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 53.26083410102953,
-     "observed": 44.54186110953425,
+     "tolerance": 50.47517860667274,
+     "observed": 41.79156780924504,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.038214285714285715,
-     "observed": 0.023875,
+     "tolerance": 0.03607142857142859,
+     "observed": 0.025499999999999995,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.4642857142857144,
-     "observed": 1.65625,
+     "tolerance": 1.6160714285714286,
+     "observed": 1.59375,
      "met": true
     },
     "grade disagreements": {
@@ -387,14 +387,14 @@
      "met": true
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0182)",
-     "observed": -0.004375000000000018,
+     "tolerance": "within 3 standard errors (0.0161)",
+     "observed": 0.005249999999999991,
      "events": 2,
      "met": true
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (1.1100)",
-     "observed": 0.46875,
+     "tolerance": "within 3 standard errors (1.1009)",
+     "observed": -0.21875,
      "events": 2,
      "met": true
     },
@@ -409,28 +409,28 @@
    },
    "uuss_fixed_terms": {
     "median (median rotation, degrees)": {
-     "tolerance": 52.838565209289825,
-     "observed": 43.00351979287093,
+     "tolerance": 57.06104929044583,
+     "observed": 48.32043580354112,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 56.85744021773217,
-     "observed": 45.99273952282013,
+     "tolerance": 59.51963642254985,
+     "observed": 48.15534702185211,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.039357142857142854,
-     "observed": 0.02441,
+     "tolerance": 0.03661428571428572,
+     "observed": 0.022090000000000002,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.6999999999999997,
-     "observed": 1.78,
+     "tolerance": 2.692857142857143,
+     "observed": 1.65,
      "met": true
     },
     "grade disagreements": {
-     "tolerance": 2.142857142857143,
-     "observed": 0.375,
+     "tolerance": 2.0,
+     "observed": 0.0,
      "met": true
     },
     "failure disagreements": {
@@ -440,13 +440,13 @@
     },
     "probability bias": {
      "tolerance": "within 3 standard errors (0.0059)",
-     "observed": -0.003530000000000001,
+     "observed": -0.0018299999999999961,
      "events": 25,
      "met": true
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.4487)",
-     "observed": 0.075,
+     "tolerance": "within 3 standard errors (0.4445)",
+     "observed": 0.1,
      "events": 25,
      "met": true
     },
@@ -461,23 +461,23 @@
    },
    "uuss_free_terms": {
     "median (median rotation, degrees)": {
-     "tolerance": 48.444882588188776,
-     "observed": 42.0492692746995,
+     "tolerance": 47.572084807945885,
+     "observed": 38.12494106002864,
      "met": true
     },
     "mean (mean rotation, degrees)": {
-     "tolerance": 49.24982690118189,
-     "observed": 43.986694566638086,
+     "tolerance": 50.62547188828569,
+     "observed": 40.495413610946855,
      "met": true
     },
     "probability (mean absolute probability difference)": {
-     "tolerance": 0.04107142857142857,
-     "observed": 0.027309999999999997,
+     "tolerance": 0.04714285714285714,
+     "observed": 0.02736,
      "met": true
     },
     "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-     "tolerance": 2.864285714285714,
-     "observed": 1.7750000000000001,
+     "tolerance": 2.3964285714285714,
+     "observed": 1.87,
      "met": true
     },
     "grade disagreements": {
@@ -491,14 +491,14 @@
      "met": true
     },
     "probability bias": {
-     "tolerance": "within 3 standard errors (0.0079)",
-     "observed": 0.000409999999999997,
+     "tolerance": "within 3 standard errors (0.0087)",
+     "observed": -0.0025400000000000158,
      "events": 25,
      "met": true
     },
     "uncertainty bias": {
-     "tolerance": "within 3 standard errors (0.5746)",
-     "observed": 0.205,
+     "tolerance": "within 3 standard errors (0.5074)",
+     "observed": 0.26,
      "events": 25,
      "met": true
     },
@@ -566,16 +566,16 @@
   }
  },
  "one_trial": {
-  "as run (legacy_hash_v12=False)": {
+  "as run": {
    "mechanisms": {
     "solved by both": {
      "tolerance": "all",
-     "observed": "60 of 60",
+     "observed": "59 of 59",
      "met": true
     },
     "median rotation, not sampled, degrees": {
      "tolerance": "below 0.02",
-     "observed": 0.11255934869075178,
+     "observed": 4.177096002622967,
      "met": false
     },
     "events above 0.1 degree, not sampled": {
@@ -590,24 +590,24 @@
     },
     "largest probability difference, not sampled": {
      "tolerance": 0.01,
-     "observed": 0.0021400852878464827,
-     "met": true
+     "observed": 0.10523696275071637,
+     "met": false
     },
     "same grades (not sampled) and polarity counts": {
      "tolerance": "all",
-     "observed": 60,
+     "observed": 59,
      "met": true
     },
     "same azimuthal gaps": {
      "tolerance": "all",
-     "observed": 60,
+     "observed": 59,
      "met": true,
      "reason": "as run, seis's gap rounded down: the original truncates (deviation 3)"
     },
-    "sampled events": 59,
-    "events above 0.1 degree": 60,
-    "largest rotation, not sampled": 0.11255934869075178,
-    "largest rotation, sampled": 90.52768995206327
+    "sampled events": 58,
+    "events above 0.1 degree": 59,
+    "largest rotation, not sampled": 4.177096002622967,
+    "largest rotation, sampled": 82.07191688946183
    },
    "collapses": {
     "solved by both": {
@@ -649,7 +649,7 @@
     "sampled events": 2,
     "events above 0.1 degree": 2,
     "largest rotation, not sampled": null,
-    "largest rotation, sampled": 44.28556249552397
+    "largest rotation, sampled": 16.295704158009922
    },
    "uuss_fixed_terms": {
     "solved by both": {
@@ -691,7 +691,7 @@
     "sampled events": 25,
     "events above 0.1 degree": 25,
     "largest rotation, not sampled": null,
-    "largest rotation, sampled": 74.67397168839847
+    "largest rotation, sampled": 83.36692529121679
    },
    "uuss_free_terms": {
     "solved by both": {
@@ -733,14 +733,14 @@
     "sampled events": 24,
     "events above 0.1 degree": 24,
     "largest rotation, not sampled": null,
-    "largest rotation, sampled": 78.06476441817466
+    "largest rotation, sampled": 82.56671199342995
    }
   },
-  "legacy_hash_v12=True": {
+  "legacy": {
    "mechanisms": {
     "solved by both": {
      "tolerance": "all",
-     "observed": "60 of 60",
+     "observed": "59 of 59",
      "met": true
     },
     "median rotation, not sampled, degrees": {
@@ -765,19 +765,19 @@
     },
     "same grades (not sampled) and polarity counts": {
      "tolerance": "all",
-     "observed": 60,
+     "observed": 59,
      "met": true
     },
     "same azimuthal gaps": {
      "tolerance": "all",
-     "observed": 60,
+     "observed": 59,
      "met": true,
      "reason": "as run, seis's gap rounded down: the original truncates (deviation 3)"
     },
-    "sampled events": 59,
-    "events above 0.1 degree": 59,
+    "sampled events": 58,
+    "events above 0.1 degree": 58,
     "largest rotation, not sampled": 0.0047639430036329556,
-    "largest rotation, sampled": 91.4348826410325
+    "largest rotation, sampled": 88.84889304045389
    },
    "collapses": {
     "solved by both": {
@@ -819,7 +819,7 @@
     "sampled events": 2,
     "events above 0.1 degree": 2,
     "largest rotation, not sampled": null,
-    "largest rotation, sampled": 46.846334064993975
+    "largest rotation, sampled": 44.40282541317347
    },
    "uuss_fixed_terms": {
     "solved by both": {
@@ -861,7 +861,7 @@
     "sampled events": 25,
     "events above 0.1 degree": 25,
     "largest rotation, not sampled": null,
-    "largest rotation, sampled": 74.70267204071867
+    "largest rotation, sampled": 79.41434314473038
    },
    "uuss_free_terms": {
     "solved by both": {
@@ -903,36 +903,36 @@
     "sampled events": 25,
     "events above 0.1 degree": 25,
     "largest rotation, not sampled": null,
-    "largest rotation, sampled": 81.60399598356051
+    "largest rotation, sampled": 73.60809458244611
    }
   }
  },
  "one_trial_sampled": {
   "note": "one trial, eight realizations of each side, the events with more than 500 acceptable mechanisms, which HASH samples at random; diff_mc.rs's scatter rules",
   "runs": {
-   "as run (legacy_hash_v12=False)": {
+   "as run": {
     "mechanisms": {
-     "sampled events": 59,
+     "sampled events": 58,
      "median (mean of the median rotations, degrees)": {
-      "tolerance": 21.864482507093427,
-      "observed": 14.149081789570303,
-      "met": true
+      "tolerance": 16.360580851899357,
+      "observed": 17.39134331884163,
+      "met": false
      },
      "mean (mean of the mean rotations, degrees)": {
-      "tolerance": 33.99935631777466,
-      "observed": 23.03897237984018,
+      "tolerance": 29.085584517787346,
+      "observed": 25.658124199794567,
       "met": true
      },
      "probability (mean absolute probability difference)": {
-      "tolerance": 0.05923728813559322,
-      "observed": 0.035500000000000004,
-      "met": true
+      "tolerance": 0.05530172413793103,
+      "observed": 0.055788793103448274,
+      "met": false
      },
-     "largest rotation, seis against the original": 100.6717397496825,
-     "largest rotation, the original against itself": 100.98290130852087,
+     "largest rotation, seis against the original": 97.8679459175865,
+     "largest rotation, the original against itself": 95.56856574830609,
      "spread of each side, mean of the median rotations, degrees": {
-      "oracle-oracle": 16.691586005674743,
-      "seis-seis": 14.899497113487502
+      "oracle-oracle": 12.288464681519486,
+      "seis-seis": 16.415247284777596
      },
      "identical realization pairs": {
       "oracle-oracle": 0,
@@ -943,25 +943,25 @@
     "collapses": {
      "sampled events": 2,
      "median (mean of the median rotations, degrees)": {
-      "tolerance": 36.5320252593219,
-      "observed": 33.50153749437367,
-      "met": true
+      "tolerance": 35.265186725200884,
+      "observed": 44.30319599177779,
+      "met": false
      },
      "mean (mean of the mean rotations, degrees)": {
-      "tolerance": 36.5320252593219,
-      "observed": 33.50153749437367,
-      "met": true
+      "tolerance": 35.265186725200884,
+      "observed": 44.30319599177779,
+      "met": false
      },
      "probability (mean absolute probability difference)": {
-      "tolerance": 0.042142857142857156,
-      "observed": 0.026250000000000002,
+      "tolerance": 0.03589285714285714,
+      "observed": 0.021124999999999998,
       "met": true
      },
-     "largest rotation, seis against the original": 72.63677566459758,
-     "largest rotation, the original against itself": 79.19927886707849,
+     "largest rotation, seis against the original": 80.96268559680675,
+     "largest rotation, the original against itself": 66.9821630597452,
      "spread of each side, mean of the median rotations, degrees": {
-      "oracle-oracle": 28.425620207457516,
-      "seis-seis": 39.935840402249305
+      "oracle-oracle": 27.41214938016071,
+      "seis-seis": 41.865888366764615
      },
      "identical realization pairs": {
       "oracle-oracle": 0,
@@ -972,25 +972,25 @@
     "uuss_fixed_terms": {
      "sampled events": 25,
      "median (mean of the median rotations, degrees)": {
-      "tolerance": 27.47807239248425,
-      "observed": 19.77191788413193,
+      "tolerance": 26.373691865611214,
+      "observed": 19.741420220826832,
       "met": true
      },
      "mean (mean of the mean rotations, degrees)": {
-      "tolerance": 32.43696184297288,
-      "observed": 26.43708435601397,
+      "tolerance": 31.518972145653592,
+      "observed": 26.02289663703766,
       "met": true
      },
      "probability (mean absolute probability difference)": {
-      "tolerance": 0.050228571428571435,
-      "observed": 0.03777,
+      "tolerance": 0.051842857142857156,
+      "observed": 0.040870000000000004,
       "met": true
      },
-     "largest rotation, seis against the original": 91.83927652954856,
-     "largest rotation, the original against itself": 80.60234690911237,
+     "largest rotation, seis against the original": 92.97852554424364,
+     "largest rotation, the original against itself": 95.82920707306194,
      "spread of each side, mean of the median rotations, degrees": {
-      "oracle-oracle": 21.1824579139874,
-      "seis-seis": 19.004047100982696
+      "oracle-oracle": 20.29895349248897,
+      "seis-seis": 20.1777562908934
      },
      "identical realization pairs": {
       "oracle-oracle": 0,
@@ -1001,25 +1001,25 @@
     "uuss_free_terms": {
      "sampled events": 24,
      "median (mean of the median rotations, degrees)": {
-      "tolerance": 27.80962709700342,
-      "observed": 19.273067768766683,
+      "tolerance": 23.38570976485303,
+      "observed": 18.8135898538054,
       "met": true
      },
      "mean (mean of the mean rotations, degrees)": {
-      "tolerance": 32.114943137851945,
-      "observed": 24.280107328299795,
+      "tolerance": 29.387948934591986,
+      "observed": 24.208747701412307,
       "met": true
      },
      "probability (mean absolute probability difference)": {
-      "tolerance": 0.05526785714285714,
-      "observed": 0.03716666666666667,
+      "tolerance": 0.05299107142857142,
+      "observed": 0.03315625,
       "met": true
      },
-     "largest rotation, seis against the original": 90.01516501206446,
-     "largest rotation, the original against itself": 97.28120512067882,
+     "largest rotation, seis against the original": 90.87175342965126,
+     "largest rotation, the original against itself": 71.9544302330518,
      "spread of each side, mean of the median rotations, degrees": {
-      "oracle-oracle": 21.447701677602737,
-      "seis-seis": 16.491881409266828
+      "oracle-oracle": 17.908567811882424,
+      "seis-seis": 19.33403911889702
      },
      "identical realization pairs": {
       "oracle-oracle": 0,
@@ -1028,29 +1028,29 @@
      }
     }
    },
-   "legacy_hash_v12=True": {
+   "legacy": {
     "mechanisms": {
-     "sampled events": 59,
+     "sampled events": 58,
      "median (mean of the median rotations, degrees)": {
-      "tolerance": 21.864482507093427,
-      "observed": 14.023259776515518,
+      "tolerance": 16.360580851899357,
+      "observed": 14.339966492096647,
       "met": true
      },
      "mean (mean of the mean rotations, degrees)": {
-      "tolerance": 33.99935631777466,
-      "observed": 22.77696103843821,
+      "tolerance": 29.085584517787346,
+      "observed": 24.01730132824437,
       "met": true
      },
      "probability (mean absolute probability difference)": {
-      "tolerance": 0.05923728813559322,
-      "observed": 0.034529661016949154,
+      "tolerance": 0.05530172413793103,
+      "observed": 0.037616379310344825,
       "met": true
      },
-     "largest rotation, seis against the original": 100.74807962653041,
-     "largest rotation, the original against itself": 100.98290130852087,
+     "largest rotation, seis against the original": 94.89503595941461,
+     "largest rotation, the original against itself": 95.56856574830609,
      "spread of each side, mean of the median rotations, degrees": {
-      "oracle-oracle": 16.691586005674743,
-      "seis-seis": 14.814942210716614
+      "oracle-oracle": 12.288464681519486,
+      "seis-seis": 15.217687439879231
      },
      "identical realization pairs": {
       "oracle-oracle": 0,
@@ -1061,25 +1061,25 @@
     "collapses": {
      "sampled events": 2,
      "median (mean of the median rotations, degrees)": {
-      "tolerance": 36.5320252593219,
-      "observed": 34.11363304787764,
-      "met": true
+      "tolerance": 35.265186725200884,
+      "observed": 42.37215517421788,
+      "met": false
      },
      "mean (mean of the mean rotations, degrees)": {
-      "tolerance": 36.5320252593219,
-      "observed": 34.11363304787764,
-      "met": true
+      "tolerance": 35.265186725200884,
+      "observed": 42.37215517421788,
+      "met": false
      },
      "probability (mean absolute probability difference)": {
-      "tolerance": 0.042142857142857156,
-      "observed": 0.026000000000000002,
+      "tolerance": 0.03589285714285714,
+      "observed": 0.020374999999999997,
       "met": true
      },
-     "largest rotation, seis against the original": 72.77404086007307,
-     "largest rotation, the original against itself": 79.19927886707849,
+     "largest rotation, seis against the original": 70.33584185814517,
+     "largest rotation, the original against itself": 66.9821630597452,
      "spread of each side, mean of the median rotations, degrees": {
-      "oracle-oracle": 28.425620207457516,
-      "seis-seis": 40.63632001232501
+      "oracle-oracle": 27.41214938016071,
+      "seis-seis": 38.313357421320106
      },
      "identical realization pairs": {
       "oracle-oracle": 0,
@@ -1090,25 +1090,25 @@
     "uuss_fixed_terms": {
      "sampled events": 25,
      "median (mean of the median rotations, degrees)": {
-      "tolerance": 27.47807239248425,
-      "observed": 19.393578776239888,
+      "tolerance": 26.373691865611214,
+      "observed": 19.875763477321865,
       "met": true
      },
      "mean (mean of the mean rotations, degrees)": {
-      "tolerance": 32.43696184297288,
-      "observed": 26.155371658844977,
+      "tolerance": 31.518972145653592,
+      "observed": 25.95390942776023,
       "met": true
      },
      "probability (mean absolute probability difference)": {
-      "tolerance": 0.050228571428571435,
-      "observed": 0.034550000000000004,
+      "tolerance": 0.051842857142857156,
+      "observed": 0.03258,
       "met": true
      },
-     "largest rotation, seis against the original": 93.43954183592706,
-     "largest rotation, the original against itself": 80.60234690911237,
+     "largest rotation, seis against the original": 87.76833393566477,
+     "largest rotation, the original against itself": 95.82920707306194,
      "spread of each side, mean of the median rotations, degrees": {
-      "oracle-oracle": 21.1824579139874,
-      "seis-seis": 19.060087723241434
+      "oracle-oracle": 20.29895349248897,
+      "seis-seis": 19.76085420128996
      },
      "identical realization pairs": {
       "oracle-oracle": 0,
@@ -1119,25 +1119,25 @@
     "uuss_free_terms": {
      "sampled events": 25,
      "median (mean of the median rotations, degrees)": {
-      "tolerance": 26.079250904153444,
-      "observed": 19.638582228830828,
+      "tolerance": 21.473388585289342,
+      "observed": 19.22185561840806,
       "met": true
      },
      "mean (mean of the mean rotations, degrees)": {
-      "tolerance": 30.870345412337866,
-      "observed": 24.71833341895066,
+      "tolerance": 28.25243097720831,
+      "observed": 23.301660255825674,
       "met": true
      },
      "probability (mean absolute probability difference)": {
-      "tolerance": 0.053457142857142856,
-      "observed": 0.03536,
+      "tolerance": 0.05127142857142857,
+      "observed": 0.0363,
       "met": true
      },
-     "largest rotation, seis against the original": 89.8322737834215,
-     "largest rotation, the original against itself": 97.28120512067882,
+     "largest rotation, seis against the original": 78.18935596402238,
+     "largest rotation, the original against itself": 71.9544302330518,
      "spread of each side, mean of the median rotations, degrees": {
-      "oracle-oracle": 20.063400723322754,
-      "seis-seis": 16.88112979559313
+      "oracle-oracle": 16.378710868231472,
+      "seis-seis": 19.169919022014913
      },
      "identical realization pairs": {
       "oracle-oracle": 0,
@@ -1151,125 +1151,125 @@
  "one_trial_few_events": {
   "note": "a follow-up: one trial, 48 realizations of each side, for the runs of fewer than 10 events; they decide those runs' verdicts",
   "runs": {
-   "as run (legacy_hash_v12=False)": {
+   "as run": {
     "collapses": {
      "realizations": 48,
      "spread of each side, mean of all pairs, degrees": {
-      "oracle-oracle": 42.28483095266691,
-      "seis-seis": 39.76393034636075
+      "oracle-oracle": 41.31570438208634,
+      "seis-seis": 41.505145680398044
      },
      "mean rotation of all pairs, degrees": {
-      "tolerance": 53.856038690833635,
-      "observed": 41.41940667277548,
+      "tolerance": 52.64463047760792,
+      "observed": 40.941654850851265,
       "met": true
      },
      "spread of each side, mean absolute probability difference of all pairs": {
-      "oracle-oracle": 0.02724202127659574,
-      "seis-seis": 0.02209397163120567
+      "oracle-oracle": 0.027800531914893623,
+      "seis-seis": 0.023940602836879432
      },
      "mean absolute probability difference of all pairs": {
-      "tolerance": 0.04405252659574468,
-      "observed": 0.028438368055555555,
+      "tolerance": 0.04475066489361703,
+      "observed": 0.02801996527777778,
       "met": true
      },
      "the sides told apart, smallest p-value": {
       "tolerance": "above 0.01",
-      "observed": 0.063,
+      "observed": 0.7108,
       "met": true
      },
      "by event": {
       "uu50109970": {
-       "p_value": 0.7768,
+       "p_value": 0.7108,
        "distinct_solutions": [
         48,
         48
        ],
        "p_plunge_median": [
-        62.63838666059617,
-        63.041451086928134
+        62.34130906814033,
+        60.953249347168835
        ],
        "spread": {
-        "oracle-oracle": 36.70411883155697,
-        "seis-seis": 32.2238129327496,
-        "seis-oracle": 34.14035895094137
+        "oracle-oracle": 36.85576425303891,
+        "seis-seis": 36.52914797161622,
+        "seis-oracle": 36.385857673538666
        }
       },
       "uu50194715": {
-       "p_value": 0.063,
+       "p_value": 0.9532,
        "distinct_solutions": [
         48,
         48
        ],
        "p_plunge_median": [
-        59.89991240305753,
-        59.79624954081308
+        59.51085221941209,
+        59.26257337330098
        ],
        "spread": {
-        "oracle-oracle": 47.86554307377684,
-        "seis-seis": 47.304047759971894,
-        "seis-oracle": 48.6984543946096
+        "oracle-oracle": 45.77564451113377,
+        "seis-seis": 46.48114338917987,
+        "seis-oracle": 45.49745202816387
        }
       }
      }
     }
    },
-   "legacy_hash_v12=True": {
+   "legacy": {
     "collapses": {
      "realizations": 48,
      "spread of each side, mean of all pairs, degrees": {
-      "oracle-oracle": 42.28483095266691,
-      "seis-seis": 39.55690366070799
+      "oracle-oracle": 41.31570438208634,
+      "seis-seis": 40.68989671035139
      },
      "mean rotation of all pairs, degrees": {
-      "tolerance": 53.856038690833635,
-      "observed": 41.3837088349799,
+      "tolerance": 52.64463047760792,
+      "observed": 40.635226615422845,
       "met": true
      },
      "spread of each side, mean absolute probability difference of all pairs": {
-      "oracle-oracle": 0.02724202127659574,
-      "seis-seis": 0.02344592198581561
+      "oracle-oracle": 0.027800531914893623,
+      "seis-seis": 0.026648936170212766
      },
      "mean absolute probability difference of all pairs": {
-      "tolerance": 0.04405252659574468,
-      "observed": 0.025421875000000003,
+      "tolerance": 0.04475066489361703,
+      "observed": 0.027236979166666668,
       "met": true
      },
      "the sides told apart, smallest p-value": {
       "tolerance": "above 0.01",
-      "observed": 0.0498,
+      "observed": 0.6312,
       "met": true
      },
      "by event": {
       "uu50109970": {
-       "p_value": 0.7864,
+       "p_value": 0.6312,
        "distinct_solutions": [
         48,
         48
        ],
        "p_plunge_median": [
-        62.63838666059617,
-        63.082906848797855
+        62.34130906814033,
+        60.925395228507725
        ],
        "spread": {
-        "oracle-oracle": 36.70411883155697,
-        "seis-seis": 31.750533785883057,
-        "seis-oracle": 33.89498105321215
+        "oracle-oracle": 36.85576425303891,
+        "seis-seis": 36.33051267501377,
+        "seis-oracle": 36.34153222973829
        }
       },
       "uu50194715": {
-       "p_value": 0.0498,
+       "p_value": 0.8214,
        "distinct_solutions": [
         48,
         48
        ],
        "p_plunge_median": [
-        59.89991240305753,
-        59.40878682610705
+        59.51085221941209,
+        59.27624103484509
        ],
        "spread": {
-        "oracle-oracle": 47.86554307377684,
-        "seis-seis": 47.36327353553291,
-        "seis-oracle": 48.87243661674765
+        "oracle-oracle": 45.77564451113377,
+        "seis-seis": 45.049280745689,
+        "seis-oracle": 44.9289210011074
        }
       }
      }
@@ -1377,92 +1377,91 @@
   "mechanisms": {
    "seis, as run": {
     "first": {
-     "mechanisms": 60,
+     "mechanisms": 59,
      "grades": {
-      "C": 2,
-      "D": 58
+      "D": 59
      },
-     "misfit_median": 0.1863864180992681,
-     "p_plunge_median": 41.87296660508626,
-     "polarities": 616,
-     "p_plunge_ge_45": 27,
+     "misfit_median": 0.16684352408858227,
+     "p_plunge_median": 44.99386048363262,
+     "polarities": 605,
+     "p_plunge_ge_45": 29,
      "by_group_p_plunge_median": {
-      "Little America cluster": 50.3,
-      "deep in ComCat (>10 km)": 33.2,
-      "other district events": 31.3
+      "Little America cluster": 53.5,
+      "deep in ComCat (>10 km)": 39.2,
+      "other district events": 31.6
      }
     },
     "p_plunge_median_range": [
-     40.96361219676279,
-     49.63829090293156
+     40.87944756216978,
+     54.00296642000279
     ],
     "misfit_median_range": [
-     0.1624628653236807,
-     0.1958445936561135
+     0.1558473584553874,
+     0.2226184978415025
     ],
     "mechanisms_range": [
-     60,
-     60
+     59,
+     59
     ]
    },
-   "seis, legacy_hash_v12=True": {
+   "seis, legacy": {
     "first": {
-     "mechanisms": 60,
+     "mechanisms": 59,
      "grades": {
-      "C": 2,
+      "C": 1,
       "D": 58
      },
-     "misfit_median": 0.20831085701047772,
-     "p_plunge_median": 42.25298675429329,
-     "polarities": 616,
-     "p_plunge_ge_45": 28,
+     "misfit_median": 0.20196931202942353,
+     "p_plunge_median": 45.611607274189815,
+     "polarities": 605,
+     "p_plunge_ge_45": 30,
      "by_group_p_plunge_median": {
-      "Little America cluster": 52.0,
-      "deep in ComCat (>10 km)": 33.3,
-      "other district events": 35.9
+      "Little America cluster": 50.7,
+      "deep in ComCat (>10 km)": 42.1,
+      "other district events": 29.8
      }
     },
     "p_plunge_median_range": [
-     40.99427301554424,
-     48.52036974313508
+     43.62889992146323,
+     52.09140674006317
     ],
     "misfit_median_range": [
-     0.1861252262454835,
-     0.2194812691318987
+     0.1873269665733255,
+     0.20196931202942353
     ],
     "mechanisms_range": [
-     60,
-     60
+     59,
+     59
     ]
    },
    "hash_seis": {
     "first": {
-     "mechanisms": 60,
+     "mechanisms": 59,
      "grades": {
       "C": 1,
-      "D": 59
+      "D": 58
      },
-     "misfit_median": 0.1976,
-     "p_plunge_median": 45.748731597798,
-     "polarities": 616,
-     "p_plunge_ge_45": 31,
+     "misfit_median": 0.2089,
+     "p_plunge_median": 47.46566726459593,
+     "polarities": 605,
+     "p_plunge_ge_45": 32,
      "by_group_p_plunge_median": {
-      "Little America cluster": 54.5,
-      "deep in ComCat (>10 km)": 28.6,
-      "other district events": 38.8
+      "Little America cluster": 57.4,
+      "deep in ComCat (>10 km)": 25.1,
+      "other district events": 38.6
      }
     },
     "p_plunge_median_range": [
-     45.748731597798,
-     52.528199020061045
+     36.16296552019122,
+     51.979602237947105
     ],
     "misfit_median_range": [
-     0.19115,
-     0.2188
+     0.1959,
+     0.242
     ],
     "mechanisms_range": [
-     60,
-     60
+     59,
+     59
     ]
    }
   },
@@ -1473,24 +1472,24 @@
      "grades": {
       "D": 2
      },
-     "misfit_median": 0.02307509563684153,
-     "p_plunge_median": 59.95590653275143,
+     "misfit_median": 0.017910443676623745,
+     "p_plunge_median": 47.08896556887763,
      "polarities": 40,
      "solutions": {
       "uu50109970": {
-       "strike": 207,
-       "dip": 27,
-       "rake": -114,
-       "p_plunge": 67,
+       "strike": 137,
+       "dip": 16,
+       "rake": -156,
+       "p_plunge": 49,
        "grade": "D",
-       "misfit": 0.05,
+       "misfit": 0.04,
        "n": 25
       },
       "uu50194715": {
-       "strike": 55,
-       "dip": 68,
-       "rake": -126,
-       "p_plunge": 52,
+       "strike": 57,
+       "dip": 69,
+       "rake": -136,
+       "p_plunge": 45,
        "grade": "D",
        "misfit": 0.0,
        "n": 15
@@ -1498,42 +1497,42 @@
      }
     },
     "p_plunge_median_range": [
-     40.35535308814093,
-     69.14720695239953
+     45.92214674273824,
+     63.26996208409154
     ],
     "misfit_median_range": [
-     0.011336123456142712,
-     0.02307509563684153
+     0.009792046528760734,
+     0.017910443676623745
     ],
     "mechanisms_range": [
      2,
      2
     ]
    },
-   "seis, legacy_hash_v12=True": {
+   "seis, legacy": {
     "first": {
      "mechanisms": 2,
      "grades": {
       "D": 2
      },
-     "misfit_median": 0.03759957357512099,
-     "p_plunge_median": 60.0482498688865,
+     "misfit_median": 0.037686292537176286,
+     "p_plunge_median": 43.62269750757293,
      "polarities": 40,
      "solutions": {
       "uu50109970": {
-       "strike": 207,
-       "dip": 27,
-       "rake": -114,
-       "p_plunge": 67,
+       "strike": 113,
+       "dip": 15,
+       "rake": -174,
+       "p_plunge": 45,
        "grade": "D",
        "misfit": 0.08,
        "n": 25
       },
       "uu50194715": {
-       "strike": 54,
-       "dip": 68,
-       "rake": -126,
-       "p_plunge": 53,
+       "strike": 55,
+       "dip": 70,
+       "rake": -139,
+       "p_plunge": 43,
        "grade": "D",
        "misfit": 0.0,
        "n": 15
@@ -1541,12 +1540,12 @@
      }
     },
     "p_plunge_median_range": [
-     40.71186131357187,
-     68.47197142942176
+     41.41533772573325,
+     65.46373650234843
     ],
     "misfit_median_range": [
-     0.037140435652402354,
-     0.07505313824200173
+     0.035685155367032054,
+     0.07481255684431154
     ],
     "mechanisms_range": [
      2,
@@ -1559,24 +1558,24 @@
      "grades": {
       "D": 2
      },
-     "misfit_median": 0.0377,
-     "p_plunge_median": 48.858023510332146,
+     "misfit_median": 0.07115,
+     "p_plunge_median": 51.825205928467,
      "polarities": 40,
      "solutions": {
       "uu50109970": {
-       "strike": 166,
-       "dip": 30,
-       "rake": -118,
-       "p_plunge": 68,
+       "strike": 7,
+       "dip": 90,
+       "rake": -111,
+       "p_plunge": 42,
        "grade": "D",
-       "misfit": 0.08,
+       "misfit": 0.14,
        "n": 25
       },
       "uu50194715": {
-       "strike": 203,
-       "dip": 88,
-       "rake": 132,
-       "p_plunge": 30,
+       "strike": 347,
+       "dip": 71,
+       "rake": -102,
+       "p_plunge": 62,
        "grade": "D",
        "misfit": 0.0,
        "n": 15
@@ -1584,12 +1583,12 @@
      }
     },
     "p_plunge_median_range": [
-     46.104474975539574,
-     65.64694535866579
+     40.17027352612884,
+     66.13131001231727
     ],
     "misfit_median_range": [
-     0.0356,
-     0.03785
+     0.0357,
+     0.07525
     ],
     "mechanisms_range": [
      2,
@@ -1604,40 +1603,40 @@
      "grades": {
       "D": 25
      },
-     "misfit_median": 0.17567954343474743,
-     "p_plunge_median": 59.122634564674975,
+     "misfit_median": 0.08563154868128528,
+     "p_plunge_median": 55.553727068735355,
      "polarities": 209
     },
     "p_plunge_median_range": [
-     42.86744487405784,
-     59.353470567615254
+     38.132283446394474,
+     57.58881823439669
     ],
     "misfit_median_range": [
-     0.10216062737598378,
-     0.17883499560758634
+     0.08563154868128528,
+     0.2134511936275473
     ],
     "mechanisms_range": [
      25,
      25
     ]
    },
-   "seis, legacy_hash_v12=True": {
+   "seis, legacy": {
     "first": {
      "mechanisms": 25,
      "grades": {
       "D": 25
      },
-     "misfit_median": 0.2638505989772194,
-     "p_plunge_median": 58.85353960254866,
+     "misfit_median": 0.2659408224121311,
+     "p_plunge_median": 50.739263388736525,
      "polarities": 209
     },
     "p_plunge_median_range": [
-     43.44528317739871,
-     59.323300137349605
+     40.57862088037462,
+     57.550938180085275
     ],
     "misfit_median_range": [
-     0.14916242639136448,
-     0.2638505989772194
+     0.14930423105656482,
+     0.2659408224121311
     ],
     "mechanisms_range": [
      25,
@@ -1650,17 +1649,17 @@
      "grades": {
       "D": 25
      },
-     "misfit_median": 0.1982,
-     "p_plunge_median": 53.03952707983266,
+     "misfit_median": 0.1949,
+     "p_plunge_median": 50.217270686333755,
      "polarities": 209
     },
     "p_plunge_median_range": [
-     43.99482527811425,
-     57.99548781614378
+     41.84510883099927,
+     58.5067294975372
     ],
     "misfit_median_range": [
-     0.1725,
-     0.2441
+     0.1591,
+     0.2506
     ],
     "mechanisms_range": [
      25,
@@ -1676,41 +1675,41 @@
       "B": 1,
       "D": 23
      },
-     "misfit_median": 0.14093452407845342,
-     "p_plunge_median": 60.182650465175236,
+     "misfit_median": 0.1635475191978905,
+     "p_plunge_median": 57.14074035151933,
      "polarities": 203
     },
     "p_plunge_median_range": [
-     45.2305523467101,
-     60.182650465175236
+     44.152312449026255,
+     57.41887794188121
     ],
     "misfit_median_range": [
-     0.09312996443844629,
-     0.22158789992159636
+     0.1073949353546151,
+     0.1670266464312881
     ],
     "mechanisms_range": [
      24,
      24
     ]
    },
-   "seis, legacy_hash_v12=True": {
+   "seis, legacy": {
     "first": {
      "mechanisms": 25,
      "grades": {
       "B": 1,
       "D": 24
      },
-     "misfit_median": 0.1610229055794688,
-     "p_plunge_median": 58.83130942737013,
+     "misfit_median": 0.15749378251388355,
+     "p_plunge_median": 54.27668104685716,
      "polarities": 211
     },
     "p_plunge_median_range": [
-     44.83877365281833,
-     58.83130942737013
+     42.193102178686836,
+     62.551429954861156
     ],
     "misfit_median_range": [
-     0.1510143617290684,
-     0.2335478873804977
+     0.1462653916598544,
+     0.2503076987377042
     ],
     "mechanisms_range": [
      25,
@@ -1724,17 +1723,17 @@
       "B": 1,
       "D": 24
      },
-     "misfit_median": 0.1827,
-     "p_plunge_median": 58.564883742343554,
+     "misfit_median": 0.2118,
+     "p_plunge_median": 52.685413485071486,
      "polarities": 211
     },
     "p_plunge_median_range": [
-     50.541112324803,
-     59.264126244905654
+     48.11402863503956,
+     59.745041673811485
     ],
     "misfit_median_range": [
-     0.1526,
-     0.23
+     0.1555,
+     0.2118
     ],
     "mechanisms_range": [
      25,
@@ -1797,7 +1796,7 @@
      }
     ]
    },
-   "seis, legacy_hash_v12=True": {
+   "seis, legacy": {
     "mechanisms": [
      12,
      12,

@@ -1,12 +1,12 @@
 {
  "events": 81,
- "ct_rows": 16591,
- "cc_rows": 14252,
+ "ct_rows": 16614,
+ "cc_rows": 14274,
  "cc_median": 0.769,
- "cc_ge_0.7": 8513,
+ "cc_ge_0.7": 8521,
  "cc_ge_0.7_pairs": 1244,
  "cc_ge_0.7_by_phase": {
-  "P": 8169,
+  "P": 8177,
   "S": 344
  },
  "cc_ge_0.7_stations": {
@@ -23,33 +23,37 @@
  },
  "growclust": {
   "above_input_top": 5,
-  "relocated": 70,
-  "shift_km_median": 0.457,
-  "depth_change_m_median": 18.0,
+  "relocated": 68,
+  "shift_km_median": 0.489,
+  "depth_change_m_median": 31.0,
   "depth_bsl_p5_50_95": [
-   -2184.0,
-   -1486.0,
-   -958.0
+   -2093.0,
+   -1482.0,
+   -1089.0
   ],
-  "little_america_n": 41,
+  "little_america_n": 40,
   "little_america_iqr_km_before": [
-   0.73,
+   0.75,
    0.8
   ],
   "little_america_iqr_km_after": [
-   0.35,
-   0.65
+   0.31,
+   0.66
+  ],
+  "little_america_of_the_sequence": "39 of 42",
+  "little_america_not_in_the_sequence": [
+   "uu80075061"
   ]
  },
  "hypodd": {
   "above_input_top": 0,
-  "relocated": 74,
-  "shift_km_median": 0.603,
-  "depth_change_m_median": 10.0,
+  "relocated": 75,
+  "shift_km_median": 0.615,
+  "depth_change_m_median": 6.0,
   "depth_bsl_p5_50_95": [
-   -1709.0,
-   -1499.0,
-   -1022.0
+   -1714.0,
+   -1495.0,
+   -1031.0
   ],
   "little_america_n": 43,
   "little_america_iqr_km_before": [
@@ -59,55 +63,75 @@
   "little_america_iqr_km_after": [
    0.38,
    0.84
-  ]
+  ],
+  "little_america_of_the_sequence": "42 of 42",
+  "little_america_not_in_the_sequence": [
+   "uu80075061"
+  ],
+  "left_out": {
+   "no time of this event was left after the selection (max_station_distance=200000 m)": [
+    "uu60380762",
+    "uu60528607"
+   ],
+   "relocated above the surface": [
+    "uu60371082",
+    "uu60481932",
+    "uu80129436",
+    "uu80132641"
+   ]
+  }
  },
  "svwy_family": {
-  "traces": 71,
-  "pair_cc_median": 0.432,
-  "pairs_cc_ge_0.7": 0.22414486921529175,
+  "traces": 80,
+  "pair_cc_median": 0.367,
+  "pairs_cc_ge_0.7": 0.17816455696202532,
   "clusters": {
-   "11": 30,
-   "12": 3,
-   "21": 3,
+   "18": 30,
+   "19": 3,
+   "28": 3,
    "0": 2,
-   "4": 2,
-   "6": 2,
-   "10": 2,
-   "14": 2
+   "1": 2,
+   "3": 2,
+   "11": 2,
+   "13": 2
   }
  },
  "warnings": [
+  [
+   "AdjustedWarning",
+   "17 station(s) below the first top of the velocity_model and raised to it, by up to 405 m: write the first top at or below the lowest station (the first layer goes on up to the others): US.AHID, US.HWUT, UU.BEI, UU.BEID, UU.CTU, UU.FMC, UU.G"
+  ],
   [
    "AdjustedWarning",
    "5 station(s) with sensors or epochs at different positions; one position per station, the first listed, used (to change it, leave the others out of stations): UU.BMUT, UU.GZU, UU.HLJ, UU.MCU, UU.MOUT"
   ],
   [
    "LocationFailedWarning",
-   "11 event(s) of 81 not relocated (the column reason and the events' comments say which): 9 with no link to another event within the limits, 2 with no usable differential times"
+   "13 event(s) of 81 not relocated (the events' comments say which): 11 with no link to another event within the limits distmax=8000 m, hshiftmax=2000 m, vshiftmax=2000 m, max_rms=0.2 s and min_obs=0, 2 with no usable differential times"
   ],
   [
    "LocationFailedWarning",
-   "7 event(s) not relocated: quakeml:uu.anss.org/Event/UU/60355392 (relocated above the surface), quakeml:uu.anss.org/Event/UU/60371082 (relocated above the surface), quakeml:uu.anss.org/Event/UU/60380762 (no usable differential times), quakem"
+   "the rest of cluster 1 moved 48 m as a whole: if that is more than the catalog can be off, leave out the events that were not relocated and run again. 6 event(s) not relocated: quakeml:uu.anss.org/Event/UU/60371082 (relocated above the surfa"
   ],
   [
    "MissingWaveformWarning",
-   "10 trace(s) left out (1 without a P pick in their time span; 9 with P picks of more than one event): UU.SVWY.01.HHZ"
+   "1441 of 16614 pick pair(s) not measured: 960 without records of one instrument at both events; 481 with a pick at 6 station(s) without any record of the components in the waveforms: UU.KHUT, UU.RBU, UU.CTU, UU.MLI, UU.LTU, UU.GMU"
   ],
   [
-   "MissingWaveformWarning",
-   "1440 of 16591 pick pair(s) not measured: 959 without records of one instrument at both events; 481 with a pick at 6 station(s) without any record of the channels in the waveforms: UU.KHUT, UU.RBU, UU.CTU, UU.MLI, UU.LTU, UU.GMU"
+   "RiskySettingWarning",
+   "post=1 s: 1 of 1052 P window(s) reach the S pick of the same event and station, the first 0.87 s after P, and can measure S: take a smaller post"
   ],
   [
    "SearchEdgeWarning",
-   "4 event(s) relocated above the top of the model (-2158.72 m below sea level; HypoDD leaves such airquakes out): check the model and the depths: quakeml:uu.anss.org/Event/UU/60398002 (-2504 m), quakeml:uu.anss.org/Event/UU/80097306 (-2751 m)"
+   "3 event(s) relocated above the top of the model (-2158.72 m below sea level): check the model and the depths: quakeml:uu.anss.org/Event/UU/60398002 (-2306 m), quakeml:uu.anss.org/Event/UU/80075061 (-2172 m), quakeml:uu.anss.org/Event/UU/801"
   ]
  ],
  "hypodd_svd": {
   "relocated": 4,
   "left_out": {
-   "relocated above the surface": 73,
-   "no usable differential times": 2,
-   "no linked events left": 2
+   "no linked events left": 2,
+   "no time of this event was left after the selection (max_station_distance=200000 m)": 2,
+   "relocated above the surface": 73
   }
  }
 }

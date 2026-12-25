@@ -6,7 +6,6 @@ and a misfit-vs-fixed-depth scan."""
 import json
 import pickle
 import sys
-import time
 import warnings
 
 sys.path.insert(
@@ -20,12 +19,12 @@ from seis import core
 
 tables, cid = load_tables()
 inv = load_inventory()
-model = uuss_model()  # top hung at Hypoinverse's depth datum (mean elevation of the closest stations, ~1990 m)
-MINE = 480.0  # trona level: ~450-490 m below the surface (Board et al. 2007), as model depth below the datum
+model = uuss_model()  # each event's stations stand at their mean elevation (its depth datum, ~1990 m), where the model is cut
+MINE = 480.0  # trona level: ~450-490 m below the surface (Board et al. 2007), as depth below the datum
 DATUM = 1990.0
 # Elevation corrections as UUSS makes them (3.4 km/s P, 1.95 km/s S, head-wave incidence sin i = 3.4/5.9),
 # relative to the datum, as station delays (seis puts every station on the datum).
-stab = core.station_table(inv)
+stab = core.channel_table(inv)
 multi = stab.groupby("station").network.nunique()
 multi = set(
     multi[multi > 1].index
@@ -38,16 +37,16 @@ ELEV = {
     if s not in multi
     for ph, v in (("P", 3400.0), ("S", 1954.0))
 }
-# Sparse regional network: the default DIS (full weight to 50 km, none past 150 km) keeps only the four
+# Sparse regional network: the default (full weight to 50 km, none past 150 km) keeps only the four
 # local stations; UUSS uses stations to ~200 km, so weight fully to 250 km.
-BASE = dict(distance_weighting=(4, 250000.0, 1.0, 3.0))
+BASE = dict(full_weight_distance=250000.0, start_from="station")
+TRIALS = (MINE, 2000.0, 5000.0)  # where the free depths start
 caught = []
 
 
 def run(delays, **kw):
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        t0 = time.time()
         out = hypo.locate(
             tables,
             inv,
@@ -55,15 +54,25 @@ def run(delays, **kw):
             delays=[(s, p, d) for (s, p), d in delays.items()],
             **BASE,
             **kw,
-        )
-        dt = time.time() - t0
+        ).catalog
     for x in w:
         caught.append((x.category.__name__, str(x.message)[:300]))
     tab = hypo.origin_table(out)
     tab = tab[tab.preferred & tab.method_id.str.contains("hypoinverse")].set_index(
         "event_id"
     )
-    return out, tab, dt
+    return out, tab
+
+
+def free(delays):
+    """Free depths: each event located from every trial depth, and its solution with the smallest RMS."""
+    runs = [run(delays, trial_depth=z) for z in TRIALS]
+    rms = pd.DataFrame({k: tab.standard_error for k, (_, tab) in enumerate(runs)})
+    # an event that no start locates keeps its catalog origin, from the first run
+    best = rms.reindex(tables.events.event_id).fillna(np.inf).idxmin(axis=1)
+    ids = {k: best.index[best == k] for k in range(len(TRIALS))}
+    catalog = core.concat_tables([out.select(ids[k]) for k, (out, _) in enumerate(runs)])
+    return catalog, pd.concat([tab[tab.index.isin(ids[k])] for k, (_, tab) in enumerate(runs)])
 
 
 def residuals(catalog):
@@ -86,9 +95,7 @@ def station_terms(weight_zero=True):
     delays = dict(ELEV)
     history = []
     for it in range(4):
-        cat, tab, dt = run(
-            delays, use_catalog_trial=False, trial_depth=MINE, fix_depth=True
-        )
+        cat, tab = run(delays, trial_depth=MINE, fix_depth=True)
         r = residuals(cat)
         if not weight_zero:
             r = r[r.time_weight > 0]
@@ -115,14 +122,12 @@ print("station-term iterations:", history)
 results = {}
 catalogs = {}
 for name, dl in (("elev", ELEV), ("terms", TERMS)):
-    catalogs[f"free_{name}"], results[f"free_{name}"], t1 = run(
-        dl, use_catalog_trial=False, trial_depth=[MINE, 2000.0, 5000.0]
-    )
-    catalogs[f"fixed_{name}"], results[f"fixed_{name}"], t2 = run(
-        dl, use_catalog_trial=False, trial_depth=MINE, fix_depth=True
+    catalogs[f"free_{name}"], results[f"free_{name}"] = free(dl)
+    catalogs[f"fixed_{name}"], results[f"fixed_{name}"] = run(
+        dl, trial_depth=MINE, fix_depth=True
     )
     print(
-        f"{name}: free {len(results[f'free_{name}'])} in {t1:.1f} s, fixed {len(results[f'fixed_{name}'])} in {t2:.1f} s"
+        f"{name}: free {len(results[f'free_{name}'])}, fixed {len(results[f'fixed_{name}'])}"
     )
 scan = {}
 ZS = (
@@ -142,7 +147,7 @@ ZS = (
 )
 for name, dl in (("elev", ELEV), ("terms", TERMS)):
     scan[name] = {
-        z: run(dl, use_catalog_trial=False, trial_depth=z, fix_depth=True)[1][
+        z: run(dl, trial_depth=z, fix_depth=True)[1][
             [
                 "standard_error",
                 "used_phase_count",
@@ -220,7 +225,7 @@ change = pd.Series(
 )
 a = results["free_terms"]
 a = a[a.time >= DETAIL_START]
-b = run(without, use_catalog_trial=False, trial_depth=[MINE, 2000.0, 5000.0])[1]
+b = free(without)[1]
 b, ref = b.loc[a.index], uu.loc[a.index]
 (xa, ya), (xb, yb), (xu, yu) = (km_xy(t.latitude, t.longitude) for t in (a, b, ref))
 moved = np.hypot(xa - xb, ya - yb)

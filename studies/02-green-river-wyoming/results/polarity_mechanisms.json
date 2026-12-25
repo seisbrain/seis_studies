@@ -28,21 +28,21 @@
   },
   "deep in ComCat (>10 km)": {
    "events": 4,
-   "fneg_median": 0.56,
+   "fneg_median": 0.6,
    "all_negative": 0,
    "fneg_ge_0.8": 0,
    "with_a_compression": 4,
    "compressions_ge_30pct": 4,
-   "polarities_median": 10.5,
+   "polarities_median": 10.0,
    "before_2024_11": 3
   },
   "other district events": {
    "events": 24,
-   "fneg_median": 0.47,
+   "fneg_median": 0.5,
    "all_negative": 0,
    "fneg_ge_0.8": 2,
    "with_a_compression": 24,
-   "compressions_ge_30pct": 21,
+   "compressions_ge_30pct": 22,
    "polarities_median": 8.0,
    "before_2024_11": 20
   }
@@ -58,25 +58,25 @@
   }
  },
  "hash": {
-  "mechanisms": 60,
+  "mechanisms": 59,
   "quality": {
-   "D": 58,
-   "C": 2
+   "D": 59
   },
-  "p_plunge_median": 41.9,
-  "p_plunge_ge_45": 27,
-  "misfit_median": 0.19,
+  "p_plunge_median": 45.0,
+  "p_plunge_ge_45": 29,
+  "misfit_median": 0.17,
   "by_group_p_plunge_median": {
-   "Little America cluster": 50.3,
-   "deep in ComCat (>10 km)": 33.2,
-   "other district events": 31.3
+   "Little America cluster": 53.5,
+   "deep in ComCat (>10 km)": 39.2,
+   "other district events": 31.6
   }
  },
  "rays": {
+  "readings": 832,
   "distance_km_p5_50_95": [
    12.0,
    135.0,
-   180.0
+   179.0
   ],
   "takeoff_deg_p5_50_95": [
    27.0,
@@ -87,20 +87,20 @@
  "collapses_relaxed": [
   {
    "comcat_id": "uu50109970",
-   "strike": 207,
-   "dip": 27,
-   "rake": -114,
-   "p_plunge": 67,
+   "strike": 137,
+   "dip": 16,
+   "rake": -156,
+   "p_plunge": 49,
    "quality": "D",
-   "misfit": 0.05,
+   "misfit": 0.04,
    "n": 25.0
   },
   {
    "comcat_id": "uu50194715",
-   "strike": 55,
-   "dip": 68,
-   "rake": -126,
-   "p_plunge": 52,
+   "strike": 57,
+   "dip": 69,
+   "rake": -136,
+   "p_plunge": 45,
    "quality": "D",
    "misfit": 0.0,
    "n": 15.0
@@ -108,8 +108,8 @@
  ],
  "warnings": [
   [
-   "FitFailedWarning",
-   "61 event(s) without a mechanism: quakeml:uu.anss.org/Event/UU/50020540 (F: too few observations), quakeml:uu.anss.org/Event/UU/50029335 (F: too few observations), quakeml:uu.anss.org/Event/UU/50074565 (F: too few observations), quakeml:uu.anss.org/Event/UU/50099915 (F: too few observations), quakeml"
+   "AdjustedWarning",
+   "2 event(s) with depths moved to the end of the takeoff tables: quakeml:uu.anss.org/Event/UU/50204155 (above), quakeml:uu.anss.org/Event/UU/50338380 (above)"
   ],
   [
    "PickSkippedWarning",
@@ -118,30 +118,6 @@
   [
    "PickSkippedWarning",
    "4 pick(s) left out, as seis knows no such phase: ''"
-  ],
-  [
-   "PoorFitWarning",
-   "2 event(s) whose depth was fixed (operator assigned). A wrong depth gives wrong mechanisms of good grades: give depth_uncertainty=5000.0: quakeml:uu.anss.org/Event/UU/50109970, quakeml:uu.anss.org/Event/UU/50194715"
-  ],
-  [
-   "PoorFitWarning",
-   "2 event(s) with polarities almost all of one sign: they bound the region of the P axis (all down) or the T axis (all up), not the nodal planes, and a collapse or explosion is not a double couple: quakeml:uu.anss.org/Event/UU/50109970 (24 of 25 down), quakeml:uu.anss.org/Event/UU/50194715 (15 of 15 d"
-  ],
-  [
-   "PoorFitWarning",
-   "2 event(s) with takeoff angles in a ring narrower than 15 deg: the rays sample one cone of the focal sphere, which constrains the planes only where they cross it: quakeml:uu.anss.org/Event/UU/50109970 (30-41 deg), quakeml:uu.anss.org/Event/UU/50194715 (30-30 deg)"
-  ],
-  [
-   "PoorFitWarning",
-   "3 event(s) with takeoff angles in a ring narrower than 15 deg: the rays sample one cone of the focal sphere, which constrains the planes only where they cross it: quakeml:uu.anss.org/Event/UU/60355392 (30-42 deg), quakeml:uu.anss.org/Event/UU/60380762 (30-43 deg), quakeml:uu.anss.org/Event/UU/801125"
-  ],
-  [
-   "PoorFitWarning",
-   "5 event(s) with polarities almost all of one sign: they bound the region of the P axis (all down) or the T axis (all up), not the nodal planes, and a collapse or explosion is not a double couple: quakeml:uu.anss.org/Event/UU/80100726 (7 of 7 down), quakeml:uu.anss.org/Event/UU/80103281 (9 of 10 down"
-  ],
-  [
-   "PoorFitWarning",
-   "60 event(s) whose depth was fixed (operator assigned). A wrong depth gives wrong mechanisms of good grades: give depth_uncertainty=5000.0: quakeml:uu.anss.org/Event/UU/60017559, quakeml:uu.anss.org/Event/UU/60017619, quakeml:uu.anss.org/Event/UU/60021947, quakeml:uu.anss.org/Event/UU/60129317, quake"
   ]
  ]
 }

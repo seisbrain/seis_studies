@@ -16,6 +16,7 @@ import obspy
 import seis
 from seis import source
 from common import (
+    moment_tensor,
     DATA,
     EH_FULL_SCALE,
     OUT,
@@ -34,18 +35,15 @@ inv = seis.read_inventory(
     str(DATA / "stations" / "collapses" / "stations_collapses.xml")
 )
 sta = (
-    core.station_table(inv)
+    core.channel_table(inv)
     .drop_duplicates(["network", "station"])
     .set_index(["network", "station"])
 )
 MAXD = 450000.0
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
 cat = hyp["catalogs"]["fixed_terms"]
-picks = p_picks_with_phase(cat)
-d = cat.as_dict()
-d["picks"] = picks
-cat = core.EventTables(**d)
-model = uuss_model(datum=1990.0)
+cat = cat.replace(picks=p_picks_with_phase(cat))
+model = uuss_model()
 out, caught = {}, []
 for c in ("uu50109970", "uu50194715"):
     ev = next(e for e, x in cid.items() if x == c)
@@ -78,8 +76,7 @@ for c in ("uu50109970", "uu50194715"):
             "stations_in_stream": vel.get_channels().station.nunique(),
             "channels": sorted(set(vel.get_channels().channel)),
         }
-        # the UU EH channels of 1995 and 2000 are 12-bit telemetry and clip (|counts| at ~950-1300 and ~2050-2100 for
-        # hundreds of samples); the BH channels (broadband, 24-bit) do not
+        # the UU EH channels of 1995 and 2000 are clipped: count the samples near their peaks
         near_peak = {}
         for tr in st.select(channel="EH?"):
             a = np.abs(tr.data.astype(float))
@@ -96,7 +93,7 @@ for c in ("uu50109970", "uu50194715"):
         plain = source.clipped_traces(raw.select(channel="EH?"))
         row["flagged_eh_without_full_scale"] = int(plain.clipped.sum())
         # each raw EH channel's extremes (counts) and its samples within 2 % and within 20 % of its peak: a
-        # clipped channel has thousands of the latter, as its largest values pile up where the telemetry stops
+        # clipped channel has many of the latter, as its largest values pile up at one level
         row["eh_peaks"] = {
             tr.id: [
                 int(np.min(tr.data)),
@@ -117,11 +114,11 @@ for c in ("uu50109970", "uu50194715"):
         ):
             v = vel if sel == "all" else vel.select(channel="BH?")
             sp = source.spectra(
-                one, v, phase=ph, window_length=wl, freqmin=0.1, freqmax=8.0
+                one, v, phase=ph, window_length=wl, frequency_min=0.1, frequency_max=8.0
             )
             for spread in ("r_power_n", "boatwright"):
                 fits = source.fit_spectra(
-                    one, inv, model, sp, geometric_spreading=spread
+                    one, inv, model, sp, settings={"geom_spread_model": spread}
                 )
                 p = source.source_parameters(fits)
                 row[f"{ph}_{spread}_{sel}"] = {
@@ -138,15 +135,16 @@ for c in ("uu50109970", "uu50194715"):
                     ),
                 }
         wa = source.wood_anderson(vel)
-        ml = source.local_magnitudes(one, inv, wa)
+        ml = source.local_magnitudes(one, inv, wa).catalog
         m = ml.magnitudes[ml.magnitudes.method_id.astype(str).str.contains("seis")]
-        row["ml_seis"] = float(m.mag.iloc[0]) if len(m) else None
+        row["ml_seis"] = float(m.magnitude.iloc[0]) if len(m) else None
         row["ml_seis_stations"] = int(m.station_count.iloc[0]) if len(m) else None
         new = ml.amplitudes[~ml.amplitudes.resource_id.isin(one.amplitudes.resource_id)]
         row["ml_seis_channels"] = sorted(f"{a.station}.{a.channel}" for a in new.itertuples())
     caught += [(x.category.__name__, str(x.message)[:200]) for x in w]
     out[c] = row
-out["tdmt_2000_mw"] = round(2 / 3 * (np.log10(3.238e15) - 9.1), 2)
+out["tdmt_2000"] = moment_tensor("uu50194715")
+out["tdmt_2000_mw"] = out["tdmt_2000"]["mw"]
 out["warnings"] = sorted(set(caught))[:12]
 (OUT / "source_collapses.json").write_text(json.dumps(out, indent=1, default=str))
 print(json.dumps(out, indent=1, default=str))
