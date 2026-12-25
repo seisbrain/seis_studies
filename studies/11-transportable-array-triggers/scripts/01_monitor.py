@@ -77,11 +77,11 @@ def process(native):
     t3=time.perf_counter()
     z=band.select(channel="*Z") if native else band.select(component="Z")
     if native:
-        functions=[f.data[0] for f in pick.characteristic(z,"recursive",sta=60,lta=600)]
-        table=pick.trigger(z,"recursive",sta=60,lta=600,on=3.5,off=1.5,phases={"Z":None})
+        functions=[f.data[0] for f in pick.characteristic(z,method="recursive",sta=60,lta=600)]
+        table=pick.trigger(z,method="recursive",sta=60,lta=600,trigger_threshold=3.5,detrigger_threshold=1.5,phases={"Z":None})
         pairs=[]
         for p in z:
-            times=table[table.station==p.get_array("station")[0].as_py()][["time","end_time"]]
+            times=table[table.station==p.get_array("station")[0]][["time","time_max"]]
             pairs.append(np.rint((times.to_numpy("datetime64[ns]")-p.get_coord("time").min())/np.timedelta64(10,"s")).astype(int))
     else:
         functions=[recursive_sta_lta(tr.data,6,60) for tr in z]
@@ -134,7 +134,8 @@ for tr,x,y,u,v in zip(band.select(component="Z"),cf,ocf,triggers,otriggers):
     offset=(tr.stats.starttime.ns-start.ns)/1e9
     edges.append((offset+600,offset+len(tr)*10-600))
     onsets.append(offset+10*u[:,0])
-    signals.append(dict(station=name,seis=len(u),obspy=len(v),cf=error(x,y),
+    warm=np.isfinite(x)  # seis's function is NaN while the averages warm up, ObsPy's is 0
+    signals.append(dict(station=name,seis=len(u),obspy=len(v),cf=error(x[warm],y[warm]),
         max_index_error=abs(u-v).max() if len(u)==len(v) else None))
     pd.DataFrame(u,columns=["on","off"]).assign(time=[str(start+t) for t in onsets[-1]],
         ref_on=pd.Series(v[:,0]),ref_off=pd.Series(v[:,1])).to_csv(OUT/f"{name}.csv",index=False)
