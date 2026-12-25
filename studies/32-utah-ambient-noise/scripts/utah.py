@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import pandas as pd
+import seis
 
 STUDY = Path(__file__).resolve().parents[1]
 DATA, OUT = STUDY / "data", STUDY / "results"
@@ -18,18 +19,9 @@ STATIONS = [f"TA.{s}" for s in (
 MONTHS = pd.date_range("2007-11-01", periods=12, freq="MS")  # all 20 ran from then to October 2008
 PERIODS = [5.0, 6.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0]  # s, those of the author
 
-# Song et al. (1996), as Table 1 of Ford et al. (2008) prints it for this mine:
-# thickness (km), vp, vs (km/s), density (g/cm3); the last layer has no end.
-SONG = [(2.5, 3.6, 2.05, 2.2), (32.5, 6.1, 3.57, 2.8), (0.0, 7.85, 4.53, 3.3)]
-
-
-def song():
-    """The reference model as a table of layers in SI units."""
-    from seis.core import velocity
-
-    thick, vp, vs, density = (1000 * pd.DataFrame(SONG)).T.to_numpy()
-    tops = [0.0, thick[0], thick[0] + thick[1]]
-    return velocity.layered_model(tops, vp, vs, density=density)
+# The reference model: Song et al. (1996), as Table 1 of Ford et al. (2008) prints it for this mine
+SONG = seis.LayeredModel(depth_min=[0.0, 2500.0, 35000.0], vp=[3600.0, 6100.0, 7850.0], vs=[2050.0, 3570.0, 4530.0],
+                         density=[2200.0, 2800.0, 3300.0])
 
 
 def pair_name(a, b):
