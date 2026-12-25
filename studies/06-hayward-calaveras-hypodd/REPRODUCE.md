@@ -36,7 +36,7 @@ These are the scripts, data sources and environment record of the case study at 
    bash scripts/run_all.sh
    ```
 
-   The whole run took 1 minute on 16 cores with other work beside it. It writes `results/`, `fig/` and a new `environment.json`; the oracle steps stop with a message if `SEIS_BIN_DIR` is not set.
+   The whole run took 1 minute on a machine with 16 logical CPUs. It writes `results/`, `fig/` and a new `environment.json`; the oracle steps stop with a message if `SEIS_BIN_DIR` is not set.
 
 ## Licences
 
