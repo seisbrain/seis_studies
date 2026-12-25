@@ -34,7 +34,7 @@ SourceSpec 1.8 and ObsPy 1.5.2 reran each stage on seis's output from the stage 
 
 ## 1. Data
 
-obsplus's `crandall_test` dataset, as in the [location study](../09-crandall-canyon-location/index.qmd): 8 UUSS events of 6–7 August 2007 with their ml and analyst picks (edited, the README warns), StationXML of the UU and TA stations, and the event records (none flagged by `clipped_traces`). The literature magnitudes are from Pechmann et al. (2008), p. 10: Mw 4.1 from the moment tensor of Ford et al. (2008), UUSS ML 3.9 and MC 4.5 ([`results/literature.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/literature.json)).
+obsplus's `crandall_test` dataset, as in the [location study](../09-crandall-canyon-location/index.qmd): 8 UUSS events of 6–7 August 2007 with their ml and picks (the dataset's README says that its author changed and added some; 45 of the 112 used here are marked as reviewed, the others have no mark, [`results/audit.csv`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/audit.csv)), StationXML of the UU and TA stations, and the event records (none flagged by `clipped_traces`). The literature magnitudes are from Pechmann et al. (2008), p. 10: Mw 4.1 from the moment tensor of Ford et al. (2008), UUSS ML 3.9 and MC 4.5 ([`results/literature.json`](https://github.com/seisbrain/seis_studies/blob/main/studies/13-crandall-canyon-source/results/literature.json)).
 
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 — differs: documented deviation
