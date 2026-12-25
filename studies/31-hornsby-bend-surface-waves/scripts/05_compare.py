@@ -114,7 +114,7 @@ def profile_accuracy():
 
     rows = []
     for (curves, modes, start_vp, rule, start), m in layers.groupby(["curves", "modes", "start_vp", "vp_rule", "start"], sort=False):
-        k = np.searchsorted(m.top, depth, side="right") - 1
+        k = np.searchsorted(m.depth_min, depth, side="right") - 1
         against(dict(curves=curves, modes=modes, start_vp=start_vp, vp_rule=rule, start=start), m.vs.to_numpy()[k], m.vs_uncertainty.to_numpy()[k])
     against(dict(curves="paper"), truth["paper"])
     return pd.DataFrame(rows).round(2)

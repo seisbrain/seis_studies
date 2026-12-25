@@ -29,12 +29,13 @@
       "uses": {
         "seis": [
           "scripts/03_curves.py:27",
+          "scripts/04_profiles.py:26",
           "scripts/06_figures.py:18",
           "scripts/records.py:10"
         ],
         "seis.surface": [
           "scripts/03_curves.py:28",
-          "scripts/04_profiles.py:26",
+          "scripts/04_profiles.py:27",
           "scripts/40_oracles.py:30"
         ],
         "seis.surface.pick_dispersion": [
@@ -44,26 +45,26 @@
           "scripts/03_curves.py:108",
           "scripts/06_figures.py:43"
         ],
-        "seis.core.velocity": [
-          "scripts/04_profiles.py:27"
+        "seis.core.earth": [
+          "scripts/04_profiles.py:28"
         ],
-        "seis.core.velocity.layered_model": [
-          "scripts/04_profiles.py:57",
-          "scripts/04_profiles.py:59",
-          "scripts/04_profiles.py:79"
+        "seis.LayeredModel": [
+          "scripts/04_profiles.py:58",
+          "scripts/04_profiles.py:60",
+          "scripts/04_profiles.py:80"
         ],
-        "seis.core.velocity.vp_from_vs": [
-          "scripts/04_profiles.py:58"
-        ],
-        "seis.core.velocity.density_from_vp": [
+        "seis.core.earth.vp_from_vs": [
           "scripts/04_profiles.py:59"
         ],
+        "seis.core.earth.density_from_vp": [
+          "scripts/04_profiles.py:60"
+        ],
         "seis.surface.dispersion": [
-          "scripts/04_profiles.py:79",
+          "scripts/04_profiles.py:80",
           "scripts/40_oracles.py:97"
         ],
         "seis.surface.invert_dispersion": [
-          "scripts/04_profiles.py:97"
+          "scripts/04_profiles.py:98"
         ],
         "seis.test.reference.surface": [
           "scripts/40_oracles.py:31"
@@ -204,14 +205,14 @@
         "doi": "10.1785/0120050077"
       },
       "uses": {
-        "seis.core.velocity.vp_from_vs": [
-          "scripts/04_profiles.py:58"
-        ],
-        "seis.core.velocity.density_from_vp": [
+        "seis.core.earth.vp_from_vs": [
           "scripts/04_profiles.py:59"
         ],
+        "seis.core.earth.density_from_vp": [
+          "scripts/04_profiles.py:60"
+        ],
         "seis.surface.invert_dispersion": [
-          "scripts/04_profiles.py:97"
+          "scripts/04_profiles.py:98"
         ]
       }
     },
@@ -231,11 +232,11 @@
       },
       "uses": {
         "seis.surface.dispersion": [
-          "scripts/04_profiles.py:79",
+          "scripts/04_profiles.py:80",
           "scripts/40_oracles.py:97"
         ],
         "seis.surface.invert_dispersion": [
-          "scripts/04_profiles.py:97"
+          "scripts/04_profiles.py:98"
         ]
       }
     },
@@ -255,7 +256,7 @@
       },
       "uses": {
         "seis.surface.dispersion": [
-          "scripts/04_profiles.py:79",
+          "scripts/04_profiles.py:80",
           "scripts/40_oracles.py:97"
         ]
       }
@@ -276,7 +277,7 @@
       },
       "uses": {
         "seis.surface.dispersion": [
-          "scripts/04_profiles.py:79",
+          "scripts/04_profiles.py:80",
           "scripts/40_oracles.py:97"
         ]
       }
@@ -297,7 +298,7 @@
       },
       "uses": {
         "seis.surface.dispersion": [
-          "scripts/04_profiles.py:79",
+          "scripts/04_profiles.py:80",
           "scripts/40_oracles.py:97"
         ]
       }
@@ -320,7 +321,7 @@
       },
       "uses": {
         "seis.surface.dispersion": [
-          "scripts/04_profiles.py:79",
+          "scripts/04_profiles.py:80",
           "scripts/40_oracles.py:97"
         ]
       }
@@ -341,7 +342,7 @@
       },
       "uses": {
         "seis.surface.dispersion": [
-          "scripts/04_profiles.py:79",
+          "scripts/04_profiles.py:80",
           "scripts/40_oracles.py:97"
         ]
       }
@@ -359,7 +360,7 @@
       },
       "uses": {
         "seis.surface.invert_dispersion": [
-          "scripts/04_profiles.py:97"
+          "scripts/04_profiles.py:98"
         ]
       }
     },
@@ -379,7 +380,7 @@
       },
       "uses": {
         "seis.surface.invert_dispersion": [
-          "scripts/04_profiles.py:97"
+          "scripts/04_profiles.py:98"
         ]
       }
     }
