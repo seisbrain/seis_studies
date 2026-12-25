@@ -154,5 +154,133 @@
         "d": 12
       }
     }
+  },
+  "one_copy": {
+    "call": "copy = records.detrend(\"time\").taper(time=(1.0, \"s\")).pass_filter(time=(1.0, 20.0), zerophase=False); pick.polarity(copy, pick.refine(copy, picks), overwrite=True)",
+    "all": {
+      "picks": 671,
+      "decided": 646,
+      "compared": 374,
+      "same": 351,
+      "differ": 23,
+      "share_same": 0.9385026737967914
+    },
+    "later": {
+      "picks": 251,
+      "decided": 238,
+      "compared": 85,
+      "same": 72,
+      "differ": 13,
+      "share_same": 0.8470588235294118
+    },
+    "others": {
+      "picks": 420,
+      "decided": 408,
+      "compared": 289,
+      "same": 279,
+      "differ": 10,
+      "share_same": 0.9653979238754326
+    },
+    "rotations": {
+      "mainshock": {
+        "seed_0": 49.457580333815194,
+        "median": 75.01214015048376,
+        "p10": 49.52394753175272,
+        "p90": 86.67538645472301
+      },
+      "other_bc": {
+        "seed_0": 40.85972961547955,
+        "median": 45.98674292312893,
+        "p10": 40.617753709947905,
+        "p90": 59.02775252823802
+      },
+      "d": {
+        "seed_0": 69.36551699785241,
+        "median": 65.37487673261333,
+        "p10": 60.19912366198042,
+        "p90": 71.11238142619591
+      },
+      "events": {
+        "other_bc": 6,
+        "d": 13
+      }
+    }
+  },
+  "one_copy_study_call": {
+    "call": "as one_copy, with the pick_uncertainty and pick_offset of the study's call",
+    "all": {
+      "picks": 671,
+      "decided": 521,
+      "compared": 340,
+      "same": 323,
+      "differ": 17,
+      "share_same": 0.95
+    },
+    "later": {
+      "picks": 251,
+      "decided": 186,
+      "compared": 78,
+      "same": 67,
+      "differ": 11,
+      "share_same": 0.8589743589743589
+    },
+    "others": {
+      "picks": 420,
+      "decided": 335,
+      "compared": 262,
+      "same": 256,
+      "differ": 6,
+      "share_same": 0.9770992366412213
+    }
+  },
+  "common_picks": {
+    "one_copy and polarity": {
+      "compared": 281,
+      "same": {
+        "one_copy": 267,
+        "polarity": 262
+      },
+      "only_this_one_same": {
+        "one_copy": 11,
+        "polarity": 6
+      }
+    },
+    "one_copy and refined": {
+      "compared": 315,
+      "same": {
+        "one_copy": 297,
+        "refined": 288
+      },
+      "only_this_one_same": {
+        "one_copy": 17,
+        "refined": 8
+      }
+    },
+    "one_copy and wider": {
+      "compared": 220,
+      "same": {
+        "one_copy": 213,
+        "wider": 209
+      },
+      "only_this_one_same": {
+        "one_copy": 6,
+        "wider": 2
+      }
+    },
+    "one_copy and polarity and refined and wider": {
+      "compared": 214,
+      "same": {
+        "one_copy": 207,
+        "polarity": 203,
+        "refined": 207,
+        "wider": 203
+      },
+      "only_this_one_same": {
+        "one_copy": 1,
+        "polarity": 0,
+        "refined": 3,
+        "wider": 0
+      }
+    }
   }
 }

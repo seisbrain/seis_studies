@@ -19,7 +19,7 @@ $PY scripts/01_picks.py
 $PY scripts/02_catalog.py
 $PY scripts/03_compare.py
 $PY scripts/04_figures.py
-# The polarities beside the network's first motions, and two experiments beside the study.
+# The polarities beside the network's first motions, and three experiments beside the study.
 $PY scripts/05_polarities.py
 
 # The oracles, each on the inputs its seis stage got: SeisBench itself for the picks, PyOcto 0.2.2
