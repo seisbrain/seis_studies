@@ -43,7 +43,7 @@ The original HASH gives 738 mechanisms on the same polarities and GrowClust loca
 ::: {.callout-note .oracle collapse="true"}
 ## Oracle: SourceSpec 1.8 and ObsPy 1.5.2 — differs: not explained
 
-SourceSpec's average of seis's channel magnitudes gives the same 1,003 event MLs, so the same +0.12. Over the 13,369 spectra that both programs fit, its own fits give Mw ≈ 0.69 M + 0.86 as seis's do, a median fc of 5.15 Hz (seis 5.09) and a stress drop of 0.016 MPa (0.015). They search differently, and seis's misfit is the smaller or equal one in all 16,974 spectra with a misfit from both. Five of seis's good fits could not be compared, as SourceSpec stops before its own. Not explained is one spectrum of noise, 1.7e-9 from SourceSpec's at one frequency (tolerance 1e-9); no number of this page depends on it (section 6's note).
+SourceSpec's average of seis's channel magnitudes gives the same 1,003 event MLs, so the same +0.12. Over the 13,369 spectra that both programs fit, its own fits give Mw ≈ 0.69 M + 0.86 as seis's do, a median fc of 5.15 Hz (seis 5.09) and a stress drop of 0.016 MPa (0.015). They search differently, and seis's misfit is the smaller or equal one in all 16,974 spectra with a misfit from both. Five of seis's good fits could not be compared, as SourceSpec stops before its own. Not explained is one spectrum of noise, 1.7e-9 from SourceSpec's at one frequency (tolerance 1e-9); no number of this page depends on it (section 6's note; [seis#292](https://github.com/seisbrain/seis/issues/292)).
 :::
 
 ## 1. Data
@@ -395,7 +395,7 @@ Source: [`results/oracle_polarity.json`](https://github.com/seisbrain/seis_studi
 
 SourceSpec 1.8 ran in process on seis's input of each stage, and ObsPy 1.5.2 checked the records. The magnitudes are the same: SourceSpec's average of seis's channel magnitudes, which its formula gives too, is within 8.9e-16 of seis's for all 1,003 events (617 identical; tolerance 1e-9).
 
-Not explained is one of the 101,906 spectra of single components: a noise window of ci41146584 at WCS2 (HHE) differs by a relative 1.7e-9 at 0.5 Hz (tolerance 1e-9). The value there is extrapolated and is 7e-7 of the spectrum's largest, but rounding of the input is not the whole cause: with every sample changed at random by one unit in its last place, the same for both programs, seis stays a mean 1.9e-9 ± 0.3e-9 below SourceSpec (20 draws, 18 of them below; standard deviation 1.3e-9). The combined spectra, which the fits read, are within 1.9e-13, except the 12 named below.
+Not explained is one of the 101,906 spectra of single components: a noise window of ci41146584 at WCS2 (HHE) differs by a relative 1.7e-9 at 0.5 Hz (tolerance 1e-9) ([seis#292](https://github.com/seisbrain/seis/issues/292)). The value there is extrapolated and is 7e-7 of the spectrum's largest, but rounding of the input is not the whole cause: with every sample changed at random by one unit in its last place, the same for both programs, seis stays a mean 1.9e-9 ± 0.3e-9 below SourceSpec (20 draws, 18 of them below; standard deviation 1.3e-9). The combined spectra, which the fits read, are within 1.9e-13, except the 12 named below.
 
 The other differences are documented in seis's [`PORTING.md`](https://github.com/seisbrain/seis/blob/e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c/crates/seis-source/PORTING.md):
 
