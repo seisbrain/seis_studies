@@ -13,14 +13,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 from case import OUT, PLACE, RADIUS  # noqa: E402
 from figures import THEMES, colour, draw_figure, save_figure  # noqa: E402
 
-NAMES = {"default": "seis, defaults", "single": "seis, each event a template",
+NAMES = {"groups": "seis, groups of similar events", "single": "seis, defaults: each event a template",
          "single 100 close": "and 100 false alarms a day, within 0.5 s", "authors": "the authors' way"}
 
 
 def looks(theme):
     """Colour, marker, line and filling of each way."""
     seis, theirs, open_ = colour("seis", theme), colour("scipy", theme), THEMES[theme]["surface"]
-    return {"default": (seis, "o", ":", seis), "single": (seis, "D", "--", open_), "single 100 close": (seis, "D", "-", seis),
+    return {"groups": (seis, "o", ":", seis), "single": (seis, "D", "--", open_), "single 100 close": (seis, "D", "-", seis),
             "authors": (theirs, "s", "-", theirs)}
 
 
@@ -66,7 +66,7 @@ def curve(d, theme):
         x = d[d.way == way]
         ax.plot(x.false_percent, x.found_percent, line, marker=mark, ms=8, lw=2, color=c, mfc=fill, mec=c, label=NAMES[way])
         for row in x.itertuples():
-            if way in ("default", "single 100 close") and row.level <= 5:
+            if way in ("groups", "single 100 close") and row.level <= 5:
                 ax.annotate(f"{row.level:g}" + (" stations" if row.level == 3 else ""), (row.false_percent, row.found_percent),
                             (6, -16), textcoords="offset points", ha="left", color=t["muted"])
             if way == "authors" and row.level in (9.5, 12, 14, 16):

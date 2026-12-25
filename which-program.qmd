@@ -52,11 +52,11 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 | Triggers, for comparison | 246 | 12 | 0.8 | | |
 | Subspaces (0.5) | 1,537 | 2 | −0.1 | 13\ % | 0.7\ % |
 | Each known event a template (1.0) | 1,805 | 2 | −0.2 | 38\ % | 0.5\ % |
-| The same, more false alarms allowed | 2,060 | 5 | −0.3 | 47\ % | 0.8\ % |
+| The same, more false alarms allowed | 2,060 | 5 | −0.3 | 47\ % | 0.9\ % |
 
 : Swarms: events in five made-up days, where three stations had to agree ([study 23](studies/23-synthetic-swarm/index.qmd#found)). Aftershocks: two days at Borrego Springs, where five had to, and the share found of 2,757 published events; that catalog is not the truth, and the study finds its own count of false events too strict ([study 34](studies/34-borrego-springs-detection/index.qmd)). A subspace is a few waveforms that together describe a group of alike events. {#tbl-detection}
 
-**Make each known event a template (`detect.make_detectors` with `min_cc=1.0`).** With some 40 known events, in the swarms, subspaces (`min_cc=0.5`) found 15\ % fewer. With some 1,000, at Borrego Springs, single templates found 1,291 events and subspaces 415, less than 1\ % of them false. At one station 841 of 1,001 known events fell into one group, whose detector then missed small ones. Nothing in between was tried.
+**Make each known event a template (`detect.make_detectors` with `min_cc=1.0`).** With some 40 known events, in the swarms, subspaces (`min_cc=0.5`) found 15\ % fewer. With some 1,000, at Borrego Springs, single templates found 1,292 events and subspaces 415, less than 1\ % of them false. At one station 841 of 1,001 known events fell into one group, whose detector has to look for all of them at once; that is the likely reason. Nothing in between was tried.
 
 - **Magnitudes** of the new events scattered by 0.06 with subspaces (stated: 0.10) and by 0.11 with single templates (stated: 0.19). In the median they were 0.09 and 0.03 too large (means of the five days).
 - **For b,** how fast the number of events falls with magnitude, use the fuller catalog. In the swarms b was 0.10 off at most with it, and up to 0.85 off with the triggers' events.
