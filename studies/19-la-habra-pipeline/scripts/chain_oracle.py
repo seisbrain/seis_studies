@@ -125,6 +125,11 @@ def compare_octo(ours, theirs, same):
     both = a.merge(b, on="key", suffixes=("_a", "_b"))
     out = dict(seis_events=len(a), oracle_events=len(b), same_picks=len(both),
                seis_assignments=len(ours[1]), oracle_assignments=len(theirs[1]))
+    # The events without a partner: how many picks those of seis and those of PyOcto have, and share.
+    alone = [{x for key in own.key[~own.key.isin(both.key)] for x in key} for own in (a, b)]
+    out["events_without_partner"] = dict(
+        seis=len(a) - len(both), oracle=len(b) - len(both), picks_of_both=len(alone[0] & alone[1]),
+        picks_only_seis=len(alone[0] - alone[1]), picks_only_oracle=len(alone[1] - alone[0]))
     if len(both):
         d = {k: (both[f"{k}_a"] - both[f"{k}_b"]).abs() for k in ("time", "x", "y", "z")}
         out.update(time=float(d["time"].max()), horizontal=float(np.hypot(d["x"], d["y"]).max() * 1000),

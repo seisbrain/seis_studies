@@ -313,7 +313,8 @@ fits_ok = f["within_all"] == f["compared"] and (
 summary["mw_verdict"] = (
     "differs: not explained" if not (spectra_ok and averages_ok and fitted) else "agrees within tolerance" if fits_ok else
     "differs: documented deviation (seis-source PORTING.md difference 7: in every fit outside the tolerance "
-    "SourceSpec's TNC stops at a higher misfit than seis's)" if summary["fits"]["misfit_ratio_max"] <= 1.0 else
+    "SourceSpec's TNC stops at a higher misfit than seis's; the Mw differs through the station Mw of those fits "
+    "and through their uncertainties, which are the weights)" if summary["fits"]["misfit_ratio_max"] <= 1.0 else
     "differs: not explained")
 save("oracle_magnitudes", summary)
 print(json.dumps({k: v for k, v in summary.items() if k != "averages"}, indent=1, default=str))

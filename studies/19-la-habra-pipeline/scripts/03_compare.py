@@ -72,7 +72,28 @@ o = ref.origins.query("preferred")[["event_id", "time", *xyz]].merge(
     ref.magnitudes.query("preferred")[["event_id", "magnitude", "magnitude_type"]]
 )
 o["id"] = o.pop("event_id").str.split("=").str[-1].astype(int)
-o = o[o.id != 37183173].set_index("id")
+# What the fetch brought, and the event left out: a duplicate of the mainshock without picks.
+fetched = json.loads((DATA / "fetch_log.json").read_text())
+DUPLICATE = 37183173
+twin, main_row = (o[o.id == i].iloc[0] for i in (DUPLICATE, MAIN))
+twin_origin = ref.origins[ref.origins.event_id.str.endswith(f"={DUPLICATE}")].iloc[0]
+twin_picks = int(ref.picks.event_id.str.endswith(f"={DUPLICATE}").sum())
+assert twin_picks == 0 and fetched["events"] == len(ref.events) and fetched["picks"] == len(ref.picks)
+relocated_lines = (DATA / "relocated_lahabra.gc").read_text().splitlines()
+relocated_days = [tuple(map(int, line.split()[:3])) for line in relocated_lines]
+(OUT / "inputs.json").write_text(json.dumps(dict(
+    window=fetched["window"], box=fetched["box"], scsn_events=len(ref.events), scsn_picks=len(ref.picks),
+    stations=len(fetched["stations"]), traces=fetched["traces"],
+    relocated_catalog=dict(rows=len(relocated_lines), selected="the box, 28 March to 1 April 2014",
+                           first_day="-".join(f"{x:02d}" for x in min(relocated_days)),
+                           last_day="-".join(f"{x:02d}" for x in max(relocated_days))),
+    left_out=dict(event=DUPLICATE, picks=twin_picks, magnitude=float(twin.magnitude), magnitude_type=twin.magnitude_type,
+                  time=str(twin.time), evaluation_mode=twin_origin.evaluation_mode,
+                  evaluation_status=twin_origin.evaluation_status,
+                  seconds_from_mainshock=float((twin.time - main_row.time).total_seconds()),
+                  km_from_mainshock=gps2dist_azimuth(twin.latitude, twin.longitude, main_row.latitude,
+                                                     main_row.longitude)[0] / 1000)), indent=2) + "\n")
+o = o[o.id != DUPLICATE].set_index("id")
 octo = pd.read_csv(OUT / "octo.csv", parse_dates=["time"]).set_index("event_id")
 links = pd.DataFrame(
     match(o, octo, 3), columns=["id", "event_id", "octo_dt"]
@@ -167,14 +188,33 @@ stats.update(
     after=after,
     scales=[110.92, 92.45],
     main=MAIN,
-    duplicate=37183173,
+    duplicate=DUPLICATE,
 )
 # Picks per Octo event, for the events that match SCSN and the extra ones.
-picks = pd.read_csv(OUT / "assignments.csv").groupby("event_id").size()
+assigned = pd.read_csv(OUT / "assignments.csv")
+picks = assigned.groupby("event_id").size()
 picks = picks.reindex(octo.index).fillna(0)
 matched = picks.index.isin(set(cat.event_id.dropna()))
 stats.update(picks_matched_median=float(picks[matched].median()),
              picks_extra_median=float(picks[~matched].median()))
+# The extra events with an Octo epicentre in SCSN's box; the matched events' largest distance (they are
+# matched by time alone); the relocation's gain event by event; and the events in which fewer than two
+# stations have both phases.
+box, extra = fetched["box"], octo[~matched]
+apart = cat.dropna(subset=["event_id"]).apply(lambda r: gps2dist_azimuth(
+    r.latitude, r.longitude, octo.latitude[r.event_id], octo.longitude[r.event_id])[0] / 1000, axis=1)
+both = assigned.groupby(["event_id", "station"]).phase_hint.nunique().eq(2).groupby("event_id").sum()
+gain = cat.hypo_3d - cat.grow_3d
+stats.update(
+    extra_in_box=int((extra.latitude.between(box["minlatitude"], box["maxlatitude"])
+                      & extra.longitude.between(box["minlongitude"], box["maxlongitude"])).sum()),
+    farthest_match=dict(event=int(apart.idxmax()), octo_km=float(apart.max()), octo_seconds=float(cat.octo_dt[apart.idxmax()]),
+                        hypo_km=float(cat.distance[apart.idxmax()])),
+    farther_than_10_km=int((apart > 10).sum()),
+    median_gain=float(gain.median()), closer=int((gain > 0).sum()),
+    fewer_than_two_stations_with_both_phases={
+        e: dict(time=str(octo.time[e]), stations=int(both[e]), matched=bool(e in set(cat.event_id)))
+        for e in both.index[both < 2]})
 (OUT / "metrics.json").write_text(json.dumps(stats, indent=2))
 scores = []
 

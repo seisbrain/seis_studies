@@ -6,6 +6,13 @@
       "same_picks": 145,
       "seis_assignments": 2992,
       "oracle_assignments": 2997,
+      "events_without_partner": {
+        "seis": 1,
+        "oracle": 1,
+        "picks_of_both": 6,
+        "picks_only_seis": 3,
+        "picks_only_oracle": 8
+      },
       "time": 0.0,
       "horizontal": 0.0,
       "depth": 0.0,
@@ -51,6 +58,13 @@
       "same_picks": 146,
       "seis_assignments": 2997,
       "oracle_assignments": 2997,
+      "events_without_partner": {
+        "seis": 0,
+        "oracle": 0,
+        "picks_of_both": 0,
+        "picks_only_seis": 0,
+        "picks_only_oracle": 0
+      },
       "time": 0.0,
       "horizontal": 0.0,
       "depth": 0.0,
@@ -103,7 +117,35 @@
         "time": 0.049167740000000015,
         "horizontal": 0.0,
         "depth": 0.0
-      }
+      },
+      "limits": {
+        "event count": {
+          "tolerance": 1,
+          "observed": 2,
+          "met": false
+        },
+        "origin time, s": {
+          "tolerance": 1e-06,
+          "observed": 0.354877427,
+          "met": false
+        },
+        "epicentre, m": {
+          "tolerance": 0.001,
+          "observed": 2847.0241930906445,
+          "met": false
+        },
+        "depth, m": {
+          "tolerance": 0.001,
+          "observed": 3125.0,
+          "met": false
+        },
+        "events with the same picks": {
+          "tolerance": 138.7,
+          "observed": 125,
+          "met": false
+        }
+      },
+      "outcome": "0 of 5 limits met"
     },
     "study_with_fine_nodes": {
       "seis_events": 145,
@@ -118,11 +160,40 @@
         "time": 0.006768707499999971,
         "horizontal": 0.0,
         "depth": 0.0
-      }
+      },
+      "limits": {
+        "event count": {
+          "tolerance": 1,
+          "observed": 1,
+          "met": true
+        },
+        "origin time, s": {
+          "tolerance": 1e-06,
+          "observed": 0.272359952,
+          "met": false
+        },
+        "epicentre, m": {
+          "tolerance": 0.001,
+          "observed": 1295.1115012877083,
+          "met": false
+        },
+        "depth, m": {
+          "tolerance": 0.001,
+          "observed": 1562.5,
+          "met": false
+        },
+        "events with the same picks": {
+          "tolerance": 138.7,
+          "observed": 140,
+          "met": true
+        }
+      },
+      "outcome": "2 of 5 limits met"
     },
     "stations": 16,
     "picks": 5178,
-    "time_before": 38.428
+    "time_before": 38.428,
+    "verdict_is_of": "default: the searches on one file of travel times, not the study's own catalog, whose numbers are in study"
   },
   "location": {
     "events": 144,
@@ -363,17 +434,45 @@
       "within_default": 97,
       "within_legacy": 111,
       "within_legacy_double_precision": 143,
-      "within_from_moved_starts": {
+      "traced": {
         "smi:local/seis/octo/event/c5962a5a5205f198": {
           "time": "2014-03-29 04:18:55",
-          "starts": 20,
-          "moved_up_to_m": 0.01,
-          "within": 9
+          "last_iteration": {
+            "seis": [
+              12
+            ],
+            "original": 13
+          },
+          "iterations_compared": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "readings": 19,
+          "differ": [
+            {
+              "iteration": 6,
+              "station": "PLS",
+              "phase": "S",
+              "seis_time": 11.29,
+              "original_time": 11.3,
+              "seis_azimuth": 114.0,
+              "original_azimuth": 114,
+              "seis_time_before_cutting": 11.299999867544729,
+              "from_a_hundredth": 1.3245527163974202e-07
+            }
+          ],
+          "explained": true
         }
       },
       "not_explained": []
     },
-    "verdict": "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in default mode, in legacy mode, or in legacy mode against the original in double precision; 1 only from some of the starts moved by up to 0.01 m)",
+    "verdict": "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in default mode, in legacy mode, or in legacy mode against the original in double precision; 1 is beyond them in all three, and the first thing that differs in it is a travel time next to a hundredth of a second, where both programs cut it)",
     "rebuild_check": {
       "model": "the study's model cut to its top 20 layers",
       "builds": [
@@ -938,6 +1037,91 @@
           }
         },
         "limits_met": 8,
+        "of": 8
+      },
+      "seis, rays to the model's first depth": {
+        "the original against itself": {
+          "median_rotation": 28.20261843964982,
+          "mean_rotation": 35.32539845437395,
+          "probability": 0.0326343779677113,
+          "plane_uncertainty": 1.620607787274454,
+          "grades": 4.076923076923077,
+          "failures": 0.0,
+          "pairs": 39
+        },
+        "seis against itself": {
+          "median_rotation": 28.96540748520514,
+          "mean_rotation": 35.757232115400335,
+          "probability": 0.0313931623931624,
+          "plane_uncertainty": 1.6137226970560306,
+          "grades": 3.9743589743589745,
+          "failures": 0.0,
+          "pairs": 39
+        },
+        "against the original": {
+          "median_rotation": 27.91036815198894,
+          "mean_rotation": 35.427940662206815,
+          "probability": 0.033526851851851856,
+          "plane_uncertainty": 1.624074074074074,
+          "grades": 3.975,
+          "failures": 0.0,
+          "pairs": 40
+        },
+        "bias": {
+          "probability": {
+            "mean": -0.012926851851851875,
+            "standard_error": 0.000933253602519783,
+            "events": 54
+          },
+          "plane_uncertainty": {
+            "mean": 0.10787037037037016,
+            "standard_error": 0.04581810482599286,
+            "events": 54
+          }
+        },
+        "limits": {
+          "median rotation, degrees": {
+            "tolerance": 36.253273049562274,
+            "observed": 27.91036815198894,
+            "met": true
+          },
+          "mean rotation, degrees": {
+            "tolerance": 45.15674806796744,
+            "observed": 35.427940662206815,
+            "met": true
+          },
+          "probability difference": {
+            "tolerance": 0.050792972459639124,
+            "observed": 0.033526851851851856,
+            "met": true
+          },
+          "plane uncertainty difference, degrees": {
+            "tolerance": 2.5257597340930675,
+            "observed": 1.624074074074074,
+            "met": true
+          },
+          "grade disagreements": {
+            "tolerance": 6.076923076923077,
+            "observed": 3.975,
+            "met": true
+          },
+          "failure disagreements": {
+            "tolerance": 1.0,
+            "observed": 0.0,
+            "met": true
+          },
+          "probability bias, standard errors": {
+            "tolerance": 3.0,
+            "observed": 13.851381679052082,
+            "met": false
+          },
+          "plane uncertainty bias, standard errors": {
+            "tolerance": 3.0,
+            "observed": 2.354317595196009,
+            "met": true
+          }
+        },
+        "limits_met": 7,
         "of": 8
       }
     },
@@ -2154,7 +2338,7 @@
         "rank_of_main_angle_among_seis": 23
       }
     },
-    "verdict": "differs: documented deviation (seis-hash PORTING.md deviations 1 to 3: with hash.legacy, which reverts them, every criterion of its Monte-Carlo test is met)",
+    "verdict": "differs: documented deviation (seis-hash PORTING.md deviations 1 to 3 and 29: with hash.legacy, which reverts them together, every criterion of its Monte-Carlo test is met)",
     "seis_one_trial_limits": "seis's tests/oracle_tests/test_hash.py::test_single_trial_matches (the same counts and grades, median rotation below 0.02 degrees) holds for events with at most 500 acceptable mechanisms, where one trial is deterministic; here every event has more"
   },
   "settings": {

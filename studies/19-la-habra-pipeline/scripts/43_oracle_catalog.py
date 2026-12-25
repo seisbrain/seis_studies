@@ -11,7 +11,8 @@
 2. Location: Hypoinverse 1.41 (hyp2000) through seis.test.reference.hypoinverse on seis's Octo events,
    compared as seis's oracle test compares (chain_oracle.compare_locations) on every input as
    Hypoinverse read it (the wrapper's files; the verdict), in seis's default and legacy modes, and
-   beside them the study's own run. The model has 61 layers and the original holds 20, so it is
+   beside them the study's own run. An event beyond the tolerances in every comparison is followed
+   iteration by iteration to the first thing that differs. The model has 61 layers and the original holds 20, so it is
    hyp2000 rebuilt with NLYR=64 (scripts/41_build_hyp2000.sh), checked against the unchanged build on
    the model's top 20 layers.
 3. Relocation: GrowClust (the original Fortran 90) through seis.test.reference.growclust on seis's
@@ -23,10 +24,12 @@
    mechanisms HASH keeps, so even one trial draws a random sample, and the study's 30 trials random
    depths, each program with its own random numbers: 40 runs of each (seis's seeds 0 to 39; the
    original with the events in 40 orders), compared by the eight criteria of seis-hash's own
-   Monte-Carlo test (crates/seis-hash/tests/diff_mc.rs), against the original's own spread.
+   Monte-Carlo test (crates/seis-hash/tests/diff_mc.rs), against the original's own spread; and the
+   deviations undone in two steps: where the rays end, then HASH's three bugs as well.
 
 Writes results/oracle_catalog.json and the per-item tables oracle_octo_events.csv,
-oracle_locations.csv, oracle_arrivals.csv, oracle_growclust.csv, oracle_hash.csv, and the originals' results in the study's formats for
+oracle_locations.csv, oracle_arrivals.csv, oracle_trace.csv, oracle_growclust.csv, oracle_hash.csv,
+and the originals' results in the study's formats for
 scripts/45_oracle_acceptance.py: oracle_octo_origins.csv, oracle_hypo.csv, oracle_grow.csv, oracle_mechanisms.csv.
 """
 
@@ -34,6 +37,7 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -45,6 +49,7 @@ from scipy import stats as scipy_stats
 from obspy.geodetics import gps2dist_azimuth
 import seis
 from seis import core, locate, pick, source
+from seis.core.geo import metres_to_degrees
 import seis.associate.octo as octo
 import seis.locate.growclust as grow
 import seis.locate.hypoinverse as hypo
@@ -155,9 +160,19 @@ for mode, x in association.items():
 # The study's own events: `octo.associate` makes its tables of travel times itself, with nodes 1 km apart;
 # and its events with nodes as far apart as in PyOcto's file.
 fine_nodes = octo.associate(picks, inv, model, **options, settings=dict(delta=stage_octo.DELTA * 1000)).catalog
-association.update(study=co.compare_events(events, stage_octo.catalog(pyocto)),
-                   study_with_fine_nodes=co.compare_events(fine_nodes, stage_octo.catalog(pyocto)), stations=len(stage_octo.stations),
-                   picks=len(picks), time_before=stage_octo.settings["time_before"])
+for name, catalog in (("study", events), ("study_with_fine_nodes", fine_nodes)):
+    x = association[name] = co.compare_events(catalog, stage_octo.catalog(pyocto))
+    n = max(x["seis_events"], x["oracle_events"])
+    x["limits"] = {k: dict(tolerance=t, observed=o, met=bool(o <= t)) for k, t, o in (
+        ("event count", max(1, n // 100), abs(x["seis_events"] - x["oracle_events"])),
+        ("origin time, s", 1e-6, x["largest"]["time"]), ("epicentre, m", 1e-3, x["largest"]["horizontal"]),
+        ("depth, m", 1e-3, x["largest"]["depth"]))}
+    x["limits"]["events with the same picks"] = dict(tolerance=0.95 * n, observed=x["same_picks"],
+                                                     met=bool(x["same_picks"] >= 0.95 * n))
+    x["outcome"] = f"{sum(v['met'] for v in x['limits'].values())} of {len(x['limits'])} limits met"
+association.update(stations=len(stage_octo.stations), picks=len(picks), time_before=stage_octo.settings["time_before"])
+association["verdict_is_of"] = ("default: the searches on one file of travel times, not the study's own catalog, "
+                                "whose numbers are in study")
 # PyOcto's events in the form of the study's octo.csv, for scripts/45_oracle_acceptance.py.
 stage_octo.catalog(pyocto).origins[["event_id", "time", "latitude", "longitude", "depth"]].to_csv(
     OUT / "oracle_octo_origins.csv", index=False)
@@ -166,7 +181,7 @@ pyocto[0].assign(picks=pyocto[1].sort_values("pick_idx").groupby("event_idx").pi
 
 
 # --- 2. Location: Hypoinverse 1.41, rebuilt for 61 layers ---------------------------------------
-def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
+def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None, commands=()):
     """The reference wrapper with `build`'s hyp2000 first on its path and the wrapper's 20-layer check
     raised to 64 for that build."""
     folder = HYP2000 / build
@@ -175,7 +190,8 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
     hypo_formats.MAX_CRH_LAYERS = 20 if build == "nlyr20" else 64
     try:
         assert program_path("hyp2000").resolve().parent == folder.resolve()
-        return ref_hypo.locate(catalog, inv, model if velocity_model is None else velocity_model, workdir=workdir)
+        return ref_hypo.locate(catalog, inv, model if velocity_model is None else velocity_model, workdir=workdir,
+                               commands=commands)
     finally:
         os.environ["SEIS_BIN_DIR"], hypo_formats.MAX_CRH_LAYERS = saved
 
@@ -185,29 +201,112 @@ def hyp2000(catalog, build="nlyr64", velocity_model=None, workdir=None):
 # at the stations, where Hypoinverse has it (chain_oracle.below_stations), the only runs in
 # which both programs have the same input; in the default mode, and in legacy mode, which reverts the
 # documented deviations. An event beyond the tolerances is explained if legacy mode is within them of
-# the original, or of the original compiled in double precision with exact angle constants, or if it is
-# within them of the latter from starts moved by up to a centimetre (from_moved_starts). Beside them the study's own run, on seis's inputs in full: how far the
-# published locations are from the original's.
+# the original, or of the original compiled in double precision with exact angle constants; an event left
+# over is followed step by step in both (trace), and explained only if the first thing that differs is a
+# travel time next to a hundredth of a second. Beside them the study's own run, on seis's inputs in full:
+# how far the published locations are from the original's.
 EVERY = "every input as Hypoinverse read it"
 DOUBLE = f"{EVERY}, legacy, against the original in double precision"
 # Legacy mode and the original cut travel times to 0.01 s, so a time next to a hundredth can fall either way
-# (seis-hypoinverse PORTING.md, "Single precision in the original"). An event left over is located by seis
-# from STARTS starts up to MOVED m away, far less than the files' 0.01 km and 0.01 minute hold.
-STARTS, MOVED = 20, 0.01
+# (seis-hypoinverse PORTING.md, "Single precision in the original"): NEXT_TO s from it.
+NEXT_TO = 1e-3
+FIRST_STOP = 5  # the first iteration that can be the last (Hypoinverse's itrdis and itrres are 4)
+READING = re.compile(r"^ (.{4}).{9}(.{15}).*? ([PS])\s+\d+\.\d+\s+-?\d+\.\d+\s+(\d+\.\d+)\s+0\.00\s+-?\d+\.\d+.\s*(\d+\.\d+)")
 
 
-def from_moved_starts(event):
-    """From how many of the starts seis's legacy mode is within the tolerances of the original in double precision."""
+def original_iterations(catalog):
+    """Every iteration of the double-precision original on one event, from the listing it prints with KPR 6:
+    the origin's second, and per reading the travel time, the azimuth and the weight."""
+    with tempfile.TemporaryDirectory() as wd:
+        end = hyp2000(catalog, build="double", workdir=wd, commands=["KPR 6"])
+        lines = (Path(wd) / "seis.prt").read_text().splitlines()
+    second, rows, number, station = {}, [], 0, ""
+    for line, after in zip(lines, [*lines[1:], ""]):
+        if line.startswith("  I ORIGIN"):
+            number = int(after[:3])
+            second[number] = float(after.split()[1])
+        found = READING.match(line)
+        if found:
+            station = found[1].strip() if found[3] == "P" else station  # an S stands below its station's P
+            if found[3] == "P":
+                azimuth = int(found[2].split()[-2])
+            rows.append(dict(iteration=number, station=station, phase=found[3], original_time=float(found[4]),
+                             original_azimuth=azimuth, original_weight=float(found[5])))
+    assert number > 0 and len(rows) == number * len(catalog.picks)
+    return second, pd.DataFrame(rows), end
+
+
+def readings(result):
+    """The preferred origin of a location of one event, and per reading the calculated travel time, distance
+    (m), azimuth and weight."""
+    o = hypo.origin_table(result).query("preferred").iloc[0]
+    a = result.arrivals[result.arrivals.origin_id == o.resource_id].merge(
+        result.picks[["resource_id", "station", "phase_hint", "time"]], left_on="pick_id", right_on="resource_id")
+    a["seconds"] = (a.time - o.time).dt.total_seconds() - a.time_residual
+    a["metres"] = a.distance / metres_to_degrees(1.0)
+    return o, a.set_index(["station", "phase_hint"])[["seconds", "metres", "azimuth", "time_weight"]]
+
+
+def uncut_time(event, o, station, phase, distance):
+    """A travel time before legacy mode cuts it: from the default mode, which does not cut, started at `o`
+    and held there (steps of a millimetre), with the station moved to legacy's `distance` (legacy mode
+    rounds its coordinates)."""
     catalog, stations, layers = files
-    one, theirs, rng, n = catalog.select(event), double_located.select(event), np.random.default_rng(0), 0
-    for _ in range(STARTS):
-        north, east, down = rng.uniform(-MOVED, MOVED, 3)
-        o = one.origins
-        moved = one.replace(origins=o.assign(latitude=o.latitude + north / 110920, longitude=o.longitude + east / 92450,
-                                             depth=o.depth + down))
-        rows, _ = co.compare_locations(hypo.legacy.locate(moved, stations, layers).catalog, theirs, legacy=True)
-        n += int(rows.within.iloc[0])
-    return n
+    layers, stations = layers.to_frame(), stations.copy()
+    layers["depth_min"] -= layers.depth_min.iloc[0]
+    datum = hypo.origin_table(hypo.locate(event, stations, layers).catalog).depth_datum.iloc[0]
+    layers["depth_min"] -= datum
+    start = event.replace(origins=event.origins.assign(time=o.time, latitude=o.latitude, longitude=o.longitude,
+                                                       depth=o.model_depth - datum))
+    for _ in range(4):
+        held, rows = readings(hypo.locate(start, stations, layers, settings=dict(dxmax=1e-3, dzmax=1e-3, dquit=1e5)).catalog)
+        row, here = rows.loc[(station, phase)], stations.station == station
+        short, angle = distance - row.metres, np.radians(row.azimuth)
+        stations.loc[here, "latitude"] += short * np.cos(angle) / 110920
+        stations.loc[here, "longitude"] += short * np.sin(angle) / 92450
+    assert abs(short) < 0.01 and abs(held.model_depth - o.model_depth) < 0.01
+    return float(row.seconds)
+
+
+def trace(event_id):
+    """The first step at which seis's legacy mode and the double-precision original differ on an event. seis
+    returns only its last iteration, so it is stopped at each one that can be the last, by a looser and
+    looser limit on the change of the RMS (`drqt`), which changes nothing before the stop."""
+    catalog, stations, layers = files
+    one = catalog.select(event_id)
+    second, theirs, end = original_iterations(events.select(event_id))
+    saved = double_located.select(event_id).origins.query("preferred").iloc[0]
+    end = end.origins.query("preferred").iloc[0]
+    assert (end.time, end.latitude, end.longitude, end.depth) == (saved.time, saved.latitude, saved.longitude, saved.depth)
+    tables, origins, last = [], {}, None
+    for limit in np.geomspace(0.3, 0.001, 400):
+        o, rows = readings(hypo.legacy.locate(one, stations, layers, settings=dict(drqt=float(limit), dquit=1e-6)).catalog)
+        if last is not None and o.time == last:
+            continue
+        last, number = o.time, FIRST_STOP + len(origins)
+        origins[number] = o
+        if number not in second:
+            break
+        tables.append(theirs[theirs.iteration == number].merge(rows.reset_index().rename(columns=dict(
+            phase_hint="phase", seconds="seis_time", azimuth="seis_azimuth", time_weight="seis_weight", metres="distance")),
+            on=["station", "phase"], validate="1:1"))
+        assert len(tables[-1]) == len(one.picks) and abs(second[number] - o.time.second - o.time.microsecond / 1e6) < 0.02
+    table = pd.concat(tables).assign(event_id=event_id)
+    table["seis_time"] = table.seis_time.round(2)  # cut to 0.01 s
+    table["differs"] = ((table.seis_time - table.original_time).abs() > 0.005) | (table.seis_azimuth != table.original_azimuth)
+    first = table[table.differs & (table.iteration == table.iteration[table.differs].min())]
+    stopped, _ = readings(hypo.legacy.locate(one, stations, layers).catalog)
+    seis_last = [n for n, o in origins.items() if o.time == stopped.time and o.model_depth == stopped.model_depth]
+    out = dict(last_iteration=dict(seis=seis_last, original=max(second)), iterations_compared=sorted(int(i) for i in table.iteration.unique()), readings=len(one.picks), differ=[])
+    for r in first.itertuples():
+        full = uncut_time(one, origins[r.iteration], r.station, r.phase, r.distance)
+        out["differ"].append(dict(
+            iteration=int(r.iteration), station=r.station, phase=r.phase, seis_time=float(r.seis_time),
+            original_time=r.original_time, seis_azimuth=float(r.seis_azimuth), original_azimuth=int(r.original_azimuth),
+            seis_time_before_cutting=full, from_a_hundredth=abs(full - round(full, 2))))
+    out["explained"] = bool(out["differ"]) and first.iteration.iloc[0] > FIRST_STOP and all(
+        x["seis_azimuth"] == x["original_azimuth"] and x["from_a_hundredth"] <= NEXT_TO for x in out["differ"])
+    return out, table
 
 
 with tempfile.TemporaryDirectory() as wd:
@@ -230,17 +329,21 @@ per_event.append(rows.assign(inputs=EVERY, mode="legacy, against double precisio
 within = {r["mode"].iloc[0] if r["inputs"].iloc[0] == EVERY else "own": set(r.event_id[r.within]) for r in per_event}
 open_events = sorted(set(per_event[0].event_id) - within["default"] - within["legacy"] - within["legacy, against double precision"])
 when = located.origins.query("preferred").set_index("event_id").time.dt.strftime("%Y-%m-%d %H:%M:%S")
-moved = {e: dict(time=when[e], starts=STARTS, moved_up_to_m=MOVED, within=from_moved_starts(e)) for e in open_events}
-open_events = [e for e in open_events if not moved[e]["within"]]
-moved = {e: x for e, x in moved.items() if x["within"]}
+traced = {e: trace(e) for e in open_events}
+if traced:
+    pd.concat([t for _, t in traced.values()]).to_csv(OUT / "oracle_trace.csv", index=False)
+traced = {e: dict(time=when[e], **x) for e, (x, _) in traced.items()}
+open_events = [e for e in open_events if not traced[e]["explained"]]
 location["explained"] = dict(events=len(events.events), within_default=len(within["default"]), within_legacy=len(within["legacy"]),
-                             within_legacy_double_precision=len(within["legacy, against double precision"]), within_from_moved_starts=moved, not_explained=open_events)
+                             within_legacy_double_precision=len(within["legacy, against double precision"]),
+                             traced=traced, not_explained=open_events)
 location["verdict"] = (
     every["verdict"] if not every["verdict"].startswith("differs") else
     f"differs: not explained ({len(open_events)} events beyond the oracle test's tolerances in every comparison)" if open_events else
     "differs: documented deviation (seis-hypoinverse PORTING.md: every event is within the oracle test's tolerances in "
     "default mode, in legacy mode, or in legacy mode against the original in double precision"
-    + (f"; {len(moved)} only from some of the starts moved by up to {MOVED} m)" if moved else ")"))
+    + (f"; {len(traced)} is beyond them in all three, and the first thing that differs in it is a travel time next to a "
+       "hundredth of a second, where both programs cut it)" if traced else ")"))
 # The rebuild changes nothing else: on the model's top 20 layers, the unchanged build (as seis's
 # scripts/build_reference.sh builds it and as 41_ builds it) and the NLYR=64 build write the same archive.
 top20 = seis.LayeredModel(depth_min=z[:20], vp=vp[:20], vs=vp[:20] / 1.73)
@@ -425,11 +528,11 @@ SDR = ["strike_1", "dip_1", "rake_1"]
 LEGACY = "seis, legacy"
 
 
-def solve(focal_mechanisms, **kw):
+def solve(focal_mechanisms, stations=None, **kw):
     """Each solved event's preferred mechanism from seis's `focal_mechanisms`, its legacy one or the reference
     wrapper's, with the mean of its two plane uncertainties, which both write, in whole degrees, into the
     mechanism's comment."""
-    result = focal_mechanisms(velocity_model=model, stations=inv, **kw)
+    result = focal_mechanisms(velocity_model=model, stations=inv if stations is None else stations, **kw)
     table = getattr(result, "catalog", result).focal_mechanisms.query("preferred").set_index("event_id")
     assert table.index.is_unique
     planes = table.comments.str[0].str.extract(r"fault plane uncertainty (\d+) deg; auxiliary plane uncertainty (\d+) deg")
@@ -513,6 +616,12 @@ for trials, n, count in (("one trial", 1, ONE_TRIAL), ("30 trials", YHS["n_trial
         "original": [solve(ref_hash.focal_mechanisms, catalog=reordered(polar, k), **kw) for k in range(count)]}
     for runs_ in hash_runs[trials].values():  # every run drew other numbers
         assert len({x.sort_index().to_csv() for x in runs_}) == count
+# Deviation 29 alone undone: seis's default mode traces the rays to the mean elevation of the stations and
+# uses their elevations for nothing else, so with all at sea level it traces them to the model's first
+# depth, as the original does.
+AT_SEA_LEVEL = "seis, rays to the model's first depth"
+at_sea_level = [solve(hash.focal_mechanisms, core.channel_table(inv).assign(elevation=0.0, depth=0.0), catalog=polar,
+                      seed=k, **settings, n_trials=YHS["n_trials"]) for k in range(REALIZATIONS)]
 one_seis = hash_runs["one trial"]["seis"]
 mc_seis, mc_legacy, mc_oracle = hash_runs["30 trials"].values()
 assert mc_seis[0].reset_index()[MECH].to_csv(index=False) == (OUT / "hash.csv").read_text()  # seed 0: the study's
@@ -539,6 +648,7 @@ mechanisms = dict(events=len(polar.events), solved={trials: {name: sorted({len(x
 for trials, programs in hash_runs.items():
     mechanisms[trials] = {name: monte_carlo(programs[name], programs["original"])
                           for name in ("seis", LEGACY)}
+mechanisms["30 trials"][AT_SEA_LEVEL] = monte_carlo(at_sea_level, mc_oracle)
 
 # The study's mechanism results (scripts/03_compare.py) from each realization of each program: the
 # mainshock's rotation from SCSN's 130/55/165, its grade and polarities; the median rotation of the
@@ -597,8 +707,8 @@ def limits_met(trials, name):
 # mechanisms) is an experiment.
 mechanisms["verdict"] = (
     "agrees within random variation" if limits_met("30 trials", "seis") else
-    "differs: documented deviation (seis-hash PORTING.md deviations 1 to 3: with hash.legacy, which reverts "
-    "them, every criterion of its Monte-Carlo test is met)" if limits_met("30 trials", LEGACY) else
+    "differs: documented deviation (seis-hash PORTING.md deviations 1 to 3 and 29: with hash.legacy, which reverts "
+    "them together, every criterion of its Monte-Carlo test is met)" if limits_met("30 trials", LEGACY) else
     "differs: not explained")
 mechanisms["seis_one_trial_limits"] = "seis's tests/oracle_tests/test_hash.py::test_single_trial_matches " \
     "(the same counts and grades, median rotation below 0.02 degrees) holds for events with at most 500 " \
