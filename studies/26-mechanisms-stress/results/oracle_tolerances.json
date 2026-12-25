@@ -1,0 +1,49 @@
+{
+ "hash, as run": {
+  "allowed": "the limits of oracle_hash_limits.csv",
+  "why": "those of seis's Monte-Carlo test diff_mc.rs",
+  "realizations": 8,
+  "limits": 32,
+  "met": 23,
+  "within": false
+ },
+ "hash, legacy mode": {
+  "allowed": "the limits of oracle_hash_limits.csv",
+  "why": "those of seis's Monte-Carlo test diff_mc.rs",
+  "realizations": 8,
+  "limits": 32,
+  "met": 32,
+  "within": true
+ },
+ "satsi_deviations": {
+  "allowed": 4.0,
+  "why": "standard deviations of seis over the seeds, as in seis's oracle test: the direction of compression, phi and the stated range of S1",
+  "seeds": 20,
+  "seen": 2.64,
+  "within": true
+ },
+ "field_tensor": {
+  "allowed": 1e-06,
+  "why": "of S1 - S3, by a pySATSI with seis's measure of the difference between neighbours, solved to the end",
+  "seen": 6.88e-12,
+  "within": true
+ },
+ "field_tensor_own_measure": {
+  "allowed": null,
+  "why": "pySATSI as it is: another measure of the difference (deviation 14), so no limit was set",
+  "seen": 0.00817,
+  "within": null
+ },
+ "isola_tensor": {
+  "allowed": 0.0001,
+  "why": "of the scalar moment; ISOLA filters in single precision (seis's oracle test)",
+  "seen": 2.786e-05,
+  "within": true
+ },
+ "isola_correlation": {
+  "allowed": 0.0001,
+  "why": "ISOLA writes four decimals (seis's oracle test)",
+  "seen": 0.0009352,
+  "within": false
+ }
+}

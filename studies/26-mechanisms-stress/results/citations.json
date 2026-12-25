@@ -1,0 +1,967 @@
+{
+  "files": [
+    "scripts/00_case.py",
+    "scripts/01_records.py",
+    "scripts/02_baseline.py",
+    "scripts/03_mechanisms.py",
+    "scripts/04_stress.py",
+    "scripts/05_compare.py",
+    "scripts/06_figures.py",
+    "scripts/07_stated_errors.py",
+    "scripts/08_few_or_many.py",
+    "scripts/09_warnings.py",
+    "scripts/10_low_frequencies.py",
+    "scripts/40_oracle_hash.py",
+    "scripts/41_oracle_isola.py",
+    "scripts/42_oracle_satsi.py",
+    "scripts/angles.py",
+    "scripts/case.py",
+    "scripts/figures.py",
+    "scripts/oracles.py",
+    "scripts/pysatsi.py",
+    "scripts/rays.py",
+    "scripts/seis_used.py",
+    "scripts/seismograms.py",
+    "scripts/synthetic.py",
+    "scripts/truth.py",
+    "scripts/user.py"
+  ],
+  "references": [
+    {
+      "key": "seis",
+      "type": "software",
+      "text": "Chambers, D. (2026). seis: Seismology Environment of Integrated Software (version 0.0.1) [Software]. https://github.com/seisbrain/seis",
+      "fields": {
+        "author": "Chambers, Derrick",
+        "title": "{seis}: Seismology Environment of Integrated Software",
+        "year": "2026",
+        "url": "https://github.com/seisbrain/seis",
+        "version": "0.0.1"
+      },
+      "uses": {
+        "seis.core.velocity": [
+          "scripts/01_records.py:31",
+          "scripts/user.py:23"
+        ],
+        "seis.test.reference.hspec96": [
+          "scripts/01_records.py:32",
+          "scripts/10_low_frequencies.py:38"
+        ],
+        "seis.core.velocity.layered_model": [
+          "scripts/01_records.py:39",
+          "scripts/01_records.py:89",
+          "scripts/user.py:48"
+        ],
+        "seis.test.reference.hspec96.compute_arrays": [
+          "scripts/01_records.py:47",
+          "scripts/10_low_frequencies.py:67"
+        ],
+        "seis.greens": [
+          "scripts/07_stated_errors.py:23",
+          "scripts/10_low_frequencies.py:37",
+          "scripts/user.py:22"
+        ],
+        "seis.greens.hspec96.compute": [
+          "scripts/07_stated_errors.py:46"
+        ],
+        "seis.greens.MOMENT_COMPONENTS": [
+          "scripts/07_stated_errors.py:47",
+          "scripts/user.py:97"
+        ],
+        "seis.greens.hspec96": [
+          "scripts/10_low_frequencies.py:123",
+          "scripts/10_low_frequencies.py:127",
+          "scripts/10_low_frequencies.py:130"
+        ],
+        "seis.greens.qseis": [
+          "scripts/10_low_frequencies.py:127"
+        ],
+        "seis.source.hash": [
+          "scripts/40_oracle_hash.py:31",
+          "scripts/user.py:19"
+        ],
+        "seis.source.hash.legacy": [
+          "scripts/40_oracle_hash.py:32"
+        ],
+        "seis.test.reference.hash.focal_mechanisms": [
+          "scripts/40_oracle_hash.py:36",
+          "scripts/40_oracle_hash.py:70",
+          "scripts/40_oracle_hash.py:111"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/40_oracle_hash.py:42",
+          "scripts/user.py:84"
+        ],
+        "seis.source.hash.legacy.focal_mechanisms": [
+          "scripts/40_oracle_hash.py:42"
+        ],
+        "seis.source.isola.core": [
+          "scripts/41_oracle_isola.py:30"
+        ],
+        "seis.test.reference.isola": [
+          "scripts/41_oracle_isola.py:31"
+        ],
+        "seis.source.isola.core._isola": [
+          "scripts/41_oracle_isola.py:39",
+          "scripts/41_oracle_isola.py:55",
+          "scripts/41_oracle_isola.py:59"
+        ],
+        "seis.test.reference.isola.invert": [
+          "scripts/41_oracle_isola.py:74"
+        ],
+        "seis.source.satsi": [
+          "scripts/42_oracle_satsi.py:25",
+          "scripts/user.py:21"
+        ],
+        "seis.source.satsi.stress_field": [
+          "scripts/42_oracle_satsi.py:93",
+          "scripts/user.py:148"
+        ],
+        "seis": [
+          "scripts/seis_used.py:17"
+        ],
+        "seis._seis": [
+          "scripts/seis_used.py:18"
+        ],
+        "seis.__version__": [
+          "scripts/seis_used.py:37"
+        ],
+        "seis._seis.__file__": [
+          "scripts/seis_used.py:37"
+        ],
+        "seis.source.isola": [
+          "scripts/user.py:20"
+        ],
+        "seis.core.EventTables": [
+          "scripts/user.py:23",
+          "scripts/user.py:65"
+        ],
+        "seis.greens.compute_for_pairs": [
+          "scripts/user.py:96"
+        ],
+        "seis.source.isola.moment_tensors": [
+          "scripts/user.py:113"
+        ],
+        "seis.source.satsi.stress_tensor": [
+          "scripts/user.py:137"
+        ]
+      }
+    },
+    {
+      "key": "aki2002",
+      "type": "book",
+      "text": "Aki, K., & Richards, P. G. (2002). Quantitative Seismology (2nd ed.). University Science Books.",
+      "fields": {
+        "author": "Aki, Keiiti and Richards, Paul G.",
+        "title": "Quantitative Seismology",
+        "edition": "2",
+        "publisher": "University Science Books",
+        "address": "Sausalito, CA",
+        "year": "2002"
+      },
+      "uses": {
+        "seis.greens": [
+          "scripts/07_stated_errors.py:23",
+          "scripts/10_low_frequencies.py:37",
+          "scripts/user.py:22"
+        ],
+        "seis.greens.hspec96.compute": [
+          "scripts/07_stated_errors.py:46"
+        ],
+        "seis.greens.MOMENT_COMPONENTS": [
+          "scripts/07_stated_errors.py:47",
+          "scripts/user.py:97"
+        ],
+        "seis.greens.hspec96": [
+          "scripts/10_low_frequencies.py:123",
+          "scripts/10_low_frequencies.py:127",
+          "scripts/10_low_frequencies.py:130"
+        ],
+        "seis.greens.qseis": [
+          "scripts/10_low_frequencies.py:127"
+        ],
+        "seis.greens.compute_for_pairs": [
+          "scripts/user.py:96"
+        ]
+      }
+    },
+    {
+      "key": "minson2008",
+      "type": "article",
+      "text": "Minson, S. E., & Dreger, D. S. (2008). Stable Inversions for Complete Moment Tensors. Geophysical Journal International, 174(2), 585–592. https://doi.org/10.1111/j.1365-246X.2008.03797.x",
+      "fields": {
+        "author": "Minson, Sarah E. and Dreger, Douglas S.",
+        "title": "Stable Inversions for Complete Moment Tensors",
+        "journal": "Geophysical Journal International",
+        "year": "2008",
+        "volume": "174",
+        "number": "2",
+        "pages": "585--592",
+        "doi": "10.1111/j.1365-246X.2008.03797.x"
+      },
+      "uses": {
+        "seis.greens": [
+          "scripts/07_stated_errors.py:23",
+          "scripts/10_low_frequencies.py:37",
+          "scripts/user.py:22"
+        ],
+        "seis.greens.hspec96.compute": [
+          "scripts/07_stated_errors.py:46"
+        ],
+        "seis.greens.MOMENT_COMPONENTS": [
+          "scripts/07_stated_errors.py:47",
+          "scripts/user.py:97"
+        ],
+        "seis.greens.hspec96": [
+          "scripts/10_low_frequencies.py:123",
+          "scripts/10_low_frequencies.py:127",
+          "scripts/10_low_frequencies.py:130"
+        ],
+        "seis.greens.qseis": [
+          "scripts/10_low_frequencies.py:127"
+        ],
+        "seis.greens.compute_for_pairs": [
+          "scripts/user.py:96"
+        ]
+      }
+    },
+    {
+      "key": "herrmann2013cps",
+      "type": "article",
+      "text": "Herrmann, R. B. (2013). Computer Programs in Seismology: An Evolving Tool for Instruction and Research. Seismological Research Letters, 84(6), 1081–1088. https://doi.org/10.1785/0220110096",
+      "fields": {
+        "author": "Herrmann, Robert B.",
+        "title": "Computer Programs in Seismology: An Evolving Tool for Instruction and Research",
+        "journal": "Seismological Research Letters",
+        "year": "2013",
+        "volume": "84",
+        "number": "6",
+        "pages": "1081--1088",
+        "doi": "10.1785/0220110096"
+      },
+      "uses": {
+        "seis.greens.hspec96.compute": [
+          "scripts/07_stated_errors.py:46"
+        ],
+        "seis.greens.hspec96": [
+          "scripts/10_low_frequencies.py:123",
+          "scripts/10_low_frequencies.py:127",
+          "scripts/10_low_frequencies.py:130"
+        ],
+        "seis.greens.compute_for_pairs": [
+          "scripts/user.py:96"
+        ]
+      }
+    },
+    {
+      "key": "bouchon1981",
+      "type": "article",
+      "text": "Bouchon, M. (1981). A Simple Method to Calculate Green's Functions for Elastic Layered Media. Bulletin of the Seismological Society of America, 71(4), 959–971. https://doi.org/10.1785/BSSA0710040959",
+      "fields": {
+        "author": "Bouchon, Michel",
+        "title": "A Simple Method to Calculate {Green's} Functions for Elastic Layered Media",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1981",
+        "volume": "71",
+        "number": "4",
+        "pages": "959--971",
+        "doi": "10.1785/BSSA0710040959"
+      },
+      "uses": {
+        "seis.greens.hspec96.compute": [
+          "scripts/07_stated_errors.py:46"
+        ],
+        "seis.greens.hspec96": [
+          "scripts/10_low_frequencies.py:123",
+          "scripts/10_low_frequencies.py:127",
+          "scripts/10_low_frequencies.py:130"
+        ],
+        "seis.greens.compute_for_pairs": [
+          "scripts/user.py:96"
+        ]
+      }
+    },
+    {
+      "key": "wang1980",
+      "type": "article",
+      "text": "Wang, C.-Y., & Herrmann, R. B. (1980). A Numerical Study of P-, SV-, and SH-Wave Generation in a Plane Layered Medium. Bulletin of the Seismological Society of America, 70(4), 1015–1036. https://doi.org/10.1785/BSSA0700041015",
+      "fields": {
+        "author": "Wang, Chien-Ying and Herrmann, Robert B.",
+        "title": "A Numerical Study of {P}-, {SV}-, and {SH}-Wave Generation in a Plane Layered Medium",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1980",
+        "volume": "70",
+        "number": "4",
+        "pages": "1015--1036",
+        "doi": "10.1785/BSSA0700041015"
+      },
+      "uses": {
+        "seis.greens.hspec96.compute": [
+          "scripts/07_stated_errors.py:46"
+        ],
+        "seis.greens.hspec96": [
+          "scripts/10_low_frequencies.py:123",
+          "scripts/10_low_frequencies.py:127",
+          "scripts/10_low_frequencies.py:130"
+        ],
+        "seis.greens.compute_for_pairs": [
+          "scripts/user.py:96"
+        ]
+      }
+    },
+    {
+      "key": "wang1999",
+      "type": "article",
+      "text": "Wang, R. (1999). A Simple Orthonormalization Method for Stable and Efficient Computation of Green's Functions. Bulletin of the Seismological Society of America, 89(3), 733–741. https://doi.org/10.1785/BSSA0890030733",
+      "fields": {
+        "author": "Wang, Rongjiang",
+        "title": "A Simple Orthonormalization Method for Stable and Efficient Computation of {Green's} Functions",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1999",
+        "volume": "89",
+        "number": "3",
+        "pages": "733--741",
+        "doi": "10.1785/BSSA0890030733"
+      },
+      "uses": {
+        "seis.greens.qseis": [
+          "scripts/10_low_frequencies.py:127"
+        ]
+      }
+    },
+    {
+      "key": "hardebeck2002",
+      "type": "article",
+      "text": "Hardebeck, J. L., & Shearer, P. M. (2002). A New Method for Determining First-Motion Focal Mechanisms. Bulletin of the Seismological Society of America, 92(6), 2264–2276. https://doi.org/10.1785/0120010200",
+      "fields": {
+        "author": "Hardebeck, Jeanne L. and Shearer, Peter M.",
+        "title": "A New Method for Determining First-Motion Focal Mechanisms",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2002",
+        "volume": "92",
+        "number": "6",
+        "pages": "2264--2276",
+        "doi": "10.1785/0120010200"
+      },
+      "uses": {
+        "seis.source.hash": [
+          "scripts/40_oracle_hash.py:31",
+          "scripts/user.py:19"
+        ],
+        "seis.source.hash.legacy": [
+          "scripts/40_oracle_hash.py:32"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/40_oracle_hash.py:42",
+          "scripts/user.py:84"
+        ],
+        "seis.source.hash.legacy.focal_mechanisms": [
+          "scripts/40_oracle_hash.py:42"
+        ]
+      }
+    },
+    {
+      "key": "hardebeck2003",
+      "type": "article",
+      "text": "Hardebeck, J. L., & Shearer, P. M. (2003). Using S/P Amplitude Ratios to Constrain the Focal Mechanisms of Small Earthquakes. Bulletin of the Seismological Society of America, 93(6), 2434–2444. https://doi.org/10.1785/0120020236",
+      "fields": {
+        "author": "Hardebeck, Jeanne L. and Shearer, Peter M.",
+        "title": "Using {S/P} Amplitude Ratios to Constrain the Focal Mechanisms of Small Earthquakes",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "2003",
+        "volume": "93",
+        "number": "6",
+        "pages": "2434--2444",
+        "doi": "10.1785/0120020236"
+      },
+      "uses": {
+        "seis.source.hash": [
+          "scripts/40_oracle_hash.py:31",
+          "scripts/user.py:19"
+        ],
+        "seis.source.hash.legacy": [
+          "scripts/40_oracle_hash.py:32"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/40_oracle_hash.py:42",
+          "scripts/user.py:84"
+        ],
+        "seis.source.hash.legacy.focal_mechanisms": [
+          "scripts/40_oracle_hash.py:42"
+        ]
+      }
+    },
+    {
+      "key": "hardebeck2008hash",
+      "type": "manual",
+      "text": "Hardebeck, J. L., & Shearer, P. M. (2008). HASH: A FORTRAN Program for Computing Earthquake First-Motion Focal Mechanisms, v1.2. User manual distributed with HASH v1.2, dated January 31, 2008.",
+      "fields": {
+        "author": "Hardebeck, Jeanne L. and Shearer, Peter M.",
+        "title": "{HASH}: A {FORTRAN} Program for Computing Earthquake First-Motion Focal Mechanisms, v1.2",
+        "year": "2008",
+        "month": "jan",
+        "note": "User manual distributed with HASH v1.2, dated January 31, 2008"
+      },
+      "uses": {
+        "seis.source.hash": [
+          "scripts/40_oracle_hash.py:31",
+          "scripts/user.py:19"
+        ],
+        "seis.source.hash.legacy": [
+          "scripts/40_oracle_hash.py:32"
+        ],
+        "seis.source.hash.focal_mechanisms": [
+          "scripts/40_oracle_hash.py:42",
+          "scripts/user.py:84"
+        ],
+        "seis.source.hash.legacy.focal_mechanisms": [
+          "scripts/40_oracle_hash.py:42"
+        ]
+      }
+    },
+    {
+      "key": "sokos2008",
+      "type": "article",
+      "text": "Sokos, E. N., & Zahradník, J. (2008). ISOLA a Fortran Code and a Matlab GUI to Perform Multiple-Point Source Inversion of Seismic Data. Computers & Geosciences, 34(8), 967–977. https://doi.org/10.1016/j.cageo.2007.07.005",
+      "fields": {
+        "author": "Sokos, Efthimios N. and Zahradník, Jiří",
+        "title": "{ISOLA} a {Fortran} Code and a {Matlab} {GUI} to Perform Multiple-Point Source Inversion of Seismic Data",
+        "journal": "Computers \\& Geosciences",
+        "year": "2008",
+        "volume": "34",
+        "number": "8",
+        "pages": "967--977",
+        "doi": "10.1016/j.cageo.2007.07.005"
+      },
+      "uses": {
+        "seis.source.isola.core": [
+          "scripts/41_oracle_isola.py:30"
+        ],
+        "seis.source.isola.core._isola": [
+          "scripts/41_oracle_isola.py:39",
+          "scripts/41_oracle_isola.py:55",
+          "scripts/41_oracle_isola.py:59"
+        ],
+        "seis.source.isola": [
+          "scripts/user.py:20"
+        ],
+        "seis.source.isola.moment_tensors": [
+          "scripts/user.py:113"
+        ]
+      }
+    },
+    {
+      "key": "sokos2013",
+      "type": "article",
+      "text": "Sokos, E., & Zahradník, J. (2013). Evaluating Centroid-Moment-Tensor Uncertainty in the New Version of ISOLA Software. Seismological Research Letters, 84(4), 656–665. https://doi.org/10.1785/0220130002",
+      "fields": {
+        "author": "Sokos, Efthimios and Zahradník, Jiří",
+        "title": "Evaluating Centroid-Moment-Tensor Uncertainty in the New Version of {ISOLA} Software",
+        "journal": "Seismological Research Letters",
+        "year": "2013",
+        "volume": "84",
+        "number": "4",
+        "pages": "656--665",
+        "doi": "10.1785/0220130002"
+      },
+      "uses": {
+        "seis.source.isola.core": [
+          "scripts/41_oracle_isola.py:30"
+        ],
+        "seis.source.isola.core._isola": [
+          "scripts/41_oracle_isola.py:39",
+          "scripts/41_oracle_isola.py:55",
+          "scripts/41_oracle_isola.py:59"
+        ],
+        "seis.source.isola": [
+          "scripts/user.py:20"
+        ],
+        "seis.source.isola.moment_tensors": [
+          "scripts/user.py:113"
+        ]
+      }
+    },
+    {
+      "key": "zahradnik2018isola",
+      "type": "incollection",
+      "text": "Zahradník, J., & Sokos, E. (2018). ISOLA Code for Multiple-Point Source Modeling—Review. In D'Amico, S. (Ed.), Moment Tensor Solutions: A Useful Tool for Seismotectonics (pp. 1–28). Springer. https://doi.org/10.1007/978-3-319-77359-9_1",
+      "fields": {
+        "author": "Zahradník, Jiří and Sokos, Efthimios",
+        "title": "{ISOLA} Code for Multiple-Point Source Modeling---Review",
+        "booktitle": "Moment Tensor Solutions: A Useful Tool for Seismotectonics",
+        "editor": "D'Amico, Sebastiano",
+        "series": "Springer Natural Hazards",
+        "publisher": "Springer",
+        "address": "Cham",
+        "year": "2018",
+        "pages": "1--28",
+        "doi": "10.1007/978-3-319-77359-9_1"
+      },
+      "uses": {
+        "seis.source.isola.core": [
+          "scripts/41_oracle_isola.py:30"
+        ],
+        "seis.source.isola.core._isola": [
+          "scripts/41_oracle_isola.py:39",
+          "scripts/41_oracle_isola.py:55",
+          "scripts/41_oracle_isola.py:59"
+        ],
+        "seis.source.isola": [
+          "scripts/user.py:20"
+        ],
+        "seis.source.isola.moment_tensors": [
+          "scripts/user.py:113"
+        ]
+      }
+    },
+    {
+      "key": "zahradnik2025isola2024",
+      "type": "article",
+      "text": "Zahradník, J., & Sokos, E. (2025). ISOLA2024: Assessing and Understanding Uncertainties of Full Moment Tensors. Seismological Research Letters, 96(4), 2647–2659. https://doi.org/10.1785/0220240420",
+      "fields": {
+        "author": "Zahradník, Jiří and Sokos, Efthimios",
+        "title": "{ISOLA2024}: Assessing and Understanding Uncertainties of Full Moment Tensors",
+        "journal": "Seismological Research Letters",
+        "year": "2025",
+        "volume": "96",
+        "number": "4",
+        "pages": "2647--2659",
+        "doi": "10.1785/0220240420"
+      },
+      "uses": {
+        "seis.source.isola.core": [
+          "scripts/41_oracle_isola.py:30"
+        ],
+        "seis.source.isola.core._isola": [
+          "scripts/41_oracle_isola.py:39",
+          "scripts/41_oracle_isola.py:55",
+          "scripts/41_oracle_isola.py:59"
+        ],
+        "seis.source.isola": [
+          "scripts/user.py:20"
+        ],
+        "seis.source.isola.moment_tensors": [
+          "scripts/user.py:113"
+        ]
+      }
+    },
+    {
+      "key": "zahradnik2026baboo",
+      "type": "article",
+      "text": "Zahradník, J., Sokos, E., & Turhan, F. (2026). ISOLA-BaBoo, a Code for Full Moment Tensor Inversion with Uncertainty Estimation; Application to the 2025 Anydros Earthquakes. Seismica, 5(1). https://doi.org/10.26443/seismica.v5i1.2135",
+      "fields": {
+        "author": "Zahradník, Jiří and Sokos, Efthimios and Turhan, Fatih",
+        "title": "{ISOLA-BaBoo}, a Code for Full Moment Tensor Inversion with Uncertainty Estimation; Application to the 2025 {Anydros} Earthquakes",
+        "journal": "Seismica",
+        "year": "2026",
+        "volume": "5",
+        "number": "1",
+        "doi": "10.26443/seismica.v5i1.2135"
+      },
+      "uses": {
+        "seis.source.isola.core": [
+          "scripts/41_oracle_isola.py:30"
+        ],
+        "seis.source.isola.core._isola": [
+          "scripts/41_oracle_isola.py:39",
+          "scripts/41_oracle_isola.py:55",
+          "scripts/41_oracle_isola.py:59"
+        ],
+        "seis.source.isola": [
+          "scripts/user.py:20"
+        ],
+        "seis.source.isola.moment_tensors": [
+          "scripts/user.py:113"
+        ]
+      }
+    },
+    {
+      "key": "zahradnik2025isolababoo",
+      "type": "software",
+      "text": "Zahradník, J., & Sokos, E. (2025). ISOLA-BaBoo Codes and Data of Two 2025 Anydros Earthquake Examples (version 2024) [Software]. https://doi.org/10.5281/zenodo.16745285 https://doi.org/10.5281/zenodo.16745285",
+      "fields": {
+        "author": "Zahradník, Jiří and Sokos, Efthimios",
+        "title": "{ISOLA-BaBoo} Codes and Data of Two 2025 {Anydros} Earthquake Examples",
+        "year": "2025",
+        "version": "2024",
+        "doi": "10.5281/zenodo.16745285",
+        "url": "https://doi.org/10.5281/zenodo.16745285"
+      },
+      "uses": {
+        "seis.source.isola.core": [
+          "scripts/41_oracle_isola.py:30"
+        ],
+        "seis.source.isola.core._isola": [
+          "scripts/41_oracle_isola.py:39",
+          "scripts/41_oracle_isola.py:55",
+          "scripts/41_oracle_isola.py:59"
+        ],
+        "seis.source.isola": [
+          "scripts/user.py:20"
+        ],
+        "seis.source.isola.moment_tensors": [
+          "scripts/user.py:113"
+        ]
+      }
+    },
+    {
+      "key": "vackar2017",
+      "type": "article",
+      "text": "Vackář, J., Burjánek, J., Gallovič, F., Zahradník, J., & Clinton, J. (2017). Bayesian ISOLA: New Tool for Automated Centroid Moment Tensor Inversion. Geophysical Journal International, 210(2), 693–705. https://doi.org/10.1093/gji/ggx158",
+      "fields": {
+        "author": "Vackář, Jiří and Burjánek, Jan and Gallovič, František and Zahradník, Jiří and Clinton, John",
+        "title": "Bayesian {ISOLA}: New Tool for Automated Centroid Moment Tensor Inversion",
+        "journal": "Geophysical Journal International",
+        "year": "2017",
+        "volume": "210",
+        "number": "2",
+        "pages": "693--705",
+        "doi": "10.1093/gji/ggx158"
+      },
+      "uses": {
+        "seis.source.isola.core": [
+          "scripts/41_oracle_isola.py:30"
+        ],
+        "seis.source.isola.core._isola": [
+          "scripts/41_oracle_isola.py:39",
+          "scripts/41_oracle_isola.py:55",
+          "scripts/41_oracle_isola.py:59"
+        ],
+        "seis.source.isola": [
+          "scripts/user.py:20"
+        ],
+        "seis.source.isola.moment_tensors": [
+          "scripts/user.py:113"
+        ]
+      }
+    },
+    {
+      "key": "michael1984",
+      "type": "article",
+      "text": "Michael, A. J. (1984). Determination of Stress from Slip Data: Faults and Folds. Journal of Geophysical Research: Solid Earth, 89(B13), 11517–11526. https://doi.org/10.1029/JB089iB13p11517",
+      "fields": {
+        "author": "Michael, Andrew J.",
+        "title": "Determination of Stress from Slip Data: Faults and Folds",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1984",
+        "volume": "89",
+        "number": "B13",
+        "pages": "11517--11526",
+        "doi": "10.1029/JB089iB13p11517"
+      },
+      "uses": {
+        "seis.source.satsi": [
+          "scripts/42_oracle_satsi.py:25",
+          "scripts/user.py:21"
+        ],
+        "seis.source.satsi.stress_field": [
+          "scripts/42_oracle_satsi.py:93",
+          "scripts/user.py:148"
+        ],
+        "seis.source.satsi.stress_tensor": [
+          "scripts/user.py:137"
+        ]
+      }
+    },
+    {
+      "key": "michael1987",
+      "type": "article",
+      "text": "Michael, A. J. (1987). Use of Focal Mechanisms to Determine Stress: A Control Study. Journal of Geophysical Research: Solid Earth, 92(B1), 357–368. https://doi.org/10.1029/JB092iB01p00357",
+      "fields": {
+        "author": "Michael, Andrew Jay",
+        "title": "Use of Focal Mechanisms to Determine Stress: A Control Study",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "1987",
+        "volume": "92",
+        "number": "B1",
+        "pages": "357--368",
+        "doi": "10.1029/JB092iB01p00357"
+      },
+      "uses": {
+        "seis.source.satsi": [
+          "scripts/42_oracle_satsi.py:25",
+          "scripts/user.py:21"
+        ],
+        "seis.source.satsi.stress_field": [
+          "scripts/42_oracle_satsi.py:93",
+          "scripts/user.py:148"
+        ],
+        "seis.source.satsi.stress_tensor": [
+          "scripts/user.py:137"
+        ]
+      }
+    },
+    {
+      "key": "hardebeck2006",
+      "type": "article",
+      "text": "Hardebeck, J. L., & Michael, A. J. (2006). Damped Regional-Scale Stress Inversions: Methodology and Examples for Southern California and the Coalinga Aftershock Sequence. Journal of Geophysical Research: Solid Earth, 111(B11), B11310. https://doi.org/10.1029/2005JB004144",
+      "fields": {
+        "author": "Hardebeck, Jeanne L. and Michael, Andrew J.",
+        "title": "Damped Regional-Scale Stress Inversions: Methodology and Examples for Southern {California} and the {Coalinga} Aftershock Sequence",
+        "journal": "Journal of Geophysical Research: Solid Earth",
+        "year": "2006",
+        "volume": "111",
+        "number": "B11",
+        "pages": "B11310",
+        "doi": "10.1029/2005JB004144"
+      },
+      "uses": {
+        "seis.source.satsi": [
+          "scripts/42_oracle_satsi.py:25",
+          "scripts/user.py:21"
+        ],
+        "seis.source.satsi.stress_field": [
+          "scripts/42_oracle_satsi.py:93",
+          "scripts/user.py:148"
+        ],
+        "seis.source.satsi.stress_tensor": [
+          "scripts/user.py:137"
+        ]
+      }
+    },
+    {
+      "key": "skoumal2026pysatsi",
+      "type": "article",
+      "text": "Skoumal, R. J., Hardebeck, J. L., & Michael, A. J. (2026). pySATSI: A Python Package for Computing Focal Mechanism Stress Inversions. Seismological Research Letters, 97(4), 2735–2746. https://doi.org/10.1785/0220250182",
+      "fields": {
+        "author": "Skoumal, Robert J. and Hardebeck, Jeanne L. and Michael, Andrew J.",
+        "title": "{pySATSI}: A {Python} Package for Computing Focal Mechanism Stress Inversions",
+        "journal": "Seismological Research Letters",
+        "year": "2026",
+        "volume": "97",
+        "number": "4",
+        "pages": "2735--2746",
+        "doi": "10.1785/0220250182"
+      },
+      "uses": {
+        "seis.source.satsi": [
+          "scripts/42_oracle_satsi.py:25",
+          "scripts/user.py:21"
+        ],
+        "seis.source.satsi.stress_field": [
+          "scripts/42_oracle_satsi.py:93",
+          "scripts/user.py:148"
+        ],
+        "seis.source.satsi.stress_tensor": [
+          "scripts/user.py:137"
+        ]
+      }
+    },
+    {
+      "key": "vavrycuk2014",
+      "type": "article",
+      "text": "Vavryčuk, V. (2014). Iterative Joint Inversion for Stress and Fault Orientations from Focal Mechanisms. Geophysical Journal International, 199(1), 69–77. https://doi.org/10.1093/gji/ggu224",
+      "fields": {
+        "author": "Vavryčuk, Václav",
+        "title": "Iterative Joint Inversion for Stress and Fault Orientations from Focal Mechanisms",
+        "journal": "Geophysical Journal International",
+        "year": "2014",
+        "volume": "199",
+        "number": "1",
+        "pages": "69--77",
+        "doi": "10.1093/gji/ggu224"
+      },
+      "uses": {
+        "seis.source.satsi": [
+          "scripts/42_oracle_satsi.py:25",
+          "scripts/user.py:21"
+        ],
+        "seis.source.satsi.stress_field": [
+          "scripts/42_oracle_satsi.py:93",
+          "scripts/user.py:148"
+        ],
+        "seis.source.satsi.stress_tensor": [
+          "scripts/user.py:137"
+        ]
+      }
+    },
+    {
+      "key": "lund2007",
+      "type": "article",
+      "text": "Lund, B., & Townend, J. (2007). Calculating Horizontal Stress Orientations with Full or Partial Knowledge of the Tectonic Stress Tensor. Geophysical Journal International, 170(3), 1328–1335. https://doi.org/10.1111/j.1365-246X.2007.03468.x",
+      "fields": {
+        "author": "Lund, Bj{\\\"o}rn and Townend, John",
+        "title": "Calculating Horizontal Stress Orientations with Full or Partial Knowledge of the Tectonic Stress Tensor",
+        "journal": "Geophysical Journal International",
+        "year": "2007",
+        "volume": "170",
+        "number": "3",
+        "pages": "1328--1335",
+        "doi": "10.1111/j.1365-246X.2007.03468.x"
+      },
+      "uses": {
+        "seis.source.satsi": [
+          "scripts/42_oracle_satsi.py:25",
+          "scripts/user.py:21"
+        ],
+        "seis.source.satsi.stress_field": [
+          "scripts/42_oracle_satsi.py:93",
+          "scripts/user.py:148"
+        ],
+        "seis.source.satsi.stress_tensor": [
+          "scripts/user.py:137"
+        ]
+      }
+    },
+    {
+      "key": "wahba1983",
+      "type": "article",
+      "text": "Wahba, G. (1983). Bayesian ``Confidence Intervals'' for the Cross-Validated Smoothing Spline. Journal of the Royal Statistical Society: Series B (Methodological), 45(1), 133–150. https://doi.org/10.1111/j.2517-6161.1983.tb01239.x",
+      "fields": {
+        "author": "Wahba, Grace",
+        "title": "{Bayesian} ``Confidence Intervals'' for the Cross-Validated Smoothing Spline",
+        "journal": "Journal of the Royal Statistical Society: Series B (Methodological)",
+        "year": "1983",
+        "volume": "45",
+        "number": "1",
+        "pages": "133--150",
+        "doi": "10.1111/j.2517-6161.1983.tb01239.x"
+      },
+      "uses": {
+        "seis.source.satsi": [
+          "scripts/42_oracle_satsi.py:25",
+          "scripts/user.py:21"
+        ],
+        "seis.source.satsi.stress_field": [
+          "scripts/42_oracle_satsi.py:93",
+          "scripts/user.py:148"
+        ],
+        "seis.source.satsi.stress_tensor": [
+          "scripts/user.py:137"
+        ]
+      }
+    },
+    {
+      "key": "beyreuther2010",
+      "type": "article",
+      "text": "Beyreuther, M., Barsch, R., Krischer, L., Megies, T., Behr, Y., & Wassermann, J. (2010). ObsPy: A Python Toolbox for Seismology. Seismological Research Letters, 81(3), 530–533. https://doi.org/10.1785/gssrl.81.3.530",
+      "fields": {
+        "author": "Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Megies, Tobias and Behr, Yannik and Wassermann, Joachim",
+        "title": "{ObsPy}: A {Python} Toolbox for Seismology",
+        "journal": "Seismological Research Letters",
+        "year": "2010",
+        "volume": "81",
+        "number": "3",
+        "pages": "530--533",
+        "doi": "10.1785/gssrl.81.3.530"
+      },
+      "uses": {
+        "obspy.signal.spectral_estimation.get_nhnm": [
+          "scripts/case.py:119",
+          "scripts/case.py:123"
+        ],
+        "obspy.signal.spectral_estimation.get_nlnm": [
+          "scripts/case.py:119",
+          "scripts/case.py:123"
+        ],
+        "obspy": [
+          "scripts/user.py:14"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/user.py:103"
+        ],
+        "obspy.Stream": [
+          "scripts/user.py:104"
+        ],
+        "obspy.Trace": [
+          "scripts/user.py:104"
+        ]
+      }
+    },
+    {
+      "key": "megies2011",
+      "type": "article",
+      "text": "Megies, T., Beyreuther, M., Barsch, R., Krischer, L., & Wassermann, J. (2011). ObsPy – What Can It Do for Data Centers and Observatories? Annals of Geophysics, 54(1), 47–58. https://doi.org/10.4401/ag-4838",
+      "fields": {
+        "author": "Megies, Tobias and Beyreuther, Moritz and Barsch, Robert and Krischer, Lion and Wassermann, Joachim",
+        "title": "{ObsPy} -- What Can It Do for Data Centers and Observatories?",
+        "journal": "Annals of Geophysics",
+        "year": "2011",
+        "volume": "54",
+        "number": "1",
+        "pages": "47--58",
+        "doi": "10.4401/ag-4838"
+      },
+      "uses": {
+        "obspy.signal.spectral_estimation.get_nhnm": [
+          "scripts/case.py:119",
+          "scripts/case.py:123"
+        ],
+        "obspy.signal.spectral_estimation.get_nlnm": [
+          "scripts/case.py:119",
+          "scripts/case.py:123"
+        ],
+        "obspy": [
+          "scripts/user.py:14"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/user.py:103"
+        ],
+        "obspy.Stream": [
+          "scripts/user.py:104"
+        ],
+        "obspy.Trace": [
+          "scripts/user.py:104"
+        ]
+      }
+    },
+    {
+      "key": "krischer2015",
+      "type": "article",
+      "text": "Krischer, L., Megies, T., Barsch, R., Beyreuther, M., Lecocq, T., Caudron, C., & Wassermann, J. (2015). ObsPy: a bridge for seismology into the scientific Python ecosystem. Computational Science & Discovery, 8(1), 014003. https://doi.org/10.1088/1749-4699/8/1/014003",
+      "fields": {
+        "author": "Krischer, Lion and Megies, Tobias and Barsch, Robert and Beyreuther, Moritz and Lecocq, Thomas and Caudron, Corentin and Wassermann, Joachim",
+        "title": "{ObsPy}: a bridge for seismology into the scientific {Python} ecosystem",
+        "journal": "Computational Science \\& Discovery",
+        "volume": "8",
+        "number": "1",
+        "pages": "014003",
+        "year": "2015",
+        "doi": "10.1088/1749-4699/8/1/014003"
+      },
+      "uses": {
+        "obspy.signal.spectral_estimation.get_nhnm": [
+          "scripts/case.py:119",
+          "scripts/case.py:123"
+        ],
+        "obspy.signal.spectral_estimation.get_nlnm": [
+          "scripts/case.py:119",
+          "scripts/case.py:123"
+        ],
+        "obspy": [
+          "scripts/user.py:14"
+        ],
+        "obspy.UTCDateTime": [
+          "scripts/user.py:103"
+        ],
+        "obspy.Stream": [
+          "scripts/user.py:104"
+        ],
+        "obspy.Trace": [
+          "scripts/user.py:104"
+        ]
+      }
+    },
+    {
+      "key": "kikuchi1991",
+      "type": "article",
+      "text": "Kikuchi, M., & Kanamori, H. (1991). Inversion of Complex Body Waves—III. Bulletin of the Seismological Society of America, 81(6), 2335–2350. https://doi.org/10.1785/BSSA0810062335",
+      "fields": {
+        "author": "Kikuchi, Masayuki and Kanamori, Hiroo",
+        "title": "Inversion of Complex Body Waves---{III}",
+        "journal": "Bulletin of the Seismological Society of America",
+        "year": "1991",
+        "volume": "81",
+        "number": "6",
+        "pages": "2335--2350",
+        "doi": "10.1785/BSSA0810062335"
+      },
+      "uses": {
+        "seis.source.isola.moment_tensors": [
+          "scripts/user.py:113"
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

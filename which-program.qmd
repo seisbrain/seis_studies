@@ -18,8 +18,8 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 | [Detection](#detection) | each known event a template; subspaces for some 20 known events do as well | made-up and real records |
 | [Location](#location) | with layers either Hypoinverse or NonLinLoc; only NonLinLoc takes a 3D model | made-up picks |
 | [Relocation](#relocation) | HypoDD or GrowClust, with delays from correlation | made-up picks and delays |
-| [Mechanisms and moment tensors](#mechanisms) | HASH for first motions, ISOLA for waveforms: not compared yet | real data; ISOLA on made-up events too |
-| [Stress](#stress) | SATSI: not tested yet | |
+| [Mechanisms and moment tensors](#mechanisms) | HASH for first motions, with S/P ratios; ISOLA for clear records of larger events | made-up and real data |
+| [Stress](#stress) | SATSI, for the direction of the largest horizontal compression, not for `phi` | made-up mechanisms |
 | [Magnitudes, corner frequencies](#magnitudes) | ML or Mw from Mw 2 on; Mw where few stations see the event; stress drops only for larger ones | made-up records |
 | [Velocity changes](#dvv) | on whitened noise stretching, with MWCS as the check; on real records none is shown to be better | made-up and real records |
 | [Surface waves](#surface) | shots and a day of noise together, on a line; on soil, measured P velocities too | made-up and real records |
@@ -103,7 +103,7 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 ## Focal mechanisms and moment tensors {#mechanisms}
 
-[ISOLA](https://seisbrain.github.io/seis/user-guide/isola.html) has one study, on telling a mine collapse from an earthquake (below the table). For HASH no made-up test is published yet, but there is the angle to the network's mechanisms:
+With [made-up earthquakes](studies/26-mechanisms-stress/index.qmd) and 12 stations, half of the mechanisms are within 32° of the truth with HASH from polarities, 17° with S/P ratios too, and 2.4° with [ISOLA](https://seisbrain.github.io/seis/user-guide/isola.html), which had the larger events only. HASH found a mechanism for 40 to 43 % of the events, ISOLA for all of its own. Another study is on telling a mine collapse from an earthquake with ISOLA (below the table). On real data there is, for HASH, the angle to the network's mechanisms:
 
 | First motions | Events compared | Median angle to the network's |
 |---|---|---|
@@ -113,13 +113,13 @@ Most numbers here come from the studies tagged Synthetic, whose made-up earthqua
 
 : HASH on real data. The network's mechanisms are not the truth: it grades those of Borrego Springs A or B and those of La Habra B or C. The automatic first motions are those of `pick.polarity`, at Borrego Springs with `pick_uncertainty=0.01`. At La Habra the events had only 9 to 14 first motions and lie a median 13 km below the network's depths; seis itself graded four of the six D, its worst grade. {#tbl-mechanisms}
 
-**Take HASH (`hash.focal_mechanisms`) when you have first motions at many stations around the event, and ISOLA (`isola.moment_tensors`) when you have clear records of a larger one.** This follows from the data each needs, not from a comparison. At [Green River](studies/02-green-river-wyoming/index.qmd), where all rays left in a narrow ring, polarities could not tell a mine collapse from normal slip.
+**Take HASH (`hash.focal_mechanisms`) when you have first motions at many stations around the event, and ISOLA (`isola.moment_tensors`) when you have clear records of a larger one.** This follows from the data each needs; the made-up test gave the two different data and is no contest between them. At [Green River](studies/02-green-river-wyoming/index.qmd), where all rays left in a narrow ring, polarities could not tell a mine collapse from normal slip.
 
 - **Collapse or earthquake? Run ISOLA with `mode="full"` too;** its default can't show a collapse. A fit many points better than the default's is strong evidence for one: of made-up events with an error on each path, none of 200 earthquakes gained more than 5 points, but only 4 of 100 collapses did. The change of volume is a hint: *k* below −0.25 found 96 of the collapses, but took 36 of the earthquakes for one ([study 33](studies/33-crandall-canyon-moment-tensor/index.qmd)).
 
 ## Stress {#stress}
 
-[SATSI](https://seisbrain.github.io/seis/user-guide/satsi.html) is the only program in seis for this: `satsi.stress_tensor` for one group of mechanisms, `satsi.stress_field` for many. No study is published yet.
+[SATSI](https://seisbrain.github.io/seis/user-guide/satsi.html) is the only program in seis for this: `satsi.stress_tensor` for one group of mechanisms, `satsi.stress_field` for many. In [one made-up case](studies/26-mechanisms-stress/index.qmd) the direction of the largest horizontal compression was right to 3° (median) even from HASH's poorest mechanisms, but `phi`, the relative size of S2, came out at 0.87 in place of 0.5 from the true ones.
 
 ## Magnitudes and corner frequencies {#magnitudes}
 
