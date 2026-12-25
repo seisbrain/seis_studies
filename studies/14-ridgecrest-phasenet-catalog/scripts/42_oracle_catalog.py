@@ -413,7 +413,29 @@ chain_picks = pd.read_csv(OUT / "oracle_picks.csv", keep_default_na=False, parse
 chain_picks["channel"] = ""
 chain_picks = chain_picks.sort_values("time", kind="stable", ignore_index=True)
 chain_events, chain_assignments, _ = run_pyocto(chain_picks)
-chain = run_hyp2000(oracle_catalog(chain_picks, chain_events, chain_assignments))
+
+
+def phase_file(workdir):
+    """The events of the phase file hyp2000 read: the header, and the readings without the channel."""
+    out = []
+    for line in (Path(workdir) / "seis.phs").read_text().splitlines():
+        if line[:1].isdigit():
+            out.append((line, []))
+        elif line[:1].isalpha():
+            out[-1][1].append(line[:9] + line[13:])
+    return out
+
+
+with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as again:
+    chain = run_hyp2000(oracle_catalog(chain_picks, chain_events, chain_assignments), workdir=tmp)
+    run_hyp2000(events, workdir=again)  # the run of section 2: the same readings in another order
+    ours, theirs = phase_file(again), phase_file(tmp)
+    apart = np.abs(np.subtract(*(hypo.io.read_archive(Path(d) / "seis.arc")["header_depth"] for d in (again, tmp))))
+reading_order = dict(
+    events=len(theirs), same_headers=sum(a[0] == b[0] for a, b in zip(ours, theirs, strict=True)),
+    same_readings=sum(sorted(a[1]) == sorted(b[1]) for a, b in zip(ours, theirs, strict=True)),
+    same_order=sum(a[1] == b[1] for a, b in zip(ours, theirs, strict=True)),
+    other_depths=int((apart > 0).sum()), largest_depth_difference_m=float(apart.max()))
 chain_origins = pd.DataFrame([dict(time=pd.Timestamp(o.time.ns), latitude=o.latitude, longitude=o.longitude,
                                    depth=o.depth, method=str(o.method_id))
                               for o in (e.preferred_origin() for e in chain)])
@@ -492,7 +514,7 @@ def scores(catalog):
 seis_catalog = pd.read_csv(OUT / "catalog.csv", parse_dates=["time"])
 summary = json.loads((OUT / "summary.json").read_text())
 chain_scores = dict(seis=scores(seis_catalog), oracles=scores(chain_catalog),
-                    oracle_events=len(chain_events), oracle_hypoinverse_located=int(
+                    oracle_events=len(chain_events), reading_order=reading_order, oracle_hypoinverse_located=int(
                         chain_origins.method.str.contains("hypoinverse").sum()))
 for k in ("local", "six_minutes", "above_sea_level", "within_radius"):
     assert chain_scores["seis"][k] == summary[k], k
