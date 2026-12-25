@@ -13,7 +13,8 @@ earlier scripts, and writes results/report_checks.json:
 - GrowClust depths of the northern cluster, HypoDD minus GrowClust depths;
 - the HASH mechanisms on Hypoinverse locations against SCSN, and the two
   location sets against each other;
-- the share of spectral fits with t* at its lower bound or fc at its upper one.
+- the share of spectral fits with t* at its lower bound or fc at its upper one;
+- how many of the network's picks and P polarities are by people, and how many automatic.
 """
 
 import sys
@@ -152,6 +153,12 @@ res["spectral_fits"] = {
         float((good.t_star <= T_STAR_MIN * 1.1).mean()), 3
     ),
     "fc_at_upper_bound_of_all": round(float((f.status == 4).mean()), 3),
+}
+picks = pd.read_pickle(OUT / "tables_clean" / "picks.pkl")
+signs = picks[(picks.phase_hint == "P") & picks.polarity.isin(["positive", "negative"])]
+res["network_picks_by_evaluation_mode"] = {
+    "picks": {k: int(v) for k, v in picks.evaluation_mode.value_counts().items()},
+    "p_polarities": {k: int(v) for k, v in signs.evaluation_mode.value_counts().items()},
 }
 json.dump(res, open(OUT / "report_checks.json", "w"), indent=1)
 print(json.dumps(res, indent=1))

@@ -1,8 +1,8 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """The oracle of the GrowClust relocation: the original GrowClust on the events, stations, model and
-differential times of scripts/15_relocate.py (7.8 million catalog times and 103 thousand correlation
-delays, min_good_cc 0.68, 30 bootstrap resamples).
+differential times of scripts/15_relocate.py (6.9 million catalog times and 105 thousand correlation
+delays, 30 bootstrap resamples).
 
 The wrapper of seis's own oracle tests (seis.test.reference.growclust) writes the input files from the
 same objects, in full.

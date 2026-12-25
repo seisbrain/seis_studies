@@ -132,11 +132,20 @@ def compare_ph2dt(theirs):
     m = sides[0].merge(sides[1], on=key, how="outer", suffixes=("", "_o"), indicator=True)
     both = m[m["_merge"] == "both"]
     pairs = [set(zip(t.lo, t.hi)) for t in sides]
+    o = located.origins.query("preferred").set_index("event_id")
+    x, y = (pd.Series(np.asarray(v, float) * 1000, o.index) for v in xy(o.latitude, o.longitude))
+
+    def separations(only):
+        """The pairs that one program alone has, with the distance between their events (m)."""
+        return {f"{comcat_id(i)} {comcat_id(j)}": round(float(np.sqrt((x[i] - x[j]) ** 2 + (y[i] - y[j]) ** 2 + (o.depth[i] - o.depth[j]) ** 2)), 2)
+                for i, j in sorted(only)}
+
     tt = np.maximum((both.a.round(3) - both.a_o).abs(), (both.b.round(3) - both.b_o).abs())
     return dict(
         seis_rows=len(mine), original_rows=len(theirs), common=len(both), seis_only=int((m["_merge"] == "left_only").sum()),
         original_only=int((m["_merge"] == "right_only").sum()), seis_pairs=len(pairs[0]), original_pairs=len(pairs[1]),
-        common_pairs=len(pairs[0] & pairs[1]), rows_with_the_events_in_the_other_order=int((both.swap != both.swap_o).sum()),
+        common_pairs=len(pairs[0] & pairs[1]), separation_m_of_pairs_of_seis_only=separations(pairs[0] - pairs[1]),
+        separation_m_of_pairs_of_the_original_only=separations(pairs[1] - pairs[0]), rows_with_the_events_in_the_other_order=int((both.swap != both.swap_o).sum()),
         largest_travel_time_difference_s=float(tt.max()), same_printed_travel_times=int((tt < 5e-7).sum()),
         largest_weight_difference=float((both.weight - both.weight_o).abs().max()))
 

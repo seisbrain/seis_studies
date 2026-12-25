@@ -8,13 +8,16 @@ writes the station, crust (CRH) and phase files and the command file from the sa
 inventory and model, runs hyp2000 and reads its archive back with seis's code. The study ran seis
 with its defaults: the SCSN origin as each event's trial and a free depth.
 
-The experiments, as in study 02 (scripts/40_oracle_hypoinverse.py there):
+The experiments:
 
+- The two programs read the model differently. seis counts the depths of its layers from sea level and
+  the original from each event's depth datum, the mean elevation of the closest stations. So seis also
+  locates each event in the layers as the original hangs them, from the datum of the event's start.
 - The files are rounded. The original keeps pick times in whole hundredths of a second whatever its
   files hold (hyphs.for, KP) and station coordinates in 0.01 minutes, and its archive header gives
   the trial to 0.01 s, 0.01 minute and 0.01 km; the wrapper writes the CRH velocities to 0.001 km/s.
   So seis also locates from exactly the files hyp2000 read (hypo.io.read_inputs), in two
-  steps: in its default mode, which isolates that rounding, and then with
+  steps: in its default mode and the original's layers, which isolates that rounding, and then with
   hypo.legacy.locate, which reverts the documented deviations of the default mode: truncated
   calculated times, whole-degree azimuths, rounded station coordinates and depth datum
   (crates/seis-hypoinverse/PORTING.md, "Deliberate differences").
@@ -113,24 +116,47 @@ def original(work, double=False, start=None):
         os.environ["SEIS_BIN_DIR"] = str(BIN)
 
 
-def on_files(work, locate):
-    """seis (``locate`` of its default or its legacy mode) on the station, phase and CRH files the original
-    read, from their trials: the located events and their readings, by event."""
-    layers = sio.read_velocity_model(work / "seis_p.crh", s_source=work / "seis_s.crh").to_frame()
-    layers["depth_min"] -= DATUM  # a CRH file counts from the ground
-    out = locate(**hypo.io.read_inputs(work / "seis.sta", work / "seis.phs"), velocity_model=layers).catalog
-    return preferred(out).rename(index=NUMBERED), {NUMBERED[k]: r for k, r in readings(out).items()}
+def from_each_datum(catalog, stations, layers):
+    """seis in its default mode with ``layers`` (depths below their top) hung for each event from the datum
+    of its start, as the original hangs them: the located events and their readings, by event."""
+    datum = preferred(hypo.locate(catalog, stations, layers).catalog).depth_datum  # it is the same in any model
+    tabs, read = [], {}
+    for top, ids in datum.groupby(datum).groups.items():
+        some = catalog.select(list(ids))
+        out = hypo.locate(some, stations, layers.assign(depth_min=layers.depth_min - top)).catalog
+        tabs.append(preferred(out))
+        read |= readings(out)
+    tab = pd.concat(tabs)
+    assert len(tab) == len(datum) and (tab.depth_datum == datum[tab.index]).all()
+    return tab, read
 
 
-SEIS, FILES, LEGACY, DOUBLED = ("seis", "seis on the original's files", "seis on the original's files, legacy mode",
-                                "the original in double precision")
+def on_files(work, legacy):
+    """seis on the station, phase and CRH files the original read, from their trials, in the original's
+    layers: the located events and their readings, by event."""
+    given = hypo.io.read_inputs(work / "seis.sta", work / "seis.phs")
+    if legacy:
+        out = hypo.legacy.locate(**given, velocity_model=work / "seis_p.crh", s_velocity_model=work / "seis_s.crh").catalog
+        tab, read = preferred(out), readings(out)
+    else:
+        layers = sio.read_velocity_model(work / "seis_p.crh", s_source=work / "seis_s.crh").to_frame()
+        tab, read = from_each_datum(given["catalog"], given["stations"], layers)
+    return tab.rename(index=NUMBERED), {NUMBERED[k]: r for k, r in read.items()}
+
+
+SEIS, LAYERS, FILES, LEGACY, DOUBLED = (
+    "seis", "seis in the original's layers", "seis on the original's files", "seis on the original's files, legacy mode",
+    "the original in double precision")
 MATCHED = LEGACY + ", against the double-precision original"
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     oracle = original(tmp / "run")
     runs, reads = {SEIS: mine}, {}
-    for mode, locate in ((FILES, hypo.locate), (LEGACY, hypo.legacy.locate)):
-        runs[mode], reads[mode] = on_files(tmp / "run", locate)
+    below_top = model.to_frame()
+    below_top["depth_min"] += DATUM
+    runs[LAYERS], reads[LAYERS] = from_each_datum(tables, inv, below_top)
+    for mode in (FILES, LEGACY):
+        runs[mode], reads[mode] = on_files(tmp / "run", mode == LEGACY)
     crh = {w: (tmp / "run" / f"seis_{w}.crh").read_text().splitlines()[1:] for w in "ps"}
     doubled = original(tmp / "double", double=True)
     runs[DOUBLED] = preferred(doubled)
@@ -159,7 +185,7 @@ def counts(r, phase):
 
 
 rows = []
-for mode, first, second in ((SEIS, SEIS, "original"), (FILES, FILES, "original"), (LEGACY, LEGACY, "original"),
+for mode, first, second in ((SEIS, SEIS, "original"), (LAYERS, LAYERS, "original"), (FILES, FILES, "original"), (LEGACY, LEGACY, "original"),
                             (DOUBLED, DOUBLED, "original"), (MATCHED, LEGACY, DOUBLED)):
     a_tab, b_tab = runs[first], runs[second]
     for eid in b_tab.index.union(a_tab.index):
@@ -192,7 +218,7 @@ for mode, first, second in ((SEIS, SEIS, "original"), (FILES, FILES, "original")
             distance_km=float((both.distance_km - both.distance_km_o).abs().max()),
             azimuth_deg=float(((both.azimuth - both.azimuth_o + 180) % 360 - 180).abs().max()),
             takeoff_deg=float((both.takeoff - both.takeoff_o).abs().max()))
-        limit = dict(TOL if mode in (SEIS, FILES) else TOL_LEGACY, erh_km=0.015 + 0.03 * np.nan_to_num(b.horizontal_uncertainty) / 1000,
+        limit = dict(TOL if mode in (SEIS, LAYERS, FILES) else TOL_LEGACY, erh_km=0.015 + 0.03 * np.nan_to_num(b.horizontal_uncertainty) / 1000,
                      erz_km=0.015 + 0.03 * np.nan_to_num(b.depth_uncertainty) / 1000)
         beyond = [k for k, v in observed.items() if (not v if k == "remark" else v > limit[k] + 1e-12)]
         rule = dict(  # the tolerances' rule for an event outside them ("diverged"), second case
@@ -232,27 +258,29 @@ def flagged(frame, *columns):
     return set(frame.event_id[frame[list(columns)].astype(bool).any(axis=1)])
 
 
-settled = {m: flagged(per_event[per_event["mode"] == m], "within", "diverged") for m in (SEIS, FILES, LEGACY, MATCHED)}
+settled = {m: flagged(per_event[per_event["mode"] == m], "within", "diverged") for m in (SEIS, LAYERS, FILES, LEGACY, MATCHED)}
 d = per_event[per_event["mode"] == DOUBLED]
 moved = set(d.event_id) - flagged(d, "within")  # the original's own precision moves them
 
 
 def explanation(row):
     """Why a solution of seis differs from the original's, from the experiments, in this order: within
-    the tolerances; diverged by their rule; within or diverged on the original's files in legacy
-    mode, which is due to the files' rounding where seis's default mode gets there on those files too,
-    and otherwise to the documented deviations that legacy mode reverts; or within them or diverged
+    the tolerances; within, or diverged by their rule, in the original's layers (in other layers that rule
+    says nothing); within or
+    diverged on the original's files in legacy mode, which is due to the files' rounding where seis's
+    default mode gets there on those files too, and otherwise to the other documented deviations that
+    legacy mode reverts; or within them or diverged
     there against the original compiled in double precision (the original's precision: it alone
     separates the two)."""
     if row.located_by == "both" and row.within:
         return "within"
-    if row.located_by == "both" and row.diverged:
-        return "diverged"
     if row.located_by == "original":
         return "not explained"
+    if row.event_id in settled[LAYERS]:
+        return "the original's layers"
     if row.event_id in settled[LEGACY]:
-        return ("the files' rounding" if row.event_id in settled[FILES] else
-                "the files' rounding and the deviations legacy mode reverts")
+        return ("the original's layers and the files' rounding" if row.event_id in settled[FILES] else
+                "these and the other deviations legacy mode reverts")
     return "the original's precision" if row.event_id in settled[MATCHED] else "not explained"
 
 
@@ -320,7 +348,7 @@ report = {
     "not_explained": strict(unexplained[["comcat_id", "beyond", "epicentre_km", "depth_below_model_top_km", "origin_time_s",
                                          "rms_s", "gap_deg", "original_restart_moves"]].to_dict("records")),
     "page": page,
-    "verdicts": {"hypoinverse": "agrees within tolerance" if found <= {"within", "diverged"}
+    "verdicts": {"hypoinverse": "agrees within tolerance" if found <= {"within"}
                  else "differs: documented deviation" if "not explained" not in found else "differs: not explained"}}
 (OUT / "oracle_hypoinverse.json").write_text(
     json.dumps(strict(report), indent=1, ensure_ascii=False, allow_nan=False) + "\n")

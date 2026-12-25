@@ -34,6 +34,7 @@ import sys
 import tempfile
 import warnings
 from concurrent.futures import ThreadPoolExecutor
+from itertools import combinations
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts dir (python -I)
@@ -228,6 +229,10 @@ def monte_carlo(run, side, s, o):
     limits["grade disagreements"] = (oo["grades"] + 2, so["grades"])
     limits["failure disagreements"] = (oo["failures"] + 1, so["failures"])
     out = {k: dict(tolerance=tol, observed=v, met=bool(v <= tol)) for k, (tol, v) in limits.items()}
+    # the scatter of these counts: of every two realizations of the original, and of seis against each of them
+    out["grade disagreements"] |= {
+        "of each two realizations of the original": sorted(pair_stats(x, y)["grades"] for x, y in combinations(o, 2)),
+        "of each of seis's with each of the original's": sorted(pair_stats(x, y)["grades"] for x in s for y in o)}
     for k in ("probability", "uncertainty"):
         b, se, n = bias(s, o, k)
         out[f"{k} bias"] = dict(tolerance=f"within 3 standard errors ({3 * se:.4f})", observed=b, events=n,
@@ -274,6 +279,8 @@ for run in CATALOGS:
         one_trial.setdefault(side, {})[run] = {k: dict(tolerance=t, observed=v, met=bool(ok)) for k, (t, v, ok) in limits.items()} | {
             "same azimuthal gaps, in whole degrees, on seis's azimuths": int(gaps.sum()),
             "gaps that differ on seis's azimuths": [comcat_id(e) for e in both.event_id[~gaps]],
+            "gaps that differ on the azimuths in the file: event, degrees, the original's": [
+                [comcat_id(e), float(g), int(w)] for e, g, w in both.loc[~on_file, ["event_id", "gap_file", "gap_oracle"]].itertuples(index=False)],
             "events not sampled": len(rest), "sampled events": len(both) - len(rest), "largest rotation, not sampled": float(rot.max())}
 
 pairs = []

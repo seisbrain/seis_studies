@@ -89,5 +89,5 @@ plot_data(
     f"swarm_cluster_{STA}",
     before=lines(filt),
     after=lines(lined),
-    big=sizes.index[:6],
+    big=sizes.index[sizes > 1][:6],
 )
