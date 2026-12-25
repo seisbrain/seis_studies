@@ -39,7 +39,7 @@ def mine(data, theme):
     top.fill([-x, x, x, -x], [-y, -y, y, y], fc="none", ec=t["text"], lw=1.5, ls="--", label="panel, mined out")
     top.set(aspect="equal", ylabel="North (m)", ylim=(-1270, 1050))
     cut.fill([-x, x, x, -x], [P["roof"], P["roof"], P["floor"], P["floor"]], fc=t["text"], ec=t["text"], lw=1)
-    for depth, vp in zip(data["layers"].depth, data["layers"].vp):
+    for depth, vp in zip(data["layers"].depth_min, data["layers"].vp):
         if depth:
             cut.axhline(depth, color=t["muted"], lw=0.8)
         cut.text(1290, depth + {0: 50, 480: 3}.get(depth, 12), f"P {vp / 1000:.1f} km/s", ha="right", va="top", color=t["muted"])

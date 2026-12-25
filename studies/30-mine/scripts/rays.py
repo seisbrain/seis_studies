@@ -141,7 +141,7 @@ def first_times(layers, wave, a, b, panel=None, *, step=STEP, section=False):
     `layers` has depth, vp and vs; `wave` is "P" or "S". Returns the times and the ways, both (n, m):
     "straight", "head" (head wave) or "round" (round the edge of the panel).
     """
-    tops, v = layers.depth.to_numpy(float), layers["v" + wave.lower()].to_numpy(float)
+    tops, v = layers.depth_min.to_numpy(float), layers["v" + wave.lower()].to_numpy(float)
     a, b = np.asarray(a, float), np.asarray(b, float)
     if section and panel is not None:
         panel = panel | dict(half_y=1e9)

@@ -22,7 +22,7 @@ WORKERS = int(os.environ.get("WORKERS", min(8, os.cpu_count() or 1)))  # process
 #: Tops of the layers. The third is the seam that is mined, 480 to 520 m deep.
 LAYERS = pd.DataFrame(
     [(0, 2200, 1100, 2200), (150, 3400, 1900, 2400), (480, 2600, 1400, 2000), (520, 4200, 2400, 2600)],
-    columns=["depth", "vp", "vs", "density"], dtype=float)
+    columns=["depth_min", "vp", "vs", "density"], dtype=float)
 #: The mined-out panel: an empty box in the seam. Half its length and width, its roof and its floor.
 PANEL = dict(half_x=200.0, half_y=200.0, roof=495.0, floor=505.0)
 
@@ -94,28 +94,28 @@ PULSES, SOURCE_NOISE = (3.0, 8.0, 20.0), 0.05
 # --- What the user has -------------------------------------------------------------------------
 def one_velocity(bottom=700.0):
     """The velocity that gives the right time straight down to `bottom`, for P and for S."""
-    thick = np.diff(np.r_[LAYERS.depth, bottom])
-    return pd.DataFrame(dict(depth=[0.0], **{w: [round(bottom / (thick / LAYERS[w]).sum(), -1)] for w in ("vp", "vs")}))
+    thick = np.diff(np.r_[LAYERS.depth_min, bottom])
+    return pd.DataFrame(dict(depth_min=[0.0], **{w: [round(bottom / (thick / LAYERS[w]).sum(), -1)] for w in ("vp", "vs")}))
 
 
 def rising(layers):
     """The layers as Hypoinverse takes them: none may be slower than the one above it. Each that is
     becomes one with the layer above, with the same time straight down."""
-    rows, base = [], np.r_[layers.depth.to_numpy()[1:], np.inf]
-    for top, bottom, vp, vs in zip(layers.depth, base, layers.vp, layers.vs):
+    rows, base = [], np.r_[layers.depth_min.to_numpy()[1:], np.inf]
+    for top, bottom, vp, vs in zip(layers.depth_min, base, layers.vp, layers.vs):
         if rows and (vp < rows[-1]["vp"] or vs < rows[-1]["vs"]):
             r = rows[-1]
             for w, v in (("vp", vp), ("vs", vs)):
-                r[w] = (bottom - r["depth"]) / ((top - r["depth"]) / r[w] + (bottom - top) / v)
+                r[w] = (bottom - r["depth_min"]) / ((top - r["depth_min"]) / r[w] + (bottom - top) / v)
         else:
-            rows.append(dict(depth=top, vp=vp, vs=vs))
+            rows.append(dict(depth_min=top, vp=vp, vs=vs))
     return pd.DataFrame(rows)
 
 
 #: name: (label, layers)
 MODELS = {
-    "true": ("The true layers", LAYERS[["depth", "vp", "vs"]]),
-    "fast": ("The layers, 5 % too fast", LAYERS[["depth", "vp", "vs"]] * [1, 1.05, 1.05]),
+    "true": ("The true layers", LAYERS[["depth_min", "vp", "vs"]]),
+    "fast": ("The layers, 5 % too fast", LAYERS[["depth_min", "vp", "vs"]] * [1, 1.05, 1.05]),
     "one": ("One velocity for all", one_velocity()),
 }
 

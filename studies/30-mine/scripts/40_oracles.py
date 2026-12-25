@@ -28,7 +28,6 @@ import seis.locate.hypoinverse as hypo  # noqa: E402
 import seis.locate.nonlinloc as nll  # noqa: E402
 import waves  # noqa: E402
 from locating import BOTTOM, GRID, MARGIN, PROGRAMS, SETTINGS, locate, model_of, tables_of  # noqa: E402
-from seis.core import velocity  # noqa: E402
 from seis.core.tables import to_tables  # noqa: E402
 from seis.test.reference import hypoinverse as original_hypoinverse  # noqa: E402
 from seis.test.reference import nonlinloc as original_nonlinloc  # noqa: E402
@@ -50,7 +49,7 @@ order = tables.events.event_id.tolist()
 study = pd.read_parquet(STUDY / "data" / "locations.parquet").query(
     "draw == 1 and truth == 'panel' and network == 'surface' and setting == 'plain'")
 
-size_of = original_control._size_grid
+size_of, control_of = original_control._size_grid, original_control.control_file
 
 
 def from_the_ground(*args):
@@ -62,7 +61,20 @@ def from_the_ground(*args):
     return grid
 
 
-original_control._size_grid = from_the_ground
+def for_a_mine(*args):
+    """The original's control file with the study's settings; its script writes those for earthquakes tens of km apart."""
+    text, given = control_of(*args), SETTINGS["nonlinloc"]
+    fraction, least, most = given["model_uncertainty"]
+    for was, now in (("OCT 10 10 5 0.01 ", f"OCT 10 10 5 {given['settings']['min_node_size'] / 1000} "),
+                     ("LOCGAU2 0.02 0.05 2.0", f"LOCGAU2 {fraction} {least} {most}")):
+        assert text.count(was) == 1
+        text = text.replace(was, now)
+    return text
+
+
+original_control._size_grid, original_control.control_file = from_the_ground, for_a_mine
+original_control._GRID_SPACING = original_control._SEARCH_SPACING = GRID / 1000.0
+original_control._MARGIN = MARGIN / 1000.0
 
 
 def rows(out, ids=None):
@@ -82,28 +94,25 @@ def run_original(program, name, work):
         model, s = model_of(program, stations, layers)["velocity_model"], given["settings"]
         commands = [f"CON 20 {s['dquit'] / 1000:.4f} {s['drqt']:.6f}", f"RMS 4 {s['rmscut']:.3f} 1.5 3"]
         theirs = rows(original_hypoinverse.locate(tables, stations, model, start_from=given["start_from"], workdir=work, commands=commands,
-                                                  trial_depths=given["trial_depths"], pick_uncertainty=given["pick_uncertainty"]))
-        catalog, places, _ = hypo.io.read_inputs(work / "seis.sta", work / "seis.phs")
-        ids = to_tables(catalog).events.event_id.tolist()
+                                                  trial_depth=given["trial_depth"], reading_error=given["reading_error"]))
+        inputs = hypo.io.read_inputs(work / "seis.sta", work / "seis.phs")
+        ids = inputs["catalog"].events.event_id.tolist()
         assert len(ids) == len(order)  # each event has picks, in the order of the phase file
-        inputs = (catalog, places, work / "seis_p.crh")
-        keys = given | dict(s_velocity_model=work / "seis_s.crh")
-        return theirs, {"on the original's files": rows(hypo.locate(*inputs, **keys), ids),
-                        "on its files, legacy mode": rows(hypo.legacy.locate(*inputs, **keys), ids)}
-    model = velocity.layered_model(layers.depth, layers.vp, layers.vs)
-    node = given["settings"]["min_node_size"]
-    out = original_nonlinloc.locate(tables, stations, model, grid_spacing=GRID, search_spacing=GRID, margin=MARGIN, max_depth=BOTTOM,
-                                    gau2=given["model_uncertainty"], octtree=(10, 10, 5, node, 20000, 1000), workdir=work)
-    control = nll.io.read_inputs(work / "nll_P.in", root=work)[2]["settings"]
-    search = dict(search_grid=control["search_grid"], min_node_size=node)
+        p, s = (sio.read_velocity_model(work / f"seis_{wave}.crh") for wave in "ps")
+        inputs |= given | dict(velocity_model=p.replace(vs=s.to_frame().vp))
+        return theirs, {"on the original's files": rows(hypo.locate(**inputs).catalog, ids),
+                        "on its files, legacy mode": rows(hypo.legacy.locate(**inputs).catalog, ids)}
+    out = original_nonlinloc.locate(tables, stations, layers, max_depth=BOTTOM, workdir=work)
+    control = nll.io.read_inputs(work / "nll_P.in", root=work)["settings"]
+    search = dict(search_grid=control["search_grid"], min_node_size=given["settings"]["min_node_size"])
     theirs = [g for f in sorted((work / "time").glob("*.time.hdr")) for g in sio.read_grid(f)]
     rounded = tables.replace(picks=tables.picks.assign(time=tables.picks.time.dt.round("100us")))
     keys = dict(model_uncertainty=given["model_uncertainty"])
     return rows(out), {
-        "the original's search": rows(nll.locate(tables, stations, model, grid_spacing=GRID, **keys,
-                                                 settings=search | dict(projection=control["projection"]))),
-        "its search and times": rows(nll.locate(tables, stations, grids=theirs, **keys, settings=search)),
-        "its search, times and rounded picks": rows(nll.locate(rounded, stations, grids=theirs, **keys, settings=search))}
+        "the original's search": rows(nll.locate(tables, stations, layers, grid_spacing=GRID, **keys,
+                                                 settings=search | dict(projection=control["projection"])).catalog),
+        "its search and times": rows(nll.locate(tables, stations, grids=theirs, **keys, settings=search).catalog),
+        "its search, times and rounded picks": rows(nll.locate(rounded, stations, grids=theirs, **keys, settings=search).catalog)}
 
 
 def difference(mine, theirs):
