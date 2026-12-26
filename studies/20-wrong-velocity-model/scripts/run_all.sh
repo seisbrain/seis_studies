@@ -12,6 +12,9 @@ START=$(date +%s)
 PY="${PYTHON:-python} -I"
 mkdir -p data results fig
 
+# OpenBLAS adds long sums in another order with another number of threads, and the search for the
+# least time in 01_ then ends up to 0.3 ms elsewhere: this is the number of the published run.
+export OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3
 $PY scripts/01_travel_times.py    # results/{stations,events,travel_times}.csv, solver_check.json: the truth
 $PY scripts/02_picks.py           # data/picks/*.xml: the picks of each draw; results/picks.csv
 $PY scripts/03_baseline.py        # results/baseline.csv: stops if the right model does not give the truth
