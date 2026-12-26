@@ -28,11 +28,17 @@ The comparisons:
    one trial and with 30, and with 30 also without the event 3153955 and with only its geometry in
    double precision, whose pattern is consistent with HASH's shared random stream.
 
-The sample drivers' angles are those they print in full on their standard output, except against the
-bundled outputs and between builds, where both sides are their mechanism files (whole degrees).
+4. The bias of the planes' uncertainties against the drivers, again with those causes taken out: seis
+   with v1.2's tables and the drivers' geometry and S/P ratios against the drivers with one reading of
+   each channel (section 6c). The rule, fixed before the first such run: a missed limit counts as
+   explained if the bias of the same number of realizations then lies within the limit made from them.
 
-The -O0 builds are compared with -O3 and with the bundled outputs, never with seis: at -O0 (gfortran
-15.3, x86-64) HASH v1.2's FOCALAMP_MC reads a stale step of its S/P tables after its first call and
+The sample drivers' angles are those they print in full on their standard output, and their planes'
+uncertainties those of diagnostic copies that print them in full. Against the bundled outputs, and where
+fields are compared as printed, both sides are the mechanism files (whole degrees).
+
+The -O0 builds are compared with -O3 and with the bundled outputs, never with seis: at -O0 (seen with
+gfortran 15.3 and 16.2 on x86-64) HASH v1.2's FOCALAMP_MC reads a stale step of its S/P tables after its first call and
 ignores the S/P ratios of every later event (seis's vendor/README.md).
 
 The 30-trial runs are compared in eight random realizations of each side: the original's single
@@ -77,6 +83,7 @@ SHIFTS = [0] + [3 * k for k in range(1, REALIZATIONS)]
 RUNS = ("1", "2", "3", "3_open", "2_all", "3_all")
 FILE_RUNS = ("1", "2", "3", "2_all", "3_all")  # the drivers have no 3_open: its gaps change nothing (section 2)
 V12 = {"O3": BUILD / "v1.2" / "O3", "O0": BUILD / "v1.2" / "O0"}
+DIAGNOSTIC = BUILD / "v1.2" / "O3-rays"  # the drivers with more prints
 V12_GRID = dict(max_depth=39000.0, depth_spacing=3000.0, max_distance=200000.0, distance_spacing=2000.0)
 SENSITIVE = "3153955"  # where the five-model replays start to differ (section 6b); no other event was tried
 if not os.environ.get("SEIS_BIN_DIR"):
@@ -84,6 +91,7 @@ if not os.environ.get("SEIS_BIN_DIR"):
 REFERENCE = Path(os.environ["SEIS_BIN_DIR"]) / "hash_seis"  # seis's tables, -O3
 SEIS_TABLES_O0 = BUILD / "seis" / "O0" / "hash_seis"
 needed = [V12[o] / f"hash_driver{n}" for o in V12 for n in (1, 2, 3)] + [V12["O3"] / "hash_seis", SEIS_TABLES_O0]
+needed += [DIAGNOSTIC / f"hash_driver{n}" for n in (1, 2, 3)]
 needed += [BUILD / "v1.2-rot5" / "O3" / f"hash_driver{n}" for n in (1, 2, 3)]
 needed += [BUILD / "v1.2" / b / "hash_driver3" for b in ("O3-fmamp-O0", "O3-init-zero")]
 if not all(f.exists() for f in needed):
@@ -167,7 +175,7 @@ def from_catalog(catalog):
         event_id=fm.event_id, grade=fm.quality, n=fm.station_polarity_count, ratios=noted("S/P ratios", 0),
         misfit=fm.misfit, probability=fm.probability, strike=fm.strike_1, dip=fm.dip_1, rake=fm.rake_1,
         rms_angle=noted("fault plane uncertainty"), aux_rms_angle=noted("auxiliary plane uncertainty"),
-        n_acceptable=fm.n_acceptable))
+        n_acceptable=fm.n_acceptable, gap=fm.azimuthal_gap))
 
 
 def seis_run(run, n_trials=30, seed=0):
@@ -190,20 +198,26 @@ def seis_run1(catalog, n_trials, seed):
         return from_catalog(hash.legacy.focal_mechanisms(catalog, **kwargs, n_trials=n_trials, seed=seed).catalog)
 
 
-def seis_engine(run, grid=None, rays=None):
-    """One trial of seis's engine on the observations of `run` (2 or 3), which also returns the rays it
-    used: traced in tables of another `grid` (V12_GRID; None: seis's), or given by `rays` (hash_seis's).
+def seis_engine(run, grid=None, rays=None, n_trials=1, seed=0):
+    """seis's engine on the observations of `run`, which also returns the planes' uncertainties
+    unrounded and the rays it used: traced in tables of another `grid` (V12_GRID; None: seis's). `rays`
+    replaces values of the observations as in hash_seis; with takeoff_hash no table is used.
     Returns the preferred solutions and the used rays (event_index, observation, azimuth, takeoff_hash)."""
     catalog, station_table, use, kwargs = catalog_inputs(run)
     sp = kwargs.pop("sp_ratios", None)
     params = {k: v for k, v in (SETTINGS | kwargs.pop("settings")).items() if k not in ("sazi", "sthe", "dep2")}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        inputs = collect(catalog, station_table, True, sp_ratios=sp, takeoff_uncertainty=None, bottom=100000.0)
-    obs, ev = inputs.observations, inputs.events
-    azimuth, log_sp = obs.azimuth, obs.log_sp
+        inputs = collect(catalog, station_table, use is not None, sp_ratios=sp, takeoff_uncertainty=None,
+                         bottom=100000.0 if use else None)
+    ev = inputs.events
+    obs = inputs.observations
     if rays is not None:
-        azimuth, log_sp = rays.azimuth, rays.log_sp
+        obs = obs.assign(**{k: rays[k].to_numpy() for k in ("azimuth", "distance", "log_sp") if k in rays})
+    if run == "1":  # the rays of EXACT have no errors
+        varied = ~np.repeat(ev.event_id.isin(EXACT).to_numpy(), np.diff(inputs.offsets))
+        source = dict(takeoff=obs.takeoff, azimuth_sigma=1.0 * varied, takeoff_sigma=obs.takeoff_sigma * varied)
+    elif rays is not None and "takeoff_hash" in rays:
         source = dict(takeoff=180 - rays.takeoff_hash.to_numpy(), azimuth_sigma=np.zeros(len(obs)),
                       takeoff_sigma=np.zeros(len(obs)))
     else:
@@ -217,18 +231,28 @@ def seis_engine(run, grid=None, rays=None):
                                            min_depth=0.0, **grid))
         source = dict(tables=tables, depth=ev.depth, depth_sigma=ev.depth_error)
     params = dict(min_picks=8, max_azimuthal_gap=90.0, max_takeoff_gap=60.0) | params | kwargs
-    r = engine(azimuth, obs.distance, obs.polarity, obs.impulsive, inputs.offsets, log_sp_ratio=log_sp,
-               random_stream=ev.random_stream, **source, **params, n_trials=1, seed=0, use_sp_ratios=sp is not None,
+    r = engine(obs.azimuth, obs.distance, obs.polarity, obs.impulsive, inputs.offsets, log_sp_ratio=obs.log_sp,
+               random_stream=ev.random_stream, **source, **params, n_trials=n_trials, seed=seed, use_sp_ratios=sp is not None,
                legacy_hash_v12=True)
     i, ids = r["solution_event"], ev.event_id.to_numpy()
     best = preferred(dict(
         event_id=ids[i], grade=r["solution_quality"], n=r["n_polarities"][i], ratios=r["n_sp_ratios"][i],
         misfit=r["misfit_fraction"], n_acceptable=r["n_acceptable"][i],
         rms_angle=np.round(r["fault_plane_uncertainty"]), aux_rms_angle=np.round(r["aux_plane_uncertainty"]),
+        rms_full=r["fault_plane_uncertainty"], aux_rms_full=r["aux_plane_uncertainty"],
         **{k: r[k] for k in ("strike", "dip", "rake", "probability")}))
     return best, pd.DataFrame(dict(
         event_index=r["used_event"], observation=r["used_observation"] - inputs.offsets[r["used_event"]],
         azimuth=r["used_azimuth"] % 360, takeoff_hash=180 - r["used_takeoff"]))
+
+
+def seis_full(run, seed, as_run=None):
+    """seis_run's mechanisms with the planes' uncertainties unrounded, which only the engine returns: it
+    has to give the same mechanisms."""
+    x = seis_run(run, seed=seed) if as_run is None else as_run
+    y = seis_engine(run, n_trials=30, seed=seed)[0]
+    assert len(x) == len(y) == 24 and rotations(x, y).max() < 1e-6, (run, seed)
+    return x.merge(y[["event_id", "rms_full", "aux_rms_full"]], on="event_id", validate="1:1")
 
 
 def reordered(catalog, order):
@@ -342,7 +366,8 @@ def hash_seis(run, binary=REFERENCE, n_trials=30, shift=0, rays=None, exact=Fals
     rows = [dict(event_id=ids[m.index], grade=m.quality, n=m.n_polarities, ratios=m.n_sp_ratios, misfit=m.misfit,
                  probability=m.probability, strike=m.strike, dip=m.dip, rake=m.rake,
                  rms_angle=int(f"{m.fault_plane_uncertainty:.0f}"), aux_rms_angle=int(f"{m.aux_plane_uncertainty:.0f}"),
-                 n_acceptable=m.n_acceptable)
+                 rms_full=m.fault_plane_uncertainty, aux_rms_full=m.aux_plane_uncertainty,
+                 n_acceptable=m.n_acceptable, gap=m.azimuthal_gap)
             for m in mechs if m.solution == 1 and m.quality not in ("E", "F") and m.strike < 999]
     return preferred(rows), planes, obs, inputs
 
@@ -437,7 +462,10 @@ def read_planes(text):
 def exact_angles(rows, stdout):
     """A sample driver's solutions (read_out's rows, in the driver's order) with the angles it prints
     in full on its standard output ("cid = <event> <solution> mech = <strike> <dip> <rake>", single
-    precision) instead of the whole degrees (NINT) of its mechanism file."""
+    precision) instead of the whole degrees (NINT) of its mechanism file. The diagnostic copies print
+    the planes' uncertainties in full too ("VAR <event> <solution> <plane> <auxiliary plane>")."""
+    var = {(m[1], int(m[2])): (float(m[3]), float(m[4]))
+           for m in re.finditer(r"VAR\s*(\d+)\s+(\d+)\s+(\S+)\s+(\S+)", stdout)}
     mech = {(m[1], int(m[2])): [float(v) for v in m.group(3, 4, 5)]
             for m in re.finditer(r"cid =\s+(\d+)\s+(\d+)\s+mech =\s+(\S+)\s+(\S+)\s+(\S+)", stdout)}
     out, seen = [], {}
@@ -446,7 +474,11 @@ def exact_angles(rows, stdout):
         sdr = mech.pop((r["event_id"], seen[r["event_id"]]))
         assert all(abs(v - r[k]) <= .5 for v, k in zip(sdr, angles)), r["event_id"]  # the file's NINT
         out.append(dict(r, **dict(zip(angles, sdr))))
-    assert not mech
+        if var:
+            full = var.pop((r["event_id"], seen[r["event_id"]]))
+            assert abs(full[0] - r["rms_angle"]) <= .5 and abs(full[1] - r["aux_rms_angle"]) <= .5, r["event_id"]
+            out[-1].update(rms_full=full[0], aux_rms_full=full[1])
+    assert not mech and not var
     return out
 
 
@@ -568,7 +600,7 @@ for run in RUNS:
         assert np.allclose(m[k], m[k + "_now"], rtol=0, atol=1e-9), (run, k)
     assert (m.grade == m.grade_now).all() and (m.n == m.n_now).all() and (m.ratios == m.ratios_now).all(), run
     as_run[run] = s
-seis_reals = {run: [as_run[run]] + [seis_run(run, seed=k) for k in range(1, REALIZATIONS)] for run in RUNS}
+seis_reals = {run: [seis_full(run, k, as_run[run] if k == 0 else None) for k in range(REALIZATIONS)] for run in RUNS}
 # every origin lies inside v1.2's tables (0 to 39 km), so no run here leaves them
 assert cat.origins.depth.max() < V12_GRID["max_depth"]
 
@@ -584,7 +616,13 @@ for run in FILE_RUNS:
         for k in SHIFTS if build == "O3" else SHIFTS[:1]:
             rows, _, log = run_driver(n, c, shift=k, bindir=V12[build])
             reals.append(preferred(rows))
-            reals_full.append(preferred(exact_angles(rows, log)))
+            full = pd.DataFrame(exact_angles(rows, log))
+            if build == "O3":  # the uncertainties in full, from the copy that prints the same otherwise
+                rows_d, _, log_d = run_driver(n, c, shift=k, bindir=DIAGNOSTIC)
+                more = pd.DataFrame(exact_angles(rows_d, log_d))
+                assert more[full.columns].equals(full), (run, k)
+                full = more
+            reals_full.append(preferred(full))
             if k == 0:
                 first_rows[run, build] = rows
                 # GET_TTS answers 999 for a trial depth outside the table, which hash_driver2 and 3 do not clamp
@@ -624,7 +662,10 @@ for run in RUNS:
             df = df.merge(x[KEEP].rename(columns={k: f"{k}_{tag}" for k in KEEP[1:]}), on="event_id", how="left")
             df[f"{tag}_bundled"] = df.event_id.map(rotations(x, ref))
             if build == "O3":  # -O0 is not compared with seis (section 3)
-                df[f"seis_{tag}"] = df.event_id.map(rotations(s, originals_full[run, build][0]))
+                full = originals_full[run, build][0]
+                df[f"seis_{tag}"] = df.event_id.map(rotations(s, full))
+                df = df.merge(full[["event_id", *angles]].rename(columns={k: f"{k}_{tag}_full" for k in angles}),
+                              on="event_id", how="left")
     df.to_csv(OUT / f"oracle_example{run}.csv", index=False)
     med, tail = (10, 25) if run == "1" else (15, 35)
     summary.append(dict(
@@ -665,7 +706,7 @@ for run in FILE_RUNS:
             same_angles_and_grade_bundled=int(same_angles_and_grade(o, ref).sum()),
             median_rotation_bundled=rb.median(), largest_rotation_bundled=rb.max(), within_tail_bundled=int(rb.le(tail).sum()),
             **vs_seis,
-            identical_printed_O0_O3=int(same_printed(o, originals[run, "O3"][0]).sum()),
+            identical_printed_O0_O3=int(same_printed(originals[run, "O0"][0], originals[run, "O3"][0]).sum()),
             trial_depths_outside_table=outside[run, build], rot5_identical=rot5[run] if build == "O3" else np.nan))
 pd.DataFrame(original_rows).to_csv(OUT / "oracle_original.csv", index=False)
 pd.DataFrame([dict(run=run, build=build, **r) for (run, build), rows in first_rows.items() for r in rows]).to_csv(
@@ -676,7 +717,8 @@ pd.DataFrame([dict(run=run, build=build, **r) for (run, build), rows in first_ro
 # upper middle value), the uncertainty as the mean of the two planes' RMS angles, its standard error of
 # the bias. diff_mc.rs compares two realizations of each program (one oracle-oracle pair, two
 # seis-oracle pairs); here eight: each statistic per pair, averaged over the pairs. The uncertainties
-# are in whole degrees on both sides, as the drivers print them and the catalog records them.
+# are not rounded: seis's are its engine's, hash_seis prints two decimals, and those of the sample drivers
+# are the diagnostic copies'.
 noise, grades, mc_limits = [], [], {}
 
 
@@ -688,7 +730,7 @@ def upper_median(v):
 
 def uncertainty(r):
     """diff_mc.rs's uncertainty of a solution: the mean of its two planes' RMS angles."""
-    return (r.rms_angle + r.aux_rms_angle) / 2
+    return (r.rms_full + r.aux_rms_full) / 2
 
 
 def pair_diffs(x, y):
@@ -767,7 +809,7 @@ for run in RUNS:
         continue  # identical to 3 on both sides (no event has a gap beyond the limits)
     monte_carlo(run, LIKE, like[run], seis_reals[run])
     monte_carlo(run, ORIG, originals_full[run, "O3"], seis_reals[run])
-pd.DataFrame(noise).to_csv(OUT / "oracle_noise.csv", index=False)
+# (saved after section 6c)
 # each realization against the bundled outputs: how much of the results table is one draw
 against_bundled = []
 for run in FILE_RUNS:
@@ -779,7 +821,6 @@ for run in FILE_RUNS:
                                         largest_rotation=rot.max(), tail=tail, within_tail=int(rot.le(tail).sum()),
                                         positive_rake=int(r.rake.between(0, 180).sum())))
 pd.DataFrame(against_bundled).to_csv(OUT / "oracle_realizations.csv", index=False)
-pd.DataFrame(grades).to_csv(OUT / "oracle_grades.csv", index=False)
 
 # --- 5. One trial, like for like: nothing random (2_all and 3_all use only their first model) ---
 # Example 1 also against hash_driver1, which reads the rays from the same file (with one reading of SIP in
@@ -793,10 +834,15 @@ for run in ("1", DRIVER1, "2", "3"):
     single_oracle[run] = o
     df = joined(s, o, "oracle")
     df["rotation"] = df.event_id.map(rotations(s, o))
-    count = ["event_id", "n_acceptable"]
+    o = o if "gap" in o else o.assign(gap=np.nan)  # hash_driver1 does not print it
+    count = ["event_id", "n_acceptable", "gap"]
     df = df.merge(s[count], on="event_id").merge(o[count], on="event_id", suffixes=("", "_oracle"))
     df.insert(0, "run", run)
     single.append(df)
+    if run in ("2", "3"):  # the gaps again, with the rays' azimuths and distances in full, not write_input's decimals
+        full = hash_seis(run, n_trials=1, exact=True,
+                         rays=hash_seis(run, n_trials=1)[3].observations[["azimuth", "distance", "log_sp"]])[0]
+        df["gap_oracle_input_in_full"] = df.event_id.map(full.set_index("event_id").gap)
 single = pd.concat(single, ignore_index=True)
 single.to_csv(OUT / "oracle_single_trial.csv", index=False)
 pd.DataFrame([dict(
@@ -848,7 +894,6 @@ pd.DataFrame(causes).to_csv(OUT / "oracle_causes.csv", index=False)
 # they use, polarities first), they replace the study's in hash_seis (v1.2's build, no model), written
 # in full or with write_input's decimals; then one input at a time; then the drivers'
 # geometry is computed from the files and traced by hash_seis in the vz file.
-RAYS3 = BUILD / "v1.2" / "O3-rays"
 DEGRAD = 180 / 3.1415927  # the drivers' degrad
 by_code = dict(tuple(stations.groupby("station")))
 corrections_read = {}  # (station, channel) -> GET_COR's value: its FORMAT reads columns 13-19
@@ -924,7 +969,8 @@ def station_rows(j):
 # Within the prints: hash_seis prints angles with two decimals, which moves a mechanism by at most 0.015
 # degrees (three rotations of up to 0.005); the drivers print the probability and misfit with two decimals
 # (0.005) and hash_seis with four (0.00005). The drivers' angles are single precision in full.
-WITHIN_PRINT = dict(rotation=0.015, probability=0.00505, misfit=0.00505)
+# hash_seis prints the planes' uncertainties with two decimals, the diagnostic drivers in full.
+WITHIN_PRINT = dict(rotation=0.015, probability=0.00505, misfit=0.00505, uncertainty=0.0051)
 
 
 PHASE_ORDER = [b[0].split()[-1] for b in blocks(root / "north2.phase")]  # the drivers' order of events
@@ -968,32 +1014,30 @@ def against(label, run, x, own, rounded=None, n_trials=1, capped=True, **extra):
         sampled=rot.index.isin(sampled),
         rotation_from_rounded=np.nan if rounded is None else rotations(x, rounded).loc[rot.index].to_numpy())))
     dp, dm = (m.probability - m.probability_driver).abs().max(), (m.misfit - m.misfit_driver).abs().max()
+    both = [z.set_index("event_id").loc[rot.index] for z in (x, own)]
+    du = float((uncertainty(both[0]) - uncertainty(both[1])).abs().max())
     same = int(((m.grade == m.grade_driver) & (m.n == m.n_driver) & (m.ratios == m.ratios_driver)).sum())
     replays.append(dict(run=run, replay=label, n_trials=n_trials, sampled_events=len(sampled),
                         **stats(x, own), above_0_01=int((rot > .01).sum()),
                         same_grades_and_counts=same, largest_probability_difference=float(dp),
-                        largest_misfit_difference=float(dm), largest_rotation_not_sampled=float(
+                        largest_misfit_difference=float(dm), largest_uncertainty_difference=du, largest_rotation_not_sampled=float(
                             rot[~rot.index.isin(sampled)].max()),
                         within_print=bool(rot.max() <= WITHIN_PRINT["rotation"] and dp <= WITHIN_PRINT["probability"]
-                                          and dm <= WITHIN_PRINT["misfit"] and same == len(m)),
+                                          and dm <= WITHIN_PRINT["misfit"] and du <= WITHIN_PRINT["uncertainty"]
+                                          and same == len(m)),
                         **stream_pattern(rot, sampled), **extra))
 
 
-reading_tables, replays, replay_events, replay_sets = [], [], [], {}
+reading_tables, replays, replay_events, replay_sets, controlled = [], [], [], {}, {}
 for run in ("2", "3"):
     n, c1 = file_control(run, n_trials=1)
-    rows, planes_driver, log = run_driver(n, c1, bindir=RAYS3 if run == "3" else V12["O3"], once=True)
-    if run == "3":
-        # the diagnostic copy prints what the unmodified driver prints, every solution in full, with one
-        # trial and thirty; the mechanisms compared with are the unmodified driver's
-        rows_unmodified, _, log_unmodified = run_driver(n, c1, once=True)
-        assert pd.DataFrame(exact_angles(rows, log)).equals(pd.DataFrame(exact_angles(rows_unmodified, log_unmodified)))
-        r30, _, l30 = run_driver(*file_control(run), bindir=RAYS3, once=True)
-        u30, _, lu30 = run_driver(*file_control(run), once=True)
-        assert pd.DataFrame(exact_angles(r30, l30)).equals(pd.DataFrame(exact_angles(u30, lu30)))
-        own = preferred(exact_angles(rows_unmodified, log_unmodified))
-    else:
-        own = preferred(exact_angles(rows, log))
+    rows, planes_driver, log = run_driver(n, c1, bindir=DIAGNOSTIC, once=True)
+    # the diagnostic copy prints what the unmodified driver prints, every solution in full, with one trial
+    # and (section 2) thirty
+    rows_unmodified, _, log_unmodified = run_driver(n, c1, once=True)
+    unmodified = pd.DataFrame(exact_angles(rows_unmodified, log_unmodified))
+    assert pd.DataFrame(exact_angles(rows, log))[unmodified.columns].equals(unmodified)
+    own = preferred(exact_angles(rows, log))
     reading = driver_reading(log)
     _, _, traced, inputs = hash_seis(run, exe["O3"], n_trials=1)
     obs, ev = inputs.observations, inputs.events
@@ -1079,7 +1123,10 @@ for run in ("2", "3"):
     # thirty trials, as the story ran (and with all five models): the same geometry against the driver's
     # own thirty-trial solutions; both draw HASH's random numbers in the same order
     for run_m in (run, run + "_all"):
-        own30 = driver_full(*file_control(run_m), once=True)
+        controlled[run_m] = (  # section 6c: eight realizations of the drivers and of seis
+            [driver_full(*file_control(run_m), shift=k, bindir=DIAGNOSTIC, once=True) for k in SHIFTS],
+            [seis_engine(run_m, V12_GRID, rays=values(**rows32), n_trials=30, seed=k)[0] for k in range(REALIZATIONS)])
+        own30 = controlled[run_m][0][0]
         x = hash_seis(run_m, exe["O3"])[0]
         against("hash_seis on the study's geometry, the vz files", run_m, x, own30, n_trials=30)
         x = hash_seis(run_m, exe["O3"], exact=True, rays=values(**flat_rows))[0]
@@ -1099,7 +1146,7 @@ for run in ("2", "3"):
                     "the vz files", run_m, x, own30, n_trials=30)
     # the shared stream: the same replay with the sensitive event left out of both inputs
     for run_m in (run, run + "_all"):
-        own30 = driver_full(*file_control(run_m), drop=SENSITIVE, once=True)
+        own30 = driver_full(*file_control(run_m), bindir=DIAGNOSTIC, drop=SENSITIVE, once=True)
         x = hash_seis(run_m, exe["O3"], exact=True, rays=values(**flat_rows), drop=SENSITIVE)[0]
         against(f"hash_seis on the drivers' geometry, the vz files, without {SENSITIVE}", run_m, x, own30,
                 n_trials=30)
@@ -1107,6 +1154,33 @@ reading_tables = pd.concat(reading_tables, ignore_index=True)
 pd.concat(replay_events, ignore_index=True).to_csv(OUT / "oracle_driver_replay_events.csv", index=False)
 reading_tables.to_csv(OUT / "oracle_driver_rays.csv", index=False)
 pd.DataFrame(replays).to_csv(OUT / "oracle_driver_replays.csv", index=False)
+
+# --- 6c. The Monte-Carlo limits with the causes taken out -------------------------------------
+# seis's legacy mode with v1.2's tables and the drivers' geometry (single precision, their station rows) and
+# S/P ratios, against the drivers with one reading of each channel; in example 1, whose rays are the
+# file's, only the second reading goes.
+CONTROLLED = "sample drivers with one reading of SIP, seis with their geometry and S/P ratios and v1.2's tables"
+controlled["1"] = ([driver_full(*file_control("1"), shift=k, bindir=DIAGNOSTIC, once=True) for k in SHIFTS],
+                   seis_reals["1"])
+for run in FILE_RUNS:
+    monte_carlo(run, CONTROLLED, *controlled[run])
+pd.DataFrame(noise).to_csv(OUT / "oracle_noise.csv", index=False)
+pd.DataFrame(grades).to_csv(OUT / "oracle_grades.csv", index=False)
+bias_causes = {}
+for run in FILE_RUNS:
+    as_is, taken_out = (mc_limits[x][run]["uncertainty bias"] for x in (ORIG, CONTROLLED))
+    bias_causes[run] = dict(as_run=as_is, causes_taken_out=taken_out,
+                            verdict="met as run" if as_is["met"] else "explained" if taken_out["met"] else "not explained")
+# each event of each realization: from these every Monte-Carlo number can be computed again
+VALUES = [*angles, "grade", "probability", "misfit", "rms_full", "aux_rms_full"]
+pd.concat([r[["event_id", *VALUES]].assign(run=run, program=program, realization=k)
+           for run in FILE_RUNS
+           for program, rs in (("seis", seis_reals[run]), (LIKE, like[run]), (ORIG, originals_full[run, "O3"]),
+                               ("controlled: sample drivers", controlled[run][0]),
+                               ("controlled: seis", controlled[run][1]))
+           if (run, program) != ("1", "controlled: seis")  # the same as seis
+           for k, r in enumerate(rs)])[["run", "program", "realization", "event_id", *VALUES]].to_csv(
+    OUT / "oracle_realization_events.csv", index=False, float_format="%.7g")
 
 PRINT_STEP = 0.005  # both originals print the planes' angles with two decimals: rounding moves each by this
 
@@ -1161,13 +1235,13 @@ for run in ("2", "3"):
     largest = (j.takeoff_hash - j.takeoff_hash_oracle).abs().groupby(j.event_index).max()
     takeoff_difference |= {(run, inputs.events.event_id.iat[k]): v for k, v in largest.items()}
 inside = single[["run", "event_id", "n_acceptable", "n_acceptable_oracle"]].assign(
-    sampled=single.n_acceptable > 500,
-    # hash_seis prints at most 500
-    same_number=single.n_acceptable.clip(upper=500) == single.n_acceptable_oracle,
+    sampled=single.n_acceptable > 500,  # by seis
+    same_number=single.n_acceptable == single.n_acceptable_oracle,
     rotation=single.rotation, probability_difference=(single.probability - single.probability_oracle).abs(),
     largest_takeoff_difference=[takeoff_difference.get(k, np.nan) for k in zip(single.run, single.event_id)])
 inside = inside.astype({"same_number": object})
-inside.loc[inside.run == DRIVER1, "same_number"] = np.nan  # hash_driver1 does not print the number
+# not known where hash_driver1 does not print the number, and where hash_seis prints 500, the most it can
+inside.loc[(inside.run == DRIVER1) | (inside.n_acceptable_oracle >= 500), "same_number"] = np.nan
 inside.to_csv(OUT / "oracle_single_trial_sets.csv", index=False)
 
 # hash_driver2's own sets of acceptable mechanisms against hash_seis's given its reading, in full and with
@@ -1237,13 +1311,25 @@ for run, g in single.groupby("run", sort=False):
             tolerance=.04, observed=float(gp[~unsampled].max()) if (~unsampled).any() else None,
             met=bool(gp[~unsampled].max() <= .04) if (~unsampled).any() else True),
         "largest probability difference, not sampled": dict(
-            tolerance=limit, observed=float(gp[unsampled].max()), met=bool(gp[unsampled].max() <= limit + 1e-12)),
+            tolerance=limit, observed=float(gp[unsampled].max()), met=bool(gp[unsampled].max() <= limit)),
         "same grades, polarity and S/P counts": dict(tolerance="all", observed=int(counts_same.sum()),
                                                      met=bool(counts_same.all()))}
+    if run != DRIVER1:  # which does not print it
+        entry["same azimuthal gaps"] = dict(tolerance="all", observed=int((g.gap == g.gap_oracle).sum()),
+                                            met=bool((g.gap == g.gap_oracle).all()))
+        if run != "1":
+            entry["same azimuthal gaps, the original's input in full"] = dict(
+                tolerance="all", observed=int((g.gap == g.gap_oracle_input_in_full).sum()),
+                met=bool((g.gap == g.gap_oracle_input_in_full).all()))
     one_trial[run] = entry
 save("oracle_tolerances", {
-    "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis e56d6aa2): the one-trial "
-              "limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
+    "source": "adapted from seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis e56d6aa2): the "
+              "one-trial limits of tests/oracle_tests/test_hash.py (here 0.005 for the probabilities of the "
+              "events of example 1 that are not sampled, and no allowance for S/P ratios) and the "
+              "Monte-Carlo limits of diff_mc.rs (here over eight realizations of each program, not two)",
+    "uncertainty_bias": {"rule": "fixed before the first run with the causes taken out: a missed limit is explained "
+                                 "if the bias, over as many realizations, then lies within the limit made from them",
+                         **bias_causes},
     "one_trial": one_trial,
     "monte_carlo": {"note": "like for like: hash_seis on seis's inputs. "
                             "The -O0 builds are not compared with seis: at -O0 HASH v1.2's FOCALAMP_MC ignores the "
@@ -1256,6 +1342,7 @@ save("oracle_tolerances", {
                 "the drivers probabilities and misfits with two); results/oracle_driver_replays.csv",
         **{run: {k: dict(tolerance=WITHIN_PRINT[t], observed=float(r[o]), met=bool(r[o] <= WITHIN_PRINT[t]))
                  for k, t, o in (("largest rotation, degrees", "rotation", "largest_rotation"),
+                                 ("largest uncertainty difference, degrees", "uncertainty", "largest_uncertainty_difference"),
                                  ("largest probability difference", "probability", "largest_probability_difference"),
                                  ("largest misfit difference", "misfit", "largest_misfit_difference"))}
                 | {"same grades, polarity and S/P counts": dict(tolerance=24, observed=int(r.same_grades_and_counts),
