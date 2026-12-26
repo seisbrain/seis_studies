@@ -43,4 +43,4 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "32bcee6680254628d083cd4ec2ed1b3715aa16b4" --program "ObsPy=1.5.2" --program "Julia=1.10.10" --program "SeisDvv.jl=0f8fa8fb79e4c82f81de94305fa327bc79470a97" --program "SeisNoise.jl=a8c5aa1b8d86f738fd13c0591ef15e660e23bdb0"
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" --program "ObsPy=1.5.2" --program "Julia=1.10.10" --program "SeisDvv.jl=0f8fa8fb79e4c82f81de94305fa327bc79470a97" --program "SeisNoise.jl=a8c5aa1b8d86f738fd13c0591ef15e660e23bdb0"

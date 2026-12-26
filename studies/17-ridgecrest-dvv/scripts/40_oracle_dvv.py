@@ -819,7 +819,7 @@ verdicts = dict(
     hours="identical" if (hours.used == hours.obspy_used).all() else "differs: not explained",
     correlations="identical" if float(correlation_rows.worst.max()) == 0 else "differs: not explained",
     stretching=("differs: documented deviation (the refinement between grid points and near the grid's ends, "
-                "difference 7; seis's coefficient not lower)" if stretching_explained
+                "difference 7, and the reading between samples, 16; seis's coefficient not lower)" if stretching_explained
                 else "differs: not explained (fits where seis's coefficient is lower, or unexplained gaps)"),
     wcc=("differs: documented deviation (seis's search bound, difference 14, sub-sample delays, 6, and "
          "SeisNoise's taper, 5, which reverses two near-equal peaks; every window reproduced by switching them)"
