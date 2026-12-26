@@ -198,8 +198,9 @@ class TestCheckCommitted(unittest.TestCase):
         self.commit_picks()
         new = self.picks("resource_id,time,created\npick/x,1.0,t1\npick/y,2.0,t1\npick/z,3.0,\n")
         random = ("picks.csv:resource_id", "picks.csv:created")
-        self.write("results/picks.csv", new)
-        self.assertPasses(random=random)
+        for now in (new, new.replace("-0000-4000-8000-", "000040008000")):  # a uuid may lose its dashes
+            self.write("results/picks.csv", now)
+            self.assertPasses(random=random)
         for was, now in (("pick/", "bad/"), ("2026-12-17 18:13:01.146307", "bad"), ("-8000-000000000000", "")):
             self.write("results/picks.csv", new.replace(was, now))
             self.assertFails("or one that differs from HEAD's beyond them", random=random)

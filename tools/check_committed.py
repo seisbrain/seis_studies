@@ -47,8 +47,8 @@ import sys
 from pathlib import Path
 
 
-# What a --random value may change: a uuid, or a time of day on a date.
-CHANGING = re.compile(r"(?P<uuid>\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b)"
+# What a --random value may change: a uuid, with or without its dashes, or a time of day on a date.
+CHANGING = re.compile(r"(?P<uuid>\b[0-9a-f]{8}(?:-?[0-9a-f]{4}){3}-?[0-9a-f]{12}\b)"
                       r"|(?P<time>\b\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?)")
 
 
