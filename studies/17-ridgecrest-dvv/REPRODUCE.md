@@ -23,7 +23,7 @@ These are the scripts, data sources and environment record of the case study at 
    bash scripts/run_all.sh
    ```
 
-   It writes `results/`, `fig/` and a new `environment.json`. The whole run took 18 minutes, with the data already on disk.
+   It writes `results/`, `fig/` and a new `environment.json`. The whole run took 13 to 18 minutes, with the data already on disk.
 
 ## Licences
 

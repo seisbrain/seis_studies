@@ -480,6 +480,10 @@
     "seisdvv": {
       "CLC": -1.0229833791176337,
       "SRT": -0.0826538835650735
+    },
+    "seisdvv_seisdvv_weights": {
+      "CLC": -0.9481428868741126,
+      "SRT": -0.08197131981818132
     }
   },
   "wcc_drop_experiment": {
@@ -520,7 +524,7 @@
     "response": "agrees within tolerance",
     "hours": "identical",
     "correlations": "identical",
-    "stretching": "differs: documented deviation (the refinement between grid points and near the grid's ends, difference 7; seis's coefficient not lower)",
+    "stretching": "differs: documented deviation (the refinement between grid points and near the grid's ends, difference 7, and the reading between samples, 16; seis's coefficient not lower)",
     "wcc": "differs: documented deviation (seis's search bound, difference 14, sub-sample delays, 6, and SeisNoise's taper, 5, which reverses two near-equal peaks; every window reproduced by switching them)",
     "mwcs": "differs: documented deviation (window selection, difference 1, unwrapping from 0 Hz, 13, and SeisNoise's taper, 5; every window reproduced by switching them)",
     "dvv": "differs: documented deviation (stretching, wcc, mwcs)",

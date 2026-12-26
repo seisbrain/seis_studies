@@ -550,7 +550,7 @@ experiment_metrics = metrics_of(daily_of(measure(daily["seis"], UNBOUNDED)))
 experiment_metrics.to_csv(OUT / "oracle_metrics_experiment.csv", index=False)
 # The experiment on the stretching drop: SeisDvv's dv/v of each fit (on seis's correlations, which
 # are ObsPy's: identical) combined with seis's weights and on seis's fits, and seis's dv/v with
-# SeisDvv's weights. What is left is the dv/v of the fits (PORTING.md difference 7), and how much of
+# SeisDvv's weights. What is left is the dv/v of the fits (PORTING.md differences 7 and 16), and how much of
 # that its handling of the grid's ends makes: the same with seis's dv/v at the fits whose grid maximum
 # is the second or third point from an end.
 keys = ["station", "pair", "method", "date"]

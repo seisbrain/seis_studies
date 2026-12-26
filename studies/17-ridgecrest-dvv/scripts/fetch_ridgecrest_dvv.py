@@ -1,12 +1,12 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""Story 15 data: continuous BH data at CI.CLC and CI.SRT around the 2019 Ridgecrest mainshocks.
+"""Continuous BH data at CI.CLC and CI.SRT around the 2019 Ridgecrest mainshocks.
 
 Reference: Boschelli, Moschetti & Sens-Schoenfelder (2021), JGR 126, e2020JB021465:
 single-station autocorrelation dv/v drops at both stations after the Mw 7.1.
 Fetches from SCEDC FDSN: BHZ, BHN, BHE (40 Hz) day files 2019-06-26 to 2019-08-02 (end
 exclusive), StationXML with responses, and the SCSN QuakeML of the Mw 6.4 (38443183) and
-Mw 7.1 (38457511) mainshocks. Run: python -I fetch.py OUTDIR
+Mw 7.1 (38457511) mainshocks. Run: python -I fetch_ridgecrest_dvv.py OUTDIR
 """
 import json
 import sys
