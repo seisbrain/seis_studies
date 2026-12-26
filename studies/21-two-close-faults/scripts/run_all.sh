@@ -19,7 +19,7 @@ done
 [ -d "${SEIS_SOURCE:-}/vendor/growclust" ] || { echo "set SEIS_SOURCE to a checkout of seis (REPRODUCE.md)" >&2; exit 1; }
 
 # OpenBLAS adds long sums in another order with another number of threads, and the search for the
-# least time in 01_ then ends elsewhere (by up to 0.3 ms in study 20): this is the number of the published run.
+# least time in 01_ then ends elsewhere (by up to 0.4 ms in study 20): this is the number of the published run.
 export OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3
 $PY scripts/01_travel_times.py    # results/{stations,events,travel_times}.csv, solver_check.json: the truth
 $PY scripts/02_picks.py           # data/{picks,delays}-*: what the user has in each draw; results/drawn.csv
