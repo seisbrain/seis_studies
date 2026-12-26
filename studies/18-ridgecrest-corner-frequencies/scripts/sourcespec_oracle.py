@@ -59,7 +59,7 @@ def config(**overrides) -> AttributeDict:
 
 def smooth_on(freq, data, width, grid):
     """SourceSpec's `_smooth_spectrum` (ssp_build_spectra.py) as written, with the log grid of its
-    last step given: seis samples every spectrum on one grid from `freqmin` (PORTING.md,
+    last step given: seis samples every spectrum on one grid from `frequency_min` (PORTING.md,
     difference 2), SourceSpec on a grid from the spectrum's first frequency. Returns the smoothed
     values on `freq` and on `grid`; `check_smoothing` shows that with SourceSpec's own grid they are
     SourceSpec's, to the bit."""
@@ -135,7 +135,7 @@ def arrays(spec):
     return SimpleNamespace(signal=spec.data, **{name: np.asarray(spec.get_array(name)) for name in names})
 
 
-def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, every_sample=False):
+def spectra(spec, stream, *, frequency_min, frequency_max, taper, smooth_width, nint=1, every_sample=False):
     """SourceSpec's spectra and weights of every window of seis's `spec` patch, cut from the
     traces of `stream` (the stream seis's `spectra` was given). Returns per-spectrum and per-group
     tables: SourceSpec's values on seis's grid beside seis's, and the SourceSpec `Spectrum` objects
@@ -157,7 +157,7 @@ def spectra(spec, stream, *, freqmin, freqmax, taper, smooth_width, nint=1, ever
         x = np.asarray(tr.data, dtype=np.float64)
         out = {}
         for name, at in (("signal", first), ("noise", noise_first)):
-            s = window_spectrum(x, rate, at, n, freqmin, freqmax, taper, nint, every_sample)
+            s = window_spectrum(x, rate, at, n, frequency_min, frequency_max, taper, nint, every_sample)
             checks.append(check_smoothing(s, smooth_width))
             linear, on_grid = smooth_on(s.freq, s.data, smooth_width, grid)
             df = s.freq[1] - s.freq[0]
@@ -225,7 +225,10 @@ def _compare(ours, theirs, prefix="", absolute=0.0):
 def fits(spec, table, cfg, *, events, stations, phase):
     """SourceSpec's `_spec_inversion` on seis's combined spectra and weights (its fit stage's input),
     with the moment coefficient and spreading SourceSpec computes from the same medium and
-    distance; and SourceSpec's derived parameters of seis's own fitted values."""
+    distance; and SourceSpec's derived parameters of seis's own fitted values.
+
+    `oracle_at_mw_limit` says whether SourceSpec's Mw ended at one of its limits, 10 % beyond the
+    values of the low frequencies, which seis does not have (PORTING.md, difference 8)."""
     spec = arrays(spec)
     grid = spec.frequency
     k_coeff = cfg.kp if phase == "P" else cfg.ks
@@ -261,13 +264,17 @@ def fits(spec, table, cfg, *, events, stations, phase):
         finite = np.isfinite([r.mw, r.fc, r.t_star]).all()  # a fit at a bound keeps its values
         row["misfit_seis"] = float(objective([r.mw, r.fc, r.t_star])) if finite else np.nan
         try:
-            par = ssp_inversion._spec_inversion(cfg, sp, weight)
+            with mock.patch.object(ssp_inversion, "_curve_fit", wraps=ssp_inversion._curve_fit) as curve_fit:
+                par = ssp_inversion._spec_inversion(cfg, sp, weight)
         except (RuntimeError, ValueError) as e:
             row.update(oracle_status=" ".join(str(e).split(": ")[1:]))
         else:
             row.update(oracle_status="fitted", oracle_mw=par.Mw.value, oracle_fc=par.fc.value,
                        oracle_t_star=par.t_star.value, oracle_mw_error=par.Mw.uncertainty,
                        misfit_oracle=float(objective([par.Mw.value, par.fc.value, par.t_star.value])))
+            limits = curve_fit.call_args.args[5]
+            row["oracle_at_mw_limit"] = bool(np.isclose(par.Mw.value, [limits.Mw_min, limits.Mw_max],
+                                                        rtol=1e-6, atol=0).any())
         if r.status == 0:
             # SourceSpec's derived parameters of seis's fitted values (the same input as seis's).
             beta = cfg.event.hypocenter.vs * 1e3
@@ -322,7 +329,7 @@ def energies(table, objects, cfg, *, phase):
         par.t_star = ssp_data_types.SpectralParameter("t_star", value=r.t_star)
         par.fc = ssp_data_types.SpectralParameter("fc", value=r.fc)
         par.Mo = ssp_data_types.SpectralParameter("Mo", value=r.m0)
-        par.Mo.lower_uncertainty, par.Mo.upper_uncertainty = r.m0_lower, r.m0_upper
+        par.Mo.lower_uncertainty, par.Mo.upper_uncertainty = r.m0_lower_uncertainty, r.m0_upper_uncertainty
         output.station_parameters[signal.id] = par
         ssp_radiated_energy.radiated_energy_and_apparent_stress(cfg, st, nst, output)
         energy = par.Er.value if par.Er is not None else np.nan
@@ -338,7 +345,9 @@ def trapezoid_energy(spec, table, cfg, *, phase):
     """SourceSpec's energy formula (coefficient, P/S ratio, noise subtraction, finite-bandwidth
     correction) with its integrand integrated by the trapezoid on seis's grid of seis's combined
     spectra, as `test_energy_matches_sourcespec` in seis does: what seis computes by design.
-    Returns the energies and the ratios of the noise integral to the signal integral."""
+    Returns the energies and the ratios of the noise integral to the signal integral, up to the last
+    frequency with a weight, where seis's integral ends, and the energies of the whole band, where
+    SourceSpec's does: the two parts of PORTING.md's difference 11."""
     er = ssp_radiated_energy
     spec = arrays(spec)
     grid = spec.frequency
@@ -348,10 +357,12 @@ def trapezoid_energy(spec, table, cfg, *, phase):
                                & (spec.station == r.station) & (spec.network == r.network)
                                & (spec.channel == r.channel))[0])
         u, un = spec.signal[k], spec.noise[k]
-        band = np.isfinite(u) & np.isfinite(un)
-        f = grid[band]
+        whole = np.isfinite(u) & np.isfinite(un)
+        ends = whole.copy()
+        ends[np.flatnonzero(spec.weight[k] > 0.2).max() + 1:] = False  # seis's integral ends here
 
-        def integral(x):
+        def integral(x, band):
+            f = grid[band]
             data = 2 * np.pi * f * (r.distance * x[band]) * np.exp(np.pi * r.t_star * f)
             return np.trapezoid(data**2, f)
 
@@ -359,9 +370,12 @@ def trapezoid_energy(spec, table, cfg, *, phase):
         rp = cfg[f"rp{phase.lower()}"]
         coeff = er._radiated_energy_coefficient(cfg.event.hypocenter.rho, v, cfg.free_surface_amplification, rp, rp)
         coeff *= (1 + 15.6) if phase == "P" else (1 + 1 / 15.6)
-        energy = coeff * (integral(u) - integral(un)) / er._finite_bandwidth_correction(None, r.fc, f[-1])
-        out.append((energy if energy > 0 else np.nan, integral(un) / integral(u)))
-    return pd.DataFrame(out, columns=["trapezoid_energy", "trapezoid_noise_ratio"])
+        energy, energy_whole = (coeff * (integral(u, band) - integral(un, band))
+                                / er._finite_bandwidth_correction(None, r.fc, grid[band][-1])
+                                for band in (ends, whole))
+        out.append((energy if energy > 0 else np.nan, integral(un, ends) / integral(u, ends),
+                    energy_whole if energy_whole > 0 else np.nan))
+    return pd.DataFrame(out, columns=["trapezoid_energy", "trapezoid_noise_ratio", "trapezoid_energy_whole_band"])
 
 
 PARAMETERS = {  # SourceSpec's name: (seis's column, logarithmic average, seis's value per SourceSpec's)
@@ -380,9 +394,11 @@ def averages(table, cfg):
             par = ssp_data_types.StationParameters(station_id=f"{r.network}.{r.station}.{r.location}.{r.channel}")
             for name, (column, _, scale) in PARAMETERS.items():
                 value = getattr(r, column) / scale
-                lower = getattr(r, column + "_lower", np.nan) / scale  # seis's energy has none
-                upper = getattr(r, column + "_upper", np.nan) / scale
+                lower = getattr(r, column + "_lower_uncertainty", np.nan) / scale  # seis's energy has none
+                upper = getattr(r, column + "_upper_uncertainty", np.nan) / scale
                 if column in ("energy", "apparent_stress") and r.energy_status != 0:
+                    value = lower = upper = np.nan
+                if np.isinf(upper):  # seis averages no Q whose t* interval reaches 0
                     value = lower = upper = np.nan
                 par[name] = ssp_data_types.SpectralParameter(name, value=value, lower_uncertainty=lower,
                                                              upper_uncertainty=upper)

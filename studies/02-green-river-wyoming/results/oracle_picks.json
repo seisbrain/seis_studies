@@ -8,15 +8,15 @@
     "seis_only": 0,
     "oracle_only": 0,
     "same_station_phase_and_time": 2983,
-    "identical_strength": 2983,
-    "largest_strength_difference": 0.0,
-    "study_matched_picks": 1914,
-    "oracle_matched_picks": 1914,
+    "identical_probability": 2983,
+    "largest_probability_difference": 0.0,
+    "study_matched_picks": 1912,
+    "oracle_matched_picks": 1912,
     "same_matched_picks": true,
     "study_later_picks": 63,
     "oracle_later_picks": 63,
     "same_later_picks": true,
-    "torch_threads": 3,
+    "torch_threads": 2,
     "verdict": "identical"
   },
   "preprocessing": {
@@ -25,7 +25,7 @@
     "events": 83,
     "samples": 53541982,
     "largest_relative_difference": 3.9936023249565824e-11,
-    "median_largest_relative_difference": 7.760701104345855e-15,
+    "median_largest_relative_difference": 7.771920840057862e-15,
     "tolerance": "each trace's largest difference within 1e-9 of its largest ObsPy sample (double precision, two implementations of the same filters)",
     "empty_traces": 1
   },
@@ -40,7 +40,7 @@
     "onset_windows_starting_on_a_sample": 982,
     "with_that_sample_ending_the_noise_window": {
       "measured": 982,
-      "beyond_the_tolerance": 960,
+      "beyond_the_tolerance": 966,
       "largest_p_up_difference": 0.028928497411823018
     },
     "picks_with_equally_good_traces": 2,
@@ -50,7 +50,6 @@
       "met": true
     },
     "beyond_the_tolerance": 0,
-    "after_the_first_motion": 4,
     "same_decisions": {
       "observed": 1214,
       "of": 1214,
@@ -59,20 +58,20 @@
     "page": {
       "seis": {
         "p_picks": 1430,
-        "decided": 659,
+        "decided": 660,
         "negative": 415,
-        "positive": 244,
-        "both_decided": 314,
-        "agreement": 0.9872611464968153,
+        "positive": 245,
+        "both_decided": 315,
+        "agreement": 0.9873015873015873,
         "decided_where_uu_undecidable": 345
       },
       "check": {
         "p_picks": 1430,
-        "decided": 659,
+        "decided": 660,
         "negative": 415,
-        "positive": 244,
-        "both_decided": 314,
-        "agreement": 0.9872611464968153,
+        "positive": 245,
+        "both_decided": 315,
+        "agreement": 0.9873015873015873,
         "decided_where_uu_undecidable": 345
       }
     }

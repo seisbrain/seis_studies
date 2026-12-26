@@ -11,8 +11,7 @@ sys.path.insert(
 import json, time, warnings
 import pandas as pd
 import seis.locate.growclust as grow
-from seis import locate
-from common import OUT, hk_model, inventory, load_tables, save_tables
+from common import OUT, growclust_table, hk_model, inventory, load_tables, save_tables
 
 NBOOT = int(sys.argv[1]) if len(sys.argv) > 1 else 50
 located = load_tables("tables_hypo")
@@ -35,7 +34,7 @@ def caught(w):
 
 # Keep the published ranking. Catalog times exactly at min_cc also count toward the pair similarity.
 MIN_CC = round(min(thr.values()), 2)
-ct = pd.read_pickle(OUT / "dt_ct.pkl").assign(cc=MIN_CC)
+ct = pd.read_pickle(OUT / "dt_ct.pkl")
 key = ["event_id_1", "event_id_2", "network", "station", "phase"]
 dup = ct.set_index(key).index.isin(good.set_index(key).index)
 # Share category dictionaries before concatenation so repeated IDs stay compact.
@@ -46,21 +45,22 @@ for col in ct.select_dtypes("category"):
     measured[col] = measured[col].astype(dtype)
 dt_g = pd.concat([ct[~dup], measured], ignore_index=True)
 print(
-    f"GrowClust dt: {len(dt_g)} rows ({(~dup).sum()} ct, {len(good)} cc); min_cc {MIN_CC}"
+    f"GrowClust dt: {len(dt_g)} rows ({(~dup).sum()} ct, {len(good)} cc); min_good_cc {MIN_CC}"
 )
-events = locate.events_table(located)
-kw = dict(differential_times=dt_g, min_cc=MIN_CC, seed=1)
+kw = dict(differential_times=dt_g, fill_cc=MIN_CC, min_good_cc=MIN_CC, seed=1)
 t0 = time.time()
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
-    gtab = grow.relocate_tables(events, inv, model, n_bootstrap=NBOOT, **kw)
+    booted = grow.relocate(located, inv, model, n_bootstrap=NBOOT, **kw).catalog
 caught(w)
-print(f"GrowClust relocate_tables (n_bootstrap={NBOOT}): {time.time() - t0:.1f} s")
+print(f"GrowClust (n_bootstrap={NBOOT}): {time.time() - t0:.1f} s")
 summary["grow_seconds"] = time.time() - t0
+gtab = growclust_table(booted)
 gtab.to_pickle(OUT / "growclust_table.pkl")
+# Without the bootstrap for HASH, which would take its relative depth uncertainties for absolute ones.
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
-    gcat = grow.relocate(located, inv, model, **kw)
+    gcat = grow.relocate(located, inv, model, **kw).catalog
 caught(w)
 save_tables(gcat, "tables_grow")
 r = gtab[gtab.relocated]

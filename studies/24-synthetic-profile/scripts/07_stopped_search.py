@@ -25,10 +25,10 @@ curve = pd.DataFrame(dict(wave="rayleigh", mode=0, velocity_type="phase", period
 curve["uncertainty"] = 0.02 * curve.velocity
 rows = []
 for faster in (1.0, 1.2):
-    start = measuring.caught(lambda: measuring.start_model(curve, "line"))[0]
+    start = measuring.caught(lambda: measuring.start_model(curve, "line"))[0].to_frame()
     start.loc[start.index[-1], ["vp", "vs"]] *= faster
     for steps in (0, 3, 6, 10, 50):
-        found = start if not steps else measuring.caught(lambda: surface.invert_dispersion(curve, start, max_iterations=steps)[0])[0]
+        found = start if not steps else measuring.caught(lambda: surface.invert_dispersion(curve, start, settings={"max_iterations": steps}))[0].layers
         rows.append(dict(faster_below=faster, steps=steps, misfit=found.attrs.get("rms_misfit"), converged=found.attrs.get("converged"),
                          below_the_last_layer=found.vs.iloc[-1], longest_wave=curve.velocity.iloc[-1]))
 pd.DataFrame(rows).round(2).to_csv(RESULTS / "stopped_search.csv", index=False)

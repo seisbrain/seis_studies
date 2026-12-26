@@ -1,22 +1,22 @@
 {
   "schema": 1,
   "recorded": "at the end of the run",
-  "run_date": "2026-12-23",
-  "run_time_s": 86,
+  "run_date": "2026-12-25",
+  "run_time_s": 141,
   "seis": {
     "version": "0.0.1",
-    "commit": "a7a89439b874649913c50de03e79bcd06cae4691"
+    "commit": "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c"
   },
-  "python": "3.14.0 (CPython)",
+  "python": "3.14.10 (CPython)",
   "packages": {
     "obspy": "1.5.2",
     "numpy": "2.5.5",
     "scipy": "1.18.1",
     "pandas": "3.1.2",
     "xarray": null,
-    "pyarrow": "26.0.1",
-    "seisbench": "0.13.0",
-    "torch": "2.16.0+cpu",
+    "pyarrow": "27.0.0",
+    "seisbench": null,
+    "torch": null,
     "obsplus": "0.3.5",
     "matplotlib": "3.11.2"
   },
@@ -24,16 +24,16 @@
     "ObsPy": "1.5.2",
     "filterpicker": "1.1.0",
     "PyOcto": "0.2.2",
+    "pyproj": "3.8.0",
     "Hypoinverse": "1.41"
   },
   "machine": {
-    "cpu": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
-    "cpu_count": 16,
-    "ram_gb": 31.1,
-    "gpus": [
-      "NVIDIA GeForce RTX 3060 Laptop GPU"
-    ],
-    "os": "Ubuntu 24.04.5 LTS",
+    "cpu": "Intel(R) Core(TM) Ultra 7 265",
+    "cpu_count": 20,
+    "ram_gb": 62.3,
+    "gpus": [],
+    "os": "Ubuntu 22.04.5 LTS",
     "architecture": "x86_64"
-  }
+  },
+  "note": "Experiment, not oracle: hyp2000 with -freal-4-real-8 and more precise angle constants (scripts/39_build_hyp2000_double.sh)."
 }

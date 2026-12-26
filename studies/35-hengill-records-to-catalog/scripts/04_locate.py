@@ -27,12 +27,7 @@ from case import BEST, CC_BAND, CHAINS, DAYS, MEASURED, WAYS  # noqa: E402
 from seis import locate  # noqa: E402
 
 places = records.stations()
-model, cut = records.model(), records.model_from_the_stations(places)
-
-
-def nonlinloc(tables):
-    """The one call of NonLinLoc: it takes the model as printed."""
-    return nll.locate(tables, places, model)
+model = records.MODEL
 
 
 def picks_of(tables):
@@ -53,16 +48,14 @@ with warnings.catch_warnings(record=True) as caught:
     least = pd.read_csv(records.OUT / "min_picks.csv").set_index("way").min_picks
     for way, options in (("operator's picks, defaults", {}),
                          ("operator's picks", {"max_residual": 0.5, "min_picks": int(least[BEST])})):
-        events[way] = {day: octo.associate(picks_of(operator[day]), places, model, **options) for day in DAYS}
+        events[way] = {day: octo.associate(picks_of(operator[day]), places, model, **options).catalog for day in DAYS}
     events["operator's events"] = operator
 
-    out = {way: {day: {"associated": e[day], "located": hypo.locate(e[day], places, cut)} for day in DAYS}
+    out = {way: {day: {"associated": e[day], "located": hypo.locate(e[day], places, model).catalog} for day in DAYS}
            for way, e in events.items()}
     for way in (BEST, "operator's events"):
         for day in DAYS:
-            out[way][day]["nonlinloc"] = nonlinloc(events[way][day])
-    for day in DAYS:  # the trap: the model as printed
-        out["operator's events"][day]["model as printed"] = hypo.locate(operator[day], places, model)
+            out[way][day]["nonlinloc"] = nll.locate(events[way][day], places, model).catalog
 
     for day in DAYS:
         begun = time.time()
@@ -73,10 +66,10 @@ with warnings.catch_warnings(record=True) as caught:
             here = out[way][day]
             measured = wf.correlation_differential_times(here["located"], waveforms)
             here["cc"] = len(measured)
-            here["relocated"] = grow.relocate(here["located"], places, cut, fill_cc=0.0, differential_times=pd.concat(
-                [locate.catalog_differential_times(here["located"]), measured], ignore_index=True))
-            here["hypodd"] = hdd.relocate(here["located"], places, cut, differential_times=pd.concat(
-                [hdd.ph2dt_differential_times(here["located"], places), measured], ignore_index=True))
+            here["relocated"] = grow.relocate(here["located"], places, model, fill_cc=0.0, differential_times=pd.concat(
+                [locate.catalog_differential_times(here["located"]), measured], ignore_index=True)).catalog
+            here["hypodd"] = hdd.relocate(here["located"], places, records.model_from(places.elevation.mean()), differential_times=pd.concat(
+                [hdd.ph2dt_differential_times(here["located"], places), measured], ignore_index=True)).catalog
             if way == BEST:
                 measured.to_parquet(MEASURED / f"correlations_{day}.parquet")
             print(day, way, len(measured), "correlations,", round(time.time() - begun), "s", flush=True)

@@ -1,6 +1,6 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""The truth: the motion of the ground for each ground and source, by `seis.simulate.specfem2d`.
+"""The truth: the motion of the ground for each ground and source, by `seis.synthetic.specfem2d`.
 
 Writes data/motion/<ground>-<source>.npz (velocity along x and up at places BETWEEN apart, in
 float32) and results/simulations.csv. A run that is there already, made with the same settings, is
@@ -26,7 +26,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import ground  # noqa: E402
-import seis.simulate.specfem2d as sf2  # noqa: E402
+import seis.synthetic.specfem2d as sf2  # noqa: E402
 from seis.test.reference.specfem2d import core as original  # noqa: E402  (writes its files and runs it)
 
 STUDY = Path(__file__).resolve().parents[1]

@@ -37,9 +37,9 @@ def one(name, draw):
             curves.append(curve[["period", "velocity", "uncertainty", "height"]].assign(**key))
             if len(curve) >= FEWEST:
                 model, given = observed.caught(lambda: observed.profile(curve))
-                profiles.append(model[["depth", "vs", "vs_uncertainty"]].assign(**key))
+                profiles.append(model[["depth_min", "vs", "vs_uncertainty"]].assign(**key))
                 row |= dict(longest_wave=(curve.velocity * curve.period).max(), profile_warnings=" ".join(given),
-                            misfit=model.attrs["rms_misfit"], deepest=model.depth.max(), top_vs=model.vs.iloc[0],
+                            misfit=model.attrs["rms_misfit"], deepest=model.depth_min.max(), top_vs=model.vs.iloc[0],
                             soft_depth=observed.soft_depth(model),
                             soft_depth_1_5=observed.soft_depth(model, 1.5))
             rows.append(row)

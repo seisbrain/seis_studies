@@ -130,11 +130,11 @@ TOPS = np.array([-1000.0, 1000.0, 3000.0, 6000.0, 10000.0])  # below sea level; 
 DEEPEST = 16_000.0  # below the deepest event: the last layer is averaged down to here
 
 
-def mean_by_depth():
+def mean_by_depth(tops=TOPS):
     """The 3D earth, averaged for each layer (as travel time) under the network: vp and vs.
 
-    From the ground down, at points every km inside the hull of the stations. This is the true
-    mean model, and the baseline's earth of layers.
+    From the ground down, at points every km inside the hull of the stations. With TOPS this is the
+    true mean model, and the baseline's earth of layers.
     """
     hull = ConvexHull(STATIONS[["x", "y"]]).equations
     x, y = (g.ravel() for g in np.meshgrid(*[np.arange(-30_000.0, 30_001, 1000)] * 2))
@@ -143,8 +143,8 @@ def mean_by_depth():
     out = []
     for wave in "PS":
         v = []
-        for top, base in zip(TOPS, np.r_[TOPS[1:], DEEPEST]):
-            z = np.arange(top - 200 * (top == TOPS[0]) + 25, base, 50.0)  # (hills reach 1.1 km)
+        for top, base in zip(tops, np.r_[tops[1:], DEEPEST]):
+            z = np.arange(top - 200 * (top == tops[0]) + 25, base, 50.0)  # (hills reach 1.1 km)
             points = np.stack(np.broadcast_arrays(x[:, None], y[:, None], z), -1)
             ground = z >= -elevation(x, y)[:, None]
             v.append(1 / np.mean(1 / true_velocity(points, wave)[ground]))

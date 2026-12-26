@@ -23,7 +23,7 @@ good = cc[cc.cc >= cc.phase.astype(str).map(kept["cc_threshold"])].drop(
 assert len(good) == kept["n_cc_kept"]
 dt = pd.concat([pd.read_pickle(OUT / "dt_ph2dt.pkl"), good], ignore_index=True)
 t0 = time.time()
-catalog = hdd.relocate(located, inventory(), hk_model(), differential_times=dt, solver="lsqr")
+catalog = hdd.relocate(located, inventory(), hk_model(), differential_times=dt, solver="lsqr").catalog
 seconds = time.time() - t0
 table = hypodd_table(catalog)
 table.to_pickle(OUT / "hypodd_table.pkl")

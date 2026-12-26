@@ -45,9 +45,9 @@ class Keep:
     def __getattr__(self, name):
         return getattr(binding, name)
 
-    def moment_tensors(self, data, elementary, weights, freqmin, freqmax, rate, **options):
-        given = options | dict(weights=weights, freqmin=freqmin, freqmax=freqmax, sampling_rate=rate)
-        out = binding.moment_tensors(data, elementary, weights, freqmin, freqmax, rate, **options)
+    def moment_tensors(self, data, elementary, weights, frequency_min, frequency_max, rate, **options):
+        given = options | dict(weights=weights, frequency_min=frequency_min, frequency_max=frequency_max, sampling_rate=rate)
+        out = binding.moment_tensors(data, elementary, weights, frequency_min, frequency_max, rate, **options)
         calls.append((data, elementary, given, out))
         return out
 
@@ -65,13 +65,13 @@ def search(event, data, elementary, options, out):
     """ISOLA on the whole grid of one event: its answer, and every correlation beside seis's."""
     rate, reach = options["sampling_rate"], round(-out["shifts"][0] * options["sampling_rate"])
     assert (out["shifts"][0], out["shifts"][-1]) == (-reach / rate, reach / rate) and options["n_points"] % LAYERS == 0
-    rest = {k: v for k, v in options.items() if k not in ("weights", "freqmin", "freqmax", "sampling_rate")} | dict(legacy_isola=True)
-    legacy = binding.moment_tensors(data, elementary, options["weights"], options["freqmin"], options["freqmax"], rate, **rest)["correlation"]
+    rest = {k: v for k, v in options.items() if k not in ("weights", "frequency_min", "frequency_max", "sampling_rate")} | dict(legacy_isola=True)
+    legacy = binding.moment_tensors(data, elementary, options["weights"], options["frequency_min"], options["frequency_max"], rate, **rest)["correlation"]
 
     def part(place, low, high):
         first = place * LAYERS
         green = np.concatenate([elementary(i, i + 1) for i in range(first, first + LAYERS)])
-        theirs = original_isola.invert(data, green, dt=1 / rate, freqmin=options["freqmin"], freqmax=options["freqmax"], weights=options["weights"],
+        theirs = original_isola.invert(data, green, dt=1 / rate, freqmin=options["frequency_min"], freqmax=options["frequency_max"], weights=options["weights"],
                                        shift_first=low, shift_last=high, timeout=3600)
         corr, answer = theirs["corr"], theirs["inv3"].iloc[0]
         source, k = first + corr.point.to_numpy() - 1, np.round(corr.time_shift.to_numpy() * rate).astype(int) + reach
@@ -91,7 +91,7 @@ for event, call in zip(ours.event, calls):
     best, shift = out["best_point"], out["best_shift"]
     (_, source, at, tensor), pairs = search(event, *call)
     m0 = np.sqrt((tensor[:3] ** 2).sum() / 2 + (tensor[3:] ** 2).sum())
-    pairs["apart"] = (pairs.seis - pairs.isola).abs()  # not a number: seis gives no solution, as most of the waves left the window
+    pairs["apart"] = (pairs.seis - pairs.isola).abs()  # not a number: seis gives no solution
     alike = (pairs.seis.round(4) - pairs.isola).abs()
     rows.append(dict(event=event, places=call[2]["n_points"] // LAYERS, same_source=source == best, same_shift=at == shift,
                      tensor_apart=np.abs(tensor - out["tensor"][source, at]).max() / m0, pairs=len(pairs), without_solution=int(pairs.seis.isna().sum()),

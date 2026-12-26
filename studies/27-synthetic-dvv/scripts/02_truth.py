@@ -55,7 +55,7 @@ def stretched_axis():
         # what is left of the change: the waves of the two on the stretched axis, as a delay
         d, v = b - a, waves.slope(a, RATE) * lag
         left = np.sum((d * v)[:, late]) / np.sum(v[:, late] ** 2)
-        rows.append(dict(freqmin=low, freqmax=high, places=len(a), alike_median=np.median(cc[0]), alike_least=cc[0].min(),
+        rows.append(dict(frequency_min=low, frequency_max=high, places=len(a), alike_median=np.median(cc[0]), alike_least=cc[0].min(),
                          alike_unstretched=np.median(cc[1]), left_percent=100 * left))
     table = pd.DataFrame(rows)
     table.round(6).to_csv(RESULTS / "stretched_axis.csv", index=False)
@@ -73,7 +73,7 @@ def surface_waves(low, high):
     speed = {}
     for change in (0.0, case.LAYER):
         now = vs * np.where(depth == 0, 1 + change, 1.0)
-        layers = pd.DataFrame(dict(top=depth, vp=now * g["vp_over_vs"], vs=now, density=g["density"], qp=np.inf, qs=np.inf))
+        layers = pd.DataFrame(dict(depth_min=depth, vp=now * g["vp_over_vs"], vs=now, density=g["density"]))
         speed[change] = cps.dispersion(layers, periods, n_modes=1, velocity_step=0.25).sort_values("period").velocity.to_numpy()
     return np.mean(speed[case.LAYER] / speed[0.0] - 1) / case.LAYER
 
@@ -93,12 +93,12 @@ def layer():
                     # b(t) = a(t (1 + e)): the e that fits best, for a small one
                     v = waves.slope(a[i, j], RATE) * lag
                     e = np.sum(((b - a)[i, j] * v)[use]) / np.sum(v[use] ** 2)
-                    rows.append(dict(event=one + noise.NAMES[j], freqmin=low, freqmax=high, lag_from=first, lag_to=last, part=e / case.SMALL))
+                    rows.append(dict(event=one + noise.NAMES[j], frequency_min=low, frequency_max=high, lag_from=first, lag_to=last, part=e / case.SMALL))
     table = pd.DataFrame(rows)
     speed = {band: surface_waves(*band) for band in BANDS}
-    table["surface_waves"] = [speed[band] for band in zip(table.freqmin, table.freqmax)]
+    table["surface_waves"] = [speed[band] for band in zip(table.frequency_min, table.frequency_max)]
     table.round(4).to_csv(RESULTS / "layer_truth.csv", index=False)
-    print(table.groupby(["freqmin", "freqmax", "lag_from", "lag_to"])[["part", "surface_waves"]].agg(["mean", "std"]).round(3))
+    print(table.groupby(["frequency_min", "frequency_max", "lag_from", "lag_to"])[["part", "surface_waves"]].agg(["mean", "std"]).round(3))
 
 
 if __name__ == "__main__":

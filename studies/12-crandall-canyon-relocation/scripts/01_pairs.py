@@ -3,6 +3,7 @@
 """Check signed waveform delays and compare collapse-relative locations."""
 
 from pathlib import Path
+import sys
 import warnings
 import json
 import numpy as np
@@ -11,13 +12,14 @@ from obspy.geodetics import gps2dist_azimuth
 import obsplus
 import seis
 from seis import core
-from seis.core import times as clock, velocity
 from itertools import combinations
 from obspy.signal.cross_correlation import correlate_template
 from seis import locate
 import seis.waveform as wf
 import seis.locate.growclust as grow
-import seis.locate.hypodd as hdd
+
+sys.path.insert(0, str(Path(__file__).parent))
+from relocations import GROWCLUST, HYPODD, NO_CUTOFF, relocate, through  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
 DATA = STUDY / "data"
@@ -96,8 +98,8 @@ save("selection",dict(readings=len(audit),stations=len(channels.drop_duplicates(
 tops = np.array([0, 100, 360, 2040, 2480, 3880, 4140, 30700, 45000])
 vp = np.array([3500, 4000, 4300, 4400, 4840, 5810, 6200, 6800, 7900])
 vs = np.array([1780, 2040, 2190, 2530, 2780, 3340, 3560, 3910, 4540])
-model = velocity.layered_model(tops - 3100, vp, vs)
-model.assign(top_below_datum=tops, vp_vs=vp / vs).to_csv(OUT / "model.csv", index=False)
+model = seis.LayeredModel(depth_min=tops - 3100, vp=vp, vs=vs)
+model.to_frame().assign(top_below_datum=tops, vp_vs=vp / vs).to_csv(OUT / "model.csv", index=False)
 
 # Pechmann et al. (2008), Table 3. Preserve the printed minutes and depths.
 paper = pd.DataFrame([
@@ -121,7 +123,7 @@ def model_check(name, limit, value, passed):
     if value == "0 comparable events":
         reason = "Skipped collapse counts as a miss. No relative distance can be measured."
     if "_kept" in name:
-        reason = "vshiftmax=5000 m" if name.startswith("GrowClust") else "SVD with remove_airquakes=False"
+        reason = "vshiftmax=5000 m" if name.startswith("GrowClust") else "SVD with iaq=False"
         name = name.replace("_kept", "") + " (collapse kept)"
     check(name, limit, value, passed, reason)
 
@@ -134,8 +136,8 @@ for event in cat:
         o.arrivals=[a for a in o.arrivals if a.pick_id in ids]
 raw=ds.waveform_client.get_waveforms()
 filtered=seis.spool(raw).pass_filter(time=(2,12),corners=4).load()
-selection=dict(max_separation=100000,min_observations=1)
-settings=dict(**selection,pre=.25,post=1.,max_lag=.30,combine="mean",channels={"P":"Z","S":"NE"})
+selection=dict(max_separation=100000,min_obs=1)
+settings=dict(**selection,pre=.25,post=1.,max_lag=.30,components={"P":"Z","S":"NE"})
 ct=locate.catalog_differential_times(cat,**selection)
 cc=wf.correlation_differential_times(cat,filtered,**settings)
 noise=cat.copy()
@@ -156,22 +158,32 @@ df=direct.merge(ct[keys+["dt","weight"]],how="outer",on=keys,indicator=True)
 df=df.merge(cc[keys+["cc","dt","lag","weight"]],how="left",on=keys,suffixes=("_ct","_cc"))
 df=df.merge(null[keys+["cc"]].rename(columns={"cc":"noise"}),on=keys,how="left")
 
+def record_at(seed, time):
+    return next((x for x in filtered.select(seed_id=seed)
+                 if x.get_coord("time").min()<=time<=x.get_coord("time").max()),None)
+
+def records(row, component):
+    """The trace of each event on the channels that the picks name; where one was not recorded,
+    on the first instrument of the station that recorded both events."""
+    picks=[selected[eid][row.network,row.station,row.phase] for eid in (row.event_id_1,row.event_id_2)]
+    times=[np.datetime64(p.time.ns,"ns") for p in picks]
+    station=f"{row.network}.{row.station}."
+    codes=sorted({x.id[:-1] for x in raw if x.id.startswith(station)})
+    for pair in [[p.waveform_id.get_seed_string()[:-1] for p in picks],*([c,c] for c in codes)]:
+        found=[record_at(code+component,time) for code,time in zip(pair,times)]
+        if not any(x is None for x in found):
+            return found,times
+    return [],times
+
 def integer_peak(row):
     # Independent normalized template match, retaining the fractional pick offsets.
-    key=row.network,row.station,row.phase
     functions=[]
     shifts=[]
     for component in ("Z" if row.phase=="P" else "NE"):
         data=[]
         offsets=[]
-        for eid,padding in [(row.event_id_1,0),(row.event_id_2,.3)]:
-            p=selected[eid][key]
-            wid=p.waveform_id
-            seed=wid.get_seed_string()[:-1]+component
-            time=np.datetime64(p.time.ns,"ns")
-            record=next((x for x in filtered.select(seed_id=seed) if x.get_coord("time").min()<=time<=x.get_coord("time").max()),None)
-            if record is None:
-                break
+        found,times=records(row,component)
+        for record,time,padding in zip(found,times,(0,.3)):
             samples=record.data[0]
             rate=record.tr.sampling_rate
             center=(time-record.get_coord("time").min()).astype(int)*rate/1e9
@@ -234,160 +246,68 @@ check("Independent station support","≥4 on a pair",links.max(),links.max()>=4,
 save("settings",dict(correlation=settings,threshold=.6,band=[2,12],zero_phase=True,
     noise_offset=-3,catalog=len(ct),measured=len(cc),noise=len(null),passing=len(good),
     noise_passing=null.cc.ge(.6).sum(),strong_pairs=links.ge(4).sum(),event_pairs=len(links),
-    max_pair_station_distance=200000,max_rms=.3,rmedmax=.2,distmax=15000,distmax2=12000,
-    min_obs_ct=4,min_obs_cc=0,iterations=8,damping=70,primary_solver="svd",sensitivity_solver="lsqr"))
-# Follow the array interfaces to get the accepted merge and iteration histories.
-# Replay exactly the station set, datum, grid and observation order used above.
-ev = locate.events_table(cat)
-idx = pd.Index(ev.event_id)
+    delmax=200000,max_rms=.3,rmedmax=.2,distmax=15000,distmax2=12000,
+    min_obs=4,iterations=8,damping=70,primary_solver="svd",sensitivity_solver="lsqr"))
 station_keys = ["network", "station"]
-receivers = channels.drop_duplicates(station_keys).copy()
-receivers["elevation"] -= receivers.depth
-station_idx = pd.MultiIndex.from_frame(receivers[station_keys])
-used_stations = receivers.merge(ct[station_keys].drop_duplicates(), on=station_keys)
-datum = float(used_stations.elevation.mean())
-events = dict(time=clock.epoch_seconds(ev.time), latitude=ev.latitude,
-              longitude=ev.longitude, depth=ev.depth)
-stations = dict(latitude=receivers.latitude, longitude=receivers.longitude,
-                elevation=receivers.elevation)
-grow_options = dict(max_pair_station_distance=200000, max_rms=.3, rmedmax=.2,
-                    distmax=15000, distmax2=12000)
-schedule = [(4,1,.5,-9,-9000,1,.5,-9,-9000,70), (4,1,.5,6,-9000,1,.5,6,-9000,70)]
-dd_options = dict(max_centroid_distance=200000, min_obs_ct=4, min_obs_cc=0,
-                  iterations=schedule, solver="svd")
+receivers = channels.drop_duplicates(station_keys)
 inputs = {"catalog": ct, "combined": pd.concat([ct,good], ignore_index=True)}
-save("diagnostics", dict(grow_datum_m=datum, grow_sensors=len(used_stations),
-    grow_limits=grow_options, vshiftmax=grow.DEFAULTS["vshiftmax"], kept_vshiftmax=5000,
-    hshiftmax=grow.DEFAULTS["hshiftmax"], min_good=grow.DEFAULTS["min_good"],
-    min_cc=grow.DEFAULTS["min_cc"], tdifmax=grow.DEFAULTS["tdifmax"],
-    hypodd=dd_options, surface_m=-3100, kept_remove_airquakes=False))
-
-
-def indices(rows):
-    a = dict(event_1=idx.get_indexer(rows.event_id_1), event_2=idx.get_indexer(rows.event_id_2),
-             station=station_idx.get_indexer(pd.MultiIndex.from_frame(rows[station_keys])),
-             phase=np.where(rows.phase=="S", 1, 0))
-    assert min(v.min() for v in a.values()) >= 0
-    return a
-
-
-def arrays(**fields):
-    integers = {"id", "event_1", "event_2", "station", "phase"}
-    return {k: np.ascontiguousarray(v, dtype=np.int64 if k in integers else float)
-            for k, v in fields.items()}
-
-
-def history(rows, table, limit):
-    grid = table.attrs["travel_time_grid"]
-    tables = grow.travel_time_tables(model, ev.depth.max(), grid["max_distance"], datum=datum, **grid)
-    out = grow.relocate_arrays(**events, station_latitude=receivers.latitude,
-        station_longitude=receivers.longitude, station_elevation=receivers.elevation,
-        **indices(rows), dt=rows.dt, cc=rows.cc.fillna(1.), tables=tables, datum=datum,
-        **grow_options, vshiftmax=limit)
-    np.testing.assert_allclose(out["events"]["depth"], table.depth, atol=1e-6, rtol=0)
-    merges = pd.DataFrame(out["merges"])
-    # delta_depth is the signed separation after merging (second minus first).
-    # Clusters preserve their mean catalog depth. Reconstruct the two shifts.
-    group = {i: {i} for i in range(len(ev))}
-    records = []
-    for m in merges.itertuples():
-        a, b = group[m.event_1], group[m.event_2]
-        assert (len(a),len(b)) == (m.size1,m.size2)
-        dz = ev.depth.iloc[sorted(b)].mean() - ev.depth.iloc[sorted(a)].mean()
-        shift = (dz-m.delta_depth) / (len(a)+len(b))
-        records.append(dict(first=idx[m.event_1], second=idx[m.event_2],
-            shift1_m=len(b)*shift, shift2_m=-len(a)*shift,
-            members=" ".join(idx[sorted(a|b)])))
-        for i in a|b:
-            group[i] = a|b
-    detail = pd.concat([merges, pd.DataFrame(records)], axis=1)
-    assert detail[["shift1_m", "shift2_m"]].abs().max().max() <= limit + 1e-6
-    assert detail.rms.max() <= grow_options["max_rms"]
-    assert detail.rmed.max() <= grow_options["rmedmax"]
-    return detail
-
-
-def double_difference(mode, table, remove):
-    rows = ct.merge(direct, on=keys, validate="1:1")
-    out = hdd.relocate_arrays(arrays(id=np.arange(1,len(ev)+1), **events), arrays(**stations),
-        model, catalog_dt=arrays(**indices(rows), travel_time_1=rows.travel1,
-        travel_time_2=rows.travel2, weight=rows.weight),
-        cross_dt=None if mode=="catalog" else arrays(**indices(good), dt=good.dt, weight=good.weight),
-        **dd_options, remove_airquakes=remove)
-    np.testing.assert_array_equal(out["events"]["status"], table.status)
-    for i, status in enumerate(out["clusters"]["status"]):
-        number = out["clusters"]["number"][i]
-        which = out["events"]["cluster"] == number
-        cluster_status.append(dict(mode=mode, remove_airquakes=remove, cluster=number,
-            n_events=out["clusters"]["n_events"][i], code=status,
-            status=hdd.CLUSTER_STATUS[status], message=out["clusters"]["message"][i].as_py(),
-            relocated=int(np.sum(which & (out["events"]["status"] == 0))),
-            finite_depths=int(np.sum(which & np.isfinite(out["events"]["depth"])))))
-    return pd.DataFrame(out["iterations"])
+save("diagnostics", dict(grow_limits=GROWCLUST, vshiftmax=grow.SETTINGS["vshiftmax"], kept_vshiftmax=5000,
+    hshiftmax=grow.SETTINGS["hshiftmax"],
+    hypodd=HYPODD | dict(schedule=HYPODD["schedule"].replace(np.inf, None).to_dict("records")),
+    surface_m=-3100, kept_iaq=False))
 
 
 def snapshot(program, mode, test, result):
     row = result.set_index("event_id").loc[collapse]
     return dict(program=program, mode=mode, test=test, relocated=row.relocated,
-                cluster=row.cluster, size=row.cluster_size, moved=result.relocated.sum(),
-                depth_m=row.depth if row.relocated else None, reason=row.get("reason", ""))
+                cluster=row.cluster, size=row.cluster_size if row.relocated else 0, moved=result.relocated.sum(),
+                depth_m=row.depth if row.relocated else None, reason=row.reason)
 
 
 solutions = {}
-cluster_status = []
-pair_support, merges, iterations, tests, notices, selections = [], [], [], [], [], []
+pair_support, iterations, tests, notices = [], [], [], []
 for mode, times in inputs.items():
-    # The catalog has no coefficient. GrowClust treats those entries as 1.
     for (a, b), pair in times.groupby(keys[:2]):
         catalog = pair[pair.kind=="ct"]
         wave = pair[pair.kind=="cc"]
         lat, lon = reference.loc[[a,b], ["latitude","longitude"]].mean()
         sensors = pair.merge(receivers, on=station_keys, suffixes=("", "_sensor"))
         far = max(distance(lat, lon, s.latitude, s.longitude) for s in sensors.itertuples())
-        assert far < grow_options["max_pair_station_distance"]/1000
+        assert far < GROWCLUST["settings"]["delmax"]/1000
         pair_support.append(dict(mode=mode, event_1=a, event_2=b, collapse=collapse in (a,b),
             ct_p=catalog.phase.eq("P").sum(), ct_s=catalog.phase.eq("S").sum(),
             cc_p=wave.phase.eq("P").sum(), cc_s=wave.phase.eq("S").sum(),
             stations=len(pair.drop_duplicates(station_keys)), cc_stations=len(wave.drop_duplicates(station_keys)),
             links=len(pair), similarity=pair.cc.fillna(1.).sum(), max_abs_dt=pair.dt.abs().max(),
-            max_station_km=far, meets_min_obs=len(pair)>=dd_options["min_obs_ct"]+dd_options["min_obs_cc"]))
+            max_station_km=far, meets_min_obs=len(pair)>=HYPODD["min_obs"]))
 
     def solve(program, test, **opts):
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            if program=="GrowClust":
-                result = grow.relocate_tables(ev, inv, model, differential_times=times, **(grow_options|opts))
-            else:
-                result = hdd.relocate_tables(cat, inv, model, differential_times=times, **(dd_options|opts))
+            result, table = relocate(program, cat, inv, model, times, opts)
         for w in caught:
             notices.append(dict(program=program, mode=mode, test=test,
                                 warning=w.category.__name__, message=str(w.message)))
             print(w.category.__name__, w.message)
-        tests.append(snapshot(program, mode, test, result))
-        return result
+        tests.append(snapshot(program, mode, test, table))
+        return result, table
 
     for test, limit, remove, suffix in [("primary", 2000, True, ""),
                                         ("collapse kept", 5000, False, "_kept")]:
-        g = solve("GrowClust", test, vshiftmax=limit)
-        h = solve("HypoDD", test, remove_airquakes=remove)
-        solutions["GrowClust"+suffix,mode] = g
-        solutions["HypoDD"+suffix,mode] = h
-        merges.append(history(times, g, limit).assign(mode=mode, test=test))
-        iterations.append(double_difference(mode, h, remove).assign(mode=mode, test=test))
-        selections.append(dict(mode=mode, test=test, **h.attrs["selection"]))
-    solutions["HypoDD_LSQR",mode] = solve("HypoDD", "LSQR", solver="lsqr")
+        _, solutions["GrowClust"+suffix,mode] = solve("GrowClust", test, settings=dict(vshiftmax=limit))
+        result, solutions["HypoDD"+suffix,mode] = solve("HypoDD", test, settings=dict(iaq=remove))
+        iterations.append(result.iterations.assign(mode=mode, test=test))
+    _, solutions["HypoDD_LSQR",mode] = solve("HypoDD", "LSQR", solver="lsqr")
 
     # One-setting controls. Bracket the required centroid shifts to a metre.
     for limit in ([4266,4267,4997,4998] if mode=="catalog" else [3071,3072]):
-        solve("GrowClust", f"vshiftmax={limit}", vshiftmax=limit)
-    for param, value in [("max_rms", 1.), ("rmedmax", 1.), ("hshiftmax", 10000)]:
-        solve("GrowClust", f"{param}={value}", **{param:value})
-    solve("HypoDD", "no residual cutoff", iterations=[(8,*schedule[0][1:])])
+        solve("GrowClust", f"vshiftmax={limit}", settings=dict(vshiftmax=limit))
+    solve("GrowClust", "max_rms=1.0", max_rms=1.)
+    for param, value in [("rmedmax", 1.), ("hshiftmax", 10000)]:
+        solve("GrowClust", f"{param}={value}", settings={param:value})
+    solve("HypoDD", "no residual cutoff", schedule=NO_CUTOFF)
     for n in range(1,9):
-        prefix = [(min(n,4),*schedule[0][1:])]
-        if n>4:
-            prefix.append((n-4,*schedule[1][1:]))
-        solve("HypoDD", f"schedule through {n}", iterations=prefix)
+        solve("HypoDD", f"schedule through {n}", schedule=through(n))
 
 # Keep the original program order in both the geometry and acceptance records.
 solutions = {(name, mode): solutions[name, mode]
@@ -395,10 +315,8 @@ solutions = {(name, mode): solutions[name, mode]
              for mode in inputs}
 for (name,mode), result in solutions.items():
     result.to_csv(OUT/f"{name}_{mode}.csv", index=False)
-for filename, records in [("links",pair_support), ("controls",tests), ("warnings",notices),
-                          ("selection_counts",selections), ("cluster_status",cluster_status)]:
+for filename, records in [("links",pair_support), ("controls",tests), ("warnings",notices)]:
     pd.DataFrame(records).to_csv(OUT/f"{filename}.csv", index=False)
-pd.concat(merges).to_csv(OUT/"merges.csv", index=False)
 pd.concat(iterations).to_csv(OUT/"iterations.csv", index=False)
 
 

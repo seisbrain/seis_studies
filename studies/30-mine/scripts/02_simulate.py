@@ -8,7 +8,8 @@ sources   each part of a moment tensor (xx, zz, xz) at each place of case.SOURCE
           the kinds of source; and checks of one source: elements half as large, and edges further away.
 
 Writes data/waves/<name>.npz and results/simulations.csv. A run that is there already, made with the
-same settings, is kept.
+same settings, is kept. The settings are compared by sums, which not every change alters: empty data/waves/
+after a change of case.py.
 """
 
 import json
@@ -29,7 +30,7 @@ PARTS = {"xx": (1.0, 0.0, 0.0), "zz": (0.0, 1.0, 0.0), "xz": (0.0, 0.0, 1.0)}
 #: The section for the sources: no S wave comes back from its sides or its bottom in the time that is kept.
 ROOM = dict(reach=(-3000.0, 3000.0), bottom=2500.0)
 #: The mesh is fine enough up to so many times the pulse's peak frequency. With 2.5 the records with the
-#: panel changed by up to 3.4 % with smaller elements, those without it by 1.7 %; 2 % is allowed.
+#: panel changed by up to 3.4 % with smaller elements (a first run, not kept), those without it by 1.7 %; 2 % is allowed.
 FINE = {True: 3.75, False: 2.5}  # with the panel, without it
 WIDER = dict(reach=(-4500.0, 4500.0), bottom=3750.0)
 

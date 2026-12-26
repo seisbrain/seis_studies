@@ -43,6 +43,6 @@ fi
 # reference program the study ran (SourceSpec=1.8, ...).
 ENV_TOOL=tools/environment.py
 [ -f "$ENV_TOOL" ] || ENV_TOOL=../../tools/environment.py
-$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "a7a89439b874649913c50de03e79bcd06cae4691" \
+$PY "$ENV_TOOL" --out environment.json --started "$START" --seis-commit "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c" \
   --program "Hypoinverse=1.41" --program "NonLinLoc=7.1.07" \
   --note "Oracle builds, conda-forge gcc and gfortran 15.3, by seis's build_reference.sh: hyp2000 of Hypoinverse 1.41 (CMake Release, -O3 -std=legacy -fallow-argument-mismatch) and NonLinLoc 7.1.07 (upstream commit 3eb0c1e, unmodified; CMake Release, -O3 -DNDEBUG). The committed results also include hyp2000 at -O0 (CMake Debug, HYPOINVERSE_O0_BIN_DIR)."

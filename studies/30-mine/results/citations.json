@@ -11,6 +11,7 @@
     "scripts/09_kinds.py",
     "scripts/10_figures.py",
     "scripts/40_oracles.py",
+    "scripts/41_repeat.py",
     "scripts/case.py",
     "scripts/figures.py",
     "scripts/locating.py",
@@ -32,7 +33,8 @@
       },
       "uses": {
         "seis": [
-          "scripts/08_picker.py:25"
+          "scripts/08_picker.py:25",
+          "scripts/waves.py:19"
         ],
         "seis.pick": [
           "scripts/08_picker.py:27"
@@ -50,106 +52,112 @@
           "scripts/08_picker.py:72"
         ],
         "seis.io": [
-          "scripts/40_oracles.py:26"
+          "scripts/40_oracles.py:29"
         ],
         "seis.locate.hypoinverse": [
-          "scripts/40_oracles.py:27",
+          "scripts/40_oracles.py:30",
           "scripts/locating.py:11"
         ],
         "seis.locate.nonlinloc": [
-          "scripts/40_oracles.py:28",
+          "scripts/40_oracles.py:31",
           "scripts/locating.py:12"
         ],
-        "seis.core.velocity": [
-          "scripts/40_oracles.py:31",
-          "scripts/locating.py:13",
-          "scripts/waves.py:20"
-        ],
         "seis.core.tables.to_tables": [
-          "scripts/40_oracles.py:32",
-          "scripts/40_oracles.py:69",
-          "scripts/40_oracles.py:87",
+          "scripts/40_oracles.py:34",
+          "scripts/40_oracles.py:85",
           "scripts/locating.py:14",
           "scripts/locating.py:53"
         ],
         "seis.test.reference.hypoinverse": [
-          "scripts/40_oracles.py:33"
-        ],
-        "seis.test.reference.nonlinloc": [
-          "scripts/40_oracles.py:34"
-        ],
-        "seis.test.reference.nonlinloc.core": [
           "scripts/40_oracles.py:35"
         ],
+        "seis.test.reference.nonlinloc": [
+          "scripts/40_oracles.py:36"
+        ],
+        "seis.test.reference.nonlinloc.core": [
+          "scripts/40_oracles.py:37"
+        ],
         "seis.test.reference.nonlinloc.core._size_grid": [
-          "scripts/40_oracles.py:53",
-          "scripts/40_oracles.py:65"
+          "scripts/40_oracles.py:56",
+          "scripts/40_oracles.py:79"
+        ],
+        "seis.test.reference.nonlinloc.core.control_file": [
+          "scripts/40_oracles.py:56",
+          "scripts/40_oracles.py:79"
+        ],
+        "seis.test.reference.nonlinloc.core._GRID_SPACING": [
+          "scripts/40_oracles.py:80"
+        ],
+        "seis.test.reference.nonlinloc.core._SEARCH_SPACING": [
+          "scripts/40_oracles.py:80"
+        ],
+        "seis.test.reference.nonlinloc.core._MARGIN": [
+          "scripts/40_oracles.py:81"
         ],
         "seis.test.reference.hypoinverse.locate": [
-          "scripts/40_oracles.py:84"
+          "scripts/40_oracles.py:121"
         ],
         "seis.locate.hypoinverse.io.read_inputs": [
-          "scripts/40_oracles.py:86"
+          "scripts/40_oracles.py:125"
+        ],
+        "seis.io.read_velocity_model": [
+          "scripts/40_oracles.py:128"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/40_oracles.py:91",
+          "scripts/40_oracles.py:130",
+          "scripts/40_oracles.py:132",
           "scripts/locating.py:73"
         ],
         "seis.locate.hypoinverse.legacy.locate": [
-          "scripts/40_oracles.py:92"
-        ],
-        "seis.core.velocity.layered_model": [
-          "scripts/40_oracles.py:93",
-          "scripts/locating.py:44",
-          "scripts/waves.py:58"
+          "scripts/40_oracles.py:134"
         ],
         "seis.test.reference.nonlinloc.locate": [
-          "scripts/40_oracles.py:95"
+          "scripts/40_oracles.py:135"
         ],
         "seis.locate.nonlinloc.io.read_inputs": [
-          "scripts/40_oracles.py:97"
+          "scripts/40_oracles.py:136"
         ],
         "seis.io.read_grid": [
-          "scripts/40_oracles.py:99"
+          "scripts/40_oracles.py:138"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/40_oracles.py:103",
-          "scripts/40_oracles.py:105",
-          "scripts/40_oracles.py:106",
+          "scripts/40_oracles.py:143",
+          "scripts/40_oracles.py:145",
+          "scripts/40_oracles.py:146",
           "scripts/locating.py:73"
         ],
         "seis.core.proj": [
           "scripts/locating.py:13"
         ],
         "seis.core.proj.Projection.from_proj": [
-          "scripts/locating.py:37"
+          "scripts/locating.py:38"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
           "scripts/locating.py:47"
         ],
-        "seis.simulate.specfem2d": [
-          "scripts/waves.py:19"
+        "seis.synthetic.specfem2d": [
+          "scripts/waves.py:20"
         ],
         "seis.test.reference.specfem2d.core": [
           "scripts/waves.py:21"
         ],
-        "seis.simulate.specfem2d.body": [
+        "seis.SectionModel": [
           "scripts/waves.py:60"
         ],
-        "seis.simulate.specfem2d.mesh": [
+        "seis.LayeredModel": [
+          "scripts/waves.py:60"
+        ],
+        "seis.synthetic.specfem2d.mesh": [
           "scripts/waves.py:61"
         ],
-        "seis.simulate.specfem2d.section": [
-          "scripts/waves.py:61"
-        ],
-        "seis.simulate.specfem2d.source": [
+        "seis.synthetic.specfem2d.source": [
           "scripts/waves.py:73",
           "scripts/waves.py:77"
         ],
-        "seis.simulate.specfem2d.requirements": [
+        "seis.synthetic.specfem2d.requirements": [
           "scripts/waves.py:82"
         ],
-        "seis.simulate.specfem2d.simulate": [
+        "seis.synthetic.specfem2d.simulate": [
           "scripts/waves.py:87"
         ],
         "seis.test.reference.specfem2d.core._PARAMETERS": [
@@ -311,18 +319,19 @@
       },
       "uses": {
         "seis.locate.hypoinverse": [
-          "scripts/40_oracles.py:27",
+          "scripts/40_oracles.py:30",
           "scripts/locating.py:11"
         ],
         "seis.locate.hypoinverse.io.read_inputs": [
-          "scripts/40_oracles.py:86"
+          "scripts/40_oracles.py:125"
         ],
         "seis.locate.hypoinverse.locate": [
-          "scripts/40_oracles.py:91",
+          "scripts/40_oracles.py:130",
+          "scripts/40_oracles.py:132",
           "scripts/locating.py:73"
         ],
         "seis.locate.hypoinverse.legacy.locate": [
-          "scripts/40_oracles.py:92"
+          "scripts/40_oracles.py:134"
         ]
       }
     },
@@ -344,16 +353,16 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/40_oracles.py:28",
+          "scripts/40_oracles.py:31",
           "scripts/locating.py:12"
         ],
         "seis.locate.nonlinloc.io.read_inputs": [
-          "scripts/40_oracles.py:97"
+          "scripts/40_oracles.py:136"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/40_oracles.py:103",
-          "scripts/40_oracles.py:105",
-          "scripts/40_oracles.py:106",
+          "scripts/40_oracles.py:143",
+          "scripts/40_oracles.py:145",
+          "scripts/40_oracles.py:146",
           "scripts/locating.py:73"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
@@ -378,16 +387,16 @@
       },
       "uses": {
         "seis.locate.nonlinloc": [
-          "scripts/40_oracles.py:28",
+          "scripts/40_oracles.py:31",
           "scripts/locating.py:12"
         ],
         "seis.locate.nonlinloc.io.read_inputs": [
-          "scripts/40_oracles.py:97"
+          "scripts/40_oracles.py:136"
         ],
         "seis.locate.nonlinloc.locate": [
-          "scripts/40_oracles.py:103",
-          "scripts/40_oracles.py:105",
-          "scripts/40_oracles.py:106",
+          "scripts/40_oracles.py:143",
+          "scripts/40_oracles.py:145",
+          "scripts/40_oracles.py:146",
           "scripts/locating.py:73"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
@@ -409,9 +418,9 @@
       },
       "uses": {
         "seis.locate.nonlinloc.locate": [
-          "scripts/40_oracles.py:103",
-          "scripts/40_oracles.py:105",
-          "scripts/40_oracles.py:106",
+          "scripts/40_oracles.py:143",
+          "scripts/40_oracles.py:145",
+          "scripts/40_oracles.py:146",
           "scripts/locating.py:73"
         ]
       }
@@ -432,13 +441,77 @@
       },
       "uses": {
         "seis.locate.nonlinloc.locate": [
-          "scripts/40_oracles.py:103",
-          "scripts/40_oracles.py:105",
-          "scripts/40_oracles.py:106",
+          "scripts/40_oracles.py:143",
+          "scripts/40_oracles.py:145",
+          "scripts/40_oracles.py:146",
           "scripts/locating.py:73"
         ],
         "seis.locate.nonlinloc.travel_time_grids": [
           "scripts/locating.py:47"
+        ]
+      }
+    },
+    {
+      "key": "aki2002",
+      "type": "book",
+      "text": "Aki, K., & Richards, P. G. (2002). Quantitative Seismology (2nd ed.). University Science Books.",
+      "fields": {
+        "author": "Aki, Keiiti and Richards, Paul G.",
+        "title": "Quantitative Seismology",
+        "edition": "2",
+        "publisher": "University Science Books",
+        "address": "Sausalito, CA",
+        "year": "2002"
+      },
+      "uses": {
+        "seis.synthetic.specfem2d": [
+          "scripts/waves.py:20"
+        ],
+        "seis.synthetic.specfem2d.mesh": [
+          "scripts/waves.py:61"
+        ],
+        "seis.synthetic.specfem2d.source": [
+          "scripts/waves.py:73",
+          "scripts/waves.py:77"
+        ],
+        "seis.synthetic.specfem2d.requirements": [
+          "scripts/waves.py:82"
+        ],
+        "seis.synthetic.specfem2d.simulate": [
+          "scripts/waves.py:87"
+        ]
+      }
+    },
+    {
+      "key": "minson2008",
+      "type": "article",
+      "text": "Minson, S. E., & Dreger, D. S. (2008). Stable Inversions for Complete Moment Tensors. Geophysical Journal International, 174(2), 585–592. https://doi.org/10.1111/j.1365-246X.2008.03797.x",
+      "fields": {
+        "author": "Minson, Sarah E. and Dreger, Douglas S.",
+        "title": "Stable Inversions for Complete Moment Tensors",
+        "journal": "Geophysical Journal International",
+        "year": "2008",
+        "volume": "174",
+        "number": "2",
+        "pages": "585--592",
+        "doi": "10.1111/j.1365-246X.2008.03797.x"
+      },
+      "uses": {
+        "seis.synthetic.specfem2d": [
+          "scripts/waves.py:20"
+        ],
+        "seis.synthetic.specfem2d.mesh": [
+          "scripts/waves.py:61"
+        ],
+        "seis.synthetic.specfem2d.source": [
+          "scripts/waves.py:73",
+          "scripts/waves.py:77"
+        ],
+        "seis.synthetic.specfem2d.requirements": [
+          "scripts/waves.py:82"
+        ],
+        "seis.synthetic.specfem2d.simulate": [
+          "scripts/waves.py:87"
         ]
       }
     },
@@ -457,26 +530,20 @@
         "doi": "10.1785/BSSA0880020368"
       },
       "uses": {
-        "seis.simulate.specfem2d": [
-          "scripts/waves.py:19"
+        "seis.synthetic.specfem2d": [
+          "scripts/waves.py:20"
         ],
-        "seis.simulate.specfem2d.body": [
-          "scripts/waves.py:60"
-        ],
-        "seis.simulate.specfem2d.mesh": [
+        "seis.synthetic.specfem2d.mesh": [
           "scripts/waves.py:61"
         ],
-        "seis.simulate.specfem2d.section": [
-          "scripts/waves.py:61"
-        ],
-        "seis.simulate.specfem2d.source": [
+        "seis.synthetic.specfem2d.source": [
           "scripts/waves.py:73",
           "scripts/waves.py:77"
         ],
-        "seis.simulate.specfem2d.requirements": [
+        "seis.synthetic.specfem2d.requirements": [
           "scripts/waves.py:82"
         ],
-        "seis.simulate.specfem2d.simulate": [
+        "seis.synthetic.specfem2d.simulate": [
           "scripts/waves.py:87"
         ]
       }
@@ -496,26 +563,20 @@
         "doi": "10.1046/j.1365-246x.1999.00967.x"
       },
       "uses": {
-        "seis.simulate.specfem2d": [
-          "scripts/waves.py:19"
+        "seis.synthetic.specfem2d": [
+          "scripts/waves.py:20"
         ],
-        "seis.simulate.specfem2d.body": [
-          "scripts/waves.py:60"
-        ],
-        "seis.simulate.specfem2d.mesh": [
+        "seis.synthetic.specfem2d.mesh": [
           "scripts/waves.py:61"
         ],
-        "seis.simulate.specfem2d.section": [
-          "scripts/waves.py:61"
-        ],
-        "seis.simulate.specfem2d.source": [
+        "seis.synthetic.specfem2d.source": [
           "scripts/waves.py:73",
           "scripts/waves.py:77"
         ],
-        "seis.simulate.specfem2d.requirements": [
+        "seis.synthetic.specfem2d.requirements": [
           "scripts/waves.py:82"
         ],
-        "seis.simulate.specfem2d.simulate": [
+        "seis.synthetic.specfem2d.simulate": [
           "scripts/waves.py:87"
         ]
       }
@@ -535,26 +596,20 @@
         "doi": "10.1190/1.1444758"
       },
       "uses": {
-        "seis.simulate.specfem2d": [
-          "scripts/waves.py:19"
+        "seis.synthetic.specfem2d": [
+          "scripts/waves.py:20"
         ],
-        "seis.simulate.specfem2d.body": [
-          "scripts/waves.py:60"
-        ],
-        "seis.simulate.specfem2d.mesh": [
+        "seis.synthetic.specfem2d.mesh": [
           "scripts/waves.py:61"
         ],
-        "seis.simulate.specfem2d.section": [
-          "scripts/waves.py:61"
-        ],
-        "seis.simulate.specfem2d.source": [
+        "seis.synthetic.specfem2d.source": [
           "scripts/waves.py:73",
           "scripts/waves.py:77"
         ],
-        "seis.simulate.specfem2d.requirements": [
+        "seis.synthetic.specfem2d.requirements": [
           "scripts/waves.py:82"
         ],
-        "seis.simulate.specfem2d.simulate": [
+        "seis.synthetic.specfem2d.simulate": [
           "scripts/waves.py:87"
         ]
       }
@@ -574,26 +629,20 @@
         "doi": "10.1785/BSSA0780062089"
       },
       "uses": {
-        "seis.simulate.specfem2d": [
-          "scripts/waves.py:19"
+        "seis.synthetic.specfem2d": [
+          "scripts/waves.py:20"
         ],
-        "seis.simulate.specfem2d.body": [
-          "scripts/waves.py:60"
-        ],
-        "seis.simulate.specfem2d.mesh": [
+        "seis.synthetic.specfem2d.mesh": [
           "scripts/waves.py:61"
         ],
-        "seis.simulate.specfem2d.section": [
-          "scripts/waves.py:61"
-        ],
-        "seis.simulate.specfem2d.source": [
+        "seis.synthetic.specfem2d.source": [
           "scripts/waves.py:73",
           "scripts/waves.py:77"
         ],
-        "seis.simulate.specfem2d.requirements": [
+        "seis.synthetic.specfem2d.requirements": [
           "scripts/waves.py:82"
         ],
-        "seis.simulate.specfem2d.simulate": [
+        "seis.synthetic.specfem2d.simulate": [
           "scripts/waves.py:87"
         ]
       }

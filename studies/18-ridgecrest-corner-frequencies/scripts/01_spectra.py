@@ -9,7 +9,6 @@ import pandas as pd
 import seis
 import seis.io as sio
 from seis import source
-from seis.core import velocity
 
 STUDY = Path(__file__).resolve().parents[1]
 out = STUDY / "results"
@@ -42,7 +41,7 @@ raw = seis.spool(data / "waveforms.mseed")
 qc = source.clipped_traces(raw)
 qc.to_csv(out / "clipping.csv", index=False)
 vel = raw.remove_response(inv, output="VEL", pre_filt=(0.1, 0.2, 35, 45))
-model = velocity.layered_model([0], [6000], [3500])
+model = seis.LayeredModel(depth_min=[0], vp=[6000], vs=[3500])
 p = "B916 B917 B918 CCA CCC CGO CLC CWC DAW DTP JRC2 ISA".split()
 components = {
     "P": {s: "Z" for s in p},
@@ -58,6 +57,9 @@ components = {
         TEH="EN",
     ),
 }
+# SourceSpec's average radiation patterns and limits of t* (s), which are seis's defaults too.
+radiation = {"P": 0.52, "S": 0.62}
+t_star = (0.001, 0.25)
 events = ["38471103", "38483215"]
 mw_ref = [3.35, 3.15]
 ranges = {
@@ -65,6 +67,16 @@ ranges = {
     "P": [(3.2, 14.2), (3.7, 10.3)],
     "kappa": [(3.04, 5.5), (2.8, 4.9)],
 }
+
+
+def counted(fc):
+    """Which corners an event's average counts: those within 1.5 interquartile ranges of the
+    quartiles, as `source.source_parameters` leaves out the others."""
+    low, high = fc.quantile([0.25, 0.75])
+    reach = 1.5 * (high - low)
+    return fc.between(low - reach, high + reach)
+
+
 stations = []
 averages = []
 for phase, selection in components.items():
@@ -78,15 +90,26 @@ for phase, selection in components.items():
         subset,
         phase=phase,
         window_length=5,
-        noise_pre_time=6,
-        signal_pre_time=1,
-        freqmin=0.5,
-        freqmax=30,
+        pre=1,
+        frequency_min=0.5,
+        frequency_max=30,
+        settings={"noise_pre_time": 6},
     )
     fits = source.fit_spectra(
-        catalog, inv, model, spec, density=2700, free_surface=2, n=2, gamma=1
+        catalog,
+        inv,
+        model,
+        spec,
+        density=2700,
+        free_surface=2,
+        radiation=radiation[phase],
+        t_star_min=t_star[0],
+        t_star_max=t_star[1],
     )
-    used = source.averaged_fits(fits)
+    used = fits.copy()
+    good = used[used.status == 0]
+    used["fc_used"] = good.groupby("event_id").fc.transform(counted)
+    used["fc_used"] = used.fc_used.eq(True)  # (no other status is averaged)
     used["components"] = used.station.map(selection)
     used["event_id"] = used.event_id.str.split("=").str[-1]
     stations.append(used)
@@ -100,6 +123,7 @@ for phase, selection in components.items():
             .str.len()
             .sum()
         )
+        assert used[used.event_id.eq(event)].fc_used.sum() == row.fc_count
         averages.append(
             dict(
                 event=event,
@@ -196,11 +220,9 @@ save(
         vs=3500,
         density=2700,
         free_surface=2,
-        n=2,
-        gamma=1,
-        radiation=[source.DEFAULTS["p_radiation"], source.DEFAULTS["s_radiation"]],
+        radiation=[radiation["P"], radiation["S"]],
         stress_factor="7/16",
-        t_star_bounds=[source.DEFAULTS["t_star_min"], source.DEFAULTS["t_star_max"]],
+        t_star_bounds=t_star,
         components=components,
         reference_methods=dict(P=5, S=10),
         factor=1.25,

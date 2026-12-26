@@ -6,7 +6,7 @@ from case import BAND, RATE, WINDOW
 from scipy.signal import butter, sosfilt, sosfiltfilt
 
 n = round(WINDOW * RATE)
-edges = [BAND["freqmin"], BAND["freqmax"]]
+edges = [BAND["frequency_min"], BAND["frequency_max"]]
 ONCE = butter(4, edges, "band", fs=RATE, output="sos")  # as seis: forward only
 TWICE = butter(2, edges, "band", fs=RATE, output="sos")  # the paper's "4-pole acausal": forward and back
 

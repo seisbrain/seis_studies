@@ -14,7 +14,7 @@ from common import OUT, compact_times, load_tables
 located = load_tables("tables_hypo")
 t0 = time.time()
 dt = compact_times(
-    locate.catalog_differential_times(located, max_separation=5000.0, min_observations=8)
+    locate.catalog_differential_times(located, max_separation=5000.0, min_obs=8)
 )
 seconds = time.time() - t0
 print(

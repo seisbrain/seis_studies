@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The oracle: ObsPy 1.5.2, stage by stage on seis's own output from the stage before.
 
-seis's response removal, filter and STA/LTA trigger are ports of ObsPy's, and seis's tests compare
-them with ObsPy (`tests/inventory/test_inventory_remove_response.py`,
-`tests/waveform/test_waveform_reference.py`, `tests/pick/test_pick_reference.py`). Here ObsPy runs
-each stage of scripts/01_monitor.py on exactly what seis's stage received: the same counts for the
-mean removal and taper, seis's tapered counts for the response removal, seis's velocity for the
-filter, seis's filtered VHZ for the recursive STA/LTA, and seis's characteristic function for the
-trigger. The end-to-end ObsPy chain of 01_monitor.py, and the coincidence count on ObsPy's own
-onsets, are recomputed too.
+seis's response removal and STA/LTA trigger are ports of ObsPy's, its filter is SciPy's design, and
+seis's tests compare them with ObsPy (`tests/inventory/test_inventory_remove_response.py`,
+`tests/patch/test_patch_obspy.py`, `tests/pick/test_pick_reference.py`). Here ObsPy runs each stage
+of scripts/01_monitor.py on exactly what seis's stage received: the same counts for the mean removal
+and taper, seis's tapered counts for the response removal, seis's velocity for the filter, seis's
+filtered VHZ less its median for the recursive STA/LTA (seis takes the median out itself), and seis's
+characteristic function for the trigger. The end-to-end ObsPy chain of 01_monitor.py, and the
+coincidence count on ObsPy's own onsets, are recomputed too.
 """
 
 from pathlib import Path
@@ -59,6 +59,12 @@ def peak_error(ours, theirs):
     return float(abs(ours - theirs).max() / abs(theirs).max())
 
 
+def warm(ours, theirs):
+    """Both functions where the averages have warmed up: before that seis's is NaN and ObsPy's 0."""
+    ours = np.asarray(ours, dtype=float)
+    return ours[np.isfinite(ours)], theirs[np.isfinite(ours)]
+
+
 def edge(diff, theirs):
     """How many samples from an end the difference is beyond the filter's tolerance: `pass_filter` pads
     the ends of a record first, and ObsPy's filter does not."""
@@ -80,13 +86,14 @@ velocity = tapered.remove_response(inv, **RESPONSE).load()
 band = velocity.pass_filter(time=(FILTER["freqmin"], FILTER["freqmax"]), corners=FILTER["corners"]).load()
 z = band.select(channel="*Z")
 sta, lta = settings["sta"], settings["lta"]
-functions = pick.characteristic(z, "recursive", sta=sta, lta=lta)
-table = pick.trigger(z, "recursive", sta=sta, lta=lta, on=settings["on"], off=settings["off"], phases={"Z": None})
+functions = pick.characteristic(z, method="recursive", sta=sta, lta=lta)
+table = pick.trigger(z, method="recursive", sta=sta, lta=lta, trigger_threshold=settings["on"],
+                     detrigger_threshold=settings["off"], phases={"Z": None})
 # ObsPy's traces of seis's samples, to compare them with ObsPy's
 tapered, velocity, band, z, functions = (s.to_obspy() for s in (tapered, velocity, band, z, functions))
 seis_pairs = {}
 for tr in z:
-    times = table[table.station == tr.stats.station][["time", "end_time"]]
+    times = table[table.station == tr.stats.station][["time", "time_max"]]
     seis_pairs[tr.stats.station] = np.rint(
         (times.to_numpy("datetime64[ns]") - np.datetime64(tr.stats.starttime.datetime, "ns"))
         / np.timedelta64(int(round(1e9 / tr.stats.sampling_rate)), "ns")).astype(int)
@@ -116,12 +123,14 @@ for a, b, c, d, e, f in zip(tapered, o_tapered, velocity, o_velocity, band, o_ba
                            **({"edge": edge(diff, theirs.data), "relative_padded": peak_error(ours.data, padded(c))}
                               if stage == "filter" else {})))
 for tr, cf in zip(z, functions):
-    theirs = recursive_sta_lta(np.asarray(tr.data, dtype=np.float64), int(sta * tr.stats.sampling_rate),
+    # seis takes out the median of a record first (docs/about/pick.qmd), and ObsPy does not.
+    theirs = recursive_sta_lta(tr.data - np.median(tr.data), int(sta * tr.stats.sampling_rate),
                                int(lta * tr.stats.sampling_rate))
-    diff = np.asarray(cf.data, float) - theirs
-    stages.append(dict(stage="characteristic", id=tr.id, samples=len(tr), identical=int((diff == 0).sum()),
+    ours, theirs = warm(cf.data, theirs)
+    diff = ours - theirs
+    stages.append(dict(stage="characteristic", id=tr.id, samples=len(ours), identical=int((diff == 0).sum()),
                        largest_difference=float(abs(diff).max()), oracle_peak=float(abs(theirs).max()),
-                       relative=peak_error(cf.data, theirs)))
+                       relative=peak_error(ours, theirs)))
     onsets = trigger_onset(np.asarray(cf.data, float), settings["on"], settings["off"])
     u = seis_pairs[tr.stats.station]
     # The on/off pairs found by both (with unequal counts, a pairwise difference means nothing).
@@ -155,12 +164,15 @@ for a, b, c, d in zip(velocity, e_velocity, band, e_band):
                            filtered_padded=peak_error(c.data, padded(b))))
 for tr, before, cf in zip(e_band.select(component="Z"), e_velocity.select(component="Z"), functions):
     windows = int(sta * tr.stats.sampling_rate), int(lta * tr.stats.sampling_rate)
-    theirs, theirs_padded = recursive_sta_lta(tr.data, *windows), recursive_sta_lta(padded(before), *windows)
+    other = padded(before)
+    theirs, theirs_padded = recursive_sta_lta(tr.data, *windows), recursive_sta_lta(other - np.median(other), *windows)
+    theirs_median = recursive_sta_lta(tr.data - np.median(tr.data), *windows)  # ObsPy's filter, seis's median
     onsets = trigger_onset(theirs, settings["on"], settings["off"])
     u = seis_pairs[tr.stats.station]
     e_onsets[tr.stats.station] = (tr, onsets)
-    end_to_end.append(dict(id=tr.id, characteristic=peak_error(cf.data, theirs),
-                           characteristic_padded=peak_error(cf.data, theirs_padded), seis_triggers=len(u),
+    end_to_end.append(dict(id=tr.id, characteristic=peak_error(*warm(cf.data, theirs)),
+                           characteristic_median=peak_error(*warm(cf.data, theirs_median)),
+                           characteristic_padded=peak_error(*warm(cf.data, theirs_padded)), seis_triggers=len(u),
                            oracle_triggers=len(onsets),
                            identical_triggers=len(set(map(tuple, np.asarray(u).tolist()))
                                                   & set(map(tuple, np.asarray(onsets).tolist())))))
@@ -239,17 +251,19 @@ verdicts["coincidence"] = dict(tolerance="equal", met=coincidence["oracle"] == c
                                and coincidence["identical_shift_counts"] == coincidence["shifts"]
                                and coincidence["identical_shift_rates"] == coincidence["shifts"])
 # How close seis's characteristic functions come to a threshold: a smaller difference cannot move a trigger.
-verdicts["margin"] = min(float(abs(np.asarray(cf.data) - x).min()) for cf in functions for x in (settings["on"], settings["off"]))
+verdicts["margin"] = min(float(np.nanmin(abs(np.asarray(cf.data) - x))) for cf in functions for x in (settings["on"], settings["off"]))
 # The tolerance of seis's response-spectrum tests against evalresp through ObsPy: 1e-10 of the
 # peak (crates/seis-response/PORTING.md, "Tolerances").
 verdicts["response_spectra"] = dict(tolerance=1e-10, observed=spectra.relative.max(),
                                     identical_values=int(spectra.identical.sum()),
                                     values=int(spectra.frequencies.sum()), met=bool(spectra.relative.max() <= 1e-10))
-# seis's zero-phase filter pads the ends of a record first and ObsPy's does not (seis's guide "Process
-# waveforms"). With SciPy's filter, which pads them too, in ObsPy's chain, the differences are within the
+# seis's zero-phase filter pads the ends of a record and starts from a steady state, as SciPy's does and
+# ObsPy's does not (seis's page "About the waveforms"), and seis's trigger takes the median of a record
+# out. With SciPy's filter and the median taken out in ObsPy's chain, the differences are within the
 # tolerances, and the triggers are the same with both.
 verdicts["filter"]["observed_padded"] = stages.relative_padded.max()
 verdicts["filter"]["samples_from_an_end"] = int(stages.edge.max())
+verdicts["end_to_end"]["observed_median"] = dict(characteristic=end_to_end.characteristic_median.max())
 verdicts["end_to_end"]["observed_padded"] = dict(filtered=end_to_end.filtered_padded.max(),
                                                  characteristic=end_to_end.characteristic_padded.max())
 explained = {

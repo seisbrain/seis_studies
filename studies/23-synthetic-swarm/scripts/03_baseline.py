@@ -16,15 +16,15 @@ from importlib import import_module
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/ (python -I)
 import case  # noqa: E402
 import truth  # noqa: E402
 import workflow as w  # noqa: E402
+import seis  # noqa: E402
 from seis.core.traveltime import first_arrival  # noqa: E402
 
-TRUE = w.velocity.layered_model(case.TRUE_MODEL["top"], case.TRUE_MODEL["vp"], case.TRUE_MODEL["vs"])
+TRUE = seis.LayeredModel(**case.TRUE_MODEL)
 table, facts, made = import_module("04_catalogs").catalogs(0, TRUE, only_base=True)
 true = truth.truth(0)
 seconds = (true.time - case.START).dt.total_seconds().to_numpy()
@@ -32,7 +32,7 @@ hidden = np.array([((true.magnitude >= m) & (seconds > t - 10) & (seconds < t + 
                    for t, m in zip(seconds, true.magnitude)])
 result = {"true_events": len(true), "not_hidden": int((~hidden).sum())}
 bounds = {}
-for name, smallest in (("triggers", 0.5), ("subspace", case.SMALLEST)):
+for name, smallest in (("triggers", 0.5), ("detection", case.SMALLEST)):
     c = truth.matched(table[table.catalog == name], true)
     wanted = np.flatnonzero(~hidden & (true.magnitude >= smallest))
     result[name] = {"events": len(c), "wrong": int((c.true < 0).sum()), "smallest": smallest,
@@ -47,19 +47,15 @@ bounds["places within 400 m"] = max(result["known_places"][k] for k in ("horizon
 # The same events with the times of the rays in place of the picks: what is left is the location's own error.
 names = known[known.true >= 0].set_index("event_id").true
 tables = made["known"].select(names.index.tolist())
-of = true.iloc[names.loc[tables.picks["event_id"]]]
-station = case.STATIONS.set_index("station").loc[tables.picks["station"]]
-away = np.hypot(station.x.to_numpy() - of.x.to_numpy(), station.y.to_numpy() - of.y.to_numpy())
-travel = [first_arrival(TRUE, z, d, phase)[0] for z, d, phase in zip(of.z, away, tables.picks["phase_hint"])]
-exact = of.time.to_numpy() + pd.to_timedelta(np.array(travel, float), "s").to_numpy()
+exact = truth.ray_times(tables.picks, names, true)
 late = (tables.picks["time"].to_numpy() - exact) / np.timedelta64(1, "s")
 result["picks_later_than_the_rays"] = {phase: round(float(np.median(late[tables.picks["phase_hint"] == phase])), 3) for phase in "PS"}
-moved = w.hypo.locate(tables.replace(picks=tables.picks.assign(time=exact)), w.seis.read_inventory(str(case.WORK / "stations.xml")), TRUE)
+moved = w.hypo.locate(tables.replace(picks=tables.picks.assign(time=exact)), str(case.WORK / "stations.xml"), TRUE).catalog
 error = truth.places(truth.matched(w.rows(moved), true).query("true >= 0"), true)
 result["known_places_with_exact_times"] = {"horizontal_median": round(float(np.hypot(error.east_error, error.north_error).median()), 1),
                                            "depth_median": round(float(error.depth_error.abs().median()), 1)}
 bounds["places with exact times within 20 m"] = max(result["known_places_with_exact_times"].values()) < 20
-size = table[table.catalog == "subspace"].pipe(truth.matched, true).query("true >= 0")
+size = table[table.catalog == "detection"].pipe(truth.matched, true).query("true >= 0")
 off = size.magnitude.to_numpy() - true.magnitude.to_numpy()[size.true]
 result["magnitudes"] = {"events": int(np.isfinite(off).sum()), "median_difference": round(float(np.nanmedian(off)), 3), "scatter": round(float(np.nanstd(off)), 3)}
 bounds["magnitudes within 0.1"] = abs(result["magnitudes"]["median_difference"]) < 0.1

@@ -33,13 +33,13 @@ from seis.core import geo
 tables, cid = load_tables()
 inv = load_wf_inventory()
 sta = (
-    core.station_table(inv)
+    core.channel_table(inv)
     .drop_duplicates(["network", "station"])
     .set_index(["network", "station"])
 )
 hyp = pickle.load(open(OUT / "hypo.pkl", "rb"))
 cat = hyp["catalogs"]["fixed_terms"]
-model = uuss_model(datum=1990.0)
+model = uuss_model()
 pn = pd.read_pickle(OUT / "phasenet_picks.pkl")
 MAXD = 150000.0
 E2000 = next(e for e, c in cid.items() if c == "uu50194715")
@@ -51,7 +51,7 @@ have_s = set(
         tuple, picks[picks.phase_hint == "S"][["event_id", "network", "station"]].values
     )
 )
-add = pn[(pn.phase == "S") & (pn.strength >= 0.5)]
+add = pn[(pn.phase == "S") & (pn.probability >= 0.5)]
 add = add[
     [
         (e, n, s) not in have_s
@@ -67,9 +67,7 @@ add = add.assign(
 picks = pd.concat(
     [picks, add[[c for c in add.columns if c in picks.columns]]], ignore_index=True
 )
-d = cat.as_dict()
-d["picks"] = picks
-cat_s = core.EventTables(**d)
+cat_s = cat.replace(picks=picks)
 o = cat_s.origins[cat_s.origins.preferred].set_index("event_id")
 ids = [e for e in o.index if (o.loc[e, "time"] >= DETAIL_START) or e == E2000]
 
@@ -102,7 +100,7 @@ for ev in ids:
         ).load()
         one = cat_s.select([ev])
         wa = source.wood_anderson(vel)
-        out = source.local_magnitudes(one, inv, wa)
+        out = source.local_magnitudes(one, inv, wa).catalog
         spec_s.append(source.spectra(one, vel, phase="S"))
         spec_p.append(source.spectra(one, vel, phase="P"))
     caught += [(x.category.__name__, str(x.message)[:160]) for x in w]
@@ -112,7 +110,7 @@ for ev in ids:
         ml_rows.append(
             {
                 "event_id": ev,
-                "ml_seis": float(m.mag.iloc[0]),
+                "ml_seis": float(m.magnitude.iloc[0]),
                 "ml_seis_unc": float(m.mag_errors_uncertainty.iloc[0])
                 if "mag_errors_uncertainty" in m
                 else np.nan,
@@ -122,7 +120,7 @@ for ev in ids:
 ml = pd.DataFrame(ml_rows).set_index("event_id")
 um = tables.magnitudes
 for t in ("Ml", "Md", "Mw"):
-    x = um[um.magnitude_type == t].drop_duplicates("event_id").set_index("event_id").mag
+    x = um[um.magnitude_type == t].drop_duplicates("event_id").set_index("event_id").magnitude
     ml[f"uu_{t.lower()}"] = x.reindex(ml.index)
 ml["comcat_id"] = ml.index.map(cid)
 ml.to_csv(OUT / "ml_seis.csv")

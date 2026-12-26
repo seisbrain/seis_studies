@@ -15,15 +15,15 @@
   },
   {
     "criterion": "Unique matching correlation keys",
-    "limit": 219,
-    "observed": 219,
+    "limit": 268,
+    "observed": 268,
     "verdict": "met",
     "reason": "One per station phase and event pair"
   },
   {
     "criterion": "Coefficients in (0, 1.01]",
     "limit": "all",
-    "observed": 219,
+    "observed": 268,
     "verdict": "met",
     "reason": "Finite positive peaks"
   },
@@ -44,7 +44,7 @@
   {
     "criterion": "Independent lag checks",
     "limit": "≥20",
-    "observed": 219,
+    "observed": 268,
     "verdict": "met",
     "reason": "Fully normalized ObsPy peaks"
   },
@@ -64,29 +64,29 @@
   },
   {
     "criterion": "Screened fraction",
-    "limit": ">0.056338",
-    "observed": 0.6118721461187214,
+    "limit": ">0.0524345",
+    "observed": 0.6305970149253731,
     "verdict": "met",
     "reason": "Measured signal vs measured pre-event pairs"
   },
   {
     "criterion": "Median absolute correction (s)",
     "limit": "≤0.1",
-    "observed": 0.10694240940503778,
+    "observed": 0.11252811097688797,
     "verdict": "missed",
     "reason": "cc ≥ 0.60"
   },
   {
     "criterion": "Corrections within 0.20 s",
     "limit": "≥0.9",
-    "observed": 0.7985074626865671,
+    "observed": 0.7928994082840237,
     "verdict": "missed",
     "reason": "cc ≥ 0.60"
   },
   {
     "criterion": "Independent station support",
     "limit": "≥4 on a pair",
-    "observed": 7,
+    "observed": 8,
     "verdict": "met",
     "reason": "Only pairs reaching four can stand alone"
   },
@@ -114,8 +114,8 @@
   {
     "criterion": "GrowClust combined members (collapse kept)",
     "limit": "≥6 including collapse",
-    "observed": 7,
-    "verdict": "met",
+    "observed": 0,
+    "verdict": "missed",
     "reason": "vshiftmax=5000 m"
   },
   {
@@ -130,7 +130,7 @@
     "limit": "≥6 including collapse",
     "observed": 8,
     "verdict": "met",
-    "reason": "SVD with remove_airquakes=False"
+    "reason": "SVD with iaq=False"
   },
   {
     "criterion": "HypoDD combined members",
@@ -144,7 +144,7 @@
     "limit": "≥6 including collapse",
     "observed": 8,
     "verdict": "met",
-    "reason": "SVD with remove_airquakes=False"
+    "reason": "SVD with iaq=False"
   },
   {
     "criterion": "GrowClust common members",
@@ -156,8 +156,8 @@
   {
     "criterion": "GrowClust common members (collapse kept)",
     "limit": "≥6",
-    "observed": 7,
-    "verdict": "met",
+    "observed": 0,
+    "verdict": "missed",
     "reason": "vshiftmax=5000 m"
   },
   {
@@ -170,7 +170,7 @@
   {
     "criterion": "GrowClust median relative shift (km) (collapse kept)",
     "limit": "≤0.62",
-    "observed": 1.191919388713555,
+    "observed": "0 comparable events",
     "verdict": "missed",
     "reason": "vshiftmax=5000 m"
   },
@@ -186,7 +186,7 @@
     "limit": "≥6",
     "observed": 8,
     "verdict": "met",
-    "reason": "SVD with remove_airquakes=False"
+    "reason": "SVD with iaq=False"
   },
   {
     "criterion": "HypoDD median relative shift (km)",
@@ -198,9 +198,9 @@
   {
     "criterion": "HypoDD median relative shift (km) (collapse kept)",
     "limit": "≤0.62",
-    "observed": 0.3447627202688101,
+    "observed": 0.24622277169113932,
     "verdict": "met",
-    "reason": "SVD with remove_airquakes=False"
+    "reason": "SVD with iaq=False"
   },
   {
     "criterion": "GrowClust catalog maximum vertical offset (km)",
@@ -226,14 +226,14 @@
   {
     "criterion": "GrowClust combined maximum vertical offset (km) (collapse kept)",
     "limit": "≤0.80",
-    "observed": 8.562741903920225,
+    "observed": "0 comparable events",
     "verdict": "missed",
     "reason": "vshiftmax=5000 m"
   },
   {
     "criterion": "HypoDD catalog maximum vertical offset (km)",
     "limit": "≤0.80",
-    "observed": 5.083313831405997,
+    "observed": 5.08780464308828,
     "verdict": "missed",
     "reason": "Trail Mountain layers with the Crandall Canyon datum"
   },
@@ -242,7 +242,7 @@
     "limit": "≤0.80",
     "observed": 22.243085734323998,
     "verdict": "missed",
-    "reason": "SVD with remove_airquakes=False"
+    "reason": "SVD with iaq=False"
   },
   {
     "criterion": "HypoDD combined maximum vertical offset (km)",
@@ -254,8 +254,8 @@
   {
     "criterion": "HypoDD combined maximum vertical offset (km) (collapse kept)",
     "limit": "≤0.80",
-    "observed": 5.655837330659855,
+    "observed": 5.134687906165198,
     "verdict": "missed",
-    "reason": "SVD with remove_airquakes=False"
+    "reason": "SVD with iaq=False"
   }
 ]

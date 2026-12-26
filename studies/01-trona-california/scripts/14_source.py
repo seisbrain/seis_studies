@@ -55,7 +55,7 @@ for ids, raw in batches():
     response_seconds += time.time() - start
     sub = cat.select(ids)
     wa = source.wood_anderson(vel)
-    mag_rows.append(source.local_magnitudes(sub, inv, wa).magnitudes)
+    mag_rows.append(source.local_magnitudes(sub, inv, wa).catalog.magnitudes)
     spec = source.spectra(sub, vel)
     fit_rows.append(source.fit_spectra(sub, inv, model, spec))
     del st, vel, wa, spec
@@ -69,33 +69,26 @@ mags.to_pickle(OUT / "source_magnitudes.pkl")
 # ---- comparisons with the SCSN magnitudes
 scsn = cat.magnitudes.set_index("event_id")
 scsn = scsn[scsn.magnitude_type.isin(["Ml", "ML", "Mw"])]
-scsn_ml = scsn.mag[~scsn.index.duplicated()]
+scsn_ml = scsn.magnitude[~scsn.index.duplicated()]
 ml = mags[
     mags.method_id.astype(str).str.contains("seis", na=False)
     & (mags.magnitude_type == "ML")
 ].set_index("event_id")
 mlj = pd.DataFrame(
     {
-        "ml": ml.mag,
-        "ml_unc": ml.mag_errors_uncertainty
-        if "mag_errors_uncertainty" in ml
-        else ml.get("uncertainty"),
+        "ml": ml.magnitude,
         "n": ml.station_count,
         "scsn": scsn_ml,
     }
 ).dropna(subset=["ml", "scsn"])
 d = mlj.ml - mlj.scsn
-good = (
-    params[(params.mw_count >= 3)].set_index("event_id")
-    if "mw_count" in params
-    else params.set_index("event_id")
-)
+good = params[params.mw_count >= 3].set_index("event_id")
 mw = pd.DataFrame(
     {
         "mw": good.mw,
         "fc": good.fc,
         "sd": good.stress_drop,
-        "n": good.mw_count if "mw_count" in good else np.nan,
+        "n": good.mw_count,
         "scsn": scsn_ml,
     }
 ).dropna(subset=["mw", "scsn"])

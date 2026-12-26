@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import seis
 
 STUDY = Path(__file__).resolve().parents[1]
 DATA, OUT = STUDY / "data", STUDY / "results"
@@ -27,14 +28,13 @@ STATIONS = {
 }
 
 # Table 1 of the paper, from Song and others (1996), in m, m/s and kg/m3
-MODEL = pd.DataFrame({
-    "depth": [0.0, 2500.0, 35000.0], "vp": [3600.0, 6100.0, 7850.0], "vs": [2050.0, 3570.0, 4530.0],
-    "density": [2200.0, 2800.0, 3300.0], "qp": [100.0, 286.0, 600.0], "qs": [40.0, 172.0, 300.0],
-})
+MODEL = seis.LayeredModel(
+    depth_min=[0.0, 2500.0, 35000.0], vp=[3600.0, 6100.0, 7850.0], vs=[2050.0, 3570.0, 4530.0],
+    density=[2200.0, 2800.0, 3300.0], qp=[100.0, 286.0, 600.0], qs=[40.0, 172.0, 300.0])
 DEPTHS = [600.0, 800.0, 1000.0, 2000.0, 3000.0, 4000.0, 5000.0, 9000.0, 10000.0, 15000.0]  # m, the paper's and 9 km
 
-BAND = {"freqmin": 0.02, "freqmax": 0.1}  # Hz
-RATE = 4.0  # samples/s: 40 times freqmax
+BAND = {"frequency_min": 0.02, "frequency_max": 0.1}  # Hz
+RATE = 4.0  # samples/s: 40 times frequency_max
 WINDOW = 256.0  # s: more than the farthest station's 463 km over 2000 m/s, and the 1024 samples the original takes
 BEFORE = 3 * 3600.0  # s of records before each event: the noise of the made-up events
 
@@ -43,7 +43,8 @@ ELEMENTS = ["m_rr", "m_tt", "m_pp", "m_rt", "m_rp", "m_tp"]
 
 def faster(share):
     """The model with all velocities larger by a share (0.05: 5 % faster)."""
-    return MODEL.assign(vp=MODEL["vp"] * (1 + share), vs=MODEL["vs"] * (1 + share))
+    layers = MODEL.to_frame()
+    return MODEL.replace(vp=layers["vp"] * (1 + share), vs=layers["vs"] * (1 + share))
 
 
 def matrix(m):

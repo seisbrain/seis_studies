@@ -20,10 +20,10 @@ from figures import THEMES, draw_figure, save_figure  # noqa: E402
 
 RESULTS = case.STUDY / "results"
 #: Colours of the two catalogs, the truth in grey; every use has a marker or a line of its own too.
-INK = {"light": {"triggers": "#1f68bc", "subspace": "#b4441f", "single": "#5b6670"},
-       "dark": {"triggers": "#5894e0", "subspace": "#e07a5a", "single": "#9aa4ad"}}
-LABEL = {"triggers": "Triggers", "subspace": "Subspace detection", "single": "Each event alone"}
-MARK = {"triggers": "o", "subspace": "s", "single": "x"}
+INK = {"light": {"triggers": "#1f68bc", "detection": "#b4441f", "groups": "#5b6670"},
+       "dark": {"triggers": "#5894e0", "detection": "#e07a5a", "groups": "#9aa4ad"}}
+LABEL = {"triggers": "Triggers", "detection": "Detection", "groups": "Groups of events"}
+MARK = {"triggers": "o", "detection": "s", "groups": "x"}
 
 
 def clean(ax, theme):
@@ -45,11 +45,11 @@ def swarm(data, theme):
         left = row.station == "S03"  # (else its name is on the star)
         ax.annotate(row.station, (row.x / 1e3, row.y / 1e3), xytext=(-6 if left else 6, 4), textcoords="offset points",
                     ha="right" if left else "left")
-    ax.plot(0, 0, "*", ms=14, color=INK[theme]["subspace"])
+    ax.plot(0, 0, "*", ms=14, color=INK[theme]["detection"])
     ax.set(aspect="equal", xlabel="East (km)", ylabel="North (km)", title="Stations and the swarm (star)")
     ax.margins(0.2)
     ax = axes["section"]
-    for plane, marker, ink in (("main", "o", INK[theme]["subspace"]), ("second", "x", INK[theme]["triggers"])):
+    for plane, marker, ink in (("main", "o", INK[theme]["detection"]), ("second", "x", INK[theme]["triggers"])):
         g = e[e.plane == plane]
         ax.plot(g.across, g.z / 1e3, marker, ms=4, mfc="none", color=ink, label=f"{plane.capitalize()} fault")
     ax.invert_yaxis()
@@ -58,7 +58,7 @@ def swarm(data, theme):
     ax = axes["record"]
     ax.plot(r.second, r.velocity, lw=0.6, color=t["text"])
     top = r.velocity.abs().max()
-    for name, y in (("true", 1.15), ("triggers", 1.35), ("subspace", 1.55)):
+    for name, y in (("true", 1.15), ("triggers", 1.35), ("detection", 1.55)):
         g = m[m.catalog == name]
         ax.plot(g.second, np.full(len(g), y * top), {"true": "|", **MARK}[name], ms=7, mew=1.5,
                 mfc="none", color=t["muted"] if name == "true" else INK[theme][name])
@@ -73,9 +73,9 @@ def swarm(data, theme):
 def found(data, theme):
     """The share of the true events in each catalog, and the numbers above each magnitude."""
     fig, (left, right) = plt.subplots(1, 2, figsize=(8, 4.2), layout="constrained")
-    for name in ("triggers", "single", "subspace"):
+    for name in ("triggers", "groups", "detection"):
         g = data["share"][data["share"].catalog == name]
-        style = dict(marker=MARK[name], color=INK[theme][name], ls=":" if name == "single" else "-", mfc="none", label=LABEL[name])
+        style = dict(marker=MARK[name], color=INK[theme][name], ls=":" if name == "groups" else "-", mfc="none", label=LABEL[name])
         left.plot(g.magnitude, 100 * g.found / g.events, **style)
     left.axhline(50, color=THEMES[theme]["muted"], ls="--", lw=1)
     left.set(xlabel="True magnitude", ylabel="Found (%)", ylim=(-3, 103), title="Of the true events, found")
@@ -92,8 +92,8 @@ def found(data, theme):
 
 
 PANEL = {"truth": "Truth", "known": "Known events, as located", "known_dd": "Known events, relocated",
-         "subspace_dd": "Subspace detection, relocated", "subspace_dd_all": "... with all correlation times",
-         "subspace_dd_0": "... every event linked"}
+         "detection_dd": "Detection, relocated", "detection_dd_all": "... with all correlation times",
+         "detection_dd_1": "... every event linked"}
 
 
 def planes(data, theme):
@@ -101,7 +101,7 @@ def planes(data, theme):
     fig, axes = plt.subplots(3, 2, figsize=(8, 10.5), layout="constrained", sharex=True, sharey=True)
     for ax, (name, title) in zip(axes.flat, PANEL.items()):
         g = data["events"][data["events"].catalog == name]
-        for plane, marker, ink in (("main", "o", INK[theme]["subspace"]), ("second", "x", INK[theme]["triggers"])):
+        for plane, marker, ink in (("main", "o", INK[theme]["detection"]), ("second", "x", INK[theme]["triggers"])):
             p = g[g.plane == plane]
             if len(p):
                 ax.plot(p.across, p.down, marker, ms=4, mfc="none", color=ink,
@@ -153,7 +153,7 @@ begin = (large.time - case.START).total_seconds() - 240
 part = day.slice(zero + begin, zero + begin + 600)[0]
 record = pd.DataFrame({"second": np.arange(part.stats.npts) / case.RATE, "velocity": part.data / case.GAIN * 1e9}).round(3)[::2]
 marks = []
-for name, times in (("true", true.time), ("triggers", of["triggers"].time), ("subspace", of["subspace"].time)):
+for name, times in (("true", true.time), ("triggers", of["triggers"].time), ("detection", of["detection"].time)):
     second = (times - case.START).dt.total_seconds() - begin
     marks.append(pd.DataFrame({"catalog": name, "second": second[second.between(0, 600)].round(1)}))
 save_figure("swarm", swarm, {"stations": case.STATIONS[["station", "x", "y"]],
@@ -164,12 +164,12 @@ share = pd.read_csv(RESULTS / "found_by_magnitude.csv")
 everything = []
 for draw in range(1, case.DRAWS + 1):
     everything.append(truth.truth(draw)[["magnitude"]].assign(catalog="truth"))
-    everything.append(pd.read_csv(case.WORK / "catalogs" / f"{draw:02d}.csv").query("catalog in ('triggers', 'subspace')")[["magnitude", "catalog"]])
+    everything.append(pd.read_csv(case.WORK / "catalogs" / f"{draw:02d}.csv").query("catalog in ('triggers', 'detection')")[["magnitude", "catalog"]])
 everything = pd.concat(everything).dropna()
 steps = np.round(np.arange(-0.4, 2.7, 0.1), 1)
 numbers = pd.DataFrame([{"catalog": n, "magnitude": m, "number": int((g.magnitude >= m - 0.05).sum())}
                         for n, g in everything.groupby("catalog", sort=False) for m in steps])
-save_figure("found", found, {"share": share[share.catalog.isin(["triggers", "single", "subspace"])], "numbers": numbers[numbers.number > 0]})
+save_figure("found", found, {"share": share[share.catalog.isin(["triggers", "groups", "detection"])], "numbers": numbers[numbers.number > 0]})
 
 rows = [pd.DataFrame({"catalog": "truth", "plane": true.plane, "across": across(true.x, true.y), "down": true.z - MAIN.z})]
 for name in list(PANEL)[1:]:

@@ -19,7 +19,7 @@ import numpy as np
 import case
 import seis
 from seis import surface
-from seis.core import velocity
+from seis.core import earth
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 AWAY = 75.0  # m, from a blow to the stretch, as at the ends of the cable
@@ -91,16 +91,16 @@ def start_model(phase):
     middle = np.r_[(tops[1:] + tops[:-1]) / 2, tops[-1]]
     order = np.argsort(phase.velocity * phase.period)
     vs = np.interp(middle, (phase.velocity * phase.period / 3).iloc[order], 1.1 * phase.velocity.iloc[order])
-    vp = velocity.vp_from_vs(vs)
-    return velocity.layered_model(tops, vp, vs, density=velocity.density_from_vp(vp))
+    vp = earth.vp_from_vs(vs)
+    return seis.LayeredModel(depth_min=tops, vp=vp, vs=vs, density=earth.density_from_vp(vp))
 
 
 def profile(phase):
     phase = phase.assign(uncertainty=np.hypot(phase.uncertainty, FURTHER_ERROR * phase.velocity))
-    return surface.invert_dispersion(phase, start_model(phase))[0]
+    return surface.invert_dispersion(phase, start_model(phase)).layers
 
 
 def soft_depth(model, times=2.0):
     """The top of the first layer with `times` the S velocity of the first one; NaN if there is none."""
     fast = model.vs.to_numpy() >= times * model.vs.iloc[0]
-    return float(model.depth.to_numpy()[fast.argmax()]) if fast.any() else np.nan
+    return float(model.depth_min.to_numpy()[fast.argmax()]) if fast.any() else np.nan

@@ -11,14 +11,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s)
 PY="${PYTHON:-python} -I"
-SEIS_COMMIT=1e99bfe49926b8dd5e358d983ac52949eb7a425a  # the seis that is installed
+SEIS_COMMIT=e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c  # the seis that is installed
 mkdir -p data results fig
 
 $PY scripts/01_fetch.py      # data/{published,network,records}/: skips what is there
 $PY scripts/02_prepare.py    # data/filtered/, data/measured/{network.pkl,published.csv}, results/stations.csv
-$PY scripts/03_detect.py     # data/measured/detections/{default,single,single 100}.pkl, results/{detectors,warnings}.csv
+$PY scripts/03_detect.py     # data/measured/detections/{groups,single,single 100}.pkl, results/{detectors,warnings}.csv
 $PY scripts/04_authors.py    # data/measured/detections/{authors,authors wide}.pkl, results/authors_templates.csv
-$PY scripts/05_compare.py    # results/{false_events,found,matching,by_time,by_magnitude,halves,published_counts}.csv, choice.json
+$PY scripts/05_compare.py    # results/{false_events,found,matching,by_time,by_magnitude,halves,published_counts,network_picks}.csv, choice.json
 $PY scripts/06_check.py      # results/check.csv
 $PY scripts/07_figures.py    # fig/
 

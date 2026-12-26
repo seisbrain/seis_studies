@@ -14,7 +14,8 @@ import numpy as np
 import pandas as pd
 
 import case
-import seis.simulate.specfem2d as sf2
+import seis
+import seis.synthetic.specfem2d as sf2
 
 
 def height(ground, x):
@@ -38,18 +39,18 @@ def soft_depth(ground, x):
 def layers(ground, x):
     """Depths below the ground at x."""
     up, soft = -float(height(ground, x)), float(soft_depth(ground, x))
-    rock = case.ROCK.assign(depth=np.r_[0.0, case.ROCK.depth[1:] + up])
+    rock = case.ROCK.assign(depth_min=np.r_[0.0, case.ROCK.depth_min[1:] + up])
     if soft == 0:
         return rock
-    rock.loc[0, "depth"] = soft
-    return pd.concat([pd.DataFrame([dict(depth=0.0, **case.SOFT)]), rock], ignore_index=True)
+    rock.loc[0, "depth_min"] = soft
+    return pd.concat([pd.DataFrame([dict(depth_min=0.0, **case.SOFT)]), rock], ignore_index=True)
 
 
 def wider(m, sides, bottom=0.0):
     """The same elements, and more ground beyond them, in elements as wide as seis takes them there: 40 m
     in rock. Those below are as high as the lowest."""
     slowest = m.materials.vs.to_numpy()[m.material[:, [0, -1]]].min()
-    wide = slowest / m.max_frequency / 1.5
+    wide = slowest / m.frequency_max / 1.5
     n = int(np.ceil(sides / wide))
     x = np.hstack([m.x[:, :1] - wide * np.arange(n, 0, -1), m.x, m.x[:, -1:] + wide * np.arange(1, n + 1)])
     depth, material = (np.pad(a, ((0, 0), (n, n)), mode="edge") for a in (m.depth, m.material))
@@ -58,7 +59,7 @@ def wider(m, sides, bottom=0.0):
     x = np.vstack([x, np.repeat(x[-1:], more, axis=0)])
     depth = np.vstack([depth, depth[-1:] + high * np.arange(1, more + 1)[:, None]])
     material = np.vstack([material, np.repeat(material[-1:], more, axis=0)])
-    return sf2.Mesh(x, depth, material, m.materials, m.max_frequency)
+    return sf2.Mesh(x, depth, material, m.materials, m.frequency_max)
 
 
 def halved(m):
@@ -67,7 +68,7 @@ def halved(m):
         a = np.insert(a, np.arange(1, a.shape[0]), (a[1:] + a[:-1]) / 2, axis=0)
         return np.insert(a, np.arange(1, a.shape[1]), (a[:, 1:] + a[:, :-1]) / 2, axis=1)
     material = np.repeat(np.repeat(m.material, 2, axis=0), 2, axis=1)
-    return sf2.Mesh(between(m.x), between(m.depth), material, m.materials, m.max_frequency)
+    return sf2.Mesh(between(m.x), between(m.depth), material, m.materials, m.frequency_max)
 
 
 def mesh(ground, source, further=1.0):
@@ -86,14 +87,13 @@ def section(ground):
         table = layers(ground, 0.0)
     elif kind == "basin":
         # below the basin a new layer of the same rock, or all the rock would get fine elements
-        half = pd.concat([rock.iloc[:1], rock.iloc[:1].assign(depth=b.depth.max() + 15.0), rock.iloc[1:]])
+        half = pd.concat([rock.iloc[:1], rock.iloc[:1].assign(depth_min=b.depth.max() + 15.0), rock.iloc[1:]])
         table = half.reset_index(drop=True)
         above = -case.HILL["height"] - 20.0
-        bodies = [sf2.body(np.r_[b.x.iloc[0], b.x, b.x.iloc[-1]], np.r_[above, b.depth, above], **case.SOFT)]
+        bodies = [seis.Body(x=np.r_[b.x.iloc[0], b.x, b.x.iloc[-1]], depth=np.r_[above, b.depth, above], **case.SOFT)]
     else:
         table = rock
     along = np.arange(x[0], x[1] + 1, 50.0)
     surface = pd.DataFrame({"x": along, "depth": height(ground, along)})
-    around = sf2.section(table, x=x, max_depth=case.SECTION["bottom"], bodies=bodies,
-                         surface=surface if case.GROUNDS[ground]["hill"] else None)
-    return sf2.mesh(around, max_frequency=case.HIGHEST)
+    model = seis.SectionModel(seis.LayeredModel(**table), bodies=bodies, surface=surface if case.GROUNDS[ground]["hill"] else None)
+    return sf2.mesh(model, x_min=x[0], x_max=x[1], depth_max=case.SECTION["bottom"], frequency_max=case.HIGHEST)

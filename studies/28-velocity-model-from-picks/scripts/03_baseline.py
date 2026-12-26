@@ -47,12 +47,13 @@ rows = []
 for stated, (name, (_, vp, vs)) in itertools.product((0.001, 0.05), case.first_models().items()):
     catalog = exact("catalog", times, stated)
     first = running.layers(vp, vs)
-    located, _ = running.quietly(running.hypo.locate, catalog, stations, first)
-    model, late, out, fit, row = running.invert(located.select(running.chosen(located)), stations, first)
-    o = errors(running.origins(out), events, case.to_xy)
+    located = running.quietly(running.hypo.locate, catalog, stations, first)[0].catalog
+    found, row = running.invert(located.select(running.chosen(located)), stations, first)
+    model = found.layers
+    o = errors(running.origins(found.catalog), events, case.to_xy)
     rows.append(pd.DataFrame(dict(
-        stated=stated, first=name, depth=model.depth, vp=model.vp, true_vp=true["P"], vp_error=model.vp / true["P"] - 1,
-        vs=model.vs, true_vs=true["S"], vs_error=model.vs / true["S"] - 1, largest_delay=late[["p_delay", "s_delay"]].abs().max(axis=None),
+        stated=stated, first=name, depth=model.depth_min, vp=model.vp, true_vp=true["P"], vp_error=model.vp / true["P"] - 1,
+        vs=model.vs, true_vs=true["S"], vs_error=model.vs / true["S"] - 1, largest_delay=found.delays[["p_delay", "s_delay"]].abs().max(axis=None),
         largest_depth_error=o.depth_error.abs().max(), warnings=row["warnings"])))
 table = pd.concat(rows)
 table.round(5).to_csv(STUDY / "results" / "baseline_model.csv", index=False)

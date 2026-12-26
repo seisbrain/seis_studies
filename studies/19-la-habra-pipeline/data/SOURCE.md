@@ -7,7 +7,7 @@ The study reads the datasets below from `data/<name>/`. `scripts/00_fetch_data.s
 Fetched on 2026-12-17 by `scripts/fetch_lahabra_pipeline.py` and `scripts/fetch_lahabra_pipeline_hn.py`. The request summary is in `data/lahabra-pipeline/fetch_log.json`.
 
 - From the SCEDC FDSN web services (`https://service.scedc.caltech.edu/fdsnws`), for 2014-03-29T03:00 to 07:00 in 33.82–34.02° N, 118.04–117.84° W:
-  - `scsn_events.xml`: 61 SCSN events with 4,039 analyst picks (QuakeML);
+  - `scsn_events.xml`: 61 SCSN events with 4,039 picks of the network (QuakeML);
   - `waveforms.mseed`: continuous HH records of the 16 CI stations with the most P picks (OLI, RHC2, PSR, SRN, WLT, CHF, BFS, PLS, TA2, MWC, BRE, LPC, RUS, PASC, STG, RVR): 51 traces;
   - `stations.xml`: StationXML with responses;
   - `waveforms_hn_mainshock.mseed` and `stations_hn.xml`: HN strong-motion records of the same stations from 04:08:40 to 04:12:00 (the M5.1 mainshock at 04:09:42): 51 traces.

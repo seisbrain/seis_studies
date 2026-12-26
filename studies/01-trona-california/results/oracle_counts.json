@@ -1,0 +1,81 @@
+{
+ "hypoinverse": {
+  "checks": {
+   "the original's layers": {
+    "events": 2014,
+    "strictly": 1188,
+    "by_the_rule": 826
+   },
+   "the original's layers and the files' rounding": {
+    "events": 6,
+    "strictly": 3,
+    "by_the_rule": 3
+   },
+   "these and the other deviations legacy mode reverts": {
+    "events": 60,
+    "strictly": 45,
+    "by_the_rule": 15
+   },
+   "the original's precision": {
+    "events": 21,
+    "strictly": 21,
+    "by_the_rule": 0
+   }
+  },
+  "within": 556,
+  "beyond": 2101,
+  "median_of_those_within": {
+   "epicentre_m": 13.1868,
+   "depth_m": 23.820149999999998
+  },
+  "in_the_original_layers": {
+   "events": 2014,
+   "within": 1188,
+   "only_by_the_rule_for_divergence": 826,
+   "of_these_the_rule_holds_before_the_layers_change": 797
+  },
+  "legacy_against_double_precision_beyond_both": {
+   "ci40924615": {
+    "epicentre_m": 241.081,
+    "depth_m": 384.392,
+    "rule_broken": "geometry"
+   }
+  }
+ },
+ "hypodd": {
+  "in_both": 2607,
+  "outside_the_tolerances": 2337,
+  "more_than_200_m_or_1_km_in_depth": 14,
+  "more_than_100_m": {
+   "seis and hypoDD": 50,
+   "the two builds of hypoDD": 38,
+   "both_of_them": 28
+  }
+ },
+ "hypodd_minus_growclust_depth": {
+  "events": 2578,
+  "median_m": 157.0,
+  "median_absolute_m": 517.9000000000001,
+  "more_than_2_km": 265,
+  "largest_km": 50.0412,
+  "largest_at": "ci41146991"
+ },
+ "hypodd_section_at_0_km": {
+  "all_depths": {
+   "events": 293,
+   "apparent_dip_deg": 88.6,
+   "dips_to": "NE"
+  },
+  "above_14_km": {
+   "events": 288,
+   "apparent_dip_deg": 88.4,
+   "dips_to": "SW"
+  }
+ },
+ "fits_of_one_program_alone": {
+  "seis": 45,
+  "seis_of_these_without_a_misfit_of_sourcespec": 5,
+  "sourcespec": 1676,
+  "sourcespec_at_seis_bound_of_fc": 1674
+ }
+}

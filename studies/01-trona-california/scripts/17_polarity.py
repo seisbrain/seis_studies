@@ -1,7 +1,7 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """P first-motion polarities from the waveforms (seis.pick.polarity, Pugh et al. 2016) at the
-SCSN P picks, compared with the SCSN analyst/automatic polarities. Writes tables_wfpol:
+SCSN P picks, compared with the SCSN polarities, most of them of automatic picks. Writes tables_wfpol:
 the relocated catalog with waveform polarities only (SCSN polarities removed)."""
 
 import sys
@@ -59,6 +59,7 @@ for label, picks_unc, offset in (
             (scsn.polarity.isin(["positive", "negative"]) & on_hh).sum()
         ),
         "both_decided": int(both.sum()),
+        "both_decided_manual": int((both & (scsn.evaluation_mode == "manual")).sum()),
         "agreement": float(agree),
         "agreement_manual": float(
             (

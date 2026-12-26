@@ -16,7 +16,7 @@ from common import OUT, hk_model, inventory, load_tables, save_tables, xy
 t = load_tables("tables_clean")
 inv = inventory()
 model = hk_model()
-mag = t.magnitudes.set_index("event_id").mag
+mag = t.magnitudes.set_index("event_id").magnitude
 ids = set(mag[mag >= 1.5].index)
 sub = core.EventTables(
     events=t.events[t.events.event_id.isin(ids)],
@@ -27,7 +27,7 @@ sub = core.EventTables(
 t0 = time.time()
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
-    out = nll.locate(sub, inv, model)
+    out = nll.locate(sub, inv, model).catalog
 elapsed = time.time() - t0
 print(f"nll.locate: {len(ids)} events in {time.time() - t0:.1f} s")
 for x in w:
