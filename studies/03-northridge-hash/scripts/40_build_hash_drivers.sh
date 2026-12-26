@@ -21,10 +21,11 @@
 # - build/hash/v1.2/O3-fmamp-O0 and O3-init-zero: hash_driver3 at -O3 with fmamp_subs.f alone
 #   at -O0, and at -O3 with local variables set to zero (-finit-local-zero), two experiments on
 #   example 3's dependence on the optimisation level;
-# - build/hash/v1.2/O3-rays: a diagnostic copy of hash_driver3 at -O3 that prints the first trial's
-#   rays and S/P ratios. hash_driver3.f has that print commented out ("view polarity data"); the
-#   copy enables it and adds the station, network and channel, so that the rows can be joined.
-#   The unmodified build stays the oracle, and 41_ checks that the copy prints the same mechanisms.
+# - build/hash/v1.2/O3-rays: diagnostic copies of the sample drivers at -O3. All three print the
+#   uncertainties of the two planes in full too, and that of hash_driver3 the first trial's rays and
+#   S/P ratios: hash_driver3.f has that print commented out ("view polarity data"); the copy enables
+#   it and adds the station, network and channel, so that the rows can be joined. The unmodified
+#   build stays the oracle, and 41_ checks that the copies print the same mechanisms.
 #
 # The flags of the -O3 builds are those seis's scripts/build_reference.sh gives hash_seis (CMake Release,
 # gfortran, with the two per-file flags of seis's vendor/hash/CMakeLists.txt: vendor/README.md). The -O0
@@ -67,6 +68,11 @@ cp "$out/src-v1.2"/*.f "$out/src-v1.2"/*.inc "$out/src-v1.2-rays/"
 edit "$out/src-v1.2-rays/hash_driver3.f" \
   's/\nc      do k=1,npol\nc        print \*,k,p_azi_mc\(k,1\),p_the_mc\(k,1\),p_pol\(k\),sp_ratio\(k\)\nc      end do\n/\n      do k=1,npol\n        print *,\x27RAY\x27,k,\x27 \x27,sname(k),\x27 \x27,snet(k),\x27 \x27,scomp(k),\n     &    p_azi_mc(k,1),p_the_mc(k,1),p_pol(k),sp_ratio(k)\n      end do\n/' \
   "        print *,'RAY',k,' ',sname(k),' ',snet(k),' ',scomp(k),"
+for n in 1 2 3; do
+  edit "$out/src-v1.2-rays/hash_driver$n.f" \
+    's/(\n     &          str_avg\(imult\),dip_avg\(imult\),rak_avg\(imult\)\n)/$1      print *,\x27VAR\x27,icusp,imult,var_est(1,imult),var_est(2,imult)\n/' \
+    "      print *,'VAR',icusp,imult,var_est(1,imult),var_est(2,imult)"
+done
 
 common=(pol_subs.f uncert_subs.f util_subs.f)
 compile() {  # compile SRC DIR NAME OPTS FILES...: one program, each file with OPTS and file_flags of it
@@ -111,7 +117,7 @@ for opt in O3 O0; do
 done
 drivers "$out/src-v1.2-rot5" "$out/v1.2-rot5/O3" -O3
 build "$out/src-v1.2" "$out/v1.2/O3-init-zero" "-O3 -finit-local-zero" hash_driver3 fmamp_subs.f vel_subs.f station_subs.f
-build "$out/src-v1.2-rays" "$out/v1.2/O3-rays" -O3 hash_driver3 fmamp_subs.f vel_subs.f station_subs.f
+drivers "$out/src-v1.2-rays" "$out/v1.2/O3-rays" -O3
 file_flags() { fmamp_O0 "$1"; }
 compile "$out/src-v1.2" "$out/v1.2/O3-fmamp-O0" hash_driver3 -O3 hash_driver3.f fmamp_subs.f vel_subs.f station_subs.f "${common[@]}"
 "$FC" --version | head -1 > "$out/compiler.txt"

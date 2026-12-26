@@ -1,15 +1,83 @@
 {
-  "source": "seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis a7a8943): the one-trial limits of tests/oracle_tests/test_hash.py and the Monte-Carlo limits of diff_mc.rs",
+  "source": "adapted from seis's PORTING.md for HASH, 'Differential tests and tolerances' (seis e56d6aa2): the one-trial limits of tests/oracle_tests/test_hash.py (here 0.005 for the probabilities of the events of example 1 that are not sampled, and no allowance for S/P ratios) and the Monte-Carlo limits of diff_mc.rs (here over eight realizations of each program, not two)",
+  "uncertainty_bias": {
+    "rule": "fixed before the first run with the causes taken out: a missed limit is explained if the bias, over as many realizations, then lies within the limit made from them",
+    "1": {
+      "as_run": {
+        "tolerance": "within 3 standard errors (0.2825)",
+        "observed": -0.07596349729194651,
+        "met": true
+      },
+      "causes_taken_out": {
+        "tolerance": "within 3 standard errors (0.2822)",
+        "observed": -0.01066860041694584,
+        "met": true
+      },
+      "verdict": "met as run"
+    },
+    "2": {
+      "as_run": {
+        "tolerance": "within 3 standard errors (0.2702)",
+        "observed": 0.1060071884409417,
+        "met": true
+      },
+      "causes_taken_out": {
+        "tolerance": "within 3 standard errors (0.3035)",
+        "observed": 0.08112785815941104,
+        "met": true
+      },
+      "verdict": "met as run"
+    },
+    "3": {
+      "as_run": {
+        "tolerance": "within 3 standard errors (0.0766)",
+        "observed": 0.10447604304183977,
+        "met": false
+      },
+      "causes_taken_out": {
+        "tolerance": "within 3 standard errors (0.0813)",
+        "observed": 0.052379544354172324,
+        "met": true
+      },
+      "verdict": "explained"
+    },
+    "2_all": {
+      "as_run": {
+        "tolerance": "within 3 standard errors (0.1307)",
+        "observed": -0.14215056840861484,
+        "met": false
+      },
+      "causes_taken_out": {
+        "tolerance": "within 3 standard errors (0.1249)",
+        "observed": -0.08606086448944383,
+        "met": true
+      },
+      "verdict": "explained"
+    },
+    "3_all": {
+      "as_run": {
+        "tolerance": "within 3 standard errors (0.0820)",
+        "observed": -0.01055923139996251,
+        "met": true
+      },
+      "causes_taken_out": {
+        "tolerance": "within 3 standard errors (0.0805)",
+        "observed": -0.06523122125057863,
+        "met": true
+      },
+      "verdict": "met as run"
+    }
+  },
   "one_trial": {
     "1": {
       "median rotation, degrees": {
         "tolerance": "below 0.02",
-        "observed": 3.8273970449642105e-05,
+        "observed": 0.0060898410502735496,
         "met": true
       },
       "events above 0.1 degree": {
         "tolerance": 5,
-        "observed": 7,
+        "observed": 6,
         "met": false
       },
       "events above 0.1 degree, not sampled": {
@@ -17,7 +85,7 @@
         "observed": 0,
         "met": true
       },
-      "events above 5 degrees": {
+      "events at 5 degrees or more": {
         "tolerance": 0,
         "observed": 0,
         "met": true
@@ -29,9 +97,50 @@
       },
       "largest probability difference, not sampled": {
         "tolerance": 0.005,
+        "observed": 4.9144254278710164e-05,
+        "met": true
+      },
+      "same grades, polarity and S/P counts": {
+        "tolerance": "all",
+        "observed": 24,
+        "met": true
+      },
+      "same azimuthal gaps": {
+        "tolerance": "all",
+        "observed": 24,
+        "met": true
+      }
+    },
+    "1, hash_driver1": {
+      "median rotation, degrees": {
+        "tolerance": "below 0.02",
+        "observed": 3.8273970449642105e-05,
+        "met": true
+      },
+      "events above 0.1 degree": {
+        "tolerance": 5,
+        "observed": 6,
+        "met": false
+      },
+      "events above 0.1 degree, not sampled": {
+        "tolerance": 5,
+        "observed": 0,
+        "met": true
+      },
+      "events at 5 degrees or more": {
+        "tolerance": 0,
+        "observed": 0,
+        "met": true
+      },
+      "largest probability difference, sampled": {
+        "tolerance": 0.04,
+        "observed": 0.018000000000000016,
+        "met": true
+      },
+      "largest probability difference, not sampled": {
+        "tolerance": 0.005,
         "observed": 0.004623655913978508,
-        "met": true,
-        "reason": "the rounding of the printed probability (0.01)"
+        "met": true
       },
       "same grades, polarity and S/P counts": {
         "tolerance": "all",
@@ -42,7 +151,7 @@
     "2": {
       "median rotation, degrees": {
         "tolerance": "below 0.02",
-        "observed": 0.0054257375744866145,
+        "observed": 0.0054490291281098415,
         "met": true
       },
       "events above 0.1 degree": {
@@ -52,25 +161,35 @@
       },
       "events above 0.1 degree, not sampled": {
         "tolerance": 5,
-        "observed": 1,
+        "observed": 0,
         "met": true
       },
-      "events above 5 degrees": {
+      "events at 5 degrees or more": {
         "tolerance": 0,
         "observed": 0,
         "met": true
       },
       "largest probability difference, sampled": {
         "tolerance": 0.04,
-        "observed": 0.02200000000000002,
+        "observed": 0.016000000000000014,
         "met": true
       },
       "largest probability difference, not sampled": {
         "tolerance": 0.01,
-        "observed": 0.00016687898089173814,
+        "observed": 4.2430703624751764e-05,
         "met": true
       },
       "same grades, polarity and S/P counts": {
+        "tolerance": "all",
+        "observed": 24,
+        "met": true
+      },
+      "same azimuthal gaps": {
+        "tolerance": "all",
+        "observed": 23,
+        "met": false
+      },
+      "same azimuthal gaps, the original's input in full": {
         "tolerance": "all",
         "observed": 24,
         "met": true
@@ -79,35 +198,45 @@
     "3": {
       "median rotation, degrees": {
         "tolerance": "below 0.02",
-        "observed": 0.004158038529387863,
+        "observed": 0.004891675116980215,
         "met": true
       },
       "events above 0.1 degree": {
         "tolerance": 5,
-        "observed": 3,
+        "observed": 4,
         "met": true
       },
       "events above 0.1 degree, not sampled": {
         "tolerance": 5,
-        "observed": 0,
+        "observed": 1,
         "met": true
       },
-      "events above 5 degrees": {
+      "events at 5 degrees or more": {
         "tolerance": 0,
         "observed": 0,
         "met": true
       },
       "largest probability difference, sampled": {
         "tolerance": 0.04,
-        "observed": 0.014000000000000012,
+        "observed": 0.006000000000000005,
         "met": true
       },
       "largest probability difference, not sampled": {
         "tolerance": 0.01,
-        "observed": 4.705882352940005e-05,
+        "observed": 0.0012025974025974273,
         "met": true
       },
       "same grades, polarity and S/P counts": {
+        "tolerance": "all",
+        "observed": 24,
+        "met": true
+      },
+      "same azimuthal gaps": {
+        "tolerance": "all",
+        "observed": 23,
+        "met": false
+      },
+      "same azimuthal gaps, the original's input in full": {
         "tolerance": "all",
         "observed": 24,
         "met": true
@@ -115,42 +244,259 @@
     }
   },
   "monte_carlo": {
-    "note": "like for like: hash_seis for examples 2 and 3; example 1's like-for-like oracle is hash_driver1, the original as distributed, recorded under 'sample drivers, v1.2, -O3'. The -O0 builds are not compared with seis: at -O0 HASH v1.2's FOCALAMP_MC ignores the S/P ratios after the first event (seis's vendor/README.md)",
+    "note": "like for like: hash_seis on seis's inputs. The -O0 builds are not compared with seis: at -O0 HASH v1.2's FOCALAMP_MC ignores the S/P ratios after the first event (seis's vendor/README.md)",
+    "hash_seis, seis's tables, -O3": {
+      "1": {
+        "median (median rotation, degrees)": {
+          "tolerance": 4.811965113390239,
+          "observed": 3.3341684802387923,
+          "met": true
+        },
+        "mean (mean rotation, degrees)": {
+          "tolerance": 5.864953709986854,
+          "observed": 4.272829853931119,
+          "met": true
+        },
+        "probability (mean absolute probability difference)": {
+          "tolerance": 0.04513392857142857,
+          "observed": 0.03548356904390429,
+          "met": true
+        },
+        "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
+          "tolerance": 1.624441964285714,
+          "observed": 1.0076654517668913,
+          "met": true
+        },
+        "grade disagreements": {
+          "tolerance": 4.285714285714286,
+          "observed": 3.375,
+          "met": true
+        },
+        "probability bias": {
+          "tolerance": "within 3 standard errors (0.0103)",
+          "observed": 0.0025810045085213618,
+          "met": true
+        },
+        "uncertainty bias": {
+          "tolerance": "within 3 standard errors (0.2930)",
+          "observed": -0.06847660406277829,
+          "met": true
+        },
+        "failure disagreements": {
+          "tolerance": 1,
+          "observed": 0,
+          "met": true
+        },
+        "all met": true
+      },
+      "2": {
+        "median (median rotation, degrees)": {
+          "tolerance": 1.3288931207116808,
+          "observed": 0.27380869207641323,
+          "met": true
+        },
+        "mean (mean rotation, degrees)": {
+          "tolerance": 1.5990843813950801,
+          "observed": 0.6090148049226285,
+          "met": true
+        },
+        "probability (mean absolute probability difference)": {
+          "tolerance": 0.015156250000000003,
+          "observed": 0.005588514958471957,
+          "met": true
+        },
+        "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
+          "tolerance": 0.7388764880952381,
+          "observed": 0.22820478590050736,
+          "met": true
+        },
+        "grade disagreements": {
+          "tolerance": 2.142857142857143,
+          "observed": 0.375,
+          "met": true
+        },
+        "probability bias": {
+          "tolerance": "within 3 standard errors (0.0049)",
+          "observed": -0.0009421257210403636,
+          "met": true
+        },
+        "uncertainty bias": {
+          "tolerance": "within 3 standard errors (0.1968)",
+          "observed": -0.0056390691632258365,
+          "met": true
+        },
+        "failure disagreements": {
+          "tolerance": 1,
+          "observed": 0,
+          "met": true
+        },
+        "all met": true
+      },
+      "3": {
+        "median (median rotation, degrees)": {
+          "tolerance": 1.3643936486366706,
+          "observed": 0.30856176691348347,
+          "met": true
+        },
+        "mean (mean rotation, degrees)": {
+          "tolerance": 1.5421201827223168,
+          "observed": 0.4534888481703776,
+          "met": true
+        },
+        "probability (mean absolute probability difference)": {
+          "tolerance": 0.011923363095238095,
+          "observed": 0.0015309363996637649,
+          "met": true
+        },
+        "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
+          "tolerance": 0.6704613095238091,
+          "observed": 0.15921189955371307,
+          "met": true
+        },
+        "grade disagreements": {
+          "tolerance": 2.0,
+          "observed": 0.0,
+          "met": true
+        },
+        "probability bias": {
+          "tolerance": "within 3 standard errors (0.0009)",
+          "observed": -0.00022102367045540952,
+          "met": true
+        },
+        "uncertainty bias": {
+          "tolerance": "within 3 standard errors (0.0687)",
+          "observed": 0.023848603328298152,
+          "met": true
+        },
+        "failure disagreements": {
+          "tolerance": 1,
+          "observed": 0,
+          "met": true
+        },
+        "all met": true
+      },
+      "2_all": {
+        "median (median rotation, degrees)": {
+          "tolerance": 2.0506651016652793,
+          "observed": 1.0345287602257498,
+          "met": true
+        },
+        "mean (mean rotation, degrees)": {
+          "tolerance": 2.5360667311794263,
+          "observed": 1.2701348184991188,
+          "met": true
+        },
+        "probability (mean absolute probability difference)": {
+          "tolerance": 0.02125223214285714,
+          "observed": 0.009024692729322246,
+          "met": true
+        },
+        "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
+          "tolerance": 0.9303199404761904,
+          "observed": 0.28697985356955347,
+          "met": true
+        },
+        "grade disagreements": {
+          "tolerance": 4.571428571428571,
+          "observed": 1.75,
+          "met": true
+        },
+        "probability bias": {
+          "tolerance": "within 3 standard errors (0.0047)",
+          "observed": -0.0006752998053170348,
+          "met": true
+        },
+        "uncertainty bias": {
+          "tolerance": "within 3 standard errors (0.1283)",
+          "observed": -0.06539867439819898,
+          "met": true
+        },
+        "failure disagreements": {
+          "tolerance": 1,
+          "observed": 0,
+          "met": true
+        },
+        "all met": true
+      },
+      "3_all": {
+        "median (median rotation, degrees)": {
+          "tolerance": 1.5972892225631077,
+          "observed": 0.5354949627093699,
+          "met": true
+        },
+        "mean (mean rotation, degrees)": {
+          "tolerance": 1.9164667636106039,
+          "observed": 0.7536782986985979,
+          "met": true
+        },
+        "probability (mean absolute probability difference)": {
+          "tolerance": 0.013965773809523808,
+          "observed": 0.002835498259319066,
+          "met": true
+        },
+        "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
+          "tolerance": 0.7934523809523806,
+          "observed": 0.20834320383823432,
+          "met": true
+        },
+        "grade disagreements": {
+          "tolerance": 2.0,
+          "observed": 0.0,
+          "met": true
+        },
+        "probability bias": {
+          "tolerance": "within 3 standard errors (0.0012)",
+          "observed": -2.912812223555365e-05,
+          "met": true
+        },
+        "uncertainty bias": {
+          "tolerance": "within 3 standard errors (0.0794)",
+          "observed": -0.03042564853537925,
+          "met": true
+        },
+        "failure disagreements": {
+          "tolerance": 1,
+          "observed": 0,
+          "met": true
+        },
+        "all met": true
+      }
+    },
     "sample drivers, v1.2, -O3": {
       "1": {
         "median (median rotation, degrees)": {
           "tolerance": 5.347313218131434,
-          "observed": 3.398584172257727,
+          "observed": 3.180044547865264,
           "met": true
         },
         "mean (mean rotation, degrees)": {
           "tolerance": 5.8597079020879415,
-          "observed": 4.139594876809774,
+          "observed": 3.9709855072941775,
           "met": true
         },
         "probability (mean absolute probability difference)": {
           "tolerance": 0.046607142857142854,
-          "observed": 0.031324683196377934,
+          "observed": 0.031991349863044596,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 1.6941964285714286,
-          "observed": 1.109375,
+          "tolerance": 1.6759282552083332,
+          "observed": 1.0475399576742235,
           "met": true
         },
         "grade disagreements": {
           "tolerance": 5.285714285714286,
-          "observed": 4.0,
+          "observed": 3.625,
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0088)",
-          "observed": -0.0032710788248120023,
+          "tolerance": "within 3 standard errors (0.0098)",
+          "observed": 0.0001247545085213316,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.2939)",
-          "observed": 0.1875,
+          "tolerance": "within 3 standard errors (0.2825)",
+          "observed": -0.07596349729194651,
           "met": true
         },
         "failure disagreements": {
@@ -163,37 +509,37 @@
       "2": {
         "median (median rotation, degrees)": {
           "tolerance": 1.3262050831100527,
-          "observed": 0.6652879699653209,
+          "observed": 0.4305553136479872,
           "met": true
         },
         "mean (mean rotation, degrees)": {
           "tolerance": 1.6097832842113768,
-          "observed": 0.943749889143024,
+          "observed": 0.7756986541386859,
           "met": true
         },
         "probability (mean absolute probability difference)": {
           "tolerance": 0.015877976190476192,
-          "observed": 0.009133193989902075,
+          "observed": 0.008381243966350219,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 0.8943452380952382,
-          "observed": 0.45833333333333337,
+          "tolerance": 0.8951600502976189,
+          "observed": 0.3766480992272315,
           "met": true
         },
         "grade disagreements": {
           "tolerance": 2.4285714285714284,
-          "observed": 2.5,
-          "met": false
+          "observed": 0.625,
+          "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0035)",
-          "observed": -0.001155154782117677,
+          "tolerance": "within 3 standard errors (0.0051)",
+          "observed": -0.0026890007210403446,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.2399)",
-          "observed": 0.20833333333333334,
+          "tolerance": "within 3 standard errors (0.2702)",
+          "observed": 0.1060071884409417,
           "met": true
         },
         "failure disagreements": {
@@ -201,43 +547,43 @@
           "observed": 0,
           "met": true
         },
-        "all met": false
+        "all met": true
       },
       "3": {
         "median (median rotation, degrees)": {
           "tolerance": 1.3387766777443846,
-          "observed": 0.6591635997281338,
+          "observed": 0.4855008881196891,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 1.591655983330784,
-          "observed": 1.6573151206681418,
-          "met": false
+          "tolerance": 1.5916559833307837,
+          "observed": 1.1311319752761575,
+          "met": true
         },
         "probability (mean absolute probability difference)": {
           "tolerance": 0.01424107142857143,
-          "observed": 0.006177521392844713,
+          "observed": 0.0034221529666775777,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 0.6860119047619047,
-          "observed": 0.5625,
+          "tolerance": 0.6646017542782738,
+          "observed": 0.5044699378223897,
           "met": true
         },
         "grade disagreements": {
           "tolerance": 2.0,
-          "observed": 1.0,
+          "observed": 0.0,
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0023)",
-          "observed": -0.0042515487325611445,
-          "met": false
+          "tolerance": "within 3 standard errors (0.0017)",
+          "observed": -0.0013892528371220643,
+          "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.0759)",
-          "observed": -0.026041666666666668,
-          "met": true
+          "tolerance": "within 3 standard errors (0.0766)",
+          "observed": 0.10447604304183977,
+          "met": false
         },
         "failure disagreements": {
           "tolerance": 1,
@@ -249,37 +595,37 @@
       "2_all": {
         "median (median rotation, degrees)": {
           "tolerance": 2.327622489123878,
-          "observed": 1.5263098588037047,
+          "observed": 1.0927867544825125,
           "met": true
         },
         "mean (mean rotation, degrees)": {
           "tolerance": 2.581665227545154,
-          "observed": 1.8425862308237542,
+          "observed": 1.3577116952043178,
           "met": true
         },
         "probability (mean absolute probability difference)": {
           "tolerance": 0.02212797619047619,
-          "observed": 0.016145814599965364,
+          "observed": 0.011199414708180009,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 1.0431547619047619,
-          "observed": 0.7395833333333333,
+          "tolerance": 0.9434187079613089,
+          "observed": 0.3764118951621253,
           "met": true
         },
         "grade disagreements": {
           "tolerance": 4.714285714285714,
-          "observed": 4.0,
+          "observed": 1.375,
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0048)",
-          "observed": -0.007354147933298703,
-          "met": false
+          "tolerance": "within 3 standard errors (0.0054)",
+          "observed": -0.0001383206386503568,
+          "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.1404)",
-          "observed": 0.3229166666666667,
+          "tolerance": "within 3 standard errors (0.1307)",
+          "observed": -0.14215056840861484,
           "met": false
         },
         "failure disagreements": {
@@ -292,22 +638,22 @@
       "3_all": {
         "median (median rotation, degrees)": {
           "tolerance": 1.5456010260736455,
-          "observed": 1.5711365820228185,
-          "met": false
+          "observed": 0.7567041888850821,
+          "met": true
         },
         "mean (mean rotation, degrees)": {
           "tolerance": 1.946763463281406,
-          "observed": 1.881391670315316,
+          "observed": 0.9995965753681262,
           "met": true
         },
         "probability (mean absolute probability difference)": {
           "tolerance": 0.014687500000000004,
-          "observed": 0.006803352017113382,
+          "observed": 0.004547794508284178,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 0.8050595238095237,
-          "observed": 0.6276041666666667,
+          "tolerance": 0.8073566524553573,
+          "observed": 0.26787921640125156,
           "met": true
         },
         "grade disagreements": {
@@ -316,58 +662,101 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0017)",
-          "observed": -0.003361397050481482,
-          "met": false
+          "tolerance": "within 3 standard errors (0.0015)",
+          "observed": -0.00026871145556892073,
+          "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.0876)",
-          "observed": 0.13802083333333334,
-          "met": false
+          "tolerance": "within 3 standard errors (0.0820)",
+          "observed": -0.01055923139996251,
+          "met": true
         },
         "failure disagreements": {
           "tolerance": 1,
           "observed": 0,
           "met": true
         },
-        "all met": false
+        "all met": true
       }
     },
-    "hash_seis, seis's tables, -O3": {
-      "2": {
+    "sample drivers with one reading of SIP, seis with their geometry and S/P ratios and v1.2's tables": {
+      "1": {
         "median (median rotation, degrees)": {
-          "tolerance": 1.3244246414490144,
-          "observed": 0.24888184458481316,
+          "tolerance": 5.0524166376596025,
+          "observed": 3.238699225060077,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 1.4923655723023423,
-          "observed": 0.4780478826601775,
+          "tolerance": 5.754294183059301,
+          "observed": 3.9865528678720907,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.013675595238095238,
-          "observed": 0.003453845040221842,
+          "tolerance": 0.04474702380952381,
+          "observed": 0.0310850998630446,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 0.7715773809523809,
-          "observed": 0.1640625,
+          "tolerance": 1.6457133020833332,
+          "observed": 0.9998079905485924,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 2.142857142857143,
-          "observed": 0.25,
+          "tolerance": 4.428571428571429,
+          "observed": 3.875,
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0028)",
-          "observed": -0.0019509881154510245,
+          "tolerance": "within 3 standard errors (0.0099)",
+          "observed": -0.00013566215814530638,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.1526)",
-          "observed": 0.08072916666666667,
+          "tolerance": "within 3 standard errors (0.2822)",
+          "observed": -0.01066860041694584,
+          "met": true
+        },
+        "failure disagreements": {
+          "tolerance": 1,
+          "observed": 0,
+          "met": true
+        },
+        "all met": true
+      },
+      "2": {
+        "median (median rotation, degrees)": {
+          "tolerance": 1.286005773499991,
+          "observed": 0.2944551158504709,
+          "met": true
+        },
+        "mean (mean rotation, degrees)": {
+          "tolerance": 1.583504941194664,
+          "observed": 0.5961591230242186,
+          "met": true
+        },
+        "probability (mean absolute probability difference)": {
+          "tolerance": 0.015877976190476192,
+          "observed": 0.006658238105804368,
+          "met": true
+        },
+        "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
+          "tolerance": 0.8903713462797617,
+          "observed": 0.30533869867912083,
+          "met": true
+        },
+        "grade disagreements": {
+          "tolerance": 2.4285714285714284,
+          "observed": 0.5,
+          "met": true
+        },
+        "probability bias": {
+          "tolerance": "within 3 standard errors (0.0045)",
+          "observed": -0.0013039369140943659,
+          "met": true
+        },
+        "uncertainty bias": {
+          "tolerance": "within 3 standard errors (0.3035)",
+          "observed": 0.08112785815941104,
           "met": true
         },
         "failure disagreements": {
@@ -379,38 +768,38 @@
       },
       "3": {
         "median (median rotation, degrees)": {
-          "tolerance": 1.3408505416045429,
-          "observed": 0.273451079764088,
+          "tolerance": 1.3387766777443846,
+          "observed": 0.2693979435160806,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 1.651999075470504,
-          "observed": 0.4621500043691885,
+          "tolerance": 1.5916559833307837,
+          "observed": 0.45272610208287956,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.013872767857142858,
-          "observed": 0.002466703576334238,
+          "tolerance": 0.01424107142857143,
+          "observed": 0.00311042846578494,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 0.6748511904761905,
-          "observed": 0.13802083333333331,
+          "tolerance": 0.6646017542782738,
+          "observed": 0.14039931909747483,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 2.4285714285714284,
-          "observed": 0.375,
+          "tolerance": 2.0,
+          "observed": 0.0,
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0028)",
-          "observed": -0.0006229028992277933,
+          "tolerance": "within 3 standard errors (0.0020)",
+          "observed": 1.154286476370836e-05,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.0731)",
-          "observed": 0.0390625,
+          "tolerance": "within 3 standard errors (0.0813)",
+          "observed": 0.052379544354172324,
           "met": true
         },
         "failure disagreements": {
@@ -422,38 +811,38 @@
       },
       "2_all": {
         "median (median rotation, degrees)": {
-          "tolerance": 2.2569970418426646,
-          "observed": 0.9788816864318644,
+          "tolerance": 2.327622489123878,
+          "observed": 1.0559277946367522,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 2.626424710114507,
-          "observed": 1.2592960685535204,
+          "tolerance": 2.5882344962914026,
+          "observed": 1.275206522236312,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.021697916666666664,
-          "observed": 0.011026804183298693,
+          "tolerance": 0.02212797619047619,
+          "observed": 0.01040851256975134,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 0.9538690476190477,
-          "observed": 0.296875,
+          "tolerance": 0.9453434095982137,
+          "observed": 0.3203798904379598,
           "met": true
         },
         "grade disagreements": {
-          "tolerance": 3.571428571428571,
-          "observed": 1.375,
+          "tolerance": 4.714285714285714,
+          "observed": 1.75,
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0047)",
-          "observed": 0.0013104354000346384,
+          "tolerance": "within 3 standard errors (0.0048)",
+          "observed": 0.0010126792364180033,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.1289)",
-          "observed": -0.041666666666666664,
+          "tolerance": "within 3 standard errors (0.1249)",
+          "observed": -0.08606086448944383,
           "met": true
         },
         "failure disagreements": {
@@ -465,23 +854,23 @@
       },
       "3_all": {
         "median (median rotation, degrees)": {
-          "tolerance": 1.697129448587987,
-          "observed": 0.4713338969358929,
+          "tolerance": 1.5456010260736455,
+          "observed": 0.45981438124714685,
           "met": true
         },
         "mean (mean rotation, degrees)": {
-          "tolerance": 1.9479240925348693,
-          "observed": 0.7041895872249739,
+          "tolerance": 1.946763463281406,
+          "observed": 0.7675945901728347,
           "met": true
         },
         "probability (mean absolute probability difference)": {
-          "tolerance": 0.014211309523809532,
-          "observed": 0.003029940143594951,
+          "tolerance": 0.014687500000000004,
+          "observed": 0.004214779038384601,
           "met": true
         },
         "uncertainty (mean absolute difference of the planes' mean RMS angle, degrees)": {
-          "tolerance": 0.7566964285714286,
-          "observed": 0.203125,
+          "tolerance": 0.8073566524553573,
+          "observed": 0.20543828005308662,
           "met": true
         },
         "grade disagreements": {
@@ -490,13 +879,13 @@
           "met": true
         },
         "probability bias": {
-          "tolerance": "within 3 standard errors (0.0014)",
-          "observed": 0.00033026961618519884,
+          "tolerance": "within 3 standard errors (0.0018)",
+          "observed": -0.00045814646488432736,
           "met": true
         },
         "uncertainty bias": {
-          "tolerance": "within 3 standard errors (0.0760)",
-          "observed": -0.036458333333333336,
+          "tolerance": "within 3 standard errors (0.0805)",
+          "observed": -0.06523122125057863,
           "met": true
         },
         "failure disagreements": {
@@ -510,9 +899,9 @@
   },
   "acceptable_sets": {
     "print_step_degrees": 0.005,
-    "rounding_bound": 0.00028527205031181335,
-    "tolerance": 0.0008558161509354401,
-    "nearest_distinct_mechanisms": 3.7470027081099033e-16
+    "rounding_bound": 0.000285271674949239,
+    "tolerance": 0.000855815024847717,
+    "nearest_distinct_mechanisms": 2.7755575615628914e-16
   },
   "drivers_reading": {
     "note": "hash_seis (v1.2's build, -O3) given each sample driver's own first-trial reading in full, against the driver with one trial: the same within the prints (hash_seis prints angles with two decimals, the drivers probabilities and misfits with two); results/oracle_driver_replays.csv",
@@ -520,6 +909,11 @@
       "largest rotation, degrees": {
         "tolerance": 0.015,
         "observed": 0.009193701130278616,
+        "met": true
+      },
+      "largest uncertainty difference, degrees": {
+        "tolerance": 0.0051,
+        "observed": 0.004867465000000237,
         "met": true
       },
       "largest probability difference": {
@@ -542,6 +936,11 @@
       "largest rotation, degrees": {
         "tolerance": 0.015,
         "observed": 0.007239320035749186,
+        "met": true
+      },
+      "largest uncertainty difference, degrees": {
+        "tolerance": 0.0051,
+        "observed": 0.003971800000000414,
         "met": true
       },
       "largest probability difference": {
