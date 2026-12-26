@@ -70,7 +70,7 @@ def draw_ends(data, theme):
         ax.plot(p.frequency, p.velocity, "o", color=colour("filterpicker", theme), ms=5, label="picked")
         ax.set(title=f"Blows of the {look[way]}", xlabel="frequency (Hz)", ylim=(100, 1500), xlim=(2, 12))
     axes[0].set_ylabel("phase velocity (m/s)")
-    fig.colorbar(shown, ax=axes, label="part of the largest at that frequency", shrink=0.8)
+    fig.colorbar(shown, ax=axes, label="mean phase coherence", shrink=0.8)
     fig.legend(*axes[1].get_legend_handles_labels(), loc="outside lower center", ncols=4)
     return fig
 

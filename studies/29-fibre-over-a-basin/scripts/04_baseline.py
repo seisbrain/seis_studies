@@ -4,7 +4,7 @@
 
 results/data_check.csv: the strain rate along the cable from finer elements, and with the edges of
 the section further away, against the run that the study uses: difference over size, at most 2 %;
-and for an event the stations' ratio below 2 Hz.
+and for an event the stations' ratio below 2 Hz, at the peaks, and below 0.6 Hz.
 results/baseline.csv: over flat layers and without noise the curves are the exact ones, within 3 %.
 """
 
@@ -52,7 +52,7 @@ def data_check():
         if source in case.EVENTS:
             used, other = (stations_ratio(name, source, v) for v in ("", variant))
             ratio_off = 100 * np.abs(used / other - 1)
-            for which, (low, high) in (("ratio", (0.0, 2.0)), ("ratio_peaks", PEAKS)):
+            for which, (low, high) in (("ratio", (0.0, 2.0)), ("ratio_peaks", PEAKS), ("ratio_low", (0.0, 0.6))):
                 part = ratio_off[:, (stations.FREQUENCIES >= low) & (stations.FREQUENCIES <= high)]
                 row |= {f"{which}_median": np.median(part), f"{which}_largest": part.max()}
         rows.append(row)

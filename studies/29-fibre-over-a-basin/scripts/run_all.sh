@@ -23,15 +23,15 @@ $PY scripts/02_observe.py    # data/observed/: what the user has
 $PY scripts/03_truth.py      # results/true_curves.csv: by srfdis96
 $PY scripts/04_baseline.py   # results/{data_check,baseline}.csv: stops if flat layers do not give the truth
 $PY scripts/05_measure.py    # data/{curves,profiles}.csv, results/stretches.csv
-$PY scripts/06_stations.py   # results/station_{depths,ratios}.csv
+$PY scripts/06_stations.py   # results/station_{depths,ratios,signal}.csv
 $PY scripts/07_edges.py      # results/edges.csv
-$PY scripts/08_compare.py    # results/{curve_errors,profile_errors,by_distance,first_table,modes,same_stretch,profile_ends}.csv
+$PY scripts/08_compare.py    # results/{curve_errors,profile_errors,by_distance,first_table,modes,same_stretch,profile_ends,station_misses}.csv
 $PY scripts/09_strain.py     # results/strain_motion.csv
 $PY scripts/10_signs.py      # results/{signs,sign_counts,sign_ends}.csv
 $PY scripts/11_figures.py    # fig/
 
 # The records and curves of seis against those of the original programs.
-$PY scripts/40_oracles.py    # results/{element_sides,oracle_summary}.csv, results/oracle_tolerances.json
+$PY scripts/40_oracles.py    # results/{element_sides,oracle_missing,oracle_summary}.csv, results/oracle_tolerances.json
 # Two simulations again, against those kept.
 $PY scripts/41_repeat.py     # results/repeated_simulations.csv
 

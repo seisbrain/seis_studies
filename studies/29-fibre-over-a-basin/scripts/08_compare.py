@@ -17,6 +17,8 @@ results/profile_ends.csv     profiles of 400 m of cable over the full depth of s
 results/same_stretch.csv     where two or three of the blows (beyond the left end, beyond the right end, on the
                              soft ground) gave a curve of one stretch in one draw, and the errors in these pairs
 
+results/station_misses.csv   how many of the stations' depths (06_stations.py) are more than 20 % off
+
 A truth is inside the stated error if the two differ by no more than it, all in m/s.
 """
 
@@ -159,6 +161,22 @@ def profile_ends(stretches):
         faster_from_most=("soft_depth_1_5", "max"), floor=("true_depth", "first")).reset_index()
 
 
+def station_misses():
+    """The stations' depths against the floor below them, of the grounds with the basin: how many are more than
+    20 % off, and in how many cases the peak itself is another one (its frequency over 1.5 times from the median)."""
+    s = pd.read_csv(RESULTS / "station_depths.csv").query("ground in ('basin', 'both')")
+    away = s.frequency / s.groupby(["ground", "x"]).frequency.transform("median")
+    other = (np.maximum(away, 1 / away) > 1.5) | s.frequency.isna()
+    true = np.array([float(ground.soft_depth(n, x)) for n, x in zip(s.ground, s.x)])
+    rows = []
+    for name, i in s.groupby("ground").groups.items():
+        for column in [c for c in s if c.startswith(("depth_near", "depth_inside"))]:
+            off = 100 * (s[column] / true - 1).loc[i]
+            rows.append(dict(ground=name, depth=column, cases=len(i), other_peak=int(other[i].sum()), beyond_20=int((off.abs() > 20).sum()),
+                             beyond_20_with_the_right_peak=int((off.abs() > 20)[~other[i]].sum()), median=off.median()))
+    return pd.DataFrame(rows)
+
+
 def main():
     curves, profiles = curve_errors(), profile_errors()
     c = curves.groupby(KEY)[curves.columns].apply(summary).reset_index()
@@ -199,6 +217,7 @@ def main():
     same_stretch(curves, s).round(2).to_csv(RESULTS / "same_stretch.csv", index=False)
     modes(curves).round(1).to_csv(RESULTS / "modes.csv", index=False)
     first_table(curves).round(3).to_csv(RESULTS / "first_table.csv", index=False)
+    station_misses().round(1).to_csv(RESULTS / "station_misses.csv", index=False)
     profile_ends(s).round(2).to_csv(RESULTS / "profile_ends.csv", index=False)
     table = pd.DataFrame(rows)
     table.round(2).to_csv(RESULTS / "by_distance.csv", index=False)
