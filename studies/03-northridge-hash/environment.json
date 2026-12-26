@@ -2,7 +2,7 @@
   "schema": 1,
   "recorded": "at the end of the run",
   "run_date": "2026-12-26",
-  "run_time_s": 1225,
+  "run_time_s": 1391,
   "seis": {
     "version": "0.0.1",
     "commit": "e56d6aa25de9b6725c4e35d1dd1af82d54c34d0c"
@@ -32,5 +32,5 @@
     "os": "Ubuntu 22.04.5 LTS",
     "architecture": "x86_64"
   },
-  "note": "HASH 1.2: rebuilt from seis's vendored sources with v1.2's vel.inc and param.inc put back (rot.inc keeps seis's 2-degree grid); HASH-seis-tables: hash_seis with seis's modified include files (larger takeoff tables, 1,000 picks). Both built with -O3 and -O0, plus a diagnostic copy of hash_driver3 that prints its first trial's rays. The -O3 builds have the per-file flags of seis's vendor/hash/CMakeLists.txt (fmamp_subs.f -fno-automatic, uncert_subs.f -finit-integer=1), the -O0 builds do not."
+  "note": "HASH 1.2: rebuilt from seis's vendored sources with v1.2's vel.inc and param.inc put back (rot.inc keeps seis's 2-degree grid); HASH-seis-tables: hash_seis with seis's modified include files (larger takeoff tables, 1,000 picks). Both built with -O3 and -O0, plus diagnostic copies of the drivers that print the uncertainties in full and, for hash_driver3, the first trial's rays. The -O3 builds have the per-file flags of seis's vendor/hash/CMakeLists.txt (fmamp_subs.f -fno-automatic, uncert_subs.f -finit-integer=1), the -O0 builds do not."
 }

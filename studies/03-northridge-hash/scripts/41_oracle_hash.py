@@ -482,6 +482,16 @@ def exact_angles(rows, stdout):
     return out
 
 
+def driver_diagnostic(n, control, **kwargs):
+    """driver_full of the diagnostic copy, which has to print every solution of the unmodified -O3 driver,
+    in full, given the same control, shift and readings."""
+    rows, _, log = run_driver(n, control, bindir=DIAGNOSTIC, **kwargs)
+    rows_own, _, log_own = run_driver(n, control, bindir=V12["O3"], **kwargs)
+    x, own = pd.DataFrame(exact_angles(rows, log)), pd.DataFrame(exact_angles(rows_own, log_own))
+    assert x[own.columns].equals(own), (n, control, kwargs)
+    return preferred(x)
+
+
 def driver_reading(stdout):
     """The first trial's observations a sample driver prints for each event, in its order (those it
     uses, polarities first): hash_driver2 "k station azimuth takeoff polarity", then "cid = <event>
@@ -1033,7 +1043,7 @@ for run in ("2", "3"):
     n, c1 = file_control(run, n_trials=1)
     rows, planes_driver, log = run_driver(n, c1, bindir=DIAGNOSTIC, once=True)
     # the diagnostic copy prints what the unmodified driver prints, every solution in full, with one trial
-    # and (section 2) thirty
+    # and (driver_diagnostic) thirty
     rows_unmodified, _, log_unmodified = run_driver(n, c1, once=True)
     unmodified = pd.DataFrame(exact_angles(rows_unmodified, log_unmodified))
     assert pd.DataFrame(exact_angles(rows, log))[unmodified.columns].equals(unmodified)
@@ -1124,7 +1134,7 @@ for run in ("2", "3"):
     # own thirty-trial solutions; both draw HASH's random numbers in the same order
     for run_m in (run, run + "_all"):
         controlled[run_m] = (  # section 6c: eight realizations of the drivers and of seis
-            [driver_full(*file_control(run_m), shift=k, bindir=DIAGNOSTIC, once=True) for k in SHIFTS],
+            [driver_diagnostic(*file_control(run_m), shift=k, once=True) for k in SHIFTS],
             [seis_engine(run_m, V12_GRID, rays=values(**rows32), n_trials=30, seed=k)[0] for k in range(REALIZATIONS)])
         own30 = controlled[run_m][0][0]
         x = hash_seis(run_m, exe["O3"])[0]
@@ -1146,7 +1156,7 @@ for run in ("2", "3"):
                     "the vz files", run_m, x, own30, n_trials=30)
     # the shared stream: the same replay with the sensitive event left out of both inputs
     for run_m in (run, run + "_all"):
-        own30 = driver_full(*file_control(run_m), bindir=DIAGNOSTIC, drop=SENSITIVE, once=True)
+        own30 = driver_diagnostic(*file_control(run_m), drop=SENSITIVE, once=True)
         x = hash_seis(run_m, exe["O3"], exact=True, rays=values(**flat_rows), drop=SENSITIVE)[0]
         against(f"hash_seis on the drivers' geometry, the vz files, without {SENSITIVE}", run_m, x, own30,
                 n_trials=30)
@@ -1160,7 +1170,7 @@ pd.DataFrame(replays).to_csv(OUT / "oracle_driver_replays.csv", index=False)
 # S/P ratios, against the drivers with one reading of each channel; in example 1, whose rays are the
 # file's, only the second reading goes.
 CONTROLLED = "sample drivers with one reading of SIP, seis with their geometry and S/P ratios and v1.2's tables"
-controlled["1"] = ([driver_full(*file_control("1"), shift=k, bindir=DIAGNOSTIC, once=True) for k in SHIFTS],
+controlled["1"] = ([driver_diagnostic(*file_control("1"), shift=k, once=True) for k in SHIFTS],
                    seis_reals["1"])
 for run in FILE_RUNS:
     monte_carlo(run, CONTROLLED, *controlled[run])
@@ -1305,7 +1315,7 @@ for run, g in single.groupby("run", sort=False):
         "events above 0.1 degree": dict(tolerance=5, observed=int((rot > .1).sum()), met=bool((rot > .1).sum() <= 5)),
         "events above 0.1 degree, not sampled": dict(tolerance=5, observed=int((rot[unsampled] > .1).sum()),
                                                      met=bool((rot[unsampled] > .1).sum() <= 5)),
-        "events above 5 degrees": dict(tolerance=0, observed=int((rot > 5).sum()), met=bool((rot > 5).sum() == 0)),
+        "events at 5 degrees or more": dict(tolerance=0, observed=int((rot >= 5).sum()), met=bool((rot >= 5).sum() == 0)),
         # the test's limit: 0.01, or 0.04 where seis has more than 500 acceptable mechanisms (sampled)
         "largest probability difference, sampled": dict(
             tolerance=.04, observed=float(gp[~unsampled].max()) if (~unsampled).any() else None,
