@@ -588,12 +588,13 @@ def mwcs_drop(column):
 # to 1e-5 s and those in between), at those windows too (difference 13 and near ties), SeisDvv's
 # errors as weights with
 # those of its cycle windows from their phase without the cycle, and SeisDvv's own errors (its own
-# line, which `refit_seisdvv` reproduces).
+# line, which `refit_seisdvv` reproduces), and last its stretching coefficients as the pairs' weights.
 mwcs_mix = dict(seis=mwcs_drop("dvv"), seis_without_selection=mwcs_drop("experiment_dvv"),
                 seisdvv_delays_seis_cycles=mwcs_drop("refit_seisdvv_delays_seis_cycles"),
                 seisdvv_delays=mwcs_drop("refit_seisdvv_delays"),
                 seisdvv_errors_without_cycles=mwcs_drop("refit_seisdvv_errors_without_cycles"),
-                seisdvv=mwcs_drop("seisdvv_dvv"))
+                seisdvv=mwcs_drop("seisdvv_dvv"),
+                seisdvv_seisdvv_weights=method_drop("mwcs", "seisdvv_dvv", "seisdvv"))
 # The WCC drop, crossed: seis's fits (with its search bound and searching every lag, as SeisDvv
 # does) and SeisDvv's, each with seis's and SeisDvv's stretching coefficients as weights. SeisDvv
 # has a coefficient where seis has none (the grid's ends, PORTING.md difference 7). And SeisDvv's
