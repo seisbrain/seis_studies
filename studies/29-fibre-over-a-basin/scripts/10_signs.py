@@ -1,8 +1,9 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
-"""Could the user have seen that a curve is of the wrong wave? Five signs, none of which needs the truth.
+"""Could the user have seen that a curve is of the wrong wave? Six signs, none of which needs the truth.
 
 warning     `pick_dispersion` gave a PoorFitWarning
+inversion   `invert_dispersion` gave one for the profile from the curve
 ends        the blows of the other end of the cable give a curve more than APART away
 inside      the same for the blow on the soft ground
 neighbour   the curve of the next stretch, 50 m on, is more than JUMP times as fast, or as slow
@@ -38,12 +39,12 @@ import case  # noqa: E402
 import ground  # noqa: E402
 import observed  # noqa: E402
 from seis import surface  # noqa: E402
-from seis.core import velocity  # noqa: E402
+from seis.core import earth  # noqa: E402
 
 STUDY = Path(__file__).resolve().parents[1]
 APART, JUMP, HEIGHT, WRONG = 0.1, 1.5, 0.5, 20.0
 COMMON = 5  # frequencies
-SIGNS = ["warning", "ends", "inside", "neighbour", "second"]
+SIGNS = ["warning", "inversion", "ends", "inside", "neighbour", "second"]
 
 
 def apart(g):
@@ -69,8 +70,8 @@ def compare(c, other):
 
 def second_mode(records, start, end, profile):
     """The median height of the image along the second mode of the profile."""
-    vp = velocity.vp_from_vs(profile.vs.to_numpy())
-    model = profile[["depth", "vs"]].assign(vp=vp, density=velocity.density_from_vp(vp))
+    vp = earth.vp_from_vs(profile.vs.to_numpy())
+    model = profile[["depth_min", "vs"]].assign(vp=vp, density=earth.density_from_vp(vp))
     images = observed.images(records, start, end)
     f = images[0].get_array("frequency")
     image = np.mean([i.data for i in images], axis=0)
@@ -87,6 +88,7 @@ def one(name, draw, curves, profiles, stretches):
     records = observed.Records(name, draw)
     found = {k: c[["frequency", "velocity", "off"]] for k, c in curves.groupby(["blows", "window", "x"])}
     warned = stretches[stretches.blows == "near"].set_index(["window", "x"]).curve_warnings.fillna("")
+    poor = stretches[stretches.blows == "near"].set_index(["window", "x"]).profile_warnings.fillna("")
     rows = []
     for (_, w, x), c in ((k, c) for k, c in found.items() if k[0] == "near"):
         row = dict(ground=name, draw=draw, window=w, x=x, off=c.off.median(), warning="PoorFit" in warned[w, x])
@@ -103,6 +105,7 @@ def one(name, draw, curves, profiles, stretches):
         row["neighbour"] = max(beside) > JUMP if beside else np.nan
         p = profiles[(profiles.window == w) & (profiles.x == x) & (profiles.blows == "near")]
         height = second_mode(records, x - w / 2, x + w / 2, p) if len(p) else np.nan
+        row["inversion"] = "PoorFit" in poor[w, x] if len(p) else np.nan
         rows.append(row | dict(height=height, second=np.nan if np.isnan(height) else height < HEIGHT))
     return rows
 

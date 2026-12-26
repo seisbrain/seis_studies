@@ -9,7 +9,8 @@ the cable, or from the one on the soft ground. A profile reaches down to half th
 picked; where that is less than 30 m its last velocity is carried on, and `reach_*` says from where.
 
 Reads data/observed/ and data/profiles.csv. Writes results/station_depths.csv (each ground, draw and
-station) and results/station_ratios.csv (the ratios of the first draw).
+station), results/station_ratios.csv (the ratios of the first draw) and results/station_signal.csv (how strong the
+motion is over the noise at some frequencies: the least and the median of the stations and draws).
 """
 
 import itertools
@@ -27,6 +28,7 @@ STUDY = Path(__file__).resolve().parents[1]
 FREQUENCIES = np.geomspace(0.5, 8.0, 121)
 SMOOTH = 0.1  # the width of the smoothing: a standard deviation of 10 % of the frequency
 TOP = 30.0  # m
+SHOWN = (0.5, 1.0, 2.0, 4.0)  # Hz
 LEAST = 2.0  # a largest ratio below this is no peak, as in the common rules for such ratios
 
 
@@ -49,8 +51,22 @@ def ratios(records):
     return case.STATIONS[~rock], np.exp(np.mean(logs, axis=0))
 
 
+def signal(name):
+    """Smoothed spectra of the motion over those of the noise, at SHOWN, for blows and for events."""
+    clean, rows = observed.Records(name, "clean"), []
+    at = [int(np.abs(FREQUENCIES - f).argmin()) for f in SHOWN]
+    for kind, sources in (("blows", case.BLOWS), ("events", case.EVENTS)):
+        over = []
+        for source, draw in itertools.product(sources, range(case.DRAWS)):
+            still, noisy = clean.stations(source), observed.Records(name, draw).stations(source)
+            over.append((amplitudes(still) / amplitudes(noisy.update(data=noisy.data - still.data)))[:, at])
+        over = np.concatenate(over)
+        rows += [dict(ground=name, sources=kind, frequency=f, least=o.min(), median=np.median(o)) for f, o in zip(SHOWN, over.T)]
+    return rows
+
+
 def mean_velocity(model, depth):
-    tops = model.depth.to_numpy()
+    tops = model.depth_min.to_numpy()
     thick = np.diff(np.minimum(np.r_[tops, np.inf], depth))
     return depth / np.sum(thick / model.vs.to_numpy())
 
@@ -72,7 +88,7 @@ def main():
                     centres = np.array([k[-1] for k in profiles if k[:4] == (name, draw, blows, w)])
                     if len(centres):
                         model = profiles[name, draw, blows, w, centres[np.abs(centres - s.x).argmin()]]
-                        row[f"reach_{blows}_{w:.0f}"] = model.depth.max()
+                        row[f"reach_{blows}_{w:.0f}"] = model.depth_min.max()
                         row[f"velocity_{blows}_{w:.0f}"] = mean_velocity(model, TOP)
                         row[f"depth_{blows}_{w:.0f}"] = row[f"velocity_{blows}_{w:.0f}"] / 4 / row["frequency"]
                 rows.append(row)
@@ -81,6 +97,9 @@ def main():
     rows = pd.DataFrame(rows)
     rows.round(3).to_csv(STUDY / "results" / "station_depths.csv", index=False)
     pd.concat(shown).round(4).to_csv(STUDY / "results" / "station_ratios.csv", index=False)
+    heard = pd.DataFrame([r for name in case.GROUNDS for r in signal(name)]).round(2)
+    heard.to_csv(STUDY / "results" / "station_signal.csv", index=False)
+    print(heard.to_string())
     print(rows.groupby(["ground", "station"]).median(numeric_only=True).round(2).to_string())
 
 

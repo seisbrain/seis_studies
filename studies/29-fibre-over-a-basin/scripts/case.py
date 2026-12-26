@@ -20,7 +20,7 @@ WORKERS = int(os.environ.get("WORKERS", min(8, os.cpu_count() or 1)))  # process
 # --- The ground (the truth) --------------------------------------------------------------------
 ROCK = pd.DataFrame(
     [(0, 2000, 900, 2100, 100, 50), (120, 3200, 1700, 2300, 200, 100), (400, 4200, 2400, 2500, 400, 200)],
-    columns=["depth", "vp", "vs", "density", "qp", "qs"], dtype=float)
+    columns=["depth_min", "vp", "vs", "density", "qp", "qs"], dtype=float)
 #: What fills the basin, and its outline from the steep side to the gentle one: full depth within
 #: 30 m on the left; on the right it thins over 600 m to 15 m and ends there.
 SOFT = dict(vp=600.0, vs=250.0, density=1800.0, qp=40.0, qs=20.0)
