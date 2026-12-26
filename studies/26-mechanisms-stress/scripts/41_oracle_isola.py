@@ -71,7 +71,7 @@ def search(event, data, elementary, options, out):
     def part(place, low, high):
         first = place * LAYERS
         green = np.concatenate([elementary(i, i + 1) for i in range(first, first + LAYERS)])
-        theirs = original_isola.invert(data, green, dt=1 / rate, freqmin=options["frequency_min"], freqmax=options["frequency_max"], weights=options["weights"],
+        theirs = original_isola.invert(data, green, dt=1 / rate, frequency_min=options["frequency_min"], frequency_max=options["frequency_max"], weights=options["weights"],
                                        shift_first=low, shift_last=high, timeout=3600)
         corr, answer = theirs["corr"], theirs["inv3"].iloc[0]
         source, k = first + corr.point.to_numpy() - 1, np.round(corr.time_shift.to_numpy() * rate).astype(int) + reach

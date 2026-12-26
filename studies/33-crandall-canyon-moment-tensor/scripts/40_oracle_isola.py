@@ -44,8 +44,8 @@ for event_id, event in EVENTS.iterrows():
                 for name, run in {"default": isola.moment_tensors, "legacy": isola.legacy.moment_tensors}.items()}
         with tempfile.TemporaryDirectory(dir=DATA / "derived") as own:  # the program writes where it runs
             out = original.invert(
-                data[:, order], np.stack(given)[:, :, order], dt=1 / RATE, freqmin=BAND["frequency_min"],
-                freqmax=BAND["frequency_max"], mode=mode, shift_first=-steps, shift_step=1, shift_last=steps,
+                data[:, order], np.stack(given)[:, :, order], dt=1 / RATE, frequency_min=BAND["frequency_min"],
+                frequency_max=BAND["frequency_max"], mode=mode, shift_first=-steps, shift_step=1, shift_last=steps,
                 workdir=own)
         found, fit = out["inv3"].iloc[0], 100 * out["corr"]["correlation"].max() ** 2
         there = found[ELEMENTS].to_numpy(float)

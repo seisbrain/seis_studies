@@ -27,7 +27,7 @@ from seis._seis import dvv as binding  # noqa: E402  (private: gives the delay o
 
 ROOT = Path(__file__).resolve().parents[1]
 RATE, LAGS = case.WAVES["rate"], measuring.LAGS
-BAND = dict(zip(("freqmin", "freqmax"), measuring.BROAD))  # the names of the binding
+BAND = dict(zip(("frequency_min", "frequency_max"), measuring.BROAD))
 MOST = 0.1  # `max_dvv`: the default
 SETTINGS = dict(
     stretching=dict(BAND, max_dvv=MOST),
@@ -36,7 +36,7 @@ SETTINGS = dict(
     dtw=dict(b=10, max_dvv=MOST))  # `b`: the default of seis; that of SeisDvv is 1
 #: What a dv/v may differ by: rounding; a window's taper; half a step of the search; for `wcc` the
 #: slope that delays of half a sample make, as SeisDvv has whole samples (below).
-ALLOWED = dict(stretching=MOST / math.ceil(4 * MOST * BAND["freqmax"] * LAGS[1]) / 2, mwcs=1e-6, dtw=1e-12)
+ALLOWED = dict(stretching=MOST / math.ceil(4 * MOST * BAND["frequency_max"] * LAGS[1]) / 2, mwcs=1e-6, dtw=1e-12)
 
 
 def by_hand(reference, current, lag, between, search):
