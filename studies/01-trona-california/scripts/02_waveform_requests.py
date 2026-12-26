@@ -18,7 +18,7 @@ stas = stas.assign(band=[ "HH" if ((ch.network==n)&(ch.station==s)&(ch.channel.s
 print(len(stas), "stations:", " ".join(stas.network + "." + stas.station))
 o = pd.read_pickle("results/tables_scedc/origins.pkl").query("preferred")
 ev = pd.read_pickle("results/tables_scedc/events.pkl")
-m = pd.read_pickle("results/tables_scedc/magnitudes.pkl").set_index("event_id").mag
+m = pd.read_pickle("results/tables_scedc/magnitudes.pkl").set_index("event_id").magnitude
 eq = ev[ev.event_type == "earthquake"].event_id
 o = o[o.event_id.isin(eq)].assign(mag=lambda x: x.event_id.map(m))
 sel = o[o.mag >= 1.0].sort_values("time")

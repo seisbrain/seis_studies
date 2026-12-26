@@ -1,8 +1,8 @@
 # Part of seis_studies, https://github.com/seisbrain/seis_studies
 # SPDX-License-Identifier: GPL-3.0-only
 """The oracle of the GrowClust relocation: the original GrowClust on the events, stations, model and
-differential times of scripts/15_relocate.py (7.8 million catalog times and 103 thousand correlation
-delays, min_cc 0.68, 30 bootstrap resamples).
+differential times of scripts/15_relocate.py (6.9 million catalog times and 105 thousand correlation
+delays, 30 bootstrap resamples).
 
 The wrapper of seis's own oracle tests (seis.test.reference.growclust) writes the input files from the
 same objects, in full.
@@ -33,12 +33,11 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import seis.io as sio  # noqa: E402
 import seis.locate.growclust as grow  # noqa: E402
-from seis import locate  # noqa: E402
-from seis.core import to_obspy  # noqa: E402
-from seis.core._relative import event_numbers  # noqa: E402
+from seis import GradientModel  # noqa: E402
+from seis.core import to_catalog  # noqa: E402
 from seis.test.reference import growclust as ref_grow  # noqa: E402
 from seis.test.reference.growclust import core as ref_grow_core  # noqa: E402
-from common import OUT, STUDY, comcat_id, hk_model, inventory, load_tables, rotate, xy  # noqa: E402
+from common import OUT, STUDY, comcat_id, growclust_table, hk_model, inventory, load_tables, rotate, xy  # noqa: E402
 
 BIN = Path(os.environ.get("SEIS_BIN_DIR", ""))
 F64 = STUDY / "build/growclust_f64/growclust_f64"
@@ -69,7 +68,7 @@ cc, null = pd.read_pickle(OUT / "dt_cc.pkl"), pd.read_pickle(OUT / "dt_cc_null.p
 threshold = {p: float(null[null.phase == p].cc.quantile(0.99)) for p in ("P", "S")}
 good = cc[cc.cc >= cc.phase.astype(str).map(threshold)].drop(columns=["lag", "n_components"], errors="ignore")
 MIN_CC = round(min(threshold.values()), 2)
-ct = pd.read_pickle(OUT / "dt_ct.pkl").assign(cc=MIN_CC)
+ct = pd.read_pickle(OUT / "dt_ct.pkl")
 key = ["event_id_1", "event_id_2", "network", "station", "phase"]
 dup = ct.set_index(key).index.isin(good.set_index(key).index)
 measured = good[ct.columns].copy()
@@ -85,14 +84,14 @@ del cc, null, good, ct, dup, measured
 # --- seis, as it ran ---------------------------------------------------------------------------------
 KEPT = ["latitude", "longitude", "depth", "relocated", "cluster", "cluster_size"]
 study = pd.read_pickle(OUT / "growclust_table.pkl").set_index("event_id")  # with its 30 resamples
-table = locate.events_table(located)
+OPTIONS = dict(differential_times=times, fill_cc=MIN_CC, min_good_cc=MIN_CC)
 seconds = {}
 
 
-def seis_run(velocity_model, **kw):
+def seis_run(velocity_model):
     t0 = time.time()
-    out = grow.relocate_tables(table, inv, velocity_model, differential_times=times, min_cc=MIN_CC, seed=1, **kw)
-    return out.set_index("event_id"), time.time() - t0
+    out = grow.relocate(located, inv, velocity_model, seed=1, **OPTIONS).catalog
+    return growclust_table(out).set_index("event_id"), time.time() - t0
 
 
 runs = {}
@@ -103,8 +102,8 @@ assert int(mine.cluster_size.max()) == summary["growclust"]["largest_cluster"]
 runs["seis"] = mine[KEPT]
 
 # --- The original ------------------------------------------------------------------------------------
-objects = to_obspy(located)
-by_number = {v: k for k, v in event_numbers(objects).items()}
+objects = to_catalog(located)
+by_number = dict(enumerate(located.events.event_id, start=1))  # as the wrapper numbers them
 
 
 def original(work, binary):
@@ -113,7 +112,7 @@ def original(work, binary):
     t0 = time.time()
     try:
         # no seed: it would be given in a namelist, and the generators differ anyway
-        ref_grow.relocate(objects, inv, model, differential_times=times, min_cc=MIN_CC, n_bootstrap=0, workdir=work)
+        ref_grow.relocate(objects, inv, model, **OPTIONS, workdir=work)
     finally:
         os.environ["SEIS_BIN_DIR"] = str(BIN)
     r = ref_grow_core.read_catalog(work / "out.growclust_cat")
@@ -130,10 +129,10 @@ with tempfile.TemporaryDirectory(dir=STUDY / "build") as tmp:  # 0.4 GB of times
     tmp = Path(tmp)
     runs[ORIGINAL], seconds["original, no bootstrap, with writing its files"] = original(tmp / "gc", BIN)
     print(seconds, flush=True)
-    # seis on the fine model as the original rounds it (depths from its datum, the mean elevation of its list)
+    # seis on the fine model as the original rounds it, whose depths are below the mean elevation of its list
     datum = float(pd.read_csv(tmp / "gc" / "stlist.txt", sep=r"\s+", header=None)[3].mean())
-    vp_vs = float((model["vp"] / model["vs"]).mean())
-    rounded = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", format="growclust.vzmodel", datum=datum, vp_vs_ratio=vp_vs)
+    fine = sio.read_velocity_model(tmp / "gc" / "vzfine.txt", "growclust.vzmodel").to_frame()
+    rounded = GradientModel(depth=fine.depth - datum, vp=fine.vp, vs=fine.vs)
     runs[ROUNDED], seconds["seis on the original's rounded model"] = seis_run(rounded)
     runs[ROUNDED] = runs[ROUNDED][KEPT]
     (tmp / "f64").mkdir()
@@ -260,7 +259,7 @@ tolerances = [dict(criterion="relocated in one program only", tolerance="<= 0.5 
 # model, within a printed unit (1 m in depth; 1e-5 degrees each way, 1.4 m at this latitude)
 d = by[DOUBLE, ROUNDED]
 explained = d["relocated_in_one_only"] == 0 and d["largest_horizontal_m"] <= 1.5 and d["largest_depth_m"] <= 1.0
-report = dict(settings=dict(min_cc=MIN_CC, n_bootstrap=0, seed=1, differential_times=len(times)),
+report = dict(settings=dict(min_good_cc=MIN_CC, n_bootstrap=0, seed=1, differential_times=len(times)),
               comparison=comparison, original_against_seis_by_cluster=by_cluster,
               original_hypodd_against_original_growclust=originals, page=numbers, tolerances=tolerances,
               double_precision_flags=(STUDY / "build/growclust_f64/flags.txt").read_text().strip(),

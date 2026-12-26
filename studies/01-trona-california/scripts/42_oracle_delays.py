@@ -38,11 +38,11 @@ from scipy.spatial.distance import squareform  # noqa: E402
 import seis  # noqa: E402
 import seis.waveform as wf  # noqa: E402
 from seis import locate  # noqa: E402
-from common import OUT, ROOT, band_passed, batches, load_tables, tapered, xy  # noqa: E402
+from common import OUT, ROOT, assert_defaults, band_passed, batches, load_tables, tapered, xy  # noqa: E402
 
 warnings.simplefilter("ignore")
-PRE, POST, MAX_LAG = (wf.DEFAULTS[k] for k in ("pre", "post", "max_lag"))
-assert (PRE, POST, MAX_LAG) == (0.25, 1.0, 0.3)
+PRE, POST, MAX_LAG = 0.25, 1.0, 0.3  # s, the defaults of wf.correlation_differential_times
+assert_defaults(wf.correlation_differential_times, pre=PRE, post=POST, max_lag=MAX_LAG)
 COMPONENTS = {"P": "Z", "S": "NE12"}
 EXACT = 1e-9
 KEY = ["event_id_1", "event_id_2", "network", "station", "phase"]
@@ -196,7 +196,7 @@ assert float(np.median(np.abs(fam.traces.time_shift))) == committed["median_abs_
 n = len(windows)
 starts = [(w.get_array("time")[0] - w.get_array("reference_time")[0]) / np.timedelta64(1, "s") for w in windows]
 rates = [np.timedelta64(1, "s") / w.get_coord("time").step for w in windows]
-fam_lag, fam_status = fam.pairs.get_array("lag"), fam.pairs.get_array("status")
+fam_lag = fam.pairs.get_array("lag")  # NaN of a pair that was not measured
 rows, obspy_cc = [], np.full((n, n), np.nan)
 for i in range(n):
     for j in range(i + 1, n):
@@ -215,7 +215,7 @@ for i in range(n):
         if measured:
             obspy_cc[i, j] = obspy_cc[j, i] = peak
         rows.append(dict(trace=i, other=j, cc=fam.pairs.data[i, j], lag=fam_lag[i, j],
-                         status=int(fam_status[i, j]), obspy_measured=measured, obspy_cc=peak,
+                         measured=bool(np.isfinite(fam_lag[i, j])), obspy_measured=measured, obspy_cc=peak,
                          obspy_lag=starts[j] - starts[i] + (k + d - pad) / rate, refinement=how))
 families = pd.DataFrame(rows)
 families["lag_difference"] = families.obspy_lag - families.lag
@@ -238,15 +238,15 @@ def same_partition(u, v):
 
 tree, scipy_clusters = dendrogram(np.array(fam.pairs.data))
 obspy_tree, obspy_clusters = dendrogram(obspy_cc.copy())
-both = families[families.status == 0]
+both = families[families.measured]
 r = report["families"] = dict(
     windows=n, pairs=len(families), measured_pairs=len(both), clusters=len(sizes), largest=int(sizes.max()),
-    same_pairs_measured=int(((families.status == 0) == families.obspy_measured).sum()),
+    same_pairs_measured=int((families.measured == families.obspy_measured).sum()),
     by_refinement=both.refinement.value_counts().to_dict(),
     largest_lag_difference_s=float(both.lag_difference.abs().max()),
     largest_cc_difference=float(both.cc_difference.abs().max()),
-    scipy_linkage_largest_difference=float(np.abs(tree - fam.linkage).max()),
-    obspy_linkage_largest_difference=float(np.abs(obspy_tree - fam.linkage).max()),
+    scipy_linkage_largest_difference=float(np.abs(tree - fam.tree).max()),
+    obspy_linkage_largest_difference=float(np.abs(obspy_tree - fam.tree).max()),
     scipy_same_clusters=same_partition(scipy_clusters, fam.traces.cluster.to_numpy()),
     obspy_same_clusters=same_partition(obspy_clusters, fam.traces.cluster.to_numpy()),
     tolerance="the same pairs measured, lags and cc within 1e-9 (s); SciPy's dendrogram within 1e-12 and the "

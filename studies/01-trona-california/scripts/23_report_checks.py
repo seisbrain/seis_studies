@@ -13,7 +13,13 @@ earlier scripts, and writes results/report_checks.json:
 - GrowClust depths of the northern cluster, HypoDD minus GrowClust depths;
 - the HASH mechanisms on Hypoinverse locations against SCSN, and the two
   location sets against each other;
-- the share of spectral fits with t* at its lower bound or fc at its upper one.
+- the share of spectral fits with t* at its lower bound or fc at its upper one;
+- how many of the network's picks and P polarities are by people, and how many automatic;
+- the datums of the Hypoinverse start, the event without picks, the stations of the waveforms and those of
+  them with picks, the types of SCSN's magnitudes, and how far the 2019 M7.1 rupture ends from the Garlock fault;
+- the rate of July to October 2025 and of the rest;
+- the Hypoinverse depths beyond the last bar of the histogram, the magnitude of the event that NonLinLoc and NLLoc
+  place farthest apart, and seis's ML minus SCSN's magnitude below M 2 and from M 2 on.
 """
 
 import sys
@@ -23,10 +29,12 @@ sys.path.insert(
 )  # scripts dir (python -I)
 import json
 import numpy as np, pandas as pd
+from common import DATUM, OUT, ROOT, assert_defaults, kagan_angle, ruptures_2019, xy
 from seis import source
-from common import OUT, ROOT, kagan_angle, ruptures_2019, xy
 
 ZONE_KM = 5.0
+T_STAR_MIN = 0.001  # s, the default of seis.source.fit_spectra
+assert_defaults(source.fit_spectra, t_star_min=T_STAR_MIN)
 NORTH = (35.957, -117.392)
 res = {
     "definitions": {
@@ -149,9 +157,54 @@ res["spectral_fits"] = {
     "fitted": int(len(good)),
     # within 10 % of the lower bound (a fitted value never sits exactly on it)
     "t_star_within_10pct_of_lower_bound_of_fitted": round(
-        float((good.t_star <= source.DEFAULTS["t_star_min"] * 1.1).mean()), 3
+        float((good.t_star <= T_STAR_MIN * 1.1).mean()), 3
     ),
     "fc_at_upper_bound_of_all": round(float((f.status == 4).mean()), 3),
 }
+picks = pd.read_pickle(OUT / "tables_clean" / "picks.pkl")
+signs = picks[(picks.phase_hint == "P") & picks.polarity.isin(["positive", "negative"])]
+res["network_picks_by_evaluation_mode"] = {
+    "picks": {k: int(v) for k, v in picks.evaluation_mode.value_counts().items()},
+    "p_polarities": {k: int(v) for k, v in signs.evaluation_mode.value_counts().items()},
+}
+shown = pd.read_pickle(OUT / "hypo_vs_scsn.pkl").depth_h / 1000  # what scripts/06_compare_locations.py gives the figure
+res["hypoinverse_depths_beyond_the_histogram_km"] = [round(z, 3) for z in sorted(shown[shown > 17.5])]
+mags = pd.read_pickle(OUT / "tables_clean" / "magnitudes.pkl")
+scsn = mags.set_index("event_id").magnitude
+scsn = scsn[~scsn.index.duplicated()]
+res["magnitude_of_ci40827527"] = float(scsn[[e.endswith("=40827527") or e.endswith("ci40827527") for e in scsn.index]].iloc[0])
+ml = pd.read_pickle(OUT / "source_magnitudes.pkl")
+ml = ml[ml.method_id.astype(str).str.contains("seis", na=False) & (ml.magnitude_type == "ML")].set_index("event_id").magnitude
+offset = pd.DataFrame({"difference": ml - scsn, "scsn": scsn}).dropna()
+res["ml_minus_scsn"] = {name: {"events": int(m.sum()), "median": round(float(offset.difference[m].median()), 4)}
+                        for name, m in (("below_M2", offset.scsn < 2), ("from_M2", offset.scsn >= 2))}
+summer = (eq.time >= "2025-07-01") & (eq.time < "2025-11-01")
+days = (pd.Timestamp("2026-12-16") - pd.Timestamp("2024-12-16")).days
+res["events_per_day"] = {"all": round(len(eq) / days, 2), "july_to_october_2025": round(int(summer.sum()) / 123, 2),
+                         "the_rest": round(int((~summer).sum()) / (days - 123), 2)}
+datum = pd.read_pickle(OUT / "hypo_origin_table.pkl").query("preferred").depth_datum.dropna()
+res["datum_m"] = {"lowest": round(float(datum.min()), 1), "median": round(float(datum.median()), 1), "highest": round(float(datum.max()), 1)}
+assert abs(datum.median() - DATUM) < 1
+every = pd.read_pickle(OUT / "tables_scedc" / "picks.pkl")
+events = pd.read_pickle(OUT / "tables_clean" / "events.pkl").event_id
+res["events_without_a_pick_in_scedc"] = [e.rsplit("=", 1)[-1] for e in events[~events.isin(every.event_id)]]
+asked = set()
+for path in (ROOT / "data/waveform_requests/events").glob("req_*"):
+    asked |= {tuple(line.split()[:2]) for line in path.read_text().splitlines() if len(line.split()) == 6}
+picked = set(zip(picks.network, picks.station))
+res["waveform_stations"] = {"requested": len(asked), "with_picks": len(asked & picked), "without": sorted(".".join(s) for s in asked - picked)}
+res["scsn_magnitude_types"] = {str(k): int(v) for k, v in mags.magnitude_type.value_counts().items()}
+faults = [f for f in json.loads((ROOT / "data/cgs_qfaults.geojson").read_text())["features"] if "garlock" in str(f["properties"]["FLT_NAME"]).lower()]
+lines = [line for f in faults for line in ([f["geometry"]["coordinates"]] if f["geometry"]["type"] == "LineString" else f["geometry"]["coordinates"])]
+garlock_trace = []
+for line in lines:
+    lon, lat = np.array(line)[:, :2].T
+    x, y = xy(lat, lon)
+    for i in range(len(x) - 1):
+        k = max(2, int(np.hypot(x[i + 1] - x[i], y[i + 1] - y[i]) / 0.1))
+        garlock_trace.append(np.c_[np.linspace(x[i], x[i + 1], k), np.linspace(y[i], y[i + 1], k)])
+garlock_trace = np.vstack(garlock_trace)
+end = pts[pts[:, 1].argmin()]  # the southernmost point of the ruptures' surface edges, which is the M7.1's
+res["rupture_end_to_garlock_km"] = round(float(np.hypot(*(garlock_trace - end).T).min()), 1)
 json.dump(res, open(OUT / "report_checks.json", "w"), indent=1)
 print(json.dumps(res, indent=1))

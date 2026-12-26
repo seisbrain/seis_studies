@@ -26,7 +26,7 @@ print(f"events with >= 8 P polarities: {(npol >= 8).sum()}")
 t0 = time.time()
 with warnings.catch_warnings(record=True) as w:
     warnings.simplefilter("always")
-    res = hash.focal_mechanisms(t, inv, model, **HASH_KW)
+    res = hash.focal_mechanisms(t, inv, model, **HASH_KW).catalog
 print(f"HASH: {time.time() - t0:.1f} s")
 for x in w:
     print(type(x.message).__name__, str(x.message)[:200])
@@ -34,16 +34,7 @@ fm = res.focal_mechanisms
 print(fm.columns.tolist())
 pf = fm[fm.preferred].copy()
 pf["comcat_id"] = pf.event_id.map(comcat_id)
-inputs = hash.focal_mechanism_inputs(t, inv, model)
-arr = hash.focal_mechanisms_arrays(**inputs, **HASH_KW)
-q = pd.DataFrame(
-    {
-        k: arr[k]
-        for k in ("event_id", "status", "n_polarities", "azimuthal_gap", "takeoff_gap")
-    }
-)
-print(q.status.value_counts().to_dict(), pf.quality.value_counts().to_dict())
-pf = pf.merge(q, on="event_id", how="left")
+print(pf.quality.value_counts().to_dict())
 scsn = pd.read_csv(OUT / "scsn_mechanisms.csv").query("kind == 'focal-mechanism'")
 j = pf.merge(scsn, on="comcat_id", how="inner")
 j["kagan"] = [
