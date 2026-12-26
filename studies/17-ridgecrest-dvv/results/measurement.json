@@ -1,15 +1,32 @@
 {
-  "zero_lag": "center",
+  "lag_min": 2.0,
+  "lag_max": 10.0,
   "side": "both",
-  "lag_window": [
-    2.0,
-    10.0
-  ],
-  "freqmin": 1.0,
-  "freqmax": 7.0,
+  "frequency_min": 1.0,
+  "frequency_max": 7.0,
   "max_dvv": 0.02,
   "window_length": 2.0,
-  "window_step": 0.5,
+  "settings": {
+    "window_step": 0.5
+  },
+  "wcc_max_dvv": {
+    "CLC": {
+      "EE": 0.0116,
+      "EN": 0.0132,
+      "EZ": 0.0105,
+      "NN": 0.0152,
+      "NZ": 0.0149,
+      "ZZ": 0.0115
+    },
+    "SRT": {
+      "EE": 0.0231,
+      "EN": 0.019,
+      "EZ": 0.0202,
+      "NN": 0.0188,
+      "NZ": 0.0186,
+      "ZZ": 0.0217
+    }
+  },
   "events": [
     [
       "2019-07-04T17:33:49.000000Z",
@@ -20,7 +37,7 @@
       7.1
     ]
   ],
-  "seconds": 0.21122964000096545,
+  "seconds": 0.2830747360130772,
   "fits": 1242,
-  "valid": 1221
+  "valid": 1224
 }

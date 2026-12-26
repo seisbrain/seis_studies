@@ -141,12 +141,12 @@ With [made-up earthquakes](studies/26-mechanisms-stress/index.qmd) and 12 statio
 
 | Station | Stretching | WCC | MWCS |
 |---|---|---|---|
-| SRT | −0.27 | −0.23 | −0.31 |
-| CLC | −1.40 | −0.36 | −0.84 |
+| SRT | −0.29 | −0.23 | −0.31 |
+| CLC | −1.37 | −0.34 | −0.83 |
 
 : Drop of the velocity after the Ridgecrest Mw 7.1 in percentage points, from daily autocorrelations at 1 to 7 Hz ([study 17](studies/17-ridgecrest-dvv/index.qmd)). The true drops are unknown. {#tbl-dvv}
 
-**On real data no method is shown to be better.** Run more than one (`dvv.stretching`, `dvv.wcc`, `dvv.mwcs`). At SRT the three agree. By stretching, the only method for which the study judged this, the drop was 2.4 times the daily scatter, short of the 3 it asked for; by WCC and MWCS it was 3.0 and 3.8 times. At CLC they disagree. The drop is measured from the day before the earthquake, when stretching and MWCS gave unusually high values, so at least that by stretching is probably too large. `dvv.dtw` and the stated errors were not tested there.
+**On real data no method is shown to be better.** Run more than one (`dvv.stretching`, `dvv.wcc`, `dvv.mwcs`). At SRT the three agree. By stretching, the only method for which the study judged this, the drop was 3.4 times the daily scatter, above the 3 it asked for, but 1.8 times with SeisDvv.jl's stretching of the same records, so this detection depends on the program and is not settled; by WCC and MWCS it was 3.1 and 3.8 times. At CLC they disagree. The drop is measured from the day before the earthquake, when stretching and MWCS gave unusually high values, so at least that by stretching is probably too large. `dvv.dtw` and the stated errors were not tested there.
 
 - **On a made-up year of whitened noise stretching was the most exact** ([study 27](studies/27-synthetic-dvv/index.qmd)): from one day at one pair it was a median 0.009\ % off, MWCS 0.011, WCC 0.019 and `dvv.dtw` 0.027\ %. Their errors held 73, 74, 48 and 80\ %. MWCS found 2.5 for 3\ %, and WCC about nothing from 2\ % on, beyond its `max_dvv`, without a warning. Without `whiten`, noise that changed with the season gave stretching a false yearly swing of 0.009\ % and put `dvv.dtw` up to 13\ % off on single days.
 
