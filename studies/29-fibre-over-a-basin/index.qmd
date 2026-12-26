@@ -311,7 +311,7 @@ No result was traced to a defect of seis.
 
 ### Friction
 
-- **Where the original and seis read a place.** SPECFEM2D tries the elements around a place, lets local coordinates go up to 1.01, where an element ends at 1, and keeps the one that comes nearest (`locate_receivers.F90`). Within 1 % of an element's width from its side that can be the element beside, whose polynomial is then carried on to the place. seis takes the element that holds it. This is the whole difference at the 8 places of [section 1](#ground). To place a station of your own exactly alike in both, keep it away from the sides of elements.
+- **Where the original and seis read a place.** SPECFEM2D tries the elements around a place, lets local coordinates, which go from −1 to 1 in an element, go up to 1.01, and keeps the one that comes nearest (`locate_receivers.F90`). Within 0.5 % of an element's width from its side that can be the element beside, whose polynomial is then carried on to the place. seis takes the element that holds it. This is the whole difference at the 8 places of [section 1](#ground). To place a station of your own exactly alike in both, keep it away from the sides of elements.
 - **Wide elements outside the study area** must be added by hand: `mesh()` gives every column the width that the slowest ground needs. Elements of 40 m instead of 11 m in the rock outside made the larger section possible; seis's guide describes how.
 - **`invert_dispersion` needs a start model,** and no function makes one from the curve. The study builds it from the documentation.
 - **The density recipe warns** for all soft soil: "vp outside 1500 to 8500 m/s".
